@@ -169,14 +169,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_442ba4f0, "a close ends an accept another thread waits in: ");
 HERO_STR_STATIC(hero_str_68bd66f, "a close ends a recv another thread waits in: ");
 HERO_STR_STATIC(hero_str_39264e1f, "a close ends a send another thread waits in for room: ");
 HERO_STR_STATIC(hero_str_5502f204, "a close ends two calls waiting on one socket at once: ");
 
-#line 180 "theplatformlayerendsacallitssocketcloses.c"
+#line 182 "theplatformlayerendsacallitssocketcloses.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "theplatformlayerendsacallitssocketcloses.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "theplatformlayerendsacallitssocketcloses.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -250,7 +252,7 @@ void h_theplatformlayerendsacallitssocketcloses_main(void) { HERO_NODEBUG HeroSt
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 24, 59}; t5 = close_ends_recv(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_recv"); } t6 = HERO_STR_LIT(hero_str_68bd66f); t7 = hero_int_to_str(t5); t19 = h2_own2; h2_own2 = t7; hero_str_decref(t19); t8 = hero_str_concat(t6, t7); t20 = h3_own3; h3_own3 = t8; hero_str_decref(t20); hero_print_str(t8); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 25, 68}; t9 = close_ends_send(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_send"); } t10 = HERO_STR_LIT(hero_str_39264e1f); t11 = hero_int_to_str(t9); t21 = h4_own4; h4_own4 = t11; hero_str_decref(t21); t12 = hero_str_concat(t10, t11); t22 = h5_own5; h5_own5 = t12; hero_str_decref(t22); hero_print_str(t12); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 26, 68}; t13 = close_ends_two_waits(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_two_waits"); } t14 = HERO_STR_LIT(hero_str_5502f204); t15 = hero_int_to_str(t13); t23 = h6_own6; h6_own6 = t15; hero_str_decref(t23); t16 = hero_str_concat(t14, t15); t24 = h7_own7; h7_own7 = t16; hero_str_decref(t24); hero_print_str(t16); hero_print_end();
-#line 254 "theplatformlayerendsacallitssocketcloses.c"
+#line 256 "theplatformlayerendsacallitssocketcloses.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

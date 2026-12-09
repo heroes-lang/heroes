@@ -165,14 +165,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4a05a740, "null_cstr");
 HERO_STR_STATIC(hero_str_5263489, "a null `cstr` holds no text");
 HERO_STR_STATIC(hero_str_34624695, "not_text");
 HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8");
 
-#line 176 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 178 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef const char * (*h_0fn_7ebd3606)(void);
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
 #pragma clang diagnostic pop
 
 __attribute__((__unused__)) static const char * hero_ccd_h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_zlibVersion(void);
@@ -263,6 +265,7 @@ int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupscon
 int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_step(int64_t h0_n);
 void h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_main(void);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_step(int64_t h0_n);
@@ -307,19 +310,19 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs3047alibraryfunct
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_library_hero_str_try_from_cstr { void *hero_b; const char * hero_a0; int64_t * hero_a1; };
-__attribute__((__no_sanitize__("undefined"))) static HeroStr hero_ccr_h_library_hero_str_try_from_cstr(void *hero_p) {
-    struct hero_ccx_h_library_hero_str_try_from_cstr *hero_v = (struct hero_ccx_h_library_hero_str_try_from_cstr *)hero_p;
+struct hero_ccx_h_library_hero_str_try_from_cstr_cell { void *hero_b; const char * * hero_a0; int64_t * hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static HeroStr hero_ccr_h_library_hero_str_try_from_cstr_cell(void *hero_p) {
+    struct hero_ccx_h_library_hero_str_try_from_cstr_cell *hero_v = (struct hero_ccx_h_library_hero_str_try_from_cstr_cell *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
-    return hero_str_try_from_cstr(hero_v->hero_a0, (void *)hero_v->hero_a1);
+    return hero_str_try_from_cstr_cell(hero_v->hero_a0, (void *)hero_v->hero_a1);
 }
-__attribute__((__unused__)) static HeroStr hero_ccd_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) {
-    if (hero_cb_current == 0) return hero_str_try_from_cstr(hero_a0, (void *)hero_a1);
+__attribute__((__unused__)) static HeroStr hero_ccd_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) {
+    if (hero_cb_current == 0) return hero_str_try_from_cstr_cell(hero_a0, (void *)hero_a1);
     HeroCbDoorSpace hero_h;
-    struct hero_ccx_h_library_hero_str_try_from_cstr hero_v = {0, hero_a0, hero_a1};
+    struct hero_ccx_h_library_hero_str_try_from_cstr_cell hero_v = {0, hero_a0, hero_a1};
     void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
-    HeroStr hero_r = ((HeroStr (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_library_hero_str_try_from_cstr, hero_c);
+    HeroStr hero_r = ((HeroStr (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_library_hero_str_try_from_cstr_cell, hero_c);
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
@@ -327,7 +330,7 @@ __attribute__((__unused__)) static HeroStr hero_ccd_h_library_hero_str_try_from_
 
 #line 22 "tests/golden/run/fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero"
 int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_Z_OK(void) {
-#line 331 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 334 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
     _Static_assert(HERO_RET_INT(Z_OK), "heroes-ffi-return Z_OK i64");
     _Static_assert(__builtin_constant_p(Z_OK), "heroes-ffi-const Z_OK");
 #pragma clang diagnostic push
@@ -339,7 +342,7 @@ int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupscon
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 22 "tests/golden/run/fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero"
     return Z_OK;
-#line 343 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 346 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -358,7 +361,7 @@ int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupscon
 #line 25 "tests/golden/run/fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero"
 int64_t h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_step(int64_t h0_n) { hero_thread_guard("fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.step"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero", "fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.step", 26, 12); return t3;
-#line 362 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 365 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_step);
@@ -382,54 +385,64 @@ void h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconsta
     t1 = hero_value_zlibVersion; h0_version = t1;
     t2 = h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_step; t3 = h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_Z_OK(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero", "fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.main", 30, 11}; t4 = hero_ccd_h_fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant_fixedbugs_3047_twice((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_3047_twice"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t4); hero_print_end();
     t5 = h0_version; t6 = t5(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero", "fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.main", 31, 11}; t7 = h_library_validated(t6, &hero_here); } t19 = h2_own2; h2_own2 = t7; h_0opt_f87774a_release(&t19); t20 = h1_f0; h_0opt_f87774a_retain(&t7); h1_f0 = t7; h_0opt_f87774a_release(&t20); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h1_f0; t15 = t14.hero_as.hero_ok; t16 = hero_str_len(t15); t17 = ((__INT64_TYPE__)0); t18 = t16 > t17; hero_print_bool(t18); hero_print_end();
-#line 386 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 389 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 31 "tests/golden/run/fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero"
     t12 = h1_f0; t13 = t12.hero_as.hero_err;
-#line 393 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 396 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
     hero_panic_must_at(t13, "fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.hero", "fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.main", 31, 11);
     hero_unreachable();
 }
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 400 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+#line 403 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 408 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_ccd_h_library_hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_ccd_h_library_hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 420 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 431 "fixedbugs3047alibraryfunctiontakenasavaluebesideacallbackandagroupsconstant.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {

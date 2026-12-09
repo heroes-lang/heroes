@@ -174,7 +174,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_31361e06, "depth reached: ");
 
@@ -231,9 +233,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 237 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 239 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_0Big_eq(const struct gs_big *hero_a, const struct gs_big *hero_b);
@@ -333,7 +335,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2870acallbackwhoseframesarelarg
     t7 = h1_big; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero", "fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.deep", 26, 12}; t8 = hero_ccd_h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_gs_big_first(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gs_big_first"); hero_unwind_returned(__builtin_frame_address(0)); } t9 = h0_n; t10 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero", "fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.deep", 26, 40); t12 = h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep(t11); if (__builtin_add_overflow(t8, t12, &t13)) hero_panic_overflow_at("fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero", "fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.deep", 26, 12); h2_ret0 = t13; goto hero_bb4; hero_bb2:
 #line 24
     t4 = ((__INT64_TYPE__)1); h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 337 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
+#line 339 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
     t14 = h2_ret0;
     hero_frame_give(hero_big_t7);
     hero_frame_give(hero_big_t6);
@@ -363,7 +365,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 28 "tests/golden/run/fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero"
 void h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_31361e06); t2 = h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep; t3 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero", "fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.main", 29, 30}; t4 = hero_ccd_h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 367 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
+#line 369 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_0Big_eq(const struct gs_big *hero_a, const struct gs_big *hero_b) {
     hero_panic("h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_0Big_eq: a partial record has no structural equality");

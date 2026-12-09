@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_e09250b, "half");
 
-#line 55 "f32thenarrowfloat.c"
+#line 57 "f32thenarrowfloat.c"
 typedef struct h_0opt_db86062 {
     int64_t hero_tag;
     union {
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "f32thenarrowfloat.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "f32thenarrowfloat.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_db86062_retain(const h_0opt_db86062 *hero_v);
@@ -145,7 +147,7 @@ void h_f32thenarrowfloat_main(void) { float h0_a; float h1_edge; float h2_tenth;
     t31 = HERO_STR_LIT(hero_str_e09250b); t32 = 0x1p-1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"f32-the-narrow-float.hero", "f32-the-narrow-float.main", 44, 5}; hero_map_set_at(&(h7_m), &t31, &t32, &hero_here); }
     t33 = h7_m; t34 = HERO_STR_LIT(hero_str_e09250b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"f32-the-narrow-float.hero", "f32-the-narrow-float.main", 45, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t33, &t34, &hero_here); if (hero_found == ((void *)0)) { t35 = (h_0opt_db86062){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t35 = (h_0opt_db86062){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_f32)(&t35.hero_as.hero_ok, hero_found); } } t55 = h12_own12; h12_own12 = t35; h_0opt_db86062_release(&t55); t56 = h8_f0; h_0opt_db86062_retain(&t35); h8_f0 = t35; h_0opt_db86062_release(&t56); t36 = h8_f0; t37 = t36.hero_tag; t38 = ((__INT64_TYPE__)0); t39 = t37 == t38; if (t39) goto hero_bb1; else goto hero_bb2; hero_bb1: t42 = h8_f0; t43 = t42.hero_as.hero_ok; hero_print_f32(t43); hero_print_end();
     t44 = h5_xs; t45 = ((__INT64_TYPE__)0); t46 = ((void)((t44 == ((void *)0) || t45 < 0 || t45 >= t44->len) ? hero_panic_index_at(t44, t45, "f32-the-narrow-float.hero", "f32-the-narrow-float.main", 46, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t44) != sizeof(float) ? hero_unreachable() : (void)0), ((float const *)(const void *)(t44 + 1))[t45]); t47 = 0x1.4p+1; t48 = t46 == t47; hero_print_bool(t48); hero_print_end();
-#line 149 "f32thenarrowfloat.c"
+#line 151 "f32thenarrowfloat.c"
     hero_array_release_at(&h5_xs);
     hero_array_release_at(&h6_sorted);
     hero_map_release_at(&h7_m);
@@ -158,7 +160,7 @@ void h_f32thenarrowfloat_main(void) { float h0_a; float h1_edge; float h2_tenth;
 hero_bb2:
 #line 45 "tests/golden/run/f32-the-narrow-float.hero"
     t40 = h8_f0; t41 = t40.hero_as.hero_err;
-#line 162 "f32thenarrowfloat.c"
+#line 164 "f32thenarrowfloat.c"
     hero_panic_must_at(t41, "f32-the-narrow-float.hero", "f32-the-narrow-float.main", 45, 11);
     hero_unreachable();
 }

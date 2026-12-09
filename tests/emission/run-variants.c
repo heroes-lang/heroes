@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d0a2a, "num");
 HERO_STR_STATIC(hero_str_37dd7354, "word:");
@@ -59,7 +61,7 @@ HERO_STR_STATIC(hero_str_3205, "ab");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 63 "variants.c"
+#line 65 "variants.c"
 typedef enum h_variants_0Token_tag {
     h_variants_0Token_tag_num = 0,
     h_variants_0Token_tag_word = 1,
@@ -117,9 +119,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 123 "variants.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 125 "variants.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_variants_0Token_c_num_eq(const h_variants_0Token_c_num *hero_a, const h_variants_0Token_c_num *hero_b);
@@ -152,7 +154,7 @@ void h_variants_main(void);
 #line 19 "tests/golden/run/variants.hero"
 int64_t h_variants_size(h_variants_Token h0_t) { HERO_NODEBUG h_variants_Token h1_s0 = {0}, t1, t2, t4, t7, t13; HERO_NODEBUG int64_t h2_r0, t3, t6, t10, t11, t12; h_variants_0Token_c_num h3_n; h_variants_0Token_c_word h4_w = {0}; HERO_NODEBUG h_variants_0Token_c_num t5; HERO_NODEBUG h_variants_0Token_c_word t8, t14; HERO_NODEBUG HeroStr t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_t; t13 = h1_s0; h_variants_0Token_retain(&t1); h1_s0 = t1; h_variants_0Token_release(&t13); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1: t12 = h2_r0;
-#line 156 "variants.c"
+#line 158 "variants.c"
     h_variants_0Token_release(hero_slot_escape(&h1_s0));
     h_variants_0Token_c_word_release(hero_slot_escape(&h4_w));
     return t12;
@@ -169,13 +171,13 @@ hero_bb2:
     t11 = ((__INT64_TYPE__)0);
 #line 20
     h2_r0 = t11; goto hero_bb1;
-#line 173 "variants.c"
+#line 175 "variants.c"
 }
 
 #line 25 "tests/golden/run/variants.hero"
 HeroStr h_variants_label(h_variants_Token h0_t) { HERO_NODEBUG h_variants_Token h1_s0 = {0}, t1, t2, t5, t12; HERO_NODEBUG HeroStr h2_r0 = {0}, h4_own4 = {0}, t4, t7, t8, t9, t10, t11, t13, t15, t16, t17; h_variants_0Token_c_word h3_w = {0}; HERO_NODEBUG int64_t t3; HERO_NODEBUG h_variants_0Token_c_word t6, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_t; t12 = h1_s0; h_variants_0Token_retain(&t1); h1_s0 = t1; h_variants_0Token_release(&t12); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1: t11 = h2_r0;
-#line 179 "variants.c"
+#line 181 "variants.c"
     hero_str_incref(t11);
     h_variants_0Token_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -195,7 +197,7 @@ hero_bb2:
     t10 = HERO_STR_LIT(hero_str_1aab3b);
 #line 26
     t17 = h2_r0; hero_str_incref(t10); h2_r0 = t10; hero_str_decref(t17); goto hero_bb1;
-#line 199 "variants.c"
+#line 201 "variants.c"
 }
 
 #line 31 "tests/golden/run/variants.hero"
@@ -218,7 +220,7 @@ void h_variants_main(void) { h_variants_Token h0_a = {0}; h_variants_Token h1_b 
     t35 = HERO_STR_LIT(hero_str_3205); hero_str_incref(t35); t36 = (h_variants_Token){.hero_tag = h_variants_0Token_tag_word, .hero_as.hero_c_word = {.f_text = t35}}; t60 = h18_own18; h18_own18 = t36; h_variants_0Token_release(&t60); t61 = h4_w1; h_variants_0Token_retain(&t36); h4_w1 = t36; h_variants_0Token_release(&t61);
     t37 = HERO_STR_LIT(hero_str_61); t38 = HERO_STR_LIT(hero_str_62); t39 = hero_str_concat(t37, t38); t62 = h19_own19; h19_own19 = t39; hero_str_decref(t62); hero_str_incref(t39); t40 = (h_variants_Token){.hero_tag = h_variants_0Token_tag_word, .hero_as.hero_c_word = {.f_text = t39}}; t63 = h20_own20; h20_own20 = t40; h_variants_0Token_release(&t63); t64 = h5_w2; h_variants_0Token_retain(&t40); h5_w2 = t40; h_variants_0Token_release(&t64);
     t41 = h4_w1; t42 = h5_w2; t43 = h_variants_0Token_eq(&t41, &t42); hero_print_bool(t43); hero_print_end();
-#line 222 "variants.c"
+#line 224 "variants.c"
     h_variants_0Token_release(hero_slot_escape(&h0_a));
     h_variants_0Token_release(hero_slot_escape(&h1_b));
     h_variants_0Token_release(hero_slot_escape(&h2_c));

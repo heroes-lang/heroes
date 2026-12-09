@@ -174,9 +174,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 180 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
+#line 182 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
 typedef struct h_0opt_fbaec77 {
     int64_t hero_tag;
     union {
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_fbaec77_retain(const h_0opt_fbaec77 *hero_v);
@@ -277,7 +279,7 @@ void h_fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled_m
     t21 = ((__INT64_TYPE__)40); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.hero", "fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.main", 32, 11}; hero_lend_local_name(hero_lend_h2_mine, "add2511", "s"); t22 = (add2511)((void *)&h2_mine, t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "add2511"); } hero_print_int(t22); hero_print_end();
     t23 = h2_mine; hero_print_int(t23); hero_print_end();
     t24 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.hero", "fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.main", 34, 5}; (void)free(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); }
-#line 281 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
+#line 283 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
     h_0opt_fbaec77_release(hero_slot_escape(&h1_f0));
     h_0opt_fbaec77_release(hero_slot_escape(&h3_own3));
     hero_lend_local_give(hero_lend_h2_mine);
@@ -285,7 +287,7 @@ void h_fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled_m
 hero_bb2:
 #line 30 "tests/golden/run/fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.hero"
     t15 = h1_f0; t16 = t15.hero_as.hero_err;
-#line 289 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
+#line 291 "fixedbugs2511afunctionbehindamacrothatassignsthroughitsargumentiscalled.c"
     hero_panic_must_at(t16, "fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.hero", "fixedbugs-2511-a-function-behind-a-macro-that-assigns-through-its-argument-is-called.main", 30, 13);
     hero_unreachable();
 }

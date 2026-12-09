@@ -47,10 +47,12 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_functiontypemarksarecordholdinganathandlerofitself_App h_functiontypemarksarecordholdinganathandlerofitself_App;
-#line 54 "functiontypemarksarecordholdinganathandlerofitself.c"
+#line 56 "functiontypemarksarecordholdinganathandlerofitself.c"
 typedef int64_t (*h_0fn_59c8af71)(h_functiontypemarksarecordholdinganathandlerofitself_App *, int64_t);
 typedef struct h_functiontypemarksarecordholdinganathandlerofitself_App {
     int64_t f_n;
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "functiontypemarksarecordholdinganathandlerofitself.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "functiontypemarksarecordholdinganathandlerofitself.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_functiontypemarksarecordholdinganathandlerofitself_0App_eq(const h_functiontypemarksarecordholdinganathandlerofitself_App *hero_a, const h_functiontypemarksarecordholdinganathandlerofitself_App *hero_b);
@@ -121,7 +123,7 @@ int64_t h_functiontypemarksarecordholdinganathandlerofitself_first(h_functiontyp
     t1 = (*ph0_app).f_n; t2 = h1_k; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-type-marks-a-record-holding-an-at-handler-of-itself.hero", "function-type-marks-a-record-holding-an-at-handler-of-itself.first", 14, 13); (*ph0_app).f_n = t3;
     t4 = h_functiontypemarksarecordholdinganathandlerofitself_second; (*ph0_app).f_handler = t4;
     t5 = (*ph0_app).f_n; return t5;
-#line 125 "functiontypemarksarecordholdinganathandlerofitself.c"
+#line 127 "functiontypemarksarecordholdinganathandlerofitself.c"
 }
 
 #line 18 "tests/golden/run/function-type-marks-a-record-holding-an-at-handler-of-itself.hero"
@@ -129,7 +131,7 @@ int64_t h_functiontypemarksarecordholdinganathandlerofitself_second(h_functionty
     t1 = (*ph0_app).f_n; t2 = ((__INT64_TYPE__)10); t3 = h1_k; if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("function-type-marks-a-record-holding-an-at-handler-of-itself.hero", "function-type-marks-a-record-holding-an-at-handler-of-itself.second", 19, 21); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("function-type-marks-a-record-holding-an-at-handler-of-itself.hero", "function-type-marks-a-record-holding-an-at-handler-of-itself.second", 19, 13); (*ph0_app).f_n = t5;
     t6 = h_functiontypemarksarecordholdinganathandlerofitself_first; (*ph0_app).f_handler = t6;
     t7 = (*ph0_app).f_n; return t7;
-#line 133 "functiontypemarksarecordholdinganathandlerofitself.c"
+#line 135 "functiontypemarksarecordholdinganathandlerofitself.c"
 }
 
 #line 23 "tests/golden/run/function-type-marks-a-record-holding-an-at-handler-of-itself.hero"
@@ -140,7 +142,7 @@ void h_functiontypemarksarecordholdinganathandlerofitself_main(void) { h_functio
     t12 = h0_app.f_handler; h1_h = t12;
     t13 = h1_h; t14 = ((__INT64_TYPE__)1); t15 = t13(&h0_app, t14); hero_print_int(t15); hero_print_end();
     t16 = h0_app.f_n; hero_print_int(t16); hero_print_end(); return;
-#line 144 "functiontypemarksarecordholdinganathandlerofitself.c"
+#line 146 "functiontypemarksarecordholdinganathandlerofitself.c"
 }
 HERO_TU_LOCAL _Bool h_functiontypemarksarecordholdinganathandlerofitself_0App_eq(const h_functiontypemarksarecordholdinganathandlerofitself_App *hero_a, const h_functiontypemarksarecordholdinganathandlerofitself_App *hero_b) {
     if (!(hero_a->f_n == hero_b->f_n)) return false;

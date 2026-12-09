@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 55 "fixedbugs430aresulttypethatnamesitsparameters.c"
 typedef int64_t (*h_0fn_65e16c85)(int64_t);
 typedef struct h_fixedbugs430aresulttypethatnamesitsparameters_Holder {
     h_0fn_65e16c85 f_f;
@@ -93,9 +95,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 99 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 101 "fixedbugs430aresulttypethatnamesitsparameters.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs430aresulttypethatnamesitsparameters_0Holder_eq(const h_fixedbugs430aresulttypethatnamesitsparameters_Holder *hero_a, const h_fixedbugs430aresulttypethatnamesitsparameters_Holder *hero_b);
@@ -135,68 +137,68 @@ HERO_TU_LOCAL int64_t h_fixedbugs430aresulttypethatnamesitsparameters_0ident_1b9
 #line 20 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 int64_t h_fixedbugs430aresulttypethatnamesitsparameters_inc(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-430-a-result-type-that-names-its-parameters.hero", "fixedbugs-430-a-result-type-that-names-its-parameters.inc", 21, 12); return t3;
-#line 139 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 141 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 int64_t h_fixedbugs430aresulttypethatnamesitsparameters_dec(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-430-a-result-type-that-names-its-parameters.hero", "fixedbugs-430-a-result-type-that-names-its-parameters.dec", 24, 12); return t3;
-#line 145 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 147 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 int64_t h_fixedbugs430aresulttypethatnamesitsparameters_first(int64_t h0_, int64_t h1_b) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_b; return t1;
-#line 151 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 153 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 29 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 int64_t h_fixedbugs430aresulttypethatnamesitsparameters_sub(int64_t h0_a, int64_t h1_b) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-430-a-result-type-that-names-its-parameters.hero", "fixedbugs-430-a-result-type-that-names-its-parameters.sub", 30, 12); return t3;
-#line 157 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 159 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 35 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 int64_t h_fixedbugs430aresulttypethatnamesitsparameters_other(int64_t h0_y) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_y; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-430-a-result-type-that-names-its-parameters.hero", "fixedbugs-430-a-result-type-that-names-its-parameters.other", 36, 12); return t3;
-#line 163 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 165 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 38 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_48ac9712 h_fixedbugs430aresulttypethatnamesitsparameters_plain(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_inc; return t1;
-#line 169 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 171 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 41 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_by_name(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_inc; return t1;
-#line 175 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 177 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 44 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_through_a_local(void) { h_0fn_48ac9712 h0_f; HERO_NODEBUG h_0fn_48ac9712 t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_inc; h0_f = t1;
     t2 = h0_f; return t2;
-#line 182 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 184 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 48 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_from_a_call(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_plain(); return t1;
-#line 188 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 190 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 51 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_2e6a42a3 h_fixedbugs430aresulttypethatnamesitsparameters_unnamed_position(void) { HERO_NODEBUG h_0fn_53b967b3 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_first; return t1;
-#line 194 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 196 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 54 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_an_instance(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_0ident_1b9a87; return t1;
-#line 200 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 202 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 57 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
@@ -207,7 +209,7 @@ h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_by_arm(int64_t h0
     t4 = t2 == t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t5 = h_fixedbugs430aresulttypethatnamesitsparameters_inc; h2_ret0 = t5; goto hero_bb5; hero_bb3: goto hero_bb4; hero_bb4:
     t6 = h_fixedbugs430aresulttypethatnamesitsparameters_dec; h2_ret0 = t6; goto hero_bb5; hero_bb5:
-#line 211 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 213 "fixedbugs430aresulttypethatnamesitsparameters.c"
     t7 = h2_ret0;
     return t7;
 }
@@ -222,25 +224,25 @@ h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_by_if(_Bool h0_up
     t3 = h_fixedbugs430aresulttypethatnamesitsparameters_dec;
 #line 63
     h1_r0 = t3; goto hero_bb1;
-#line 226 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 228 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 68 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_2e6a42a3 h_fixedbugs430aresulttypethatnamesitsparameters_agreeing(void) { HERO_NODEBUG h_0fn_2e6a42a3 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_sub; return t1;
-#line 232 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 234 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 71 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 h_0fn_65e16c85 h_fixedbugs430aresulttypethatnamesitsparameters_a_lone_name_otherwise(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs430aresulttypethatnamesitsparameters_other; return t1;
-#line 238 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 240 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 74 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 int64_t h_fixedbugs430aresulttypethatnamesitsparameters_apply(h_0fn_65e16c85 h0_f, int64_t h1_v) { HERO_NODEBUG h_0fn_65e16c85 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_v; t3 = t1(t2); return t3;
-#line 244 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 246 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 77 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
@@ -260,13 +262,13 @@ void h_fixedbugs430aresulttypethatnamesitsparameters_main(void) { h_0fn_65e16c85
     t40 = h_fixedbugs430aresulttypethatnamesitsparameters_inc; t41 = (h_fixedbugs430aresulttypethatnamesitsparameters_Holder){.f_f = t40}; h1_h = t41;
     t42 = h1_h; t43 = t42.f_f; t44 = ((__INT64_TYPE__)9); t45 = t43(t44); hero_print_int(t45); hero_print_end();
     t46 = h_fixedbugs430aresulttypethatnamesitsparameters_inc; t47 = ((__INT64_TYPE__)10); t48 = h_fixedbugs430aresulttypethatnamesitsparameters_apply(t46, t47); hero_print_int(t48); hero_print_end(); return;
-#line 264 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 266 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-430-a-result-type-that-names-its-parameters.hero"
 /* ident<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs430aresulttypethatnamesitsparameters_0ident_1b9a87(int64_t h0_x) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 270 "fixedbugs430aresulttypethatnamesitsparameters.c"
+#line 272 "fixedbugs430aresulttypethatnamesitsparameters.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs430aresulttypethatnamesitsparameters_0Holder_eq(const h_fixedbugs430aresulttypethatnamesitsparameters_Holder *hero_a, const h_fixedbugs430aresulttypethatnamesitsparameters_Holder *hero_b) {
     if (!(hero_a->f_f == hero_b->f_f)) return false;

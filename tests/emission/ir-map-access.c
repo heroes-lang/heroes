@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1999f6, "ada");
 
-#line 55 "mapaccess.c"
+#line 57 "mapaccess.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "mapaccess.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "mapaccess.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -112,7 +114,7 @@ int64_t h_mapaccess_both(HeroMapHeader * h0_scores, HeroArrayHeader * h1_xs);
 #line 5 "tests/golden/ir/map-access.hero"
 int64_t h_mapaccess_score_of(HeroMapHeader * h0_scores, HeroStr h1_name) { HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h4_own4 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG int64_t h3_r0, t5, t6, t9, t10, t11; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG HeroStr t2; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_scores; t2 = h1_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"map-access.hero", "map-access.score_of", 6, 12}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t1, &t2, &hero_here); if (hero_found == ((void *)0)) { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t3.hero_as.hero_ok, hero_found); } } t12 = h4_own4; h4_own4 = t3; h_0opt_e201354_release(&t12); t13 = h2_f0; h_0opt_e201354_retain(&t3); h2_f0 = t3; h_0opt_e201354_release(&t13); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h2_f0; t9 = t8.hero_as.hero_ok; h3_r0 = t9; goto hero_bb3; hero_bb2: t10 = ((__INT64_TYPE__)0); h3_r0 = t10; goto hero_bb3; hero_bb3: t11 = h3_r0;
-#line 116 "mapaccess.c"
+#line 118 "mapaccess.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h4_own4));
     return t11;
@@ -121,13 +123,13 @@ int64_t h_mapaccess_score_of(HeroMapHeader * h0_scores, HeroStr h1_name) { HERO_
 #line 8 "tests/golden/ir/map-access.hero"
 int64_t h_mapaccess_first_of(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "map-access.hero", "map-access.first_of", 9, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t2]); return t3;
-#line 125 "mapaccess.c"
+#line 127 "mapaccess.c"
 }
 
 #line 11 "tests/golden/ir/map-access.hero"
 int64_t h_mapaccess_both(HeroMapHeader * h0_scores, HeroArrayHeader * h1_xs) { HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG HeroStr t2; HERO_NODEBUG int64_t t3, t5, t6; HERO_NODEBUG HeroArrayHeader *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_scores; t2 = HERO_STR_LIT(hero_str_1999f6); t3 = h_mapaccess_score_of(t1, t2); t4 = h1_xs; t5 = h_mapaccess_first_of(t4); if (__builtin_add_overflow(t3, t5, &t6)) hero_panic_overflow_at("map-access.hero", "map-access.both", 12, 12); return t6;
-#line 131 "mapaccess.c"
+#line 133 "mapaccess.c"
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3a, ":");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_5c25ff46, " shifts checked, ");
 HERO_STR_STATIC(hero_str_e4cae3f, " not rounded down");
 
-#line 58 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
+#line 60 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -137,7 +139,7 @@ int64_t h_fixedbugs2591ashiftrightcopiesthesignwithnotestofit_floor_shift(int64_
 #line 31
     t28 = h0_x; t29 = ((__INT64_TYPE__)0); t30 = t28 < t29; h5_b0 = t30; goto hero_bb12; hero_bb12: t31 = h5_b0; if (t31) goto hero_bb13; else goto hero_bb14; hero_bb13:
     t32 = h4_quotient; t33 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t32, t33, &t34)) hero_panic_overflow_at("fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.floor_shift", 32, 16); h6_ret0 = t34; goto hero_bb15; hero_bb14: goto hero_bb10; hero_bb15:
-#line 141 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
+#line 143 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
     t36 = h6_ret0;
     return t36;
 }
@@ -147,7 +149,7 @@ int64_t h_fixedbugs2591ashiftrightcopiesthesignwithnotestofit_next(int64_t h0_st
     t1 = h0_state; t2 = h0_state; t3 = ((__INT64_TYPE__)13); if (t3 < 0 || t3 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.next", 37, 17); t4 = (int64_t)((uint64_t)t2 << (uint64_t)t3); t5 = t1 ^ t4; h1_a = t5;
     t6 = h1_a; t7 = h1_a; t8 = ((__INT64_TYPE__)7); if (t8 < 0 || t8 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.next", 38, 13); t9 = (int64_t)(((uint64_t)t7 ^ (uint64_t)-(int64_t)((uint64_t)t7 >> 63)) >> (uint64_t)t8) ^ -(int64_t)((uint64_t)t7 >> 63); t10 = ((__INT64_TYPE__)144115188075855871); t11 = t9 & t10; t12 = t6 ^ t11; h2_b = t12;
     t13 = h2_b; t14 = h2_b; t15 = ((__INT64_TYPE__)17); if (t15 < 0 || t15 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.next", 39, 16); t16 = (int64_t)((uint64_t)t14 << (uint64_t)t15); t17 = t13 ^ t16; return t17;
-#line 151 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
+#line 153 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
 }
 
 #line 41 "tests/golden/run/fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero"
@@ -210,7 +212,7 @@ void h_fixedbugs2591ashiftrightcopiesthesignwithnotestofit_main(void) { int64_t 
     t112 = h15_x; t113 = h16_n; if (t113 < 0 || t113 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.main", 87, 12); t114 = (int64_t)(((uint64_t)t112 ^ (uint64_t)-(int64_t)((uint64_t)t112 >> 63)) >> (uint64_t)t113) ^ -(int64_t)((uint64_t)t112 >> 63); t115 = h15_x; t116 = h16_n; t117 = h_fixedbugs2591ashiftrightcopiesthesignwithnotestofit_floor_shift(t115, t116); t118 = t114 != t117; if (t118) goto hero_bb19; else goto hero_bb20; hero_bb17:
 #line 91
     t125 = h3_checked; t126 = HERO_STR_LIT(hero_str_5c25ff46); t127 = h4_wrong; t128 = HERO_STR_LIT(hero_str_e4cae3f); hero_print_int(t125); hero_print_str(t126); hero_print_int(t127); hero_print_str(t128); hero_print_end();
-#line 214 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
+#line 216 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
     hero_array_release_at(&h1_edges);
     hero_array_release_at(&h2_shown);
     hero_array_release_at(&h5_xs0);
@@ -229,7 +231,7 @@ hero_bb18:
     t122 = h14_pairs; t123 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t122, t123, &t124)) hero_panic_overflow_at("fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.main", 89, 17); h14_pairs = t124; goto hero_bb15; hero_bb19:
 #line 88
     t119 = h4_wrong; t120 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t119, t120, &t121)) hero_panic_overflow_at("fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.hero", "fixedbugs-2591-a-shift-right-copies-the-sign-with-no-test-of-it.main", 88, 21); h4_wrong = t121; goto hero_bb18; hero_bb20: goto hero_bb18;
-#line 233 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
+#line 235 "fixedbugs2591ashiftrightcopiesthesignwithnotestofit.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -167,7 +167,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -218,9 +220,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 224 "fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 226 "fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline_0Pair_eq(const Pair *hero_a, const Pair *hero_b);
@@ -253,7 +255,7 @@ void h_fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline_main(void) { Pai
     t1 = 0x1.8p+0; t2 = 0x1.2p+1; t4 = (Pair){.weights = {t1, t2}}; h0_p = t4; hero_pad_fill(&h0_p, sizeof(Pair), 1, hero_pad_g_1, hero_pad_n_1);
     t5 = ((__INT64_TYPE__)0); t6 = h0_p.weights[((uint64_t)(t5) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-185-a-float-array-field-before-a-blank-line-keeps-its-line.hero", "fixedbugs-185-a-float-array-field-before-a-blank-line-keeps-its-line.main", 14, 11), (int64_t)0) : (t5))]; t7 = ((__INT64_TYPE__)1); t8 = h0_p.weights[((uint64_t)(t7) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-185-a-float-array-field-before-a-blank-line-keeps-its-line.hero", "fixedbugs-185-a-float-array-field-before-a-blank-line-keeps-its-line.main", 14, 26), (int64_t)0) : (t7))]; t9 = t6 + t8; hero_print_f32(t9); hero_print_end();
     t10 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-185-a-float-array-field-before-a-blank-line-keeps-its-line.hero", "fixedbugs-185-a-float-array-field-before-a-blank-line-keeps-its-line.main", 15, 11}; t11 = sum_of(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sum_of"); } hero_print_f32(t11); hero_print_end(); return;
-#line 257 "fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline.c"
+#line 259 "fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs185afloatarrayfieldbeforeablanklinekeepsitsline_0Pair_eq(const Pair *hero_a, const Pair *hero_b) {
     if (!((hero_a->weights[0] == hero_b->weights[0] && hero_a->weights[1] == hero_b->weights[1]))) return false;

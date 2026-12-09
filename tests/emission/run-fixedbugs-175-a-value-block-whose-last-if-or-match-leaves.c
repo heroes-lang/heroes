@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1073a930, "zero");
 HERO_STR_STATIC(hero_str_1d4996, "one");
@@ -57,7 +59,7 @@ HERO_STR_STATIC(hero_str_b928f19, "false");
 HERO_STR_STATIC(hero_str_2633b9f3, "does_not_fit");
 HERO_STR_STATIC(hero_str_1744a71f, "`exit(code:)` takes 0 to 255, the statuses a shell reads, and was given ");
 
-#line 61 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 63 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
 typedef enum h_fixedbugs175avalueblockwhoselastiformatchleaves_0Color_tag {
     h_fixedbugs175avalueblockwhoselastiformatchleaves_0Color_tag_red = 0,
     h_fixedbugs175avalueblockwhoselastiformatchleaves_0Color_tag_green = 1,
@@ -108,9 +110,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 114 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 116 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs175avalueblockwhoselastiformatchleaves_0Color_eq(const h_fixedbugs175avalueblockwhoselastiformatchleaves_Color *hero_a, const h_fixedbugs175avalueblockwhoselastiformatchleaves_Color *hero_b);
@@ -174,7 +176,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_inner_returns(int64_t 
 #line 32
     t9 = ((__INT64_TYPE__)1); h6_ret0 = t9; goto hero_bb9; hero_bb7: goto hero_bb8; hero_bb8:
     t10 = ((__INT64_TYPE__)2); h6_ret0 = t10; goto hero_bb9; hero_bb9:
-#line 178 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 180 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t14 = h6_ret0;
     return t14;
 }
@@ -197,7 +199,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_inner_if_returns(int64
     t8 = ((__INT64_TYPE__)1); h4_ret0 = t8; goto hero_bb8; hero_bb7:
 #line 45
     t9 = ((__INT64_TYPE__)2); h4_ret0 = t9; goto hero_bb8; hero_bb8:
-#line 201 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 203 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t13 = h4_ret0;
     return t13;
 }
@@ -224,7 +226,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_a_statement_first(int6
 #line 57
     t10 = ((__INT64_TYPE__)1); h5_ret0 = t10; goto hero_bb9; hero_bb7: goto hero_bb8; hero_bb8:
     t11 = ((__INT64_TYPE__)2); h5_ret0 = t11; goto hero_bb9; hero_bb9:
-#line 228 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 230 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t15 = h5_ret0;
     return t15;
 }
@@ -246,7 +248,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_outer_if(int64_t h0_k,
 #line 67
     t8 = ((__INT64_TYPE__)1); h5_ret0 = t8; goto hero_bb8; hero_bb6: goto hero_bb7; hero_bb7:
     t9 = ((__INT64_TYPE__)2); h5_ret0 = t9; goto hero_bb8; hero_bb8:
-#line 250 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 252 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t13 = h5_ret0;
     return t13;
 }
@@ -271,7 +273,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_inline_head(int64_t h0
 #line 78
     t9 = ((__INT64_TYPE__)1); h6_ret0 = t9; goto hero_bb9; hero_bb7: goto hero_bb8; hero_bb8:
     t10 = ((__INT64_TYPE__)2); h6_ret0 = t10; goto hero_bb9; hero_bb9:
-#line 275 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 277 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t14 = h6_ret0;
     return t14;
 }
@@ -294,7 +296,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_returned_directly(int6
 #line 89
     t9 = ((__INT64_TYPE__)1); h5_ret0 = t9; goto hero_bb9; hero_bb7: goto hero_bb8; hero_bb8:
     t10 = ((__INT64_TYPE__)2); h5_ret0 = t10; goto hero_bb9; hero_bb9:
-#line 298 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 300 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t13 = h5_ret0;
     return t13;
 }
@@ -324,7 +326,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_two_deep(int64_t h0_k,
     t12 = ((__INT64_TYPE__)1); h6_ret0 = t12; goto hero_bb12; hero_bb11:
 #line 102
     t13 = ((__INT64_TYPE__)3); h6_ret0 = t13; goto hero_bb12; hero_bb12:
-#line 328 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 330 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t18 = h6_ret0;
     return t18;
 }
@@ -342,7 +344,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_in_a_loop(HeroArrayHea
     t23 = h3_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero", "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.in_a_loop", 112, 9); h3_i0 = t25; goto hero_bb1; hero_bb4:
 #line 123
     t26 = h1_total;
-#line 346 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 348 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     hero_array_release_at(&h2_xs0);
     return t26;
 hero_bb5:
@@ -356,7 +358,7 @@ hero_bb5:
     t18 = h4_v;
 #line 113
     h6_r0 = t18; goto hero_bb5; hero_bb10: goto hero_bb4; hero_bb11: goto hero_bb3;
-#line 360 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 362 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
 }
 
 #line 126 "tests/golden/run/fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero"
@@ -377,7 +379,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_value_if_arm(int64_t h
     t8 = ((__INT64_TYPE__)1); h5_ret0 = t8; goto hero_bb8; hero_bb7:
 #line 131
     t9 = ((__INT64_TYPE__)2); h5_ret0 = t9; goto hero_bb8; hero_bb8:
-#line 381 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 383 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t13 = h5_ret0;
     return t13;
 }
@@ -402,7 +404,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_checked(int64_t h0_k, 
 #line 141
     t9 = ((__INT64_TYPE__)2); h6_ret0 = t9; goto hero_bb9; hero_bb7: goto hero_bb8; hero_bb8:
     t10 = ((__INT64_TYPE__)3); h6_ret0 = t10; goto hero_bb9; hero_bb9:
-#line 406 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 408 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t14 = h6_ret0;
     return t14;
 }
@@ -421,7 +423,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_return_if(int64_t h0_k
 #line 151
     t8 = ((__INT64_TYPE__)1); h3_ret0 = t8; goto hero_bb8; hero_bb6: goto hero_bb7; hero_bb7:
     t9 = ((__INT64_TYPE__)2); h3_ret0 = t9; goto hero_bb8; hero_bb8:
-#line 425 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 427 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t12 = h3_ret0;
     return t12;
 }
@@ -450,7 +452,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_while_tail(int64_t h0_
     t16 = h1_i;
 #line 164
     h4_r0 = t16; goto hero_bb4; hero_bb9: goto hero_bb3; hero_bb10: goto hero_bb1;
-#line 454 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 456 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
 }
 
 #line 177 "tests/golden/run/fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero"
@@ -476,7 +478,7 @@ HeroStr h_fixedbugs175avalueblockwhoselastiformatchleaves_word(int64_t h0_k) { H
     t12 = HERO_STR_LIT(hero_str_1d4996); h3_ret0 = t12; goto hero_bb10; hero_bb9:
 #line 184
     t13 = HERO_STR_LIT(hero_str_188c0f4b); h3_ret0 = t13; goto hero_bb10; hero_bb10:
-#line 480 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 482 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t16 = h3_ret0;
     hero_str_incref(t16);
     hero_str_release_at(&h2_r0);
@@ -501,7 +503,7 @@ h_fixedbugs175avalueblockwhoselastiformatchleaves_Pair h_fixedbugs175avalueblock
     t8 = ((__INT64_TYPE__)1); t9 = ((__INT64_TYPE__)5); t10 = (h_fixedbugs175avalueblockwhoselastiformatchleaves_Pair){.f_first = t8, .f_second = t9}; h4_ret0 = t10; goto hero_bb8; hero_bb7:
 #line 194
     t11 = ((__INT64_TYPE__)0); t12 = ((__INT64_TYPE__)0); t13 = (h_fixedbugs175avalueblockwhoselastiformatchleaves_Pair){.f_first = t11, .f_second = t12}; h4_ret0 = t13; goto hero_bb8; hero_bb8:
-#line 505 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 507 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t19 = h4_ret0;
     return t19;
 }
@@ -522,7 +524,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_shade(h_fixedbugs175av
     t8 = ((__INT64_TYPE__)3); h3_ret0 = t8; goto hero_bb8; hero_bb7:
 #line 207
     t9 = ((__INT64_TYPE__)4); h3_ret0 = t9; goto hero_bb8; hero_bb8:
-#line 526 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 528 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t12 = h3_ret0;
     return t12;
 }
@@ -545,7 +547,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_exits_or_returns(int64
     t8 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero", "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.exits_or_returns", 215, 17}; h_library_exit(t8, &hero_here); } hero_unreachable(); goto hero_bb5; hero_bb7:
 #line 217
     t9 = ((__INT64_TYPE__)2); h5_ret0 = t9; goto hero_bb8; hero_bb8:
-#line 549 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 551 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t13 = h5_ret0;
     return t13;
 }
@@ -570,7 +572,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_every_arm_exits(int64_
 #line 226
     t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero", "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.every_arm_exits", 226, 22}; h_library_exit(t9, &hero_here); } hero_unreachable(); goto hero_bb5; hero_bb7: goto hero_bb8; hero_bb8:
     t10 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero", "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.every_arm_exits", 227, 22}; h_library_exit(t10, &hero_here); } hero_unreachable(); goto hero_bb5;
-#line 574 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 576 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
 }
 
 #line 232 "tests/golden/run/fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero"
@@ -592,7 +594,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_loops_or_returns(int64
 #line 236
     t8 = true; if (t8) goto hero_bb9; else goto hero_bb10; hero_bb9:
     t9 = ((__INT64_TYPE__)0); hero_print_int(t9); hero_print_end(); goto hero_bb8; hero_bb10: goto hero_bb5; hero_bb11:
-#line 596 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 598 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t14 = h5_ret0;
     return t14;
 }
@@ -615,7 +617,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_checked_ends(int64_t h
     t8 = HERO_STR_LIT(hero_str_b928f19); t9 = false; if (t9) goto hero_bb8; else goto hero_bb9; hero_bb7:
 #line 250
     t10 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero", "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.checked_ends", 250, 17}; h_library_exit(t10, &hero_here); } hero_unreachable(); goto hero_bb5; hero_bb8: goto hero_bb5; hero_bb9:
-#line 619 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 621 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     hero_panic_assert_at(t8, "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.hero", "fixedbugs-175-a-value-block-whose-last-if-or-match-leaves.checked_ends", 248, 24);
     hero_unreachable();
 }
@@ -647,7 +649,7 @@ int64_t h_fixedbugs175avalueblockwhoselastiformatchleaves_three_deep(int64_t h0_
 #line 261
     t13 = ((__INT64_TYPE__)1); h8_ret0 = t13; goto hero_bb13; hero_bb11: goto hero_bb12; hero_bb12:
     t14 = ((__INT64_TYPE__)2); h8_ret0 = t14; goto hero_bb13; hero_bb13:
-#line 651 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 653 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     t19 = h8_ret0;
     return t19;
 }
@@ -682,18 +684,18 @@ void h_fixedbugs175avalueblockwhoselastiformatchleaves_main(void) { h_fixedbugs1
     t72 = ((__INT64_TYPE__)0); t73 = ((__INT64_TYPE__)0); t74 = ((__INT64_TYPE__)1); t75 = h_fixedbugs175avalueblockwhoselastiformatchleaves_three_deep(t72, t73, t74); hero_print_int(t75); hero_print_end();
     t76 = ((__INT64_TYPE__)0); t77 = ((__INT64_TYPE__)1); t78 = ((__INT64_TYPE__)0); t79 = h_fixedbugs175avalueblockwhoselastiformatchleaves_three_deep(t76, t77, t78); hero_print_int(t79); hero_print_end();
     t80 = ((__INT64_TYPE__)5); t81 = ((__INT64_TYPE__)0); t82 = ((__INT64_TYPE__)0); t83 = h_fixedbugs175avalueblockwhoselastiformatchleaves_three_deep(t80, t81, t82); hero_print_int(t83); hero_print_end();
-#line 686 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 688 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     hero_array_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     return;
 }
 
-#line 231 "<heroes library>"
+#line 234 "<heroes library>"
 void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7, t18; h_0opt_e201354 h2_status = {0}; HERO_NODEBUG h_0opt_e201354 h3_f0 = {0}, h6_own6 = {0}, t13, t14, t15, t19, t26, t27, t28; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t8, t9, t11, t12, t24, t25; HERO_NODEBUG int64_t t1, t2, t4, t5, t10, t16, t17, t23; HERO_NODEBUG HeroFailure t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
-#line 235
+#line 238
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 697 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 699 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -701,16 +703,16 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     h_0opt_e201354_release(hero_slot_escape(&h6_own6));
     return;
 hero_bb2:
-#line 232 "<heroes library>"
+#line 235 "<heroes library>"
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 709 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
+#line 711 "fixedbugs175avalueblockwhoselastiformatchleaves.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.exit", 231, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.exit", 234, 1};
     h_library_exit(h0_code, &hero_here);
 }
 HERO_TU_LOCAL _Bool h_fixedbugs175avalueblockwhoselastiformatchleaves_0Color_eq(const h_fixedbugs175avalueblockwhoselastiformatchleaves_Color *hero_a, const h_fixedbugs175avalueblockwhoselastiformatchleaves_Color *hero_b) {

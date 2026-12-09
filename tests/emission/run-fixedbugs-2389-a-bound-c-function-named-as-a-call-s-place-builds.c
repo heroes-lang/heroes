@@ -161,11 +161,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 
-#line 169 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
+#line 171 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
 #pragma clang diagnostic pop
 
 static inline __typeof__(hero_here) *hero_bound_hero_here(void) { return &hero_here; }
@@ -243,7 +245,7 @@ void h_fixedbugs2389aboundcfunctionnamedasacallsplacebuilds_main(void) { HeroMap
     t1 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.main", 24, 11}; t2 = (*hero_bound_hero_here())(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_here"); } hero_print_int(t2); hero_print_end();
     t3 = HERO_STR_LIT(hero_str_6bb5e50a); t4 = ((__INT64_TYPE__)21); t5 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.main", 25, 12}; hero_map_put_at(t5, &t3, &t4, &hero_here); } t18 = h2_own2; h2_own2 = t5; hero_map_decref(t18); t19 = h0_ages; hero_map_incref(t5); h0_ages = t5; hero_map_decref(t19);
     t6 = h0_ages; t7 = HERO_STR_LIT(hero_str_6bb5e50a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.main", 26, 20}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t6, &t7, &hero_here); if (hero_found == ((void *)0)) { t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t8.hero_as.hero_ok, hero_found); } } t20 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t20); t21 = h1_f0; h_0opt_e201354_retain(&t8); h1_f0 = t8; h_0opt_e201354_release(&t21); t9 = h1_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h1_f0; t16 = t15.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.main", 26, 11}; t17 = found(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "found"); } hero_print_int(t17); hero_print_end();
-#line 247 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
+#line 249 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
     hero_map_release_at(&h0_ages);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     hero_map_release_at(&h2_own2);
@@ -252,7 +254,7 @@ void h_fixedbugs2389aboundcfunctionnamedasacallsplacebuilds_main(void) { HeroMap
 hero_bb2:
 #line 26 "tests/golden/run/fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.hero"
     t13 = h1_f0; t14 = t13.hero_as.hero_err;
-#line 256 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
+#line 258 "fixedbugs2389aboundcfunctionnamedasacallsplacebuilds.c"
     hero_panic_must_at(t14, "fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds.main", 26, 20);
     hero_unreachable();
 }

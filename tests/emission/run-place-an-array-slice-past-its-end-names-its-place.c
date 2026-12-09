@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "placeanarrayslicepastitsendnamesitsplace.c"
+#line 55 "placeanarrayslicepastitsendnamesitsplace.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "placeanarrayslicepastitsendnamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "placeanarrayslicepastitsendnamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -110,7 +112,7 @@ void h_placeanarrayslicepastitsendnamesitsplace_main(void) { HeroArrayHeader * h
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t15 = h1_own1; h1_own1 = t4; hero_array_decref(t15); t16 = h0_xs; hero_array_incref(t4); h0_xs = t4; hero_array_decref(t16);
     t5 = h0_xs; t6 = ((__INT64_TYPE__)0); t7 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-an-array-slice-past-its-end-names-its-place.hero", "place-an-array-slice-past-its-end-names-its-place.main", 6, 11}; t8 = hero_array_slice_at(t5, t6, t7, &hero_here); } t17 = h2_own2; h2_own2 = t8; hero_array_decref(t17); t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); hero_print_int(t9); hero_print_end();
     t10 = h0_xs; t11 = ((__INT64_TYPE__)2); t12 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-an-array-slice-past-its-end-names-its-place.hero", "place-an-array-slice-past-its-end-names-its-place.main", 7, 11}; t13 = hero_array_slice_at(t10, t11, t12, &hero_here); } t18 = h3_own3; h3_own3 = t13; hero_array_decref(t18); t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); hero_print_int(t14); hero_print_end();
-#line 114 "placeanarrayslicepastitsendnamesitsplace.c"
+#line 116 "placeanarrayslicepastitsendnamesitsplace.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);

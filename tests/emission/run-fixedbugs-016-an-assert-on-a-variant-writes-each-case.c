@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_36613ec7, "s == t");
 
-#line 55 "fixedbugs016anassertonavariantwriteseachcase.c"
+#line 57 "fixedbugs016anassertonavariantwriteseachcase.c"
 typedef enum h_fixedbugs016anassertonavariantwriteseachcase_0Shape_tag {
     h_fixedbugs016anassertonavariantwriteseachcase_0Shape_tag_circle = 0,
     h_fixedbugs016anassertonavariantwriteseachcase_0Shape_tag_square = 1,
@@ -109,9 +111,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 115 "fixedbugs016anassertonavariantwriteseachcase.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 117 "fixedbugs016anassertonavariantwriteseachcase.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs016anassertonavariantwriteseachcase_0Shape_c_circle_eq(const h_fixedbugs016anassertonavariantwriteseachcase_0Shape_c_circle *hero_a, const h_fixedbugs016anassertonavariantwriteseachcase_0Shape_c_circle *hero_b);
@@ -142,7 +144,7 @@ void h_fixedbugs016anassertonavariantwriteseachcase_main(void) { h_fixedbugs016a
     t1 = 0x1.4p+1; t2 = (h_fixedbugs016anassertonavariantwriteseachcase_Shape){.hero_tag = h_fixedbugs016anassertonavariantwriteseachcase_0Shape_tag_circle, .hero_as.hero_c_circle = {.f_r = t1}}; h0_s = t2;
     t3 = ((__INT64_TYPE__)4); t4 = (h_fixedbugs016anassertonavariantwriteseachcase_Shape){.hero_tag = h_fixedbugs016anassertonavariantwriteseachcase_0Shape_tag_square, .hero_as.hero_c_square = {.f_side = t3}}; h1_t = t4;
     t5 = HERO_STR_LIT(hero_str_36613ec7); t6 = h0_s; t7 = h1_t; t8 = h_fixedbugs016anassertonavariantwriteseachcase_0Shape_eq(&t6, &t7); if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: return; hero_bb2:
-#line 146 "fixedbugs016anassertonavariantwriteseachcase.c"
+#line 148 "fixedbugs016anassertonavariantwriteseachcase.c"
     hero_panic_assert_shown_at(t5, h_0show_6936ea81, &t6, &t7, 1, "fixedbugs-016-an-assert-on-a-variant-writes-each-case.hero", "fixedbugs-016-an-assert-on-a-variant-writes-each-case.main", 16, 12);
     hero_unreachable();
 }

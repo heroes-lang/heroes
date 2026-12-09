@@ -182,7 +182,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -233,9 +235,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 239 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 241 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_0Kept_eq(const Kept *hero_a, const Kept *hero_b);
@@ -267,7 +269,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 25 "tests/golden/run/fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero"
 Kept h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_made(int64_t h0_n) { HERO_NODEBUG uint8_t t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG Kept t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); t2 = h0_n; t3 = (Kept){.c = t1, .n = t2}; return t3;
-#line 271 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
+#line 273 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero"
@@ -281,7 +283,7 @@ void h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_main(void) {
     t4 = ((__INT64_TYPE__)3); t5 = h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_made(t4); h0_k = t5; hero_pad_fill(&h0_k, sizeof(Kept), 1, hero_pad_g_0, hero_pad_n_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero", "fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.main", 32, 11}; t6 = padding_set(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "padding_set"); } hero_print_int(t6); hero_print_end();
     t7 = h0_k.n; hero_print_int(t7); hero_print_end(); hero_lend_local_give(hero_lend_h0_k); return;
-#line 285 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
+#line 287 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
 }
 #undef h0_k
 HERO_TU_LOCAL _Bool h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_0Kept_eq(const Kept *hero_a, const Kept *hero_b) {

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_724ebcab, "step ");
 HERO_STR_STATIC(hero_str_926403c, " ended first of those running, its answer ");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_7b7f82ea, " steps in the order they ended, the slow one
 HERO_STR_STATIC(hero_str_1de9ff13, " ended again");
 HERO_STR_STATIC(hero_str_331b60c7, "asked without waiting, none has ended since: ");
 
-#line 59 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 61 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
 typedef struct h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_Step {
     int64_t f_id;
     HeroMail * f_held;
@@ -106,9 +108,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 112 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 114 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_0Step_retain(const h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_Step *hero_v);
@@ -151,7 +153,7 @@ int64_t h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_run_step(h_threa
     t4 = h0_s.f_held; t5 = ((__INT64_TYPE__)0); t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.run_step", 18, 39); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.run_step", 18, 13}; t8 = *(h_0opt_e201354 *)__builtin_memset(&t8, 0, sizeof t8); t8.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t4, &t8.hero_as.hero_ok, t7, &hero_here); if (hero_answer != 0) t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t29 = h4_own4; h4_own4 = t8; h_0opt_e201354_release(&t29); t30 = h1_f0; h_0opt_e201354_retain(&t8); h1_f0 = t8; h_0opt_e201354_release(&t30); t9 = h1_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)1); t12 = t10 == t11; goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
 #line 20
     t24 = h0_s.f_id; t25 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t24, t25, &t26)) hero_panic_overflow_at("threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.run_step", 20, 12);
-#line 155 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 157 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f1));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
@@ -160,7 +162,7 @@ int64_t h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_run_step(h_threa
 hero_bb5:
 #line 19 "tests/golden/run/threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero"
     t20 = h2_f1; t21 = t20.hero_as.hero_err;
-#line 164 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 166 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     hero_panic_must_at(t21, "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.run_step", 19, 5);
     hero_unreachable();
 }
@@ -183,7 +185,7 @@ void h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_main(void) { HeroMa
     t24 = h4_next; t25 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t24, t25, &t26)) hero_panic_overflow_at("threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 31, 16); h4_next = t26; goto hero_bb1; hero_bb5:
 #line 30
     t20 = h5_f0; t21 = t20.hero_as.hero_err;
-#line 187 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 189 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     hero_panic_must_at(t21, "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 30, 25);
     hero_unreachable();
 hero_bb6:
@@ -200,7 +202,7 @@ hero_bb6:
     t46 = h9_ended; t47 = h2_running; t48 = h9_ended; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 39, 72}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t47, &t48, &hero_here); if (hero_found == ((void *)0)) { t49 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t49 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_thread)(&t49.hero_as.hero_ok, hero_found); } } t142 = h24_own24; h24_own24 = t49; h_0opt_16d320dd_release(&t142); t143 = h10_f2; h_0opt_16d320dd_retain(&t49); h10_f2 = t49; h_0opt_16d320dd_release(&t143); t50 = h10_f2; t51 = t50.hero_tag; t52 = ((__INT64_TYPE__)0); t53 = t51 == t52; if (t53) goto hero_bb11; else goto hero_bb12; hero_bb10:
 #line 37
     t39 = h8_f1; t40 = t39.hero_as.hero_err;
-#line 204 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 206 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     hero_panic_must_at(t40, "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 37, 17);
     hero_unreachable();
 hero_bb11:
@@ -211,7 +213,7 @@ hero_bb11:
     t69 = h4_next; t70 = h3_total; t71 = t69 < t70; if (t71) goto hero_bb14; else goto hero_bb15; hero_bb12:
 #line 39
     t54 = h10_f2; t55 = t54.hero_as.hero_err;
-#line 215 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 217 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     hero_panic_must_at(t55, "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 39, 72);
     hero_unreachable();
 hero_bb13:
@@ -226,13 +228,13 @@ hero_bb14:
     t87 = h4_next; t88 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t87, t88, &t89)) hero_panic_overflow_at("threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 44, 20); h4_next = t89; goto hero_bb13; hero_bb17:
 #line 43
     t83 = h11_f3; t84 = t83.hero_as.hero_err;
-#line 230 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 232 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     hero_panic_must_at(t84, "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 43, 29);
     hero_unreachable();
 hero_bb18:
 #line 46 "tests/golden/run/threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero"
     t95 = h1_held; t96 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 46, 13}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t95, h_0put_1b9a87, ((void *)0), (void *)&t96, &hero_here); t97 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t152 = h32_own32; h32_own32 = t97; h_0opt_a8ea2_release(&t152); t153 = h12_f4; h_0opt_a8ea2_retain(&t97); h12_f4 = t97; h_0opt_a8ea2_release(&t153); t98 = h12_f4; t99 = t98.hero_tag; t100 = ((__INT64_TYPE__)0); t101 = t99 == t100; if (t101) goto hero_bb20; else goto hero_bb21; hero_bb19: goto hero_bb13; hero_bb20: goto hero_bb13; hero_bb21: t102 = h12_f4; t103 = t102.hero_as.hero_err;
-#line 236 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 238 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
     hero_panic_must_at(t103, "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero", "threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.main", 46, 13);
     hero_unreachable();
 hero_bb22:
@@ -273,7 +275,7 @@ hero_bb23:
 #line 51 "tests/golden/run/threads-a-pool-refills-the-slot-of-whichever-worker-ended-first.hero"
     t114 = h13_s0; t115 = t114.hero_as.hero_ok; h14_n = t115; t116 = h14_n; t117 = HERO_STR_LIT(hero_str_724ebcab); t118 = hero_int_to_str(t116); t154 = h33_own33; h33_own33 = t118; hero_str_decref(t154); t119 = HERO_STR_LIT(hero_str_1de9ff13); t120 = hero_str_concat(t117, t118); t155 = h34_own34; h34_own34 = t120; hero_str_decref(t155); t121 = hero_str_concat(t120, t119); t156 = h35_own35; h35_own35 = t121; hero_str_decref(t156); hero_print_str(t121); hero_print_end(); goto hero_bb22; hero_bb24:
     t122 = h13_s0; t123 = t122.hero_as.hero_err; t157 = h15_e; hero_failure_retain(&t123); h15_e = t123; hero_failure_release(&t157); t124 = h15_e.hero_code; t125 = HERO_STR_LIT(hero_str_331b60c7); t126 = hero_str_concat(t125, t124); t158 = h36_own36; h36_own36 = t126; hero_str_decref(t158); hero_print_str(t126); hero_print_end(); goto hero_bb22;
-#line 277 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
+#line 279 "threadsapoolrefillstheslotofwhicheverworkerendedfirst.c"
 }
 HERO_TU_LOCAL void h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_0Step_retain(const h_threadsapoolrefillstheslotofwhicheverworkerendedfirst_Step *hero_v) {
     hero_mail_incref(hero_v->f_held);

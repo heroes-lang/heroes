@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
+#line 55 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -113,7 +115,7 @@ int64_t h_fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel_sum_to
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level.hero", "fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level.sum_to", 16, 22); t8 = h1_acc; t9 = h0_n; if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level.hero", "fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level.sum_to", 16, 34); t11 = h_fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel_sum_to(t7, t10); h2_ret0 = t11; goto hero_bb4; hero_bb2:
 #line 15
     t4 = h1_acc; h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 117 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
+#line 119 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
     t12 = h2_ret0;
     return t12;
 }
@@ -121,7 +123,7 @@ int64_t h_fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel_sum_to
 #line 18 "tests/golden/run/fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level.hero"
 void h_fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel_main(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)20000); t2 = ((__INT64_TYPE__)0); t3 = h_fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel_sum_to(t1, t2); hero_print_int(t3); hero_print_end(); return;
-#line 125 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
+#line 127 "fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

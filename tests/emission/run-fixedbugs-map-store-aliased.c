@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 56 "fixedbugsmapstorealiased.c"
+#line 58 "fixedbugsmapstorealiased.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugsmapstorealiased.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugsmapstorealiased.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -117,7 +119,7 @@ void h_fixedbugsmapstorealiased_main(void) { HeroMapHeader * h0_m = {0}; HeroMap
     t7 = h1_n; t8 = hero_map_len(t7); hero_print_int(t8); hero_print_end();
     t9 = h0_m; t10 = hero_map_len(t9); hero_print_int(t10); hero_print_end();
     t11 = h1_n; t12 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-map-store-aliased.hero", "fixedbugs-map-store-aliased.main", 38, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t11, &t12, &hero_here); if (hero_found == ((void *)0)) { t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t13.hero_as.hero_ok, hero_found); } } t25 = h5_own5; h5_own5 = t13; h_0opt_e201354_release(&t25); t26 = h2_f0; h_0opt_e201354_retain(&t13); h2_f0 = t13; h_0opt_e201354_release(&t26); t14 = h2_f0; t15 = t14.hero_tag; t16 = ((__INT64_TYPE__)0); t17 = t15 == t16; if (t17) goto hero_bb1; else goto hero_bb2; hero_bb1: t18 = h2_f0; t19 = t18.hero_as.hero_ok; h3_r0 = t19; goto hero_bb3; hero_bb2: t20 = ((__INT64_TYPE__)-1); h3_r0 = t20; goto hero_bb3; hero_bb3: t21 = h3_r0; hero_print_int(t21); hero_print_end();
-#line 121 "fixedbugsmapstorealiased.c"
+#line 123 "fixedbugsmapstorealiased.c"
     hero_map_release_at(&h0_m);
     hero_map_release_at(&h1_n);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));

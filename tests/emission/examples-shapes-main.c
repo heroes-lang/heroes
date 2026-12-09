@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_23, "#");
 HERO_STR_STATIC(hero_str_a, "\n");
 
-#line 56 "main.c"
+#line 58 "main.c"
 typedef struct h_geompoint_Point {
     int64_t f_x;
     int64_t f_y;
@@ -101,9 +103,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 107 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 109 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const h_geompoint_Point *hero_b);
@@ -147,7 +149,7 @@ void h_main_main(void) { h_geompoint_Point h0_corner; h_geompoint_Point h1_far; 
 #line 38
     t20 = h_scale_factor(); hero_print_int(t20); hero_print_end();
     t21 = h_renderscale_factor(); hero_print_int(t21); hero_print_end();
-#line 151 "main.c"
+#line 153 "main.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return;
@@ -156,13 +158,13 @@ void h_main_main(void) { h_geompoint_Point h0_corner; h_geompoint_Point h1_far; 
 #line 10 "examples/shapes/geom/area.hero"
 int64_t h_geomarea_rect(h_geompoint_Point h0_a, h_geompoint_Point h1_b) { HERO_NODEBUG h_geompoint_Point t1, t2, t4, t5; HERO_NODEBUG int64_t t3, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = h_geompoint_span(t1, t2); t4 = h0_a; t5 = h1_b; t6 = h_geomarea_height(t4, t5); if (__builtin_mul_overflow(t3, t6, &t7)) hero_panic_overflow_at("geom/area.hero", "area.rect", 11, 12); return t7;
-#line 160 "main.c"
+#line 162 "main.c"
 }
 
 #line 13 "examples/shapes/geom/area.hero"
 int64_t h_geomarea_perimeter(h_geompoint_Point h0_a, h_geompoint_Point h1_b) { HERO_NODEBUG int64_t t1, t4, t7, t8, t9; HERO_NODEBUG h_geompoint_Point t2, t3, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = h0_a; t3 = h1_b; t4 = h_geompoint_span(t2, t3); t5 = h0_a; t6 = h1_b; t7 = h_geomarea_height(t5, t6); if (__builtin_add_overflow(t4, t7, &t8)) hero_panic_overflow_at("geom/area.hero", "area.perimeter", 14, 17); if (__builtin_mul_overflow(t1, t8, &t9)) hero_panic_overflow_at("geom/area.hero", "area.perimeter", 14, 12); return t9;
-#line 166 "main.c"
+#line 168 "main.c"
 }
 
 #line 18 "examples/shapes/geom/area.hero"
@@ -170,7 +172,7 @@ int64_t h_geomarea_height(h_geompoint_Point h0_a, h_geompoint_Point h1_b) { h_ge
     t1 = h0_a.f_y; t2 = h0_a.f_x; t3 = (h_geompoint_Point){.f_x = t1, .f_y = t2}; h2_swapped_a = t3;
     t4 = h1_b.f_y; t5 = h1_b.f_x; t6 = (h_geompoint_Point){.f_x = t4, .f_y = t5}; h3_swapped_b = t6;
     t7 = h2_swapped_a; t8 = h3_swapped_b; t9 = h_geompoint_span(t7, t8); return t9;
-#line 174 "main.c"
+#line 176 "main.c"
 }
 
 #line 14 "examples/shapes/geom/point.hero"
@@ -182,7 +184,7 @@ int64_t h_geompoint_span(h_geompoint_Point h0_from, h_geompoint_Point h1_to) { i
     t10 = h2_dx; h3_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 18
     t7 = ((__INT64_TYPE__)0); t8 = h2_dx; if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("geom/point.hero", "point.span", 18, 16); h3_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 186 "main.c"
+#line 188 "main.c"
     t11 = h3_ret0;
     return t11;
 }
@@ -192,7 +194,7 @@ HeroStr h_renderascii_bar(int64_t h0_width) { h_geompoint_Point h1_origin; h_geo
     t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)0); t3 = (h_geompoint_Point){.f_x = t1, .f_y = t2}; h1_origin = t3;
     t4 = h0_width; t5 = ((__INT64_TYPE__)0); t6 = (h_geompoint_Point){.f_x = t4, .f_y = t5}; h2_tip = t6;
     t7 = HERO_STR_LIT(hero_str_23); t8 = h1_origin; t9 = h2_tip; t10 = h_geompoint_span(t8, t9); if (t10 >= 0LL) { t11 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t10}; } else { t11 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h4_own4; h4_own4 = t11; h_0opt_fbbb698_release(&t21); t22 = h3_f0; h_0opt_fbbb698_retain(&t11); h3_f0 = t11; h_0opt_fbbb698_release(&t22); t12 = h3_f0; t13 = t12.hero_tag; t14 = ((__INT64_TYPE__)0); t15 = t13 == t14; if (t15) goto hero_bb1; else goto hero_bb2; hero_bb1: t18 = h3_f0; t19 = t18.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"render/ascii.hero", "ascii.bar", 17, 12}; t20 = hero_str_repeat_at(t7, t19, &hero_here); } t23 = h5_own5; h5_own5 = t20; hero_str_decref(t23);
-#line 196 "main.c"
+#line 198 "main.c"
     hero_str_incref(t20);
     h_0opt_fbbb698_release(hero_slot_escape(&h3_f0));
     h_0opt_fbbb698_release(hero_slot_escape(&h4_own4));
@@ -201,7 +203,7 @@ HeroStr h_renderascii_bar(int64_t h0_width) { h_geompoint_Point h1_origin; h_geo
 hero_bb2:
 #line 17 "examples/shapes/render/ascii.hero"
     t16 = h3_f0; t17 = t16.hero_as.hero_err;
-#line 205 "main.c"
+#line 207 "main.c"
     hero_panic_must_at(t17, "render/ascii.hero", "ascii.bar", 17, 23);
     hero_unreachable();
 }
@@ -216,7 +218,7 @@ HeroStr h_renderascii_frame(int64_t h0_width, int64_t h1_height) { HeroArrayHead
     t12 = h3_at; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("render/ascii.hero", "ascii.frame", 25, 14); h3_at = t14; goto hero_bb1; hero_bb3:
 #line 27
     t15 = h2_rows; t16 = HERO_STR_LIT(hero_str_a); t17 = hero_str_join(t15, t16); t22 = h7_own7; h7_own7 = t17; hero_str_decref(t22);
-#line 220 "main.c"
+#line 222 "main.c"
     hero_str_incref(t17);
     hero_array_release_at(&h2_rows);
     hero_str_release_at(&h4_own4);
@@ -229,19 +231,19 @@ HeroStr h_renderascii_frame(int64_t h0_width, int64_t h1_height) { HeroArrayHead
 #line 35 "examples/shapes/render/ascii.hero"
 int64_t h_renderascii_scaled(int64_t h0_width) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_width; t2 = h_scale_factor(); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("render/ascii.hero", "ascii.scaled", 36, 12); return t3;
-#line 233 "main.c"
+#line 235 "main.c"
 }
 
 #line 12 "examples/shapes/render/scale.hero"
 int64_t h_renderscale_factor(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); return t1;
-#line 239 "main.c"
+#line 241 "main.c"
 }
 
 #line 19 "examples/shapes/scale.hero"
 int64_t h_scale_factor(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)10); return t1;
-#line 245 "main.c"
+#line 247 "main.c"
 }
 HERO_TU_LOCAL _Bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const h_geompoint_Point *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

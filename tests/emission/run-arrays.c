@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_63, "c");
 HERO_STR_STATIC(hero_str_64, "d");
 
-#line 58 "arrays.c"
+#line 60 "arrays.c"
 typedef struct h_arrays_Point {
     int64_t f_x;
     int64_t f_y;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "arrays.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "arrays.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_arrays_0Point_eq(const h_arrays_Point *hero_a, const h_arrays_Point *hero_b);
@@ -145,7 +147,7 @@ int64_t h_arrays_total(HeroArrayHeader * h0_xs) { int64_t h1_sum; HERO_NODEBUG H
     t14 = h3_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("arrays.hero", "arrays.total", 28, 9); h3_i0 = t16; goto hero_bb1; hero_bb4:
 #line 31
     t17 = h1_sum;
-#line 149 "arrays.c"
+#line 151 "arrays.c"
     hero_array_release_at(&h2_xs0);
     return t17;
 }
@@ -171,7 +173,7 @@ void h_arrays_main(void) { HeroArrayHeader * h0_xs = {0}; HeroArrayHeader * h1_w
     t70 = h0_xs; t71 = ((__INT64_TYPE__)5); t72 = hero_array_push(t70, &t71); t101 = h18_own18; h18_own18 = t72; hero_array_decref(t101); t102 = h4_more; hero_array_incref(t72); h4_more = t72; hero_array_decref(t102);
     t73 = h4_more; t74 = ((void)(t73 == ((void *)0) ? ((void)hero_array_len(t73), hero_unreachable()) : (void)0), t73->len); t75 = h0_xs; t76 = ((void)(t75 == ((void *)0) ? ((void)hero_array_len(t75), hero_unreachable()) : (void)0), t75->len); hero_print_int(t74); hero_print_int(t76); hero_print_end();
     t77 = h0_xs; t78 = ((__INT64_TYPE__)1); t79 = ((__INT64_TYPE__)2); t80 = ((__INT64_TYPE__)3); t81 = ((__INT64_TYPE__)4); t82 = hero_array_new(&hero_desc_int, 4); hero_array_push_owned(&t82, &t78); hero_array_push_owned(&t82, &t79); hero_array_push_owned(&t82, &t80); hero_array_push_owned(&t82, &t81); t103 = h19_own19; h19_own19 = t82; hero_array_decref(t103); t83 = hero_array_eq(t77, t82); hero_print_bool(t83); hero_print_end();
-#line 175 "arrays.c"
+#line 177 "arrays.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_words);
     hero_array_release_at(&h2_ps);

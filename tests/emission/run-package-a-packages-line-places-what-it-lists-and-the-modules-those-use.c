@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5f3ae4b4, "one,two");
 
-#line 55 "main.c"
+#line 57 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -113,7 +115,7 @@ int64_t h_1kittextinternalscan_first_at(HeroStr h0_line, uint8_t h1_mark);
 #line 6 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5f3ae4b4); t2 = h_1kitcsv_first(t1); t3 = h0_own0; h0_own0 = t2; hero_str_decref(t3); hero_print_str(t2); hero_print_end();
-#line 117 "main.c"
+#line 119 "main.c"
     hero_str_release_at(&h0_own0);
     return;
 }
@@ -121,7 +123,7 @@ void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t2, t3; HERO_EN
 #line 5 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-a6bf7cb71e524775/csv.hero"
 HeroStr h_1kitcsv_first(HeroStr h0_line) { HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t3, t4; HERO_NODEBUG uint8_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_line; t2 = ((__UINT64_TYPE__)44); t3 = h_1kittext_before(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
-#line 125 "main.c"
+#line 127 "main.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     return t3;
@@ -130,7 +132,7 @@ HeroStr h_1kitcsv_first(HeroStr h0_line) { HERO_NODEBUG HeroStr h1_own1 = {0}, t
 #line 6 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-a6bf7cb71e524775/text.hero"
 HeroStr h_1kittext_before(HeroStr h0_line, uint8_t h1_mark) { HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t6, t7; HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG uint8_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_line; t2 = ((__INT64_TYPE__)0); t3 = h0_line; t4 = h1_mark; t5 = h_1kittextinternalscan_first_at(t3, t4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<kit>/text.hero", "text.before", 7, 12}; t6 = hero_str_slice_at(t1, t2, t5, &hero_here); } t7 = h2_own2; h2_own2 = t6; hero_str_decref(t7);
-#line 134 "main.c"
+#line 136 "main.c"
     hero_str_incref(t6);
     hero_str_release_at(&h2_own2);
     return t6;
@@ -146,7 +148,7 @@ int64_t h_1kittextinternalscan_first_at(HeroStr h0_line, uint8_t h1_mark) { HERO
     t17 = h0_line; t18 = hero_str_len(t17); h5_ret0 = t18; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 5
     t13 = h4_at; h5_ret0 = t13; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 150 "main.c"
+#line 152 "main.c"
     t19 = h5_ret0;
     return t19;
 }

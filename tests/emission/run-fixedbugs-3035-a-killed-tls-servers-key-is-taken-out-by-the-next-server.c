@@ -190,7 +190,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_418ffd71, "-----BEGIN CERTIFICATE-----\n");
 HERO_STR_STATIC(hero_str_20109e89, "MIIBpTCCAUygAwIBAgIBAjAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBIZXJvZXMg\n");
@@ -220,7 +222,7 @@ HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8")
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 224 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 226 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
 typedef struct h_0opt_fbbb698 {
     int64_t hero_tag;
     union {
@@ -281,9 +283,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 287 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 289 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_0Listener_eq(hero_tls_listener * const *hero_a, hero_tls_listener * const *hero_b);
@@ -313,6 +315,7 @@ hero_tls_listener * h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver
 void h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_serve(void);
 int64_t h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_next_server(int64_t h0_pid);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller);
@@ -321,7 +324,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void);
 #line 36 "tests/golden/run/fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero"
 HeroStr h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_CHAIN(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_418ffd71); t2 = HERO_STR_LIT(hero_str_20109e89); t3 = hero_str_concat(t1, t2); t22 = h0_own0; h0_own0 = t3; hero_str_decref(t22); t4 = HERO_STR_LIT(hero_str_28857f6d); t5 = hero_str_concat(t3, t4); t23 = h1_own1; h1_own1 = t5; hero_str_decref(t23); t6 = HERO_STR_LIT(hero_str_76752947); t7 = hero_str_concat(t5, t6); t24 = h2_own2; h2_own2 = t7; hero_str_decref(t24); t8 = HERO_STR_LIT(hero_str_5fee223b); t9 = hero_str_concat(t7, t8); t25 = h3_own3; h3_own3 = t9; hero_str_decref(t25); t10 = HERO_STR_LIT(hero_str_4fd60afa); t11 = hero_str_concat(t9, t10); t26 = h4_own4; h4_own4 = t11; hero_str_decref(t26); t12 = HERO_STR_LIT(hero_str_54b208e9); t13 = hero_str_concat(t11, t12); t27 = h5_own5; h5_own5 = t13; hero_str_decref(t27); t14 = HERO_STR_LIT(hero_str_1b4dc479); t15 = hero_str_concat(t13, t14); t28 = h6_own6; h6_own6 = t15; hero_str_decref(t28); t16 = HERO_STR_LIT(hero_str_39e498ff); t17 = hero_str_concat(t15, t16); t29 = h7_own7; h7_own7 = t17; hero_str_decref(t29); t18 = HERO_STR_LIT(hero_str_43da8b4b); t19 = hero_str_concat(t17, t18); t30 = h8_own8; h8_own8 = t19; hero_str_decref(t30); t20 = HERO_STR_LIT(hero_str_78d79ccb); t21 = hero_str_concat(t19, t20); t31 = h9_own9; h9_own9 = t21; hero_str_decref(t31);
-#line 325 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 328 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_str_incref(t21);
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -339,7 +342,7 @@ HeroStr h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_CHAIN(void)
 #line 39 "tests/golden/run/fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero"
 HeroStr h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_KEY(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_74d781ab); t2 = HERO_STR_LIT(hero_str_7cd4aeb8); t3 = hero_str_concat(t1, t2); t10 = h0_own0; h0_own0 = t3; hero_str_decref(t10); t4 = HERO_STR_LIT(hero_str_59235001); t5 = hero_str_concat(t3, t4); t11 = h1_own1; h1_own1 = t5; hero_str_decref(t11); t6 = HERO_STR_LIT(hero_str_500a5c0f); t7 = hero_str_concat(t5, t6); t12 = h2_own2; h2_own2 = t7; hero_str_decref(t12); t8 = HERO_STR_LIT(hero_str_2c1f2106); t9 = hero_str_concat(t7, t8); t13 = h3_own3; h3_own3 = t9; hero_str_decref(t13);
-#line 343 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 346 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_str_incref(t9);
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -360,7 +363,7 @@ void h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_main(void) { i
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.main", 47, 89}; t10 = on_windows(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "on_windows"); } t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; h1_b0 = t12; goto hero_bb5; hero_bb5: t13 = h1_b0; t14 = HERO_STR_LIT(hero_str_1edbb09b); t15 = hero_bool_to_str(t13); t28 = h3_own3; h3_own3 = t15; hero_str_decref(t28); t16 = hero_str_concat(t14, t15); t29 = h4_own4; h4_own4 = t16; hero_str_decref(t29); hero_print_str(t16); hero_print_end();
     t17 = h0_pid; t18 = h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_next_server(t17); t19 = HERO_STR_LIT(hero_str_26894b5f); t20 = hero_int_to_str(t18); t30 = h5_own5; h5_own5 = t20; hero_str_decref(t30); t21 = hero_str_concat(t19, t20); t31 = h6_own6; h6_own6 = t21; hero_str_decref(t31); hero_print_str(t21); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.main", 49, 62}; t22 = hero_os_pid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_os_pid"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.main", 49, 54}; t23 = keys_of(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keys_of"); } t24 = HERO_STR_LIT(hero_str_417e480a); t25 = hero_int_to_str(t23); t32 = h7_own7; h7_own7 = t25; hero_str_decref(t32); t26 = hero_str_concat(t24, t25); t33 = h8_own8; h8_own8 = t26; hero_str_decref(t33); hero_print_str(t26); hero_print_end(); goto hero_bb6; hero_bb6:
-#line 364 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 367 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_array_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -381,7 +384,7 @@ HeroArrayHeader * h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_b
     t12 = h2_at; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.bytes_of", 58, 14); h2_at = t14; goto hero_bb1; hero_bb3:
 #line 60
     t15 = h1_out;
-#line 385 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 388 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_array_incref(t15);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h3_own3);
@@ -401,7 +404,7 @@ hero_tls_listener * h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver
     t19 = h1_key; t20 = ((void)(t19 == ((void *)0) ? ((void)hero_array_len(t19), hero_unreachable()) : (void)0), t19->len); if (t20 >= 0LL) { t21 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t20}; } else { t21 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t41 = h9_own9; h9_own9 = t21; h_0opt_fbbb698_release(&t41); t42 = h3_f1; h_0opt_fbbb698_retain(&t21); h3_f1 = t21; h_0opt_fbbb698_release(&t42); t22 = h3_f1; t23 = t22.hero_tag; t24 = ((__INT64_TYPE__)0); t25 = t23 == t24; if (t25) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 71
     t15 = h2_f0; t16 = t15.hero_as.hero_err;
-#line 405 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 408 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_panic_must_at(t16, "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.listener", 71, 22);
     hero_unreachable();
 hero_bb3:
@@ -410,7 +413,7 @@ hero_bb3:
     t30 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.listener", 74, 20}; t31 = hero_str_lend_at(t30, &hero_here); }
 #line 67
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.listener", 67, 12}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const void *)0), void), "heroes-ffi-buffer hero_tls_listen chain 1507 1512 u8 const void *"); HERO_NODEBUG int64_t hero_lend_e8_2 = hero_lend_count_u64_at((uint64_t)(t18), "hero_tls_listen", "chain", &hero_here); HERO_NODEBUG void *hero_lend_b8_2 = hero_lend_take_at(h0_chain, hero_lend_e8_2, "hero_tls_listen", "chain", &hero_here); _Static_assert((__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const void *)0), void), "heroes-ffi-buffer hero_tls_listen key 1567 1570 u8 const void *"); HERO_NODEBUG int64_t hero_lend_e8_4 = hero_lend_count_u64_at((uint64_t)(t29), "hero_tls_listen", "key", &hero_here); HERO_NODEBUG void *hero_lend_b8_4 = hero_lend_take_at(h1_key, hero_lend_e8_4, "hero_tls_listen", "key", &hero_here); t32 = hero_tls_listen(hero_cstr_nonnull_at(t6, &hero_here), t7, (void *)hero_lend_b8_2, t18, (void *)hero_lend_b8_4, t29, hero_cstr_nonnull_at(t31, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_tls_listen"); hero_handle_acquired_at(t32, "hero_tls_close_listener", &hero_here); h1_key = hero_lend_give_at(h1_key, hero_lend_b8_4, hero_lend_e8_4, &hero_here); h0_chain = hero_lend_give_at(h0_chain, hero_lend_b8_2, hero_lend_e8_2, &hero_here); } }
-#line 414 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 417 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_array_release_at(&h0_chain);
     hero_array_release_at(&h1_key);
     h_0opt_fbbb698_release(hero_slot_escape(&h2_f0));
@@ -425,7 +428,7 @@ hero_bb3:
 hero_bb4:
 #line 73 "tests/golden/run/fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero"
     t26 = h3_f1; t27 = t26.hero_as.hero_err;
-#line 429 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 432 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_panic_must_at(t27, "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.listener", 73, 20);
     hero_unreachable();
 }
@@ -438,7 +441,7 @@ void h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_serve(void) { 
 #line 83
     t2 = h0_l; t3 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.serve", 83, 8}; t4 = !hero_handle_eq_at(t2, t3, &hero_here); } if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t5 = h0_l; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.serve", 84, 13}; { hero_handle_alive_at(t5, "the argument `l` of `hero_tls_close_listener`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "hero_tls_close_listener", ((void *)0), &hero_here); (void)hero_tls_close_listener(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_tls_close_listener"); if (hero_handle_ended(t5, hero_life_0_0) && h0_l == t5) h0_l = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 442 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 445 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
 }
 
 #line 88 "tests/golden/run/fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero"
@@ -451,58 +454,68 @@ int64_t h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_next_server
     t9 = h2_left; return t9; hero_bb2:
 #line 93
     t7 = h1_l; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.hero", "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.next_server", 93, 13}; { hero_handle_alive_at(t7, "the argument `l` of `hero_tls_close_listener`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "hero_tls_close_listener", ((void *)0), &hero_here); (void)hero_tls_close_listener(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_tls_close_listener"); if (hero_handle_ended(t7, hero_life_0_0) && h1_l == t7) h1_l = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 455 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 458 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
 }
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 460 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 463 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 468 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 480 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 491 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 
-#line 196 "<heroes library>"
+#line 199 "<heroes library>"
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader * h0_out = {0}; int64_t h1_i; h_0opt_f87774a h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_f0 = {0}, h5_f1 = {0}, h6_f2 = {0}, h8_own8 = {0}, h12_own12 = {0}, t8, t9, t10, t21, t23, t24, t28, t30, t34, t35, t39, t41, t50, t51, t52, t56, t57, t58, t59; h_0opt_f87774a h4_unread = {0}; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t47, *t48, *t49; HERO_NODEBUG HeroStr h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t14, t15, t17, t18, t19, t20, t31, t42, t53, t54, t55; HERO_NODEBUG int64_t t2, t3, t4, t6, t11, t12, t16, t25, t26, t36, t37, t44, t45, t46; HERO_NODEBUG _Bool t5, t13, t27, t38; HERO_NODEBUG const char *t7; HERO_NODEBUG HeroFailure t29, t40; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_str, 1); t48 = h7_own7; h7_own7 = t1; hero_array_decref(t48); t49 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t49);
     t2 = ((__INT64_TYPE__)0); h1_i = t2; goto hero_bb1; hero_bb1:
     t3 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t4 = hero_args_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_count"); } t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t7 = (const char *)hero_args_raw(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t8 = h_library_validated(t7, hero_caller); t50 = h8_own8; h8_own8 = t8; h_0opt_f87774a_release(&t50); t51 = h2_text; h_0opt_f87774a_retain(&t8); h2_text = t8; h_0opt_f87774a_release(&t51);
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
-#line 207
+#line 210
     t47 = h0_out;
-#line 506 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 519 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -518,27 +531,27 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     h_0opt_f87774a_release(hero_slot_escape(&h12_own12));
     return t47;
 hero_bb4:
-#line 206 "<heroes library>"
+#line 209 "<heroes library>"
     t44 = h1_i; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t46; goto hero_bb1; hero_bb5:
-#line 202
+#line 205
     t14 = HERO_STR_LIT(hero_str_34624695); t15 = HERO_STR_LIT(hero_str_5ffd8fa5); t16 = h1_i; t17 = hero_int_to_str(t16); t53 = h9_own9; h9_own9 = t17; hero_str_decref(t53); t18 = hero_str_concat(t15, t17); t54 = h10_own10; h10_own10 = t18; hero_str_decref(t54); t19 = HERO_STR_LIT(hero_str_14b8f7ca); t20 = hero_str_concat(t18, t19); t55 = h11_own11; h11_own11 = t20; hero_str_decref(t55); hero_str_incref(t14); hero_str_incref(t20); t21 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t20}}; t56 = h12_own12; h12_own12 = t21; h_0opt_f87774a_release(&t56); t57 = h4_unread; h_0opt_f87774a_retain(&t21); h4_unread = t21; h_0opt_f87774a_release(&t57);
     t23 = h4_unread; t58 = h5_f1; h_0opt_f87774a_retain(&t23); h5_f1 = t23; h_0opt_f87774a_release(&t58); t24 = h5_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb7; else goto hero_bb8; hero_bb6:
-#line 205
+#line 208
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
-#line 203
+#line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 531 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 544 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
-#line 205 "<heroes library>"
+#line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 537 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
+#line 550 "fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 196, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 199, 1};
     return h_library_args(&hero_here);
 }
 HERO_TU_LOCAL _Bool h_fixedbugs3035akilledtlsserverskeyistakenoutbythenextserver_0Listener_eq(hero_tls_listener * const *hero_a, hero_tls_listener * const *hero_b) {

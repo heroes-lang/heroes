@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_f1c9872, "pear");
 HERO_STR_STATIC(hero_str_35d19427, "apple");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_e722bc8, "kiwi");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_7e2df552, "banana");
 
-#line 60 "fixedbugs2274acopywrittenkeepstheorderitwascopiedwith.c"
+#line 62 "fixedbugs2274acopywrittenkeepstheorderitwascopiedwith.c"
 typedef struct h_fixedbugs2274acopywrittenkeepstheorderitwascopiedwith_Shelf {
     HeroMapHeader * f_books;
 } h_fixedbugs2274acopywrittenkeepstheorderitwascopiedwith_Shelf;
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "fixedbugs2274acopywrittenkeepstheorderitwascopiedwith.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "fixedbugs2274acopywrittenkeepstheorderitwascopiedwith.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs2274acopywrittenkeepstheorderitwascopiedwith_0Shelf_retain(const h_fixedbugs2274acopywrittenkeepstheorderitwascopiedwith_Shelf *hero_v);
@@ -135,7 +137,7 @@ void h_fixedbugs2274acopywrittenkeepstheorderitwascopiedwith_main(void) { HeroMa
     t28 = h3_t.f_books; t29 = hero_map_keys(t28); t65 = h12_own12; h12_own12 = t29; hero_array_decref(t65); t30 = HERO_STR_LIT(hero_str_20); t31 = hero_str_join(t29, t30); t66 = h13_own13; h13_own13 = t31; hero_str_decref(t66); hero_print_str(t31); hero_print_end();
 #line 23
     t32 = h0_m; t33 = HERO_STR_LIT(hero_str_1aebb8); t34 = ((__INT64_TYPE__)3); t35 = HERO_STR_LIT(hero_str_f1c9872); t36 = ((__INT64_TYPE__)1); t37 = HERO_STR_LIT(hero_str_35d19427); t38 = ((__INT64_TYPE__)2); t39 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-copy-written-keeps-the-order-it-was-copied-with.hero", "fixedbugs-2274-a-copy-written-keeps-the-order-it-was-copied-with.main", 23, 16}; hero_map_put_at(t39, &t33, &t34, &hero_here); hero_map_put_at(t39, &t35, &t36, &hero_here); hero_map_put_at(t39, &t37, &t38, &hero_here); } t67 = h14_own14; h14_own14 = t39; hero_map_decref(t67); t40 = hero_map_eq(t32, t39); t41 = HERO_STR_LIT(hero_str_20); t42 = h1_n; t43 = HERO_STR_LIT(hero_str_e722bc8); t44 = ((__INT64_TYPE__)4); t45 = HERO_STR_LIT(hero_str_35d19427); t46 = ((__INT64_TYPE__)2); t47 = HERO_STR_LIT(hero_str_1aebb8); t48 = ((__INT64_TYPE__)3); t49 = HERO_STR_LIT(hero_str_f1c9872); t50 = ((__INT64_TYPE__)1); t51 = hero_map_new(&hero_desc_str, &hero_desc_int, 4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-copy-written-keeps-the-order-it-was-copied-with.hero", "fixedbugs-2274-a-copy-written-keeps-the-order-it-was-copied-with.main", 23, 61}; hero_map_put_at(t51, &t43, &t44, &hero_here); hero_map_put_at(t51, &t45, &t46, &hero_here); hero_map_put_at(t51, &t47, &t48, &hero_here); hero_map_put_at(t51, &t49, &t50, &hero_here); } t68 = h15_own15; h15_own15 = t51; hero_map_decref(t68); t52 = hero_map_eq(t42, t51); hero_print_bool(t40); hero_print_str(t41); hero_print_bool(t52); hero_print_end();
-#line 139 "fixedbugs2274acopywrittenkeepstheorderitwascopiedwith.c"
+#line 141 "fixedbugs2274acopywrittenkeepstheorderitwascopiedwith.c"
     hero_map_release_at(&h0_m);
     hero_map_release_at(&h1_n);
     h_fixedbugs2274acopywrittenkeepstheorderitwascopiedwith_0Shelf_release(hero_slot_escape(&h2_s));

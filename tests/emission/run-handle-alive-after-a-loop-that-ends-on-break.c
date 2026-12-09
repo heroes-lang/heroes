@@ -172,12 +172,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_36f6e615, "kept through ");
 HERO_STR_STATIC(hero_str_21ae9a8f, " turns: ");
 
-#line 181 "handlealiveafteraloopthatendsonbreak.c"
+#line 183 "handlealiveafteraloopthatendsonbreak.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -229,9 +231,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 235 "handlealiveafteraloopthatendsonbreak.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 237 "handlealiveafteraloopthatendsonbreak.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_handlealiveafteraloopthatendsonbreak_0Node_eq(node * const *hero_a, node * const *hero_b);
@@ -269,7 +271,7 @@ void h_handlealiveafteraloopthatendsonbreak_main(void) { node * h0_n; _Bool h1_e
 #line 26
     t19 = HERO_STR_LIT(hero_str_36f6e615); t20 = h2_k; t21 = HERO_STR_LIT(hero_str_21ae9a8f); t22 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 26, 47}; hero_handle_alive_at(t22, "the argument `n` of `node_peek`", &hero_here); t23 = node_peek(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_peek"); } hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_int(t23); hero_print_end();
     t24 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 27, 9}; { hero_handle_alive_at(t24, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t24, "node_free", ((void *)0), &hero_here); (void)node_free(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t24, hero_life_0_0) && h0_n == t24) h0_n = hero_handle_dead(); } } goto hero_bb7; hero_bb9: goto hero_bb7;
-#line 273 "handlealiveafteraloopthatendsonbreak.c"
+#line 275 "handlealiveafteraloopthatendsonbreak.c"
 }
 HERO_TU_LOCAL _Bool h_handlealiveafteraloopthatendsonbreak_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

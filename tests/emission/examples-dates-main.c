@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7f352bd5, "bad_date");
 HERO_STR_STATIC(hero_str_800adfc, "no such date");
@@ -61,7 +63,7 @@ HERO_STR_STATIC(hero_str_2080896b, "Sunday");
 HERO_STR_STATIC(hero_str_2d, "-");
 HERO_STR_STATIC(hero_str_30, "0");
 
-#line 65 "main.c"
+#line 67 "main.c"
 typedef struct h_main_Date {
     int64_t f_year;
     int64_t f_month;
@@ -103,9 +105,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 109 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 111 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Date_eq(const h_main_Date *hero_a, const h_main_Date *hero_b);
@@ -147,7 +149,7 @@ _Bool h_main_is_leap(int64_t h0_year) { HERO_NODEBUG _Bool h1_ret0, t5, t6, t11,
     t13 = h0_year; t14 = ((__INT64_TYPE__)4); if (t14 == 0) hero_panic_at("division by zero", "main.hero", "main.is_leap", 39, 12); if (t13 == (-__INT64_MAX__ - 1) && t14 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.is_leap", 39, 12); t15 = t13 % t14; t16 = ((__INT64_TYPE__)0); t17 = t15 == t16; h1_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 37
     t12 = false; h1_ret0 = t12; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 151 "main.c"
+#line 153 "main.c"
     t18 = h1_ret0;
     return t18;
 }
@@ -216,7 +218,7 @@ int64_t h_main_days_in_month(int64_t h0_year, int64_t h1_month) { HERO_NODEBUG i
     t45 = ((__INT64_TYPE__)0);
 #line 48
     h4_r1 = t45; goto hero_bb7; hero_bb22:
-#line 220 "main.c"
+#line 222 "main.c"
     t47 = h5_ret0;
     return t47;
 }
@@ -231,7 +233,7 @@ int64_t h_main_days_in_year(int64_t h0_year) { HERO_NODEBUG int64_t h1_r0, t1, t
     t4 = ((__INT64_TYPE__)365);
 #line 54
     h1_r0 = t4; goto hero_bb1;
-#line 235 "main.c"
+#line 237 "main.c"
 }
 
 #line 59 "examples/dates/main.hero"
@@ -246,7 +248,7 @@ _Bool h_main_valid(h_main_Date h0_d) { HERO_NODEBUG _Bool h1_b0, h2_ret0, t3, t6
     t13 = h0_d.f_day; t14 = h0_d.f_year; t15 = h0_d.f_month; t16 = h_main_days_in_month(t14, t15); t17 = t13 <= t16; h2_ret0 = t17; goto hero_bb9; hero_bb7:
 #line 64
     t12 = false; h2_ret0 = t12; goto hero_bb9; hero_bb8: goto hero_bb6; hero_bb9:
-#line 250 "main.c"
+#line 252 "main.c"
     t18 = h2_ret0;
     return t18;
 }
@@ -265,7 +267,7 @@ h_0opt_e201354 h_main_day_of_year(h_main_Date h0_d) { int64_t h1_total; int64_t 
     t17 = h2_month; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("main.hero", "main.day_of_year", 78, 17); h2_month = t19; goto hero_bb4; hero_bb6:
 #line 80
     t20 = h1_total; t21 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t20}; t24 = h5_own5; h5_own5 = t21; h_0opt_e201354_release(&t24); h3_ret0 = t21; goto hero_bb7; hero_bb7:
-#line 269 "main.c"
+#line 271 "main.c"
     t22 = h3_ret0;
     h_0opt_e201354_retain(&t22);
     h_0opt_e201354_release(hero_slot_escape(&h4_own4));
@@ -282,7 +284,7 @@ h_0opt_e201354 h_main_days_before(h_main_Date h0_d) { HERO_NODEBUG h_0opt_e20135
     t26 = h3_years; t27 = ((__INT64_TYPE__)365); if (__builtin_mul_overflow(t26, t27, &t28)) hero_panic_overflow_at("main.hero", "main.days_before", 94, 15); t29 = h4_leaps; if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.days_before", 94, 15); t31 = h2_inside; if (__builtin_add_overflow(t30, t31, &t32)) hero_panic_overflow_at("main.hero", "main.days_before", 94, 15); t33 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t32, t33, &t34)) hero_panic_overflow_at("main.hero", "main.days_before", 94, 15); t35 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t34}; t39 = h7_own7; h7_own7 = t35; h_0opt_e201354_release(&t39); h5_ret0 = t35; goto hero_bb3; hero_bb2:
 #line 87
     t7 = h1_f0; t8 = t7.hero_as.hero_err; hero_failure_retain(&t8); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t8}; t40 = h8_own8; h8_own8 = t9; h_0opt_e201354_release(&t40); h5_ret0 = t9; goto hero_bb3; hero_bb3:
-#line 286 "main.c"
+#line 288 "main.c"
     t36 = h5_ret0;
     h_0opt_e201354_retain(&t36);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -302,7 +304,7 @@ h_0opt_e201354 h_main_between(h_main_Date h0_from, h_main_Date h1_to) { HERO_NOD
     t23 = h5_second; t24 = h3_first; if (__builtin_sub_overflow(t23, t24, &t25)) hero_panic_overflow_at("main.hero", "main.between", 99, 15); t26 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t25}; t33 = h10_own10; h10_own10 = t26; h_0opt_e201354_release(&t33); h6_ret0 = t26; goto hero_bb5; hero_bb4:
 #line 98
     t18 = h4_f1; t19 = t18.hero_as.hero_err; hero_failure_retain(&t19); t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t19}; t34 = h11_own11; h11_own11 = t20; h_0opt_e201354_release(&t34); h6_ret0 = t20; goto hero_bb5; hero_bb5:
-#line 306 "main.c"
+#line 308 "main.c"
     t27 = h6_ret0;
     h_0opt_e201354_retain(&t27);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -318,7 +320,7 @@ h_0opt_e201354 h_main_between(h_main_Date h0_from, h_main_Date h1_to) { HERO_NOD
 #line 104 "examples/dates/main.hero"
 h_0opt_e201354 h_main_weekday(h_main_Date h0_d) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_ret0 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t2, t3, t7, t9, t10, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_main_Date t1; HERO_NODEBUG int64_t t4, t5, t11, t12, t13; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_d; t2 = h_main_days_before(t1); t16 = h3_own3; h3_own3 = t2; h_0opt_e201354_release(&t16); t17 = h1_f0; h_0opt_e201354_retain(&t2); h1_f0 = t2; h_0opt_e201354_release(&t17); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok; t12 = ((__INT64_TYPE__)7); if (t12 == 0) hero_panic_at("division by zero", "main.hero", "main.weekday", 105, 15); if (t11 == (-__INT64_MAX__ - 1) && t12 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.weekday", 105, 15); t13 = t11 % t12; t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t18 = h4_own4; h4_own4 = t14; h_0opt_e201354_release(&t18); h2_ret0 = t14; goto hero_bb3; hero_bb2: t7 = h1_f0; t8 = t7.hero_as.hero_err; hero_failure_retain(&t8); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t8}; t19 = h5_own5; h5_own5 = t9; h_0opt_e201354_release(&t19); h2_ret0 = t9; goto hero_bb3; hero_bb3:
-#line 322 "main.c"
+#line 324 "main.c"
     t15 = h2_ret0;
     h_0opt_e201354_retain(&t15);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -391,7 +393,7 @@ h_0opt_f87774a h_main_weekday_name(h_main_Date h0_d) { HERO_NODEBUG h_0opt_e2013
     t37 = HERO_STR_LIT(hero_str_2080896b);
 #line 114
     t53 = h4_r0; hero_str_incref(t37); h4_r0 = t37; hero_str_decref(t53); goto hero_bb3; hero_bb17:
-#line 395 "main.c"
+#line 397 "main.c"
     t41 = h6_ret0;
     h_0opt_f87774a_retain(&t41);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -406,7 +408,7 @@ h_0opt_f87774a h_main_weekday_name(h_main_Date h0_d) { HERO_NODEBUG h_0opt_e2013
 #line 125 "examples/dates/main.hero"
 HeroStr h_main_shown(h_main_Date h0_d) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t2, t3, t4, t6, t7, t8, t9, t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG int64_t t1, t5, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_d.f_year; t2 = hero_int_to_str(t1); t13 = h1_own1; h1_own1 = t2; hero_str_decref(t13); t3 = HERO_STR_LIT(hero_str_2d); t4 = hero_str_concat(t2, t3); t14 = h2_own2; h2_own2 = t4; hero_str_decref(t14); t5 = h0_d.f_month; t6 = h_main_padded(t5); t15 = h3_own3; h3_own3 = t6; hero_str_decref(t15); t7 = hero_str_concat(t4, t6); t16 = h4_own4; h4_own4 = t7; hero_str_decref(t16); t8 = HERO_STR_LIT(hero_str_2d); t9 = hero_str_concat(t7, t8); t17 = h5_own5; h5_own5 = t9; hero_str_decref(t17); t10 = h0_d.f_day; t11 = h_main_padded(t10); t18 = h6_own6; h6_own6 = t11; hero_str_decref(t18); t12 = hero_str_concat(t9, t11); t19 = h7_own7; h7_own7 = t12; hero_str_decref(t19);
-#line 410 "main.c"
+#line 412 "main.c"
     hero_str_incref(t12);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -421,7 +423,7 @@ HeroStr h_main_shown(h_main_Date h0_d) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_
 #line 128 "examples/dates/main.hero"
 HeroStr h_main_padded(int64_t h0_n) { HERO_NODEBUG HeroStr h1_r0 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, t4, t6, t7, t9, t10, t11, t12, t13, t14, t15; HERO_NODEBUG int64_t t1, t2, t5, t8; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)10); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t10 = h1_r0;
-#line 425 "main.c"
+#line 427 "main.c"
     hero_str_incref(t10);
     hero_str_release_at(&h1_r0);
     hero_str_release_at(&h2_own2);
@@ -437,7 +439,7 @@ hero_bb2:
     t8 = h0_n; t9 = hero_int_to_str(t8); t14 = h4_own4; h4_own4 = t9; hero_str_decref(t14);
 #line 129
     t15 = h1_r0; hero_str_incref(t9); h1_r0 = t9; hero_str_decref(t15); goto hero_bb1;
-#line 441 "main.c"
+#line 443 "main.c"
 }
 
 #line 134 "examples/dates/main.hero"
@@ -459,7 +461,7 @@ void h_main_main(void) { h_main_Date h0_landing; HERO_NODEBUG h_0opt_e201354 h1_
     t35 = h0_landing; t36 = h_main_weekday_name(t35); t115 = h11_own11; h11_own11 = t36; h_0opt_f87774a_release(&t115); t116 = h2_f1; h_0opt_f87774a_retain(&t36); h2_f1 = t36; h_0opt_f87774a_release(&t116); t37 = h2_f1; t38 = t37.hero_tag; t39 = ((__INT64_TYPE__)0); t40 = t38 == t39; if (t40) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 148
     t31 = h1_f0; t32 = t31.hero_as.hero_err;
-#line 463 "main.c"
+#line 465 "main.c"
     hero_panic_must_at(t32, "main.hero", "main.main", 148, 11);
     hero_unreachable();
 hero_bb3:
@@ -470,7 +472,7 @@ hero_bb3:
     t49 = h0_landing; t50 = h3_millennium; t51 = h_main_between(t49, t50); t117 = h12_own12; h12_own12 = t51; h_0opt_e201354_release(&t117); t118 = h4_f2; h_0opt_e201354_retain(&t51); h4_f2 = t51; h_0opt_e201354_release(&t118); t52 = h4_f2; t53 = t52.hero_tag; t54 = ((__INT64_TYPE__)0); t55 = t53 == t54; if (t55) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 149
     t41 = h2_f1; t42 = t41.hero_as.hero_err;
-#line 474 "main.c"
+#line 476 "main.c"
     hero_panic_must_at(t42, "main.hero", "main.main", 149, 11);
     hero_unreachable();
 hero_bb5:
@@ -480,7 +482,7 @@ hero_bb5:
     t60 = ((__INT64_TYPE__)2024); t61 = ((__INT64_TYPE__)2); t62 = ((__INT64_TYPE__)28); t63 = (h_main_Date){.f_year = t60, .f_month = t61, .f_day = t62}; t64 = ((__INT64_TYPE__)2024); t65 = ((__INT64_TYPE__)3); t66 = ((__INT64_TYPE__)1); t67 = (h_main_Date){.f_year = t64, .f_month = t65, .f_day = t66}; t68 = h_main_between(t63, t67); t119 = h13_own13; h13_own13 = t68; h_0opt_e201354_release(&t119); t120 = h5_f3; h_0opt_e201354_retain(&t68); h5_f3 = t68; h_0opt_e201354_release(&t120); t69 = h5_f3; t70 = t69.hero_tag; t71 = ((__INT64_TYPE__)0); t72 = t70 == t71; if (t72) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 153
     t56 = h4_f2; t57 = t56.hero_as.hero_err;
-#line 484 "main.c"
+#line 486 "main.c"
     hero_panic_must_at(t57, "main.hero", "main.main", 153, 11);
     hero_unreachable();
 hero_bb7:
@@ -489,7 +491,7 @@ hero_bb7:
     t77 = ((__INT64_TYPE__)2023); t78 = ((__INT64_TYPE__)2); t79 = ((__INT64_TYPE__)28); t80 = (h_main_Date){.f_year = t77, .f_month = t78, .f_day = t79}; t81 = ((__INT64_TYPE__)2023); t82 = ((__INT64_TYPE__)3); t83 = ((__INT64_TYPE__)1); t84 = (h_main_Date){.f_year = t81, .f_month = t82, .f_day = t83}; t85 = h_main_between(t80, t84); t121 = h14_own14; h14_own14 = t85; h_0opt_e201354_release(&t121); t122 = h6_f4; h_0opt_e201354_retain(&t85); h6_f4 = t85; h_0opt_e201354_release(&t122); t86 = h6_f4; t87 = t86.hero_tag; t88 = ((__INT64_TYPE__)0); t89 = t87 == t88; if (t89) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 156
     t73 = h5_f3; t74 = t73.hero_as.hero_err;
-#line 493 "main.c"
+#line 495 "main.c"
     hero_panic_must_at(t74, "main.hero", "main.main", 156, 11);
     hero_unreachable();
 hero_bb9:
@@ -498,7 +500,7 @@ hero_bb9:
 #line 160
     t94 = ((__INT64_TYPE__)2023); t95 = ((__INT64_TYPE__)2); t96 = ((__INT64_TYPE__)29); t97 = (h_main_Date){.f_year = t94, .f_month = t95, .f_day = t96}; t98 = h_main_day_of_year(t97); t123 = h15_own15; h15_own15 = t98; h_0opt_e201354_release(&t123); t124 = h7_f5; h_0opt_e201354_retain(&t98); h7_f5 = t98; h_0opt_e201354_release(&t124); t99 = h7_f5; t100 = t99.hero_tag; t101 = ((__INT64_TYPE__)1); t102 = t100 == t101; hero_print_bool(t102); hero_print_end();
     t103 = ((__INT64_TYPE__)2024); t104 = ((__INT64_TYPE__)2); t105 = ((__INT64_TYPE__)29); t106 = (h_main_Date){.f_year = t103, .f_month = t104, .f_day = t105}; t107 = h_main_day_of_year(t106); t125 = h16_own16; h16_own16 = t107; h_0opt_e201354_release(&t125); t126 = h8_f6; h_0opt_e201354_retain(&t107); h8_f6 = t107; h_0opt_e201354_release(&t126); t108 = h8_f6; t109 = t108.hero_tag; t110 = ((__INT64_TYPE__)1); t111 = t109 == t110; hero_print_bool(t111); hero_print_end();
-#line 502 "main.c"
+#line 504 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_f1));
     h_0opt_e201354_release(hero_slot_escape(&h4_f2));
@@ -518,7 +520,7 @@ hero_bb9:
 hero_bb10:
 #line 157 "examples/dates/main.hero"
     t90 = h6_f4; t91 = t90.hero_as.hero_err;
-#line 522 "main.c"
+#line 524 "main.c"
     hero_panic_must_at(t91, "main.hero", "main.main", 157, 11);
     hero_unreachable();
 }

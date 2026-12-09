@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
+#line 55 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -114,7 +116,7 @@ int64_t h_fixedbugs520acyclewithawayoutitnevertakesaborts_ping(int64_t h0_n) { H
     t5 = h0_n; t6 = h_fixedbugs520acyclewithawayoutitnevertakesaborts_pong(t5); h1_ret0 = t6; goto hero_bb4; hero_bb2:
 #line 11
     t4 = ((__INT64_TYPE__)0); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 118 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
+#line 120 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
     t7 = h1_ret0;
     return t7;
 }
@@ -122,13 +124,13 @@ int64_t h_fixedbugs520acyclewithawayoutitnevertakesaborts_ping(int64_t h0_n) { H
 #line 14 "tests/golden/run/fixedbugs-520-a-cycle-with-a-way-out-it-never-takes-aborts.hero"
 int64_t h_fixedbugs520acyclewithawayoutitnevertakesaborts_pong(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs520acyclewithawayoutitnevertakesaborts_ping(t1); return t2;
-#line 126 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
+#line 128 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-520-a-cycle-with-a-way-out-it-never-takes-aborts.hero"
 void h_fixedbugs520acyclewithawayoutitnevertakesaborts_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = h_fixedbugs520acyclewithawayoutitnevertakesaborts_ping(t1); hero_print_int(t2); hero_print_end(); return;
-#line 132 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
+#line 134 "fixedbugs520acyclewithawayoutitnevertakesaborts.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

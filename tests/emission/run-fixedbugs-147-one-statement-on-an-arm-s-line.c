@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5c684f9f, "i % 2 == 0");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 56 "fixedbugs147onestatementonanarmsline.c"
+#line 58 "fixedbugs147onestatementonanarmsline.c"
 typedef enum h_fixedbugs147onestatementonanarmsline_0Color_tag {
     h_fixedbugs147onestatementonanarmsline_0Color_tag_red = 0,
     h_fixedbugs147onestatementonanarmsline_0Color_tag_green = 1,
@@ -118,9 +120,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 124 "fixedbugs147onestatementonanarmsline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 126 "fixedbugs147onestatementonanarmsline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs147onestatementonanarmsline_0Color_eq(const h_fixedbugs147onestatementonanarmsline_Color *hero_a, const h_fixedbugs147onestatementonanarmsline_Color *hero_b);
@@ -158,14 +160,14 @@ void h_fixedbugs147onestatementonanarmsline_main(void);
 #line 28 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
 int64_t h_fixedbugs147onestatementonanarmsline_twice(int64_t h0_k) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.twice", 29, 12); return t3;
-#line 162 "fixedbugs147onestatementonanarmsline.c"
+#line 164 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
 int64_t h_fixedbugs147onestatementonanarmsline_noisy(int64_t h0_k) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; hero_print_int(t1); hero_print_end();
     t2 = h0_k; return t2;
-#line 169 "fixedbugs147onestatementonanarmsline.c"
+#line 171 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 35 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -177,7 +179,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_mutations(h_fixedbugs147onestatem
     t7 = h0_c; h4_s0 = t7; t8 = h4_s0; t9 = t8.hero_tag; switch (t9) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1:
 #line 45
     t14 = h1_n; t15 = h2_b.f_v; if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 45, 12); t17 = h3_ys; t18 = ((__INT64_TYPE__)1); t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 45, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t17 + 1))[t18]); if (__builtin_add_overflow(t16, t19, &t20)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 45, 12);
-#line 181 "fixedbugs147onestatementonanarmsline.c"
+#line 183 "fixedbugs147onestatementonanarmsline.c"
     hero_array_release_at(&h3_ys);
     hero_array_release_at(&h5_own5);
     return t20;
@@ -186,7 +188,7 @@ hero_bb2:
     t10 = ((__INT64_TYPE__)1); h1_n = t10; goto hero_bb1; hero_bb3:
     t11 = ((__INT64_TYPE__)2); h2_b.f_v = t11; goto hero_bb1; hero_bb4:
     t12 = ((__INT64_TYPE__)1); t13 = ((__INT64_TYPE__)3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h3_ys); if (*hero_slot == ((void *)0) || t12 < 0 || t12 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t12, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 43, 19); hero_array_set(hero_slot, t12, &t13); } goto hero_bb1;
-#line 190 "fixedbugs147onestatementonanarmsline.c"
+#line 192 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 47 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -196,7 +198,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_loops(h_fixedbugs147onestatemento
     t2 = h0_c; h2_s0 = t2; t3 = h2_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1:
 #line 58
     t32 = h1_n;
-#line 200 "fixedbugs147onestatementonanarmsline.c"
+#line 202 "fixedbugs147onestatementonanarmsline.c"
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
     return t32;
@@ -216,7 +218,7 @@ hero_bb3:
     t25 = h4_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.loops", 53, 23); h4_i0 = t27; goto hero_bb8; hero_bb11: goto hero_bb1; hero_bb12: goto hero_bb1; hero_bb13:
 #line 56
     t31 = ((__INT64_TYPE__)7); h1_n = t31; goto hero_bb12; hero_bb14: goto hero_bb12;
-#line 220 "fixedbugs147onestatementonanarmsline.c"
+#line 222 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 60 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -257,7 +259,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_jumps(int64_t h0_n) { int64_t h1_
 #line 67
     t23 = HERO_STR_LIT(hero_str_5c684f9f); t24 = h4_i; t25 = ((__INT64_TYPE__)2); if (t25 == 0) hero_panic_at("division by zero", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25); if (t24 == (-__INT64_MAX__ - 1) && t25 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25); t26 = t24 % t25; t27 = ((__INT64_TYPE__)0); t28 = t26 == t27; if (t28) goto hero_bb13; else goto hero_bb14; hero_bb11: goto hero_bb12; hero_bb12:
     goto hero_bb5; hero_bb13: goto hero_bb5; hero_bb14:
-#line 261 "fixedbugs147onestatementonanarmsline.c"
+#line 263 "fixedbugs147onestatementonanarmsline.c"
     hero_panic_assert_shown_at(t23, hero_show_i64, &t26, &t27, 1, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25);
     hero_unreachable();
 hero_bb15:
@@ -274,7 +276,7 @@ hero_bb18:
 #line 75
     t43 = ((__INT64_TYPE__)-1); h8_ret0 = t43; goto hero_bb23; hero_bb21: goto hero_bb22; hero_bb22:
     t44 = h1_total; hero_print_int(t44); hero_print_end(); goto hero_bb19; hero_bb23:
-#line 278 "fixedbugs147onestatementonanarmsline.c"
+#line 280 "fixedbugs147onestatementonanarmsline.c"
     t46 = h8_ret0;
     return t46;
 }
@@ -295,7 +297,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_discards(h_fixedbugs147onestateme
     t12 = ((__INT64_TYPE__)15); h_fixedbugs147onestatementonanarmsline_twice(t12); goto hero_bb4; hero_bb6:
     t14 = ((__INT64_TYPE__)1); h1_k = t14; goto hero_bb4; hero_bb7:
     t15 = ((__INT64_TYPE__)2); h1_k = t15; goto hero_bb4;
-#line 299 "fixedbugs147onestatementonanarmsline.c"
+#line 301 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 94 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -308,7 +310,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_measured(h_fixedbugs147onestateme
 #line 98
     goto hero_bb1; hero_bb3:
     t6 = h2_s0; t7 = t6.hero_as.hero_c_line; h3_l = t7; t8 = h3_l.f_length; h1_total = t8; goto hero_bb1;
-#line 312 "fixedbugs147onestatementonanarmsline.c"
+#line 314 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 103 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -328,7 +330,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_nested(h_fixedbugs147onestatement
 #line 108
     goto hero_bb4; hero_bb6: goto hero_bb7; hero_bb7:
     t10 = h1_n; h2_m = t10; goto hero_bb4;
-#line 332 "fixedbugs147onestatementonanarmsline.c"
+#line 334 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 114 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -339,7 +341,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_early(h_fixedbugs147onestatemento
 #line 116
     t4 = ((__INT64_TYPE__)100); h2_ret0 = t4; goto hero_bb4; hero_bb3:
     goto hero_bb1; hero_bb4:
-#line 343 "fixedbugs147onestatementonanarmsline.c"
+#line 345 "fixedbugs147onestatementonanarmsline.c"
     t7 = h2_ret0;
     return t7;
 }
@@ -353,7 +355,7 @@ void h_fixedbugs147onestatementonanarmsline_main(void) { HERO_NODEBUG h_fixedbug
     t24 = (h_fixedbugs147onestatementonanarmsline_Shape){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Shape_tag_dot}; t25 = h_fixedbugs147onestatementonanarmsline_measured(t24); t26 = HERO_STR_LIT(hero_str_20); t27 = ((__INT64_TYPE__)9); t28 = (h_fixedbugs147onestatementonanarmsline_Shape){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Shape_tag_line, .hero_as.hero_c_line = {.f_length = t27}}; t29 = h_fixedbugs147onestatementonanarmsline_measured(t28); hero_print_int(t25); hero_print_str(t26); hero_print_int(t29); hero_print_end();
     t30 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_red}; t31 = ((__INT64_TYPE__)0); t32 = h_fixedbugs147onestatementonanarmsline_nested(t30, t31); t33 = HERO_STR_LIT(hero_str_20); t34 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_red}; t35 = ((__INT64_TYPE__)5); t36 = h_fixedbugs147onestatementonanarmsline_nested(t34, t35); t37 = HERO_STR_LIT(hero_str_20); t38 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_blue}; t39 = ((__INT64_TYPE__)5); t40 = h_fixedbugs147onestatementonanarmsline_nested(t38, t39); hero_print_int(t32); hero_print_str(t33); hero_print_int(t36); hero_print_str(t37); hero_print_int(t40); hero_print_end();
     t41 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_red}; t42 = h_fixedbugs147onestatementonanarmsline_early(t41); t43 = HERO_STR_LIT(hero_str_20); t44 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_green}; t45 = h_fixedbugs147onestatementonanarmsline_early(t44); hero_print_int(t42); hero_print_str(t43); hero_print_int(t45); hero_print_end(); return;
-#line 357 "fixedbugs147onestatementonanarmsline.c"
+#line 359 "fixedbugs147onestatementonanarmsline.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs147onestatementonanarmsline_0Color_eq(const h_fixedbugs147onestatementonanarmsline_Color *hero_a, const h_fixedbugs147onestatementonanarmsline_Color *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;

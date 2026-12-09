@@ -186,7 +186,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "fixedbugs401abindingcalledzerobesidethewords.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "fixedbugs401abindingcalledzerobesidethewords.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs401abindingcalledzerobesidethewords_0Pair_eq(const struct pair *hero_a, const struct pair *hero_b);
@@ -283,13 +285,13 @@ struct pair h_fixedbugs401abindingcalledzerobesidethewords_beside(void) { int32_
     t1 = ((__INT64_TYPE__)7); h0_zero = t1;
     t2 = h0_zero; hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)1); t4 = (struct pair){0}; __builtin_memset(&t4, 0, sizeof t4); t4.a = t3; return t4;
-#line 287 "fixedbugs401abindingcalledzerobesidethewords.c"
+#line 289 "fixedbugs401abindingcalledzerobesidethewords.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-401-a-binding-called-zero-beside-the-words.hero"
 struct pair h_fixedbugs401abindingcalledzerobesidethewords_named(int32_t h0_zero) { HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG struct pair t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = h0_zero; t3 = (struct pair){0}; __builtin_memset(&t3, 0, sizeof t3); t3.a = t1; t3.zero = t2; return t3;
-#line 293 "fixedbugs401abindingcalledzerobesidethewords.c"
+#line 295 "fixedbugs401abindingcalledzerobesidethewords.c"
 }
 
 #line 25 "tests/golden/run/fixedbugs-401-a-binding-called-zero-beside-the-words.hero"
@@ -298,7 +300,7 @@ void h_fixedbugs401abindingcalledzerobesidethewords_main(void) { struct pair h0_
     t1 = h_fixedbugs401abindingcalledzerobesidethewords_beside(); h0_p = t1; hero_pad_fill(&h0_p, sizeof(struct pair), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = ((__INT64_TYPE__)7); t3 = h_fixedbugs401abindingcalledzerobesidethewords_named(t2); h1_q = t3; hero_pad_fill(&h1_q, sizeof(struct pair), 1, hero_pad_g_0, hero_pad_n_0);
     t4 = h0_p.a; t5 = HERO_STR_LIT(hero_str_20); t6 = h0_p.b; t7 = HERO_STR_LIT(hero_str_20); t8 = h0_p.zero; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_q.a; t11 = HERO_STR_LIT(hero_str_20); t12 = h1_q.b; t13 = HERO_STR_LIT(hero_str_20); t14 = h1_q.zero; hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_str(t13); hero_print_int(t14); hero_print_end(); return;
-#line 302 "fixedbugs401abindingcalledzerobesidethewords.c"
+#line 304 "fixedbugs401abindingcalledzerobesidethewords.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs401abindingcalledzerobesidethewords_0Pair_eq(const struct pair *hero_a, const struct pair *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

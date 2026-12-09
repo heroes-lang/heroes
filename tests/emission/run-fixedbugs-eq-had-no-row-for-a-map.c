@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_78, "x");
 
-#line 55 "fixedbugseqhadnorowforamap.c"
+#line 57 "fixedbugseqhadnorowforamap.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugseqhadnorowforamap.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugseqhadnorowforamap.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugseqhadnorowforamap_0Box_retain(const h_fixedbugseqhadnorowforamap_Box *hero_v);
@@ -158,7 +160,7 @@ void h_fixedbugseqhadnorowforamap_main(void);
 #line 23 "tests/golden/run/fixedbugs-eq-had-no-row-for-a-map.hero"
 int64_t h_fixedbugseqhadnorowforamap_bump(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-eq-had-no-row-for-a-map.hero", "fixedbugs-eq-had-no-row-for-a-map.bump", 24, 12); return t3;
-#line 162 "fixedbugseqhadnorowforamap.c"
+#line 164 "fixedbugseqhadnorowforamap.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs-eq-had-no-row-for-a-map.hero"
@@ -173,7 +175,7 @@ void h_fixedbugseqhadnorowforamap_main(void) { h_fixedbugseqhadnorowforamap_Box 
     t29 = h0_a; t30 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-eq-had-no-row-for-a-map.hero", "fixedbugs-eq-had-no-row-for-a-map.main", 36, 5}; hero_map_set_at(&(h3_seen), &t29, &t30, &hero_here); }
     t31 = h3_seen; t32 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-eq-had-no-row-for-a-map.hero", "fixedbugs-eq-had-no-row-for-a-map.main", 37, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t31, &t32, &hero_here); if (hero_found == ((void *)0)) { t33 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t33 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t33.hero_as.hero_ok, hero_found); } } t67 = h18_own18; h18_own18 = t33; h_0opt_e201354_release(&t67); t68 = h4_f0; h_0opt_e201354_retain(&t33); h4_f0 = t33; h_0opt_e201354_release(&t68); t34 = h4_f0; t35 = t34.hero_tag; t36 = ((__INT64_TYPE__)0); t37 = t35 == t36; if (t37) goto hero_bb1; else goto hero_bb2; hero_bb1: t38 = h4_f0; t39 = t38.hero_as.hero_ok; h5_r0 = t39; goto hero_bb3; hero_bb2: t40 = ((__INT64_TYPE__)0); h5_r0 = t40; goto hero_bb3; hero_bb3: t41 = h5_r0; hero_print_int(t41); hero_print_end();
     t42 = h3_seen; t43 = h2_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-eq-had-no-row-for-a-map.hero", "fixedbugs-eq-had-no-row-for-a-map.main", 38, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t42, &t43, &hero_here); if (hero_found == ((void *)0)) { t44 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t44 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t44.hero_as.hero_ok, hero_found); } } t69 = h19_own19; h19_own19 = t44; h_0opt_e201354_release(&t69); t70 = h6_f1; h_0opt_e201354_retain(&t44); h6_f1 = t44; h_0opt_e201354_release(&t70); t45 = h6_f1; t46 = t45.hero_tag; t47 = ((__INT64_TYPE__)0); t48 = t46 == t47; if (t48) goto hero_bb4; else goto hero_bb5; hero_bb4: t49 = h6_f1; t50 = t49.hero_as.hero_ok; h7_r1 = t50; goto hero_bb6; hero_bb5: t51 = ((__INT64_TYPE__)0); h7_r1 = t51; goto hero_bb6; hero_bb6: t52 = h7_r1; hero_print_int(t52); hero_print_end();
-#line 177 "fixedbugseqhadnorowforamap.c"
+#line 179 "fixedbugseqhadnorowforamap.c"
     h_fixedbugseqhadnorowforamap_0Box_release(hero_slot_escape(&h0_a));
     h_fixedbugseqhadnorowforamap_0Box_release(hero_slot_escape(&h1_b));
     h_fixedbugseqhadnorowforamap_0Box_release(hero_slot_escape(&h2_c));

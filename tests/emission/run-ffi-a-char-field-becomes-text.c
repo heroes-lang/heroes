@@ -182,7 +182,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5b, "[");
 HERO_STR_STATIC(hero_str_5d, "]");
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "ffiacharfieldbecomestext.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "ffiacharfieldbecomestext.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiacharfieldbecomestext_0Tag_eq(const Tag *hero_a, const Tag *hero_b);
@@ -281,7 +283,7 @@ void h_ffiacharfieldbecomestext_main(void) { Tag h0_t; HERO_NODEBUG h_0opt_f8777
     t32 = h0_t; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t32.raw), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t34 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t34 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t132 = h12_own12; h12_own12 = t34; h_0opt_f87774a_release(&t132); t133 = h2_f1; h_0opt_f87774a_retain(&t34); h2_f1 = t34; h_0opt_f87774a_release(&t133); t35 = h2_f1; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 47
     t28 = h1_f0; t29 = t28.hero_as.hero_err;
-#line 285 "ffiacharfieldbecomestext.c"
+#line 287 "ffiacharfieldbecomestext.c"
     hero_panic_must_at(t29, "ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 47, 11);
     hero_unreachable();
 hero_bb3:
@@ -292,7 +294,7 @@ hero_bb3:
     t63 = h3_full; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t63.name), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t65 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t65 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t134 = h13_own13; h13_own13 = t65; h_0opt_f87774a_release(&t134); t135 = h4_f2; h_0opt_f87774a_retain(&t65); h4_f2 = t65; h_0opt_f87774a_release(&t135); t66 = h4_f2; t67 = t66.hero_tag; t68 = ((__INT64_TYPE__)0); t69 = t67 == t68; if (t69) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 51
     t39 = h2_f1; t40 = t39.hero_as.hero_err;
-#line 296 "ffiacharfieldbecomestext.c"
+#line 298 "ffiacharfieldbecomestext.c"
     hero_panic_must_at(t40, "ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 51, 11);
     hero_unreachable();
 hero_bb5:
@@ -302,7 +304,7 @@ hero_bb5:
     t74 = HERO_STR_LIT(hero_str_5b); t75 = h3_full; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t75.raw), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t77 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t77 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t136 = h14_own14; h14_own14 = t77; h_0opt_f87774a_release(&t136); t137 = h5_f3; h_0opt_f87774a_retain(&t77); h5_f3 = t77; h_0opt_f87774a_release(&t137); t78 = h5_f3; t79 = t78.hero_tag; t80 = ((__INT64_TYPE__)0); t81 = t79 == t80; if (t81) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 56
     t70 = h4_f2; t71 = t70.hero_as.hero_err;
-#line 306 "ffiacharfieldbecomestext.c"
+#line 308 "ffiacharfieldbecomestext.c"
     hero_panic_must_at(t71, "ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 56, 11);
     hero_unreachable();
 hero_bb7:
@@ -314,7 +316,7 @@ hero_bb7:
     t107 = h6_bad; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t107.raw), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t109 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t109 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t138 = h15_own15; h15_own15 = t109; h_0opt_f87774a_release(&t138); t139 = h7_s0; h_0opt_f87774a_retain(&t109); h7_s0 = t109; h_0opt_f87774a_release(&t139); t110 = h7_s0; t111 = t110.hero_tag; switch (t111) { case 0: goto hero_bb10; case 1: goto hero_bb11; default: hero_unreachable(); } hero_bb8:
 #line 59
     t82 = h5_f3; t83 = t82.hero_as.hero_err;
-#line 318 "ffiacharfieldbecomestext.c"
+#line 320 "ffiacharfieldbecomestext.c"
     hero_panic_must_at(t83, "ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 59, 16);
     hero_unreachable();
 hero_bb9:
@@ -325,7 +327,7 @@ hero_bb9:
     t116 = h7_s0; t117 = t116.hero_as.hero_err; t143 = h9_e; hero_failure_retain(&t117); h9_e = t117; hero_failure_release(&t143); t118 = h9_e.hero_code; hero_print_str(t118); hero_print_end(); goto hero_bb9; hero_bb12:
 #line 75
     t128 = h10_f4; t129 = t128.hero_as.hero_ok; hero_print_int(t129); hero_print_end();
-#line 329 "ffiacharfieldbecomestext.c"
+#line 331 "ffiacharfieldbecomestext.c"
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_f1));
     h_0opt_f87774a_release(hero_slot_escape(&h4_f2));
@@ -344,7 +346,7 @@ hero_bb9:
 hero_bb13:
 #line 75 "tests/golden/run/ffi-a-char-field-becomes-text.hero"
     t126 = h10_f4; t127 = t126.hero_as.hero_err;
-#line 348 "ffiacharfieldbecomestext.c"
+#line 350 "ffiacharfieldbecomestext.c"
     hero_panic_must_at(t127, "ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 75, 11);
     hero_unreachable();
 }

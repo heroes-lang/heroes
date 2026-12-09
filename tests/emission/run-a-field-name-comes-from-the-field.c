@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_22, "\"");
 HERO_STR_STATIC(hero_str_3a, ":");
@@ -62,7 +64,7 @@ HERO_STR_STATIC(hero_str_3217, "at");
 HERO_STR_STATIC(hero_str_e092511, "hall");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 66 "afieldnamecomesfromthefield.c"
+#line 68 "afieldnamecomesfromthefield.c"
 typedef struct h_afieldnamecomesfromthefield_Point {
     int64_t f_x;
     int64_t f_y;
@@ -109,9 +111,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 115 "afieldnamecomesfromthefield.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 117 "afieldnamecomesfromthefield.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_afieldnamecomesfromthefield_0Point_eq(const h_afieldnamecomesfromthefield_Point *hero_a, const h_afieldnamecomesfromthefield_Point *hero_b);
@@ -143,7 +145,7 @@ void h_afieldnamecomesfromthefield_main(void);
 #line 24 "tests/golden/run/a-field-name-comes-from-the-field.hero"
 HeroStr h_afieldnamecomesfromthefield_quoted(HeroStr h0_s) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, t1, t2, t3, t4, t5, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_22); t2 = h0_s; t3 = hero_str_concat(t1, t2); t6 = h1_own1; h1_own1 = t3; hero_str_decref(t6); t4 = HERO_STR_LIT(hero_str_22); t5 = hero_str_concat(t3, t4); t7 = h2_own2; h2_own2 = t5; hero_str_decref(t7);
-#line 147 "afieldnamecomesfromthefield.c"
+#line 149 "afieldnamecomesfromthefield.c"
     hero_str_incref(t5);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -153,7 +155,7 @@ HeroStr h_afieldnamecomesfromthefield_quoted(HeroStr h0_s) { HERO_NODEBUG HeroSt
 #line 27 "tests/golden/run/a-field-name-comes-from-the-field.hero"
 HeroStr h_afieldnamecomesfromthefield_pair_str(HeroStr h0_key, HeroStr h1_value) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_key; t2 = h_afieldnamecomesfromthefield_quoted(t1); t8 = h2_own2; h2_own2 = t2; hero_str_decref(t8); t3 = HERO_STR_LIT(hero_str_3a); t4 = hero_str_concat(t2, t3); t9 = h3_own3; h3_own3 = t4; hero_str_decref(t9); t5 = h1_value; t6 = h_afieldnamecomesfromthefield_quoted(t5); t10 = h4_own4; h4_own4 = t6; hero_str_decref(t10); t7 = hero_str_concat(t4, t6); t11 = h5_own5; h5_own5 = t7; hero_str_decref(t11);
-#line 157 "afieldnamecomesfromthefield.c"
+#line 159 "afieldnamecomesfromthefield.c"
     hero_str_incref(t7);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -165,7 +167,7 @@ HeroStr h_afieldnamecomesfromthefield_pair_str(HeroStr h0_key, HeroStr h1_value)
 #line 30 "tests/golden/run/a-field-name-comes-from-the-field.hero"
 HeroStr h_afieldnamecomesfromthefield_pair_num(HeroStr h0_key, int64_t h1_value) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t1, t2, t3, t4, t6, t7, t8, t9, t10, t11; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_key; t2 = h_afieldnamecomesfromthefield_quoted(t1); t8 = h2_own2; h2_own2 = t2; hero_str_decref(t8); t3 = HERO_STR_LIT(hero_str_3a); t4 = hero_str_concat(t2, t3); t9 = h3_own3; h3_own3 = t4; hero_str_decref(t9); t5 = h1_value; t6 = hero_int_to_str(t5); t10 = h4_own4; h4_own4 = t6; hero_str_decref(t10); t7 = hero_str_concat(t4, t6); t11 = h5_own5; h5_own5 = t7; hero_str_decref(t11);
-#line 169 "afieldnamecomesfromthefield.c"
+#line 171 "afieldnamecomesfromthefield.c"
     hero_str_incref(t7);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -178,7 +180,7 @@ HeroStr h_afieldnamecomesfromthefield_pair_num(HeroStr h0_key, int64_t h1_value)
 HeroStr h_afieldnamecomesfromthefield_point_json(h_afieldnamecomesfromthefield_Point h0_p) { HeroArrayHeader * h1_parts = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t1, t3, t4, t6, t8, t10, t11, t12, t13, t14, t15, t16, t19, t20, t21; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t7, *t9, *t17, *t18; HERO_NODEBUG int64_t t2, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_78); t2 = h0_p.f_x; t3 = h_afieldnamecomesfromthefield_pair_num(t1, t2); t15 = h2_own2; h2_own2 = t3; hero_str_decref(t15); t4 = HERO_STR_LIT(hero_str_79); t5 = h0_p.f_y; t6 = h_afieldnamecomesfromthefield_pair_num(t4, t5); t16 = h3_own3; h3_own3 = t6; hero_str_decref(t16); t7 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t7, &t3); hero_array_push_owned(&t7, &t6); t17 = h4_own4; h4_own4 = t7; hero_array_decref(t17); t18 = h1_parts; hero_array_incref(t7); h1_parts = t7; hero_array_decref(t18);
     t8 = HERO_STR_LIT(hero_str_7b); t9 = h1_parts; t10 = HERO_STR_LIT(hero_str_2c); t11 = hero_str_join(t9, t10); t19 = h5_own5; h5_own5 = t11; hero_str_decref(t19); t12 = hero_str_concat(t8, t11); t20 = h6_own6; h6_own6 = t12; hero_str_decref(t20); t13 = HERO_STR_LIT(hero_str_7d); t14 = hero_str_concat(t12, t13); t21 = h7_own7; h7_own7 = t14; hero_str_decref(t21);
-#line 182 "afieldnamecomesfromthefield.c"
+#line 184 "afieldnamecomesfromthefield.c"
     hero_str_incref(t14);
     hero_array_release_at(&h1_parts);
     hero_str_release_at(&h2_own2);
@@ -200,7 +202,7 @@ HeroStr h_afieldnamecomesfromthefield_room_json(h_afieldnamecomesfromthefield_Ro
     t14 = hero_array_new(&hero_desc_str, 3); hero_array_push_owned(&t14, &t3); hero_array_push_owned(&t14, &t6); hero_array_push_owned(&t14, &t13); t29 = h8_own8; h8_own8 = t14; hero_array_decref(t29); t30 = h1_parts; hero_array_incref(t14); h1_parts = t14; hero_array_decref(t30);
 #line 43
     t15 = HERO_STR_LIT(hero_str_7b); t16 = h1_parts; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-field-name-comes-from-the-field.hero", "a-field-name-comes-from-the-field.room_json", 43, 23}; t17 = hero_array_sort_at(t16, &hero_here); } t31 = h9_own9; h9_own9 = t17; hero_array_decref(t31); t18 = HERO_STR_LIT(hero_str_2c); t19 = hero_str_join(t17, t18); t32 = h10_own10; h10_own10 = t19; hero_str_decref(t32); t20 = hero_str_concat(t15, t19); t33 = h11_own11; h11_own11 = t20; hero_str_decref(t33); t21 = HERO_STR_LIT(hero_str_7d); t22 = hero_str_concat(t20, t21); t34 = h12_own12; h12_own12 = t22; hero_str_decref(t34);
-#line 204 "afieldnamecomesfromthefield.c"
+#line 206 "afieldnamecomesfromthefield.c"
     hero_str_incref(t22);
     hero_array_release_at(&h1_parts);
     hero_str_release_at(&h2_own2);
@@ -226,7 +228,7 @@ void h_afieldnamecomesfromthefield_main(void) { h_afieldnamecomesfromthefield_Ro
     t13 = h1_names; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-field-name-comes-from-the-field.hero", "a-field-name-comes-from-the-field.main", 52, 16}; t14 = hero_array_sort_at(t13, &hero_here); } t25 = h5_own5; h5_own5 = t14; hero_array_decref(t25); t15 = HERO_STR_LIT(hero_str_20); t16 = hero_str_join(t14, t15); t26 = h6_own6; h6_own6 = t16; hero_str_decref(t26); hero_print_str(t16); hero_print_end();
 #line 55
     t17 = HERO_STR_LIT(hero_str_78); t18 = HERO_STR_LIT(hero_str_78); t19 = hero_str_eq(t17, t18); hero_print_bool(t19); hero_print_end();
-#line 230 "afieldnamecomesfromthefield.c"
+#line 232 "afieldnamecomesfromthefield.c"
     h_afieldnamecomesfromthefield_0Room_release(hero_slot_escape(&h0_r));
     hero_array_release_at(&h1_names);
     h_afieldnamecomesfromthefield_0Room_release(hero_slot_escape(&h2_own2));

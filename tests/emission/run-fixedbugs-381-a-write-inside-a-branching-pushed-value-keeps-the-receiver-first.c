@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_63e1617c, "kept ");
 HERO_STR_STATIC(hero_str_2c, ",");
 
-#line 57 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 59 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
 typedef struct h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_Bag {
     HeroArrayHeader * f_xs;
 } h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_Bag;
@@ -93,9 +95,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 99 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 101 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_0Bag_retain(const h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_Bag *hero_v);
@@ -130,7 +132,7 @@ h_0opt_e201354 h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfi
     t10 = HERO_STR_LIT(hero_str_1d4477); t11 = HERO_STR_LIT(hero_str_1d4477); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 25
     t6 = h0_n; t7 = ((__INT64_TYPE__)2); if (t7 == 0) hero_panic_at("division by zero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.half", 25, 19); if (t6 == (-__INT64_MAX__ - 1) && t7 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.half", 25, 19); t8 = t6 / t7; t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t8}; t15 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 134 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 136 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -142,7 +144,7 @@ h_0opt_e201354 h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfi
 int64_t h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_bump(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG HeroArrayHeader *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t2 = ((__INT64_TYPE__)100); hero_array_push_owned(&(*ph0_xs), &t2);
     t4 = (*ph0_xs); t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); return t5;
-#line 146 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 148 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero"
@@ -152,7 +154,7 @@ HeroArrayHeader * h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceive
     t5 = h0_out; hero_array_incref(t5); t26 = h4_own4; h4_own4 = t5; hero_array_decref(t26); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_half(t6); t27 = h5_own5; h5_own5 = t7; h_0opt_e201354_release(&t27); t28 = h2_f0; h_0opt_e201354_retain(&t7); h2_f0 = t7; h_0opt_e201354_release(&t28); t8 = h2_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h2_f0; t15 = t14.hero_as.hero_ok; t16 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_bump(&h0_out); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.written_after_a_branch", 35, 20); t18 = hero_array_push(t5, &t17); t29 = h6_own6; h6_own6 = t18; hero_array_decref(t29); t30 = h0_out; hero_array_incref(t18); h0_out = t18; hero_array_decref(t30);
     t19 = HERO_STR_LIT(hero_str_63e1617c); t20 = h1_kept; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); hero_print_str(t19); hero_print_int(t21); hero_print_end();
     t22 = h0_out;
-#line 156 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 158 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_array_incref(t22);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h1_kept);
@@ -165,7 +167,7 @@ HeroArrayHeader * h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceive
 hero_bb2:
 #line 35 "tests/golden/run/fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero"
     t12 = h2_f0; t13 = t12.hero_as.hero_err;
-#line 169 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 171 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_panic_must_at(t13, "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.written_after_a_branch", 35, 20);
     hero_unreachable();
 }
@@ -177,7 +179,7 @@ HeroArrayHeader * h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceive
     t5 = h0_out; hero_array_incref(t5); t26 = h4_own4; h4_own4 = t5; hero_array_decref(t26); t6 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_bump(&h0_out); t7 = ((__INT64_TYPE__)4); t8 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_half(t7); t27 = h5_own5; h5_own5 = t8; h_0opt_e201354_release(&t27); t28 = h2_f0; h_0opt_e201354_retain(&t8); h2_f0 = t8; h_0opt_e201354_release(&t28); t9 = h2_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h2_f0; t16 = t15.hero_as.hero_ok; if (__builtin_add_overflow(t6, t16, &t17)) hero_panic_overflow_at("fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.written_in_the_load_block", 42, 20); t18 = hero_array_push(t5, &t17); t29 = h6_own6; h6_own6 = t18; hero_array_decref(t29); t30 = h0_out; hero_array_incref(t18); h0_out = t18; hero_array_decref(t30);
     t19 = HERO_STR_LIT(hero_str_63e1617c); t20 = h1_kept; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); hero_print_str(t19); hero_print_int(t21); hero_print_end();
     t22 = h0_out;
-#line 181 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 183 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_array_incref(t22);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h1_kept);
@@ -190,7 +192,7 @@ HeroArrayHeader * h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceive
 hero_bb2:
 #line 42 "tests/golden/run/fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero"
     t13 = h2_f0; t14 = t13.hero_as.hero_err;
-#line 194 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 196 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_panic_must_at(t14, "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.written_in_the_load_block", 42, 33);
     hero_unreachable();
 }
@@ -205,7 +207,7 @@ h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_Bag h_fixed
     t23 = h2_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.through_a_field", 49, 9); h2_i0 = t25; goto hero_bb1; hero_bb4:
 #line 52
     t26 = h0_b;
-#line 209 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 211 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_0Bag_retain(&t26);
     h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_0Bag_release(hero_slot_escape(&h0_b));
     h_0opt_e201354_release(hero_slot_escape(&h4_f0));
@@ -217,7 +219,7 @@ h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_Bag h_fixed
 hero_bb5:
 #line 50 "tests/golden/run/fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero"
     t20 = h4_f0; t21 = t20.hero_as.hero_ok; t22 = hero_array_push(t9, &t21); t32 = h8_own8; h8_own8 = t22; hero_array_decref(t32); t33 = h0_b.f_xs; hero_array_incref(t22); h0_b.f_xs = t22; hero_array_decref(t33); goto hero_bb3; hero_bb6: t18 = h4_f0; t19 = t18.hero_as.hero_err;
-#line 221 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 223 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_panic_must_at(t19, "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.through_a_field", 50, 26);
     hero_unreachable();
 }
@@ -232,7 +234,7 @@ HeroStr h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_sho
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.hero", "fixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first.shown", 57, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 60
     t18 = h1_parts; t19 = HERO_STR_LIT(hero_str_2c); t20 = hero_str_join(t18, t19); t25 = h7_own7; h7_own7 = t20; hero_str_decref(t25);
-#line 236 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 238 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_str_incref(t20);
     hero_array_release_at(&h1_parts);
     hero_array_release_at(&h2_xs0);
@@ -247,7 +249,7 @@ void h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_main(v
     t1 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_written_after_a_branch(); t8 = h0_own0; h0_own0 = t1; hero_array_decref(t8); t2 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_shown(t1); t9 = h1_own1; h1_own1 = t2; hero_str_decref(t9); hero_print_str(t2); hero_print_end();
     t3 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_written_in_the_load_block(); t10 = h2_own2; h2_own2 = t3; hero_array_decref(t10); t4 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_shown(t3); t11 = h3_own3; h3_own3 = t4; hero_str_decref(t11); hero_print_str(t4); hero_print_end();
     t5 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_through_a_field(); t12 = h4_own4; h4_own4 = t5; h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_0Bag_release(&t12); t6 = t5.f_xs; t7 = h_fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst_shown(t6); t13 = h5_own5; h5_own5 = t7; hero_str_decref(t13); hero_print_str(t7); hero_print_end();
-#line 251 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
+#line 253 "fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst.c"
     hero_array_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);

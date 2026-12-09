@@ -187,7 +187,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -240,9 +242,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 246 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 248 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs570aconstantspragmaleavesacorrectprogramrunning_0Slot_eq(const Slot *hero_a, const Slot *hero_b);
@@ -273,7 +275,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.hero"
 int32_t h_fixedbugs570aconstantspragmaleavesacorrectprogramrunning_QUIET_FIVE(void) {
-#line 277 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
+#line 279 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
     _Static_assert(HERO_RET_I32(QUIET_FIVE), "heroes-ffi-return QUIET_FIVE i32");
     _Static_assert(__builtin_constant_p(QUIET_FIVE), "heroes-ffi-const QUIET_FIVE");
 #pragma clang diagnostic push
@@ -285,7 +287,7 @@ int32_t h_fixedbugs570aconstantspragmaleavesacorrectprogramrunning_QUIET_FIVE(vo
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.hero"
     return QUIET_FIVE;
-#line 289 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
+#line 291 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -307,7 +309,7 @@ void h_fixedbugs570aconstantspragmaleavesacorrectprogramrunning_main(void) { __a
     t4 = (void *)(h0_t.nsap); t5 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.hero", "fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.main", 19, 5}; _Static_assert(sizeof(*(void *)0) != 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)sizeof(h0_t.nsap)), "heroes-ffi-extent slot_fill p n 675 687 692 693 8"); _Static_assert(sizeof(*(void *)0) == 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)(sizeof(h0_t.nsap) / sizeof(*(void *)0))), "heroes-ffi-extent-unit slot_fill p n 675 687 692 693 8 void *"); (void)slot_fill(t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_fill"); }
     t8 = (void *)(h0_t.nsap); t9 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.hero", "fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.main", 20, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)sizeof(h0_t.nsap)), "heroes-ffi-extent slot_sum p n 717 729 734 735 8"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)(sizeof(h0_t.nsap) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 717 729 734 735 8 const void *"); t10 = slot_sum(t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_sum"); } hero_print_int(t10); hero_print_end();
     t11 = h_fixedbugs570aconstantspragmaleavesacorrectprogramrunning_QUIET_FIVE(); if (__builtin_sub_overflow(((__INT64_TYPE__)0), t11, &t12)) hero_panic_overflow_at("fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.hero", "fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.main", 21, 15); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.hero", "fixedbugs-570-a-constant-s-pragma-leaves-a-correct-program-running.main", 21, 11}; t13 = abs(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "abs"); } hero_print_int(t13); hero_print_end(); return;
-#line 311 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
+#line 313 "fixedbugs570aconstantspragmaleavesacorrectprogramrunning.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs570aconstantspragmaleavesacorrectprogramrunning_0Slot_eq(const Slot *hero_a, const Slot *hero_b) {
     if (!((hero_a->nsap[0] == hero_b->nsap[0] && hero_a->nsap[1] == hero_b->nsap[1] && hero_a->nsap[2] == hero_b->nsap[2] && hero_a->nsap[3] == hero_b->nsap[3] && hero_a->nsap[4] == hero_b->nsap[4] && hero_a->nsap[5] == hero_b->nsap[5] && hero_a->nsap[6] == hero_b->nsap[6] && hero_a->nsap[7] == hero_b->nsap[7]))) return false;

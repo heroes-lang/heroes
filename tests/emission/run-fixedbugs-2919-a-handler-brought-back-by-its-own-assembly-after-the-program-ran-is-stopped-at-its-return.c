@@ -161,14 +161,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_756c7973, "left ");
 HERO_STR_STATIC(hero_str_79383390, ", built ");
 HERO_STR_STATIC(hero_str_456681bb, " while the handler was away");
 HERO_STR_STATIC(hero_str_45595626, "back ");
 
-#line 172 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
+#line 174 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -247,7 +249,7 @@ int64_t h_fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisst
     t11 = h2_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.hero", "fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.build", 33, 13); h2_i = t13; goto hero_bb1; hero_bb3:
 #line 35
     t14 = h1_rows; t15 = ((void)(t14 == ((void *)0) ? ((void)hero_array_len(t14), hero_unreachable()) : (void)0), t14->len);
-#line 251 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
+#line 253 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
     hero_array_release_at(&h1_rows);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);
@@ -259,7 +261,7 @@ void h_fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstopp
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.hero", "fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.main", 38, 12}; t1 = as8_run(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "as8_run"); } h0_left = t1;
     t2 = HERO_STR_LIT(hero_str_756c7973); t3 = h0_left; t4 = HERO_STR_LIT(hero_str_79383390); t5 = ((__INT64_TYPE__)1000); t6 = h_fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn_build(t5); t7 = HERO_STR_LIT(hero_str_456681bb); hero_print_str(t2); hero_print_int(t3); hero_print_str(t4); hero_print_int(t6); hero_print_str(t7); hero_print_end();
     t8 = HERO_STR_LIT(hero_str_45595626); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.hero", "fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.main", 40, 20}; t9 = as8_back(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "as8_back"); } hero_print_str(t8); hero_print_int(t9); hero_print_end(); return;
-#line 263 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
+#line 265 "fixedbugs2919ahandlerbroughtbackbyitsownassemblyaftertheprogramranisstoppedatitsreturn.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

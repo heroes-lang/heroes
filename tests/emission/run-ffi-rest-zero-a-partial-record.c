@@ -171,7 +171,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "ffirestzeroapartialrecord.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "ffirestzeroapartialrecord.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffirestzeroapartialrecord_0SP_eq(const SP *hero_a, const SP *hero_b);
@@ -275,7 +277,7 @@ __attribute__((__noinline__)) void h_ffirestzeroapartialrecord_built(SP *hero_ou
 #line 12
     HERO_NODEBUG int32_t t1; HERO_NODEBUG SP *const hero_big_t2 = (SP *)hero_frame_take(sizeof(SP)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4); t2 = *(SP *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.kind = t1; if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
-#line 279 "ffirestzeroapartialrecord.c"
+#line 281 "ffirestzeroapartialrecord.c"
 }
 #undef t2
 __attribute__((__unused__)) SP hero_value_h_ffirestzeroapartialrecord_built(void) {
@@ -295,7 +297,7 @@ __attribute__((__noinline__)) void h_ffirestzeroapartialrecord_main(void) {
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-partial-record.hero", "ffi-rest-zero-a-partial-record.main", 16, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     h_ffirestzeroapartialrecord_built(&t1); h0_s = t1; hero_pad_fill(&h0_s, sizeof(SP), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_s.kind; t3 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-partial-record.hero", "ffi-rest-zero-a-partial-record.main", 18, 24}; hero_lend_local_name(hero_lend_h0_s, "sp_union", "s"); hero_pad_fill(&h0_s, sizeof(SP), 1, hero_pad_g_0, hero_pad_n_0); t4 = sp_union(&h0_s); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sp_union"); } hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_end(); hero_lend_local_give(hero_lend_h0_s); hero_frame_give(hero_big_t1); return;
-#line 299 "ffirestzeroapartialrecord.c"
+#line 301 "ffirestzeroapartialrecord.c"
 }
 #undef h0_s
 #undef t1

@@ -161,12 +161,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6e671342, "saving on main");
 HERO_STR_STATIC(hero_str_25322baa, "result ");
 
-#line 170 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
+#line 172 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -317,7 +319,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsahandlerjumpingto
 #line 19 "tests/golden/run/fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero"
 int64_t h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_across(int64_t h0_n) { hero_thread_guard("fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.across"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.across", 20, 12}; t2 = hero_ccd_h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_xj_raise(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "xj_raise"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 321 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
+#line 323 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_across);
@@ -340,14 +342,14 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_starting(int64_t h0_n) { hero_thread_guard("fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.starting"); HERO_NODEBUG h_0opt_16d320dd h1_f0 __attribute__((__cleanup__(h_0opt_16d320dd_unwound))) = {0}, h3_own3 __attribute__((__cleanup__(h_0opt_16d320dd_unwound))) = {0}, t3, t4, t8, t10, t14, t15; int64_t h2_beside; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t5, t6, t11, t12, t13; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_across; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.starting", 23, 14}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t14 = h3_own3; h3_own3 = t3; h_0opt_16d320dd_release(&t14); t15 = h1_f0; h_0opt_16d320dd_retain(&t3); h1_f0 = t3; h_0opt_16d320dd_release(&t15); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok; h2_beside = t11;
     t12 = h2_beside; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.starting", 24, 12}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t12, &hero_here); t13 = *(int64_t *)__builtin_memset(&t13, 0, sizeof t13); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t13); hero_thread_box_free(hero_box); }
-#line 344 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
+#line 346 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h3_own3));
     return t13;
 hero_bb2:
 #line 23 "tests/golden/run/fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 351 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
+#line 353 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
     hero_panic_must_at(t9, "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.starting", 23, 14);
     hero_unreachable();
 }
@@ -372,7 +374,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_main(void) { HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6e671342); hero_print_str(t1); hero_print_end();
     t2 = HERO_STR_LIT(hero_str_25322baa); t3 = h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_starting; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.main", 28, 22}; t4 = hero_ccd_h_fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused_xj_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "xj_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t2); hero_print_int(t4); hero_print_end(); return;
-#line 376 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
+#line 378 "fixedbugsahandlerjumpingtoabufferanotherthreadsavedisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

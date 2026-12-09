@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_78, "x");
 HERO_STR_STATIC(hero_str_3e64, "yy");
 HERO_STR_STATIC(hero_str_7a, "z");
 
-#line 57 "main.c"
+#line 59 "main.c"
 typedef struct h_ga_Box {
     int64_t f_v;
 } h_ga_Box;
@@ -93,9 +95,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 99 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 101 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ga_0Box_eq(const h_ga_Box *hero_a, const h_ga_Box *hero_b);
@@ -123,13 +125,13 @@ HERO_TU_LOCAL int64_t h_ga_0pick_1b9a87(int64_t h0_x, int64_t h1_y, _Bool h2_fir
 #line 6 "tests/golden/run/a-ring-of-modules-a-generic-called-across-it.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_ga_run(); hero_print_int(t1); hero_print_end(); return;
-#line 127 "main.c"
+#line 129 "main.c"
 }
 
 #line 14 "tests/golden/run/a-ring-of-modules-a-generic-called-across-it.case/ga.hero"
 int64_t h_ga_run(void) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_ga_Box t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = (h_ga_Box){.f_v = t1}; t3 = h_gb_twice(t2); return t3;
-#line 133 "main.c"
+#line 135 "main.c"
 }
 
 #line 4 "tests/golden/run/a-ring-of-modules-a-generic-called-across-it.case/gb.hero"
@@ -138,7 +140,7 @@ int64_t h_gb_twice(h_ga_Box h0_b) { h_ga_Box h1_c; HeroArrayHeader * h2_names = 
     t6 = HERO_STR_LIT(hero_str_78); t7 = HERO_STR_LIT(hero_str_3e64); t8 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t25 = h4_own4; h4_own4 = t8; hero_array_decref(t25); t26 = h2_names; hero_array_incref(t8); h2_names = t8; hero_array_decref(t26);
     t9 = h2_names; t10 = HERO_STR_LIT(hero_str_7a); t11 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t11, &t10); t27 = h5_own5; h5_own5 = t11; hero_array_decref(t27); t12 = true; t13 = h_ga_0pick_4ce7463f(t9, t11, t12); t28 = h6_own6; h6_own6 = t13; hero_array_decref(t28); t29 = h3_w; hero_array_incref(t13); h3_w = t13; hero_array_decref(t29);
     t14 = h1_c.f_v; t15 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("gb.hero", "gb.twice", 8, 12); t17 = ((__INT64_TYPE__)1); t18 = ((__INT64_TYPE__)2); t19 = false; t20 = h_ga_0pick_1b9a87(t17, t18, t19); if (__builtin_add_overflow(t16, t20, &t21)) hero_panic_overflow_at("gb.hero", "gb.twice", 8, 12); t22 = h3_w; t23 = ((void)(t22 == ((void *)0) ? ((void)hero_array_len(t22), hero_unreachable()) : (void)0), t22->len); if (__builtin_add_overflow(t21, t23, &t24)) hero_panic_overflow_at("gb.hero", "gb.twice", 8, 12);
-#line 142 "main.c"
+#line 144 "main.c"
     hero_array_release_at(&h2_names);
     hero_array_release_at(&h3_w);
     hero_array_release_at(&h4_own4);
@@ -154,7 +156,7 @@ int64_t h_gb_twice(h_ga_Box h0_b) { h_ga_Box h1_c; HeroArrayHeader * h2_names = 
     t3 = h1_y; h3_ret0 = t3; goto hero_bb4; hero_bb2:
 #line 10
     t2 = h0_x; h3_ret0 = t2; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 158 "main.c"
+#line 160 "main.c"
     t4 = h3_ret0;
     return t4;
 }
@@ -166,7 +168,7 @@ int64_t h_gb_twice(h_ga_Box h0_b) { h_ga_Box h1_c; HeroArrayHeader * h2_names = 
     t3 = h1_y; h3_ret0 = t3; goto hero_bb4; hero_bb2:
 #line 10
     t2 = h0_x; h3_ret0 = t2; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 170 "main.c"
+#line 172 "main.c"
     t4 = h3_ret0;
     hero_array_incref(t4);
     return t4;
@@ -179,7 +181,7 @@ int64_t h_gb_twice(h_ga_Box h0_b) { h_ga_Box h1_c; HeroArrayHeader * h2_names = 
     t3 = h1_y; h3_ret0 = t3; goto hero_bb4; hero_bb2:
 #line 10
     t2 = h0_x; h3_ret0 = t2; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 183 "main.c"
+#line 185 "main.c"
     t4 = h3_ret0;
     return t4;
 }

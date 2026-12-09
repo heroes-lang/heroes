@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_78, "x");
 HERO_STR_STATIC(hero_str_61, "a");
@@ -61,7 +63,7 @@ HERO_STR_STATIC(hero_str_6185c9b, "rows[0].cells[0].n == 10");
 HERO_STR_STATIC(hero_str_7a, "z");
 HERO_STR_STATIC(hero_str_6b, "k");
 
-#line 65 "fixedbugsafieldstoredbehindanindex.c"
+#line 67 "fixedbugsafieldstoredbehindanindex.c"
 typedef struct h_fixedbugsafieldstoredbehindanindex_Cell {
     int64_t f_n;
     HeroStr f_tag;
@@ -107,9 +109,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 113 "fixedbugsafieldstoredbehindanindex.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 115 "fixedbugsafieldstoredbehindanindex.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugsafieldstoredbehindanindex_0Cell_retain(const h_fixedbugsafieldstoredbehindanindex_Cell *hero_v);
@@ -185,7 +187,7 @@ void h_fixedbugsafieldstoredbehindanindex_main(void) { HeroArrayHeader * h0_rows
     t24 = ((__INT64_TYPE__)0); t25 = ((__INT64_TYPE__)0); t26 = ((__INT64_TYPE__)10); hero_array_unshare(&(h0_rows)); hero_array_unshare(&((*((void)((h0_rows == ((void *)0) || t24 < 0 || t24 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t24, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 47, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), (h_fixedbugsafieldstoredbehindanindex_Row *)(void *)(h0_rows + 1) + t24)).f_cells)); (*(h_fixedbugsafieldstoredbehindanindex_Cell *)hero_array_at_mut_at((*((void)((h0_rows == ((void *)0) || t24 < 0 || t24 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t24, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 47, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), (h_fixedbugsafieldstoredbehindanindex_Row *)(void *)(h0_rows + 1) + t24)).f_cells, t25, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 47, 5)).f_n = t26;
     t27 = HERO_STR_LIT(hero_str_3ed3d9ee); t28 = h1_kept; t29 = ((__INT64_TYPE__)0); t30 = ((void)((t28 == ((void *)0) || t29 < 0 || t29 >= t28->len) ? hero_panic_index_at(t28, t29, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 48, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t28) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Row const *)(const void *)(t28 + 1))[t29]); t31 = t30.f_cells; t32 = ((__INT64_TYPE__)0); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 48, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(h_fixedbugsafieldstoredbehindanindex_Cell) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Cell const *)(const void *)(t31 + 1))[t32]); t34 = t33.f_n; t35 = ((__INT64_TYPE__)9); t36 = t34 == t35; if (t36) goto hero_bb1; else goto hero_bb2; hero_bb1:
     t37 = HERO_STR_LIT(hero_str_6185c9b); t38 = h0_rows; t39 = ((__INT64_TYPE__)0); t40 = ((void)((t38 == ((void *)0) || t39 < 0 || t39 >= t38->len) ? hero_panic_index_at(t38, t39, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t38) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Row const *)(const void *)(t38 + 1))[t39]); t41 = t40.f_cells; t42 = ((__INT64_TYPE__)0); t43 = ((void)((t41 == ((void *)0) || t42 < 0 || t42 >= t41->len) ? hero_panic_index_at(t41, t42, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t41) != sizeof(h_fixedbugsafieldstoredbehindanindex_Cell) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Cell const *)(const void *)(t41 + 1))[t42]); t44 = t43.f_n; t45 = ((__INT64_TYPE__)10); t46 = t44 == t45; if (t46) goto hero_bb3; else goto hero_bb4; hero_bb2:
-#line 189 "fixedbugsafieldstoredbehindanindex.c"
+#line 191 "fixedbugsafieldstoredbehindanindex.c"
     hero_panic_assert_shown_at(t27, hero_show_i64, &t34, &t35, 1, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 48, 12);
     hero_unreachable();
 hero_bb3:
@@ -194,13 +196,13 @@ hero_bb3:
     t52 = hero_map_new(&hero_desc_str, &hero_desc_int, 0); t93 = h11_own11; h11_own11 = t52; hero_map_decref(t93); t94 = h2_m; hero_map_incref(t52); h2_m = t52; hero_map_decref(t94);
     t53 = HERO_STR_LIT(hero_str_6b); t54 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 54, 5}; hero_map_set_at(&(h2_m), &t53, &t54, &hero_here); }
     t55 = h0_rows; t56 = ((__INT64_TYPE__)0); t57 = ((void)((t55 == ((void *)0) || t56 < 0 || t56 >= t55->len) ? hero_panic_index_at(t55, t56, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t55) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Row const *)(const void *)(t55 + 1))[t56]); t58 = t57.f_label; t59 = h0_rows; t60 = ((__INT64_TYPE__)0); t61 = ((void)((t59 == ((void *)0) || t60 < 0 || t60 >= t59->len) ? hero_panic_index_at(t59, t60, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t59) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Row const *)(const void *)(t59 + 1))[t60]); t62 = t61.f_cells; t63 = ((__INT64_TYPE__)0); t64 = ((void)((t62 == ((void *)0) || t63 < 0 || t63 >= t62->len) ? hero_panic_index_at(t62, t63, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t62) != sizeof(h_fixedbugsafieldstoredbehindanindex_Cell) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Cell const *)(const void *)(t62 + 1))[t63]); t65 = t64.f_n; t66 = h0_rows; t67 = ((__INT64_TYPE__)0); t68 = ((void)((t66 == ((void *)0) || t67 < 0 || t67 >= t66->len) ? hero_panic_index_at(t66, t67, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 46) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t66) != sizeof(h_fixedbugsafieldstoredbehindanindex_Row) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Row const *)(const void *)(t66 + 1))[t67]); t69 = t68.f_cells; t70 = ((__INT64_TYPE__)0); t71 = ((void)((t69 == ((void *)0) || t70 < 0 || t70 >= t69->len) ? hero_panic_index_at(t69, t70, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 46) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t69) != sizeof(h_fixedbugsafieldstoredbehindanindex_Cell) ? hero_unreachable() : (void)0), ((h_fixedbugsafieldstoredbehindanindex_Cell const *)(const void *)(t69 + 1))[t70]); t72 = t71.f_tag; t73 = h2_m; t74 = HERO_STR_LIT(hero_str_6b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 68}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t73, &t74, &hero_here); if (hero_found == ((void *)0)) { t75 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t75 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t75.hero_as.hero_ok, hero_found); } } t95 = h12_own12; h12_own12 = t75; h_0opt_e201354_release(&t95); t96 = h3_f0; h_0opt_e201354_retain(&t75); h3_f0 = t75; h_0opt_e201354_release(&t96); t76 = h3_f0; t77 = t76.hero_tag; t78 = ((__INT64_TYPE__)0); t79 = t77 == t78; if (t79) goto hero_bb5; else goto hero_bb6; hero_bb4:
-#line 198 "fixedbugsafieldstoredbehindanindex.c"
+#line 200 "fixedbugsafieldstoredbehindanindex.c"
     hero_panic_assert_shown_at(t37, hero_show_i64, &t44, &t45, 1, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 49, 12);
     hero_unreachable();
 hero_bb5:
 #line 55 "tests/golden/run/fixedbugs-a-field-stored-behind-an-index.hero"
     t82 = h3_f0; t83 = t82.hero_as.hero_ok; hero_print_str(t58); hero_print_int(t65); hero_print_str(t72); hero_print_int(t83); hero_print_end();
-#line 204 "fixedbugsafieldstoredbehindanindex.c"
+#line 206 "fixedbugsafieldstoredbehindanindex.c"
     hero_array_release_at(&h0_rows);
     hero_array_release_at(&h1_kept);
     hero_map_release_at(&h2_m);
@@ -218,7 +220,7 @@ hero_bb5:
 hero_bb6:
 #line 55 "tests/golden/run/fixedbugs-a-field-stored-behind-an-index.hero"
     t80 = h3_f0; t81 = t80.hero_as.hero_err;
-#line 222 "fixedbugsafieldstoredbehindanindex.c"
+#line 224 "fixedbugsafieldstoredbehindanindex.c"
     hero_panic_must_at(t81, "fixedbugs-a-field-stored-behind-an-index.hero", "fixedbugs-a-field-stored-behind-an-index.main", 55, 68);
     hero_unreachable();
 }

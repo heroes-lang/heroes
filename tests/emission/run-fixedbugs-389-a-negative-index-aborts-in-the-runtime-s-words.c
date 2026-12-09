@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs389anegativeindexabortsintheruntimeswords.c"
+#line 55 "fixedbugs389anegativeindexabortsintheruntimeswords.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs389anegativeindexabortsintheruntimeswords.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs389anegativeindexabortsintheruntimeswords.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -111,7 +113,7 @@ void h_fixedbugs389anegativeindexabortsintheruntimeswords_main(void) { HeroArray
     t5 = ((__INT64_TYPE__)0); t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-389-a-negative-index-aborts-in-the-runtime-s-words.hero", "fixedbugs-389-a-negative-index-aborts-in-the-runtime-s-words.main", 7, 15); h1_at = t7;
     t8 = h0_xs; t9 = ((__INT64_TYPE__)2); t10 = ((void)((t8 == ((void *)0) || t9 < 0 || t9 >= t8->len) ? hero_panic_index_at(t8, t9, "fixedbugs-389-a-negative-index-aborts-in-the-runtime-s-words.hero", "fixedbugs-389-a-negative-index-aborts-in-the-runtime-s-words.main", 8, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t8 + 1))[t9]); hero_print_int(t10); hero_print_end();
     t11 = h0_xs; t12 = h1_at; t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-389-a-negative-index-aborts-in-the-runtime-s-words.hero", "fixedbugs-389-a-negative-index-aborts-in-the-runtime-s-words.main", 9, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); hero_print_int(t13); hero_print_end();
-#line 115 "fixedbugs389anegativeindexabortsintheruntimeswords.c"
+#line 117 "fixedbugs389anegativeindexabortsintheruntimeswords.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h2_own2);
     return;

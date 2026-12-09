@@ -169,13 +169,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_522fdfd0, "installed ");
 HERO_STR_STATIC(hero_str_4337eb9d, "escaped ");
 HERO_STR_STATIC(hero_str_2492bde0, "called ");
 
-#line 179 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
+#line 181 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -229,9 +231,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 235 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 237 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -318,7 +320,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522acorrectinlin
 
 #line 27 "tests/golden/run/fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero"
 int32_t h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_SIGUSR1(void) {
-#line 322 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
+#line 324 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -330,7 +332,7 @@ int32_t h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 27 "tests/golden/run/fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero"
     return SIGUSR1;
-#line 334 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
+#line 336 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -349,7 +351,7 @@ int32_t h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse
 #line 29 "tests/golden/run/fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero"
 int64_t h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.answer"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero", "fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.answer", 30, 12); return t3;
-#line 353 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
+#line 355 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_answer);
@@ -373,7 +375,7 @@ void h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_ma
     t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero", "fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.main", 33, 25}; t3 = hero_ccd_h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_inline_install(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "inline_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_4337eb9d); t5 = h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero", "fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.main", 34, 23}; t6 = hero_ccd_h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_inline_escape(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "inline_escape"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_2492bde0); t8 = h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero", "fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.main", 35, 22}; t9 = hero_ccd_h_fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse_inline_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t8)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "inline_call"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t7); hero_print_int(t9); hero_print_end(); return;
-#line 377 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
+#line 379 "fixedbugs2522acorrectinlinejumpoutofahandlerisrefusedinwordsneverfalse.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

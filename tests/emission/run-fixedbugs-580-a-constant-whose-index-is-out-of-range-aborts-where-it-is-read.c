@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
+#line 55 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -110,7 +112,7 @@ void h_fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread_main(void)
 int64_t h_fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread_V(void) { HeroArrayHeader * h0_xs = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t4, *t5, *t8, *t9; HERO_NODEBUG int64_t t1, t2, t3, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t8 = h1_own1; h1_own1 = t4; hero_array_decref(t8); t9 = h0_xs; hero_array_incref(t4); h0_xs = t4; hero_array_decref(t9);
     t5 = h0_xs; t6 = ((__INT64_TYPE__)5); t7 = ((void)((t5 == ((void *)0) || t6 < 0 || t6 >= t5->len) ? hero_panic_index_at(t5, t6, "fixedbugs-580-a-constant-whose-index-is-out-of-range-aborts-where-it-is-read.hero", "fixedbugs-580-a-constant-whose-index-is-out-of-range-aborts-where-it-is-read.V", 9, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t5) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t5 + 1))[t6]);
-#line 114 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
+#line 116 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return t7;
@@ -120,7 +122,7 @@ int64_t h_fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread_V(void)
 void h_fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); hero_print_int(t1); hero_print_end();
     t2 = h_fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread_V(); hero_print_int(t2); hero_print_end(); return;
-#line 124 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
+#line 126 "fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

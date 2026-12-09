@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_155d5934, "a stranger's datagram to every loopback port leaves the next wait unstopped: ");
 
-#line 165 "fixedbugs2696astrangersdatagramneverstopsawait.c"
+#line 167 "fixedbugs2696astrangersdatagramneverstopsawait.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -209,9 +211,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 215 "fixedbugs2696astrangersdatagramneverstopsawait.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 217 "fixedbugs2696astrangersdatagramneverstopsawait.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -232,7 +234,7 @@ void h_fixedbugs2696astrangersdatagramneverstopsawait_main(void);
 #line 15 "tests/golden/run/fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.hero"
 void h_fixedbugs2696astrangersdatagramneverstopsawait_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t2, t3, t4, t5, t6; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.hero", "fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.main", 16, 91}; t1 = strangers_leave_the_wait(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strangers_leave_the_wait"); } t2 = HERO_STR_LIT(hero_str_155d5934); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
-#line 236 "fixedbugs2696astrangersdatagramneverstopsawait.c"
+#line 238 "fixedbugs2696astrangersdatagramneverstopsawait.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     return;

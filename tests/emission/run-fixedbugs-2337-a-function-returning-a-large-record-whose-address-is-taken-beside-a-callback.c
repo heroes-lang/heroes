@@ -157,9 +157,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 163 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 165 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E0 {
     int64_t f_x;
@@ -254,9 +256,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 260 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 262 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_0E0_eq(const h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E0 *hero_a, const h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E0 *hero_b);
@@ -326,27 +328,27 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2337afunctionretu
 h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E1 h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e1(int64_t h0_n) { h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E0 h1_z; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E1 t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E0){.f_x = t1}; h1_z = t2;
     t3 = h1_z; t4 = h1_z; t5 = h1_z; t6 = h1_z; t7 = h1_z; t8 = h1_z; t9 = h1_z; t10 = h1_z; t11 = (h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; return t11;
-#line 330 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 332 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 #line 53 "tests/golden/run/fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.hero"
 h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E2 h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e2(int64_t h0_n) { h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E1 h1_z; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E1 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E2 t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e1(t1); h1_z = t2;
     t3 = h1_z; t4 = h1_z; t5 = h1_z; t6 = h1_z; t7 = h1_z; t8 = h1_z; t9 = h1_z; t10 = h1_z; t11 = (h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E2){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; return t11;
-#line 337 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 339 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 #line 57 "tests/golden/run/fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.hero"
 h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E3 h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e3(int64_t h0_n) { h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E2 h1_z; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E2 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E3 t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e2(t1); h1_z = t2;
     t3 = h1_z; t4 = h1_z; t5 = h1_z; t6 = h1_z; t7 = h1_z; t8 = h1_z; t9 = h1_z; t10 = h1_z; t11 = (h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E3){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; return t11;
-#line 344 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 346 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 #line 61 "tests/golden/run/fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.hero"
 int64_t h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_one(int64_t h0_n) { hero_thread_guard("fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.one"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.one", 62, 12); return t3;
-#line 350 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 352 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_one);
@@ -372,7 +374,7 @@ __attribute__((__noinline__)) void h_fixedbugs2337afunctionreturningalargerecord
 #line 64
     hero_thread_guard("fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.build_one"); HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E3 t2, t6; HERO_NODEBUG h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E4 *const hero_big_t7 = (h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E4 *)hero_frame_take(sizeof(h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e3(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.build_one", 65, 37); t6 = h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_e3(t5); t7 = *(h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_E4 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_a = t2; t7.f_b = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); return;
-#line 376 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 378 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 }
 #undef t7
 
@@ -388,7 +390,7 @@ __attribute__((__noinline__)) void h_fixedbugs2337afunctionreturningalargerecord
     t2 = ((__INT64_TYPE__)4); h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_build_one(&t3, t2); t4 = t3.f_b; t5 = t4.f_h; t6 = t5.f_h; t7 = t6.f_h; t8 = t7.f_x; hero_print_int(t8); hero_print_end();
     t9 = h0_f; t10 = ((__INT64_TYPE__)6); t9(&t11, t10); t12 = t11.f_a; t13 = t12.f_a; t14 = t13.f_a; t15 = t14.f_a; t16 = t15.f_x; hero_print_int(t16); hero_print_end();
     t17 = h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_one; t18 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback.main", 71, 11}; t19 = hero_ccd_h_fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t17), t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2337_apply"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t19); hero_print_end(); hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t3); return;
-#line 392 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
+#line 394 "fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback.c"
 }
 #undef t3
 #undef t11

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6be6e610, "double");
 
-#line 55 "fixedbugsfunctioninarecordfield.c"
+#line 57 "fixedbugsfunctioninarecordfield.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_fixedbugsfunctioninarecordfield_Holder {
     h_0fn_48ac9712 f_f;
@@ -109,9 +111,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 115 "fixedbugsfunctioninarecordfield.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 117 "fixedbugsfunctioninarecordfield.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugsfunctioninarecordfield_0Holder_retain(const h_fixedbugsfunctioninarecordfield_Holder *hero_v);
@@ -142,13 +144,13 @@ void h_fixedbugsfunctioninarecordfield_main(void);
 #line 29 "tests/golden/run/fixedbugs-function-in-a-record-field.hero"
 int64_t h_fixedbugsfunctioninarecordfield_double(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-function-in-a-record-field.hero", "fixedbugs-function-in-a-record-field.double", 30, 12); return t3;
-#line 146 "fixedbugsfunctioninarecordfield.c"
+#line 148 "fixedbugsfunctioninarecordfield.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-function-in-a-record-field.hero"
 int64_t h_fixedbugsfunctioninarecordfield_negate(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; if (__builtin_sub_overflow(((__INT64_TYPE__)0), t1, &t2)) hero_panic_overflow_at("fixedbugs-function-in-a-record-field.hero", "fixedbugs-function-in-a-record-field.negate", 33, 12); return t2;
-#line 152 "fixedbugsfunctioninarecordfield.c"
+#line 154 "fixedbugsfunctioninarecordfield.c"
 }
 
 #line 46 "tests/golden/run/fixedbugs-function-in-a-record-field.hero"
@@ -165,7 +167,7 @@ void h_fixedbugsfunctioninarecordfield_main(void) { h_fixedbugsfunctioninarecord
     t19 = h_fixedbugsfunctioninarecordfield_double; t20 = (h_fixedbugsfunctioninarecordfield_Step){.hero_tag = h_fixedbugsfunctioninarecordfield_0Step_tag_apply, .hero_as.hero_c_apply = {.f_g = t19}}; h2_s = t20;
 #line 60
     t21 = h2_s; h3_s0 = t21; t22 = h3_s0; t23 = t22.hero_tag; switch (t23) { case 0: goto hero_bb3; case 1: goto hero_bb2; default: hero_unreachable(); } hero_bb1:
-#line 169 "fixedbugsfunctioninarecordfield.c"
+#line 171 "fixedbugsfunctioninarecordfield.c"
     h_fixedbugsfunctioninarecordfield_0Holder_release(hero_slot_escape(&h0_h));
     h_fixedbugsfunctioninarecordfield_0Holder_release(hero_slot_escape(&h1_k));
     h_fixedbugsfunctioninarecordfield_0Holder_release(hero_slot_escape(&h6_own6));
@@ -176,7 +178,7 @@ hero_bb2:
     t26 = h4_a.f_g; h5_call = t26;
     t27 = h5_call; t28 = ((__INT64_TYPE__)50); t29 = t27(t28); hero_print_int(t29); hero_print_end(); goto hero_bb1; hero_bb3:
     t30 = ((__INT64_TYPE__)0); hero_print_int(t30); hero_print_end(); goto hero_bb1;
-#line 180 "fixedbugsfunctioninarecordfield.c"
+#line 182 "fixedbugsfunctioninarecordfield.c"
 }
 HERO_TU_LOCAL void h_fixedbugsfunctioninarecordfield_0Holder_retain(const h_fixedbugsfunctioninarecordfield_Holder *hero_v) {
     hero_str_incref(hero_v->f_label);

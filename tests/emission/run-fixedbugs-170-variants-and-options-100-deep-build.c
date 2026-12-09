@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs170variantsandoptions100deepbuild.c"
+#line 55 "fixedbugs170variantsandoptions100deepbuild.c"
 typedef enum h_fixedbugs170variantsandoptions100deepbuild_0R0_tag {
     h_fixedbugs170variantsandoptions100deepbuild_0R0_tag_a = 0,
     h_fixedbugs170variantsandoptions100deepbuild_0R0_tag_b = 1,
@@ -2251,9 +2253,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 2257 "fixedbugs170variantsandoptions100deepbuild.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 2259 "fixedbugs170variantsandoptions100deepbuild.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs170variantsandoptions100deepbuild_0R0_c_a_eq(const h_fixedbugs170variantsandoptions100deepbuild_0R0_c_a *hero_a, const h_fixedbugs170variantsandoptions100deepbuild_0R0_c_a *hero_b);
@@ -5089,7 +5091,7 @@ void h_fixedbugs170variantsandoptions100deepbuild_main(void) { HeroArrayHeader *
     t1 = hero_array_new(&h_fixedbugs170variantsandoptions100deepbuild_0R99_desc, 1); t7 = h1_own1; h1_own1 = t1; hero_array_decref(t7); t8 = h0_xs; hero_array_incref(t1); h0_xs = t1; hero_array_decref(t8);
     t2 = h0_xs; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); hero_print_int(t3); hero_print_end();
     t4 = h0_xs; t5 = h0_xs; t6 = hero_array_eq(t4, t5); hero_print_bool(t6); hero_print_end();
-#line 5093 "fixedbugs170variantsandoptions100deepbuild.c"
+#line 5095 "fixedbugs170variantsandoptions100deepbuild.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return;

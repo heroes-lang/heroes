@@ -49,12 +49,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_b63ac2, "digit ");
 HERO_STR_STATIC(hero_str_1dce, ": ");
 
-#line 58 "main.c"
+#line 60 "main.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -164,13 +166,13 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int6
 #line 22 "examples/histogram/main.hero"
 int64_t h_main_NUMBERS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)20000); return t1;
-#line 168 "main.c"
+#line 170 "main.c"
 }
 
 #line 26 "examples/histogram/main.hero"
 int64_t h_main_value_at(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.value_at", 27, 12); t4 = ((__INT64_TYPE__)99991); if (t4 == 0) hero_panic_at("division by zero", "main.hero", "main.value_at", 27, 12); if (t3 == (-__INT64_MAX__ - 1) && t4 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.value_at", 27, 12); t5 = t3 % t4; return t5;
-#line 174 "main.c"
+#line 176 "main.c"
 }
 
 #line 30 "examples/histogram/main.hero"
@@ -196,7 +198,7 @@ int64_t h_main_count_of(int64_t h0_digit) { hero_thread_guard("main.count_of"); 
     t29 = h3_v; t30 = ((__INT64_TYPE__)10); if (t30 == 0) hero_panic_at("division by zero", "main.hero", "main.count_of", 43, 17); if (t29 == (-__INT64_MAX__ - 1) && t30 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("main.hero", "main.count_of", 43, 17); t31 = t29 / t30; h3_v = t31; goto hero_bb9; hero_bb13:
 #line 42
     t26 = h1_seen; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("main.hero", "main.count_of", 42, 24); h1_seen = t28; goto hero_bb12; hero_bb14: goto hero_bb12;
-#line 200 "main.c"
+#line 202 "main.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_main_count_of);
@@ -232,7 +234,7 @@ HeroArrayHeader * h_main_counts(void) { HeroArrayHeader * h0_handles = {0}; int6
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.counts", 59, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 62
     t31 = h2_out;
-#line 236 "main.c"
+#line 238 "main.c"
     hero_array_incref(t31);
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h2_out);
@@ -250,7 +252,7 @@ void h_main_main(void) { HeroArrayHeader * h0_found = {0}; int64_t h1_d; HERO_NO
     t3 = h1_d; t4 = ((__INT64_TYPE__)10); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = HERO_STR_LIT(hero_str_b63ac2); t7 = h1_d; t8 = HERO_STR_LIT(hero_str_1dce); t9 = h0_found; t10 = h1_d; t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "main.hero", "main.main", 69, 34) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t9 + 1))[t10]); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_int(t11); hero_print_end();
     t12 = h1_d; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("main.hero", "main.main", 70, 13); h1_d = t14; goto hero_bb1; hero_bb3:
-#line 254 "main.c"
+#line 256 "main.c"
     hero_array_release_at(&h0_found);
     hero_array_release_at(&h2_own2);
     return;

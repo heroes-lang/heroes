@@ -176,11 +176,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 184 "placeadeadhandlehandedtocnamesthecall.c"
+#line 186 "placeadeadhandlehandedtocnamesthecall.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -231,9 +233,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 237 "placeadeadhandlehandedtocnamesthecall.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 239 "placeadeadhandlehandedtocnamesthecall.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_placeadeadhandlehandedtocnamesthecall_0Json_eq(Obj * const *hero_a, Obj * const *hero_b);
@@ -264,7 +266,7 @@ void h_placeadeadhandlehandedtocnamesthecall_main(void) { Obj * h0_a; Obj * h1_b
     t12 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 19, 5}; { hero_handle_alive_at(t12, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t12, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t12, hero_life_0_0) && h0_a == t12) h0_a = hero_handle_dead(); } } return; hero_bb2:
 #line 17
     t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 17, 9}; { hero_handle_alive_at(t6, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t6, hero_life_0_0) && h1_b == t6) h1_b = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 268 "placeadeadhandlehandedtocnamesthecall.c"
+#line 270 "placeadeadhandlehandedtocnamesthecall.c"
 }
 HERO_TU_LOCAL _Bool h_placeadeadhandlehandedtocnamesthecall_0Json_eq(Obj * const *hero_a, Obj * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

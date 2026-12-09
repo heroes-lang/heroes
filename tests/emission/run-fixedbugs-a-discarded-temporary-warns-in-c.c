@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2cc761e, "negative");
 HERO_STR_STATIC(hero_str_1ad3678f, "n is negative");
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 HERO_STR_STATIC(hero_str_47b33001, "aladdin");
 
-#line 58 "fixedbugsadiscardedtemporarywarnsinc.c"
+#line 60 "fixedbugsadiscardedtemporarywarnsinc.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "fixedbugsadiscardedtemporarywarnsinc.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "fixedbugsadiscardedtemporarywarnsinc.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -119,7 +121,7 @@ h_0opt_e201354 h_fixedbugsadiscardedtemporarywarnsinc_risky(int64_t h0_n) { HERO
     t7 = h0_n; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-a-discarded-temporary-warns-in-c.hero", "fixedbugs-a-discarded-temporary-warns-in-c.risky", 38, 15); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t9}; t12 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 37
     t4 = HERO_STR_LIT(hero_str_2cc761e); t5 = HERO_STR_LIT(hero_str_1ad3678f); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t13 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t13); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 123 "fixedbugsadiscardedtemporarywarnsinc.c"
+#line 125 "fixedbugsadiscardedtemporarywarnsinc.c"
     t11 = h1_ret0;
     h_0opt_e201354_retain(&t11);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -134,7 +136,7 @@ h_0opt_a8ea2 h_fixedbugsadiscardedtemporarywarnsinc_unit_risky(int64_t h0_n) { H
     t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t9 = h2_own2; h2_own2 = t7; h_0opt_a8ea2_release(&t9); h1_ret0 = t7; goto hero_bb4; hero_bb2:
 #line 42
     t4 = HERO_STR_LIT(hero_str_2cc761e); t5 = HERO_STR_LIT(hero_str_1ad3678f); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t10 = h3_own3; h3_own3 = t6; h_0opt_a8ea2_release(&t10); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 138 "fixedbugsadiscardedtemporarywarnsinc.c"
+#line 140 "fixedbugsadiscardedtemporarywarnsinc.c"
     t8 = h1_ret0;
     h_0opt_a8ea2_retain(&t8);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -158,7 +160,7 @@ void h_fixedbugsadiscardedtemporarywarnsinc_main(void) { HERO_NODEBUG h_0opt_e20
     t31 = 0x1.8p+0; t32 = 0x1.4p+1; t33 = t31 == t32;
 #line 66
     t34 = h2_a; t35 = h2_a; t36 = hero_str_eq(t34, t35); if (t36) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 162 "fixedbugsadiscardedtemporarywarnsinc.c"
+#line 164 "fixedbugsadiscardedtemporarywarnsinc.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f1));
     hero_str_release_at(&h2_a);
@@ -173,7 +175,7 @@ void h_fixedbugsadiscardedtemporarywarnsinc_main(void) { HERO_NODEBUG h_0opt_e20
 hero_bb2:
 #line 67 "tests/golden/run/fixedbugs-a-discarded-temporary-warns-in-c.hero"
     t37 = ((__INT64_TYPE__)42); hero_print_int(t37); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 177 "fixedbugsadiscardedtemporarywarnsinc.c"
+#line 179 "fixedbugsadiscardedtemporarywarnsinc.c"
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

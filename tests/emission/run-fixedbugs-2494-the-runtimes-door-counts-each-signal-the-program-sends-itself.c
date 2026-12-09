@@ -177,7 +177,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_a54949b, "a descriptor before any watch: ");
 HERO_STR_STATIC(hero_str_5591d1ec, "watching SIGINT, the stop's: ");
@@ -189,7 +191,7 @@ HERO_STR_STATIC(hero_str_2079e02e, "taken again: ");
 HERO_STR_STATIC(hero_str_6eb6eca4, "SIGUSR2, never watched, taken: ");
 HERO_STR_STATIC(hero_str_50dc6885, "a descriptor to wait on: ");
 
-#line 193 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 195 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -242,9 +244,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 248 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 250 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -268,7 +270,7 @@ void h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_main(vo
 
 #line 18 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(void) {
-#line 272 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 274 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -280,7 +282,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGUSR1;
-#line 284 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 286 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -298,7 +300,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 
 #line 19 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR2(void) {
-#line 302 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 304 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGUSR2), "heroes-ffi-return SIGUSR2 i32");
     _Static_assert(__builtin_constant_p(SIGUSR2), "heroes-ffi-const SIGUSR2");
 #pragma clang diagnostic push
@@ -310,7 +312,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGUSR2;
-#line 314 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 316 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -328,7 +330,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 
 #line 20 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGINT(void) {
-#line 332 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 334 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGINT), "heroes-ffi-return SIGINT i32");
     _Static_assert(__builtin_constant_p(SIGINT), "heroes-ffi-const SIGINT");
 #pragma clang diagnostic push
@@ -340,7 +342,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGI
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGINT;
-#line 344 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 346 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -358,7 +360,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGI
 
 #line 21 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGSEGV(void) {
-#line 362 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 364 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGSEGV), "heroes-ffi-return SIGSEGV i32");
     _Static_assert(__builtin_constant_p(SIGSEGV), "heroes-ffi-const SIGSEGV");
 #pragma clang diagnostic push
@@ -370,7 +372,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGS
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGSEGV;
-#line 374 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 376 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -402,7 +404,7 @@ void h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_main(vo
     t27 = HERO_STR_LIT(hero_str_2079e02e); t28 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 41, 28}; t29 = hero_signal_take(t28); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } hero_print_str(t27); hero_print_int(t29); hero_print_end();
     t30 = HERO_STR_LIT(hero_str_6eb6eca4); t31 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR2(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 42, 46}; t32 = hero_signal_take(t31); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } hero_print_str(t30); hero_print_int(t32); hero_print_end();
     t33 = HERO_STR_LIT(hero_str_50dc6885); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 43, 40}; t34 = hero_signal_fd(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_fd"); } t35 = ((__INT64_TYPE__)0); t36 = t34 >= t35; hero_print_str(t33); hero_print_bool(t36); hero_print_end(); return;
-#line 406 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 408 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -172,7 +172,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
@@ -223,9 +225,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "ffiafilledrecordisaskedfor.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 231 "ffiafilledrecordisaskedfor.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiafilledrecordisaskedfor_0Slot_eq(const struct slot *hero_a, const struct slot *hero_b);
@@ -268,7 +270,7 @@ __attribute__((__noinline__)) void h_ffiafilledrecordisaskedfor_blank(struct slo
 #line 42
     HERO_NODEBUG int8_t t1, t2, t3, t4, t5, t6, t7, t8; HERO_NODEBUG struct slot *const hero_big_t10 = (struct slot *)hero_frame_take(sizeof(struct slot)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)0); t6 = ((__INT64_TYPE__)0); t7 = ((__INT64_TYPE__)0); t8 = ((__INT64_TYPE__)0); t10 = *(struct slot *)__builtin_memset(&t10, 0, sizeof t10); t10.name[0] = t1; t10.name[1] = t2; t10.name[2] = t3; t10.name[3] = t4; t10.name[4] = t5; t10.name[5] = t6; t10.name[6] = t7; t10.name[7] = t8; if (hero_out != ((void *)0)) *hero_out = t10; hero_frame_give(hero_big_t10); return;
-#line 272 "ffiafilledrecordisaskedfor.c"
+#line 274 "ffiafilledrecordisaskedfor.c"
 }
 #undef t10
 __attribute__((__unused__)) struct slot hero_value_h_ffiafilledrecordisaskedfor_blank(void) {
@@ -292,13 +294,13 @@ __attribute__((__noinline__)) void h_ffiafilledrecordisaskedfor_main(void) {
     t12 = h0_s; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t12.name), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t25 = h4_own4; h4_own4 = t14; h_0opt_f87774a_release(&t25); t26 = h2_f1; h_0opt_f87774a_retain(&t14); h2_f1 = t14; h_0opt_f87774a_release(&t26); t15 = h2_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 47
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 296 "ffiafilledrecordisaskedfor.c"
+#line 298 "ffiafilledrecordisaskedfor.c"
     hero_panic_must_at(t9, "ffi-a-filled-record-is-asked-for.hero", "ffi-a-filled-record-is-asked-for.main", 47, 9);
     hero_unreachable();
 hero_bb3:
 #line 48 "tests/golden/run/ffi-a-filled-record-is-asked-for.hero"
     t21 = h2_f1; t22 = t21.hero_as.hero_ok; hero_print_str(t22); hero_print_end();
-#line 302 "ffiafilledrecordisaskedfor.c"
+#line 304 "ffiafilledrecordisaskedfor.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_f1));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
@@ -310,7 +312,7 @@ hero_bb3:
 hero_bb4:
 #line 48 "tests/golden/run/ffi-a-filled-record-is-asked-for.hero"
     t19 = h2_f1; t20 = t19.hero_as.hero_err;
-#line 314 "ffiafilledrecordisaskedfor.c"
+#line 316 "ffiafilledrecordisaskedfor.c"
     hero_panic_must_at(t20, "ffi-a-filled-record-is-asked-for.hero", "ffi-a-filled-record-is-asked-for.main", 48, 11);
     hero_unreachable();
 }

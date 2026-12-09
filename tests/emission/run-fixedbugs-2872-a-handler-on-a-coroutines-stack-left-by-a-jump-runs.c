@@ -157,7 +157,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_68c6c2a6, "answer ran for ");
 HERO_STR_STATIC(hero_str_825976d, "siglongjmp to the runner (70 is right): ");
@@ -165,7 +167,7 @@ HERO_STR_STATIC(hero_str_3a80852, "setcontext to the runner (70 is right): ");
 HERO_STR_STATIC(hero_str_4c08d9d8, "siglongjmp into the coroutine (70 is right): ");
 HERO_STR_STATIC(hero_str_6b1cdb46, "setcontext into the coroutine (70 is right): ");
 
-#line 169 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
+#line 171 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -217,9 +219,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 223 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 225 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -275,7 +277,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2872ahandleronaco
 int64_t h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.answer", 36, 12); return t5;
-#line 279 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
+#line 281 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer);
@@ -300,7 +302,7 @@ void h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_main(void) { HERO_
     t8 = HERO_STR_LIT(hero_str_3a80852); t9 = ((__INT64_TYPE__)0); t10 = ((__INT64_TYPE__)1); t11 = ((__INT64_TYPE__)0); t12 = ((__INT64_TYPE__)0); t13 = h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.main", 40, 55}; t14 = hero_ccd_h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_ck_run(t9, t10, t11, t12, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t13)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ck_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t8); hero_print_int(t14); hero_print_end();
     t15 = HERO_STR_LIT(hero_str_4c08d9d8); t16 = ((__INT64_TYPE__)0); t17 = ((__INT64_TYPE__)0); t18 = ((__INT64_TYPE__)1); t19 = ((__INT64_TYPE__)0); t20 = h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.main", 41, 60}; t21 = hero_ccd_h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_ck_run(t16, t17, t18, t19, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t20)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ck_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t15); hero_print_int(t21); hero_print_end();
     t22 = HERO_STR_LIT(hero_str_6b1cdb46); t23 = ((__INT64_TYPE__)0); t24 = ((__INT64_TYPE__)1); t25 = ((__INT64_TYPE__)1); t26 = ((__INT64_TYPE__)0); t27 = h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.main", 42, 60}; t28 = hero_ccd_h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_ck_run(t23, t24, t25, t26, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t27)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ck_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t22); hero_print_int(t28); hero_print_end(); return;
-#line 304 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
+#line 306 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

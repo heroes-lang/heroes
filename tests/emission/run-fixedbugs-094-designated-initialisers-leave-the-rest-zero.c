@@ -177,7 +177,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -226,9 +228,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 232 "fixedbugs094designatedinitialisersleavetherestzero.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 234 "fixedbugs094designatedinitialisersleavetherestzero.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs094designatedinitialisersleavetherestzero_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b);
@@ -260,7 +262,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 12 "tests/golden/run/fixedbugs-094-designated-initialisers-leave-the-rest-zero.hero"
 struct pt h_fixedbugs094designatedinitialisersleavetherestzero_PT_Y(void) {
-#line 264 "fixedbugs094designatedinitialisersleavetherestzero.c"
+#line 266 "fixedbugs094designatedinitialisersleavetherestzero.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -272,7 +274,7 @@ struct pt h_fixedbugs094designatedinitialisersleavetherestzero_PT_Y(void) {
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 12 "tests/golden/run/fixedbugs-094-designated-initialisers-leave-the-rest-zero.hero"
     static struct pt hero_constant_value = PT_Y;
-#line 276 "fixedbugs094designatedinitialisersleavetherestzero.c"
+#line 278 "fixedbugs094designatedinitialisersleavetherestzero.c"
 #pragma clang diagnostic pop
     return hero_constant_value;
 }
@@ -291,7 +293,7 @@ struct pt h_fixedbugs094designatedinitialisersleavetherestzero_PT_Y(void) {
 
 #line 13 "tests/golden/run/fixedbugs-094-designated-initialisers-leave-the-rest-zero.hero"
 struct pt h_fixedbugs094designatedinitialisersleavetherestzero_PT_TWICE(void) {
-#line 295 "fixedbugs094designatedinitialisersleavetherestzero.c"
+#line 297 "fixedbugs094designatedinitialisersleavetherestzero.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -303,7 +305,7 @@ struct pt h_fixedbugs094designatedinitialisersleavetherestzero_PT_TWICE(void) {
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 13 "tests/golden/run/fixedbugs-094-designated-initialisers-leave-the-rest-zero.hero"
     static struct pt hero_constant_value = PT_TWICE;
-#line 307 "fixedbugs094designatedinitialisersleavetherestzero.c"
+#line 309 "fixedbugs094designatedinitialisersleavetherestzero.c"
 #pragma clang diagnostic pop
     return hero_constant_value;
 }
@@ -328,7 +330,7 @@ void h_fixedbugs094designatedinitialisersleavetherestzero_main(void) { struct pt
     t4 = h_fixedbugs094designatedinitialisersleavetherestzero_PT_TWICE(); h1_t = t4; hero_pad_fill(&h1_t, sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = h1_t.x; hero_print_int(t5); hero_print_end();
     t6 = h1_t.y; hero_print_int(t6); hero_print_end(); return;
-#line 332 "fixedbugs094designatedinitialisersleavetherestzero.c"
+#line 334 "fixedbugs094designatedinitialisersleavetherestzero.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs094designatedinitialisersleavetherestzero_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b) {
     if (!(hero_a->x == hero_b->x)) return false;

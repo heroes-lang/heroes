@@ -165,9 +165,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 171 "fixedbugs2514anumbertypedefisheldasthenumber.c"
+#line 173 "fixedbugs2514anumbertypedefisheldasthenumber.c"
 typedef struct h_0opt_fbaec77 {
     int64_t hero_tag;
     union {
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "fixedbugs2514anumbertypedefisheldasthenumber.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "fixedbugs2514anumbertypedefisheldasthenumber.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_fbaec77_retain(const h_0opt_fbaec77 *hero_v);
@@ -264,7 +266,7 @@ void h_fixedbugs2514anumbertypedefisheldasthenumber_main(void) {
     t15 = ((__INT64_TYPE__)40); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 20, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_add", "m"); t16 = mask2514_add((void *)&h1_m, t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mask2514_add"); } hero_print_int(t16); hero_print_end();
     t17 = h1_m; hero_print_int(t17); hero_print_end();
     t18 = h1_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 22, 11}; t19 = mask2514_twice(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mask2514_twice"); } hero_print_int(t19); hero_print_end();
-#line 268 "fixedbugs2514anumbertypedefisheldasthenumber.c"
+#line 270 "fixedbugs2514anumbertypedefisheldasthenumber.c"
     h_0opt_fbaec77_release(hero_slot_escape(&h0_f0));
     h_0opt_fbaec77_release(hero_slot_escape(&h2_own2));
     hero_lend_local_give(hero_lend_h1_m);
@@ -272,7 +274,7 @@ void h_fixedbugs2514anumbertypedefisheldasthenumber_main(void) {
 hero_bb2:
 #line 16 "tests/golden/run/fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero"
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 276 "fixedbugs2514anumbertypedefisheldasthenumber.c"
+#line 278 "fixedbugs2514anumbertypedefisheldasthenumber.c"
     hero_panic_must_at(t8, "fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 16, 10);
     hero_unreachable();
 }

@@ -157,14 +157,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4cb15848, "a read stepped over: ");
 HERO_STR_STATIC(hero_str_7819573, "a call returned from: ");
 HERO_STR_STATIC(hero_str_54403098, "a read jumped out of: ");
 HERO_STR_STATIC(hero_str_61ad2cc7, "the first again: ");
 
-#line 168 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
+#line 170 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -214,9 +216,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 220 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 222 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -240,7 +242,7 @@ void h_fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson_main(void) { HER
     t4 = HERO_STR_LIT(hero_str_7819573); t5 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 28, 37}; t6 = lib_recovered(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_54403098); t8 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 29, 37}; t9 = lib_recovered(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_61ad2cc7); t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 30, 32}; t12 = lib_recovered(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t10); hero_print_int(t12); hero_print_end(); return;
-#line 244 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
+#line 246 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

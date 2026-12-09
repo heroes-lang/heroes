@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "main.c"
+#line 55 "main.c"
 typedef struct h_vb_Bag {
     HeroArrayHeader * f_shapes;
 } h_vb_Bag;
@@ -110,9 +112,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 116 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 118 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_vb_0Bag_retain(const h_vb_Bag *hero_v);
@@ -169,7 +171,7 @@ void h_main_main(void) { HeroArrayHeader * h0_shapes = {0}; h_va_Shape h1_outer 
     t1 = ((__INT64_TYPE__)2); t2 = (h_va_Shape){.hero_tag = h_va_0Shape_tag_circle, .hero_as.hero_c_circle = {.f_r = t1}}; t11 = h2_own2; h2_own2 = t2; h_va_0Shape_release(&t11); t3 = ((__INT64_TYPE__)3); t4 = (h_va_Shape){.hero_tag = h_va_0Shape_tag_circle, .hero_as.hero_c_circle = {.f_r = t3}}; t12 = h3_own3; h3_own3 = t4; h_va_0Shape_release(&t12); t5 = hero_array_new(&h_va_0Shape_desc, 2); hero_array_push_owned(&t5, &t2); hero_array_push_owned(&t5, &t4); t13 = h4_own4; h4_own4 = t5; hero_array_decref(t13); t14 = h0_shapes; hero_array_incref(t5); h0_shapes = t5; hero_array_decref(t14);
     t6 = h0_shapes; hero_array_incref(t6); t7 = (h_vb_Bag){.f_shapes = t6}; t15 = h5_own5; h5_own5 = t7; h_vb_0Bag_release(&t15); h_vb_0Bag_retain(&t7); t8 = (h_va_Shape){.hero_tag = h_va_0Shape_tag_group, .hero_as.hero_c_group = {.f_bag = t7}}; t16 = h6_own6; h6_own6 = t8; h_va_0Shape_release(&t16); t17 = h1_outer; h_va_0Shape_retain(&t8); h1_outer = t8; h_va_0Shape_release(&t17);
     t9 = h1_outer; t10 = h_va_size(t9); hero_print_int(t10); hero_print_end();
-#line 173 "main.c"
+#line 175 "main.c"
     hero_array_release_at(&h0_shapes);
     h_va_0Shape_release(hero_slot_escape(&h1_outer));
     h_va_0Shape_release(hero_slot_escape(&h2_own2));
@@ -183,7 +185,7 @@ void h_main_main(void) { HeroArrayHeader * h0_shapes = {0}; h_va_Shape h1_outer 
 #line 11 "tests/golden/run/a-ring-of-modules-a-variant-and-a-record-through-a-list.case/va.hero"
 int64_t h_va_size(h_va_Shape h0_s) { HERO_NODEBUG h_va_Shape h1_s0 = {0}, t1, t2, t4, t7, t12; HERO_NODEBUG int64_t h2_r0, t3, t6, t10, t11; h_va_0Shape_c_circle h3_c; h_va_0Shape_c_group h4_g = {0}; HERO_NODEBUG h_va_0Shape_c_circle t5; HERO_NODEBUG h_va_0Shape_c_group t8, t13; HERO_NODEBUG h_vb_Bag t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t12 = h1_s0; h_va_0Shape_retain(&t1); h1_s0 = t1; h_va_0Shape_release(&t12); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t11 = h2_r0;
-#line 187 "main.c"
+#line 189 "main.c"
     h_va_0Shape_release(hero_slot_escape(&h1_s0));
     h_va_0Shape_c_group_release(hero_slot_escape(&h4_g));
     return t11;
@@ -196,7 +198,7 @@ hero_bb2:
     t7 = h1_s0; t8 = t7.hero_as.hero_c_group; t13 = h4_g; h_va_0Shape_c_group_retain(&t8); h4_g = t8; h_va_0Shape_c_group_release(&t13); t9 = h4_g.f_bag; t10 = h_vb_total(t9);
 #line 12
     h2_r0 = t10; goto hero_bb1;
-#line 200 "main.c"
+#line 202 "main.c"
 }
 
 #line 8 "tests/golden/run/a-ring-of-modules-a-variant-and-a-record-through-a-list.case/vb.hero"
@@ -209,7 +211,7 @@ int64_t h_vb_total(h_vb_Bag h0_b) { int64_t h1_t; HERO_NODEBUG HeroArrayHeader *
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("vb.hero", "vb.total", 11, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 14
     t18 = h1_t;
-#line 213 "main.c"
+#line 215 "main.c"
     hero_array_release_at(&h2_xs0);
     h_va_0Shape_release(hero_slot_escape(&h4_x));
     return t18;

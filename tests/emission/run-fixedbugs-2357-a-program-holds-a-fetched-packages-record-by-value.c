@@ -176,7 +176,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_1ptpt_0Point_eq(const struct pt_point *hero_a, const struct pt_point *hero_b);
@@ -264,20 +266,20 @@ void h_main_main(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, 
     t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)4); t3 = h_1ptpt_make(t1, t2); h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_1, hero_pad_n_1);
     t4 = h0_p.x; t5 = h0_p.y; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("main.hero", "main.main", 17, 11); hero_print_int(t6); hero_print_end();
     t7 = h_geoshape_sum(); hero_print_int(t7); hero_print_end(); return;
-#line 268 "main.c"
+#line 270 "main.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-a3ae65015eed2dcb/pt.hero"
 struct pt_point h_1ptpt_make(int64_t h0_x, int64_t h1_y) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t3;
-#line 274 "main.c"
+#line 276 "main.c"
 }
 
 #line 6 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/geo/shape.hero"
 int64_t h_geoshape_sum(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, t5, t6; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); t2 = ((__INT64_TYPE__)6); t3 = h_1ptpt_make(t1, t2); h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_1, hero_pad_n_1);
     t4 = h0_p.x; t5 = h0_p.y; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("geo/shape.hero", "shape.sum", 8, 12); return t6;
-#line 281 "main.c"
+#line 283 "main.c"
 }
 HERO_TU_LOCAL _Bool h_1ptpt_0Point_eq(const struct pt_point *hero_a, const struct pt_point *hero_b) {
     if (!(hero_a->x == hero_b->x)) return false;

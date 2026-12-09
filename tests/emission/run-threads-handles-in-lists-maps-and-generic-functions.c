@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_ca68e36, "first");
 
-#line 55 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 57 "threadshandlesinlistsmapsandgenericfunctions.c"
 typedef struct h_threadshandlesinlistsmapsandgenericfunctions_Counter {
     int64_t f_count;
 } h_threadshandlesinlistsmapsandgenericfunctions_Counter;
@@ -117,9 +119,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 123 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 125 "threadshandlesinlistsmapsandgenericfunctions.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_threadshandlesinlistsmapsandgenericfunctions_0Counter_eq(const h_threadshandlesinlistsmapsandgenericfunctions_Counter *hero_a, const h_threadshandlesinlistsmapsandgenericfunctions_Counter *hero_b);
@@ -165,20 +167,20 @@ HERO_TU_LOCAL void h_threadshandlesinlistsmapsandgenericfunctions_0relay_1b9a87(
 #line 10 "tests/golden/run/threads-handles-in-lists-maps-and-generic-functions.hero"
 h_threadshandlesinlistsmapsandgenericfunctions_Counter h_threadshandlesinlistsmapsandgenericfunctions_send(h_threadshandlesinlistsmapsandgenericfunctions_Counter h0_c, int64_t h1_by) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_threadshandlesinlistsmapsandgenericfunctions_Counter t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c.f_count; t2 = h1_by; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.send", 11, 27); t4 = (h_threadshandlesinlistsmapsandgenericfunctions_Counter){.f_count = t3}; return t4;
-#line 169 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 171 "threadshandlesinlistsmapsandgenericfunctions.c"
 }
 
 #line 16 "tests/golden/run/threads-handles-in-lists-maps-and-generic-functions.hero"
 void h_threadshandlesinlistsmapsandgenericfunctions_quiet(HeroMail * h0_m) { HERO_NODEBUG h_0opt_a8ea2 h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG int64_t t2, t5, t6; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.quiet", 17, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t1, h_0put_1b9a87, ((void *)0), (void *)&t2, &hero_here); t3 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t12 = h2_own2; h2_own2 = t3; h_0opt_a8ea2_release(&t12); t13 = h1_f0; h_0opt_a8ea2_retain(&t3); h1_f0 = t3; h_0opt_a8ea2_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 175 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 177 "threadshandlesinlistsmapsandgenericfunctions.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 17 "tests/golden/run/threads-handles-in-lists-maps-and-generic-functions.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 182 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 184 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t9, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.quiet", 17, 5);
     hero_unreachable();
 }
@@ -190,7 +192,7 @@ int64_t h_threadshandlesinlistsmapsandgenericfunctions_depth(int64_t h0_n) { HER
     t5 = ((__INT64_TYPE__)1); t6 = h0_n; t7 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t6, t7, &t8)) hero_panic_overflow_at("threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.depth", 22, 22); t9 = h_threadshandlesinlistsmapsandgenericfunctions_depth(t8); if (__builtin_add_overflow(t5, t9, &t10)) hero_panic_overflow_at("threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.depth", 22, 12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 21
     t4 = ((__INT64_TYPE__)0); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 194 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 196 "threadshandlesinlistsmapsandgenericfunctions.c"
     t11 = h1_ret0;
     return t11;
 }
@@ -213,7 +215,7 @@ void h_threadshandlesinlistsmapsandgenericfunctions_main(void) { HeroArrayHeader
     t37 = h5_copy; t38 = ((__INT64_TYPE__)43); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 38, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t37, h_0put_1b9a87, ((void *)0), (void *)&t38, &hero_here); t39 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t139 = h23_own23; h23_own23 = t39; h_0opt_a8ea2_release(&t139); t140 = h6_f1; h_0opt_a8ea2_retain(&t39); h6_f1 = t39; h_0opt_a8ea2_release(&t140); t40 = h6_f1; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb6; else goto hero_bb7; hero_bb5:
 #line 35
     t25 = h4_f0; t26 = t25.hero_as.hero_err;
-#line 217 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 219 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t26, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 35, 11);
     hero_unreachable();
 hero_bb6:
@@ -221,7 +223,7 @@ hero_bb6:
     t48 = h0_boxes; t141 = h7_xs0; hero_array_incref(t48); h7_xs0 = t48; hero_array_decref(t141); t49 = ((__INT64_TYPE__)0); h8_i0 = t49; goto hero_bb8; hero_bb7:
 #line 38
     t44 = h6_f1; t45 = t44.hero_as.hero_err;
-#line 225 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 227 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t45, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 38, 5);
     hero_unreachable();
 hero_bb8:
@@ -234,7 +236,7 @@ hero_bb8:
     t71 = h_threadshandlesinlistsmapsandgenericfunctions_quiet; t72 = h0_boxes; t73 = ((__INT64_TYPE__)0); t74 = ((void)((t72 == ((void *)0) || t73 < 0 || t73 >= t72->len) ? hero_panic_index_at(t72, t73, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 43, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t72) != sizeof(HeroMail *) ? hero_unreachable() : (void)0), ((HeroMail * const *)(const void *)(t72 + 1))[t73]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 43, 9}; HERO_NODEBUG h_0box_607834df *hero_box = (h_0box_607834df *)hero_thread_box_new((int64_t)sizeof(h_0box_607834df)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_607834df; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t71; hero_box->hero_fn = t71; hero_cross_put_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t74); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t75 = (h_0opt_6ea83cb1){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroMail * hero_left; hero_cross_take_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_mail_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t75 = (h_0opt_6ea83cb1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t145 = h25_own25; h25_own25 = t75; h_0opt_6ea83cb1_release(&t145); t146 = h11_f3; h_0opt_6ea83cb1_retain(&t75); h11_f3 = t75; h_0opt_6ea83cb1_release(&t146); t76 = h11_f3; t77 = t76.hero_tag; t78 = ((__INT64_TYPE__)0); t79 = t77 == t78; if (t79) goto hero_bb14; else goto hero_bb15; hero_bb12:
 #line 41
     t66 = h10_f2; t67 = t66.hero_as.hero_ok; hero_print_int(t67); hero_print_end(); goto hero_bb10; hero_bb13: t64 = h10_f2; t65 = t64.hero_as.hero_err;
-#line 238 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 240 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t65, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 41, 15);
     hero_unreachable();
 hero_bb14:
@@ -244,7 +246,7 @@ hero_bb14:
     t85 = h0_boxes; t86 = ((__INT64_TYPE__)0); t87 = ((void)((t85 == ((void *)0) || t86 < 0 || t86 >= t85->len) ? hero_panic_index_at(t85, t86, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 45, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t85) != sizeof(HeroMail *) ? hero_unreachable() : (void)0), ((HeroMail * const *)(const void *)(t85 + 1))[t86]); t88 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 45, 11}; t89 = *(h_0opt_e201354 *)__builtin_memset(&t89, 0, sizeof t89); t89.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t87, &t89.hero_as.hero_ok, t88, &hero_here); if (hero_answer != 0) t89 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t147 = h26_own26; h26_own26 = t89; h_0opt_e201354_release(&t147); t148 = h13_f4; h_0opt_e201354_retain(&t89); h13_f4 = t89; h_0opt_e201354_release(&t148); t90 = h13_f4; t91 = t90.hero_tag; t92 = ((__INT64_TYPE__)0); t93 = t91 == t92; if (t93) goto hero_bb16; else goto hero_bb17; hero_bb15:
 #line 43
     t80 = h11_f3; t81 = t80.hero_as.hero_err;
-#line 248 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 250 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t81, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 43, 9);
     hero_unreachable();
 hero_bb16:
@@ -254,7 +256,7 @@ hero_bb16:
     t98 = h0_boxes; t149 = h14_xs1; hero_array_incref(t98); h14_xs1 = t98; hero_array_decref(t149); t99 = ((__INT64_TYPE__)0); h15_i1 = t99; goto hero_bb18; hero_bb17:
 #line 45
     t94 = h13_f4; t95 = t94.hero_as.hero_err;
-#line 258 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 260 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t95, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 45, 11);
     hero_unreachable();
 hero_bb18:
@@ -267,7 +269,7 @@ hero_bb18:
     t111 = h_threadshandlesinlistsmapsandgenericfunctions_depth; t112 = ((__INT64_TYPE__)100000); t113 = ((__INT64_TYPE__)268435456); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 50, 12}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t111; hero_box->hero_fn = t111; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t112); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, t113, &hero_why, &hero_here); if (hero_thread >= 0) { t114 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t114 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t151 = h27_own27; h27_own27 = t114; h_0opt_16d320dd_release(&t151); t152 = h17_f5; h_0opt_16d320dd_retain(&t114); h17_f5 = t114; h_0opt_16d320dd_release(&t152); t115 = h17_f5; t116 = t115.hero_tag; t117 = ((__INT64_TYPE__)0); t118 = t116 == t117; if (t118) goto hero_bb22; else goto hero_bb23; hero_bb22: t121 = h17_f5; t122 = t121.hero_as.hero_ok; h18_deep = t122;
     t123 = h18_deep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 51, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t123, &hero_here); t124 = *(int64_t *)__builtin_memset(&t124, 0, sizeof t124); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t124); hero_thread_box_free(hero_box); } hero_print_int(t124); hero_print_end();
     t125 = ((__INT64_TYPE__)1); t126 = (h_threadshandlesinlistsmapsandgenericfunctions_Counter){.f_count = t125}; t127 = ((__INT64_TYPE__)2); t128 = h_threadshandlesinlistsmapsandgenericfunctions_send(t126, t127); t129 = t128.f_count; hero_print_int(t129); hero_print_end();
-#line 271 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 273 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_array_release_at(&h0_boxes);
     hero_mail_release_at(&h2_fresh);
     hero_map_release_at(&h3_by_name);
@@ -295,7 +297,7 @@ hero_bb18:
 hero_bb23:
 #line 50 "tests/golden/run/threads-handles-in-lists-maps-and-generic-functions.hero"
     t119 = h17_f5; t120 = t119.hero_as.hero_err;
-#line 299 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 301 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t120, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.main", 50, 12);
     hero_unreachable();
 }
@@ -303,14 +305,14 @@ hero_bb23:
 #line 13 "tests/golden/run/threads-handles-in-lists-maps-and-generic-functions.hero"
 /* relay<i64> */ HERO_TU_LOCAL void h_threadshandlesinlistsmapsandgenericfunctions_0relay_1b9a87(HeroMail * h0_into, int64_t h1_value) { HERO_NODEBUG h_0opt_a8ea2 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG int64_t t2, t5, t6; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_into; t2 = h1_value; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.relay", 14, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t1, h_0put_1b9a87, ((void *)0), (void *)&t2, &hero_here); t3 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t12 = h3_own3; h3_own3 = t3; h_0opt_a8ea2_release(&t12); t13 = h2_f0; h_0opt_a8ea2_retain(&t3); h2_f0 = t3; h_0opt_a8ea2_release(&t13); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 307 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 309 "threadshandlesinlistsmapsandgenericfunctions.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
     return;
 hero_bb2:
 #line 14 "tests/golden/run/threads-handles-in-lists-maps-and-generic-functions.hero"
     t8 = h2_f0; t9 = t8.hero_as.hero_err;
-#line 314 "threadshandlesinlistsmapsandgenericfunctions.c"
+#line 316 "threadshandlesinlistsmapsandgenericfunctions.c"
     hero_panic_must_at(t9, "threads-handles-in-lists-maps-and-generic-functions.hero", "threads-handles-in-lists-maps-and-generic-functions.relay", 14, 5);
     hero_unreachable();
 }

@@ -183,7 +183,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6a37d5bc, "localhost within 1500 ms, a listener on 127.0.0.1 alone: ");
 HERO_STR_STATIC(hero_str_47de4e0d, "localhost at a port nobody holds: ");
@@ -196,7 +198,7 @@ HERO_STR_STATIC(hero_str_190e8329, "connected");
 HERO_STR_STATIC(hero_str_49788382, "failed, kind ");
 HERO_STR_STATIC(hero_str_4101b761, "refused");
 
-#line 200 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 202 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -249,9 +251,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 255 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 257 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
@@ -276,7 +278,7 @@ HeroStr h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_refused
 
 #line 17 "tests/golden/run/fixedbugs-2603-localhost-within-its-time-reaches-a-listener-on-ipv4-alone.hero"
 int64_t h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_HERO_NET_REFUSED(void) {
-#line 280 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 282 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
     _Static_assert(HERO_RET_INT(HERO_NET_REFUSED), "heroes-ffi-return HERO_NET_REFUSED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_REFUSED), "heroes-ffi-const HERO_NET_REFUSED");
 #pragma clang diagnostic push
@@ -288,7 +290,7 @@ int64_t h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_HERO_NE
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/fixedbugs-2603-localhost-within-its-time-reaches-a-listener-on-ipv4-alone.hero"
     return HERO_NET_REFUSED;
-#line 292 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 294 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -308,7 +310,7 @@ int64_t h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_HERO_NE
 void h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6a37d5bc); t2 = h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_reached(); t7 = h0_own0; h0_own0 = t2; hero_str_decref(t7); t3 = hero_str_concat(t1, t2); t8 = h1_own1; h1_own1 = t3; hero_str_decref(t8); hero_print_str(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_47de4e0d); t5 = h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_refused(); t9 = h2_own2; h2_own2 = t5; hero_str_decref(t9); t6 = hero_str_concat(t4, t5); t10 = h3_own3; h3_own3 = t6; hero_str_decref(t10); hero_print_str(t6); hero_print_end();
-#line 312 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 314 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -335,7 +337,7 @@ HeroStr h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_reached
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2603-localhost-within-its-time-reaches-a-listener-on-ipv4-alone.hero", "fixedbugs-2603-localhost-within-its-time-reaches-a-listener-on-ipv4-alone.reached", 38, 16}; t21 = hero_net_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_last_error"); } h2_kind = t21;
     t22 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2603-localhost-within-its-time-reaches-a-listener-on-ipv4-alone.hero", "fixedbugs-2603-localhost-within-its-time-reaches-a-listener-on-ipv4-alone.reached", 39, 13}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t22, hero_life_0_0) && h0_listener == t22) h0_listener = hero_handle_dead(); } }
     t24 = h2_kind; t25 = HERO_STR_LIT(hero_str_356e0d9e); t26 = hero_int_to_str(t24); t36 = h6_own6; h6_own6 = t26; hero_str_decref(t36); t27 = hero_str_concat(t25, t26); t37 = h7_own7; h7_own7 = t27; hero_str_decref(t37); h3_ret0 = t27; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 339 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 341 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
     t33 = h3_ret0;
     hero_str_incref(t33);
     hero_str_release_at(&h4_own4);
@@ -369,7 +371,7 @@ HeroStr h_fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone_refused
     t35 = HERO_STR_LIT(hero_str_4101b761); h4_ret0 = t35; goto hero_bb10; hero_bb8:
 #line 62
     t31 = h3_kind; t32 = HERO_STR_LIT(hero_str_49788382); t33 = hero_int_to_str(t31); t39 = h7_own7; h7_own7 = t33; hero_str_decref(t39); t34 = hero_str_concat(t32, t33); t40 = h8_own8; h8_own8 = t34; hero_str_decref(t40); h4_ret0 = t34; goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 373 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
+#line 375 "fixedbugs2603localhostwithinitstimereachesalisteneronipv4alone.c"
     t36 = h4_ret0;
     hero_str_incref(t36);
     hero_str_release_at(&h5_own5);

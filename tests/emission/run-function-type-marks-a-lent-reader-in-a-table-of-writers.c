@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "functiontypemarksalentreaderinatableofwriters.c"
+#line 55 "functiontypemarksalentreaderinatableofwriters.c"
 typedef struct h_functiontypemarksalentreaderinatableofwriters_App {
     int64_t f_n;
 } h_functiontypemarksalentreaderinatableofwriters_App;
@@ -91,9 +93,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 97 "functiontypemarksalentreaderinatableofwriters.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 99 "functiontypemarksalentreaderinatableofwriters.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_functiontypemarksalentreaderinatableofwriters_0App_eq(const h_functiontypemarksalentreaderinatableofwriters_App *hero_a, const h_functiontypemarksalentreaderinatableofwriters_App *hero_b);
@@ -120,19 +122,19 @@ void h_functiontypemarksalentreaderinatableofwriters_main(void);
 int64_t h_functiontypemarksalentreaderinatableofwriters_count(h_functiontypemarksalentreaderinatableofwriters_App *ph0_app, int64_t h1_k) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_app).f_n; t2 = h1_k; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-type-marks-a-lent-reader-in-a-table-of-writers.hero", "function-type-marks-a-lent-reader-in-a-table-of-writers.count", 11, 13); (*ph0_app).f_n = t3;
     t4 = (*ph0_app).f_n; return t4;
-#line 124 "functiontypemarksalentreaderinatableofwriters.c"
+#line 126 "functiontypemarksalentreaderinatableofwriters.c"
 }
 
 #line 14 "tests/golden/run/function-type-marks-a-lent-reader-in-a-table-of-writers.hero"
 int64_t h_functiontypemarksalentreaderinatableofwriters_health(h_functiontypemarksalentreaderinatableofwriters_App *ph0_app, int64_t h1_k) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_app).f_n; t2 = h1_k; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-type-marks-a-lent-reader-in-a-table-of-writers.hero", "function-type-marks-a-lent-reader-in-a-table-of-writers.health", 15, 12); return t3;
-#line 130 "functiontypemarksalentreaderinatableofwriters.c"
+#line 132 "functiontypemarksalentreaderinatableofwriters.c"
 }
 
 #line 17 "tests/golden/run/function-type-marks-a-lent-reader-in-a-table-of-writers.hero"
 int64_t h_functiontypemarksalentreaderinatableofwriters_logout(h_functiontypemarksalentreaderinatableofwriters_App *ph0_, int64_t h1_k) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_k; return t1;
-#line 136 "functiontypemarksalentreaderinatableofwriters.c"
+#line 138 "functiontypemarksalentreaderinatableofwriters.c"
 }
 
 #line 20 "tests/golden/run/function-type-marks-a-lent-reader-in-a-table-of-writers.hero"
@@ -146,7 +148,7 @@ void h_functiontypemarksalentreaderinatableofwriters_main(void) { h_functiontype
     t19 = h3_i0; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("function-type-marks-a-lent-reader-in-a-table-of-writers.hero", "function-type-marks-a-lent-reader-in-a-table-of-writers.main", 24, 9); h3_i0 = t21; goto hero_bb1; hero_bb4:
 #line 27
     t22 = h0_app.f_n; hero_print_int(t22); hero_print_end();
-#line 150 "functiontypemarksalentreaderinatableofwriters.c"
+#line 152 "functiontypemarksalentreaderinatableofwriters.c"
     hero_array_release_at(&h1_table);
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);

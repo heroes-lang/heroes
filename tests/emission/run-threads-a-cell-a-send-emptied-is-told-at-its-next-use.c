@@ -172,11 +172,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_f8387ec, "sent");
 
-#line 180 "threadsacellasendemptiedistoldatitsnextuse.c"
+#line 182 "threadsacellasendemptiedistoldatitsnextuse.c"
 typedef struct h_threadsacellasendemptiedistoldatitsnextuse_Job {
     counter * f_counter;
 } h_threadsacellasendemptiedistoldatitsnextuse_Job;
@@ -232,9 +234,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 238 "threadsacellasendemptiedistoldatitsnextuse.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 240 "threadsacellasendemptiedistoldatitsnextuse.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_threadsacellasendemptiedistoldatitsnextuse_0Counter_eq(counter * const *hero_a, counter * const *hero_b);
@@ -284,7 +286,7 @@ void h_threadsacellasendemptiedistoldatitsnextuse_main(void) { HeroMail * h0_inb
     t5 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-cell-a-send-emptied-is-told-at-its-next-use.hero", "threads-a-cell-a-send-emptied-is-told-at-its-next-use.main", 18, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t5, h_0put_1f81d359, h_0sent_1f81d359, (void *)&h1_job, &hero_here); t6 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t21 = h4_own4; h4_own4 = t6; h_0opt_a8ea2_release(&t21); t22 = h2_f0; h_0opt_a8ea2_retain(&t6); h2_f0 = t6; h_0opt_a8ea2_release(&t22); t7 = h2_f0; t8 = t7.hero_tag; t9 = ((__INT64_TYPE__)0); t10 = t8 == t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1:
     t15 = HERO_STR_LIT(hero_str_f8387ec); hero_print_str(t15); hero_print_end();
     t16 = h1_job.f_counter; t17 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-cell-a-send-emptied-is-told-at-its-next-use.hero", "threads-a-cell-a-send-emptied-is-told-at-its-next-use.main", 20, 11}; hero_handle_alive_at(t16, "the argument `c` of `counter_add`", &hero_here); t18 = counter_add(t16, t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } hero_print_int(t18); hero_print_end();
-#line 288 "threadsacellasendemptiedistoldatitsnextuse.c"
+#line 290 "threadsacellasendemptiedistoldatitsnextuse.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f0));
     hero_mail_release_at(&h3_own3);
@@ -293,7 +295,7 @@ void h_threadsacellasendemptiedistoldatitsnextuse_main(void) { HeroMail * h0_inb
 hero_bb2:
 #line 18 "tests/golden/run/threads-a-cell-a-send-emptied-is-told-at-its-next-use.hero"
     t11 = h2_f0; t12 = t11.hero_as.hero_err;
-#line 297 "threadsacellasendemptiedistoldatitsnextuse.c"
+#line 299 "threadsacellasendemptiedistoldatitsnextuse.c"
     hero_panic_must_at(t12, "threads-a-cell-a-send-emptied-is-told-at-its-next-use.hero", "threads-a-cell-a-send-emptied-is-told-at-its-next-use.main", 18, 5);
     hero_unreachable();
 }

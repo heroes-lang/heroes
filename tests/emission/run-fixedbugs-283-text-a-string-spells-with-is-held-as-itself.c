@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_0, "");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -64,7 +66,7 @@ HERO_STR_STATIC(hero_str_451c6397, "a\342\200\213b");
 HERO_STR_STATIC(hero_str_22cdf42d, "a no-break space:");
 HERO_STR_STATIC(hero_str_d3286cf, "a\302\240b");
 
-#line 68 "fixedbugs283textastringspellswithisheldasitself.c"
+#line 70 "fixedbugs283textastringspellswithisheldasitself.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -100,9 +102,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 106 "fixedbugs283textastringspellswithisheldasitself.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 108 "fixedbugs283textastringspellswithisheldasitself.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -131,7 +133,7 @@ HeroStr h_fixedbugs283textastringspellswithisheldasitself_bytes_of(HeroStr h0_s)
     t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 13, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 16
     t20 = h1_out;
-#line 135 "fixedbugs283textastringspellswithisheldasitself.c"
+#line 137 "fixedbugs283textastringspellswithisheldasitself.c"
     hero_str_incref(t20);
     hero_str_release_at(&h1_out);
     hero_str_release_at(&h5_own5);
@@ -148,7 +150,7 @@ void h_fixedbugs283textastringspellswithisheldasitself_main(void) { HERO_NODEBUG
     t10 = HERO_STR_LIT(hero_str_9506771); t11 = HERO_STR_LIT(hero_str_2ca7000d); t12 = h_fixedbugs283textastringspellswithisheldasitself_bytes_of(t11); t22 = h3_own3; h3_own3 = t12; hero_str_decref(t22); hero_print_str(t10); hero_print_str(t12); hero_print_end();
     t13 = HERO_STR_LIT(hero_str_24829e4a); t14 = HERO_STR_LIT(hero_str_451c6397); t15 = h_fixedbugs283textastringspellswithisheldasitself_bytes_of(t14); t23 = h4_own4; h4_own4 = t15; hero_str_decref(t23); hero_print_str(t13); hero_print_str(t15); hero_print_end();
     t16 = HERO_STR_LIT(hero_str_22cdf42d); t17 = HERO_STR_LIT(hero_str_d3286cf); t18 = h_fixedbugs283textastringspellswithisheldasitself_bytes_of(t17); t24 = h5_own5; h5_own5 = t18; hero_str_decref(t24); hero_print_str(t16); hero_print_str(t18); hero_print_end();
-#line 152 "fixedbugs283textastringspellswithisheldasitself.c"
+#line 154 "fixedbugs283textastringspellswithisheldasitself.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

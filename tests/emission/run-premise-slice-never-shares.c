@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_12becefb, "abcdef");
 HERO_STR_STATIC(hero_str_21, "!");
 
-#line 57 "premiseslicenevershares.c"
+#line 59 "premiseslicenevershares.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "premiseslicenevershares.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "premiseslicenevershares.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -125,7 +127,7 @@ void h_premiseslicenevershares_main(void) { HeroArrayHeader * h0_xs = {0}; HeroA
     t30 = h2_s; t31 = ((__INT64_TYPE__)2); t32 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"premise-slice-never-shares.hero", "premise-slice-never-shares.main", 37, 11}; t33 = hero_str_slice_at(t30, t31, t32, &hero_here); } t45 = h7_own7; h7_own7 = t33; hero_str_decref(t45); t46 = h3_mid; hero_str_incref(t33); h3_mid = t33; hero_str_decref(t46);
     t34 = h2_s; t35 = HERO_STR_LIT(hero_str_21); t36 = hero_str_concat(t34, t35); t47 = h8_own8; h8_own8 = t36; hero_str_decref(t47); t48 = h4_joined; hero_str_incref(t36); h4_joined = t36; hero_str_decref(t48);
     t37 = h3_mid; t38 = HERO_STR_LIT(hero_str_20); t39 = h4_joined; hero_print_str(t37); hero_print_str(t38); hero_print_str(t39); hero_print_end();
-#line 129 "premiseslicenevershares.c"
+#line 131 "premiseslicenevershares.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_part);
     hero_str_release_at(&h2_s);

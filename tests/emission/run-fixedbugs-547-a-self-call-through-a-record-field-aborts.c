@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
+#line 55 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_fixedbugs547aselfcallthrougharecordfieldaborts_Box {
     h_0fn_48ac9712 f_f;
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs547aselfcallthrougharecordfieldaborts_0Box_eq(const h_fixedbugs547aselfcallthrougharecordfieldaborts_Box *hero_a, const h_fixedbugs547aselfcallthrougharecordfieldaborts_Box *hero_b);
@@ -117,13 +119,13 @@ void h_fixedbugs547aselfcallthrougharecordfieldaborts_main(void);
 int64_t h_fixedbugs547aselfcallthrougharecordfieldaborts_step(int64_t h0_n) { h_fixedbugs547aselfcallthrougharecordfieldaborts_Box h1_b; HERO_NODEBUG h_0fn_48ac9712 t1, t4; HERO_NODEBUG h_fixedbugs547aselfcallthrougharecordfieldaborts_Box t2, t3; HERO_NODEBUG int64_t t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs547aselfcallthrougharecordfieldaborts_step; t2 = (h_fixedbugs547aselfcallthrougharecordfieldaborts_Box){.f_f = t1}; h1_b = t2;
     t3 = h1_b; t4 = t3.f_f; t5 = h0_n; t6 = t4(t5); return t6;
-#line 121 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
+#line 123 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-547-a-self-call-through-a-record-field-aborts.hero"
 void h_fixedbugs547aselfcallthrougharecordfieldaborts_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = h_fixedbugs547aselfcallthrougharecordfieldaborts_step(t1); hero_print_int(t2); hero_print_end(); return;
-#line 127 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
+#line 129 "fixedbugs547aselfcallthrougharecordfieldaborts.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs547aselfcallthrougharecordfieldaborts_0Box_eq(const h_fixedbugs547aselfcallthrougharecordfieldaborts_Box *hero_a, const h_fixedbugs547aselfcallthrougharecordfieldaborts_Box *hero_b) {
     if (!(hero_a->f_f == hero_b->f_f)) return false;

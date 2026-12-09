@@ -163,7 +163,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_77, "w");
 HERO_STR_STATIC(hero_str_78, "x");
@@ -176,7 +178,7 @@ HERO_STR_STATIC(hero_str_42ff5603, "inner ");
 HERO_STR_STATIC(hero_str_1da1c4d1, "C jumped over the callbacks ");
 HERO_STR_STATIC(hero_str_620b108, " times on a thread");
 
-#line 180 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 182 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_Named {
     HeroStr f_name;
@@ -257,9 +259,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 263 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 265 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Named_retain(const h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_Named *hero_v);
@@ -407,7 +409,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpoveranestedcal
 #line 41
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.deeper", 41, 9}; (void)hero_ccd_h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); } goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
     t49 = h6_f0; t50 = t49.hero_as.hero_ok; t51 = hero_str_len(t50); if (__builtin_add_overflow(t41, t51, &t52)) hero_panic_overflow_at("unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.deeper", 42, 12); t53 = h5_shape; t54 = h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_shape_size(t53); if (__builtin_add_overflow(t52, t54, &t55)) hero_panic_overflow_at("unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.deeper", 42, 12);
-#line 411 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 413 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
     hero_array_release_at(&h1_words);
     hero_map_release_at(&h2_seen);
     h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Named_release(hero_slot_escape(&h3_named));
@@ -435,7 +437,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpoveranestedcal
 hero_bb5:
 #line 42 "tests/golden/run/unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero"
     t47 = h6_f0; t48 = t47.hero_as.hero_err;
-#line 439 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 441 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
     hero_panic_must_at(t48, "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.deeper", 42, 52);
     hero_unreachable();
 }
@@ -443,7 +445,7 @@ hero_bb5:
 #line 44 "tests/golden/run/unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_shape_size(h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_Shape h0_s) { HERO_NODEBUG h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_Shape h1_s0 __attribute__((__cleanup__(h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_unwound))) = {0}, t1, t2, t4, t8, t12; HERO_NODEBUG int64_t h2_r0, t3, t7, t10, t11; h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_c_circle h3_c __attribute__((__cleanup__(h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_c_circle_unwound))) = {0}; h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_c_square h4_q; HERO_NODEBUG h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_c_circle t5, t13; HERO_NODEBUG HeroStr t6; HERO_NODEBUG h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_c_square t9; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t12 = h1_s0; h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_retain(&t1); h1_s0 = t1; h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_release(&t12); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t11 = h2_r0;
-#line 447 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 449 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
     h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_release(hero_slot_escape(&h1_s0));
     h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Shape_c_circle_release(hero_slot_escape(&h3_c));
     return t11;
@@ -456,7 +458,7 @@ hero_bb2:
     t8 = h1_s0; t9 = t8.hero_as.hero_c_square; h4_q = t9; t10 = h4_q.f_side;
 #line 45
     h2_r0 = t10; goto hero_bb1;
-#line 460 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 462 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
 }
 
 #line 49 "tests/golden/run/unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero"
@@ -465,7 +467,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpoveranestedcal
 #line 54
     t5 = h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_inner; t6 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.body", 54, 9}; (void)hero_ccd_h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_uw_guard((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_guard"); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h1_held; t9 = hero_str_len(t8); t10 = h0_n; t11 = h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_deeper(t10); if (__builtin_add_overflow(t9, t11, &t12)) hero_panic_overflow_at("unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.body", 55, 12);
-#line 469 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 471 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
     hero_str_release_at(&h1_held);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -493,7 +495,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpoveranestedcal
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_42ff5603); t3 = hero_int_to_str(t1); t7 = h2_own2; h2_own2 = t3; hero_str_decref(t7); t4 = hero_str_concat(t2, t3); t8 = h3_own3; h3_own3 = t4; hero_str_decref(t8); t9 = h1_kept; hero_str_incref(t4); h1_kept = t4; hero_str_decref(t9);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.inner", 59, 5}; (void)hero_ccd_h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_kept; t6 = hero_str_len(t5);
-#line 497 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 499 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
     hero_str_release_at(&h1_kept);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -528,7 +530,7 @@ int64_t h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderits
     t19 = h1_jumped; return t19; hero_bb5: goto hero_bb3; hero_bb6:
 #line 71
     t13 = h1_jumped; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.hero", "unwind-a-c-jump-over-a-nested-callback-on-a-spawned-thread-leaves-no-redzone-under-its-caller.rounds", 71, 22); h1_jumped = t15; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 532 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 534 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_rounds);
@@ -555,7 +557,7 @@ void h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscal
     t6 = HERO_STR_LIT(hero_str_620b108);
 #line 76
     hero_print_str(t1); hero_print_int(t5); hero_print_str(t6); hero_print_end(); return;
-#line 559 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
+#line 561 "unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller.c"
 }
 HERO_TU_LOCAL void h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_0Named_retain(const h_unwindacjumpoveranestedcallbackonaspawnedthreadleavesnoredzoneunderitscaller_Named *hero_v) {
     hero_str_incref(hero_v->f_name);

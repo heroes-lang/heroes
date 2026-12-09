@@ -163,11 +163,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_210c7913, "on a thread");
 
-#line 171 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 173 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -222,9 +224,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 228 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 230 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -326,7 +328,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_lend(
     t1 = ((__INT64_TYPE__)0); h0_n = t1;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.lend", 21, 5}; hero_lend_local_name(hero_lend_h0_n, "cell_keep", "out"); (void)hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_cell_keep((void *)&h0_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_keep"); }
     t2 = h0_n; hero_lend_local_give(hero_lend_h0_n); return t2;
-#line 330 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 332 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 }
 #undef h0_n
 
@@ -335,7 +337,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worke
     t1 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_lend(); h1_got = t1;
     t2 = h0_arg; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.worker", 26, 5}; (void)hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_cell_write_later(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_write_later"); }
     t3 = h1_got; return t3;
-#line 339 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 341 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker);
@@ -359,7 +361,7 @@ void h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_main(voi
     t1 = HERO_STR_LIT(hero_str_210c7913); hero_print_str(t1); hero_print_end();
     t2 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker; t3 = ((__INT64_TYPE__)77); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.main", 31, 9}; t4 = hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t4;
     t5 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.main", 32, 11}; t6 = hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_hero_thread_join(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t6); hero_print_end(); return;
-#line 363 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 365 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

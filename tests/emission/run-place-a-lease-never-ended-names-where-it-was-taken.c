@@ -157,13 +157,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3205, "ab");
 HERO_STR_STATIC(hero_str_1a200c, "cde");
 HERO_STR_STATIC(hero_str_dc61a02, "fghi");
 
-#line 167 "placealeaseneverendednameswhereitwastaken.c"
+#line 169 "placealeaseneverendednameswhereitwastaken.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -213,9 +215,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "placealeaseneverendednameswhereitwastaken.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 221 "placealeaseneverendednameswhereitwastaken.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -238,7 +240,7 @@ void h_placealeaseneverendednameswhereitwastaken_main(void);
 uint64_t h_placealeaseneverendednameswhereitwastaken_keep(HeroStr h0_text) { const char * h1_c; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2, *t3; HERO_NODEBUG uint64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.keep", 12, 9}; t2 = hero_str_held_at(t1, &hero_here); } h1_c = t2;
     t3 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.keep", 13, 12}; t4 = strlen(hero_cstr_nonnull_at(t3, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } return t4;
-#line 242 "placealeaseneverendednameswhereitwastaken.c"
+#line 244 "placealeaseneverendednameswhereitwastaken.c"
 }
 
 #line 15 "tests/golden/run/place-a-lease-never-ended-names-where-it-was-taken.hero"
@@ -250,7 +252,7 @@ void h_placealeaseneverendednameswhereitwastaken_main(void) { HERO_NODEBUG HeroA
     t16 = h1_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.main", 16, 9); h1_i0 = t18; goto hero_bb1; hero_bb4:
 #line 20
     t19 = HERO_STR_LIT(hero_str_dc61a02); t20 = h_placealeaseneverendednameswhereitwastaken_keep(t19); hero_print_uint(t20); hero_print_end();
-#line 254 "placealeaseneverendednameswhereitwastaken.c"
+#line 256 "placealeaseneverendednameswhereitwastaken.c"
     hero_array_release_at(&h0_xs0);
     hero_str_release_at(&h2_word);
     hero_array_release_at(&h4_own4);

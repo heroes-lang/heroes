@@ -165,13 +165,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1a6d13bc, "the interrupt at its default, then counted: ");
 HERO_STR_STATIC(hero_str_7f386cf2, "a set holding the counted signals is told once one comes, until it is taken: ");
 HERO_STR_STATIC(hero_str_15b23c2a, "a wait for a child ends once one comes, and at once while it is untaken: ");
 
-#line 175 "thesignaldoorwakesareadinesssetandawaitforachild.c"
+#line 177 "thesignaldoorwakesareadinesssetandawaitforachild.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -219,9 +221,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "thesignaldoorwakesareadinesssetandawaitforachild.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 227 "thesignaldoorwakesareadinesssetandawaitforachild.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -244,7 +246,7 @@ void h_thesignaldoorwakesareadinesssetandawaitforachild_main(void) { HERO_NODEBU
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 18, 58}; t1 = door_begin(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "door_begin"); } t2 = HERO_STR_LIT(hero_str_1a6d13bc); t3 = hero_int_to_str(t1); t13 = h0_own0; h0_own0 = t3; hero_str_decref(t13); t4 = hero_str_concat(t2, t3); t14 = h1_own1; h1_own1 = t4; hero_str_decref(t14); hero_print_str(t4); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 19, 91}; t5 = door_set(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "door_set"); } t6 = HERO_STR_LIT(hero_str_7f386cf2); t7 = hero_int_to_str(t5); t15 = h2_own2; h2_own2 = t7; hero_str_decref(t15); t8 = hero_str_concat(t6, t7); t16 = h3_own3; h3_own3 = t8; hero_str_decref(t16); hero_print_str(t8); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 20, 87}; t9 = door_child(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "door_child"); } t10 = HERO_STR_LIT(hero_str_15b23c2a); t11 = hero_int_to_str(t9); t17 = h4_own4; h4_own4 = t11; hero_str_decref(t17); t12 = hero_str_concat(t10, t11); t18 = h5_own5; h5_own5 = t12; hero_str_decref(t18); hero_print_str(t12); hero_print_end();
-#line 248 "thesignaldoorwakesareadinesssetandawaitforachild.c"
+#line 250 "thesignaldoorwakesareadinesssetandawaitforachild.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

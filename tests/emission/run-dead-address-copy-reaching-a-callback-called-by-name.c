@@ -176,12 +176,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5bfed3fb, "stale read through the callback ");
 HERO_STR_STATIC(hero_str_678ad40c, "visited ");
 
-#line 185 "deadaddresscopyreachingacallbackcalledbyname.c"
+#line 187 "deadaddresscopyreachingacallbackcalledbyname.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_b062dd1)(node *);
 typedef struct h_0opt_f87774a {
@@ -235,9 +237,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 241 "deadaddresscopyreachingacallbackcalledbyname.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 243 "deadaddresscopyreachingacallbackcalledbyname.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_deadaddresscopyreachingacallbackcalledbyname_0Node_eq(node * const *hero_a, node * const *hero_b);
@@ -358,7 +360,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_deadaddresscopyreachingaca
 #line 18 "tests/golden/run/dead-address-copy-reaching-a-callback-called-by-name.hero"
 int64_t h_deadaddresscopyreachingacallbackcalledbyname_seen(node * h0_n) { hero_thread_guard("deadaddresscopyreachingacallbackcalledbyname.seen"); HERO_NODEBUG node *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.seen", 19, 12}; hero_handle_alive_at(t1, "the argument `n` of `node_value`", &hero_here); t2 = hero_ccd_h_deadaddresscopyreachingacallbackcalledbyname_node_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_value"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 362 "deadaddresscopyreachingacallbackcalledbyname.c"
+#line 364 "deadaddresscopyreachingacallbackcalledbyname.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen);
@@ -385,7 +387,7 @@ void h_deadaddresscopyreachingacallbackcalledbyname_main(void) { node * h0_mine;
     t4 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.main", 24, 5}; { hero_handle_alive_at(t4, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "node_free", ((void *)0), &hero_here); (void)hero_ccd_h_deadaddresscopyreachingacallbackcalledbyname_node_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t4, hero_life_0_0) && h0_mine == t4) h0_mine = hero_handle_dead(); } }
     t5 = HERO_STR_LIT(hero_str_5bfed3fb); t6 = h1_keep; t7 = ((__INT64_TYPE__)0); t8 = ((void)((t6 == ((void *)0) || t7 < 0 || t7 >= t6->len) ? hero_panic_index_at(t6, t7, "dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.main", 25, 55) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t6) != sizeof(node *) ? hero_unreachable() : (void)0), ((node * const *)(const void *)(t6 + 1))[t7]); t9 = h_deadaddresscopyreachingacallbackcalledbyname_seen(t8); hero_print_str(t5); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_678ad40c); t11 = h_deadaddresscopyreachingacallbackcalledbyname_seen; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.main", 26, 23}; t12 = hero_ccd_h_deadaddresscopyreachingacallbackcalledbyname_visit((h_0fn_b062dd1)hero_callback_of((void (*)(void))t11)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "visit"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t10); hero_print_int(t12); hero_print_end();
-#line 389 "deadaddresscopyreachingacallbackcalledbyname.c"
+#line 391 "deadaddresscopyreachingacallbackcalledbyname.c"
     hero_array_release_at(&h1_keep);
     hero_array_release_at(&h2_own2);
     return;

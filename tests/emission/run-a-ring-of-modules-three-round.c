@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "main.c"
+#line 55 "main.c"
 typedef struct h_ra_Item {
     int64_t f_n;
 } h_ra_Item;
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ra_0Item_eq(const h_ra_Item *hero_a, const h_ra_Item *hero_b);
@@ -117,26 +119,26 @@ int64_t h_rc_finish(int64_t h0_n);
 #line 6 "tests/golden/run/a-ring-of-modules-three-round.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); t2 = h_ra_start(t1); hero_print_int(t2); hero_print_end(); return;
-#line 121 "main.c"
+#line 123 "main.c"
 }
 
 #line 8 "tests/golden/run/a-ring-of-modules-three-round.case/ra.hero"
 int64_t h_ra_start(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_rb_step(t1); return t2;
-#line 127 "main.c"
+#line 129 "main.c"
 }
 
 #line 4 "tests/golden/run/a-ring-of-modules-three-round.case/rb.hero"
 int64_t h_rb_step(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("rb.hero", "rb.step", 5, 25); t4 = h_rc_finish(t3); return t4;
-#line 133 "main.c"
+#line 135 "main.c"
 }
 
 #line 4 "tests/golden/run/a-ring-of-modules-three-round.case/rc.hero"
 int64_t h_rc_finish(int64_t h0_n) { h_ra_Item h1_item; HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_ra_Item t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_ra_Item){.f_n = t1}; h1_item = t2;
     t3 = h1_item.f_n; t4 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("rc.hero", "rc.finish", 6, 12); return t5;
-#line 140 "main.c"
+#line 142 "main.c"
 }
 HERO_TU_LOCAL _Bool h_ra_0Item_eq(const h_ra_Item *hero_a, const h_ra_Item *hero_b) {
     if (!(hero_a->f_n == hero_b->f_n)) return false;

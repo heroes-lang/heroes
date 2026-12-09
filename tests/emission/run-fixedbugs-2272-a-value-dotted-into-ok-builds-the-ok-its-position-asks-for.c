@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_715d8f8a, "small");
 HERO_STR_STATIC(hero_str_75962646, "too small");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 57 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 59 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -102,9 +104,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 108 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 110 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_0Box_eq(const h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_Box *hero_a, const h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_Box *hero_b);
@@ -154,7 +156,7 @@ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs2272avaluedottedintookbuildstheokitsp
 #line 15 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
 h_0opt_e201354 h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_seven(void) { HERO_NODEBUG h_0opt_e201354 h0_own0 = {0}, t2, t3; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t1}; t3 = h0_own0; h0_own0 = t2; h_0opt_e201354_release(&t3);
-#line 158 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 160 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     h_0opt_e201354_retain(&t2);
     h_0opt_e201354_release(hero_slot_escape(&h0_own0));
     return t2;
@@ -163,7 +165,7 @@ h_0opt_e201354 h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_se
 #line 18 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
 h_0opt_e201354 h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_wrap(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h1_own1 = {0}, t2, t3; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t1}; t3 = h1_own1; h1_own1 = t2; h_0opt_e201354_release(&t3);
-#line 167 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 169 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     h_0opt_e201354_retain(&t2);
     h_0opt_e201354_release(hero_slot_escape(&h1_own1));
     return t2;
@@ -172,7 +174,7 @@ h_0opt_e201354 h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_wr
 #line 21 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
 int64_t h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_take(h_0opt_e201354 h0_x) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, t1, t2, t6, t10; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t8, t9; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t10 = h1_f0; h_0opt_e201354_retain(&t1); h1_f0 = t1; h_0opt_e201354_release(&t10); t2 = h1_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t6 = h1_f0; t7 = t6.hero_as.hero_ok; h2_r0 = t7; goto hero_bb3; hero_bb2: t8 = ((__INT64_TYPE__)0); h2_r0 = t8; goto hero_bb3; hero_bb3: t9 = h2_r0;
-#line 176 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 178 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     return t9;
 }
@@ -182,7 +184,7 @@ h_0opt_e201354 h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_pi
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); t3 = t1 > t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t9 = h1_r0; t11 = h2_z; h_0opt_e201354_retain(&t9); h2_z = t9; h_0opt_e201354_release(&t11);
 #line 29
     t10 = h2_z;
-#line 186 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 188 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     h_0opt_e201354_retain(&t10);
     h_0opt_e201354_release(hero_slot_escape(&h1_r0));
     h_0opt_e201354_release(hero_slot_escape(&h2_z));
@@ -198,14 +200,14 @@ hero_bb2:
     t6 = HERO_STR_LIT(hero_str_715d8f8a); t7 = HERO_STR_LIT(hero_str_75962646); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t14 = h4_own4; h4_own4 = t8; h_0opt_e201354_release(&t14);
 #line 25
     t15 = h1_r0; h_0opt_e201354_retain(&t8); h1_r0 = t8; h_0opt_e201354_release(&t15); goto hero_bb1;
-#line 202 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 204 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
 void h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_main(void) { h_0opt_1ec004 h0_y = {0}; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h4_f2 = {0}, h5_f3 = {0}, h6_f4 = {0}, h9_f5 = {0}, h10_f6 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, h15_own15 = {0}, h17_own17 = {0}, h18_own18 = {0}, h19_own19 = {0}, h20_own20 = {0}, h22_own22 = {0}, t4, t5, t9, t11, t25, t28, t30, t34, t35, t39, t41, t45, t46, t50, t52, t56, t57, t62, t63, t65, t69, t70, t74, t76, t82, t83, t87, t89, t93, t94, t96, t97, t98, t101, t102, t103, t104, t105, t106, t107, t108, t111, t112, t113; HERO_NODEBUG h_0opt_1ec004 h2_f1 = {0}, h11_own11 = {0}, t2, t14, t15, t19, t21, t91, t92, t95; HeroArrayHeader * h3_xs = {0}; h_0opt_e201354 h7_x = {0}; HeroArrayHeader * h8_w = {0}; HERO_NODEBUG HeroArrayHeader *h16_own16 = {0}, *h21_own21 = {0}, *t31, *t32, *t66, *t67, *t99, *t100, *t109, *t110; HERO_NODEBUG uint8_t t1, t22; HERO_NODEBUG int64_t t3, t6, t7, t12, t16, t17, t24, t26, t27, t29, t33, t36, t37, t42, t44, t47, t48, t53, t55, t58, t59, t61, t64, t68, t71, t72, t77, t84, t85, t90; HERO_NODEBUG _Bool t8, t18, t38, t49, t60, t73, t86; HERO_NODEBUG HeroFailure t10, t20, t40, t51, t75, t88; HERO_NODEBUG HeroStr t13, t23, t43, t54, t78; HERO_NODEBUG h_0fn_5fd221a5 t79, t81; HERO_NODEBUG h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_Box t80; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)255); t2 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t1}; t91 = h11_own11; h11_own11 = t2; h_0opt_1ec004_release(&t91); t92 = h0_y; h_0opt_1ec004_retain(&t2); h0_y = t2; h_0opt_1ec004_release(&t92);
     t3 = ((__INT64_TYPE__)3); t4 = h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_wrap(t3); t93 = h12_own12; h12_own12 = t4; h_0opt_e201354_release(&t93); t94 = h1_f0; h_0opt_e201354_retain(&t4); h1_f0 = t4; h_0opt_e201354_release(&t94); t5 = h1_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h1_f0; t12 = t11.hero_as.hero_ok; t13 = HERO_STR_LIT(hero_str_20); t14 = h0_y; t95 = h2_f1; h_0opt_1ec004_retain(&t14); h2_f1 = t14; h_0opt_1ec004_release(&t95); t15 = h2_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2: t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 209 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 211 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_panic_must_at(t10, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 36, 11);
     hero_unreachable();
 hero_bb3:
@@ -215,13 +217,13 @@ hero_bb3:
     t32 = h3_xs; t33 = ((__INT64_TYPE__)0); t34 = ((void)((t32 == ((void *)0) || t33 < 0 || t33 >= t32->len) ? hero_panic_index_at(t32, t33, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 38, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t32) != sizeof(h_0opt_e201354) ? hero_unreachable() : (void)0), ((h_0opt_e201354 const *)(const void *)(t32 + 1))[t33]); t101 = h4_f2; h_0opt_e201354_retain(&t34); h4_f2 = t34; h_0opt_e201354_release(&t101); t35 = h4_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 36
     t19 = h2_f1; t20 = t19.hero_as.hero_err;
-#line 219 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 221 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_panic_must_at(t20, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 36, 35);
     hero_unreachable();
 hero_bb5:
 #line 38 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
     t41 = h4_f2; t42 = t41.hero_as.hero_ok; t43 = HERO_STR_LIT(hero_str_20); t44 = ((__INT64_TYPE__)7); t45 = h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_pick(t44); t102 = h17_own17; h17_own17 = t45; h_0opt_e201354_release(&t102); t103 = h5_f3; h_0opt_e201354_retain(&t45); h5_f3 = t45; h_0opt_e201354_release(&t103); t46 = h5_f3; t47 = t46.hero_tag; t48 = ((__INT64_TYPE__)0); t49 = t47 == t48; if (t49) goto hero_bb7; else goto hero_bb8; hero_bb6: t39 = h4_f2; t40 = t39.hero_as.hero_err;
-#line 225 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 227 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_panic_must_at(t40, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 38, 11);
     hero_unreachable();
 hero_bb7:
@@ -232,19 +234,19 @@ hero_bb7:
     t67 = h8_w; t68 = ((__INT64_TYPE__)1); t69 = ((void)((t67 == ((void *)0) || t68 < 0 || t68 >= t67->len) ? hero_panic_index_at(t67, t68, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 41, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t67) != sizeof(h_0opt_e201354) ? hero_unreachable() : (void)0), ((h_0opt_e201354 const *)(const void *)(t67 + 1))[t68]); t111 = h9_f5; h_0opt_e201354_retain(&t69); h9_f5 = t69; h_0opt_e201354_release(&t111); t70 = h9_f5; t71 = t70.hero_tag; t72 = ((__INT64_TYPE__)0); t73 = t71 == t72; if (t73) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 38
     t50 = h5_f3; t51 = t50.hero_as.hero_err;
-#line 236 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 238 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_panic_must_at(t51, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 38, 30);
     hero_unreachable();
 hero_bb9:
 #line 41 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
     t76 = h9_f5; t77 = t76.hero_as.hero_ok; t78 = HERO_STR_LIT(hero_str_20); t79 = h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_seven; t80 = (h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_Box){.f_ok = t79}; t81 = t80.f_ok; t82 = t81(); t112 = h22_own22; h22_own22 = t82; h_0opt_e201354_release(&t112); t113 = h10_f6; h_0opt_e201354_retain(&t82); h10_f6 = t82; h_0opt_e201354_release(&t113); t83 = h10_f6; t84 = t83.hero_tag; t85 = ((__INT64_TYPE__)0); t86 = t84 == t85; if (t86) goto hero_bb11; else goto hero_bb12; hero_bb10: t74 = h9_f5; t75 = t74.hero_as.hero_err;
-#line 242 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 244 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_panic_must_at(t75, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 41, 11);
     hero_unreachable();
 hero_bb11:
 #line 41 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
     t89 = h10_f6; t90 = t89.hero_as.hero_ok; hero_print_int(t77); hero_print_str(t78); hero_print_int(t90); hero_print_end();
-#line 248 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 250 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     h_0opt_1ec004_release(hero_slot_escape(&h0_y));
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_1ec004_release(hero_slot_escape(&h2_f1));
@@ -272,7 +274,7 @@ hero_bb11:
 hero_bb12:
 #line 41 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
     t87 = h10_f6; t88 = t87.hero_as.hero_err;
-#line 276 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 278 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_panic_must_at(t88, "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero", "fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.main", 41, 29);
     hero_unreachable();
 }
@@ -280,7 +282,7 @@ hero_bb12:
 #line 31 "tests/golden/run/fixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for.hero"
 /* pair<i64?> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor_0pair_e201354(h_0opt_e201354 h0_a, h_0opt_e201354 h1_b) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t3, *t4; HERO_NODEBUG h_0opt_e201354 t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&h_0opt_e201354_desc, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 284 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
+#line 286 "fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;

@@ -182,11 +182,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3ff80b44, "b_read: ");
 
-#line 190 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
+#line 192 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -238,9 +240,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 244 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 246 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2255ahandleofanothertypehandedthroughacellruns_0A_eq(ta * const *hero_a, ta * const *hero_b);
@@ -273,7 +275,7 @@ void h_fixedbugs2255ahandleofanothertypehandedthroughacellruns_main(void) {
     t3 = ((void *)0); h1_b = t3;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 22, 5}; hero_lend_local_name(hero_lend_h1_b, "b_into", "out"); hero_handle_alive_at(h1_b, "the cell `@out` of `b_into`", &hero_here); (void)b_into(&h1_b); if (hero_c_watched != 0) hero_c_returned(&hero_here, "b_into"); hero_handle_lent(h1_b); }
     t4 = HERO_STR_LIT(hero_str_3ff80b44); t5 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 23, 23}; hero_handle_alive_at(t5, "the argument `x` of `b_read`", &hero_here); t6 = b_read(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "b_read"); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); return;
-#line 277 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
+#line 279 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
 }
 #undef h1_b
 HERO_TU_LOCAL _Bool h_fixedbugs2255ahandleofanothertypehandedthroughacellruns_0A_eq(ta * const *hero_a, ta * const *hero_b) {

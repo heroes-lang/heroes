@@ -195,7 +195,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2f372e9c, "hello");
 
@@ -252,9 +254,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 258 "fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 260 "fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown_0Pair_eq(const Pair *hero_a, const Pair *hero_b);
@@ -281,7 +283,7 @@ void h_fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown_main
     t7 = ((__INT64_TYPE__)1); t8 = ((__INT64_TYPE__)1); t9 = ((__INT64_TYPE__)2); t10 = (Pair){.a = t8, .b = t9}; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.hero", "fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.main", 28, 11}; t11 = slot_pair_of(t7, t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_pair_of"); } hero_print_int(t11); hero_print_end();
     t12 = ((__INT64_TYPE__)1); t13 = HERO_STR_LIT(hero_str_2f372e9c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.hero", "fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.main", 29, 39}; t14 = hero_str_lend_at(t13, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.hero", "fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.main", 29, 11}; t15 = slot_length_of(t12, hero_cstr_nonnull_at(t14, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_length_of"); } hero_print_int(t15); hero_print_end();
     t16 = ((__INT64_TYPE__)1); t17 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.hero", "fixedbugs-2421-each-value-crosses-a-variadic-prototype-through-a-door-of-ones-own.main", 30, 11}; t18 = slot_pointer_of(t16, t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_pointer_of"); } hero_print_int(t18); hero_print_end(); return;
-#line 285 "fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown.c"
+#line 287 "fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2421eachvaluecrossesavariadicprototypethroughadoorofonesown_0Pair_eq(const Pair *hero_a, const Pair *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
+#line 55 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
 typedef enum h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R0_tag {
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R0_tag_a = 0,
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R0_tag_b = 1,
@@ -961,9 +963,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 967 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 969 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R0_c_a_eq(const h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R0_c_a *hero_a, const h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R0_c_a *hero_b);
@@ -2586,7 +2588,7 @@ int64_t h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_down(h_fixedbu
     HERO_COPY(h192_r57, (t470)); goto hero_bb172; hero_bb178:
 #line 370
     t480 = h198_r59;
-#line 2590 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
+#line 2592 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R39_release(hero_slot_escape(&h1_s0));
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R38_release(hero_slot_escape(&h2_r0));
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R39_c_a_release(hero_slot_escape(&h3_x));
@@ -2847,7 +2849,7 @@ hero_bb179:
     t479 = ((__INT64_TYPE__)-1);
 #line 370
     h198_r59 = t479; goto hero_bb178;
-#line 2851 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
+#line 2853 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
 }
 
 #line 374 "tests/golden/run/fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.hero"
@@ -2897,7 +2899,7 @@ void h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_main(void) { h_fi
     t106 = h40_xs; t107 = ((__INT64_TYPE__)0); t108 = ((void)((t106 == ((void *)0) || t107 < 0 || t107 >= t106->len) ? hero_panic_index_at(t106, t107, "fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.hero", "fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.main", 417, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t106) != sizeof(h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_R39) ? hero_unreachable() : (void)0), ((h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_R39 const *)(const void *)(t106 + 1))[t107]); HERO_COPY_HELD(t109, (h39_r39)); t110 = h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R39_eq(&t108, &t109); hero_print_bool(t110); hero_print_end();
     t111 = h40_xs; t112 = ((__INT64_TYPE__)1); t113 = ((void)((t111 == ((void *)0) || t112 < 0 || t112 >= t111->len) ? hero_panic_index_at(t111, t112, "fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.hero", "fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.main", 418, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t111) != sizeof(h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_R39) ? hero_unreachable() : (void)0), ((h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_R39 const *)(const void *)(t111 + 1))[t112]); HERO_COPY_HELD(t114, (h39_r39)); t115 = h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R39_eq(&t113, &t114); hero_print_bool(t115); hero_print_end();
     t116 = h40_xs; t117 = ((__INT64_TYPE__)1); t118 = ((void)((t116 == ((void *)0) || t117 < 0 || t117 >= t116->len) ? hero_panic_index_at(t116, t117, "fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.hero", "fixedbugs-522-a-chain-past-32-deep-built-in-one-body-copies-as-bytes.main", 419, 16) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t116) != sizeof(h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_R39) ? hero_unreachable() : (void)0), ((h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_R39 const *)(const void *)(t116 + 1))[t117]); t119 = h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_down(t118); hero_print_int(t119); hero_print_end();
-#line 2901 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
+#line 2903 "fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes.c"
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R1_release(hero_slot_escape(&h1_r1));
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R2_release(hero_slot_escape(&h2_r2));
     h_fixedbugs522achainpast32deepbuiltinonebodycopiesasbytes_0R3_release(hero_slot_escape(&h3_r3));

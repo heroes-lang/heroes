@@ -50,14 +50,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_10c1db2d, "eight threads: ");
 HERO_STR_STATIC(hero_str_4ddb55bc, "one thread:    ");
 HERO_STR_STATIC(hero_str_1926ec6c, "at most ");
 HERO_STR_STATIC(hero_str_4a948fa5, " threads at a time");
 
-#line 61 "main.c"
+#line 63 "main.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -98,9 +100,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 104 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 106 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -197,7 +199,7 @@ int64_t h_main_band(int64_t h0_index) { hero_thread_guard("main.band"); int64_t 
     t17 = h2_n; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("main.hero", "main.band", 54, 13); h2_n = t19; goto hero_bb1; hero_bb3:
 #line 56
     t20 = h1_total; return t20;
-#line 201 "main.c"
+#line 203 "main.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_main_band);
@@ -223,7 +225,7 @@ int64_t h_main_descend(int64_t h0_n) { HERO_NODEBUG int64_t h1_ret0, t1, t2, t4,
     t5 = ((__INT64_TYPE__)1); t6 = h0_n; t7 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t6, t7, &t8)) hero_panic_overflow_at("main.hero", "main.descend", 77, 27); t9 = h_main_descend(t8); if (__builtin_add_overflow(t5, t9, &t10)) hero_panic_overflow_at("main.hero", "main.descend", 77, 12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 76
     t4 = ((__INT64_TYPE__)0); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 227 "main.c"
+#line 229 "main.c"
     t11 = h1_ret0;
     return t11;
 }
@@ -231,7 +233,7 @@ int64_t h_main_descend(int64_t h0_n) { HERO_NODEBUG int64_t h1_ret0, t1, t2, t4,
 #line 81 "examples/threads/main.hero"
 int64_t h_main_deep(int64_t h0_levels) { hero_thread_guard("main.deep"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_levels; t2 = h_main_descend(t1); return t2;
-#line 235 "main.c"
+#line 237 "main.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_main_deep);
@@ -260,7 +262,7 @@ int64_t h_main_whole(int64_t h0_bands) { int64_t h1_total; int64_t h2_n; HERO_NO
     t13 = h2_n; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("main.hero", "main.whole", 92, 13); h2_n = t15; goto hero_bb1; hero_bb3:
 #line 94
     t16 = h1_total; return t16;
-#line 264 "main.c"
+#line 266 "main.c"
 }
 
 #line 96 "examples/threads/main.hero"
@@ -280,7 +282,7 @@ int64_t h_main_in_parallel(int64_t h0_bands) { HeroArrayHeader * h1_handles = {0
     t28 = h5_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.in_parallel", 106, 9); h5_i0 = t30; goto hero_bb4; hero_bb7:
 #line 109
     t31 = h3_total;
-#line 284 "main.c"
+#line 286 "main.c"
     hero_array_release_at(&h1_handles);
     hero_array_release_at(&h4_xs0);
     hero_array_release_at(&h7_own7);
@@ -292,7 +294,7 @@ void h_main_main(void) { HERO_NODEBUG HeroStr t1, t4, t7, t9; HERO_NODEBUG int64
     t1 = HERO_STR_LIT(hero_str_10c1db2d); t2 = ((__INT64_TYPE__)8); t3 = h_main_in_parallel(t2); hero_print_str(t1); hero_print_int(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_4ddb55bc); t5 = ((__INT64_TYPE__)8); t6 = h_main_whole(t5); hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_1926ec6c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 114, 23}; t8 = hero_ccd_h_main_hero_thread_limit(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_limit"); } t9 = HERO_STR_LIT(hero_str_4a948fa5); hero_print_str(t7); hero_print_int(t8); hero_print_str(t9); hero_print_end(); return;
-#line 296 "main.c"
+#line 298 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

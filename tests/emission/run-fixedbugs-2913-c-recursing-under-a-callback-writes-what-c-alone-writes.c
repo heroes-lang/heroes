@@ -189,13 +189,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3cd1eb26, "answer right: ");
 HERO_STR_STATIC(hero_str_56fa71f, ", as far below as C alone: ");
 HERO_STR_STATIC(hero_str_1987add, ", C ran past: ");
 
-#line 199 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
+#line 201 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -251,9 +253,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 257 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 259 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -356,7 +358,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913crecursingund
 #line 21 "tests/golden/run/fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero"
 int64_t h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n) { hero_thread_guard("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.enter", 22, 12}; t2 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_c_deep(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_c_deep"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 360 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
+#line 362 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
@@ -388,7 +390,7 @@ void h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_main(void) { 
     t17 = h1_reach; t18 = ((__INT64_TYPE__)0); t19 = t17 > t18; h2_b0 = t19; if (t19) goto hero_bb2; else goto hero_bb1; hero_bb1: t20 = h0_under; t21 = ((__INT64_TYPE__)2600); t22 = t20 != t21; h2_b0 = t22; goto hero_bb2; hero_bb2: t23 = h2_b0;
 #line 27
     hero_print_str(t7); hero_print_bool(t10); hero_print_str(t11); hero_print_bool(t15); hero_print_str(t16); hero_print_bool(t23); hero_print_end(); return;
-#line 392 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
+#line 394 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1a23a6da, "hello, ");
 HERO_STR_STATIC(hero_str_1999f6, "ada");
 HERO_STR_STATIC(hero_str_21, "!");
 HERO_STR_STATIC(hero_str_1f648322, "grace");
 
-#line 58 "recordsownstrings.c"
+#line 60 "recordsownstrings.c"
 typedef struct h_recordsownstrings_Person {
     HeroStr f_name;
     int64_t f_age;
@@ -100,9 +102,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 106 "recordsownstrings.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 108 "recordsownstrings.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_recordsownstrings_0Person_retain(const h_recordsownstrings_Person *hero_v);
@@ -132,7 +134,7 @@ void h_recordsownstrings_main(void);
 #line 24 "tests/golden/run/records-own-strings.hero"
 HeroStr h_recordsownstrings_greet(h_recordsownstrings_Person h0_p) { HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1a23a6da); t2 = h0_p.f_name; t3 = hero_str_concat(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
-#line 136 "recordsownstrings.c"
+#line 138 "recordsownstrings.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     return t3;
@@ -154,7 +156,7 @@ void h_recordsownstrings_main(void) { h_recordsownstrings_Person h0_p = {0}; h_r
 #line 43
     t28 = h1_q; t40 = h1_q; h_recordsownstrings_0Person_retain(&t28); h1_q = t28; h_recordsownstrings_0Person_release(&t40);
     t29 = h1_q.f_name; hero_print_str(t29); hero_print_end();
-#line 158 "recordsownstrings.c"
+#line 160 "recordsownstrings.c"
     h_recordsownstrings_0Person_release(hero_slot_escape(&h0_p));
     h_recordsownstrings_0Person_release(hero_slot_escape(&h1_q));
     h_recordsownstrings_0Pair_release(hero_slot_escape(&h2_both));

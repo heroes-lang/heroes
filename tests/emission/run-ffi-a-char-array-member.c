@@ -178,7 +178,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -231,9 +233,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 237 "ffiachararraymember.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 239 "ffiachararraymember.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiachararraymember_0Tag_eq(const Tag *hero_a, const Tag *hero_b);
@@ -269,19 +271,19 @@ void h_ffiachararraymember_main(void) { Tag h0_t; HERO_NODEBUG h_0opt_e201354 h1
     t19 = ((__INT64_TYPE__)0); t20 = h0_t.name[((uint64_t)(t19) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 44, 11), (int64_t)0) : (t19))]; t21 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t20}; t43 = h5_own5; h5_own5 = t21; h_0opt_e201354_release(&t43); t44 = h2_f1; h_0opt_e201354_retain(&t21); h2_f1 = t21; h_0opt_e201354_release(&t44); t22 = h2_f1; t23 = t22.hero_tag; t24 = ((__INT64_TYPE__)0); t25 = t23 == t24; if (t25) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 43
     t15 = h1_f0; t16 = t15.hero_as.hero_err;
-#line 273 "ffiachararraymember.c"
+#line 275 "ffiachararraymember.c"
     hero_panic_must_at(t16, "ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 43, 11);
     hero_unreachable();
 hero_bb3:
 #line 44 "tests/golden/run/ffi-a-char-array-member.hero"
     t28 = h2_f1; t29 = t28.hero_as.hero_ok; t30 = HERO_STR_LIT(hero_str_20); t31 = h0_t.id; t32 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t31}; t45 = h6_own6; h6_own6 = t32; h_0opt_e201354_release(&t45); t46 = h3_f2; h_0opt_e201354_retain(&t32); h3_f2 = t32; h_0opt_e201354_release(&t46); t33 = h3_f2; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb5; else goto hero_bb6; hero_bb4: t26 = h2_f1; t27 = t26.hero_as.hero_err;
-#line 279 "ffiachararraymember.c"
+#line 281 "ffiachararraymember.c"
     hero_panic_must_at(t27, "ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 44, 11);
     hero_unreachable();
 hero_bb5:
 #line 44 "tests/golden/run/ffi-a-char-array-member.hero"
     t39 = h3_f2; t40 = t39.hero_as.hero_ok; hero_print_int(t29); hero_print_str(t30); hero_print_int(t40); hero_print_end();
-#line 285 "ffiachararraymember.c"
+#line 287 "ffiachararraymember.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_f1));
     h_0opt_e201354_release(hero_slot_escape(&h3_f2));
@@ -292,7 +294,7 @@ hero_bb5:
 hero_bb6:
 #line 44 "tests/golden/run/ffi-a-char-array-member.hero"
     t37 = h3_f2; t38 = t37.hero_as.hero_err;
-#line 296 "ffiachararraymember.c"
+#line 298 "ffiachararraymember.c"
     hero_panic_must_at(t38, "ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 44, 43);
     hero_unreachable();
 }

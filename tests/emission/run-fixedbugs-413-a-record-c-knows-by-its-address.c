@@ -211,7 +211,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -265,9 +267,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 271 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 273 "fixedbugs413arecordcknowsbyitsaddress.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs413arecordcknowsbyitsaddress_0Keeper_eq(const struct keeper *hero_a, const struct keeper *hero_b);
@@ -366,13 +368,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 34 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
 int32_t h_fixedbugs413arecordcknowsbyitsaddress_start(struct keeper *ph0_k) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.start", 35, 12}; hero_lend_local_name(ph0_k, "keep_init", "k"); hero_pad_fill(&(*ph0_k), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t1 = keep_init(&(*ph0_k)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_init"); } return t1;
-#line 370 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 372 "fixedbugs413arecordcknowsbyitsaddress.c"
 }
 
 #line 37 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
 int32_t h_fixedbugs413arecordcknowsbyitsaddress_passed_on(struct keeper *ph0_k) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs413arecordcknowsbyitsaddress_start(&(*ph0_k)); return t1;
-#line 376 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 378 "fixedbugs413arecordcknowsbyitsaddress.c"
 }
 
 #line 40 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
@@ -382,7 +384,7 @@ int32_t h_fixedbugs413arecordcknowsbyitsaddress_deep(struct keeper *ph0_k, int64
     t5 = h1_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.deep", 43, 24); t8 = h_fixedbugs413arecordcknowsbyitsaddress_deep(&(*ph0_k), t7); h2_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 42
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.deep", 42, 16}; hero_lend_local_name(ph0_k, "keep_init", "k"); hero_pad_fill(&(*ph0_k), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t4 = keep_init(&(*ph0_k)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_init"); } h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 386 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 388 "fixedbugs413arecordcknowsbyitsaddress.c"
     t9 = h2_ret0;
     return t9;
 }
@@ -399,7 +401,7 @@ int64_t h_fixedbugs413arecordcknowsbyitsaddress_every_one(HeroArrayHeader * *ph0
     t19 = h1_refused; return t19; hero_bb5: goto hero_bb3; hero_bb6:
 #line 50
     t13 = h1_refused; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 50, 23); h1_refused = t15; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 403 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 405 "fixedbugs413arecordcknowsbyitsaddress.c"
 }
 
 #line 54 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
@@ -437,7 +439,7 @@ void h_fixedbugs413arecordcknowsbyitsaddress_main(void) {
     t66 = h1_ks; t67 = ((__INT64_TYPE__)1); t68 = ((void)((t66 == ((void *)0) || t67 < 0 || t67 >= t66->len) ? hero_panic_index_at(t66, t67, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 73, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t66) != sizeof(struct keeper) ? hero_unreachable() : (void)0), ((struct keeper const *)(const void *)(t66 + 1))[t67]); t69 = t68.uses; t70 = HERO_STR_LIT(hero_str_20); t71 = h2_ws; t72 = ((__INT64_TYPE__)1); t73 = ((void)((t71 == ((void *)0) || t72 < 0 || t72 >= t71->len) ? hero_panic_index_at(t71, t72, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 73, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t71) != sizeof(struct wrap) ? hero_unreachable() : (void)0), ((struct wrap const *)(const void *)(t71 + 1))[t72]); t74 = t73.before; t75 = HERO_STR_LIT(hero_str_20); t76 = h2_ws; t77 = ((__INT64_TYPE__)1); t78 = ((void)((t76 == ((void *)0) || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 73, 47) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t76) != sizeof(struct wrap) ? hero_unreachable() : (void)0), ((struct wrap const *)(const void *)(t76 + 1))[t77]); t79 = t78.k; t80 = t79.uses; t81 = HERO_STR_LIT(hero_str_20); t82 = h3_p.after; hero_print_int(t69); hero_print_str(t70); hero_print_int(t74); hero_print_str(t75); hero_print_int(t80); hero_print_str(t81); hero_print_int(t82); hero_print_end();
     t83 = h0_k; h8_copy = t83; hero_pad_fill(&h8_copy, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 75, 11}; hero_lend_local_name(hero_lend_h8_copy, "keep_use", "k"); hero_pad_fill(&h8_copy, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t84 = keep_use(&h8_copy); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_use"); } t85 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 75, 33}; hero_lend_local_name(hero_lend_h0_k, "keep_use", "k"); hero_pad_fill(&h0_k, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t86 = keep_use(&h0_k); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_use"); } hero_print_int(t84); hero_print_str(t85); hero_print_int(t86); hero_print_end();
-#line 441 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 443 "fixedbugs413arecordcknowsbyitsaddress.c"
     hero_array_release_at(&h1_ks);
     hero_array_release_at(&h2_ws);
     hero_array_release_at(&h9_own9);

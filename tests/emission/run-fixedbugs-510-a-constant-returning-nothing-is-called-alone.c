@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_35a1, "hi");
 HERO_STR_STATIC(hero_str_240d104, "there");
 
-#line 56 "fixedbugs510aconstantreturningnothingiscalledalone.c"
+#line 58 "fixedbugs510aconstantreturningnothingiscalledalone.c"
 typedef void (*h_0fn_54cd2b7b)(HeroStr);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs510aconstantreturningnothingiscalledalone.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs510aconstantreturningnothingiscalledalone.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -114,20 +116,20 @@ void h_fixedbugs510aconstantreturningnothingiscalledalone_main(void);
 #line 6 "tests/golden/run/fixedbugs-510-a-constant-returning-nothing-is-called-alone.hero"
 void h_fixedbugs510aconstantreturningnothingiscalledalone_shout(HeroStr h0_s) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; hero_print_str(t1); hero_print_end(); return;
-#line 118 "fixedbugs510aconstantreturningnothingiscalledalone.c"
+#line 120 "fixedbugs510aconstantreturningnothingiscalledalone.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs-510-a-constant-returning-nothing-is-called-alone.hero"
 h_0fn_54cd2b7b h_fixedbugs510aconstantreturningnothingiscalledalone_SHOUT(void) { HERO_NODEBUG h_0fn_54cd2b7b t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs510aconstantreturningnothingiscalledalone_shout; return t1;
-#line 124 "fixedbugs510aconstantreturningnothingiscalledalone.c"
+#line 126 "fixedbugs510aconstantreturningnothingiscalledalone.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs-510-a-constant-returning-nothing-is-called-alone.hero"
 void h_fixedbugs510aconstantreturningnothingiscalledalone_main(void) { HERO_NODEBUG h_0fn_54cd2b7b t1, t3; HERO_NODEBUG HeroStr t2, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs510aconstantreturningnothingiscalledalone_SHOUT(); t2 = HERO_STR_LIT(hero_str_35a1); t1(t2);
     t3 = h_fixedbugs510aconstantreturningnothingiscalledalone_SHOUT(); t4 = HERO_STR_LIT(hero_str_240d104); t3(t4); return;
-#line 131 "fixedbugs510aconstantreturningnothingiscalledalone.c"
+#line 133 "fixedbugs510aconstantreturningnothingiscalledalone.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

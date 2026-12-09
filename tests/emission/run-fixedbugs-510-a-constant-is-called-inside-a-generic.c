@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 
-#line 55 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 57 "fixedbugs510aconstantiscalledinsideageneric.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs510aconstantiscalledinsideageneric.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,20 +117,20 @@ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs510aconstantiscalledinsideageneric_0r
 #line 6 "tests/golden/run/fixedbugs-510-a-constant-is-called-inside-a-generic.hero"
 int64_t h_fixedbugs510aconstantiscalledinsideageneric_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-510-a-constant-is-called-inside-a-generic.hero", "fixedbugs-510-a-constant-is-called-inside-a-generic.twice", 7, 12); return t3;
-#line 119 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 121 "fixedbugs510aconstantiscalledinsideageneric.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs-510-a-constant-is-called-inside-a-generic.hero"
 h_0fn_48ac9712 h_fixedbugs510aconstantiscalledinsideageneric_DOUBLE(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs510aconstantiscalledinsideageneric_twice; return t1;
-#line 125 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 127 "fixedbugs510aconstantiscalledinsideageneric.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs-510-a-constant-is-called-inside-a-generic.hero"
 void h_fixedbugs510aconstantiscalledinsideageneric_main(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *h1_own1 = {0}, *t3, *t7, *t9, *t10; HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t4, t6, t8; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_61); t2 = ((__INT64_TYPE__)1); t3 = h_fixedbugs510aconstantiscalledinsideageneric_0repeated_1e58d9(t1, t2); t9 = h0_own0; h0_own0 = t3; hero_array_decref(t9); t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); hero_print_int(t4); hero_print_end();
     t5 = true; t6 = ((__INT64_TYPE__)3); t7 = h_fixedbugs510aconstantiscalledinsideageneric_0repeated_d3eff76(t5, t6); t10 = h1_own1; h1_own1 = t7; hero_array_decref(t10); t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); hero_print_int(t8); hero_print_end();
-#line 132 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 134 "fixedbugs510aconstantiscalledinsideageneric.c"
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
     return;
@@ -144,7 +146,7 @@ void h_fixedbugs510aconstantiscalledinsideageneric_main(void) { HERO_NODEBUG Her
     t12 = h4_i0; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-510-a-constant-is-called-inside-a-generic.hero", "fixedbugs-510-a-constant-is-called-inside-a-generic.repeated", 15, 9); h4_i0 = t14; goto hero_bb1; hero_bb4:
 #line 18
     t15 = h2_out;
-#line 148 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 150 "fixedbugs510aconstantiscalledinsideageneric.c"
     hero_array_incref(t15);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h5_own5);
@@ -161,7 +163,7 @@ void h_fixedbugs510aconstantiscalledinsideageneric_main(void) { HERO_NODEBUG Her
     t12 = h4_i0; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-510-a-constant-is-called-inside-a-generic.hero", "fixedbugs-510-a-constant-is-called-inside-a-generic.repeated", 15, 9); h4_i0 = t14; goto hero_bb1; hero_bb4:
 #line 18
     t15 = h2_out;
-#line 165 "fixedbugs510aconstantiscalledinsideageneric.c"
+#line 167 "fixedbugs510aconstantiscalledinsideageneric.c"
     hero_array_incref(t15);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h5_own5);

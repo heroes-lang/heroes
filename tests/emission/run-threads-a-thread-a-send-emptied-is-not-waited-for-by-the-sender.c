@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_f8387ec, "sent");
 
-#line 55 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
+#line 57 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -129,7 +131,7 @@ void h_threadsathreadasendemptiedisnotwaitedforbythesender_main(void);
 #line 5 "tests/golden/run/threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero"
 int64_t h_threadsathreadasendemptiedisnotwaitedforbythesender_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero", "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.twice", 6, 12); return t3;
-#line 133 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
+#line 135 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
 }
 
 #line 8 "tests/golden/run/threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero"
@@ -139,14 +141,14 @@ void h_threadsathreadasendemptiedisnotwaitedforbythesender_main(void) { HeroMail
     t13 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero", "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.main", 11, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t13, hero_cross_put_thread, hero_thread_sent, (void *)&h2_t, &hero_here); t14 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t30 = h6_own6; h6_own6 = t14; h_0opt_a8ea2_release(&t30); t31 = h3_f1; h_0opt_a8ea2_retain(&t14); h3_f1 = t14; h_0opt_a8ea2_release(&t31); t15 = h3_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 10
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 143 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
+#line 145 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
     hero_panic_must_at(t10, "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero", "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.main", 10, 24);
     hero_unreachable();
 hero_bb3:
 #line 12 "tests/golden/run/threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero"
     t23 = HERO_STR_LIT(hero_str_f8387ec); hero_print_str(t23); hero_print_end();
     t24 = h2_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero", "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.main", 13, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t24, &hero_here); t25 = *(int64_t *)__builtin_memset(&t25, 0, sizeof t25); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t25); hero_thread_box_free(hero_box); } hero_print_int(t25); hero_print_end();
-#line 150 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
+#line 152 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_f1));
@@ -157,7 +159,7 @@ hero_bb3:
 hero_bb4:
 #line 11 "tests/golden/run/threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero"
     t19 = h3_f1; t20 = t19.hero_as.hero_err;
-#line 161 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
+#line 163 "threadsathreadasendemptiedisnotwaitedforbythesender.c"
     hero_panic_must_at(t20, "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.hero", "threads-a-thread-a-send-emptied-is-not-waited-for-by-the-sender.main", 11, 5);
     hero_unreachable();
 }

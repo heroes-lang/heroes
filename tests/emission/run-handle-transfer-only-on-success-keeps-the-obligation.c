@@ -176,12 +176,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6023594d, "failed add: ");
 HERO_STR_STATIC(hero_str_727306ec, "sum: ");
 
-#line 185 "handletransferonlyonsuccesskeepstheobligation.c"
+#line 187 "handletransferonlyonsuccesskeepstheobligation.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -234,9 +236,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "handletransferonlyonsuccesskeepstheobligation.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 242 "handletransferonlyonsuccesskeepstheobligation.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_handletransferonlyonsuccesskeepstheobligation_0Node_eq(node * const *hero_a, node * const *hero_b);
@@ -271,7 +273,7 @@ void h_handletransferonlyonsuccesskeepstheobligation_main(void) { node * h0_pare
     t24 = h0_parent; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-transfer-only-on-success-keeps-the-obligation.hero", "handle-transfer-only-on-success-keeps-the-obligation.main", 24, 5}; { hero_handle_alive_at(t24, "the argument `n` of `node_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t24, "node_put", ((void *)0), &hero_here); (void)node_put(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_put"); if (hero_handle_ended(t24, hero_life_0_0) && h0_parent == t24) h0_parent = hero_handle_dead(); } } return; hero_bb2:
 #line 20
     t14 = h1_child; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-transfer-only-on-success-keeps-the-obligation.hero", "handle-transfer-only-on-success-keeps-the-obligation.main", 20, 9}; { hero_handle_alive_at(t14, "the argument `n` of `node_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t14, "node_put", ((void *)0), &hero_here); (void)node_put(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_put"); if (hero_handle_ended(t14, hero_life_0_0) && h1_child == t14) h1_child = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 275 "handletransferonlyonsuccesskeepstheobligation.c"
+#line 277 "handletransferonlyonsuccesskeepstheobligation.c"
 }
 HERO_TU_LOCAL _Bool h_handletransferonlyonsuccesskeepstheobligation_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

@@ -169,7 +169,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_542cb4e3, "the descriptor handed: ");
 HERO_STR_STATIC(hero_str_4cdec843, "nothing sent, a wait tells nothing: ");
@@ -181,7 +183,7 @@ HERO_STR_STATIC(hero_str_7f52cb6f, "a wait tells it again: ");
 HERO_STR_STATIC(hero_str_28c27be1, "the last taken, a wait tells nothing: ");
 HERO_STR_STATIC(hero_str_2d758e6e, "the set closed, its descriptor refused: ");
 
-#line 185 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 187 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -233,9 +235,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 239 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 241 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -266,7 +268,7 @@ void h_pollasetsdescriptorisreadablewhileamailboxholdsavalue_main(void) { HeroMa
     t29 = h0_m; t30 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 20, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t29, h_0put_1b9a87, ((void *)0), (void *)&t30, &hero_here); t31 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t106 = h13_own13; h13_own13 = t31; h_0opt_a8ea2_release(&t106); t107 = h2_f1; h_0opt_a8ea2_retain(&t31); h2_f1 = t31; h_0opt_a8ea2_release(&t107); t32 = h2_f1; t33 = t32.hero_tag; t34 = ((__INT64_TYPE__)0); t35 = t33 == t34; if (t35) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 19
     t25 = h1_f0; t26 = t25.hero_as.hero_err;
-#line 270 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 272 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
     hero_panic_must_at(t26, "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 19, 5);
     hero_unreachable();
 hero_bb3:
@@ -276,7 +278,7 @@ hero_bb3:
     t50 = h0_m; t51 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 23, 9}; t52 = *(h_0opt_e201354 *)__builtin_memset(&t52, 0, sizeof t52); t52.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t50, &t52.hero_as.hero_ok, t51, &hero_here); if (hero_answer != 0) t52 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t112 = h18_own18; h18_own18 = t52; h_0opt_e201354_release(&t112); t113 = h3_f2; h_0opt_e201354_retain(&t52); h3_f2 = t52; h_0opt_e201354_release(&t113); t53 = h3_f2; t54 = t53.hero_tag; t55 = ((__INT64_TYPE__)0); t56 = t54 == t55; if (t56) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 20
     t36 = h2_f1; t37 = t36.hero_as.hero_err;
-#line 280 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 282 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
     hero_panic_must_at(t37, "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 20, 5);
     hero_unreachable();
 hero_bb5:
@@ -286,7 +288,7 @@ hero_bb5:
     t71 = h0_m; t72 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 26, 9}; t73 = *(h_0opt_e201354 *)__builtin_memset(&t73, 0, sizeof t73); t73.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t71, &t73.hero_as.hero_ok, t72, &hero_here); if (hero_answer != 0) t73 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t118 = h23_own23; h23_own23 = t73; h_0opt_e201354_release(&t118); t119 = h4_f3; h_0opt_e201354_retain(&t73); h4_f3 = t73; h_0opt_e201354_release(&t119); t74 = h4_f3; t75 = t74.hero_tag; t76 = ((__INT64_TYPE__)0); t77 = t75 == t76; if (t77) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 23
     t57 = h3_f2; t58 = t57.hero_as.hero_err;
-#line 290 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 292 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
     hero_panic_must_at(t58, "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 23, 9);
     hero_unreachable();
 hero_bb7:
@@ -294,7 +296,7 @@ hero_bb7:
     t82 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 27, 52}; t83 = shown_told(t82); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shown_told"); } t84 = HERO_STR_LIT(hero_str_28c27be1); t85 = hero_int_to_str(t83); t120 = h24_own24; h24_own24 = t85; hero_str_decref(t120); t86 = hero_str_concat(t84, t85); t121 = h25_own25; h25_own25 = t86; hero_str_decref(t121); hero_print_str(t86); hero_print_end();
     t87 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 28, 33}; t88 = shown_readable(t87); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shown_readable"); } t89 = HERO_STR_LIT(hero_str_320044fc); t90 = hero_int_to_str(t88); t122 = h26_own26; h26_own26 = t90; hero_str_decref(t122); t91 = hero_str_concat(t89, t90); t123 = h27_own27; h27_own27 = t91; hero_str_decref(t123); hero_print_str(t91); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 29, 54}; t92 = shown_closed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shown_closed"); } t93 = HERO_STR_LIT(hero_str_2d758e6e); t94 = hero_int_to_str(t92); t124 = h28_own28; h28_own28 = t94; hero_str_decref(t124); t95 = hero_str_concat(t93, t94); t125 = h29_own29; h29_own29 = t95; hero_str_decref(t125); hero_print_str(t95); hero_print_end();
-#line 298 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 300 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
     hero_mail_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f1));
@@ -329,7 +331,7 @@ hero_bb7:
 hero_bb8:
 #line 26 "tests/golden/run/poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero"
     t78 = h4_f3; t79 = t78.hero_as.hero_err;
-#line 333 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
+#line 335 "pollasetsdescriptorisreadablewhileamailboxholdsavalue.c"
     hero_panic_must_at(t79, "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.hero", "poll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value.main", 26, 9);
     hero_unreachable();
 }

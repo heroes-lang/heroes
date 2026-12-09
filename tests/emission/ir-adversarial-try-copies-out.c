@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7ba188c6, "empty");
 HERO_STR_STATIC(hero_str_3f4c217a, "nothing to parse");
 
-#line 56 "adversarialtrycopiesout.c"
+#line 58 "adversarialtrycopiesout.c"
 typedef struct h_adversarialtrycopiesout_Reader {
     int64_t f_pos;
 } h_adversarialtrycopiesout_Reader;
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "adversarialtrycopiesout.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "adversarialtrycopiesout.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_adversarialtrycopiesout_0Reader_eq(const h_adversarialtrycopiesout_Reader *hero_a, const h_adversarialtrycopiesout_Reader *hero_b);
@@ -122,7 +124,7 @@ h_0opt_e201354 h_adversarialtrycopiesout_parsed(HeroStr h0_s) { HERO_NODEBUG h_0
     t8 = h0_s; t9 = hero_str_len(t8); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t9}; t12 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 12
     t5 = HERO_STR_LIT(hero_str_7ba188c6); t6 = HERO_STR_LIT(hero_str_3f4c217a); hero_str_incref(t5); hero_str_incref(t6); t7 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t6}}; t13 = h3_own3; h3_own3 = t7; h_0opt_e201354_release(&t13); h1_ret0 = t7; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 126 "adversarialtrycopiesout.c"
+#line 128 "adversarialtrycopiesout.c"
     t11 = h1_ret0;
     h_0opt_e201354_retain(&t11);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -142,7 +144,7 @@ h_0opt_e201354 h_adversarialtrycopiesout_advance_over(h_adversarialtrycopiesout_
     t20 = h3_n; t21 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t20}; t26 = h7_own7; h7_own7 = t21; h_0opt_e201354_release(&t26); h4_ret0 = t21; goto hero_bb6; hero_bb4:
 #line 19
     t15 = ((__INT64_TYPE__)0); t16 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t15}; t27 = h8_own8; h8_own8 = t16; h_0opt_e201354_release(&t27); h4_ret0 = t16; goto hero_bb6; hero_bb5: goto hero_bb3; hero_bb6:
-#line 146 "adversarialtrycopiesout.c"
+#line 148 "adversarialtrycopiesout.c"
     t22 = h4_ret0;
     h_0opt_e201354_retain(&t22);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));

@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_35b2f7b2, "0123456789abcdef");
 HERO_STR_STATIC(hero_str_0, "");
 
-#line 56 "main.c"
+#line 58 "main.c"
 typedef struct h_main_Colour {
     int64_t f_red;
     int64_t f_green;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Colour_eq(const h_main_Colour *hero_a, const h_main_Colour *hero_b);
@@ -135,61 +137,61 @@ void h_main_main(void);
 #line 41 "examples/palette/main.hero"
 int64_t h_main_OPAQUE_RED(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4278190335); return t1;
-#line 139 "main.c"
+#line 141 "main.c"
 }
 
 #line 45 "examples/palette/main.hero"
 int64_t h_main_OPAQUE_RED_DECIMAL(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4278190335); return t1;
-#line 145 "main.c"
+#line 147 "main.c"
 }
 
 #line 49 "examples/palette/main.hero"
 int64_t h_main_BYTE_HEX(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)255); return t1;
-#line 151 "main.c"
+#line 153 "main.c"
 }
 
 #line 52 "examples/palette/main.hero"
 int64_t h_main_BYTE_OCTAL(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)255); return t1;
-#line 157 "main.c"
+#line 159 "main.c"
 }
 
 #line 55 "examples/palette/main.hero"
 int64_t h_main_BYTE_BINARY(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)255); return t1;
-#line 163 "main.c"
+#line 165 "main.c"
 }
 
 #line 59 "examples/palette/main.hero"
 int64_t h_main_ALPHA_SHIFT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); return t1;
-#line 169 "main.c"
+#line 171 "main.c"
 }
 
 #line 62 "examples/palette/main.hero"
 int64_t h_main_BLUE_SHIFT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)8); return t1;
-#line 175 "main.c"
+#line 177 "main.c"
 }
 
 #line 65 "examples/palette/main.hero"
 int64_t h_main_GREEN_SHIFT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)16); return t1;
-#line 181 "main.c"
+#line 183 "main.c"
 }
 
 #line 68 "examples/palette/main.hero"
 int64_t h_main_RED_SHIFT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)24); return t1;
-#line 187 "main.c"
+#line 189 "main.c"
 }
 
 #line 73 "examples/palette/main.hero"
 int64_t h_main_DIRECTORY_MODE(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)493); return t1;
-#line 193 "main.c"
+#line 195 "main.c"
 }
 
 #line 82 "examples/palette/main.hero"
@@ -201,26 +203,26 @@ h_main_Colour h_main_unpack(int64_t h0_packed) { HERO_NODEBUG int64_t t1, t2, t3
     t16 = h0_packed; t17 = h_main_ALPHA_SHIFT(); if (t17 < 0 || t17 > 63) hero_panic_at("shift count outside 0..63", "main.hero", "main.unpack", 87, 16); t18 = (int64_t)(((uint64_t)t16 ^ (uint64_t)-(int64_t)((uint64_t)t16 >> 63)) >> (uint64_t)t17) ^ -(int64_t)((uint64_t)t16 >> 63); t19 = h_main_BYTE_HEX(); t20 = t18 & t19;
 #line 83
     t21 = (h_main_Colour){.f_red = t5, .f_green = t10, .f_blue = t15, .f_alpha = t20}; return t21;
-#line 205 "main.c"
+#line 207 "main.c"
 }
 
 #line 90 "examples/palette/main.hero"
 int64_t h_main_pack(h_main_Colour h0_c) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c.f_red; t2 = h_main_RED_SHIFT(); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "main.hero", "main.pack", 91, 12); t3 = (int64_t)((uint64_t)t1 << (uint64_t)t2); t4 = h0_c.f_green; t5 = h_main_GREEN_SHIFT(); if (t5 < 0 || t5 > 63) hero_panic_at("shift count outside 0..63", "main.hero", "main.pack", 91, 33); t6 = (int64_t)((uint64_t)t4 << (uint64_t)t5); t7 = t3 | t6; t8 = h0_c.f_blue; t9 = h_main_BLUE_SHIFT(); if (t9 < 0 || t9 > 63) hero_panic_at("shift count outside 0..63", "main.hero", "main.pack", 91, 58); t10 = (int64_t)((uint64_t)t8 << (uint64_t)t9); t11 = t7 | t10; t12 = h0_c.f_alpha; t13 = h_main_ALPHA_SHIFT(); if (t13 < 0 || t13 > 63) hero_panic_at("shift count outside 0..63", "main.hero", "main.pack", 91, 81); t14 = (int64_t)((uint64_t)t12 << (uint64_t)t13); t15 = t11 | t14; return t15;
-#line 211 "main.c"
+#line 213 "main.c"
 }
 
 #line 96 "examples/palette/main.hero"
 int64_t h_main_swap_red_and_blue(int64_t h0_packed) { h_main_Colour h1_c; HERO_NODEBUG int64_t t1, t3, t4, t5, t6, t8; HERO_NODEBUG h_main_Colour t2, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_packed; t2 = h_main_unpack(t1); h1_c = t2;
     t3 = h1_c.f_blue; t4 = h1_c.f_green; t5 = h1_c.f_red; t6 = h1_c.f_alpha; t7 = (h_main_Colour){.f_red = t3, .f_green = t4, .f_blue = t5, .f_alpha = t6}; t8 = h_main_pack(t7); return t8;
-#line 218 "main.c"
+#line 220 "main.c"
 }
 
 #line 102 "examples/palette/main.hero"
 _Bool h_main_readable(int64_t h0_mode) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG _Bool t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_mode; t2 = ((__INT64_TYPE__)256); t3 = t1 & t2; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; t6 = !t5; return t6;
-#line 224 "main.c"
+#line 226 "main.c"
 }
 
 #line 105 "examples/palette/main.hero"
@@ -235,7 +237,7 @@ HeroStr h_main_hex_of(int64_t h0_value) { HeroStr h1_digits = {0}; HeroStr h2_ou
     t22 = h3_i; t23 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t22, t23, &t24)) hero_panic_overflow_at("main.hero", "main.hex_of", 113, 13); h3_i = t24; goto hero_bb1; hero_bb3:
 #line 115
     t25 = h2_out;
-#line 239 "main.c"
+#line 241 "main.c"
     hero_str_incref(t25);
     hero_str_release_at(&h1_digits);
     hero_str_release_at(&h2_out);
@@ -268,7 +270,7 @@ void h_main_main(void) { h_main_Colour h0_red; HERO_NODEBUG HeroStr h1_own1 = {0
 #line 142
     t33 = ((__INT64_TYPE__)0); t34 = ~t33; t35 = ((__INT64_TYPE__)0); t36 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t35, t36, &t37)) hero_panic_overflow_at("main.hero", "main.main", 142, 17); t38 = t34 == t37; hero_print_bool(t38); hero_print_end();
     t39 = ((__INT64_TYPE__)240); t40 = ((__INT64_TYPE__)255); t41 = t39 ^ t40; t42 = ((__INT64_TYPE__)15); t43 = t41 == t42; hero_print_bool(t43); hero_print_end();
-#line 272 "main.c"
+#line 274 "main.c"
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     return;

@@ -172,9 +172,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 178 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 180 "threadsahandleaworkerreceivedisnotthesenders.c"
 typedef struct h_threadsahandleaworkerreceivedisnotthesenders_Hand {
     counter * f_counter;
     HeroMail * f_done;
@@ -248,9 +250,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 254 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 256 "threadsahandleaworkerreceivedisnotthesenders.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_threadsahandleaworkerreceivedisnotthesenders_0Counter_eq(counter * const *hero_a, counter * const *hero_b);
@@ -315,7 +317,7 @@ int64_t h_threadsahandleaworkerreceivedisnotthesenders_keeper(HeroMail * h0_inbo
     t14 = h2_hand.f_done; t15 = h2_hand.f_counter; t16 = ((__INT64_TYPE__)10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 19, 20}; hero_handle_alive_at(t15, "the argument `c` of `counter_add`", &hero_here); t17 = counter_add(t15, t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 19, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t14, h_0put_1b9a87, ((void *)0), (void *)&t17, &hero_here); t18 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t41 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t41); t42 = h3_f1; h_0opt_a8ea2_retain(&t18); h3_f1 = t18; h_0opt_a8ea2_release(&t42); t19 = h3_f1; t20 = t19.hero_tag; t21 = ((__INT64_TYPE__)0); t22 = t20 == t21; if (t22) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 18
     t10 = h1_f0; t11 = t10.hero_as.hero_err;
-#line 319 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 321 "threadsahandleaworkerreceivedisnotthesenders.c"
     hero_panic_must_at(t11, "threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 18, 12);
     hero_unreachable();
 hero_bb3:
@@ -323,7 +325,7 @@ hero_bb3:
     t27 = h0_inbox; t28 = ((__INT64_TYPE__)0); t29 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t28, t29, &t30)) hero_panic_overflow_at("threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 20, 34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 20, 9}; t31 = *(h_0opt_604c9779 *)__builtin_memset(&t31, 0, sizeof t31); t31.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t27, &t31.hero_as.hero_ok, t30, &hero_here); if (hero_answer != 0) t31 = (h_0opt_604c9779){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t43 = h7_own7; h7_own7 = t31; h_0opt_604c9779_release(&t43); t44 = h4_f2; h_0opt_604c9779_retain(&t31); h4_f2 = t31; h_0opt_604c9779_release(&t44); t32 = h4_f2; t33 = t32.hero_tag; t34 = ((__INT64_TYPE__)1); t35 = t33 == t34;
     t36 = h2_hand.f_counter; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 21, 5}; { hero_handle_alive_at(t36, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t36, "counter_free", ((void *)0), &hero_here); (void)counter_free(t36); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_free"); if (hero_handle_ended(t36, hero_life_0_0) && h2_hand.f_counter == t36) h2_hand.f_counter = hero_handle_dead(); } }
     t37 = ((__INT64_TYPE__)0);
-#line 327 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 329 "threadsahandleaworkerreceivedisnotthesenders.c"
     h_0opt_604c9779_release(hero_slot_escape(&h1_f0));
     h_threadsahandleaworkerreceivedisnotthesenders_0Hand_release(hero_slot_escape(&h2_hand));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_f1));
@@ -335,7 +337,7 @@ hero_bb3:
 hero_bb4:
 #line 19 "tests/golden/run/threads-a-handle-a-worker-received-is-not-the-senders.hero"
     t23 = h3_f1; t24 = t23.hero_as.hero_err;
-#line 339 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 341 "threadsahandleaworkerreceivedisnotthesenders.c"
     hero_panic_must_at(t24, "threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.keeper", 19, 5);
     hero_unreachable();
 }
@@ -350,7 +352,7 @@ void h_threadsahandleaworkerreceivedisnotthesenders_main(void) { HeroMail * h0_i
     t19 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 30, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t19, h_0put_5ce513f, h_0sent_5ce513f, (void *)&h4_hand, &hero_here); t20 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t56 = h12_own12; h12_own12 = t20; h_0opt_a8ea2_release(&t56); t57 = h6_f1; h_0opt_a8ea2_retain(&t20); h6_f1 = t20; h_0opt_a8ea2_release(&t57); t21 = h6_f1; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)0); t24 = t22 == t23; if (t24) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 27
     t10 = h2_f0; t11 = t10.hero_as.hero_err;
-#line 354 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 356 "threadsahandleaworkerreceivedisnotthesenders.c"
     hero_panic_must_at(t11, "threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 27, 9);
     hero_unreachable();
 hero_bb3:
@@ -358,7 +360,7 @@ hero_bb3:
     t29 = h1_done; t30 = ((__INT64_TYPE__)0); t31 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t30, t31, &t32)) hero_panic_overflow_at("threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 31, 35); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 31, 11}; t33 = *(h_0opt_e201354 *)__builtin_memset(&t33, 0, sizeof t33); t33.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t29, &t33.hero_as.hero_ok, t32, &hero_here); if (hero_answer != 0) t33 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t58 = h13_own13; h13_own13 = t33; h_0opt_e201354_release(&t58); t59 = h7_f2; h_0opt_e201354_retain(&t33); h7_f2 = t33; h_0opt_e201354_release(&t59); t34 = h7_f2; t35 = t34.hero_tag; t36 = ((__INT64_TYPE__)0); t37 = t35 == t36; if (t37) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 30
     t25 = h6_f1; t26 = t25.hero_as.hero_err;
-#line 362 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 364 "threadsahandleaworkerreceivedisnotthesenders.c"
     hero_panic_must_at(t26, "threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 30, 5);
     hero_unreachable();
 hero_bb5:
@@ -367,7 +369,7 @@ hero_bb5:
     t42 = h5_keep; t43 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 32, 11}; hero_handle_alive_at(t42, "the argument `c` of `counter_add`", &hero_here); t44 = counter_add(t42, t43); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } hero_print_int(t44); hero_print_end();
     t45 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 33, 5}; hero_mail_close(t45, &hero_here); }
     t46 = h3_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 34, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t46, &hero_here); t47 = *(int64_t *)__builtin_memset(&t47, 0, sizeof t47); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t47); hero_thread_box_free(hero_box); } hero_print_int(t47); hero_print_end();
-#line 371 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 373 "threadsahandleaworkerreceivedisnotthesenders.c"
     hero_mail_release_at(&h0_inbox);
     hero_mail_release_at(&h1_done);
     h_0opt_16d320dd_release(hero_slot_escape(&h2_f0));
@@ -384,7 +386,7 @@ hero_bb5:
 hero_bb6:
 #line 31 "tests/golden/run/threads-a-handle-a-worker-received-is-not-the-senders.hero"
     t38 = h7_f2; t39 = t38.hero_as.hero_err;
-#line 388 "threadsahandleaworkerreceivedisnotthesenders.c"
+#line 390 "threadsahandleaworkerreceivedisnotthesenders.c"
     hero_panic_must_at(t39, "threads-a-handle-a-worker-received-is-not-the-senders.hero", "threads-a-handle-a-worker-received-is-not-the-senders.main", 31, 11);
     hero_unreachable();
 }

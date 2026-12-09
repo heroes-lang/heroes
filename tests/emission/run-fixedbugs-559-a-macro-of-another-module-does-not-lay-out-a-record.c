@@ -180,7 +180,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
@@ -231,9 +233,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 237 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 239 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs559amacroofanothermoduledoesnotlayoutarecord_0S_eq(const S *hero_a, const S *hero_b);
@@ -266,14 +268,14 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs559amacroofanothermoduledoesnotlayoutarecord_main(void) { S h0_s; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t9, t10, t14, t16, t19, t20; HERO_NODEBUG int32_t t1, t2, t6, t7, t8; HERO_NODEBUG S t3; HERO_NODEBUG int64_t t4, t5, t11, t12, t17, t18; HERO_NODEBUG _Bool t13; HERO_NODEBUG HeroFailure t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = (S){.a = t1, .b = t2}; h0_s = t3; hero_pad_fill(&h0_s, sizeof(S), 1, hero_pad_g_0, hero_pad_n_0);
     t4 = ((__INT64_TYPE__)3); t5 = h_fixedbugs559wide_doubled(t4); t6 = h0_s.a; t7 = h0_s.b; if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.hero", "fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.main", 20, 39); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t8}; t19 = h2_own2; h2_own2 = t9; h_0opt_e201354_release(&t19); t20 = h1_f0; h_0opt_e201354_retain(&t9); h1_f0 = t9; h_0opt_e201354_release(&t20); t10 = h1_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb1; else goto hero_bb2; hero_bb1: t16 = h1_f0; t17 = t16.hero_as.hero_ok; if (__builtin_add_overflow(t5, t17, &t18)) hero_panic_overflow_at("fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.hero", "fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.main", 20, 11); hero_print_int(t18); hero_print_end();
-#line 270 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
+#line 272 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 20 "tests/golden/run/fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.hero"
     t14 = h1_f0; t15 = t14.hero_as.hero_err;
-#line 277 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
+#line 279 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
     hero_panic_must_at(t15, "fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.hero", "fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record.main", 20, 32);
     hero_unreachable();
 }
@@ -281,7 +283,7 @@ hero_bb2:
 #line 7 "tests/golden/run/fixedbugs559/wide.hero"
 int64_t h_fixedbugs559wide_doubled(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/wide.hero", "wide.doubled", 8, 12}; t2 = twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "twice"); } return t2;
-#line 285 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
+#line 287 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs559amacroofanothermoduledoesnotlayoutarecord_0S_eq(const S *hero_a, const S *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

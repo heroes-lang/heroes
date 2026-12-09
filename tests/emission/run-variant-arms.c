@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4e77a92d, "nonzero");
 HERO_STR_STATIC(hero_str_1073a930, "zero");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_4e13c0f6, "is nonzero");
 HERO_STR_STATIC(hero_str_1d01f4, "neg");
 HERO_STR_STATIC(hero_str_1d8d30, "pos");
 
-#line 60 "variantarms.c"
+#line 62 "variantarms.c"
 typedef struct h_variantarms_P {
     int64_t f_n;
     double f_f;
@@ -107,9 +109,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 113 "variantarms.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 115 "variantarms.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_variantarms_0P_eq(const h_variantarms_P *hero_a, const h_variantarms_P *hero_b);
@@ -143,7 +145,7 @@ h_variantarms_Sign h_variantarms_classify(int64_t h0_n) { HERO_NODEBUG h_variant
     t4 = (h_variantarms_Sign){.hero_tag = h_variantarms_0Sign_tag_neg}; h1_ret0 = t4; goto hero_bb6; hero_bb3:
     t5 = h0_n; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = (h_variantarms_Sign){.hero_tag = h_variantarms_0Sign_tag_zero}; h1_ret0 = t8; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 147 "variantarms.c"
+#line 149 "variantarms.c"
     t10 = h1_ret0;
     return t10;
 }
@@ -151,7 +153,7 @@ h_variantarms_Sign h_variantarms_classify(int64_t h0_n) { HERO_NODEBUG h_variant
 #line 36 "tests/golden/run/variant-arms.hero"
 HeroStr h_variantarms_word(h_variantarms_Sign h0_s) { HERO_NODEBUG h_variantarms_Sign h1_s0, t1, t2; HERO_NODEBUG HeroStr h2_r0 = {0}, t4, t5, t6, t7, t8; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; h1_s0 = t1; t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb2; default: hero_unreachable(); } hero_bb1: t6 = h2_r0;
-#line 155 "variantarms.c"
+#line 157 "variantarms.c"
     hero_str_incref(t6);
     hero_str_release_at(&h2_r0);
     return t6;
@@ -164,7 +166,7 @@ hero_bb2:
     t5 = HERO_STR_LIT(hero_str_1073a930);
 #line 37
     t8 = h2_r0; hero_str_incref(t5); h2_r0 = t5; hero_str_decref(t8); goto hero_bb1;
-#line 168 "variantarms.c"
+#line 170 "variantarms.c"
 }
 
 #line 41 "tests/golden/run/variant-arms.hero"
@@ -172,7 +174,7 @@ HeroStr h_variantarms_verdict(h_variantarms_Sign h0_a) { HERO_NODEBUG h_varianta
     t1 = h0_a; h1_s0 = t1; t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb3; case 1: goto hero_bb2; case 2: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t6 = h2_r0; t8 = h3_m; hero_str_incref(t6); h3_m = t6; hero_str_decref(t8);
 #line 46
     t7 = h3_m;
-#line 176 "variantarms.c"
+#line 178 "variantarms.c"
     hero_str_incref(t7);
     hero_str_release_at(&h2_r0);
     hero_str_release_at(&h3_m);
@@ -186,7 +188,7 @@ hero_bb2:
     t5 = HERO_STR_LIT(hero_str_4e13c0f6);
 #line 42
     t10 = h2_r0; hero_str_incref(t5); h2_r0 = t5; hero_str_decref(t10); goto hero_bb1;
-#line 190 "variantarms.c"
+#line 192 "variantarms.c"
 }
 
 #line 48 "tests/golden/run/variant-arms.hero"
@@ -206,7 +208,7 @@ void h_variantarms_main(void) { h_variantarms_Sign h0_s; HERO_NODEBUG h_varianta
     t25 = h2_x; t26 = h3_y; t27 = h_variantarms_0P_eq(&t25, &t26); hero_print_bool(t27); hero_print_end();
     t28 = h2_x; t29 = ((__INT64_TYPE__)1); t30 = 0x1p-2; t31 = (h_variantarms_P){.f_n = t29, .f_f = t30}; t32 = h_variantarms_0P_eq(&t28, &t31); hero_print_bool(t32); hero_print_end();
     t33 = h2_x.f_f; hero_print_f64(t33); hero_print_end();
-#line 210 "variantarms.c"
+#line 212 "variantarms.c"
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
     hero_str_release_at(&h6_own6);
@@ -217,7 +219,7 @@ hero_bb2:
     t12 = HERO_STR_LIT(hero_str_1d01f4); hero_print_str(t12); hero_print_end(); goto hero_bb1; hero_bb3:
     t13 = HERO_STR_LIT(hero_str_1073a930); hero_print_str(t13); hero_print_end(); goto hero_bb1; hero_bb4:
     t14 = HERO_STR_LIT(hero_str_1d8d30); hero_print_str(t14); hero_print_end(); goto hero_bb1;
-#line 221 "variantarms.c"
+#line 223 "variantarms.c"
 }
 HERO_TU_LOCAL _Bool h_variantarms_0P_eq(const h_variantarms_P *hero_a, const h_variantarms_P *hero_b) {
     if (!(hero_a->f_n == hero_b->f_n)) return false;

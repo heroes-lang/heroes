@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 55 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -123,25 +125,25 @@ void h_fixedbugs577aconstantwhoseeverystepfitsruns_main(void);
 #line 12 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_A(void) { HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)200); return t1;
-#line 127 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 129 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 15 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_B(void) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs577aconstantwhoseeverystepfitsruns_A(); t2 = ((__UINT64_TYPE__)55); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.B", 16, 5); return t3;
-#line 133 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 135 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_C11(void) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs577aconstantwhoseeverystepfitsruns_B(); t2 = h_fixedbugs577aconstantwhoseeverystepfitsruns_A(); if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.C11", 19, 5); return t3;
-#line 139 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 141 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 21 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_C23(void) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)200); t2 = ((__UINT64_TYPE__)50); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.C23", 22, 5); return t3;
-#line 145 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 147 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 24 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
@@ -154,7 +156,7 @@ uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_LOOPED(void) { uint8_t h0_
     t9 = h1_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.LOOPED", 30, 13); h1_i = t11; goto hero_bb1; hero_bb3:
 #line 32
     t12 = h0_v; return t12;
-#line 158 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 160 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
@@ -167,7 +169,7 @@ uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_UNTOUCHED(void) { uint8_t 
 #line 41
     t7 = ((__UINT64_TYPE__)0); h0_v = t7;
     t8 = h0_v; t9 = ((__UINT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.UNTOUCHED", 42, 5); return t10;
-#line 171 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 173 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 44 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
@@ -181,7 +183,7 @@ uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_CHOSEN(void) { uint8_t h0_
     t5 = ((__UINT64_TYPE__)0); h0_v = t5; goto hero_bb1; hero_bb3:
 #line 50
     t6 = ((__UINT64_TYPE__)1); h0_v = t6; goto hero_bb1;
-#line 185 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 187 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 54 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
@@ -203,49 +205,49 @@ uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_ARMED(void) { uint8_t h0_v
     t8 = ((__UINT64_TYPE__)2);
 #line 57
     h2_r0 = t8; goto hero_bb1;
-#line 207 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 209 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 65 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 uint16_t h_fixedbugs577aconstantwhoseeverystepfitsruns_W16(void) { HERO_NODEBUG uint16_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)65535); t2 = ((__UINT64_TYPE__)0); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.W16", 66, 5); return t3;
-#line 213 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 215 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 68 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 int32_t h_fixedbugs577aconstantwhoseeverystepfitsruns_N32(void) { HERO_NODEBUG int32_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-2147483648); t2 = ((__INT64_TYPE__)0); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.N32", 69, 5); return t3;
-#line 219 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 221 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 71 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 uint8_t h_fixedbugs577aconstantwhoseeverystepfitsruns_CHAR(void) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)97); t2 = ((__UINT64_TYPE__)158); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.CHAR", 72, 5); return t3;
-#line 225 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 227 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 74 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 int64_t h_fixedbugs577aconstantwhoseeverystepfitsruns_MIN64(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (-__INT64_MAX__ - 1); t2 = ((__INT64_TYPE__)1); if (t2 == 0) hero_panic_at("division by zero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.MIN64", 75, 5); if (t1 == (-__INT64_MAX__ - 1) && t2 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.MIN64", 75, 5); t3 = t1 / t2; return t3;
-#line 231 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 233 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 77 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 int64_t h_fixedbugs577aconstantwhoseeverystepfitsruns_MASK(void) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = ~t1; t3 = ((__INT64_TYPE__)255); t4 = t2 & t3; return t4;
-#line 237 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 239 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 80 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 int64_t h_fixedbugs577aconstantwhoseeverystepfitsruns_TOP(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)63); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.TOP", 81, 5); t3 = (int64_t)((uint64_t)t1 << (uint64_t)t2); return t3;
-#line 243 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 245 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 83 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 int64_t h_fixedbugs577aconstantwhoseeverystepfitsruns_BACK(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs577aconstantwhoseeverystepfitsruns_TOP(); t2 = ((__INT64_TYPE__)63); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.BACK", 84, 5); t3 = (int64_t)(((uint64_t)t1 ^ (uint64_t)-(int64_t)((uint64_t)t1 >> 63)) >> (uint64_t)t2) ^ -(int64_t)((uint64_t)t1 >> 63); return t3;
-#line 249 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 251 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 
 #line 86 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
@@ -272,7 +274,7 @@ void h_fixedbugs577aconstantwhoseeverystepfitsruns_main(void) { uint8_t h0_y; HE
 #line 103
     t17 = h0_y; t18 = ((__UINT64_TYPE__)200); t19 = ((__UINT64_TYPE__)100); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.main", 103, 22); t21 = t17 == t20; h1_b0 = t21; goto hero_bb3; hero_bb3: t22 = h1_b0; if (t22) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t23 = ((__INT64_TYPE__)9); hero_print_int(t23); hero_print_end(); goto hero_bb1; hero_bb5: goto hero_bb1;
-#line 276 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
+#line 278 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

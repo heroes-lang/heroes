@@ -164,13 +164,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_30a4bb9f, "the thread wrote alone and runs on\n");
 HERO_STR_STATIC(hero_str_523f9d0d, "the thread wrote: ");
 HERO_STR_STATIC(hero_str_54fb77d8, "the thread saw main's line: ");
 
-#line 174 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 176 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -226,9 +228,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 232 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 234 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -341,7 +343,7 @@ int64_t h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_qui
     t1 = HERO_STR_LIT(hero_str_30a4bb9f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.quiet", 23, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_write_out"); }
     t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.quiet", 24, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "flag_raise"); }
     t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.quiet", 25, 12}; t4 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "flag_waited"); } return t4;
-#line 345 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 347 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet);
@@ -366,7 +368,7 @@ void h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_main(v
     t4 = HERO_STR_LIT(hero_str_523f9d0d); t5 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 29, 33}; t6 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "flag_waited"); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 30, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "flag_raise"); }
     t8 = HERO_STR_LIT(hero_str_54fb77d8); t9 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 31, 43}; t10 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t8); hero_print_int(t10); hero_print_end(); return;
-#line 370 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 372 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

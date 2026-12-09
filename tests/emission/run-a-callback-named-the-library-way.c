@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_63, "c");
 HERO_STR_STATIC(hero_str_0, "");
 
-#line 58 "acallbacknamedthelibraryway.c"
+#line 60 "acallbacknamedthelibraryway.c"
 typedef HeroStr (*h_0fn_2248724e)(HeroStr, HeroStr);
 typedef int64_t (*h_0fn_6ca17148)(int64_t, int64_t);
 typedef HeroStr (*h_0fn_1fb9aa18)(HeroStr, int64_t);
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "acallbacknamedthelibraryway.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "acallbacknamedthelibraryway.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -127,7 +129,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroStr hero_value_h_library_0fold_37f
 #line 20 "tests/golden/run/a-callback-named-the-library-way.hero"
 HeroStr h_acallbacknamedthelibraryway_join_up(HeroStr h0_acc, HeroStr h1_item) { HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; t3 = hero_str_concat(t1, t2); t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 131 "acallbacknamedthelibraryway.c"
+#line 133 "acallbacknamedthelibraryway.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     return t3;
@@ -136,13 +138,13 @@ HeroStr h_acallbacknamedthelibraryway_join_up(HeroStr h0_acc, HeroStr h1_item) {
 #line 23 "tests/golden/run/a-callback-named-the-library-way.hero"
 int64_t h_acallbacknamedthelibraryway_running(int64_t h0_acc, int64_t h1_item) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("a-callback-named-the-library-way.hero", "a-callback-named-the-library-way.running", 24, 12); return t3;
-#line 140 "acallbacknamedthelibraryway.c"
+#line 142 "acallbacknamedthelibraryway.c"
 }
 
 #line 26 "tests/golden/run/a-callback-named-the-library-way.hero"
 HeroStr h_acallbacknamedthelibraryway_tally(HeroStr h0_acc, int64_t h1_item) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t1, t3, t4, t5, t6; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; t3 = hero_int_to_str(t2); t5 = h2_own2; h2_own2 = t3; hero_str_decref(t5); t4 = hero_str_concat(t1, t3); t6 = h3_own3; h3_own3 = t4; hero_str_decref(t6);
-#line 146 "acallbacknamedthelibraryway.c"
+#line 148 "acallbacknamedthelibraryway.c"
     hero_str_incref(t4);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -156,7 +158,7 @@ void h_acallbacknamedthelibraryway_main(void) { HeroArrayHeader * h0_words = {0}
     t9 = ((__INT64_TYPE__)1); t10 = ((__INT64_TYPE__)2); t11 = ((__INT64_TYPE__)3); t12 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t12, &t9); hero_array_push_owned(&t12, &t10); hero_array_push_owned(&t12, &t11); t24 = h4_own4; h4_own4 = t12; hero_array_decref(t24); t25 = h1_ns; hero_array_incref(t12); h1_ns = t12; hero_array_decref(t25);
     t13 = h1_ns; t14 = ((__INT64_TYPE__)0); t15 = h_acallbacknamedthelibraryway_running; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-callback-named-the-library-way.hero", "a-callback-named-the-library-way.main", 33, 11}; t16 = h_library_0fold_37f8817a(t13, t14, t15, &hero_here); } hero_print_int(t16); hero_print_end();
     t17 = h1_ns; t18 = HERO_STR_LIT(hero_str_0); t19 = h_acallbacknamedthelibraryway_tally; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-callback-named-the-library-way.hero", "a-callback-named-the-library-way.main", 34, 11}; t20 = h_library_0fold_37fb3fcc(t17, t18, t19, &hero_here); } t26 = h5_own5; h5_own5 = t20; hero_str_decref(t26); hero_print_str(t20); hero_print_end();
-#line 160 "acallbacknamedthelibraryway.c"
+#line 162 "acallbacknamedthelibraryway.c"
     hero_array_release_at(&h0_words);
     hero_array_release_at(&h1_ns);
     hero_array_release_at(&h2_own2);
@@ -175,7 +177,7 @@ void h_acallbacknamedthelibraryway_main(void) { HeroArrayHeader * h0_words = {0}
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 179 "acallbacknamedthelibraryway.c"
+#line 181 "acallbacknamedthelibraryway.c"
     hero_str_incref(t18);
     hero_str_release_at(&h3_total);
     hero_array_release_at(&h4_xs0);
@@ -197,7 +199,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroStr hero_value_h_library_0fold_f72
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 201 "acallbacknamedthelibraryway.c"
+#line 203 "acallbacknamedthelibraryway.c"
     hero_array_release_at(&h4_xs0);
     return t18;
 }
@@ -215,7 +217,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) int64_t hero_value_h_library_0fold_37f
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 219 "acallbacknamedthelibraryway.c"
+#line 221 "acallbacknamedthelibraryway.c"
     hero_str_incref(t18);
     hero_str_release_at(&h3_total);
     hero_array_release_at(&h4_xs0);

@@ -161,14 +161,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3ec4b3a8, "held by the callback, round ");
 HERO_STR_STATIC(hero_str_446cba7c, "and another");
 HERO_STR_STATIC(hero_str_5d0cf573, "C jumped over the callback ");
 HERO_STR_STATIC(hero_str_62cf2eeb, " times, to a frame that moved its stack");
 
-#line 172 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 174 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -220,9 +222,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 226 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 228 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -295,7 +297,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindajumpwhosetargetnowa
     t5 = h1_held; t6 = HERO_STR_LIT(hero_str_446cba7c); t7 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t7, &t5); hero_array_push_owned(&t7, &t6); t13 = h5_own5; h5_own5 = t7; hero_array_decref(t13); t14 = h2_words; hero_array_incref(t7); h2_words = t7; hero_array_decref(t14);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.body", 25, 5}; (void)hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h2_words; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len);
-#line 299 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 301 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
     hero_str_release_at(&h1_held);
     hero_array_release_at(&h2_words);
     hero_str_release_at(&h3_own3);
@@ -332,7 +334,7 @@ void h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_main(void
     t19 = HERO_STR_LIT(hero_str_5d0cf573); t20 = h0_jumped; t21 = HERO_STR_LIT(hero_str_62cf2eeb); hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_end(); return; hero_bb5: goto hero_bb3; hero_bb6:
 #line 33
     t13 = h0_jumped; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 33, 22); h0_jumped = t15; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 336 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 338 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

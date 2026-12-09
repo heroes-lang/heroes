@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_6b, "k");
 
-#line 56 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 58 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
 typedef struct h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_Probe {
     float f_value;
 } h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_Probe;
@@ -100,9 +102,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 106 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 108 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_0Probe_eq(const h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_Probe *hero_a, const h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_Probe *hero_b);
@@ -133,20 +135,20 @@ void h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_main(vo
 #line 12 "tests/golden/run/fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero"
 float h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_NEAR(void) { HERO_NODEBUG float t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.5c87fap-84; return t1;
-#line 137 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 139 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
 }
 
 #if HERO_STATIC_CONSTANTS
 #line 15 "tests/golden/run/fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_ROW_3, float, &hero_desc_f32, 2, 0x1.5c87fap-84, 0x1.fdc95ep+114); HeroArrayHeader * h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_ROW(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_ROW_3);
-#line 143 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 145 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
 }
 #else
 
 #line 15 "tests/golden/run/fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero"
 HeroArrayHeader * h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_ROW(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG float t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.5c87fap-84; t2 = 0x1.fdc95ep+114; t3 = hero_array_new(&hero_desc_f32, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
-#line 150 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 152 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
     hero_array_incref(t3);
     hero_array_release_at(&h0_own0);
     return t3;
@@ -156,13 +158,13 @@ HeroArrayHeader * h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitw
 #line 21 "tests/golden/run/fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero"
 double h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_widened(float h0_x) { HERO_NODEBUG float t1; HERO_NODEBUG double t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = hero_f32_to_f64(t1); return t2;
-#line 160 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 162 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
 }
 
 #line 24 "tests/golden/run/fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero"
 float h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_given(void) { HERO_NODEBUG float t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.5c87fap-84; return t1;
-#line 166 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 168 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
 }
 
 #line 27 "tests/golden/run/fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero"
@@ -201,7 +203,7 @@ void h_fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites_main(vo
     t89 = h7_nine; t114 = h8_xs0; hero_array_incref(t89); h8_xs0 = t89; hero_array_decref(t114); t90 = ((__INT64_TYPE__)0); h9_i0 = t90; goto hero_bb3; hero_bb2:
 #line 45
     t54 = h5_f0; t55 = t54.hero_as.hero_err;
-#line 205 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 207 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
     hero_panic_must_at(t55, "fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero", "fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.main", 45, 32);
     hero_unreachable();
 hero_bb3:
@@ -210,7 +212,7 @@ hero_bb3:
     t98 = h10_x; t99 = hero_f32_to_f64(t98); hero_print_f64(t99); hero_print_end(); goto hero_bb5; hero_bb5:
 #line 66
     t100 = h9_i0; t101 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t100, t101, &t102)) hero_panic_overflow_at("fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.hero", "fixedbugs-2276-an-f32-literal-holds-the-binary32-nearest-the-number-it-writes.main", 66, 9); h9_i0 = t102; goto hero_bb3; hero_bb6:
-#line 214 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
+#line 216 "fixedbugs2276anf32literalholdsthebinary32nearestthenumberitwrites.c"
     hero_array_release_at(&h3_xs);
     hero_map_release_at(&h4_m);
     h_0opt_db86062_release(hero_slot_escape(&h5_f0));

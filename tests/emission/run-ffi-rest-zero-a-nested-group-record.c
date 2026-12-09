@@ -206,7 +206,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -259,9 +261,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 265 "ffirestzeroanestedgrouprecord.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 267 "ffirestzeroanestedgrouprecord.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffirestzeroanestedgrouprecord_0SA_eq(const SA *hero_a, const SA *hero_b);
@@ -314,13 +316,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 18 "tests/golden/run/ffi-rest-zero-a-nested-group-record.hero"
 struct outer h_ffirestzeroanestedgrouprecord_left_out(void) { HERO_NODEBUG int32_t t1; HERO_NODEBUG struct outer t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = (struct outer){0}; __builtin_memset(&t2, 0, sizeof t2); t2.k = t1; return t2;
-#line 318 "ffirestzeroanestedgrouprecord.c"
+#line 320 "ffirestzeroanestedgrouprecord.c"
 }
 
 #line 21 "tests/golden/run/ffi-rest-zero-a-nested-group-record.hero"
 struct outer h_ffirestzeroanestedgrouprecord_built(void) { HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG SA t3; HERO_NODEBUG struct outer t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)3); t3 = (SA){0}; __builtin_memset(&t3, 0, sizeof t3); t3.kind = t2; t4 = (struct outer){0}; __builtin_memset(&t4, 0, sizeof t4); t4.k = t1; t4.inner = t3; return t4;
-#line 324 "ffirestzeroanestedgrouprecord.c"
+#line 326 "ffirestzeroanestedgrouprecord.c"
 }
 
 #line 24 "tests/golden/run/ffi-rest-zero-a-nested-group-record.hero"
@@ -337,7 +339,7 @@ void h_ffirestzeroanestedgrouprecord_main(void) {
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 28, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t7 = h_ffirestzeroanestedgrouprecord_built(); h1_b = t7; hero_pad_fill(&h1_b, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1);
     t8 = h1_b.k; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_b.inner.kind; t11 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 30, 40}; hero_lend_local_name(hero_lend_h1_b, "outer_union", "o"); hero_pad_fill(&h1_b, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1); t12 = outer_union(&h1_b); if (hero_c_watched != 0) hero_c_returned(&hero_here, "outer_union"); } hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); hero_lend_local_give(hero_lend_h0_a); return;
-#line 341 "ffirestzeroanestedgrouprecord.c"
+#line 343 "ffirestzeroanestedgrouprecord.c"
 }
 #undef h0_a
 #undef h1_b

@@ -200,7 +200,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -253,9 +255,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 259 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 261 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(const struct cell *hero_a, const struct cell *hero_b);
@@ -294,13 +296,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 25 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
 void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(int64_t *ph0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_x); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.inc", 26, 9); (*ph0_x) = t3; return;
-#line 298 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 300 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
 void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_widen(struct cell *ph0_c) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_c).w; t2 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.widen", 29, 11); (*ph0_c).w = t3; return;
-#line 304 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 306 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
@@ -311,7 +313,7 @@ void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_main(void) { 
     t19 = ((__INT64_TYPE__)2); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_widen(&h0_h.xs[((uint64_t)(t19) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 35, 5), (int64_t)0) : (t19))]);
     t20 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 36, 5}; (void)put_seven((void *)&h0_h.a[((uint64_t)(t20) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 36, 5), (int64_t)0) : (t20))]); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_seven"); }
     t21 = ((__INT64_TYPE__)0); t22 = h0_h.a[((uint64_t)(t21) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 11), (int64_t)0) : (t21))]; t23 = HERO_STR_LIT(hero_str_20); t24 = ((__INT64_TYPE__)1); t25 = h0_h.a[((uint64_t)(t24) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 24), (int64_t)0) : (t24))]; t26 = HERO_STR_LIT(hero_str_20); t27 = ((__INT64_TYPE__)2); t28 = h0_h.a[((uint64_t)(t27) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 37), (int64_t)0) : (t27))]; t29 = HERO_STR_LIT(hero_str_20); t30 = ((__INT64_TYPE__)1); t31 = h0_h.xs[((uint64_t)(t30) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 50), (int64_t)0) : (t30))].v; t32 = HERO_STR_LIT(hero_str_20); t33 = ((__INT64_TYPE__)2); t34 = h0_h.xs[((uint64_t)(t33) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 66), (int64_t)0) : (t33))].v; t35 = HERO_STR_LIT(hero_str_20); t36 = ((__INT64_TYPE__)2); t37 = h0_h.xs[((uint64_t)(t36) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 82), (int64_t)0) : (t36))].w; hero_print_int(t22); hero_print_str(t23); hero_print_int(t25); hero_print_str(t26); hero_print_int(t28); hero_print_str(t29); hero_print_int(t31); hero_print_str(t32); hero_print_int(t34); hero_print_str(t35); hero_print_int(t37); hero_print_end(); return;
-#line 315 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 317 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(const struct cell *hero_a, const struct cell *hero_b) {
     if (!(hero_a->v == hero_b->v)) return false;

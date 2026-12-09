@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_60844662, "not even");
@@ -60,7 +62,7 @@ HERO_STR_STATIC(hero_str_7a, "z");
 HERO_STR_STATIC(hero_str_4fc7213d, "z is missing");
 HERO_STR_STATIC(hero_str_63, "c");
 
-#line 64 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 66 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -108,9 +110,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 114 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 116 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_0Box_retain(const h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_Box *hero_v);
@@ -164,7 +166,7 @@ h_0opt_e201354 h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedotte
     t9 = h0_n; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.half", 17, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.half", 17, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 16
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_60844662); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 168 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 170 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -179,7 +181,7 @@ h_0opt_a8ea2 h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedo
     t3 = HERO_STR_LIT(hero_str_1845494b); t4 = HERO_STR_LIT(hero_str_56a40ea3); hero_str_incref(t3); hero_str_incref(t4); t5 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t3, .hero_msg = t4}}; t7 = h2_own2; h2_own2 = t5; h_0opt_a8ea2_release(&t7); h1_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 24
     t2 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t8 = h3_own3; h3_own3 = t2; h_0opt_a8ea2_release(&t8); h1_ret0 = t2; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 183 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 185 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     t6 = h1_ret0;
     h_0opt_a8ea2_retain(&t6);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -194,7 +196,7 @@ void h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint
     t6 = ((__INT64_TYPE__)10); t7 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t6); t297 = h43_own43; h43_own43 = t7; h_0opt_e201354_release(&t297); h_0opt_e201354_retain(&t7); t8 = (h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_Box){.f_v = t7}; t298 = h44_own44; h44_own44 = t8; h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_0Box_release(&t298); t299 = h2_b; h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_0Box_retain(&t8); h2_b = t8; h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_0Box_release(&t299);
     t9 = ((__INT64_TYPE__)2); t10 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t9); t300 = h45_own45; h45_own45 = t10; h_0opt_e201354_release(&t300); t11 = ((__INT64_TYPE__)3); t12 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t11); t301 = h46_own46; h46_own46 = t12; h_0opt_e201354_release(&t301); t13 = hero_array_new(&h_0opt_e201354_desc, 2); hero_array_push_owned(&t13, &t10); hero_array_push_owned(&t13, &t12); t302 = h47_own47; h47_own47 = t13; hero_array_decref(t302); t303 = h3_xs; hero_array_incref(t13); h3_xs = t13; hero_array_decref(t303);
     t14 = h0_m; t15 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 32, 16}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t14, &t15, &hero_here); if (hero_found == ((void *)0)) { t16 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t16 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t16.hero_as.hero_ok, hero_found); } } t304 = h48_own48; h48_own48 = t16; h_0opt_e201354_release(&t304); t305 = h4_f0; h_0opt_e201354_retain(&t16); h4_f0 = t16; h_0opt_e201354_release(&t305); t17 = h4_f0; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb1; else goto hero_bb2; hero_bb1: t23 = h4_f0; t24 = t23.hero_as.hero_ok; t25 = HERO_STR_LIT(hero_str_20); t26 = h0_m; t27 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 32, 30}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t26, &t27, &hero_here); if (hero_found == ((void *)0)) { t28 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t28 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t28.hero_as.hero_ok, hero_found); } } t306 = h49_own49; h49_own49 = t28; h_0opt_e201354_release(&t306); t307 = h5_f1; h_0opt_e201354_retain(&t28); h5_f1 = t28; h_0opt_e201354_release(&t307); t29 = h5_f1; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb3; else goto hero_bb4; hero_bb2: t21 = h4_f0; t22 = t21.hero_as.hero_err;
-#line 198 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 200 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t22, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 32, 11);
     hero_unreachable();
 hero_bb3:
@@ -203,7 +205,7 @@ hero_bb3:
     t37 = h0_m; t38 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 33, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t37, &t38, &hero_here); if (hero_found == ((void *)0)) { t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t39.hero_as.hero_ok, hero_found); } } t308 = h50_own50; h50_own50 = t39; h_0opt_e201354_release(&t308); t309 = h6_f2; h_0opt_e201354_retain(&t39); h6_f2 = t39; h_0opt_e201354_release(&t309); t40 = h6_f2; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 32
     t33 = h5_f1; t34 = t33.hero_as.hero_err;
-#line 207 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 209 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t34, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 32, 30);
     hero_unreachable();
 hero_bb5:
@@ -211,7 +213,7 @@ hero_bb5:
     t44 = h6_f2; t45 = t44.hero_as.hero_ok; h7_r0 = t45; goto hero_bb7; hero_bb6: t46 = ((__INT64_TYPE__)4); h7_r0 = t46; goto hero_bb7; hero_bb7: t47 = h7_r0; t48 = HERO_STR_LIT(hero_str_20); t49 = h0_m; t50 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 33, 36}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t49, &t50, &hero_here); if (hero_found == ((void *)0)) { t51 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t51 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t51.hero_as.hero_ok, hero_found); } } t310 = h51_own51; h51_own51 = t51; h_0opt_e201354_release(&t310); t311 = h8_f3; h_0opt_e201354_retain(&t51); h8_f3 = t51; h_0opt_e201354_release(&t311); t52 = h8_f3; t53 = t52.hero_tag; t54 = ((__INT64_TYPE__)0); t55 = t53 == t54; if (t55) goto hero_bb8; else goto hero_bb9; hero_bb8: t56 = h8_f3; t57 = t56.hero_as.hero_ok; h9_r1 = t57; goto hero_bb10; hero_bb9: t58 = ((__INT64_TYPE__)4); h9_r1 = t58; goto hero_bb10; hero_bb10: t59 = h9_r1; hero_print_int(t47); hero_print_str(t48); hero_print_int(t59); hero_print_end();
     t60 = h0_m; t61 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 34, 18}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t60, &t61, &hero_here); if (hero_found == ((void *)0)) { t62 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t62 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t62.hero_as.hero_ok, hero_found); } } t312 = h52_own52; h52_own52 = t62; h_0opt_e201354_release(&t312); t313 = h10_f4; h_0opt_e201354_retain(&t62); h10_f4 = t62; h_0opt_e201354_release(&t313); t63 = h10_f4; t64 = t63.hero_tag; t65 = ((__INT64_TYPE__)1); t66 = t64 == t65; t67 = HERO_STR_LIT(hero_str_20); t68 = h0_m; t69 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 34, 32}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t68, &t69, &hero_here); if (hero_found == ((void *)0)) { t70 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t70 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t70.hero_as.hero_ok, hero_found); } } t314 = h53_own53; h53_own53 = t70; h_0opt_e201354_release(&t314); t315 = h11_f5; h_0opt_e201354_retain(&t70); h11_f5 = t70; h_0opt_e201354_release(&t315); t71 = h11_f5; t72 = t71.hero_tag; t73 = ((__INT64_TYPE__)1); t74 = t72 == t73; hero_print_bool(t66); hero_print_str(t67); hero_print_bool(t74); hero_print_end();
     t75 = ((__INT64_TYPE__)4); t76 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t75); t316 = h54_own54; h54_own54 = t76; h_0opt_e201354_release(&t316); t317 = h12_f6; h_0opt_e201354_retain(&t76); h12_f6 = t76; h_0opt_e201354_release(&t317); t77 = h12_f6; t78 = t77.hero_tag; t79 = ((__INT64_TYPE__)0); t80 = t78 == t79; if (t80) goto hero_bb11; else goto hero_bb12; hero_bb11: t83 = h12_f6; t84 = t83.hero_as.hero_ok; t85 = HERO_STR_LIT(hero_str_20); t86 = ((__INT64_TYPE__)4); t87 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t86); t318 = h55_own55; h55_own55 = t87; h_0opt_e201354_release(&t318); t319 = h13_f7; h_0opt_e201354_retain(&t87); h13_f7 = t87; h_0opt_e201354_release(&t319); t88 = h13_f7; t89 = t88.hero_tag; t90 = ((__INT64_TYPE__)0); t91 = t89 == t90; if (t91) goto hero_bb13; else goto hero_bb14; hero_bb12: t81 = h12_f6; t82 = t81.hero_as.hero_err;
-#line 215 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 217 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t82, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 35, 11);
     hero_unreachable();
 hero_bb13:
@@ -220,7 +222,7 @@ hero_bb13:
     t96 = ((__INT64_TYPE__)3); t97 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t96); t320 = h56_own56; h56_own56 = t97; h_0opt_e201354_release(&t320); t321 = h14_f8; h_0opt_e201354_retain(&t97); h14_f8 = t97; h_0opt_e201354_release(&t321); t98 = h14_f8; t99 = t98.hero_tag; t100 = ((__INT64_TYPE__)0); t101 = t99 == t100; if (t101) goto hero_bb15; else goto hero_bb16; hero_bb14:
 #line 35
     t92 = h13_f7; t93 = t92.hero_as.hero_err;
-#line 224 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 226 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t93, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 35, 34);
     hero_unreachable();
 hero_bb15:
@@ -228,20 +230,20 @@ hero_bb15:
     t102 = h14_f8; t103 = t102.hero_as.hero_ok; h15_r2 = t103; goto hero_bb17; hero_bb16: t104 = ((__INT64_TYPE__)7); h15_r2 = t104; goto hero_bb17; hero_bb17: t105 = h15_r2; t106 = HERO_STR_LIT(hero_str_20); t107 = ((__INT64_TYPE__)3); t108 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t107); t322 = h57_own57; h57_own57 = t108; h_0opt_e201354_release(&t322); t323 = h16_f9; h_0opt_e201354_retain(&t108); h16_f9 = t108; h_0opt_e201354_release(&t323); t109 = h16_f9; t110 = t109.hero_tag; t111 = ((__INT64_TYPE__)0); t112 = t110 == t111; if (t112) goto hero_bb18; else goto hero_bb19; hero_bb18: t113 = h16_f9; t114 = t113.hero_as.hero_ok; h17_r3 = t114; goto hero_bb20; hero_bb19: t115 = ((__INT64_TYPE__)7); h17_r3 = t115; goto hero_bb20; hero_bb20: t116 = h17_r3; hero_print_int(t105); hero_print_str(t106); hero_print_int(t116); hero_print_end();
     t117 = ((__INT64_TYPE__)3); t118 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t117); t324 = h58_own58; h58_own58 = t118; h_0opt_e201354_release(&t324); t325 = h18_f10; h_0opt_e201354_retain(&t118); h18_f10 = t118; h_0opt_e201354_release(&t325); t119 = h18_f10; t120 = t119.hero_tag; t121 = ((__INT64_TYPE__)1); t122 = t120 == t121; t123 = HERO_STR_LIT(hero_str_20); t124 = ((__INT64_TYPE__)3); t125 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_half(t124); t326 = h59_own59; h59_own59 = t125; h_0opt_e201354_release(&t326); t327 = h19_f11; h_0opt_e201354_retain(&t125); h19_f11 = t125; h_0opt_e201354_release(&t327); t126 = h19_f11; t127 = t126.hero_tag; t128 = ((__INT64_TYPE__)1); t129 = t127 == t128; hero_print_bool(t122); hero_print_str(t123); hero_print_bool(t129); hero_print_end();
     t130 = h1_x; t328 = h20_f12; h_0opt_e201354_retain(&t130); h20_f12 = t130; h_0opt_e201354_release(&t328); t131 = h20_f12; t132 = t131.hero_tag; t133 = ((__INT64_TYPE__)0); t134 = t132 == t133; if (t134) goto hero_bb21; else goto hero_bb22; hero_bb21: t137 = h20_f12; t138 = t137.hero_as.hero_ok; t139 = HERO_STR_LIT(hero_str_20); t140 = h1_x; t329 = h21_f13; h_0opt_e201354_retain(&t140); h21_f13 = t140; h_0opt_e201354_release(&t329); t141 = h21_f13; t142 = t141.hero_tag; t143 = ((__INT64_TYPE__)0); t144 = t142 == t143; if (t144) goto hero_bb23; else goto hero_bb24; hero_bb22: t135 = h20_f12; t136 = t135.hero_as.hero_err;
-#line 232 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 234 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t136, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 38, 11);
     hero_unreachable();
 hero_bb23:
 #line 38 "tests/golden/run/fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero"
     t147 = h21_f13; t148 = t147.hero_as.hero_ok; t149 = HERO_STR_LIT(hero_str_20); t150 = h2_b.f_v; t330 = h22_f14; h_0opt_e201354_retain(&t150); h22_f14 = t150; h_0opt_e201354_release(&t330); t151 = h22_f14; t152 = t151.hero_tag; t153 = ((__INT64_TYPE__)0); t154 = t152 == t153; if (t154) goto hero_bb25; else goto hero_bb26; hero_bb24: t145 = h21_f13; t146 = t145.hero_as.hero_err;
-#line 238 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 240 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t146, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 38, 25);
     hero_unreachable();
 hero_bb25:
 #line 38 "tests/golden/run/fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero"
     t155 = h22_f14; t156 = t155.hero_as.hero_ok; h23_r4 = t156; goto hero_bb27; hero_bb26: t157 = ((__INT64_TYPE__)0); h23_r4 = t157; goto hero_bb27; hero_bb27: t158 = h23_r4; t159 = HERO_STR_LIT(hero_str_20); t160 = h2_b.f_v; t331 = h24_f15; h_0opt_e201354_retain(&t160); h24_f15 = t160; h_0opt_e201354_release(&t331); t161 = h24_f15; t162 = t161.hero_tag; t163 = ((__INT64_TYPE__)0); t164 = t162 == t163; if (t164) goto hero_bb28; else goto hero_bb29; hero_bb28: t165 = h24_f15; t166 = t165.hero_as.hero_ok; h25_r5 = t166; goto hero_bb30; hero_bb29: t167 = ((__INT64_TYPE__)0); h25_r5 = t167; goto hero_bb30; hero_bb30: t168 = h25_r5; hero_print_int(t138); hero_print_str(t139); hero_print_int(t148); hero_print_str(t149); hero_print_int(t158); hero_print_str(t159); hero_print_int(t168); hero_print_end();
     t169 = h3_xs; t170 = ((__INT64_TYPE__)1); t171 = ((void)((t169 == ((void *)0) || t170 < 0 || t170 >= t169->len) ? hero_panic_index_at(t169, t170, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 39, 18) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t169) != sizeof(h_0opt_e201354) ? hero_unreachable() : (void)0), ((h_0opt_e201354 const *)(const void *)(t169 + 1))[t170]); t332 = h26_f16; h_0opt_e201354_retain(&t171); h26_f16 = t171; h_0opt_e201354_release(&t332); t172 = h26_f16; t173 = t172.hero_tag; t174 = ((__INT64_TYPE__)1); t175 = t173 == t174; t176 = HERO_STR_LIT(hero_str_20); t177 = h3_xs; t178 = ((__INT64_TYPE__)1); t179 = ((void)((t177 == ((void *)0) || t178 < 0 || t178 >= t177->len) ? hero_panic_index_at(t177, t178, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 39, 31) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t177) != sizeof(h_0opt_e201354) ? hero_unreachable() : (void)0), ((h_0opt_e201354 const *)(const void *)(t177 + 1))[t178]); t333 = h27_f17; h_0opt_e201354_retain(&t179); h27_f17 = t179; h_0opt_e201354_release(&t333); t180 = h27_f17; t181 = t180.hero_tag; t182 = ((__INT64_TYPE__)1); t183 = t181 == t182; t184 = HERO_STR_LIT(hero_str_20); t185 = ((__INT64_TYPE__)200); if (t185 >= 0LL && t185 <= 255LL) { t186 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t185}; } else { t186 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t334 = h60_own60; h60_own60 = t186; h_0opt_1ec004_release(&t334); t335 = h28_f18; h_0opt_1ec004_retain(&t186); h28_f18 = t186; h_0opt_1ec004_release(&t335); t187 = h28_f18; t188 = t187.hero_tag; t189 = ((__INT64_TYPE__)0); t190 = t188 == t189; if (t190) goto hero_bb31; else goto hero_bb32; hero_bb31: t193 = h28_f18; t194 = t193.hero_as.hero_ok; t195 = HERO_STR_LIT(hero_str_20); t196 = ((__INT64_TYPE__)200); if (t196 >= 0LL && t196 <= 255LL) { t197 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t196}; } else { t197 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t336 = h61_own61; h61_own61 = t197; h_0opt_1ec004_release(&t336); t337 = h29_f19; h_0opt_1ec004_retain(&t197); h29_f19 = t197; h_0opt_1ec004_release(&t337); t198 = h29_f19; t199 = t198.hero_tag; t200 = ((__INT64_TYPE__)0); t201 = t199 == t200; if (t201) goto hero_bb33; else goto hero_bb34; hero_bb32: t191 = h28_f18; t192 = t191.hero_as.hero_err;
-#line 245 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 247 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t192, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 39, 52);
     hero_unreachable();
 hero_bb33:
@@ -250,7 +252,7 @@ hero_bb33:
     t206 = h0_m; t207 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 40, 22}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t206, &t207, &hero_here); if (hero_found == ((void *)0)) { t208 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t208 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t208.hero_as.hero_ok, hero_found); } } t338 = h62_own62; h62_own62 = t208; h_0opt_e201354_release(&t338); t339 = h30_f20; h_0opt_e201354_retain(&t208); h30_f20 = t208; h_0opt_e201354_release(&t339); t209 = h30_f20; t210 = t209.hero_tag; t211 = ((__INT64_TYPE__)0); t212 = t210 == t211; if (t212) goto hero_bb35; else goto hero_bb36; hero_bb34:
 #line 39
     t202 = h29_f19; t203 = t202.hero_as.hero_err;
-#line 254 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 256 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t203, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 39, 75);
     hero_unreachable();
 hero_bb35:
@@ -268,13 +270,13 @@ hero_bb35:
     t270 = true; t271 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_save(t270); t354 = h73_own73; h73_own73 = t271; h_0opt_a8ea2_release(&t354); t355 = h38_f25; h_0opt_a8ea2_retain(&t271); h38_f25 = t271; h_0opt_a8ea2_release(&t355); t272 = h38_f25; t273 = t272.hero_tag; t274 = ((__INT64_TYPE__)0); t275 = t273 == t274; if (t275) goto hero_bb48; else goto hero_bb49; hero_bb47:
 #line 45
     t266 = h37_f24; t267 = t266.hero_as.hero_err;
-#line 272 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 274 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t267, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 45, 5);
     hero_unreachable();
 hero_bb48:
 #line 47 "tests/golden/run/fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero"
     t280 = false; t281 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_save(t280); t356 = h74_own74; h74_own74 = t281; h_0opt_a8ea2_release(&t356); t357 = h39_f26; h_0opt_a8ea2_retain(&t281); h39_f26 = t281; h_0opt_a8ea2_release(&t357); t282 = h39_f26; t283 = t282.hero_tag; t284 = ((__INT64_TYPE__)1); t285 = t283 == t284; t286 = HERO_STR_LIT(hero_str_20); t287 = false; t288 = h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_save(t287); t358 = h75_own75; h75_own75 = t288; h_0opt_a8ea2_release(&t358); t359 = h40_f27; h_0opt_a8ea2_retain(&t288); h40_f27 = t288; h_0opt_a8ea2_release(&t359); t289 = h40_f27; t290 = t289.hero_tag; t291 = ((__INT64_TYPE__)1); t292 = t290 == t291; hero_print_bool(t285); hero_print_str(t286); hero_print_bool(t292); hero_print_end();
-#line 278 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 280 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_map_release_at(&h0_m);
     h_0opt_e201354_release(hero_slot_escape(&h1_x));
     h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_0Box_release(hero_slot_escape(&h2_b));
@@ -346,7 +348,7 @@ hero_bb48:
 hero_bb49:
 #line 46 "tests/golden/run/fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero"
     t276 = h38_f25; t277 = t276.hero_as.hero_err;
-#line 350 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 352 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     hero_panic_must_at(t277, "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero", "fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.main", 46, 5);
     hero_unreachable();
 }
@@ -354,7 +356,7 @@ hero_bb49:
 #line 19 "tests/golden/run/fixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print.hero"
 /* either<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint_0either_1b9a87(h_0opt_e201354 h0_x, int64_t h1_d) { HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, t1, t2, t6, t10; HERO_NODEBUG int64_t h3_r0, t3, t4, t7, t8, t9; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t10 = h2_f0; h_0opt_e201354_retain(&t1); h2_f0 = t1; h_0opt_e201354_release(&t10); t2 = h2_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t6 = h2_f0; t7 = t6.hero_as.hero_ok; h3_r0 = t7; goto hero_bb3; hero_bb2: t8 = h1_d; h3_r0 = t8; goto hero_bb3; hero_bb3: t9 = h3_r0;
-#line 358 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
+#line 360 "fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     return t9;
 }

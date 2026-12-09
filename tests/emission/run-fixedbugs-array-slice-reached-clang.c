@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_33edea20, "abcde");
 
-#line 55 "fixedbugsarrayslicereachedclang.c"
+#line 57 "fixedbugsarrayslicereachedclang.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "fixedbugsarrayslicereachedclang.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "fixedbugsarrayslicereachedclang.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,7 +117,7 @@ void h_fixedbugsarrayslicereachedclang_main(void) { HeroArrayHeader * h0_xs = {0
     t11 = h1_ys; t12 = ((__INT64_TYPE__)0); t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-array-slice-reached-clang.hero", "fixedbugs-array-slice-reached-clang.main", 37, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); t14 = h1_ys; t15 = ((__INT64_TYPE__)1); t16 = ((void)((t14 == ((void *)0) || t15 < 0 || t15 >= t14->len) ? hero_panic_index_at(t14, t15, "fixedbugs-array-slice-reached-clang.hero", "fixedbugs-array-slice-reached-clang.main", 37, 18) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t14) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t14 + 1))[t15]); hero_print_int(t13); hero_print_int(t16); hero_print_end();
 #line 40
     t17 = HERO_STR_LIT(hero_str_33edea20); t18 = ((__INT64_TYPE__)1); t19 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-array-slice-reached-clang.hero", "fixedbugs-array-slice-reached-clang.main", 40, 11}; t20 = hero_str_slice_at(t17, t18, t19, &hero_here); } t25 = h4_own4; h4_own4 = t20; hero_str_decref(t25); hero_print_str(t20); hero_print_end();
-#line 119 "fixedbugsarrayslicereachedclang.c"
+#line 121 "fixedbugsarrayslicereachedclang.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_ys);
     hero_array_release_at(&h2_own2);

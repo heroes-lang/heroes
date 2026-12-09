@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_35d9fe9b, "payload");
 
-#line 165 "apanicwithaliveleasesaysonething.c"
+#line 167 "apanicwithaliveleasesaysonething.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -211,9 +213,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 217 "apanicwithaliveleasesaysonething.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 219 "apanicwithaliveleasesaysonething.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -239,7 +241,7 @@ void h_apanicwithaliveleasesaysonething_main(void) { HeroStr h0_x = {0}; const c
     t5 = ((__INT64_TYPE__)1); t6 = ((__INT64_TYPE__)2); t7 = ((__INT64_TYPE__)3); t8 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t8, &t5); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t14 = h3_own3; h3_own3 = t8; hero_array_decref(t14); t15 = h2_a; hero_array_incref(t8); h2_a = t8; hero_array_decref(t15);
     t9 = h2_a; t10 = ((__INT64_TYPE__)9); t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 15, 18) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t9 + 1))[t10]); t12 = hero_int_to_str(t11); t16 = h4_own4; h4_own4 = t12; hero_str_decref(t16); hero_print_str(t12); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 16, 5}; hero_held_release_at(&h1_c, &hero_here); }
-#line 243 "apanicwithaliveleasesaysonething.c"
+#line 245 "apanicwithaliveleasesaysonething.c"
     hero_str_release_at(&h0_x);
     hero_array_release_at(&h2_a);
     hero_array_release_at(&h3_own3);

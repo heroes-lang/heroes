@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7ba188c6, "empty");
 
-#line 55 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
+#line 57 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -103,9 +105,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 109 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 111 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_c_full_retain(const h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_c_full *hero_v);
@@ -156,7 +158,7 @@ void h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_main(void) { h_0opt_
     t2 = h0_x; h_0opt_a8ea2_retain(&t2); t3 = (h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_Slot){.hero_tag = h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_tag_full, .hero_as.hero_c_full = {.f_r = t2}}; t18 = h6_own6; h6_own6 = t3; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_release(&t18); t19 = h1_s; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_retain(&t3); h1_s = t3; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_release(&t19);
 #line 24
     t4 = h1_s; t20 = h2_s0; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_retain(&t4); h2_s0 = t4; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_release(&t20); t5 = h2_s0; t6 = t5.hero_tag; switch (t6) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1:
-#line 160 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
+#line 162 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_x));
     h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_release(hero_slot_escape(&h1_s));
     h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_release(hero_slot_escape(&h2_s0));
@@ -170,7 +172,7 @@ hero_bb2:
 #line 25 "tests/golden/run/fixedbugs-2682-a-variants-unit-option-payload-passes-through.hero"
     t7 = h2_s0; t8 = t7.hero_as.hero_c_full; t21 = h3_f; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_c_full_retain(&t8); h3_f = t8; h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0Slot_c_full_release(&t21); t9 = h3_f.f_r; t10 = h_fixedbugs2682avariantsunitoptionpayloadpassesthrough_0pass_14a1(t9); t22 = h7_own7; h7_own7 = t10; h_0opt_a8ea2_release(&t22); t23 = h4_f0; h_0opt_a8ea2_retain(&t10); h4_f0 = t10; h_0opt_a8ea2_release(&t23); t11 = h4_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)1); t14 = t12 == t13; hero_print_bool(t14); hero_print_end(); goto hero_bb1; hero_bb3:
     t15 = HERO_STR_LIT(hero_str_7ba188c6); hero_print_str(t15); hero_print_end(); goto hero_bb1;
-#line 174 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
+#line 176 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
 }
 
 #line 15 "tests/golden/run/fixedbugs-2682-a-variants-unit-option-payload-passes-through.hero"
@@ -178,7 +180,7 @@ hero_bb2:
     t1 = h0_r; t14 = h1_s0; h_0opt_a8ea2_retain(&t1); h1_s0 = t1; h_0opt_a8ea2_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t15 = h5_own5; h5_own5 = t7; h_0opt_a8ea2_release(&t15); h4_ret0 = t7; goto hero_bb4; hero_bb3:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t16 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t16); t10 = h3_e.hero_code; t11 = h3_e.hero_msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t17 = h6_own6; h6_own6 = t12; h_0opt_a8ea2_release(&t17); h4_ret0 = t12; goto hero_bb4; hero_bb4:
-#line 182 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
+#line 184 "fixedbugs2682avariantsunitoptionpayloadpassesthrough.c"
     t13 = h4_ret0;
     h_0opt_a8ea2_retain(&t13);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_s0));

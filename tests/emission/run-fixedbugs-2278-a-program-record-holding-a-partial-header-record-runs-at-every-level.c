@@ -170,7 +170,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
@@ -228,9 +230,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 234 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 236 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
@@ -263,7 +265,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278aprogramrecordholdingapartialh
 #line 15
     HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG struct heroes_held *const hero_big_t5 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *const hero_big_t6 = (h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *)hero_frame_take(sizeof(h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2278-a-program-record-holding-a-partial-header-record-runs-at-every-level.hero", "fixedbugs-2278-a-program-record-holding-a-partial-header-record-runs-at-every-level.make_wrap", 16, 44); t5 = *(struct heroes_held *)__builtin_memset(&t5, 0, sizeof t5); __builtin_memset(&t5, 0, sizeof t5); t5.first = t4; t6 = *(h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *)__builtin_memset(&t6, 0, sizeof t6); t6.f_tag = t1; t6.f_inner = t5; if (hero_out != ((void *)0)) *hero_out = t6; hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); return;
-#line 267 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
+#line 269 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
 }
 #undef t5
 #undef t6
@@ -278,7 +280,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278aprogramrecordholdingapartialh
     h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *const hero_big_h0_w = (h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *)hero_frame_take(sizeof(h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap)); HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *const hero_big_t2 = (h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap *)hero_frame_take(sizeof(h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_Wrap)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)6); h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_make_wrap(&t2, t1); h0_w = t2;
     t3 = h0_w.f_tag; t4 = h0_w.f_inner.first; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-program-record-holding-a-partial-header-record-runs-at-every-level.hero", "fixedbugs-2278-a-program-record-holding-a-partial-header-record-runs-at-every-level.go", 20, 11); hero_print_int(t5); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_w); return;
-#line 282 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
+#line 284 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
 }
 #undef h0_w
 #undef t2
@@ -287,7 +289,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278aprogramrecordholdingapartialh
 void h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_main(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_go(); return;
-#line 291 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
+#line 293 "fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel_0Held_eq: a partial record has no structural equality");

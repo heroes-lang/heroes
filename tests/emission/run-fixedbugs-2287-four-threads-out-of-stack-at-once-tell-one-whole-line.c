@@ -49,11 +49,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 57 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
+#line 59 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -93,9 +95,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 99 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 101 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -164,7 +166,7 @@ int64_t h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down(int64_t 
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.down", 21, 17); t8 = h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down(t7); t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.down", 21, 12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 20
     t4 = ((__INT64_TYPE__)0); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 168 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
+#line 170 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
     t11 = h1_ret0;
     return t11;
 }
@@ -192,7 +194,7 @@ void h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_main(void) { int
     t7 = h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down; t8 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 26, 9}; t9 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h2_c = t9;
     t10 = ((__INT64_TYPE__)1); t11 = h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down(t10); h3_here = t11;
     t12 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 28, 11}; t13 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_join(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t14 = HERO_STR_LIT(hero_str_20); t15 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 28, 45}; t16 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_join(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t17 = HERO_STR_LIT(hero_str_20); t18 = h2_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 28, 79}; t19 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_join(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t20 = HERO_STR_LIT(hero_str_20); t21 = h3_here; hero_print_int(t13); hero_print_str(t14); hero_print_int(t16); hero_print_str(t17); hero_print_int(t19); hero_print_str(t20); hero_print_int(t21); hero_print_end(); return;
-#line 196 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
+#line 198 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

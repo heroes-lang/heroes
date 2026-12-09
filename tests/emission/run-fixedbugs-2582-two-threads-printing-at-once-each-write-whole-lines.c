@@ -169,7 +169,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_f87b7a5, "sum ");
 HERO_STR_STATIC(hero_str_217478c7, "build/heroes-golden-2582-");
@@ -192,7 +194,7 @@ HERO_STR_STATIC(hero_str_d028710, "the bytes of ");
 HERO_STR_STATIC(hero_str_612f4355, " are not UTF-8");
 HERO_STR_STATIC(hero_str_b908f30, "could not read ");
 
-#line 196 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 198 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -249,9 +251,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 255 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 257 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -404,13 +406,13 @@ __attribute__((__unused__)) static HeroStr hero_ccd_h_library_hero_file_read_str
 #line 26 "tests/golden/run/fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero"
 int64_t h_fixedbugs2582twothreadsprintingatonceeachwritewholelines_ROUNDS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)200); return t1;
-#line 408 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 410 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 #line 29 "tests/golden/run/fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero"
 int64_t h_fixedbugs2582twothreadsprintingatonceeachwritewholelines_LINES(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)50); return t1;
-#line 414 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 416 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero"
@@ -422,7 +424,7 @@ int64_t h_fixedbugs2582twothreadsprintingatonceeachwritewholelines_worker(int64_
     t7 = h1_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.worker", 37, 13); h1_i = t9; goto hero_bb1; hero_bb3:
 #line 39
     t10 = h0_n; return t10;
-#line 426 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 428 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2582twothreadsprintingatonceeachwritewholelines_worker);
@@ -455,7 +457,7 @@ void h_fixedbugs2582twothreadsprintingatonceeachwritewholelines_main(void) { Her
 #line 81
     t90 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.main", 81, 16}; t91 = hero_str_lend_at(t90, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.main", 81, 9}; (void)hero_ccd_h_fixedbugs2582twothreadsprintingatonceeachwritewholelines_remove(hero_cstr_nonnull_at(t91, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "remove"); }
     t93 = h1_rounds; t94 = HERO_STR_LIT(hero_str_1ed9a28); t95 = h2_whole; t96 = HERO_STR_LIT(hero_str_7aa4840); t97 = h3_torn; t98 = HERO_STR_LIT(hero_str_415f400b); hero_print_int(t93); hero_print_str(t94); hero_print_int(t95); hero_print_str(t96); hero_print_int(t97); hero_print_str(t98); hero_print_end();
-#line 459 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 461 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
     hero_str_release_at(&h0_path);
     hero_str_release_at(&h7_line);
     h_0opt_f87774a_release(hero_slot_escape(&h8_f0));
@@ -484,7 +486,7 @@ hero_bb4:
     t37 = HERO_STR_LIT(hero_str_0); t103 = h7_line; hero_str_incref(t37); h7_line = t37; hero_str_decref(t103);
 #line 66
     t38 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.main", 66, 18}; t39 = h_library_read_file(t38, &hero_here); } t104 = h16_own16; h16_own16 = t39; h_0opt_f87774a_release(&t104); t105 = h8_f0; h_0opt_f87774a_retain(&t39); h8_f0 = t39; h_0opt_f87774a_release(&t105); t40 = h8_f0; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb13; else goto hero_bb14; hero_bb11: goto hero_bb3; hero_bb12: goto hero_bb10; hero_bb13: t46 = h8_f0; t47 = t46.hero_as.hero_ok; t48 = hero_str_chars(t47); t106 = h17_own17; h17_own17 = t48; hero_array_decref(t106); t107 = h9_xs0; hero_array_incref(t48); h9_xs0 = t48; hero_array_decref(t107); t49 = ((__INT64_TYPE__)0); h10_i0 = t49; goto hero_bb15; hero_bb14: t44 = h8_f0; t45 = t44.hero_as.hero_err;
-#line 488 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 490 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
     hero_panic_must_at(t45, "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.main", 66, 18);
     hero_unreachable();
 hero_bb15:
@@ -507,55 +509,55 @@ hero_bb15:
     t87 = h1_rounds; t88 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t87, t88, &t89)) hero_panic_overflow_at("fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.main", 79, 18); h1_rounds = t89; goto hero_bb1; hero_bb27:
 #line 77
     t84 = h3_torn; t85 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t84, t85, &t86)) hero_panic_overflow_at("fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", "fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.main", 77, 20); h3_torn = t86; goto hero_bb26; hero_bb28: goto hero_bb26;
-#line 511 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 513 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 516 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 518 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 521 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 523 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 526 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 528 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 531 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 533 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
 }
 
-#line 166 "<heroes library>"
+#line 169 "<heroes library>"
 h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller) {
-#line 166
+#line 169
 #define h1_status (*hero_lend_h1_status)
-#line 166
+#line 169
     int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.read_file", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h8_own8 = {0}, h10_own10 = {0}, h13_own13 = {0}, t8, t14, t22, t32, t37, t38, t41, t42, t44, t46, t49; HERO_NODEBUG HeroStr h4_own4 = {0}, h7_own7 = {0}, h9_own9 = {0}, h11_own11 = {0}, h12_own12 = {0}, t2, t3, t7, t12, t13, t18, t19, t20, t21, t26, t27, t28, t29, t30, t31, t33, t34, t35, t36, t39, t40, t43, t45, t47, t48; HERO_NODEBUG int64_t t1, t4, t5, t9, t10, t15, t16, t23, t24; HERO_NODEBUG _Bool t6, t11, t17, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h1_status = t1;
     t2 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_file_read_str", "status"); t3 = hero_ccd_h_library_hero_file_read_str(t2, (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_read_str"); } t39 = h4_own4; h4_own4 = t3; hero_str_decref(t39); t40 = h2_text; hero_str_incref(t3); h2_text = t3; hero_str_decref(t40);
     t4 = h1_status; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 173
-    t9 = h1_status; t10 = h_library_HERO_OS_BAD_NAME(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 170
-    t7 = h2_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t41 = h5_own5; h5_own5 = t8; h_0opt_f87774a_release(&t41); h3_ret0 = t8; goto hero_bb13; hero_bb3: goto hero_bb1; hero_bb4:
-#line 175
-    t15 = h1_status; t16 = h_library_HERO_OS_NOT_FOUND(); t17 = t15 == t16; if (t17) goto hero_bb8; else goto hero_bb9; hero_bb5:
-#line 174
-    t12 = HERO_STR_LIT(hero_str_3e46668); t13 = HERO_STR_LIT(hero_str_75aeb685); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t42 = h6_own6; h6_own6 = t14; h_0opt_f87774a_release(&t42); h3_ret0 = t14; goto hero_bb13; hero_bb6: goto hero_bb4; hero_bb7:
-#line 180
-    t23 = h1_status; t24 = h_library_HERO_OS_NOT_TEXT(); t25 = t23 == t24; if (t25) goto hero_bb11; else goto hero_bb12; hero_bb8:
 #line 176
+    t9 = h1_status; t10 = h_library_HERO_OS_BAD_NAME(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
+#line 173
+    t7 = h2_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t41 = h5_own5; h5_own5 = t8; h_0opt_f87774a_release(&t41); h3_ret0 = t8; goto hero_bb13; hero_bb3: goto hero_bb1; hero_bb4:
+#line 178
+    t15 = h1_status; t16 = h_library_HERO_OS_NOT_FOUND(); t17 = t15 == t16; if (t17) goto hero_bb8; else goto hero_bb9; hero_bb5:
+#line 177
+    t12 = HERO_STR_LIT(hero_str_3e46668); t13 = HERO_STR_LIT(hero_str_75aeb685); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t42 = h6_own6; h6_own6 = t14; h_0opt_f87774a_release(&t42); h3_ret0 = t14; goto hero_bb13; hero_bb6: goto hero_bb4; hero_bb7:
+#line 183
+    t23 = h1_status; t24 = h_library_HERO_OS_NOT_TEXT(); t25 = t23 == t24; if (t25) goto hero_bb11; else goto hero_bb12; hero_bb8:
+#line 179
     t18 = HERO_STR_LIT(hero_str_5b56e076); t19 = HERO_STR_LIT(hero_str_2ae119c5); t20 = h0_path; t21 = hero_str_concat(t19, t20); t43 = h7_own7; h7_own7 = t21; hero_str_decref(t43); hero_str_incref(t18); hero_str_incref(t21); t22 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t18, .hero_msg = t21}}; t44 = h8_own8; h8_own8 = t22; h_0opt_f87774a_release(&t44); h3_ret0 = t22; goto hero_bb13; hero_bb9: goto hero_bb7; hero_bb10:
-#line 182
+#line 185
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
-#line 181
+#line 184
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 559 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
+#line 561 "fixedbugs2582twothreadsprintingatonceeachwritewholelines.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -574,7 +576,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
 }
 #undef h1_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_read_file(HeroStr h0_path) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.read_file", 166, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.read_file", 169, 1};
     return h_library_read_file(h0_path, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {

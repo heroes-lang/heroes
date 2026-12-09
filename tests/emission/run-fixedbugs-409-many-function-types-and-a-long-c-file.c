@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 55 "fixedbugs409manyfunctiontypesandalongcfile.c"
 typedef int64_t (*h_0fn_2e01c615)(int64_t, int64_t);
 typedef int64_t (*h_0fn_14eefd42)(int64_t, int64_t);
 typedef int64_t (*h_0fn_7bdc346e)(int64_t, int64_t);
@@ -125,9 +127,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 131 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 133 "fixedbugs409manyfunctiontypesandalongcfile.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -188,241 +190,241 @@ void h_fixedbugs409manyfunctiontypesandalongcfile_main(void);
 #line 13 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f0(int64_t h0_a0, int64_t h1_b0) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a0; t2 = ((__INT64_TYPE__)1); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f0", 14, 12); t4 = h1_b0; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f0", 14, 12); return t5;
-#line 192 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 194 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 16 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f1(int64_t h0_a1, int64_t h1_b1) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a1; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f1", 17, 12); t4 = h1_b1; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f1", 17, 12); return t5;
-#line 198 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 200 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 19 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f2(int64_t h0_a2, int64_t h1_b2) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a2; t2 = ((__INT64_TYPE__)3); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f2", 20, 12); t4 = h1_b2; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f2", 20, 12); return t5;
-#line 204 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 206 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f3(int64_t h0_a3, int64_t h1_b3) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a3; t2 = ((__INT64_TYPE__)4); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f3", 23, 12); t4 = h1_b3; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f3", 23, 12); return t5;
-#line 210 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 212 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 25 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f4(int64_t h0_a4, int64_t h1_b4) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a4; t2 = ((__INT64_TYPE__)5); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f4", 26, 12); t4 = h1_b4; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f4", 26, 12); return t5;
-#line 216 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 218 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f5(int64_t h0_a5, int64_t h1_b5) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a5; t2 = ((__INT64_TYPE__)6); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f5", 29, 12); t4 = h1_b5; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f5", 29, 12); return t5;
-#line 222 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 224 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f6(int64_t h0_a6, int64_t h1_b6) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a6; t2 = ((__INT64_TYPE__)7); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f6", 32, 12); t4 = h1_b6; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f6", 32, 12); return t5;
-#line 228 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 230 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f7(int64_t h0_a7, int64_t h1_b7) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a7; t2 = ((__INT64_TYPE__)8); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f7", 35, 12); t4 = h1_b7; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f7", 35, 12); return t5;
-#line 234 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 236 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 37 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f8(int64_t h0_a8, int64_t h1_b8) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a8; t2 = ((__INT64_TYPE__)9); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f8", 38, 12); t4 = h1_b8; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f8", 38, 12); return t5;
-#line 240 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 242 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 40 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f9(int64_t h0_a9, int64_t h1_b9) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a9; t2 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f9", 41, 12); t4 = h1_b9; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f9", 41, 12); return t5;
-#line 246 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 248 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 43 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f10(int64_t h0_a10, int64_t h1_b10) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a10; t2 = ((__INT64_TYPE__)11); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f10", 44, 12); t4 = h1_b10; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f10", 44, 12); return t5;
-#line 252 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 254 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 46 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f11(int64_t h0_a11, int64_t h1_b11) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a11; t2 = ((__INT64_TYPE__)12); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f11", 47, 12); t4 = h1_b11; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f11", 47, 12); return t5;
-#line 258 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 260 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 49 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f12(int64_t h0_a12, int64_t h1_b12) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a12; t2 = ((__INT64_TYPE__)13); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f12", 50, 12); t4 = h1_b12; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f12", 50, 12); return t5;
-#line 264 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 266 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 52 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f13(int64_t h0_a13, int64_t h1_b13) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a13; t2 = ((__INT64_TYPE__)14); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f13", 53, 12); t4 = h1_b13; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f13", 53, 12); return t5;
-#line 270 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 272 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 55 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f14(int64_t h0_a14, int64_t h1_b14) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a14; t2 = ((__INT64_TYPE__)15); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f14", 56, 12); t4 = h1_b14; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f14", 56, 12); return t5;
-#line 276 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 278 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 58 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f15(int64_t h0_a15, int64_t h1_b15) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a15; t2 = ((__INT64_TYPE__)16); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f15", 59, 12); t4 = h1_b15; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f15", 59, 12); return t5;
-#line 282 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 284 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 61 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f16(int64_t h0_a16, int64_t h1_b16) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a16; t2 = ((__INT64_TYPE__)17); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f16", 62, 12); t4 = h1_b16; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f16", 62, 12); return t5;
-#line 288 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 290 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 64 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f17(int64_t h0_a17, int64_t h1_b17) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a17; t2 = ((__INT64_TYPE__)18); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f17", 65, 12); t4 = h1_b17; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f17", 65, 12); return t5;
-#line 294 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 296 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 67 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f18(int64_t h0_a18, int64_t h1_b18) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a18; t2 = ((__INT64_TYPE__)19); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f18", 68, 12); t4 = h1_b18; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f18", 68, 12); return t5;
-#line 300 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 302 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 70 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f19(int64_t h0_a19, int64_t h1_b19) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a19; t2 = ((__INT64_TYPE__)20); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f19", 71, 12); t4 = h1_b19; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f19", 71, 12); return t5;
-#line 306 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 308 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 73 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f20(int64_t h0_a20, int64_t h1_b20) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a20; t2 = ((__INT64_TYPE__)21); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f20", 74, 12); t4 = h1_b20; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f20", 74, 12); return t5;
-#line 312 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 314 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 76 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f21(int64_t h0_a21, int64_t h1_b21) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a21; t2 = ((__INT64_TYPE__)22); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f21", 77, 12); t4 = h1_b21; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f21", 77, 12); return t5;
-#line 318 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 320 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 79 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f22(int64_t h0_a22, int64_t h1_b22) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a22; t2 = ((__INT64_TYPE__)23); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f22", 80, 12); t4 = h1_b22; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f22", 80, 12); return t5;
-#line 324 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 326 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 82 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f23(int64_t h0_a23, int64_t h1_b23) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a23; t2 = ((__INT64_TYPE__)24); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f23", 83, 12); t4 = h1_b23; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f23", 83, 12); return t5;
-#line 330 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 332 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 85 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f24(int64_t h0_a24, int64_t h1_b24) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a24; t2 = ((__INT64_TYPE__)25); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f24", 86, 12); t4 = h1_b24; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f24", 86, 12); return t5;
-#line 336 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 338 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 88 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f25(int64_t h0_a25, int64_t h1_b25) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a25; t2 = ((__INT64_TYPE__)26); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f25", 89, 12); t4 = h1_b25; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f25", 89, 12); return t5;
-#line 342 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 344 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 91 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f26(int64_t h0_a26, int64_t h1_b26) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a26; t2 = ((__INT64_TYPE__)27); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f26", 92, 12); t4 = h1_b26; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f26", 92, 12); return t5;
-#line 348 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 350 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 94 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f27(int64_t h0_a27, int64_t h1_b27) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a27; t2 = ((__INT64_TYPE__)28); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f27", 95, 12); t4 = h1_b27; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f27", 95, 12); return t5;
-#line 354 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 356 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 97 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f28(int64_t h0_a28, int64_t h1_b28) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a28; t2 = ((__INT64_TYPE__)29); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f28", 98, 12); t4 = h1_b28; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f28", 98, 12); return t5;
-#line 360 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 362 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 100 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f29(int64_t h0_a29, int64_t h1_b29) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a29; t2 = ((__INT64_TYPE__)30); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f29", 101, 12); t4 = h1_b29; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f29", 101, 12); return t5;
-#line 366 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 368 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 103 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f30(int64_t h0_a30, int64_t h1_b30) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a30; t2 = ((__INT64_TYPE__)31); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f30", 104, 12); t4 = h1_b30; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f30", 104, 12); return t5;
-#line 372 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 374 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 106 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f31(int64_t h0_a31, int64_t h1_b31) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a31; t2 = ((__INT64_TYPE__)32); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f31", 107, 12); t4 = h1_b31; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f31", 107, 12); return t5;
-#line 378 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 380 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 109 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f32(int64_t h0_a32, int64_t h1_b32) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a32; t2 = ((__INT64_TYPE__)33); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f32", 110, 12); t4 = h1_b32; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f32", 110, 12); return t5;
-#line 384 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 386 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 112 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f33(int64_t h0_a33, int64_t h1_b33) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a33; t2 = ((__INT64_TYPE__)34); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f33", 113, 12); t4 = h1_b33; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f33", 113, 12); return t5;
-#line 390 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 392 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 115 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f34(int64_t h0_a34, int64_t h1_b34) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a34; t2 = ((__INT64_TYPE__)35); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f34", 116, 12); t4 = h1_b34; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f34", 116, 12); return t5;
-#line 396 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 398 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 118 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f35(int64_t h0_a35, int64_t h1_b35) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a35; t2 = ((__INT64_TYPE__)36); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f35", 119, 12); t4 = h1_b35; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f35", 119, 12); return t5;
-#line 402 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 404 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 121 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f36(int64_t h0_a36, int64_t h1_b36) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a36; t2 = ((__INT64_TYPE__)37); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f36", 122, 12); t4 = h1_b36; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f36", 122, 12); return t5;
-#line 408 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 410 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 124 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f37(int64_t h0_a37, int64_t h1_b37) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a37; t2 = ((__INT64_TYPE__)38); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f37", 125, 12); t4 = h1_b37; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f37", 125, 12); return t5;
-#line 414 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 416 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 127 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f38(int64_t h0_a38, int64_t h1_b38) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a38; t2 = ((__INT64_TYPE__)39); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f38", 128, 12); t4 = h1_b38; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f38", 128, 12); return t5;
-#line 420 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 422 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 130 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
 int64_t h_fixedbugs409manyfunctiontypesandalongcfile_f39(int64_t h0_a39, int64_t h1_b39) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a39; t2 = ((__INT64_TYPE__)40); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f39", 131, 12); t4 = h1_b39; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.f39", 131, 12); return t5;
-#line 426 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 428 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 
 #line 133 "tests/golden/run/fixedbugs-409-many-function-types-and-a-long-c-file.hero"
@@ -509,7 +511,7 @@ void h_fixedbugs409manyfunctiontypesandalongcfile_main(void) { int64_t h0_total;
     t431 = h_fixedbugs409manyfunctiontypesandalongcfile_f39; h40_g39 = t431;
     t432 = h0_total; t433 = ((__INT64_TYPE__)39); t434 = ((__INT64_TYPE__)1); t435 = h_fixedbugs409manyfunctiontypesandalongcfile_f39(t433, t434); if (__builtin_add_overflow(t432, t435, &t436)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.main", 214, 13); t437 = h40_g39; t438 = ((__INT64_TYPE__)2); t439 = ((__INT64_TYPE__)39); t440 = t437(t438, t439); if (__builtin_add_overflow(t436, t440, &t441)) hero_panic_overflow_at("fixedbugs-409-many-function-types-and-a-long-c-file.hero", "fixedbugs-409-many-function-types-and-a-long-c-file.main", 214, 13); h0_total = t441;
     t442 = h0_total; hero_print_int(t442); hero_print_end(); return;
-#line 513 "fixedbugs409manyfunctiontypesandalongcfile.c"
+#line 515 "fixedbugs409manyfunctiontypesandalongcfile.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

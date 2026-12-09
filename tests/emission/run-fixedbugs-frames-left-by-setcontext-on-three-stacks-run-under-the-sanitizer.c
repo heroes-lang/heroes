@@ -157,14 +157,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_68c6c2a6, "answer ran for ");
 HERO_STR_STATIC(hero_str_17d3d2b, "the thread's stack (470 is right): ");
 HERO_STR_STATIC(hero_str_cdd28cd, "a coroutine's heap stack (490 is right): ");
 HERO_STR_STATIC(hero_str_53f775e8, "an alternate stack, three deliveries (560 is right): ");
 
-#line 168 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 170 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -274,7 +276,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsframesleftbysetco
 int64_t h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) { hero_thread_guard("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.answer", 22, 12); return t5;
-#line 278 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 280 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer);
@@ -298,7 +300,7 @@ void h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_main(voi
     t1 = HERO_STR_LIT(hero_str_17d3d2b); t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 25, 50}; t4 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kp_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_cdd28cd); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 26, 56}; t8 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t6, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t7)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kp_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_53f775e8); t10 = ((__INT64_TYPE__)6); t11 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 27, 68}; t12 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t10, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t11)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kp_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t12); hero_print_end(); return;
-#line 302 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 304 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

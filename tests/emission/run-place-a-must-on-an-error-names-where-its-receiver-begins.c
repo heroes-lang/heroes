@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_35d19427, "apple");
 HERO_STR_STATIC(hero_str_f1c9872, "pear");
 
-#line 56 "placeamustonanerrornameswhereitsreceiverbegins.c"
+#line 58 "placeamustonanerrornameswhereitsreceiverbegins.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "placeamustonanerrornameswhereitsreceiverbegins.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "placeamustonanerrornameswhereitsreceiverbegins.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -112,14 +114,14 @@ void h_placeamustonanerrornameswhereitsreceiverbegins_main(void);
 #line 4 "tests/golden/run/place-a-must-on-an-error-names-where-its-receiver-begins.hero"
 int64_t h_placeamustonanerrornameswhereitsreceiverbegins_price(HeroMapHeader * h0_prices, HeroStr h1_item) { HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t10, t12, t13; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG HeroStr t2; HERO_NODEBUG int64_t t5, t6, t11; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_prices; t2 = h1_item; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-must-on-an-error-names-where-its-receiver-begins.hero", "place-a-must-on-an-error-names-where-its-receiver-begins.price", 5, 12}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t1, &t2, &hero_here); if (hero_found == ((void *)0)) { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t3.hero_as.hero_ok, hero_found); } } t12 = h3_own3; h3_own3 = t3; h_0opt_e201354_release(&t12); t13 = h2_f0; h_0opt_e201354_retain(&t3); h2_f0 = t3; h_0opt_e201354_release(&t13); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h2_f0; t11 = t10.hero_as.hero_ok;
-#line 116 "placeamustonanerrornameswhereitsreceiverbegins.c"
+#line 118 "placeamustonanerrornameswhereitsreceiverbegins.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t11;
 hero_bb2:
 #line 5 "tests/golden/run/place-a-must-on-an-error-names-where-its-receiver-begins.hero"
     t8 = h2_f0; t9 = t8.hero_as.hero_err;
-#line 123 "placeamustonanerrornameswhereitsreceiverbegins.c"
+#line 125 "placeamustonanerrornameswhereitsreceiverbegins.c"
     hero_panic_must_at(t9, "place-a-must-on-an-error-names-where-its-receiver-begins.hero", "place-a-must-on-an-error-names-where-its-receiver-begins.price", 5, 12);
     hero_unreachable();
 }
@@ -130,7 +132,7 @@ void h_placeamustonanerrornameswhereitsreceiverbegins_main(void) { HeroMapHeader
     t2 = HERO_STR_LIT(hero_str_35d19427); t3 = ((__INT64_TYPE__)30); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-must-on-an-error-names-where-its-receiver-begins.hero", "place-a-must-on-an-error-names-where-its-receiver-begins.main", 9, 5}; hero_map_set_at(&(h0_prices), &t2, &t3, &hero_here); }
     t4 = h0_prices; t5 = HERO_STR_LIT(hero_str_35d19427); t6 = h_placeamustonanerrornameswhereitsreceiverbegins_price(t4, t5); hero_print_int(t6); hero_print_end();
     t7 = h0_prices; t8 = HERO_STR_LIT(hero_str_f1c9872); t9 = h_placeamustonanerrornameswhereitsreceiverbegins_price(t7, t8); hero_print_int(t9); hero_print_end();
-#line 134 "placeamustonanerrornameswhereitsreceiverbegins.c"
+#line 136 "placeamustonanerrornameswhereitsreceiverbegins.c"
     hero_map_release_at(&h0_prices);
     hero_map_release_at(&h1_own1);
     return;

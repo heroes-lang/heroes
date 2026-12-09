@@ -177,7 +177,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3efdc17c, "a file's length a signal interrupts three times is set: ");
 HERO_STR_STATIC(hero_str_384a8217, "a file's permission a signal interrupts three times is set: ");
@@ -186,7 +188,7 @@ HERO_STR_STATIC(hero_str_4450486c, "a file's owner a signal interrupts three tim
 HERO_STR_STATIC(hero_str_17df86ab, "a link's own owner a signal interrupts three times is set: ");
 HERO_STR_STATIC(hero_str_6a580c59, "a volume's space a signal interrupts three times is read: ");
 
-#line 190 "fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts.c"
+#line 192 "fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -234,9 +236,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 242 "fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -262,7 +264,7 @@ void h_fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts_main(void) { 
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.hero", "fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.main", 34, 69}; t13 = eintr_owner(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "eintr_owner"); } t14 = HERO_STR_LIT(hero_str_4450486c); t15 = hero_int_to_str(t13); t31 = h6_own6; h6_own6 = t15; hero_str_decref(t31); t16 = hero_str_concat(t14, t15); t32 = h7_own7; h7_own7 = t16; hero_str_decref(t32); hero_print_str(t16); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.hero", "fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.main", 35, 73}; t17 = eintr_link_owner(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "eintr_link_owner"); } t18 = HERO_STR_LIT(hero_str_17df86ab); t19 = hero_int_to_str(t17); t33 = h8_own8; h8_own8 = t19; hero_str_decref(t33); t20 = hero_str_concat(t18, t19); t34 = h9_own9; h9_own9 = t20; hero_str_decref(t34); hero_print_str(t20); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.hero", "fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.main", 36, 72}; t21 = eintr_space(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "eintr_space"); } t22 = HERO_STR_LIT(hero_str_6a580c59); t23 = hero_int_to_str(t21); t35 = h10_own10; h10_own10 = t23; hero_str_decref(t35); t24 = hero_str_concat(t22, t23); t36 = h11_own11; h11_own11 = t24; hero_str_decref(t36); hero_print_str(t24); hero_print_end();
-#line 266 "fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts.c"
+#line 268 "fixedbugs3116thediskfloorasksagaineachcallasignalinterrupts.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

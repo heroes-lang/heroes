@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2423dad3, "closed, at once");
 HERO_STR_STATIC(hero_str_edaa230, "none");
 
-#line 56 "threadsaboundbelowminusoneaborts.c"
+#line 58 "threadsaboundbelowminusoneaborts.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "threadsaboundbelowminusoneaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "threadsaboundbelowminusoneaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,7 +117,7 @@ void h_threadsaboundbelowminusoneaborts_main(void) { HeroMail * h0_m = {0}; HERO
     t3 = h0_m; t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t4, t5, &t6)) hero_panic_overflow_at("threads-a-bound-below-minus-one-aborts.hero", "threads-a-bound-below-minus-one-aborts.main", 9, 32); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-bound-below-minus-one-aborts.hero", "threads-a-bound-below-minus-one-aborts.main", 9, 11}; t7 = *(h_0opt_f87774a *)__builtin_memset(&t7, 0, sizeof t7); t7.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t3, &t7.hero_as.hero_ok, t6, &hero_here); if (hero_answer != 0) t7 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t32 = h7_own7; h7_own7 = t7; h_0opt_f87774a_release(&t32); t33 = h1_f0; h_0opt_f87774a_retain(&t7); h1_f0 = t7; h_0opt_f87774a_release(&t33); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h1_f0; t13 = t12.hero_as.hero_ok; t34 = h2_r0; hero_str_incref(t13); h2_r0 = t13; hero_str_decref(t34); goto hero_bb3; hero_bb2: t14 = HERO_STR_LIT(hero_str_2423dad3); t35 = h2_r0; hero_str_incref(t14); h2_r0 = t14; hero_str_decref(t35); goto hero_bb3; hero_bb3: t15 = h2_r0; hero_print_str(t15); hero_print_end();
     t16 = ((__INT64_TYPE__)0); t17 = ((__INT64_TYPE__)5); if (__builtin_sub_overflow(t16, t17, &t18)) hero_panic_overflow_at("threads-a-bound-below-minus-one-aborts.hero", "threads-a-bound-below-minus-one-aborts.main", 10, 12); h3_wait = t18;
     t19 = h0_m; t20 = h3_wait; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-bound-below-minus-one-aborts.hero", "threads-a-bound-below-minus-one-aborts.main", 11, 11}; t21 = *(h_0opt_f87774a *)__builtin_memset(&t21, 0, sizeof t21); t21.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t19, &t21.hero_as.hero_ok, t20, &hero_here); if (hero_answer != 0) t21 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t36 = h8_own8; h8_own8 = t21; h_0opt_f87774a_release(&t36); t37 = h4_f1; h_0opt_f87774a_retain(&t21); h4_f1 = t21; h_0opt_f87774a_release(&t37); t22 = h4_f1; t23 = t22.hero_tag; t24 = ((__INT64_TYPE__)0); t25 = t23 == t24; if (t25) goto hero_bb4; else goto hero_bb5; hero_bb4: t26 = h4_f1; t27 = t26.hero_as.hero_ok; t38 = h5_r1; hero_str_incref(t27); h5_r1 = t27; hero_str_decref(t38); goto hero_bb6; hero_bb5: t28 = HERO_STR_LIT(hero_str_edaa230); t39 = h5_r1; hero_str_incref(t28); h5_r1 = t28; hero_str_decref(t39); goto hero_bb6; hero_bb6: t29 = h5_r1; hero_print_str(t29); hero_print_end();
-#line 119 "threadsaboundbelowminusoneaborts.c"
+#line 121 "threadsaboundbelowminusoneaborts.c"
     hero_mail_release_at(&h0_m);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_r0);

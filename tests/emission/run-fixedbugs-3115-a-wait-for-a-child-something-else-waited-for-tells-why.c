@@ -165,13 +165,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_71e7f7f8, "the wait for a child something else waited for first fails, its reason told, and the same asked again: ");
 HERO_STR_STATIC(hero_str_5ce8861e, "its state looked at, waited for, heeded, and its time asked fail the same: ");
 HERO_STR_STATIC(hero_str_1ecf4042, "the reason's words name the child and the cause: ");
 
-#line 175 "fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy.c"
+#line 177 "fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -219,9 +221,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 227 "fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -248,7 +250,7 @@ void h_fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy_main(void) { HE
 #line 29
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3115-a-wait-for-a-child-something-else-waited-for-tells-why.hero", "fixedbugs-3115-a-wait-for-a-child-something-else-waited-for-tells-why.main", 29, 89}; t5 = lost_looks(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lost_looks"); } t6 = HERO_STR_LIT(hero_str_5ce8861e); t7 = hero_int_to_str(t5); t15 = h2_own2; h2_own2 = t7; hero_str_decref(t15); t8 = hero_str_concat(t6, t7); t16 = h3_own3; h3_own3 = t8; hero_str_decref(t16); hero_print_str(t8); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3115-a-wait-for-a-child-something-else-waited-for-tells-why.hero", "fixedbugs-3115-a-wait-for-a-child-something-else-waited-for-tells-why.main", 30, 63}; t9 = lost_words(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lost_words"); } t10 = HERO_STR_LIT(hero_str_1ecf4042); t11 = hero_int_to_str(t9); t17 = h4_own4; h4_own4 = t11; hero_str_decref(t17); t12 = hero_str_concat(t10, t11); t18 = h5_own5; h5_own5 = t12; hero_str_decref(t18); hero_print_str(t12); hero_print_end();
-#line 252 "fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy.c"
+#line 254 "fixedbugs3115awaitforachildsomethingelsewaitedfortellswhy.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

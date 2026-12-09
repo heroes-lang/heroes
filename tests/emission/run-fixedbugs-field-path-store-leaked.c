@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugsfieldpathstoreleaked.c"
+#line 55 "fixedbugsfieldpathstoreleaked.c"
 typedef struct h_fixedbugsfieldpathstoreleaked_Row {
     HeroArrayHeader * f_cells;
 } h_fixedbugsfieldpathstoreleaked_Row;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugsfieldpathstoreleaked.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugsfieldpathstoreleaked.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugsfieldpathstoreleaked_0Row_retain(const h_fixedbugsfieldpathstoreleaked_Row *hero_v);
@@ -140,7 +142,7 @@ void h_fixedbugsfieldpathstoreleaked_main(void) { h_fixedbugsfieldpathstoreleake
 #line 49
     t42 = h1_q.f_right; t63 = h1_q.f_right; h_fixedbugsfieldpathstoreleaked_0Row_retain(&t42); h1_q.f_right = t42; h_fixedbugsfieldpathstoreleaked_0Row_release(&t63);
     t43 = h1_q.f_right.f_cells; t44 = ((void)(t43 == ((void *)0) ? ((void)hero_array_len(t43), hero_unreachable()) : (void)0), t43->len); hero_print_int(t44); hero_print_end();
-#line 144 "fixedbugsfieldpathstoreleaked.c"
+#line 146 "fixedbugsfieldpathstoreleaked.c"
     h_fixedbugsfieldpathstoreleaked_0Row_release(hero_slot_escape(&h0_p));
     h_fixedbugsfieldpathstoreleaked_0Pair_release(hero_slot_escape(&h1_q));
     hero_array_release_at(&h2_own2);

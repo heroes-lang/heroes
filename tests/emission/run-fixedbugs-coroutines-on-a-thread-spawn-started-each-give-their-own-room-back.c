@@ -167,12 +167,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7fbc0688, "thread: ");
 HERO_STR_STATIC(hero_str_62899de7, " main: ");
 
-#line 176 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 178 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E0 {
     int64_t f_x;
@@ -288,9 +290,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 294 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 296 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_0E0_eq(const h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E0 *hero_a, const h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E0 *hero_b);
@@ -435,7 +437,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinesonathreadspawnstartedeac
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 439 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 441 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 }
 #undef t38
 
@@ -467,7 +469,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinesonathreadspawnstartedeac
     h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_h1_v4 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t2 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t3 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t4 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t5 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t6 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t7 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t8 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t9 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *const hero_big_t10 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E4)); HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *const hero_big_t11 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 471 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 473 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 }
 #undef h1_v4
 #undef t2
@@ -497,7 +499,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinesonathreadspawnstarted
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.run", 92, 5}; (void)hero_ccd_h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_cr_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h0_k; t6 = ((__INT64_TYPE__)20); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.run", 93, 12); h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_e5(&t8, t7); h2_w = t8;
     t9 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; t10 = h2_w.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.run", 94, 12); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h2_w); hero_frame_give(hero_big_h1_v); return t11;
-#line 501 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 503 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 }
 #undef h1_v
 #undef h2_w
@@ -534,7 +536,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinesonathreadspawnstarted
     t7 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.worker", 100, 9}; t8 = hero_ccd_h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_cr_resume(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h2_a = t8;
     t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.worker", 101, 9}; t10 = hero_ccd_h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_cr_resume(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h3_b = t10;
     t11 = h2_a; t12 = ((__INT64_TYPE__)1000); if (__builtin_mul_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.worker", 102, 12); t14 = h3_b; if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.worker", 102, 12); t16 = h1_held.f_c.f_c.f_c.f_c.f_c.f_x; if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.worker", 102, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_held); return t17;
-#line 538 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 540 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 }
 #undef h1_held
 #undef t2
@@ -565,7 +567,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinesonathreadspawnstartedeac
     h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *const hero_big_h0_mine = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5)); HERO_NODEBUG int64_t t1, t5, t6, t7, t9; HERO_NODEBUG h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *const hero_big_t2 = (h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_E5)); HERO_NODEBUG HeroStr t3, t8; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_e5(&t2, t1); h0_mine = t2;
     t3 = HERO_STR_LIT(hero_str_7fbc0688); t4 = h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_worker; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.main", 106, 48}; t6 = hero_ccd_h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.main", 106, 23}; t7 = hero_ccd_h_fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback_hero_thread_join(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t8 = HERO_STR_LIT(hero_str_62899de7); t9 = h0_mine.f_d.f_d.f_d.f_d.f_d.f_x; hero_print_str(t3); hero_print_int(t7); hero_print_str(t8); hero_print_int(t9); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_mine); return;
-#line 569 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
+#line 571 "fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback.c"
 }
 #undef h0_mine
 #undef t2

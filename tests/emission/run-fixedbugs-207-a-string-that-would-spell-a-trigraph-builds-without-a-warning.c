@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1c27090a, "a constant?\?!");
 HERO_STR_STATIC(hero_str_eabaa9c, "m?\?)");
@@ -58,7 +60,7 @@ HERO_STR_STATIC(hero_str_2ac84c6f, "an f literal's text?\?)");
 HERO_STR_STATIC(hero_str_109f9c, "?\?(");
 HERO_STR_STATIC(hero_str_e670f6a, "k?\?-");
 
-#line 62 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
+#line 64 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -119,7 +121,7 @@ void h_fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning_main(void
 #line 19 "tests/golden/run/fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.hero"
 HeroStr h_fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning_SPELLED(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1c27090a);
-#line 123 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
+#line 125 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -132,7 +134,7 @@ int64_t h_fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning_kind(H
     t4 = hero_str_eq(t2, t3); if (t4) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t5 = ((__INT64_TYPE__)1); h2_ret0 = t5; goto hero_bb5; hero_bb3: goto hero_bb4; hero_bb4:
     t6 = ((__INT64_TYPE__)2); h2_ret0 = t6; goto hero_bb5; hero_bb5:
-#line 136 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
+#line 138 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
     t7 = h2_ret0;
     hero_str_release_at(&h1_s0);
     return t7;
@@ -150,7 +152,7 @@ void h_fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning_main(void
     t15 = HERO_STR_LIT(hero_str_eabaa9c); t16 = h_fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning_kind(t15); hero_print_int(t16); hero_print_end();
     t17 = HERO_STR_LIT(hero_str_e670f6a); t18 = ((__INT64_TYPE__)3); t19 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.hero", "fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.main", 36, 9}; hero_map_put_at(t19, &t17, &t18, &hero_here); } t35 = h7_own7; h7_own7 = t19; hero_map_decref(t35); t36 = h1_m; hero_map_incref(t19); h1_m = t19; hero_map_decref(t36);
     t20 = h1_m; t21 = HERO_STR_LIT(hero_str_e670f6a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.hero", "fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.main", 37, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t20, &t21, &hero_here); if (hero_found == ((void *)0)) { t22 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t22 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t22.hero_as.hero_ok, hero_found); } } t37 = h8_own8; h8_own8 = t22; h_0opt_e201354_release(&t37); t38 = h2_f0; h_0opt_e201354_retain(&t22); h2_f0 = t22; h_0opt_e201354_release(&t38); t23 = h2_f0; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb1; else goto hero_bb2; hero_bb1: t29 = h2_f0; t30 = t29.hero_as.hero_ok; hero_print_int(t30); hero_print_end();
-#line 154 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
+#line 156 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
     hero_map_release_at(&h1_m);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     hero_str_release_at(&h3_own3);
@@ -163,7 +165,7 @@ void h_fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning_main(void
 hero_bb2:
 #line 37 "tests/golden/run/fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.hero"
     t27 = h2_f0; t28 = t27.hero_as.hero_err;
-#line 167 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
+#line 169 "fixedbugs207astringthatwouldspellatrigraphbuildswithoutawarning.c"
     hero_panic_must_at(t28, "fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.hero", "fixedbugs-207-a-string-that-would-spell-a-trigraph-builds-without-a-warning.main", 37, 11);
     hero_unreachable();
 }

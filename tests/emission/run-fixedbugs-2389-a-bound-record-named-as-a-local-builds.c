@@ -169,7 +169,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -220,9 +222,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 226 "fixedbugs2389aboundrecordnamedasalocalbuilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 228 "fixedbugs2389aboundrecordnamedasalocalbuilds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasalocalbuilds_0h0_p_eq(const hero_bound_type_h0_p *hero_a, const hero_bound_type_h0_p *hero_b);
@@ -254,7 +256,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs2389aboundrecordnamedasalocalbuilds_main(void) { hero_bound_type_h0_p h0_p; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG hero_bound_type_h0_p t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)42); t2 = (hero_bound_type_h0_p){.a = t1}; h0_p = t2; hero_pad_fill(&h0_p, sizeof(hero_bound_type_h0_p), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-local-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-local-builds.main", 17, 11}; t4 = geth(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "geth"); } hero_print_int(t4); hero_print_end(); return;
-#line 258 "fixedbugs2389aboundrecordnamedasalocalbuilds.c"
+#line 260 "fixedbugs2389aboundrecordnamedasalocalbuilds.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasalocalbuilds_0h0_p_eq(const hero_bound_type_h0_p *hero_a, const hero_bound_type_h0_p *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

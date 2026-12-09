@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_724db1e0, "stars");
 HERO_STR_STATIC(hero_str_75f7c07a, "line ");
@@ -61,7 +63,7 @@ HERO_STR_STATIC(hero_str_eb4aad8, "map ");
 HERO_STR_STATIC(hero_str_6f33a5d2, " and nested ");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 65 "interpolationholesandbraces.c"
+#line 67 "interpolationholesandbraces.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "interpolationholesandbraces.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "interpolationholesandbraces.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -130,7 +132,7 @@ void h_interpolationholesandbraces_main(void) { int64_t h0_n; HeroStr h1_word = 
     t47 = 0x1.4p+1; h4_x = t47;
     t48 = true; h5_flag = t48;
     t49 = h4_x; t50 = h5_flag; t51 = ((__INT64_TYPE__)97); t52 = hero_f64_to_str(t49); t80 = h22_own22; h22_own22 = t52; hero_str_decref(t80); t53 = HERO_STR_LIT(hero_str_20); t54 = hero_bool_to_str(t50); t81 = h23_own23; h23_own23 = t54; hero_str_decref(t81); t55 = HERO_STR_LIT(hero_str_20); t56 = hero_int_to_str(t51); t82 = h24_own24; h24_own24 = t56; hero_str_decref(t82); t57 = hero_str_concat(t52, t53); t83 = h25_own25; h25_own25 = t57; hero_str_decref(t83); t58 = hero_str_concat(t57, t54); t84 = h26_own26; h26_own26 = t58; hero_str_decref(t84); t59 = hero_str_concat(t58, t55); t85 = h27_own27; h27_own27 = t59; hero_str_decref(t85); t60 = hero_str_concat(t59, t56); t86 = h28_own28; h28_own28 = t60; hero_str_decref(t86); hero_print_str(t60); hero_print_end();
-#line 134 "interpolationholesandbraces.c"
+#line 136 "interpolationholesandbraces.c"
     hero_str_release_at(&h1_word);
     hero_map_release_at(&h2_m);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -161,7 +163,7 @@ void h_interpolationholesandbraces_main(void) { int64_t h0_n; HeroStr h1_word = 
 hero_bb2:
 #line 22 "tests/golden/run/interpolation-holes-and-braces.hero"
     t33 = h3_f0; t34 = t33.hero_as.hero_err;
-#line 165 "interpolationholesandbraces.c"
+#line 167 "interpolationholesandbraces.c"
     hero_panic_must_at(t34, "interpolation-holes-and-braces.hero", "interpolation-holes-and-braces.main", 22, 18);
     hero_unreachable();
 }

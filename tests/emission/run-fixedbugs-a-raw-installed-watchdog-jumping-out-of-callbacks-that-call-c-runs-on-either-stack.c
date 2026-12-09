@@ -165,13 +165,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_69dca954, "on the thread's own stack ");
 HERO_STR_STATIC(hero_str_6d7ae6aa, "on an alternate stack ");
 HERO_STR_STATIC(hero_str_7479332e, "after a jump this runtime never sees ");
 
-#line 175 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 177 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -320,7 +322,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsarawinstalledwatc
 #line 34 "tests/golden/run/fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero"
 int64_t h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched(int64_t h0_n) { hero_thread_guard("fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.touched"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.touched", 35, 12}; t2 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_touch(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_touch"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.touched", 35, 12); return t4;
-#line 324 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 326 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched);
@@ -351,7 +353,7 @@ int64_t h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneith
     t23 = h2_i; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.spin", 45, 13); h2_i = t25; goto hero_bb1; hero_bb3:
 #line 47
     t26 = h1_x; t27 = ((__INT64_TYPE__)255); t28 = t26 & t27; return t28;
-#line 355 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 357 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin);
@@ -375,7 +377,7 @@ void h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneithers
     t1 = HERO_STR_LIT(hero_str_69dca954); t2 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched; t3 = ((__INT64_TYPE__)10000); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.main", 50, 41}; t5 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_6d7ae6aa); t7 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched; t8 = ((__INT64_TYPE__)10000); t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.main", 51, 37}; t10 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t10); hero_print_end();
     t11 = HERO_STR_LIT(hero_str_7479332e); t12 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin; t13 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched; t14 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.main", 52, 52}; t15 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_unseen_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12), (h_0fn_48ac9712)hero_callback_of((void (*)(void))t13), t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_unseen_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t11); hero_print_int(t15); hero_print_end(); return;
-#line 379 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 381 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

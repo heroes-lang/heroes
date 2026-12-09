@@ -165,13 +165,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3ee900a3, "calling C through its door ");
 HERO_STR_STATIC(hero_str_1f8328, "calling C that calls back ");
 HERO_STR_STATIC(hero_str_54541ed9, "an alarm inside a handler ");
 
-#line 175 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
+#line 177 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -327,7 +329,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsajumpoutofahandle
 int64_t h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_twice(int64_t h0_n) { hero_thread_guard("fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.twice"); int64_t h1_a; HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.twice", 39, 9}; t2 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_touch(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_touch"); hero_unwind_returned(__builtin_frame_address(0)); } h1_a = t2;
     t3 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.twice", 40, 12}; t4 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_touch(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_touch"); hero_unwind_returned(__builtin_frame_address(0)); } return t4;
-#line 331 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
+#line 333 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_twice);
@@ -349,7 +351,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 42 "tests/golden/run/fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero"
 int64_t h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_inner(int64_t h0_n) { hero_thread_guard("fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.inner"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.inner", 43, 12}; t2 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_touch(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_touch"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.inner", 43, 12); return t4;
-#line 353 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
+#line 355 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_inner);
@@ -371,7 +373,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 45 "tests/golden/run/fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero"
 int64_t h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_outer(int64_t h0_n) { hero_thread_guard("fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.outer"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_inner; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.outer", 46, 25}; t3 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_nest((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_nest"); hero_unwind_returned(__builtin_frame_address(0)); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.outer", 46, 12}; t4 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_touch(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_touch"); hero_unwind_returned(__builtin_frame_address(0)); } return t4;
-#line 375 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
+#line 377 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_outer);
@@ -395,7 +397,7 @@ void h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_main(
     t1 = HERO_STR_LIT(hero_str_3ee900a3); t2 = h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_twice; t3 = ((__INT64_TYPE__)10000); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.main", 49, 42}; t5 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_1f8328); t7 = h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_outer; t8 = ((__INT64_TYPE__)10000); t9 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.main", 50, 41}; t10 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t10); hero_print_end();
     t11 = HERO_STR_LIT(hero_str_54541ed9); t12 = h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_twice; t13 = ((__INT64_TYPE__)10000); t14 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.hero", "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.main", 51, 41}; t15 = hero_ccd_h_fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback_jgb_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12), t13, t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jgb_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t11); hero_print_int(t15); hero_print_end(); return;
-#line 399 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
+#line 401 "fixedbugsajumpoutofahandlerinterruptingacallbackgivesitsrecordsback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

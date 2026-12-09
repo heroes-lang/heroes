@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_21, "!");
 
-#line 55 "fixedbugs540areleaseinsidealinekeepstheline.c"
+#line 57 "fixedbugs540areleaseinsidealinekeepstheline.c"
 typedef struct h_fixedbugs540areleaseinsidealinekeepstheline_Box {
     HeroStr f_s;
 } h_fixedbugs540areleaseinsidealinekeepstheline_Box;
@@ -91,9 +93,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 97 "fixedbugs540areleaseinsidealinekeepstheline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 99 "fixedbugs540areleaseinsidealinekeepstheline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs540areleaseinsidealinekeepstheline_0Box_retain(const h_fixedbugs540areleaseinsidealinekeepstheline_Box *hero_v);
@@ -127,7 +129,7 @@ HeroStr h_fixedbugs540areleaseinsidealinekeepstheline_greet(int64_t h0_n) { Hero
     t10 = h2_b; h3_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 22
     t9 = h1_a; h3_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 131 "fixedbugs540areleaseinsidealinekeepstheline.c"
+#line 133 "fixedbugs540areleaseinsidealinekeepstheline.c"
     t11 = h3_ret0;
     hero_str_incref(t11);
     hero_str_release_at(&h1_a);
@@ -141,7 +143,7 @@ HeroStr h_fixedbugs540areleaseinsidealinekeepstheline_greet(int64_t h0_n) { Hero
 h_fixedbugs540areleaseinsidealinekeepstheline_Box h_fixedbugs540areleaseinsidealinekeepstheline_keep(HeroStr h0_s) { h_fixedbugs540areleaseinsidealinekeepstheline_Box h1_b = {0}; HERO_NODEBUG h_fixedbugs540areleaseinsidealinekeepstheline_Box h2_own2 = {0}, t2, t3, t4, t5; HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; hero_str_incref(t1); t2 = (h_fixedbugs540areleaseinsidealinekeepstheline_Box){.f_s = t1}; t4 = h2_own2; h2_own2 = t2; h_fixedbugs540areleaseinsidealinekeepstheline_0Box_release(&t4); t5 = h1_b; h_fixedbugs540areleaseinsidealinekeepstheline_0Box_retain(&t2); h1_b = t2; h_fixedbugs540areleaseinsidealinekeepstheline_0Box_release(&t5);
     t3 = h1_b;
-#line 145 "fixedbugs540areleaseinsidealinekeepstheline.c"
+#line 147 "fixedbugs540areleaseinsidealinekeepstheline.c"
     h_fixedbugs540areleaseinsidealinekeepstheline_0Box_retain(&t3);
     h_fixedbugs540areleaseinsidealinekeepstheline_0Box_release(hero_slot_escape(&h1_b));
     h_fixedbugs540areleaseinsidealinekeepstheline_0Box_release(hero_slot_escape(&h2_own2));
@@ -152,7 +154,7 @@ h_fixedbugs540areleaseinsidealinekeepstheline_Box h_fixedbugs540areleaseinsideal
 void h_fixedbugs540areleaseinsidealinekeepstheline_main(void) { HeroStr h0_s = {0}; HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t3, t4, t6, t7, t8; HERO_NODEBUG h_fixedbugs540areleaseinsidealinekeepstheline_Box h2_own2 = {0}, t5, t9; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = h_fixedbugs540areleaseinsidealinekeepstheline_greet(t1); t7 = h1_own1; h1_own1 = t2; hero_str_decref(t7); t8 = h0_s; hero_str_incref(t2); h0_s = t2; hero_str_decref(t8);
     t3 = h0_s; t4 = h0_s; t5 = h_fixedbugs540areleaseinsidealinekeepstheline_keep(t4); t9 = h2_own2; h2_own2 = t5; h_fixedbugs540areleaseinsidealinekeepstheline_0Box_release(&t9); t6 = t5.f_s; hero_print_str(t3); hero_print_str(t6); hero_print_end();
-#line 156 "fixedbugs540areleaseinsidealinekeepstheline.c"
+#line 158 "fixedbugs540areleaseinsidealinekeepstheline.c"
     hero_str_release_at(&h0_s);
     hero_str_release_at(&h1_own1);
     h_fixedbugs540areleaseinsidealinekeepstheline_0Box_release(hero_slot_escape(&h2_own2));

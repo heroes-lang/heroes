@@ -167,14 +167,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_37b0edc2, "held by a thread ");
 HERO_STR_STATIC(hero_str_30662d3c, "the system refused to wait for the thread's end");
 HERO_STR_STATIC(hero_str_33a6a804, "started ");
 HERO_STR_STATIC(hero_str_67751939, ", finished late, never joined");
 
-#line 178 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
+#line 180 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -329,7 +331,7 @@ int64_t h_fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitse
     t3 = HERO_STR_LIT(hero_str_37b0edc2); t4 = h0_n; t5 = hero_int_to_str(t4); t10 = h2_own2; h2_own2 = t5; hero_str_decref(t10); t6 = hero_str_concat(t3, t5); t11 = h3_own3; h3_own3 = t6; hero_str_decref(t11); t12 = h1_word; hero_str_incref(t6); h1_word = t6; hero_str_decref(t12);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2863-a-thread-that-ends-late-is-told-finished-once-main-has-waited-for-its-end.hero", "fixedbugs-2863-a-thread-that-ends-late-is-told-finished-once-main-has-waited-for-its-end.late", 23, 9}; (void)hero_ccd_h_fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend_worker_reached(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "worker_reached"); }
     t8 = h1_word; t9 = hero_str_len(t8);
-#line 333 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
+#line 335 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -361,7 +363,7 @@ void h_fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend_
     t8 = HERO_STR_LIT(hero_str_33a6a804); t9 = h0_handle; t10 = HERO_STR_LIT(hero_str_67751939); hero_print_str(t8); hero_print_int(t9); hero_print_str(t10); hero_print_end(); return; hero_bb2:
 #line 30
     t7 = HERO_STR_LIT(hero_str_30662d3c); hero_print_str(t7); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 365 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
+#line 367 "fixedbugs2863athreadthatendslateistoldfinishedoncemainhaswaitedforitsend.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

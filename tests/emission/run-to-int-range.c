@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "tointrange.c"
+#line 55 "tointrange.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "tointrange.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "tointrange.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -111,7 +113,7 @@ void h_tointrange_main(void) { HERO_NODEBUG h_0opt_e201354 h0_f0 = {0}, h1_f1 = 
     t11 = 0x1.8p+0; t12 = -t11; if (hero_f64_fits_int(t12)) { t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t12)}; } else { t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t59 = h7_own7; h7_own7 = t13; h_0opt_e201354_release(&t59); t60 = h1_f1; h_0opt_e201354_retain(&t13); h1_f1 = t13; h_0opt_e201354_release(&t60); t14 = h1_f1; t15 = t14.hero_tag; t16 = ((__INT64_TYPE__)0); t17 = t15 == t16; if (t17) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 20
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 115 "tointrange.c"
+#line 117 "tointrange.c"
     hero_panic_must_at(t8, "to-int-range.hero", "to-int-range.main", 20, 11);
     hero_unreachable();
 hero_bb3:
@@ -120,7 +122,7 @@ hero_bb3:
     t22 = 0x1.fffffffffffffp+62; if (hero_f64_fits_int(t22)) { t23 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t22)}; } else { t23 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t61 = h8_own8; h8_own8 = t23; h_0opt_e201354_release(&t61); t62 = h2_f2; h_0opt_e201354_retain(&t23); h2_f2 = t23; h_0opt_e201354_release(&t62); t24 = h2_f2; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 21
     t18 = h1_f1; t19 = t18.hero_as.hero_err;
-#line 124 "tointrange.c"
+#line 126 "tointrange.c"
     hero_panic_must_at(t19, "to-int-range.hero", "to-int-range.main", 21, 11);
     hero_unreachable();
 hero_bb5:
@@ -130,14 +132,14 @@ hero_bb5:
     t38 = 0x1p+63; t39 = -t38; if (hero_f64_fits_int(t39)) { t40 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t39)}; } else { t40 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t65 = h10_own10; h10_own10 = t40; h_0opt_e201354_release(&t65); t66 = h4_f4; h_0opt_e201354_retain(&t40); h4_f4 = t40; h_0opt_e201354_release(&t66); t41 = h4_f4; t42 = t41.hero_tag; t43 = ((__INT64_TYPE__)0); t44 = t42 == t43; if (t44) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 22
     t28 = h2_f2; t29 = t28.hero_as.hero_err;
-#line 134 "tointrange.c"
+#line 136 "tointrange.c"
     hero_panic_must_at(t29, "to-int-range.hero", "to-int-range.main", 22, 11);
     hero_unreachable();
 hero_bb7:
 #line 24 "tests/golden/run/to-int-range.hero"
     t47 = h4_f4; t48 = t47.hero_as.hero_ok; hero_print_int(t48); hero_print_end();
     t49 = 0x0p+0; t50 = 0x0p+0; t51 = t49 / t50; if (hero_f64_fits_int(t51)) { t52 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t51)}; } else { t52 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t67 = h11_own11; h11_own11 = t52; h_0opt_e201354_release(&t67); t68 = h5_f5; h_0opt_e201354_retain(&t52); h5_f5 = t52; h_0opt_e201354_release(&t68); t53 = h5_f5; t54 = t53.hero_tag; t55 = ((__INT64_TYPE__)1); t56 = t54 == t55; hero_print_bool(t56); hero_print_end();
-#line 141 "tointrange.c"
+#line 143 "tointrange.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_f0));
     h_0opt_e201354_release(hero_slot_escape(&h1_f1));
     h_0opt_e201354_release(hero_slot_escape(&h2_f2));
@@ -154,7 +156,7 @@ hero_bb7:
 hero_bb8:
 #line 24 "tests/golden/run/to-int-range.hero"
     t45 = h4_f4; t46 = t45.hero_as.hero_err;
-#line 158 "tointrange.c"
+#line 160 "tointrange.c"
     hero_panic_must_at(t46, "to-int-range.hero", "to-int-range.main", 24, 11);
     hero_unreachable();
 }

@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "functions.c"
+#line 55 "functions.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "functions.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "functions.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,7 +117,7 @@ _Bool h_functions_is_even(int64_t h0_n) { HERO_NODEBUG _Bool h1_ret0, t3, t4, t8
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("functions.hero", "functions.is_even", 9, 19); t8 = h_functions_is_odd(t7); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 8
     t4 = true; h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 119 "functions.c"
+#line 121 "functions.c"
     t9 = h1_ret0;
     return t9;
 }
@@ -127,7 +129,7 @@ _Bool h_functions_is_odd(int64_t h0_n) { HERO_NODEBUG _Bool h1_ret0, t3, t4, t8,
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("functions.hero", "functions.is_odd", 14, 20); t8 = h_functions_is_even(t7); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 13
     t4 = false; h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 131 "functions.c"
+#line 133 "functions.c"
     t9 = h1_ret0;
     return t9;
 }
@@ -137,7 +139,7 @@ void h_functions_main(void) { HERO_NODEBUG int64_t t1, t3, t5, t6; HERO_NODEBUG 
     t1 = ((__INT64_TYPE__)10); t2 = h_functions_is_even(t1); hero_print_bool(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)10); t4 = h_functions_is_odd(t3); hero_print_bool(t4); hero_print_end();
     t5 = ((__INT64_TYPE__)10); t6 = h_functions_fib(t5); hero_print_int(t6); hero_print_end(); return;
-#line 141 "functions.c"
+#line 143 "functions.c"
 }
 
 #line 21 "tests/golden/run/functions.hero"
@@ -147,7 +149,7 @@ int64_t h_functions_fib(int64_t h0_n) { HERO_NODEBUG int64_t h1_ret0, t1, t2, t4
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("functions.hero", "functions.fib", 24, 16); t8 = h_functions_fib(t7); t9 = h0_n; t10 = ((__INT64_TYPE__)2); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("functions.hero", "functions.fib", 24, 29); t12 = h_functions_fib(t11); if (__builtin_add_overflow(t8, t12, &t13)) hero_panic_overflow_at("functions.hero", "functions.fib", 24, 12); h1_ret0 = t13; goto hero_bb4; hero_bb2:
 #line 23
     t4 = h0_n; h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 151 "functions.c"
+#line 153 "functions.c"
     t14 = h1_ret0;
     return t14;
 }

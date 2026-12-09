@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs2682okofaunitafunctionvalueanswered.c"
+#line 55 "fixedbugs2682okofaunitafunctionvalueanswered.c"
 typedef void (*h_0fn_294870dd)(void);
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
@@ -86,9 +88,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 92 "fixedbugs2682okofaunitafunctionvalueanswered.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 94 "fixedbugs2682okofaunitafunctionvalueanswered.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -111,13 +113,13 @@ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682okofaunitafunctionvalueanswered_0call_
 #line 14 "tests/golden/run/fixedbugs-2682-ok-of-a-unit-a-function-value-answered.hero"
 void h_fixedbugs2682okofaunitafunctionvalueanswered_noop(void) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     return;
-#line 115 "fixedbugs2682okofaunitafunctionvalueanswered.c"
+#line 117 "fixedbugs2682okofaunitafunctionvalueanswered.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-2682-ok-of-a-unit-a-function-value-answered.hero"
 void h_fixedbugs2682okofaunitafunctionvalueanswered_main(void) { HERO_NODEBUG h_0opt_a8ea2 h0_f0 = {0}, h1_own1 = {0}, t2, t3, t7, t8; HERO_NODEBUG h_0fn_294870dd t1; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG _Bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2682okofaunitafunctionvalueanswered_noop; t2 = h_fixedbugs2682okofaunitafunctionvalueanswered_0call_14a1(t1); t7 = h1_own1; h1_own1 = t2; h_0opt_a8ea2_release(&t7); t8 = h0_f0; h_0opt_a8ea2_retain(&t2); h0_f0 = t2; h_0opt_a8ea2_release(&t8); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)1); t6 = t4 == t5; hero_print_bool(t6); hero_print_end();
-#line 121 "fixedbugs2682okofaunitafunctionvalueanswered.c"
+#line 123 "fixedbugs2682okofaunitafunctionvalueanswered.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_own1));
     return;
@@ -127,7 +129,7 @@ void h_fixedbugs2682okofaunitafunctionvalueanswered_main(void) { HERO_NODEBUG h_
 /* call<()> */ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682okofaunitafunctionvalueanswered_0call_14a1(h_0fn_294870dd h0_f) { HERO_NODEBUG h_0opt_a8ea2 h2_own2 = {0}, t4, t5; HERO_NODEBUG h_0fn_294870dd t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t1();
     t4 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t5 = h2_own2; h2_own2 = t4; h_0opt_a8ea2_release(&t5);
-#line 131 "fixedbugs2682okofaunitafunctionvalueanswered.c"
+#line 133 "fixedbugs2682okofaunitafunctionvalueanswered.c"
     h_0opt_a8ea2_retain(&t4);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
     return t4;

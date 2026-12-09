@@ -170,7 +170,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct fixedbugs_2286_small (*h_0fn_42b7cb7f)(int64_t);
@@ -223,9 +225,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 231 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_0Small_eq(const struct fixedbugs_2286_small *hero_a, const struct fixedbugs_2286_small *hero_b);
@@ -288,7 +290,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286thethunkofaconvertedfunctionis
 #line 15
     hero_thread_guard("fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.make"); HERO_NODEBUG int64_t t1; HERO_NODEBUG struct fixedbugs_2286_small *const hero_big_t2 = (struct fixedbugs_2286_small *)hero_frame_take(sizeof(struct fixedbugs_2286_small)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct fixedbugs_2286_small *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
-#line 292 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
+#line 294 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
 }
 #undef t2
 
@@ -317,7 +319,7 @@ __attribute__((__unused__)) struct fixedbugs_2286_small hero_value_h_fixedbugs22
 #line 18 "tests/golden/emit/fixedbugs-2286-the-thunk-of-a-converted-function-is-asserted-against-its-value.hero"
 void h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_main(void) { HERO_NODEBUG h_0fn_42b7cb7f t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make; t2 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-the-thunk-of-a-converted-function-is-asserted-against-its-value.hero", "fixedbugs-2286-the-thunk-of-a-converted-function-is-asserted-against-its-value.main", 19, 11}; t3 = hero_ccd_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_fixedbugs_2286_apply((h_0fn_42b7cb7f)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2286_apply"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end(); return;
-#line 321 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
+#line 323 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_0Small_eq(const struct fixedbugs_2286_small *hero_a, const struct fixedbugs_2286_small *hero_b) {
     hero_panic("h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_0Small_eq: a partial record has no structural equality");

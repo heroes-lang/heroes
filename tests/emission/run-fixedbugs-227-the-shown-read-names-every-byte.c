@@ -166,7 +166,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7d88d4f7, "build/heroes-golden-shown-not-text.bin");
 HERO_STR_STATIC(hero_str_1e3ef7a5, "build/heroes-golden-shown-text.txt");
@@ -181,7 +183,7 @@ HERO_STR_STATIC(hero_str_391e7e27, " bytes");
 HERO_STR_STATIC(hero_str_2fccf3e5, "cannot build the fixture");
 HERO_STR_STATIC(hero_str_49656b13, "build/heroes-golden-shown-no-such-file");
 
-#line 185 "fixedbugs227theshownreadnameseverybyte.c"
+#line 187 "fixedbugs227theshownreadnameseverybyte.c"
 typedef struct h_0opt_e1f4933 {
     int64_t hero_tag;
     union {
@@ -243,9 +245,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 249 "fixedbugs227theshownreadnameseverybyte.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 251 "fixedbugs227theshownreadnameseverybyte.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e1f4933_retain(const h_0opt_e1f4933 *hero_v);
@@ -276,7 +278,7 @@ void h_fixedbugs227theshownreadnameseverybyte_main(void);
 
 #line 19 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
 int64_t h_fixedbugs227theshownreadnameseverybyte_HERO_OS_OK(void) {
-#line 280 "fixedbugs227theshownreadnameseverybyte.c"
+#line 282 "fixedbugs227theshownreadnameseverybyte.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -288,13 +290,13 @@ int64_t h_fixedbugs227theshownreadnameseverybyte_HERO_OS_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
     return HERO_OS_OK;
-#line 292 "fixedbugs227theshownreadnameseverybyte.c"
+#line 294 "fixedbugs227theshownreadnameseverybyte.c"
 #pragma clang diagnostic pop
 }
 
 #line 20 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
 int64_t h_fixedbugs227theshownreadnameseverybyte_HERO_OS_NOT_FOUND(void) {
-#line 298 "fixedbugs227theshownreadnameseverybyte.c"
+#line 300 "fixedbugs227theshownreadnameseverybyte.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
 #pragma clang diagnostic push
@@ -306,13 +308,13 @@ int64_t h_fixedbugs227theshownreadnameseverybyte_HERO_OS_NOT_FOUND(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
     return HERO_OS_NOT_FOUND;
-#line 310 "fixedbugs227theshownreadnameseverybyte.c"
+#line 312 "fixedbugs227theshownreadnameseverybyte.c"
 #pragma clang diagnostic pop
 }
 
 #line 21 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
 int64_t h_fixedbugs227theshownreadnameseverybyte_HERO_OS_NOT_TEXT(void) {
-#line 316 "fixedbugs227theshownreadnameseverybyte.c"
+#line 318 "fixedbugs227theshownreadnameseverybyte.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_TEXT), "heroes-ffi-return HERO_OS_NOT_TEXT i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_TEXT), "heroes-ffi-const HERO_OS_NOT_TEXT");
 #pragma clang diagnostic push
@@ -324,14 +326,14 @@ int64_t h_fixedbugs227theshownreadnameseverybyte_HERO_OS_NOT_TEXT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
     return HERO_OS_NOT_TEXT;
-#line 328 "fixedbugs227theshownreadnameseverybyte.c"
+#line 330 "fixedbugs227theshownreadnameseverybyte.c"
 #pragma clang diagnostic pop
 }
 
 #line 23 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
 HeroStr h_fixedbugs227theshownreadnameseverybyte_NOT_TEXT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7d88d4f7);
-#line 335 "fixedbugs227theshownreadnameseverybyte.c"
+#line 337 "fixedbugs227theshownreadnameseverybyte.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -339,7 +341,7 @@ HeroStr h_fixedbugs227theshownreadnameseverybyte_NOT_TEXT(void) { HERO_NODEBUG H
 #line 26 "tests/golden/run/fixedbugs-227-the-shown-read-names-every-byte.hero"
 HeroStr h_fixedbugs227theshownreadnameseverybyte_IS_TEXT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1e3ef7a5);
-#line 343 "fixedbugs227theshownreadnameseverybyte.c"
+#line 345 "fixedbugs227theshownreadnameseverybyte.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -363,7 +365,7 @@ _Bool h_fixedbugs227theshownreadnameseverybyte_put(HeroStr h0_path, HeroArrayHea
     t36 = true; h7_ret0 = t36; goto hero_bb10; hero_bb8:
 #line 36
     t27 = h6_f0; t28 = t27.hero_as.hero_ok; t29 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-227-the-shown-read-names-every-byte.hero", "fixedbugs-227-the-shown-read-names-every-byte.put", 36, 13}; (void)fputc(t28, t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); } goto hero_bb6; hero_bb9: t25 = h6_f0; t26 = t25.hero_as.hero_err;
-#line 367 "fixedbugs227theshownreadnameseverybyte.c"
+#line 369 "fixedbugs227theshownreadnameseverybyte.c"
     hero_panic_must_at(t26, "fixedbugs-227-the-shown-read-names-every-byte.hero", "fixedbugs-227-the-shown-read-names-every-byte.put", 36, 22);
     hero_unreachable();
 hero_bb10:
@@ -388,7 +390,7 @@ void h_fixedbugs227theshownreadnameseverybyte_said(HeroStr h0_path) {
     t6 = HERO_STR_LIT(hero_str_5a8e78fd); t7 = h1_status; t8 = h_fixedbugs227theshownreadnameseverybyte_HERO_OS_OK(); t9 = t7 == t8; t10 = HERO_STR_LIT(hero_str_20); t11 = h1_status; t12 = h_fixedbugs227theshownreadnameseverybyte_HERO_OS_NOT_FOUND(); t13 = t11 == t12; t14 = HERO_STR_LIT(hero_str_20); t15 = h1_status; t16 = h_fixedbugs227theshownreadnameseverybyte_HERO_OS_NOT_TEXT(); t17 = t15 == t16; hero_print_str(t6); hero_print_bool(t9); hero_print_str(t10); hero_print_bool(t13); hero_print_str(t14); hero_print_bool(t17); hero_print_end();
     t18 = HERO_STR_LIT(hero_str_1cc0b081); t19 = h3_got; t20 = ((__INT64_TYPE__)0); t21 = h2_marks; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-227-the-shown-read-names-every-byte.hero", "fixedbugs-227-the-shown-read-names-every-byte.said", 46, 22}; t22 = hero_str_slice_at(t19, t20, t21, &hero_here); } t38 = h5_own5; h5_own5 = t22; hero_str_decref(t38); t23 = HERO_STR_LIT(hero_str_5d); hero_print_str(t18); hero_print_str(t22); hero_print_str(t23); hero_print_end();
     t24 = HERO_STR_LIT(hero_str_750df7b9); t25 = h3_got; t26 = h2_marks; t27 = h3_got; t28 = hero_str_len(t27); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-227-the-shown-read-names-every-byte.hero", "fixedbugs-227-the-shown-read-names-every-byte.said", 47, 21}; t29 = hero_str_slice_at(t25, t26, t28, &hero_here); } t39 = h6_own6; h6_own6 = t29; hero_str_decref(t39); t30 = HERO_STR_LIT(hero_str_2fb7); t31 = h3_got; t32 = hero_str_len(t31); t33 = h2_marks; if (__builtin_sub_overflow(t32, t33, &t34)) hero_panic_overflow_at("fixedbugs-227-the-shown-read-names-every-byte.hero", "fixedbugs-227-the-shown-read-names-every-byte.said", 47, 66); t35 = HERO_STR_LIT(hero_str_391e7e27); hero_print_str(t24); hero_print_str(t29); hero_print_str(t30); hero_print_int(t34); hero_print_str(t35); hero_print_end();
-#line 392 "fixedbugs227theshownreadnameseverybyte.c"
+#line 394 "fixedbugs227theshownreadnameseverybyte.c"
     hero_str_release_at(&h3_got);
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
@@ -415,7 +417,7 @@ void h_fixedbugs227theshownreadnameseverybyte_main(void) { HERO_NODEBUG HeroStr 
     t26 = HERO_STR_LIT(hero_str_49656b13); h_fixedbugs227theshownreadnameseverybyte_said(t26); goto hero_bb7; hero_bb5:
 #line 60
     t24 = HERO_STR_LIT(hero_str_2fccf3e5); hero_print_str(t24); hero_print_end(); goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 419 "fixedbugs227theshownreadnameseverybyte.c"
+#line 421 "fixedbugs227theshownreadnameseverybyte.c"
     hero_str_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

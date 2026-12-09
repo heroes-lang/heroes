@@ -164,9 +164,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 170 "main.c"
+#line 172 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -241,7 +243,7 @@ int64_t h_1pkpk_limit(void);
 
 #line 12 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/main.hero"
 int64_t h_main_MINE(void) {
-#line 245 "main.c"
+#line 247 "main.c"
     _Static_assert(HERO_RET_INT(MINE), "heroes-ffi-return MINE i64");
     _Static_assert(__builtin_constant_p(MINE), "heroes-ffi-const MINE");
 #pragma clang diagnostic push
@@ -253,7 +255,7 @@ int64_t h_main_MINE(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 12 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/main.hero"
     return MINE;
-#line 257 "main.c"
+#line 259 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -272,12 +274,12 @@ int64_t h_main_MINE(void) {
 #line 14 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_limit(); t2 = h_main_MINE(); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.main", 15, 11); hero_print_int(t3); hero_print_end(); return;
-#line 276 "main.c"
+#line 278 "main.c"
 }
 
 #line 4 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
 int64_t h_1pkpk_PK_LIMIT(void) {
-#line 281 "main.c"
+#line 283 "main.c"
     _Static_assert(HERO_RET_INT(PK_LIMIT), "heroes-ffi-return PK_LIMIT i64");
     _Static_assert(__builtin_constant_p(PK_LIMIT), "heroes-ffi-const PK_LIMIT");
 #pragma clang diagnostic push
@@ -289,7 +291,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 4 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
     return PK_LIMIT;
-#line 293 "main.c"
+#line 295 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -308,7 +310,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 #line 7 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
 int64_t h_1pkpk_limit(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_LIMIT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.limit", 8, 12}; t2 = pk_twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_twice"); } return t2;
-#line 312 "main.c"
+#line 314 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

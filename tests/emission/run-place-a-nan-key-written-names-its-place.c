@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "placeanankeywrittennamesitsplace.c"
+#line 55 "placeanankeywrittennamesitsplace.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "placeanankeywrittennamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "placeanankeywrittennamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -111,7 +113,7 @@ void h_placeanankeywrittennamesitsplace_main(void) { double h0_zero; HERO_NODEBU
     t1 = 0x0p+0; h0_zero = t1;
     t2 = 0x1p+0; t3 = h_placeanankeywrittennamesitsplace_0store_1ad16c(t2); t10 = h1_own1; h1_own1 = t3; hero_map_decref(t10); t4 = hero_map_len(t3); hero_print_int(t4); hero_print_end();
     t5 = h0_zero; t6 = h0_zero; t7 = t5 / t6; t8 = h_placeanankeywrittennamesitsplace_0store_1ad16c(t7); t11 = h2_own2; h2_own2 = t8; hero_map_decref(t11); t9 = hero_map_len(t8); hero_print_int(t9); hero_print_end();
-#line 115 "placeanankeywrittennamesitsplace.c"
+#line 117 "placeanankeywrittennamesitsplace.c"
     hero_map_release_at(&h1_own1);
     hero_map_release_at(&h2_own2);
     return;
@@ -122,7 +124,7 @@ void h_placeanankeywrittennamesitsplace_main(void) { double h0_zero; HERO_NODEBU
     t1 = hero_map_new(&hero_desc_f64, &hero_desc_int, 0); t5 = h2_own2; h2_own2 = t1; hero_map_decref(t5); t6 = h1_m; hero_map_incref(t1); h1_m = t1; hero_map_decref(t6);
     t2 = h0_k; t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-nan-key-written-names-its-place.hero", "place-a-nan-key-written-names-its-place.store", 8, 5}; hero_map_set_at(&(h1_m), &t2, &t3, &hero_here); }
     t4 = h1_m;
-#line 126 "placeanankeywrittennamesitsplace.c"
+#line 128 "placeanankeywrittennamesitsplace.c"
     hero_map_incref(t4);
     hero_map_release_at(&h1_m);
     hero_map_release_at(&h2_own2);

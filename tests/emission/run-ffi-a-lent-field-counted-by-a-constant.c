@@ -193,7 +193,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -245,9 +247,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 251 "ffialentfieldcountedbyaconstant.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 253 "ffialentfieldcountedbyaconstant.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffialentfieldcountedbyaconstant_0Sl_eq(const Sl *hero_a, const Sl *hero_b);
@@ -293,7 +295,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 19 "tests/golden/run/ffi-a-lent-field-counted-by-a-constant.hero"
 int64_t h_ffialentfieldcountedbyaconstant_SL_NAME_LEN(void) {
-#line 297 "ffialentfieldcountedbyaconstant.c"
+#line 299 "ffialentfieldcountedbyaconstant.c"
     _Static_assert(HERO_RET_INT(SL_NAME_LEN), "heroes-ffi-return SL_NAME_LEN i64");
     _Static_assert(__builtin_constant_p(SL_NAME_LEN), "heroes-ffi-const SL_NAME_LEN");
 #pragma clang diagnostic push
@@ -305,7 +307,7 @@ int64_t h_ffialentfieldcountedbyaconstant_SL_NAME_LEN(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/ffi-a-lent-field-counted-by-a-constant.hero"
     return SL_NAME_LEN;
-#line 309 "ffialentfieldcountedbyaconstant.c"
+#line 311 "ffialentfieldcountedbyaconstant.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -344,7 +346,7 @@ __attribute__((__noinline__)) void h_ffialentfieldcountedbyaconstant_main(void) 
 #line 48
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-lent-field-counted-by-a-constant.hero", "ffi-a-lent-field-counted-by-a-constant.main", 48, 9}; t35 = both_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "both_make"); } h2_b = t35; hero_pad_fill(&h2_b, sizeof(Both), 1, hero_pad_g_2, hero_pad_n_2);
     t38 = (const void *)(h2_b.name); t39 = h_ffialentfieldcountedbyaconstant_SL_NAME_LEN(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-lent-field-counted-by-a-constant.hero", "ffi-a-lent-field-counted-by-a-constant.main", 49, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(SL_NAME_LEN) && (int64_t)(SL_NAME_LEN) <= (int64_t)sizeof(h2_b.name)), "heroes-ffi-extent sum_n p n 2122 2134 2139 2150 8"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(SL_NAME_LEN) && (int64_t)(SL_NAME_LEN) <= (int64_t)(sizeof(h2_b.name) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit sum_n p n 2122 2134 2139 2150 8 const void *"); t40 = sum_n(t38, t39); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sum_n"); } hero_print_int(t40); hero_print_end(); hero_frame_give(hero_big_t35); hero_frame_give(hero_big_h2_b); return;
-#line 348 "ffialentfieldcountedbyaconstant.c"
+#line 350 "ffialentfieldcountedbyaconstant.c"
 }
 #undef h2_b
 #undef t35

@@ -176,11 +176,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_524451e, "reopened and closed once");
 
-#line 184 "handlesetacallthatalsoacquirespaysitsownmark.c"
+#line 186 "handlesetacallthatalsoacquirespaysitsownmark.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -233,9 +235,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 239 "handlesetacallthatalsoacquirespaysitsownmark.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 241 "handlesetacallthatalsoacquirespaysitsownmark.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_handlesetacallthatalsoacquirespaysitsownmark_0H_eq(hh * const *hero_a, hh * const *hero_b);
@@ -262,7 +264,7 @@ void h_handlesetacallthatalsoacquirespaysitsownmark_main(void) { hh * h0_a; hh *
     t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-set-a-call-that-also-acquires-pays-its-own-mark.hero", "handle-set-a-call-that-also-acquires-pays-its-own-mark.main", 16, 11}; hero_handle_alive_at(t6, "the argument `x` of `h_value`", &hero_here); t7 = h_value(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "h_value"); } hero_print_int(t7); hero_print_end();
     t8 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-set-a-call-that-also-acquires-pays-its-own-mark.hero", "handle-set-a-call-that-also-acquires-pays-its-own-mark.main", 17, 5}; { hero_handle_alive_at(t8, "the argument `x` of `h_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "h_close", ((void *)0), &hero_here); (void)h_close(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "h_close"); if (hero_handle_ended(t8, hero_life_0_0) && h1_b == t8) h1_b = hero_handle_dead(); } }
     t9 = HERO_STR_LIT(hero_str_524451e); hero_print_str(t9); hero_print_end(); return;
-#line 266 "handlesetacallthatalsoacquirespaysitsownmark.c"
+#line 268 "handlesetacallthatalsoacquirespaysitsownmark.c"
 }
 HERO_TU_LOCAL _Bool h_handlesetacallthatalsoacquirespaysitsownmark_0H_eq(hh * const *hero_a, hh * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

@@ -189,7 +189,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
@@ -240,9 +242,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 246 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 248 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs563narrow_0Sk_eq(const Sk *hero_a, const Sk *hero_b);
@@ -277,21 +279,21 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 17 "tests/golden/run/fixedbugs-563-a-module-s-own-headers-come-before-another-module-s-record.hero"
 void h_fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord_main(void) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Wh t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4); t2 = h_fixedbugs563wide_make(t1); t3 = h_fixedbugs563narrow_total(t2); hero_print_int(t3); hero_print_end(); return;
-#line 281 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
+#line 283 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs563/narrow.hero"
 int64_t h_fixedbugs563narrow_total(Wh h0_x) { Sk h1_s; HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h3_own3 = {0}, t9, t10, t14, t16, t18, t19; HERO_NODEBUG int32_t t1, t2, t4, t5, t6, t7, t8; HERO_NODEBUG Sk t3; HERO_NODEBUG int64_t t11, t12, t17; HERO_NODEBUG _Bool t13; HERO_NODEBUG HeroFailure t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = (Sk){.a = t1, .b = t2}; h1_s = t3; hero_pad_fill(&h1_s, sizeof(Sk), 1, hero_pad_g_1, hero_pad_n_1);
     t4 = h0_x.w; t5 = h1_s.a; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs563/narrow.hero", "narrow.total", 12, 19); t7 = h1_s.b; if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs563/narrow.hero", "narrow.total", 12, 19); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t8}; t18 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t18); t19 = h2_f0; h_0opt_e201354_retain(&t9); h2_f0 = t9; h_0opt_e201354_release(&t19); t10 = h2_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb1; else goto hero_bb2; hero_bb1: t16 = h2_f0; t17 = t16.hero_as.hero_ok;
-#line 288 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
+#line 290 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t17;
 hero_bb2:
 #line 12 "tests/golden/run/fixedbugs563/narrow.hero"
     t14 = h2_f0; t15 = t14.hero_as.hero_err;
-#line 295 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
+#line 297 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
     hero_panic_must_at(t15, "fixedbugs563/narrow.hero", "narrow.total", 12, 12);
     hero_unreachable();
 }
@@ -299,7 +301,7 @@ hero_bb2:
 #line 8 "tests/golden/run/fixedbugs563/wide.hero"
 Wh h_fixedbugs563wide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Wh t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs563/wide.hero", "wide.make", 9, 12}; t2 = wh_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wh_make"); } return t2;
-#line 303 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
+#line 305 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs563narrow_0Sk_eq(const Sk *hero_a, const Sk *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

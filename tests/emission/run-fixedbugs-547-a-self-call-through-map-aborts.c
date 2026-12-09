@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs547aselfcallthroughmapaborts.c"
+#line 55 "fixedbugs547aselfcallthroughmapaborts.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -86,9 +88,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 92 "fixedbugs547aselfcallthroughmapaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 94 "fixedbugs547aselfcallthroughmapaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -112,7 +114,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 9 "tests/golden/run/fixedbugs-547-a-self-call-through-map-aborts.hero"
 int64_t h_fixedbugs547aselfcallthroughmapaborts_step(int64_t h0_n) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *h2_own2 = {0}, *t2, *t4, *t7, *t8; HERO_NODEBUG int64_t t1, t5, t6; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t2, &t1); t7 = h1_own1; h1_own1 = t2; hero_array_decref(t7); t3 = h_fixedbugs547aselfcallthroughmapaborts_step; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-547-a-self-call-through-map-aborts.hero", "fixedbugs-547-a-self-call-through-map-aborts.step", 10, 12}; t4 = h_library_0map_37f8817a(t2, t3, &hero_here); } t8 = h2_own2; h2_own2 = t4; hero_array_decref(t8); t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-547-a-self-call-through-map-aborts.hero", "fixedbugs-547-a-self-call-through-map-aborts.step", 10, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t4 + 1))[t5]);
-#line 116 "fixedbugs547aselfcallthroughmapaborts.c"
+#line 118 "fixedbugs547aselfcallthroughmapaborts.c"
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
     return t6;
@@ -121,7 +123,7 @@ int64_t h_fixedbugs547aselfcallthroughmapaborts_step(int64_t h0_n) { HERO_NODEBU
 #line 12 "tests/golden/run/fixedbugs-547-a-self-call-through-map-aborts.hero"
 void h_fixedbugs547aselfcallthroughmapaborts_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = h_fixedbugs547aselfcallthroughmapaborts_step(t1); hero_print_int(t2); hero_print_end(); return;
-#line 125 "fixedbugs547aselfcallthroughmapaborts.c"
+#line 127 "fixedbugs547aselfcallthroughmapaborts.c"
 }
 
 #line 36 "<heroes library>"
@@ -133,7 +135,7 @@ void h_fixedbugs547aselfcallthroughmapaborts_main(void) { HERO_NODEBUG int64_t t
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 137 "fixedbugs547aselfcallthroughmapaborts.c"
+#line 139 "fixedbugs547aselfcallthroughmapaborts.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

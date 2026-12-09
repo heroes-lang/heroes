@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3ba202d1, "pearl");
 HERO_STR_STATIC(hero_str_47b33001, "aladdin");
@@ -63,7 +65,7 @@ HERO_STR_STATIC(hero_str_78a14ef2, "caff\303\250");
 HERO_STR_STATIC(hero_str_2e, ".");
 HERO_STR_STATIC(hero_str_0, "");
 
-#line 67 "builtins.c"
+#line 69 "builtins.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -99,9 +101,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 105 "builtins.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 107 "builtins.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -153,20 +155,20 @@ void h_builtins_main(void) { HeroArrayHeader * h0_xs = {0}; HeroArrayHeader * h1
     t118 = HERO_STR_LIT(hero_str_0); t119 = hero_str_chars(t118); t192 = h35_own35; h35_own35 = t119; hero_array_decref(t192); t120 = HERO_STR_LIT(hero_str_0); t121 = hero_str_join(t119, t120); t193 = h36_own36; h36_own36 = t121; hero_str_decref(t193); t122 = HERO_STR_LIT(hero_str_0); t123 = hero_str_eq(t121, t122); hero_print_bool(t123); hero_print_end();
 #line 58
     t124 = 0x1.f333333333333p+1; if (hero_f64_fits_int(t124)) { t125 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t124)}; } else { t125 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t194 = h37_own37; h37_own37 = t125; h_0opt_e201354_release(&t194); t195 = h9_f0; h_0opt_e201354_retain(&t125); h9_f0 = t125; h_0opt_e201354_release(&t195); t126 = h9_f0; t127 = t126.hero_tag; t128 = ((__INT64_TYPE__)0); t129 = t127 == t128; if (t129) goto hero_bb1; else goto hero_bb2; hero_bb1: t132 = h9_f0; t133 = t132.hero_as.hero_ok; t134 = 0x1.f333333333333p+1; t135 = -t134; if (hero_f64_fits_int(t135)) { t136 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t135)}; } else { t136 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t196 = h38_own38; h38_own38 = t136; h_0opt_e201354_release(&t196); t197 = h10_f1; h_0opt_e201354_retain(&t136); h10_f1 = t136; h_0opt_e201354_release(&t197); t137 = h10_f1; t138 = t137.hero_tag; t139 = ((__INT64_TYPE__)0); t140 = t138 == t139; if (t140) goto hero_bb3; else goto hero_bb4; hero_bb2: t130 = h9_f0; t131 = t130.hero_as.hero_err;
-#line 157 "builtins.c"
+#line 159 "builtins.c"
     hero_panic_must_at(t131, "builtins.hero", "builtins.main", 58, 11);
     hero_unreachable();
 hero_bb3:
 #line 58 "tests/golden/run/builtins.hero"
     t143 = h10_f1; t144 = t143.hero_as.hero_ok; t145 = 0x0p+0; if (hero_f64_fits_int(t145)) { t146 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t145)}; } else { t146 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t198 = h39_own39; h39_own39 = t146; h_0opt_e201354_release(&t198); t199 = h11_f2; h_0opt_e201354_retain(&t146); h11_f2 = t146; h_0opt_e201354_release(&t199); t147 = h11_f2; t148 = t147.hero_tag; t149 = ((__INT64_TYPE__)0); t150 = t148 == t149; if (t150) goto hero_bb5; else goto hero_bb6; hero_bb4: t141 = h10_f1; t142 = t141.hero_as.hero_err;
-#line 163 "builtins.c"
+#line 165 "builtins.c"
     hero_panic_must_at(t142, "builtins.hero", "builtins.main", 58, 31);
     hero_unreachable();
 hero_bb5:
 #line 58 "tests/golden/run/builtins.hero"
     t153 = h11_f2; t154 = t153.hero_as.hero_ok; hero_print_int(t133); hero_print_int(t144); hero_print_int(t154); hero_print_end();
     t155 = ((__INT64_TYPE__)3); t156 = hero_int_to_f64(t155); t157 = HERO_STR_LIT(hero_str_20); t158 = ((__INT64_TYPE__)-1); t159 = hero_int_to_f64(t158); hero_print_f64(t156); hero_print_str(t157); hero_print_f64(t159); hero_print_end();
-#line 170 "builtins.c"
+#line 172 "builtins.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_sorted);
     hero_array_release_at(&h2_names);
@@ -211,7 +213,7 @@ hero_bb5:
 hero_bb6:
 #line 58 "tests/golden/run/builtins.hero"
     t151 = h11_f2; t152 = t151.hero_as.hero_err;
-#line 215 "builtins.c"
+#line 217 "builtins.c"
     hero_panic_must_at(t152, "builtins.hero", "builtins.main", 58, 52);
     hero_unreachable();
 }

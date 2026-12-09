@@ -62,7 +62,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5047270e, "door-2490-marker.txt");
 HERO_STR_STATIC(hero_str_11ade8e6, "door-2490-tool");
@@ -129,7 +131,7 @@ HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 133 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 135 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -178,9 +180,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 184 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 186 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -213,6 +215,7 @@ int64_t h_library_HERO_OS_NOT_FOUND(void);
 int64_t h_library_HERO_OS_NOT_TEXT(void);
 int64_t h_library_HERO_OS_BAD_NAME(void);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller);
@@ -224,7 +227,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void);
 
 #line 48 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_OK(void) {
-#line 228 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 231 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -236,13 +239,13 @@ int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 48 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
     return HERO_OS_OK;
-#line 240 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 243 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 #pragma clang diagnostic pop
 }
 
 #line 49 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_NOT_FOUND(void) {
-#line 246 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 249 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
 #pragma clang diagnostic push
@@ -254,13 +257,13 @@ int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_NOT_FOUND(void) 
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 49 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
     return HERO_OS_NOT_FOUND;
-#line 258 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 261 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 #pragma clang diagnostic pop
 }
 
 #line 50 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_NO_FOLDER(void) {
-#line 264 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 267 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NO_FOLDER), "heroes-ffi-return HERO_OS_NO_FOLDER i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NO_FOLDER), "heroes-ffi-const HERO_OS_NO_FOLDER");
 #pragma clang diagnostic push
@@ -272,14 +275,14 @@ int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_NO_FOLDER(void) 
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 50 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
     return HERO_OS_NO_FOLDER;
-#line 276 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 279 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 #pragma clang diagnostic pop
 }
 
 #line 52 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 HeroStr h_fixedbugs2490achildstartsinthefolderitisgiven_MARKER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5047270e);
-#line 283 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 286 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -287,7 +290,7 @@ HeroStr h_fixedbugs2490achildstartsinthefolderitisgiven_MARKER(void) { HERO_NODE
 #line 56 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 HeroStr h_fixedbugs2490achildstartsinthefolderitisgiven_TOOL(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_11ade8e6);
-#line 291 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 294 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -303,7 +306,7 @@ HeroStr h_fixedbugs2490achildstartsinthefolderitisgiven_itself(void) {
     t1 = ((__INT64_TYPE__)0); h0_status = t1;
     t2 = ((__INT64_TYPE__)0); h1_marks = t2;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.itself", 62, 12}; hero_lend_local_name(hero_lend_h0_status, "hero_exe_path_shown", "status"); hero_lend_local_name(hero_lend_h1_marks, "hero_exe_path_shown", "marks"); t3 = hero_exe_path_shown((void *)&h0_status, (void *)&h1_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exe_path_shown"); } t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 307 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 310 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     hero_lend_local_give(hero_lend_h1_marks);
@@ -316,7 +319,7 @@ HeroStr h_fixedbugs2490achildstartsinthefolderitisgiven_itself(void) {
 #line 64 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 _Bool h_fixedbugs2490achildstartsinthefolderitisgiven_windows(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t2, t4; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.windows", 65, 12}; t1 = hero_run_exe_suffix(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_exe_suffix"); } t4 = h0_own0; h0_own0 = t1; hero_str_decref(t4); t2 = HERO_STR_LIT(hero_str_644a234); t3 = hero_str_eq(t1, t2);
-#line 320 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 323 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_release_at(&h0_own0);
     return t3;
 }
@@ -336,7 +339,7 @@ HeroStr h_fixedbugs2490achildstartsinthefolderitisgiven_said(int64_t h0_status) 
     t13 = HERO_STR_LIT(hero_str_5a8e78fd); t14 = h0_status; t15 = hero_int_to_str(t14); t18 = h2_own2; h2_own2 = t15; hero_str_decref(t18); t16 = hero_str_concat(t13, t15); t19 = h3_own3; h3_own3 = t16; hero_str_decref(t19); h1_ret0 = t16; goto hero_bb10; hero_bb8:
 #line 76
     t12 = HERO_STR_LIT(hero_str_7451cc90); h1_ret0 = t12; goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 340 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 343 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     t17 = h1_ret0;
     hero_str_incref(t17);
     hero_str_release_at(&h2_own2);
@@ -361,13 +364,13 @@ int64_t h_fixedbugs2490achildstartsinthefolderitisgiven_launched(HeroStr h0_prog
     t24 = h6_code; return t24; hero_bb5:
 #line 92
     t14 = h2_folder; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.launched", 92, 9}; (void)hero_run_dir(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); } goto hero_bb4; hero_bb6: goto hero_bb4;
-#line 365 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 368 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
 #line 98 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
 void h_fixedbugs2490achildstartsinthefolderitisgiven_told(HeroStr h0_what, int64_t h1_status, int64_t h2_code) { HERO_NODEBUG HeroStr h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, t4, t5, t6, t8, t9, t10, t11, t13, t14, t15, t17, t18, t19, t20, t22, t26, t27, t28, t29, t30, t31, t32, t33; HERO_NODEBUG int64_t t1, t2, t7, t12, t16, t21, t23, t24; HERO_NODEBUG _Bool t3, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_status; t2 = h_fixedbugs2490achildstartsinthefolderitisgiven_HERO_OS_OK(); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 371 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 374 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
@@ -382,7 +385,7 @@ hero_bb2:
     t4 = h0_what; t5 = HERO_STR_LIT(hero_str_1dce); t6 = hero_str_concat(t4, t5); t26 = h3_own3; h3_own3 = t6; hero_str_decref(t26); t7 = h1_status; t8 = h_fixedbugs2490achildstartsinthefolderitisgiven_said(t7); t27 = h4_own4; h4_own4 = t8; hero_str_decref(t27); t9 = hero_str_concat(t6, t8); t28 = h5_own5; h5_own5 = t9; hero_str_decref(t28); t10 = HERO_STR_LIT(hero_str_7c56d740); t11 = hero_str_concat(t9, t10); t29 = h6_own6; h6_own6 = t11; hero_str_decref(t29); t12 = h2_code; hero_print_str(t11); hero_print_int(t12); hero_print_end(); goto hero_bb1; hero_bb3:
 #line 102
     t13 = h0_what; t14 = HERO_STR_LIT(hero_str_1dce); t15 = hero_str_concat(t13, t14); t30 = h7_own7; h7_own7 = t15; hero_str_decref(t30); t16 = h1_status; t17 = h_fixedbugs2490achildstartsinthefolderitisgiven_said(t16); t31 = h8_own8; h8_own8 = t17; hero_str_decref(t31); t18 = hero_str_concat(t15, t17); t32 = h9_own9; h9_own9 = t18; hero_str_decref(t32); t19 = HERO_STR_LIT(hero_str_7c56d740); t20 = hero_str_concat(t18, t19); t33 = h10_own10; h10_own10 = t20; hero_str_decref(t33); t21 = h2_code; t22 = HERO_STR_LIT(hero_str_734ef0b3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.told", 102, 82}; t23 = hero_run_why(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_why"); } t24 = ((__INT64_TYPE__)0); t25 = t23 != t24; hero_print_str(t20); hero_print_int(t21); hero_print_str(t22); hero_print_bool(t25); hero_print_end(); goto hero_bb1;
-#line 386 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 389 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
 #line 106 "tests/golden/run/fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero"
@@ -394,7 +397,7 @@ void h_fixedbugs2490achildstartsinthefolderitisgiven_middle(HeroStr h0_inner) {
     t1 = ((__INT64_TYPE__)0); h1_status = t1;
     t2 = h_fixedbugs2490achildstartsinthefolderitisgiven_TOOL(); t11 = h3_own3; h3_own3 = t2; hero_str_decref(t11); t3 = HERO_STR_LIT(hero_str_36e9f3f7); t4 = h0_inner; t5 = HERO_STR_LIT(hero_str_0); t6 = HERO_STR_LIT(hero_str_0); t7 = h_fixedbugs2490achildstartsinthefolderitisgiven_launched(t2, t3, t4, t5, t6, &h1_status); h2_code = t7;
     t8 = HERO_STR_LIT(hero_str_25e2a167); t9 = h1_status; t10 = h2_code; h_fixedbugs2490achildstartsinthefolderitisgiven_told(t8, t9, t10);
-#line 398 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 401 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_release_at(&h3_own3);
     hero_lend_local_give(hero_lend_h1_status);
     return;
@@ -497,7 +500,7 @@ void h_fixedbugs2490achildstartsinthefolderitisgiven_main(void) {
     t261 = HERO_STR_LIT(hero_str_2bfbd42b); t262 = h12_status; t263 = h30_code8; h_fixedbugs2490achildstartsinthefolderitisgiven_told(t261, t262, t263);
     t264 = HERO_STR_LIT(hero_str_30a82254); t265 = h3_inner; t266 = HERO_STR_LIT(hero_str_2f); t267 = hero_str_concat(t265, t266); t339 = h75_own75; h75_own75 = t267; hero_str_decref(t339); t268 = h2_root; t269 = hero_str_concat(t267, t268); t340 = h76_own76; h76_own76 = t269; hero_str_decref(t340); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.main", 194, 86}; t270 = hero_str_lend_at(t269, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.main", 194, 65}; t271 = hero_fs_exists(hero_cstr_nonnull_at(t270, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_fs_exists"); } t272 = ((__INT64_TYPE__)1); t273 = t271 != t272; hero_print_str(t264); hero_print_bool(t273); hero_print_end();
     t274 = h2_root; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.main", 195, 36}; t275 = hero_str_lend_at(t274, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.hero", "fixedbugs-2490-a-child-starts-in-the-folder-it-is-given.main", 195, 9}; (void)hero_dir_remove_tree(hero_cstr_nonnull_at(t275, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_dir_remove_tree"); } goto hero_bb22; hero_bb22:
-#line 501 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 504 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_str_release_at(&h2_root);
     hero_str_release_at(&h3_inner);
     hero_str_release_at(&h4_suffix);
@@ -570,89 +573,99 @@ void h_fixedbugs2490achildstartsinthefolderitisgiven_main(void) {
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 574 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 577 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 579 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 582 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 584 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 587 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 589 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 592 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 594 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 597 "fixedbugs2490achildstartsinthefolderitisgiven.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 602 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 614 "fixedbugs2490achildstartsinthefolderitisgiven.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 625 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 
-#line 166 "<heroes library>"
+#line 169 "<heroes library>"
 h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller) {
-#line 166
+#line 169
 #define h1_status (*hero_lend_h1_status)
-#line 166
+#line 169
     int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.read_file", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h8_own8 = {0}, h10_own10 = {0}, h13_own13 = {0}, t8, t14, t22, t32, t37, t38, t41, t42, t44, t46, t49; HERO_NODEBUG HeroStr h4_own4 = {0}, h7_own7 = {0}, h9_own9 = {0}, h11_own11 = {0}, h12_own12 = {0}, t2, t3, t7, t12, t13, t18, t19, t20, t21, t26, t27, t28, t29, t30, t31, t33, t34, t35, t36, t39, t40, t43, t45, t47, t48; HERO_NODEBUG int64_t t1, t4, t5, t9, t10, t15, t16, t23, t24; HERO_NODEBUG _Bool t6, t11, t17, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h1_status = t1;
     t2 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_file_read_str", "status"); t3 = hero_file_read_str(t2, (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_read_str"); } t39 = h4_own4; h4_own4 = t3; hero_str_decref(t39); t40 = h2_text; hero_str_incref(t3); h2_text = t3; hero_str_decref(t40);
     t4 = h1_status; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 173
-    t9 = h1_status; t10 = h_library_HERO_OS_BAD_NAME(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 170
-    t7 = h2_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t41 = h5_own5; h5_own5 = t8; h_0opt_f87774a_release(&t41); h3_ret0 = t8; goto hero_bb13; hero_bb3: goto hero_bb1; hero_bb4:
-#line 175
-    t15 = h1_status; t16 = h_library_HERO_OS_NOT_FOUND(); t17 = t15 == t16; if (t17) goto hero_bb8; else goto hero_bb9; hero_bb5:
-#line 174
-    t12 = HERO_STR_LIT(hero_str_3e46668); t13 = HERO_STR_LIT(hero_str_75aeb685); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t42 = h6_own6; h6_own6 = t14; h_0opt_f87774a_release(&t42); h3_ret0 = t14; goto hero_bb13; hero_bb6: goto hero_bb4; hero_bb7:
-#line 180
-    t23 = h1_status; t24 = h_library_HERO_OS_NOT_TEXT(); t25 = t23 == t24; if (t25) goto hero_bb11; else goto hero_bb12; hero_bb8:
 #line 176
+    t9 = h1_status; t10 = h_library_HERO_OS_BAD_NAME(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
+#line 173
+    t7 = h2_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t41 = h5_own5; h5_own5 = t8; h_0opt_f87774a_release(&t41); h3_ret0 = t8; goto hero_bb13; hero_bb3: goto hero_bb1; hero_bb4:
+#line 178
+    t15 = h1_status; t16 = h_library_HERO_OS_NOT_FOUND(); t17 = t15 == t16; if (t17) goto hero_bb8; else goto hero_bb9; hero_bb5:
+#line 177
+    t12 = HERO_STR_LIT(hero_str_3e46668); t13 = HERO_STR_LIT(hero_str_75aeb685); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t42 = h6_own6; h6_own6 = t14; h_0opt_f87774a_release(&t42); h3_ret0 = t14; goto hero_bb13; hero_bb6: goto hero_bb4; hero_bb7:
+#line 183
+    t23 = h1_status; t24 = h_library_HERO_OS_NOT_TEXT(); t25 = t23 == t24; if (t25) goto hero_bb11; else goto hero_bb12; hero_bb8:
+#line 179
     t18 = HERO_STR_LIT(hero_str_5b56e076); t19 = HERO_STR_LIT(hero_str_2ae119c5); t20 = h0_path; t21 = hero_str_concat(t19, t20); t43 = h7_own7; h7_own7 = t21; hero_str_decref(t43); hero_str_incref(t18); hero_str_incref(t21); t22 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t18, .hero_msg = t21}}; t44 = h8_own8; h8_own8 = t22; h_0opt_f87774a_release(&t44); h3_ret0 = t22; goto hero_bb13; hero_bb9: goto hero_bb7; hero_bb10:
-#line 182
+#line 185
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
-#line 181
+#line 184
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 656 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 669 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -671,23 +684,23 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
 }
 #undef h1_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_read_file(HeroStr h0_path) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.read_file", 166, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.read_file", 169, 1};
     return h_library_read_file(h0_path, &hero_here);
 }
 
-#line 185 "<heroes library>"
+#line 188 "<heroes library>"
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller) { int64_t h2_wrote; HERO_NODEBUG h_0opt_a8ea2 h3_ret0 = {0}, h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t7, t13, t18, t19, t20, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t1, t2, t11, t12, t14, t15, t16, t17, t21; HERO_NODEBUG int64_t t3, t4, t5, t8, t9; HERO_NODEBUG _Bool t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_write_str"); } h2_wrote = t3;
     t4 = h2_wrote; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 189
+#line 192
     t8 = h2_wrote; t9 = h_library_HERO_OS_BAD_NAME(); t10 = t8 == t9; if (t10) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 188
-    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 191
+    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 194
     t14 = HERO_STR_LIT(hero_str_7e662f9e); t15 = HERO_STR_LIT(hero_str_39d7c22a); t16 = h0_path; t17 = hero_str_concat(t15, t16); t21 = h5_own5; h5_own5 = t17; hero_str_decref(t21); hero_str_incref(t14); hero_str_incref(t17); t18 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t17}}; t22 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t22); h3_ret0 = t18; goto hero_bb7; hero_bb5:
-#line 190
+#line 193
     t11 = HERO_STR_LIT(hero_str_7e662f9e); t12 = HERO_STR_LIT(hero_str_1755ec20); hero_str_incref(t11); hero_str_incref(t12); t13 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t12}}; t23 = h7_own7; h7_own7 = t13; h_0opt_a8ea2_release(&t23); h3_ret0 = t13; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 691 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 704 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     t19 = h3_ret0;
     h_0opt_a8ea2_retain(&t19);
     h_0opt_a8ea2_release(hero_slot_escape(&h4_own4));
@@ -697,20 +710,20 @@ h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPl
     return t19;
 }
 __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr h0_path, HeroStr h1_text) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 185, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 188, 1};
     return h_library_write_file(h0_path, h1_text, &hero_here);
 }
 
-#line 196 "<heroes library>"
+#line 199 "<heroes library>"
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader * h0_out = {0}; int64_t h1_i; h_0opt_f87774a h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_f0 = {0}, h5_f1 = {0}, h6_f2 = {0}, h8_own8 = {0}, h12_own12 = {0}, t8, t9, t10, t21, t23, t24, t28, t30, t34, t35, t39, t41, t50, t51, t52, t56, t57, t58, t59; h_0opt_f87774a h4_unread = {0}; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t47, *t48, *t49; HERO_NODEBUG HeroStr h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t14, t15, t17, t18, t19, t20, t31, t42, t53, t54, t55; HERO_NODEBUG int64_t t2, t3, t4, t6, t11, t12, t16, t25, t26, t36, t37, t44, t45, t46; HERO_NODEBUG _Bool t5, t13, t27, t38; HERO_NODEBUG const char *t7; HERO_NODEBUG HeroFailure t29, t40; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_str, 1); t48 = h7_own7; h7_own7 = t1; hero_array_decref(t48); t49 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t49);
     t2 = ((__INT64_TYPE__)0); h1_i = t2; goto hero_bb1; hero_bb1:
     t3 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t4 = hero_args_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_count"); } t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t7 = (const char *)hero_args_raw(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t8 = h_library_validated(t7, hero_caller); t50 = h8_own8; h8_own8 = t8; h_0opt_f87774a_release(&t50); t51 = h2_text; h_0opt_f87774a_retain(&t8); h2_text = t8; h_0opt_f87774a_release(&t51);
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
-#line 207
+#line 210
     t47 = h0_out;
-#line 714 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 727 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -726,27 +739,27 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     h_0opt_f87774a_release(hero_slot_escape(&h12_own12));
     return t47;
 hero_bb4:
-#line 206 "<heroes library>"
+#line 209 "<heroes library>"
     t44 = h1_i; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t46; goto hero_bb1; hero_bb5:
-#line 202
+#line 205
     t14 = HERO_STR_LIT(hero_str_34624695); t15 = HERO_STR_LIT(hero_str_5ffd8fa5); t16 = h1_i; t17 = hero_int_to_str(t16); t53 = h9_own9; h9_own9 = t17; hero_str_decref(t53); t18 = hero_str_concat(t15, t17); t54 = h10_own10; h10_own10 = t18; hero_str_decref(t54); t19 = HERO_STR_LIT(hero_str_14b8f7ca); t20 = hero_str_concat(t18, t19); t55 = h11_own11; h11_own11 = t20; hero_str_decref(t55); hero_str_incref(t14); hero_str_incref(t20); t21 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t20}}; t56 = h12_own12; h12_own12 = t21; h_0opt_f87774a_release(&t56); t57 = h4_unread; h_0opt_f87774a_retain(&t21); h4_unread = t21; h_0opt_f87774a_release(&t57);
     t23 = h4_unread; t58 = h5_f1; h_0opt_f87774a_retain(&t23); h5_f1 = t23; h_0opt_f87774a_release(&t58); t24 = h5_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb7; else goto hero_bb8; hero_bb6:
-#line 205
+#line 208
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
-#line 203
+#line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 739 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 752 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
-#line 205 "<heroes library>"
+#line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 745 "fixedbugs2490achildstartsinthefolderitisgiven.c"
+#line 758 "fixedbugs2490achildstartsinthefolderitisgiven.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 196, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 199, 1};
     return h_library_args(&hero_here);
 }
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {

@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 57 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 59 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
 typedef int64_t (*h_0fn_28cae2db)(void);
 typedef int64_t (*h_0fn_7e55721)(int64_t);
 typedef _Bool (*h_0fn_6ca4f70a)(void);
@@ -99,9 +101,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 105 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 107 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_0Box_eq(const h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_Box *hero_a, const h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_Box *hero_b);
@@ -127,19 +129,19 @@ void h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_main(void);
 #line 14 "tests/golden/run/fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero"
 int64_t h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_seven(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); return t1;
-#line 131 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 133 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero"
 int64_t h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero", "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.twice", 18, 12); return t3;
-#line 137 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 139 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero"
 _Bool h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_yes(void) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = true; return t1;
-#line 143 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 145 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero"
@@ -148,13 +150,13 @@ void h_fixedbugs2254afieldnamedmustholdingafunctioniscalled_main(void) { h_fixed
     t5 = h0_b; t6 = t5.f_must; t7 = t6(); t8 = HERO_STR_LIT(hero_str_20); t9 = h0_b; t10 = t9.f_default; t11 = ((__INT64_TYPE__)21); t12 = t10(t11); t13 = HERO_STR_LIT(hero_str_20); t14 = h0_b; t15 = t14.f_is_err; t16 = t15(); hero_print_int(t7); hero_print_str(t8); hero_print_int(t12); hero_print_str(t13); hero_print_bool(t16); hero_print_end();
     t17 = HERO_STR_LIT(hero_str_61); t18 = ((__INT64_TYPE__)1); t19 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero", "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.main", 26, 21}; hero_map_put_at(t19, &t17, &t18, &hero_here); } t51 = h6_own6; h6_own6 = t19; hero_map_decref(t51); t52 = h1_m; hero_map_incref(t19); h1_m = t19; hero_map_decref(t52);
     t20 = h1_m; t21 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero", "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.main", 27, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t20, &t21, &hero_here); if (hero_found == ((void *)0)) { t22 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t22 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t22.hero_as.hero_ok, hero_found); } } t53 = h7_own7; h7_own7 = t22; h_0opt_e201354_release(&t53); t54 = h2_f0; h_0opt_e201354_retain(&t22); h2_f0 = t22; h_0opt_e201354_release(&t54); t23 = h2_f0; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb1; else goto hero_bb2; hero_bb1: t29 = h2_f0; t30 = t29.hero_as.hero_ok; t31 = HERO_STR_LIT(hero_str_20); t32 = h1_m; t33 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero", "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.main", 27, 31}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t32, &t33, &hero_here); if (hero_found == ((void *)0)) { t34 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t34 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t34.hero_as.hero_ok, hero_found); } } t55 = h8_own8; h8_own8 = t34; h_0opt_e201354_release(&t55); t56 = h3_f1; h_0opt_e201354_retain(&t34); h3_f1 = t34; h_0opt_e201354_release(&t56); t35 = h3_f1; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb3; else goto hero_bb4; hero_bb2: t27 = h2_f0; t28 = t27.hero_as.hero_err;
-#line 152 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 154 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
     hero_panic_must_at(t28, "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero", "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.main", 27, 11);
     hero_unreachable();
 hero_bb3:
 #line 27 "tests/golden/run/fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero"
     t39 = h3_f1; t40 = t39.hero_as.hero_ok; h4_r0 = t40; goto hero_bb5; hero_bb4: t41 = ((__INT64_TYPE__)3); h4_r0 = t41; goto hero_bb5; hero_bb5: t42 = h4_r0; t43 = HERO_STR_LIT(hero_str_20); t44 = h1_m; t45 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-field-named-must-holding-a-function-is-called.hero", "fixedbugs-2254-a-field-named-must-holding-a-function-is-called.main", 27, 55}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t44, &t45, &hero_here); if (hero_found == ((void *)0)) { t46 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t46 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t46.hero_as.hero_ok, hero_found); } } t57 = h9_own9; h9_own9 = t46; h_0opt_e201354_release(&t57); t58 = h5_f2; h_0opt_e201354_retain(&t46); h5_f2 = t46; h_0opt_e201354_release(&t58); t47 = h5_f2; t48 = t47.hero_tag; t49 = ((__INT64_TYPE__)1); t50 = t48 == t49; hero_print_int(t30); hero_print_str(t31); hero_print_int(t42); hero_print_str(t43); hero_print_bool(t50); hero_print_end();
-#line 158 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
+#line 160 "fixedbugs2254afieldnamedmustholdingafunctioniscalled.c"
     hero_map_release_at(&h1_m);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_f1));

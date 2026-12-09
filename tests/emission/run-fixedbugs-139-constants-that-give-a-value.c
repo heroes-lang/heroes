@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs139constantsthatgiveavalue.c"
+#line 55 "fixedbugs139constantsthatgiveavalue.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs139constantsthatgiveavalue.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs139constantsthatgiveavalue.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -121,7 +123,7 @@ int64_t h_fixedbugs139constantsthatgiveavalue_BY_MATCH(void) { HERO_NODEBUG int6
     t6 = ((__INT64_TYPE__)6);
 #line 8
     h1_r0 = t6; goto hero_bb1;
-#line 125 "fixedbugs139constantsthatgiveavalue.c"
+#line 127 "fixedbugs139constantsthatgiveavalue.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs-139-constants-that-give-a-value.hero"
@@ -134,7 +136,7 @@ int64_t h_fixedbugs139constantsthatgiveavalue_BY_IF(void) { HERO_NODEBUG int64_t
     t3 = ((__INT64_TYPE__)9);
 #line 13
     h0_r0 = t3; goto hero_bb1;
-#line 138 "fixedbugs139constantsthatgiveavalue.c"
+#line 140 "fixedbugs139constantsthatgiveavalue.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-139-constants-that-give-a-value.hero"
@@ -149,7 +151,7 @@ int64_t h_fixedbugs139constantsthatgiveavalue_AFTER_A_MATCH(void) { HERO_NODEBUG
     goto hero_bb1; hero_bb3: goto hero_bb4; hero_bb4:
 #line 23
     goto hero_bb1;
-#line 153 "fixedbugs139constantsthatgiveavalue.c"
+#line 155 "fixedbugs139constantsthatgiveavalue.c"
 }
 
 #line 27 "tests/golden/run/fixedbugs-139-constants-that-give-a-value.hero"
@@ -157,7 +159,7 @@ void h_fixedbugs139constantsthatgiveavalue_main(void) { HERO_NODEBUG int64_t t1,
     t1 = h_fixedbugs139constantsthatgiveavalue_BY_MATCH(); hero_print_int(t1); hero_print_end();
     t2 = h_fixedbugs139constantsthatgiveavalue_BY_IF(); hero_print_int(t2); hero_print_end();
     t3 = h_fixedbugs139constantsthatgiveavalue_AFTER_A_MATCH(); hero_print_int(t3); hero_print_end(); return;
-#line 161 "fixedbugs139constantsthatgiveavalue.c"
+#line 163 "fixedbugs139constantsthatgiveavalue.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

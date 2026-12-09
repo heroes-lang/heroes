@@ -161,12 +161,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_feed20a, "a thread after the holder ended cannot release its lock: ");
 HERO_STR_STATIC(hero_str_5a4ed69e, "a thread after the holder ended is not told it holds the lock: ");
 
-#line 170 "fixedbugs2673alockisnotreleasedbythethreadafteritsholder.c"
+#line 172 "fixedbugs2673alockisnotreleasedbythethreadafteritsholder.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -214,9 +216,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 220 "fixedbugs2673alockisnotreleasedbythethreadafteritsholder.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 222 "fixedbugs2673alockisnotreleasedbythethreadafteritsholder.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -238,7 +240,7 @@ void h_fixedbugs2673alockisnotreleasedbythethreadafteritsholder_main(void);
 void h_fixedbugs2673alockisnotreleasedbythethreadafteritsholder_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t2, t3, t4, t6, t7, t8, t9, t10, t11, t12; HERO_NODEBUG int64_t t1, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2673-a-lock-is-not-released-by-the-thread-after-its-holder.hero", "fixedbugs-2673-a-lock-is-not-released-by-the-thread-after-its-holder.main", 15, 71}; t1 = release_after_the_holder_ended(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release_after_the_holder_ended"); } t2 = HERO_STR_LIT(hero_str_feed20a); t3 = hero_int_to_str(t1); t9 = h0_own0; h0_own0 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h1_own1; h1_own1 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2673-a-lock-is-not-released-by-the-thread-after-its-holder.hero", "fixedbugs-2673-a-lock-is-not-released-by-the-thread-after-its-holder.main", 16, 77}; t5 = acquire_after_the_holder_ended(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "acquire_after_the_holder_ended"); } t6 = HERO_STR_LIT(hero_str_5a4ed69e); t7 = hero_int_to_str(t5); t11 = h2_own2; h2_own2 = t7; hero_str_decref(t11); t8 = hero_str_concat(t6, t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12); hero_print_str(t8); hero_print_end();
-#line 242 "fixedbugs2673alockisnotreleasedbythethreadafteritsholder.c"
+#line 244 "fixedbugs2673alockisnotreleasedbythethreadafteritsholder.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

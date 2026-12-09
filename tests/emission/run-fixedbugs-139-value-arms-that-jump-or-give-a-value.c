@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 55 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 typedef enum h_fixedbugs139valuearmsthatjumporgiveavalue_0Color_tag {
     h_fixedbugs139valuearmsthatjumporgiveavalue_0Color_tag_red = 0,
     h_fixedbugs139valuearmsthatjumporgiveavalue_0Color_tag_blue = 1,
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs139valuearmsthatjumporgiveavalue_0Color_eq(const h_fixedbugs139valuearmsthatjumporgiveavalue_Color *hero_a, const h_fixedbugs139valuearmsthatjumporgiveavalue_Color *hero_b);
@@ -136,7 +138,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_bound(h_fixedbugs139valuearm
     t5 = ((__INT64_TYPE__)5);
 #line 16
     h2_r0 = t5; goto hero_bb1; hero_bb4:
-#line 140 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 142 "fixedbugs139valuearmsthatjumporgiveavalue.c"
     t8 = h4_ret0;
     return t8;
 }
@@ -152,7 +154,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_typed(h_fixedbugs139valuearm
     h2_r0 = t4; goto hero_bb1; hero_bb3:
 #line 25
     t5 = ((__INT64_TYPE__)8); h4_ret0 = t5; goto hero_bb4; hero_bb4:
-#line 156 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 158 "fixedbugs139valuearmsthatjumporgiveavalue.c"
     t8 = h4_ret0;
     return t8;
 }
@@ -167,7 +169,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_returned(h_fixedbugs139value
     t5 = ((__INT64_TYPE__)2);
 #line 30
     h2_r0 = t5; goto hero_bb1;
-#line 171 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 173 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-139-value-arms-that-jump-or-give-a-value.hero"
@@ -192,7 +194,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_nested(h_fixedbugs139valuear
     t8 = ((__INT64_TYPE__)12);
 #line 36
     h5_r1 = t8; goto hero_bb4;
-#line 196 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 198 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 }
 
 #line 43 "tests/golden/run/fixedbugs-139-value-arms-that-jump-or-give-a-value.hero"
@@ -208,7 +210,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_first_nonzero(HeroArrayHeade
     t20 = h3_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-139-value-arms-that-jump-or-give-a-value.hero", "fixedbugs-139-value-arms-that-jump-or-give-a-value.first_nonzero", 46, 9); h3_i0 = t22; goto hero_bb1; hero_bb4:
 #line 54
     t23 = h1_found;
-#line 212 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 214 "fixedbugs139valuearmsthatjumporgiveavalue.c"
     hero_array_release_at(&h2_xs0);
     return t23;
 hero_bb5:
@@ -220,7 +222,7 @@ hero_bb5:
     t15 = h4_x; t16 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-139-value-arms-that-jump-or-give-a-value.hero", "fixedbugs-139-value-arms-that-jump-or-give-a-value.first_nonzero", 49, 18);
 #line 47
     h6_r0 = t17; goto hero_bb5;
-#line 224 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 226 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 }
 
 #line 56 "tests/golden/run/fixedbugs-139-value-arms-that-jump-or-give-a-value.hero"
@@ -234,7 +236,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_bound_if(_Bool h0_b) { HERO_
     t3 = ((__INT64_TYPE__)4);
 #line 57
     h1_r0 = t3; goto hero_bb1; hero_bb4:
-#line 238 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 240 "fixedbugs139valuearmsthatjumporgiveavalue.c"
     t6 = h3_ret0;
     return t6;
 }
@@ -250,7 +252,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_typed_if(_Bool h0_b) { HERO_
     h1_r0 = t2; goto hero_bb1; hero_bb3:
 #line 67
     t3 = ((__INT64_TYPE__)6); h3_ret0 = t3; goto hero_bb4; hero_bb4:
-#line 254 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 256 "fixedbugs139valuearmsthatjumporgiveavalue.c"
     t6 = h3_ret0;
     return t6;
 }
@@ -276,7 +278,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_statement_before_value(_Bool
 #line 73
     t6 = ((__INT64_TYPE__)20); hero_print_int(t6); hero_print_end(); goto hero_bb4; hero_bb6: goto hero_bb7; hero_bb7:
     t7 = ((__INT64_TYPE__)29); hero_print_int(t7); hero_print_end(); goto hero_bb4;
-#line 280 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 282 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 }
 
 #line 81 "tests/golden/run/fixedbugs-139-value-arms-that-jump-or-give-a-value.hero"
@@ -308,7 +310,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_typed_statements_before_valu
 #line 90
     t13 = ((__INT64_TYPE__)32); hero_print_int(t13); hero_print_end(); goto hero_bb8; hero_bb10: goto hero_bb11; hero_bb11:
     t14 = ((__INT64_TYPE__)39); hero_print_int(t14); hero_print_end(); goto hero_bb8;
-#line 312 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 314 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 }
 
 #line 96 "tests/golden/run/fixedbugs-139-value-arms-that-jump-or-give-a-value.hero"
@@ -323,7 +325,7 @@ int64_t h_fixedbugs139valuearmsthatjumporgiveavalue_statement_arms(h_fixedbugs13
 #line 100
     t5 = h1_n; t6 = ((__INT64_TYPE__)3); t7 = t5 < t6; if (t7) goto hero_bb5; else goto hero_bb6; hero_bb5:
     t8 = h1_n; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-139-value-arms-that-jump-or-give-a-value.hero", "fixedbugs-139-value-arms-that-jump-or-give-a-value.statement_arms", 101, 17); h1_n = t10; goto hero_bb4; hero_bb6: goto hero_bb1;
-#line 327 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 329 "fixedbugs139valuearmsthatjumporgiveavalue.c"
 }
 
 #line 106 "tests/golden/run/fixedbugs-139-value-arms-that-jump-or-give-a-value.hero"
@@ -346,7 +348,7 @@ void h_fixedbugs139valuearmsthatjumporgiveavalue_main(void) { HERO_NODEBUG HeroA
     t37 = false; t38 = h_fixedbugs139valuearmsthatjumporgiveavalue_typed_statements_before_values(t37); hero_print_int(t38); hero_print_end();
     t39 = (h_fixedbugs139valuearmsthatjumporgiveavalue_Color){.hero_tag = h_fixedbugs139valuearmsthatjumporgiveavalue_0Color_tag_red}; t40 = h_fixedbugs139valuearmsthatjumporgiveavalue_statement_arms(t39); hero_print_int(t40); hero_print_end();
     t41 = (h_fixedbugs139valuearmsthatjumporgiveavalue_Color){.hero_tag = h_fixedbugs139valuearmsthatjumporgiveavalue_0Color_tag_blue}; t42 = h_fixedbugs139valuearmsthatjumporgiveavalue_statement_arms(t41); hero_print_int(t42); hero_print_end();
-#line 350 "fixedbugs139valuearmsthatjumporgiveavalue.c"
+#line 352 "fixedbugs139valuearmsthatjumporgiveavalue.c"
     hero_array_release_at(&h0_own0);
     return;
 }

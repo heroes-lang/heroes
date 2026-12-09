@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_28123646, "a\n\"b\"");
 HERO_STR_STATIC(hero_str_74, "t");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_75, "u");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_713ef5c, "a == b");
 
-#line 59 "fixedbugs016anassertonrecordswritesbothconstructions.c"
+#line 61 "fixedbugs016anassertonrecordswritesbothconstructions.c"
 typedef struct h_fixedbugs016anassertonrecordswritesbothconstructions_Point {
     int64_t f_x;
     int64_t f_y;
@@ -104,9 +106,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 110 "fixedbugs016anassertonrecordswritesbothconstructions.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 112 "fixedbugs016anassertonrecordswritesbothconstructions.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs016anassertonrecordswritesbothconstructions_0Point_eq(const h_fixedbugs016anassertonrecordswritesbothconstructions_Point *hero_a, const h_fixedbugs016anassertonrecordswritesbothconstructions_Point *hero_b);
@@ -139,7 +141,7 @@ void h_fixedbugs016anassertonrecordswritesbothconstructions_main(void) { h_fixed
     t1 = HERO_STR_LIT(hero_str_28123646); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)0); t4 = (h_fixedbugs016anassertonrecordswritesbothconstructions_Point){.f_x = t2, .f_y = t3}; t5 = HERO_STR_LIT(hero_str_74); t6 = HERO_STR_LIT(hero_str_75); t7 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t7, &t5); hero_array_push_owned(&t7, &t6); t25 = h4_own4; h4_own4 = t7; hero_array_decref(t25); t8 = 0x1.8p+0; t9 = true; hero_str_incref(t1); hero_array_incref(t7); t10 = (h_fixedbugs016anassertonrecordswritesbothconstructions_Named){.f_label = t1, .f_at = t4, .f_tags = t7, .f_weight = t8, .f_open = t9}; t26 = h5_own5; h5_own5 = t10; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(&t26); t27 = h0_a; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_retain(&t10); h0_a = t10; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(&t27);
     t11 = HERO_STR_LIT(hero_str_61); t12 = ((__INT64_TYPE__)0); t13 = ((__INT64_TYPE__)1); t14 = (h_fixedbugs016anassertonrecordswritesbothconstructions_Point){.f_x = t12, .f_y = t13}; t15 = hero_array_new(&hero_desc_str, 1); t28 = h6_own6; h6_own6 = t15; hero_array_decref(t28); t16 = 0x1p+1; t17 = false; hero_str_incref(t11); hero_array_incref(t15); t18 = (h_fixedbugs016anassertonrecordswritesbothconstructions_Named){.f_label = t11, .f_at = t14, .f_tags = t15, .f_weight = t16, .f_open = t17}; t29 = h7_own7; h7_own7 = t18; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(&t29); t30 = h1_b; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_retain(&t18); h1_b = t18; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(&t30);
     t19 = HERO_STR_LIT(hero_str_713ef5c); t20 = h0_a; t21 = h1_b; t22 = h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_eq(&t20, &t21); t31 = h2_assert0; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_retain(&t20); h2_assert0 = t20; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(&t31); t32 = h3_assert1; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_retain(&t21); h3_assert1 = t21; h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(&t32); if (t22) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 143 "fixedbugs016anassertonrecordswritesbothconstructions.c"
+#line 145 "fixedbugs016anassertonrecordswritesbothconstructions.c"
     h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(hero_slot_escape(&h0_a));
     h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(hero_slot_escape(&h1_b));
     h_fixedbugs016anassertonrecordswritesbothconstructions_0Named_release(hero_slot_escape(&h2_assert0));
@@ -152,7 +154,7 @@ void h_fixedbugs016anassertonrecordswritesbothconstructions_main(void) { h_fixed
 hero_bb2:
 #line 20 "tests/golden/run/fixedbugs-016-an-assert-on-records-writes-both-constructions.hero"
     t23 = h2_assert0; t24 = h3_assert1;
-#line 156 "fixedbugs016anassertonrecordswritesbothconstructions.c"
+#line 158 "fixedbugs016anassertonrecordswritesbothconstructions.c"
     hero_panic_assert_shown_at(t19, h_0show_610c13af, &t23, &t24, 1, "fixedbugs-016-an-assert-on-records-writes-both-constructions.hero", "fixedbugs-016-an-assert-on-records-writes-both-constructions.main", 20, 12);
     hero_unreachable();
 }

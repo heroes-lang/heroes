@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs140variantsthrougharraysathousanddeepbuild.c"
+#line 55 "fixedbugs140variantsthrougharraysathousanddeepbuild.c"
 typedef enum h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R0_tag {
     h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R0_tag_a = 0,
     h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R0_tag_b = 1,
@@ -16085,9 +16087,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 16091 "fixedbugs140variantsthrougharraysathousanddeepbuild.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 16093 "fixedbugs140variantsthrougharraysathousanddeepbuild.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R0_c_a_eq(const h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R0_c_a *hero_a, const h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R0_c_a *hero_b);
@@ -24126,7 +24128,7 @@ void h_fixedbugs140variantsthrougharraysathousanddeepbuild_main(void) { HeroArra
     t4 = h0_xs; t5 = h0_xs; t6 = hero_array_eq(t4, t5); hero_print_bool(t6); hero_print_end();
     t7 = hero_map_new(&h_fixedbugs140variantsthrougharraysathousanddeepbuild_0R999_desc, &hero_desc_int, 0); t12 = h3_own3; h3_own3 = t7; hero_map_decref(t12); t13 = h1_m; hero_map_incref(t7); h1_m = t7; hero_map_decref(t13);
     t8 = h1_m; t9 = hero_map_len(t8); hero_print_int(t9); hero_print_end();
-#line 24130 "fixedbugs140variantsthrougharraysathousanddeepbuild.c"
+#line 24132 "fixedbugs140variantsthrougharraysathousanddeepbuild.c"
     hero_array_release_at(&h0_xs);
     hero_map_release_at(&h1_m);
     hero_array_release_at(&h2_own2);

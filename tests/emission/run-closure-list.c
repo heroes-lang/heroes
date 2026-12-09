@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_60844662, "not even");
@@ -57,7 +59,7 @@ HERO_STR_STATIC(hero_str_2c, ",");
 HERO_STR_STATIC(hero_str_3205, "ab");
 HERO_STR_STATIC(hero_str_1998f2, "abc");
 
-#line 61 "closurelist.c"
+#line 63 "closurelist.c"
 typedef struct h_closurelist_Point {
     int64_t f_x;
     int64_t f_y;
@@ -115,9 +117,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 121 "closurelist.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 123 "closurelist.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_closurelist_0Point_eq(const h_closurelist_Point *hero_a, const h_closurelist_Point *hero_b);
@@ -158,13 +160,13 @@ int64_t h_closurelist_area(h_closurelist_Shape h0_s) { HERO_NODEBUG h_closurelis
     t5 = h1_s0; t6 = t5.hero_as.hero_c_seg; h3_g = t6; t7 = h3_g.f_from.f_x;
 #line 27
     h2_r0 = t7; goto hero_bb1;
-#line 162 "closurelist.c"
+#line 164 "closurelist.c"
 }
 
 #line 31 "tests/golden/run/closure-list.hero"
 void h_closurelist_shift(h_closurelist_Point *ph0_p, int64_t h1_by) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG h_closurelist_Point t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_p).f_x; t2 = h1_by; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("closure-list.hero", "closure-list.shift", 32, 18); t4 = (*ph0_p).f_y; t5 = (h_closurelist_Point){.f_x = t3, .f_y = t4}; (*ph0_p) = t5; return;
-#line 168 "closurelist.c"
+#line 170 "closurelist.c"
 }
 
 #line 34 "tests/golden/run/closure-list.hero"
@@ -174,7 +176,7 @@ h_0opt_e201354 h_closurelist_halve(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h
     t9 = h0_n; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "closure-list.hero", "closure-list.halve", 37, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("closure-list.hero", "closure-list.halve", 37, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 36
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_60844662); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 178 "closurelist.c"
+#line 180 "closurelist.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -188,7 +190,7 @@ h_0opt_e201354 h_closurelist_chain(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h
     t12 = h2_v; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("closure-list.hero", "closure-list.chain", 41, 15); t15 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t14}; t19 = h5_own5; h5_own5 = t15; h_0opt_e201354_release(&t19); h3_ret0 = t15; goto hero_bb3; hero_bb2:
 #line 40
     t7 = h1_f0; t8 = t7.hero_as.hero_err; hero_failure_retain(&t8); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t8}; t20 = h6_own6; h6_own6 = t9; h_0opt_e201354_release(&t20); h3_ret0 = t9; goto hero_bb3; hero_bb3:
-#line 192 "closurelist.c"
+#line 194 "closurelist.c"
     t16 = h3_ret0;
     h_0opt_e201354_retain(&t16);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -201,7 +203,7 @@ h_0opt_e201354 h_closurelist_chain(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h
 #line 43 "tests/golden/run/closure-list.hero"
 HeroStr h_closurelist_show(int64_t h0_n) { HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t3; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = hero_int_to_str(t1); t3 = h1_own1; h1_own1 = t2; hero_str_decref(t3);
-#line 205 "closurelist.c"
+#line 207 "closurelist.c"
     hero_str_incref(t2);
     hero_str_release_at(&h1_own1);
     return t2;
@@ -224,7 +226,7 @@ void h_closurelist_main(void) { HeroArrayHeader * h0_xs = {0}; HeroMapHeader * h
     t40 = ((__INT64_TYPE__)0); h8_i = t40; goto hero_bb7; hero_bb5:
 #line 55
     t34 = h7_f0; t35 = t34.hero_as.hero_ok; if (__builtin_add_overflow(t24, t35, &t36)) hero_panic_overflow_at("closure-list.hero", "closure-list.main", 55, 17); h3_total = t36; goto hero_bb3; hero_bb6: t32 = h7_f0; t33 = t32.hero_as.hero_err;
-#line 228 "closurelist.c"
+#line 230 "closurelist.c"
     hero_panic_must_at(t33, "closure-list.hero", "closure-list.main", 55, 25);
     hero_unreachable();
 hero_bb7:
@@ -242,7 +244,7 @@ hero_bb7:
     t73 = h9_f1; t74 = t73.hero_as.hero_ok; h10_r0 = t74; goto hero_bb15; hero_bb14: t75 = ((__INT64_TYPE__)0); t76 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t75, t76, &t77)) hero_panic_overflow_at("closure-list.hero", "closure-list.main", 66, 66); h10_r0 = t77; goto hero_bb15; hero_bb15: t78 = h10_r0; hero_print_int(t61); hero_print_str(t62); hero_print_int(t65); hero_print_str(t66); hero_print_int(t78); hero_print_end();
     t79 = h0_xs; t80 = ((void)(t79 == ((void *)0) ? ((void)hero_array_len(t79), hero_unreachable()) : (void)0), t79->len); t81 = HERO_STR_LIT(hero_str_20); t82 = h0_xs; t83 = h_closurelist_show; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"closure-list.hero", "closure-list.main", 67, 31}; t84 = h_library_0map_37fb3fcc(t82, t83, &hero_here); } t119 = h18_own18; h18_own18 = t84; hero_array_decref(t119); t85 = HERO_STR_LIT(hero_str_2c); t86 = hero_str_join(t84, t85); t120 = h19_own19; h19_own19 = t86; hero_str_decref(t120); hero_print_int(t80); hero_print_str(t81); hero_print_str(t86); hero_print_end();
     t87 = HERO_STR_LIT(hero_str_3205); t88 = hero_str_chars(t87); t121 = h20_own20; h20_own20 = t88; hero_array_decref(t121); t89 = ((__INT64_TYPE__)0); t90 = ((void)((t88 == ((void *)0) || t89 < 0 || t89 >= t88->len) ? hero_panic_index_at(t88, t89, "closure-list.hero", "closure-list.main", 68, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t88) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t88 + 1))[t89]); t91 = HERO_STR_LIT(hero_str_1998f2); t92 = ((__INT64_TYPE__)0); t93 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"closure-list.hero", "closure-list.main", 68, 27}; t94 = hero_str_slice_at(t91, t92, t93, &hero_here); } t122 = h21_own21; h21_own21 = t94; hero_str_decref(t122); t95 = 0x1.e666666666666p+0; if (hero_f64_fits_int(t95)) { t96 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t95)}; } else { t96 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t123 = h22_own22; h22_own22 = t96; h_0opt_e201354_release(&t123); t124 = h11_f2; h_0opt_e201354_retain(&t96); h11_f2 = t96; h_0opt_e201354_release(&t124); t97 = h11_f2; t98 = t97.hero_tag; t99 = ((__INT64_TYPE__)0); t100 = t98 == t99; if (t100) goto hero_bb16; else goto hero_bb17; hero_bb16: t103 = h11_f2; t104 = t103.hero_as.hero_ok; t105 = ((__INT64_TYPE__)2); t106 = hero_int_to_f64(t105); hero_print_str(t90); hero_print_str(t94); hero_print_int(t104); hero_print_f64(t106); hero_print_end();
-#line 246 "closurelist.c"
+#line 248 "closurelist.c"
     hero_array_release_at(&h0_xs);
     hero_map_release_at(&h1_m);
     hero_array_release_at(&h4_xs0);
@@ -265,7 +267,7 @@ hero_bb7:
 hero_bb17:
 #line 68 "tests/golden/run/closure-list.hero"
     t101 = h11_f2; t102 = t101.hero_as.hero_err;
-#line 269 "closurelist.c"
+#line 271 "closurelist.c"
     hero_panic_must_at(t102, "closure-list.hero", "closure-list.main", 68, 57);
     hero_unreachable();
 }
@@ -279,7 +281,7 @@ hero_bb17:
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 283 "closurelist.c"
+#line 285 "closurelist.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

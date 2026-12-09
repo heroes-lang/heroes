@@ -157,12 +157,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_dea85c0, "got ");
 HERO_STR_STATIC(hero_str_f8387ec, "sent");
 
-#line 166 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 168 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -219,9 +221,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 227 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -253,7 +255,7 @@ void h_threadsthestopdrainseachmailboxthenholdsitstopped_main(void);
 #line 11 "tests/golden/run/threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero"
 HeroStr h_threadsthestopdrainseachmailboxthenholdsitstopped_listen(HeroMail * h0_inbox) { HERO_NODEBUG h_0opt_e201354 h1_s0 = {0}, h5_own5 = {0}, t5, t6, t8, t14, t18, t19; HERO_NODEBUG HeroStr h2_r0 = {0}, h6_own6 = {0}, h7_own7 = {0}, t11, t12, t13, t16, t17, t20, t21, t22, t24; int64_t h3_n; HeroFailure h4_e = {0}; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10; HERO_NODEBUG HeroFailure t15, t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_inbox; t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t2, t3, &t4)) hero_panic_overflow_at("threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.listen", 12, 43); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.listen", 12, 18}; t5 = *(h_0opt_e201354 *)__builtin_memset(&t5, 0, sizeof t5); t5.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t1, &t5.hero_as.hero_ok, t4, &hero_here); if (hero_answer != 0) t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t18 = h5_own5; h5_own5 = t5; h_0opt_e201354_release(&t18); t19 = h1_s0; h_0opt_e201354_retain(&t5); h1_s0 = t5; h_0opt_e201354_release(&t19); t6 = h1_s0; t7 = t6.hero_tag; switch (t7) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t17 = h2_r0;
-#line 257 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 259 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_str_incref(t17);
     h_0opt_e201354_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -271,13 +273,13 @@ hero_bb2:
     t14 = h1_s0; t15 = t14.hero_as.hero_err; t23 = h4_e; hero_failure_retain(&t15); h4_e = t15; hero_failure_release(&t23); t16 = h4_e.hero_code;
 #line 12
     t24 = h2_r0; hero_str_incref(t16); h2_r0 = t16; hero_str_decref(t24); goto hero_bb1;
-#line 275 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 277 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
 }
 
 #line 16 "tests/golden/run/threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero"
 HeroStr h_threadsthestopdrainseachmailboxthenholdsitstopped_told(h_0opt_e201354 h0_r) { HERO_NODEBUG h_0opt_e201354 h1_s0 = {0}, t1, t2, t4, t8, t12; HERO_NODEBUG HeroStr h2_r0 = {0}, h5_own5 = {0}, t7, t10, t11, t13, t14, t16; int64_t h3_n; HeroFailure h4_e = {0}; HERO_NODEBUG int64_t t3, t5, t6; HERO_NODEBUG HeroFailure t9, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; t12 = h1_s0; h_0opt_e201354_retain(&t1); h1_s0 = t1; h_0opt_e201354_release(&t12); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t11 = h2_r0;
-#line 281 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 283 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_str_incref(t11);
     h_0opt_e201354_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -293,7 +295,7 @@ hero_bb2:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t15 = h4_e; hero_failure_retain(&t9); h4_e = t9; hero_failure_release(&t15); t10 = h4_e.hero_code;
 #line 17
     t16 = h2_r0; hero_str_incref(t10); h2_r0 = t10; hero_str_decref(t16); goto hero_bb1;
-#line 297 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 299 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
 }
 
 #line 21 "tests/golden/run/threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero"
@@ -303,7 +305,7 @@ void h_threadsthestopdrainseachmailboxthenholdsitstopped_main(void) { HeroMail *
     t13 = h0_queued; t14 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 24, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t13, h_0put_1b9a87, ((void *)0), (void *)&t14, &hero_here); t15 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t92 = h12_own12; h12_own12 = t15; h_0opt_a8ea2_release(&t92); t93 = h2_f1; h_0opt_a8ea2_retain(&t15); h2_f1 = t15; h_0opt_a8ea2_release(&t93); t16 = h2_f1; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 23
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 307 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 309 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_panic_must_at(t10, "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 23, 5);
     hero_unreachable();
 hero_bb3:
@@ -312,7 +314,7 @@ hero_bb3:
     t25 = h_threadsthestopdrainseachmailboxthenholdsitstopped_listen; t26 = h3_idle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 26, 15}; HERO_NODEBUG h_0box_67a3940f *hero_box = (h_0box_67a3940f *)hero_thread_box_new((int64_t)sizeof(h_0box_67a3940f)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_67a3940f; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t25; hero_box->hero_fn = t25; hero_cross_put_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t26); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t27 = (h_0opt_4ebb47c0){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroMail * hero_left; hero_cross_take_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_mail_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t27 = (h_0opt_4ebb47c0){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t96 = h14_own14; h14_own14 = t27; h_0opt_4ebb47c0_release(&t96); t97 = h4_f2; h_0opt_4ebb47c0_retain(&t27); h4_f2 = t27; h_0opt_4ebb47c0_release(&t97); t28 = h4_f2; t29 = t28.hero_tag; t30 = ((__INT64_TYPE__)0); t31 = t29 == t30; if (t31) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 24
     t20 = h2_f1; t21 = t20.hero_as.hero_err;
-#line 316 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 318 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_panic_must_at(t21, "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 24, 5);
     hero_unreachable();
 hero_bb5:
@@ -327,7 +329,7 @@ hero_bb5:
     t50 = h0_queued; t51 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 33, 11}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t50, h_0put_1b9a87, ((void *)0), (void *)&t51, &hero_here); t52 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t105 = h22_own22; h22_own22 = t52; h_0opt_a8ea2_release(&t105); t106 = h6_s0; h_0opt_a8ea2_retain(&t52); h6_s0 = t52; h_0opt_a8ea2_release(&t106); t53 = h6_s0; t54 = t53.hero_tag; switch (t54) { case 0: goto hero_bb8; case 1: goto hero_bb9; default: hero_unreachable(); } hero_bb6:
 #line 26
     t32 = h4_f2; t33 = t32.hero_as.hero_err;
-#line 331 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 333 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_panic_must_at(t33, "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 26, 15);
     hero_unreachable();
 hero_bb7:
@@ -343,7 +345,7 @@ hero_bb7:
 #line 42
     t80 = h8_fresh; t81 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 42, 16}; t82 = *(h_0opt_e201354 *)__builtin_memset(&t82, 0, sizeof t82); t82.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t80, &t82.hero_as.hero_ok, t81, &hero_here); if (hero_answer != 0) t82 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t116 = h29_own29; h29_own29 = t82; h_0opt_e201354_release(&t116); t83 = h_threadsthestopdrainseachmailboxthenholdsitstopped_told(t82); t117 = h30_own30; h30_own30 = t83; hero_str_decref(t117); hero_print_str(t83); hero_print_end();
     t84 = h8_fresh; t85 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 43, 16}; t86 = *(h_0opt_e201354 *)__builtin_memset(&t86, 0, sizeof t86); t86.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t84, &t86.hero_as.hero_ok, t85, &hero_here); if (hero_answer != 0) t86 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t118 = h31_own31; h31_own31 = t86; h_0opt_e201354_release(&t118); t87 = h_threadsthestopdrainseachmailboxthenholdsitstopped_told(t86); t119 = h32_own32; h32_own32 = t87; hero_str_decref(t119); hero_print_str(t87); hero_print_end();
-#line 347 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 349 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_mail_release_at(&h0_queued);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f1));
@@ -380,7 +382,7 @@ hero_bb7:
 hero_bb11:
 #line 41 "tests/golden/run/threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero"
     t76 = h9_f3; t77 = t76.hero_as.hero_err;
-#line 384 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
+#line 386 "threadsthestopdrainseachmailboxthenholdsitstopped.c"
     hero_panic_must_at(t77, "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.hero", "threads-the-stop-drains-each-mailbox-then-holds-it-stopped.main", 41, 5);
     hero_unreachable();
 }

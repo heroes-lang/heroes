@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_e9361fa, "leaf");
 HERO_STR_STATIC(hero_str_1d0204, "new");
 HERO_STR_STATIC(hero_str_21, "!");
 
-#line 57 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
+#line 59 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
 typedef struct h_fixedbugs2278countedheld_S0 {
     HeroStr f_s;
     int64_t f_n;
@@ -127,9 +129,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 133 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 135 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs2278countedheld_0S0_retain(const h_fixedbugs2278countedheld_S0 *hero_v);
@@ -199,7 +201,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278acountedrecordpastthelinekeeps
     t27 = h3_three.f_c.f_d.f_e.f_s; hero_print_str(t27); hero_print_end();
     t28 = h4_four.f_c.f_d.f_e.f_s; hero_print_str(t28); hero_print_end();
     t29 = h4_four.f_h.f_h.f_h.f_n; t30 = h3_three.f_a.f_a.f_a.f_n; if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("fixedbugs-2278-a-counted-record-past-the-line-keeps-its-strings-at-every-level.hero", "fixedbugs-2278-a-counted-record-past-the-line-keeps-its-strings-at-every-level.main", 15, 11); hero_print_int(t31); hero_print_end();
-#line 203 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
+#line 205 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
     h_fixedbugs2278countedheld_0S0_release(hero_slot_escape(&h0_base));
     h_fixedbugs2278countedheld_0S1_release(hero_slot_escape(&h1_one));
     h_fixedbugs2278countedheld_0S2_release(hero_slot_escape(&h2_two));
@@ -246,7 +248,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278countedheld_grow(h_fixedbugs22
 #line 37
     HERO_NODEBUG h_fixedbugs2278countedheld_S3 *const hero_big_h1_own1 = (h_fixedbugs2278countedheld_S3 *)hero_frame_take(sizeof(h_fixedbugs2278countedheld_S3)); __builtin_memset(hero_big_h1_own1, 0, sizeof(h_fixedbugs2278countedheld_S3)); HERO_NODEBUG h_fixedbugs2278countedheld_S2 t1, t2, t3, t4, t5, t6, t7, t8; HERO_NODEBUG h_fixedbugs2278countedheld_S3 *const hero_big_t9 = (h_fixedbugs2278countedheld_S3 *)hero_frame_take(sizeof(h_fixedbugs2278countedheld_S3)); HERO_NODEBUG h_fixedbugs2278countedheld_S3 *const hero_big_t10 = (h_fixedbugs2278countedheld_S3 *)hero_frame_take(sizeof(h_fixedbugs2278countedheld_S3)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t2 = h0_v; t3 = h0_v; t4 = h0_v; t5 = h0_v; t6 = h0_v; t7 = h0_v; t8 = h0_v; h_fixedbugs2278countedheld_0S2_retain(&t1); h_fixedbugs2278countedheld_0S2_retain(&t2); h_fixedbugs2278countedheld_0S2_retain(&t3); h_fixedbugs2278countedheld_0S2_retain(&t4); h_fixedbugs2278countedheld_0S2_retain(&t5); h_fixedbugs2278countedheld_0S2_retain(&t6); h_fixedbugs2278countedheld_0S2_retain(&t7); h_fixedbugs2278countedheld_0S2_retain(&t8); t9 = *(h_fixedbugs2278countedheld_S3 *)__builtin_memset(&t9, 0, sizeof t9); t9.f_a = t1; t9.f_b = t2; t9.f_c = t3; t9.f_d = t4; t9.f_e = t5; t9.f_f = t6; t9.f_g = t7; t9.f_h = t8; t10 = h1_own1; h1_own1 = t9; h_fixedbugs2278countedheld_0S3_release(&t10);
-#line 250 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
+#line 252 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
     h_fixedbugs2278countedheld_0S3_retain(&t9);
     h_fixedbugs2278countedheld_0S3_release(hero_slot_escape(&h1_own1));
     if (hero_out != ((void *)0)) *hero_out = t9;
@@ -276,7 +278,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278countedheld_retag(h_fixedbugs2
     t1 = h0_x; t6 = h2_y; h_fixedbugs2278countedheld_0S3_retain(&t1); h2_y = t1; h_fixedbugs2278countedheld_0S3_release(&t6);
     t2 = h1_tag; t3 = HERO_STR_LIT(hero_str_21); t4 = hero_str_concat(t2, t3); t7 = h3_own3; h3_own3 = t4; hero_str_decref(t7); t8 = h2_y.f_c.f_d.f_e.f_s; hero_str_incref(t4); h2_y.f_c.f_d.f_e.f_s = t4; hero_str_decref(t8);
     t5 = h2_y;
-#line 280 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
+#line 282 "fixedbugs2278acountedrecordpastthelinekeepsitsstringsateverylevel.c"
     h_fixedbugs2278countedheld_0S3_retain(&t5);
     h_fixedbugs2278countedheld_0S3_release(hero_slot_escape(&h2_y));
     hero_str_release_at(&h3_own3);

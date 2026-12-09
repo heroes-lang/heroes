@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_5199505, "a\n  right: a");
 HERO_STR_STATIC(hero_str_36613ec7, "s == t");
 
-#line 57 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
+#line 59 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -114,7 +116,7 @@ void h_fixedbugs2225astrsideholdingalinefeediswrittenquoted_main(void) { HeroStr
     t1 = HERO_STR_LIT(hero_str_61); t9 = h0_s; hero_str_incref(t1); h0_s = t1; hero_str_decref(t9);
     t2 = HERO_STR_LIT(hero_str_5199505); t10 = h1_t; hero_str_incref(t2); h1_t = t2; hero_str_decref(t10);
     t3 = HERO_STR_LIT(hero_str_36613ec7); t4 = h0_s; t5 = h1_t; t6 = hero_str_eq(t4, t5); t11 = h2_assert0; hero_str_incref(t4); h2_assert0 = t4; hero_str_decref(t11); t12 = h3_assert1; hero_str_incref(t5); h3_assert1 = t5; hero_str_decref(t12); if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 118 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
+#line 120 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
     hero_str_release_at(&h0_s);
     hero_str_release_at(&h1_t);
     hero_str_release_at(&h2_assert0);
@@ -123,7 +125,7 @@ void h_fixedbugs2225astrsideholdingalinefeediswrittenquoted_main(void) { HeroStr
 hero_bb2:
 #line 11 "tests/golden/run/fixedbugs-2225-a-str-side-holding-a-line-feed-is-written-quoted.hero"
     t7 = h2_assert0; t8 = h3_assert1;
-#line 127 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
+#line 129 "fixedbugs2225astrsideholdingalinefeediswrittenquoted.c"
     hero_panic_assert_shown_at(t3, hero_show_str, &t7, &t8, 1, "fixedbugs-2225-a-str-side-holding-a-line-feed-is-written-quoted.hero", "fixedbugs-2225-a-str-side-holding-a-line-feed-is-written-quoted.main", 11, 12);
     hero_unreachable();
 }

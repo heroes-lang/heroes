@@ -168,13 +168,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_41b4cad0, ":memory:");
 HERO_STR_STATIC(hero_str_353a8d65, "no database");
 HERO_STR_STATIC(hero_str_5689c81, "select 1");
 
-#line 178 "ffioutparameterguard.c"
+#line 180 "ffioutparameterguard.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "ffioutparameterguard.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "ffioutparameterguard.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -248,7 +250,7 @@ void h_ffioutparameterguard_main(void);
 
 #line 39 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
 int64_t h_ffioutparameterguard_SQLITE_OK(void) {
-#line 252 "ffioutparameterguard.c"
+#line 254 "ffioutparameterguard.c"
     _Static_assert(HERO_RET_INT(SQLITE_OK), "heroes-ffi-return SQLITE_OK i64");
     _Static_assert(__builtin_constant_p(SQLITE_OK), "heroes-ffi-const SQLITE_OK");
 #pragma clang diagnostic push
@@ -260,7 +262,7 @@ int64_t h_ffioutparameterguard_SQLITE_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 39 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
     return SQLITE_OK;
-#line 264 "ffioutparameterguard.c"
+#line 266 "ffioutparameterguard.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -296,7 +298,7 @@ void h_ffioutparameterguard_main(void) {
     t15 = h3_rc; t16 = h_ffioutparameterguard_SQLITE_OK(); t17 = t15 == t16; hero_print_bool(t17); hero_print_end(); goto hero_bb4; hero_bb2:
 #line 48
     t7 = HERO_STR_LIT(hero_str_353a8d65); hero_print_str(t7); hero_print_end(); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4: hero_lend_local_give(hero_lend_h2_tail); hero_lend_local_give(hero_lend_h1_stmt); hero_lend_local_give(hero_lend_h0_db); return;
-#line 300 "ffioutparameterguard.c"
+#line 302 "ffioutparameterguard.c"
 }
 #undef h0_db
 #undef h1_stmt

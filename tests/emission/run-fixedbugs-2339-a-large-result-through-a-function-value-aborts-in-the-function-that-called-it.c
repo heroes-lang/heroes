@@ -171,7 +171,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit.c"
 #pragma clang diagnostic pop
 
 __attribute__((__unused__)) static struct heroes_held hero_value_heroes_held_make(int64_t hero_a0) { return (heroes_held_make)(hero_a0); }
@@ -274,7 +276,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2339alargeresultthroughafunctio
     struct heroes_held *const hero_big_h1_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG h_0fn_3e321384 t1; HERO_NODEBUG int64_t t2, t4; HERO_NODEBUG struct heroes_held *const hero_big_t3 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = ((__INT64_TYPE__)7); t3 = t1(t2); h1_h = t3; hero_pad_fill(&h1_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
     t4 = h1_h.first; hero_frame_give(hero_big_t3); hero_frame_give(hero_big_h1_h); return t4;
-#line 278 "fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit.c"
+#line 280 "fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit.c"
 }
 #undef h1_h
 #undef t3
@@ -283,7 +285,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2339alargeresultthroughafunctio
 void h_fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_3e321384 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = __builtin_choose_expr(__builtin_types_compatible_p(__typeof__(t2), __typeof__(&heroes_held_make)), heroes_held_make, hero_value_heroes_held_make); t3 = h_fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit_go(t2); hero_print_int(t3); hero_print_end(); return;
-#line 287 "fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit.c"
+#line 289 "fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit_0Held_eq: a partial record has no structural equality");

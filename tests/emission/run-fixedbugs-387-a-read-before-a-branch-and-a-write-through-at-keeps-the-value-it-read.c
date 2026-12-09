@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 
-#line 55 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 57 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -124,7 +126,7 @@ h_0opt_e201354 h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueit
     t10 = HERO_STR_LIT(hero_str_1d4477); t11 = HERO_STR_LIT(hero_str_1d4477); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 15
     t6 = h0_n; t7 = ((__INT64_TYPE__)2); if (t7 == 0) hero_panic_at("division by zero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.half", 15, 19); if (t6 == (-__INT64_MAX__ - 1) && t7 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.half", 15, 19); t8 = t6 / t7; t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t8}; t15 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 128 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 130 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -136,20 +138,20 @@ h_0opt_e201354 h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueit
 int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bump(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG HeroArrayHeader *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t2 = ((__INT64_TYPE__)100); hero_array_push_owned(&(*ph0_xs), &t2);
     t4 = (*ph0_xs); t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); return t5;
-#line 140 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 142 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero"
 _Bool h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bumped(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG int64_t t2; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t2 = ((__INT64_TYPE__)100); hero_array_push_owned(&(*ph0_xs), &t2);
     t4 = true; return t4;
-#line 147 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 149 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero"
 int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_total(HeroArrayHeader * h0_xs, int64_t h1_n) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)1000); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.total", 27, 12); t5 = h1_n; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.total", 27, 12); return t6;
-#line 153 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 155 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
 }
 
 #line 29 "tests/golden/run/fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero"
@@ -159,7 +161,7 @@ int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_su
     t8 = h0_xs; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = ((__INT64_TYPE__)1000); if (__builtin_mul_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.sure", 32, 12); h2_ret0 = t11; goto hero_bb4; hero_bb2:
 #line 31
     t2 = h0_xs; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); t4 = ((__INT64_TYPE__)1000); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.sure", 31, 16); t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.sure", 31, 16); h2_ret0 = t7; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 163 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 165 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     t12 = h2_ret0;
     return t12;
 }
@@ -169,7 +171,7 @@ int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_th
     t1 = hero_array_new(&hero_desc_int, 1); t19 = h2_own2; h2_own2 = t1; hero_array_decref(t19); t20 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t20);
     t3 = ((__INT64_TYPE__)5); hero_array_push_owned(&h0_out, &t3);
     t5 = h0_out; hero_array_incref(t5); t21 = h3_own3; h3_own3 = t5; hero_array_decref(t21); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_half(t6); t22 = h4_own4; h4_own4 = t7; h_0opt_e201354_release(&t22); t23 = h1_f0; h_0opt_e201354_retain(&t7); h1_f0 = t7; h_0opt_e201354_release(&t23); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h1_f0; t15 = t14.hero_as.hero_ok; t16 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bump(&h0_out); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.through_must", 37, 23); t18 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_total(t5, t17);
-#line 173 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 175 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_array_release_at(&h0_out);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     hero_array_release_at(&h2_own2);
@@ -179,7 +181,7 @@ int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_th
 hero_bb2:
 #line 37 "tests/golden/run/fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero"
     t12 = h1_f0; t13 = t12.hero_as.hero_err;
-#line 183 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 185 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_panic_must_at(t13, "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.through_must", 37, 23);
     hero_unreachable();
 }
@@ -189,7 +191,7 @@ int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_th
     t1 = hero_array_new(&hero_desc_int, 1); t19 = h3_own3; h3_own3 = t1; hero_array_decref(t19); t20 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t20);
     t3 = ((__INT64_TYPE__)5); hero_array_push_owned(&h0_out, &t3);
     t5 = h0_out; hero_array_incref(t5); t21 = h4_own4; h4_own4 = t5; hero_array_decref(t21); t6 = ((__INT64_TYPE__)3); t7 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_half(t6); t22 = h5_own5; h5_own5 = t7; h_0opt_e201354_release(&t22); t23 = h1_f0; h_0opt_e201354_retain(&t7); h1_f0 = t7; h_0opt_e201354_release(&t23); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h1_f0; t13 = t12.hero_as.hero_ok; h2_r0 = t13; goto hero_bb3; hero_bb2: t14 = ((__INT64_TYPE__)2); h2_r0 = t14; goto hero_bb3; hero_bb3: t15 = h2_r0; t16 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bump(&h0_out); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.through_default", 42, 23); t18 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_total(t5, t17);
-#line 193 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 195 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_array_release_at(&h0_out);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     hero_array_release_at(&h3_own3);
@@ -203,7 +205,7 @@ h_0opt_e201354 h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueit
     t1 = hero_array_new(&hero_desc_int, 1); t22 = h3_own3; h3_own3 = t1; hero_array_decref(t22); t23 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t23);
     t3 = ((__INT64_TYPE__)5); hero_array_push_owned(&h0_out, &t3);
     t5 = h0_out; hero_array_incref(t5); t24 = h4_own4; h4_own4 = t5; hero_array_decref(t24); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_half(t6); t25 = h5_own5; h5_own5 = t7; h_0opt_e201354_release(&t25); t26 = h1_f0; h_0opt_e201354_retain(&t7); h1_f0 = t7; h_0opt_e201354_release(&t26); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h1_f0; t16 = t15.hero_as.hero_ok; t17 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bump(&h0_out); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.through_question", 47, 26); t19 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_total(t5, t18); t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t19}; t27 = h6_own6; h6_own6 = t20; h_0opt_e201354_release(&t27); h2_ret0 = t20; goto hero_bb3; hero_bb2: t12 = h1_f0; t13 = t12.hero_as.hero_err; hero_failure_retain(&t13); t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t13}; t28 = h7_own7; h7_own7 = t14; h_0opt_e201354_release(&t28); h2_ret0 = t14; goto hero_bb3; hero_bb3:
-#line 207 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 209 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     t21 = h2_ret0;
     h_0opt_e201354_retain(&t21);
     hero_array_release_at(&h0_out);
@@ -221,7 +223,7 @@ int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_th
     t1 = hero_array_new(&hero_desc_int, 1); t13 = h2_own2; h2_own2 = t1; hero_array_decref(t13); t14 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t14);
     t3 = ((__INT64_TYPE__)5); hero_array_push_owned(&h0_out, &t3);
     t5 = h0_out; hero_array_incref(t5); t15 = h3_own3; h3_own3 = t5; hero_array_decref(t15); t6 = h0_out; t7 = ((void)(t6 == ((void *)0) ? ((void)hero_array_len(t6), hero_unreachable()) : (void)0), t6->len); t8 = ((__INT64_TYPE__)0); t9 = t7 > t8; h1_b0 = t9; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bumped(&h0_out); h1_b0 = t10; goto hero_bb2; hero_bb2: t11 = h1_b0; t12 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_sure(t5, t11);
-#line 225 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 227 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
@@ -233,7 +235,7 @@ int64_t h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_th
     t1 = hero_array_new(&hero_desc_int, 1); t13 = h2_own2; h2_own2 = t1; hero_array_decref(t13); t14 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t14);
     t3 = ((__INT64_TYPE__)5); hero_array_push_owned(&h0_out, &t3);
     t5 = h0_out; hero_array_incref(t5); t15 = h3_own3; h3_own3 = t5; hero_array_decref(t15); t6 = h0_out; t7 = ((void)(t6 == ((void *)0) ? ((void)hero_array_len(t6), hero_unreachable()) : (void)0), t6->len); t8 = ((__INT64_TYPE__)5); t9 = t7 > t8; h1_b0 = t9; if (t9) goto hero_bb2; else goto hero_bb1; hero_bb1: t10 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_bumped(&h0_out); h1_b0 = t10; goto hero_bb2; hero_bb2: t11 = h1_b0; t12 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_sure(t5, t11);
-#line 237 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 239 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
@@ -250,7 +252,7 @@ void h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_main(
     t21 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_through_question(); t37 = h6_own6; h6_own6 = t21; h_0opt_e201354_release(&t37); t38 = h2_f1; h_0opt_e201354_retain(&t21); h2_f1 = t21; h_0opt_e201354_release(&t38); t22 = h2_f1; t23 = t22.hero_tag; t24 = ((__INT64_TYPE__)0); t25 = t23 == t24; if (t25) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 62
     t12 = h1_f0; t13 = t12.hero_as.hero_err;
-#line 254 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 256 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_panic_must_at(t13, "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.main", 62, 22);
     hero_unreachable();
 hero_bb3:
@@ -258,7 +260,7 @@ hero_bb3:
     t28 = h2_f1; t29 = t28.hero_as.hero_ok; hero_print_int(t29); hero_print_end();
     t30 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_through_and(); hero_print_int(t30); hero_print_end();
     t31 = h_fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread_through_or(); hero_print_int(t31); hero_print_end();
-#line 262 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 264 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_array_release_at(&h0_out);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_f1));
@@ -270,7 +272,7 @@ hero_bb3:
 hero_bb4:
 #line 65 "tests/golden/run/fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero"
     t26 = h2_f1; t27 = t26.hero_as.hero_err;
-#line 274 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
+#line 276 "fixedbugs387areadbeforeabranchandawritethroughatkeepsthevalueitread.c"
     hero_panic_must_at(t27, "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.hero", "fixedbugs-387-a-read-before-a-branch-and-a-write-through-at-keeps-the-value-it-read.main", 65, 11);
     hero_unreachable();
 }

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3462, "f0");
 HERO_STR_STATIC(hero_str_3463, "f1");
@@ -2098,7 +2100,7 @@ HERO_STR_STATIC(hero_str_536791b, "f2045");
 HERO_STR_STATIC(hero_str_536791c, "f2046");
 HERO_STR_STATIC(hero_str_536791d, "f2047");
 
-#line 2102 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
+#line 2104 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
 typedef struct h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_Wide {
     int64_t f_f0;
     int64_t f_f1;
@@ -4185,9 +4187,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 4191 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 4193 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_0Wide_eq(const h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_Wide *hero_a, const h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_Wide *hero_b);
@@ -6265,7 +6267,7 @@ int64_t h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_total(
     t6140 = h1_t; t6141 = h0_r.f_f2046; if (__builtin_add_overflow(t6140, t6141, &t6142)) hero_panic_overflow_at("fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.hero", "fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.total", 4111, 9); h1_t = t6142;
     t6143 = h1_t; t6144 = h0_r.f_f2047; if (__builtin_add_overflow(t6143, t6144, &t6145)) hero_panic_overflow_at("fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.hero", "fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.total", 4112, 9); h1_t = t6145;
     t6146 = h1_t; return t6146;
-#line 6269 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
+#line 6271 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
 }
 #undef h0_r
 
@@ -8321,7 +8323,7 @@ int64_t h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_names(
     t8186 = h0_t; t8187 = HERO_STR_LIT(hero_str_536791c); t8188 = hero_str_len(t8187); if (__builtin_add_overflow(t8186, t8188, &t8189)) hero_panic_overflow_at("fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.hero", "fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.names", 6163, 9); h0_t = t8189;
     t8190 = h0_t; t8191 = HERO_STR_LIT(hero_str_536791d); t8192 = hero_str_len(t8191); if (__builtin_add_overflow(t8190, t8192, &t8193)) hero_panic_overflow_at("fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.hero", "fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.names", 6164, 9); h0_t = t8193;
     t8194 = h0_t; return t8194;
-#line 8325 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
+#line 8327 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
 }
 
 #line 6167 "tests/golden/run/fixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work.hero"
@@ -10388,7 +10390,7 @@ __attribute__((__noinline__)) void h_fixedbugs2336arecordoftwothousandfieldseach
 #line 8218
     t2050 = h0_r; t2051 = h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_total(&t2050); hero_print_int(t2051); hero_print_end();
     t2052 = h_fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork_names(); hero_print_int(t2052); hero_print_end(); hero_frame_give(hero_big_t2050); hero_frame_give(hero_big_t2049); hero_frame_give(hero_big_h0_r); return;
-#line 10392 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
+#line 10394 "fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork.c"
 }
 #undef h0_r
 #undef t2049

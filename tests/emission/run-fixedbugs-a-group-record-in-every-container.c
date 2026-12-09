@@ -187,7 +187,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_31fbd75 {
     int64_t hero_tag;
@@ -246,9 +248,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 252 "fixedbugsagrouprecordineverycontainer.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 254 "fixedbugsagrouprecordineverycontainer.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsagrouprecordineverycontainer_0Color_eq(const Color *hero_a, const Color *hero_b);
@@ -318,7 +320,7 @@ void h_fixedbugsagrouprecordineverycontainer_main(void) { Color h0_a; Color h1_b
     t51 = h6_keyed; t52 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 61, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t51, &t52, &hero_here); if (hero_found == ((void *)0)) { t53 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t53 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t53.hero_as.hero_ok, hero_found); } } t79 = h14_own14; h14_own14 = t53; h_0opt_e201354_release(&t79); t80 = h7_f1; h_0opt_e201354_retain(&t53); h7_f1 = t53; h_0opt_e201354_release(&t80); t54 = h7_f1; t55 = t54.hero_tag; t56 = ((__INT64_TYPE__)0); t57 = t55 == t56; if (t57) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 58
     t42 = h5_f0; t43 = t42.hero_as.hero_err;
-#line 322 "fixedbugsagrouprecordineverycontainer.c"
+#line 324 "fixedbugsagrouprecordineverycontainer.c"
     hero_panic_must_at(t43, "fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 58, 11);
     hero_unreachable();
 hero_bb3:
@@ -329,7 +331,7 @@ hero_bb3:
     t64 = h8_maybe; t83 = h9_f2; h_0opt_31fbd75_retain(&t64); h9_f2 = t64; h_0opt_31fbd75_release(&t83); t65 = h9_f2; t66 = t65.hero_tag; t67 = ((__INT64_TYPE__)1); t68 = t66 == t67; hero_print_bool(t68); hero_print_end();
 #line 68
     t69 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 68, 11}; t70 = ColorToInt(t69); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ColorToInt"); } hero_print_int(t70); hero_print_end();
-#line 333 "fixedbugsagrouprecordineverycontainer.c"
+#line 335 "fixedbugsagrouprecordineverycontainer.c"
     hero_array_release_at(&h3_xs);
     hero_map_release_at(&h4_m);
     h_0opt_31fbd75_release(hero_slot_escape(&h5_f0));
@@ -347,7 +349,7 @@ hero_bb3:
 hero_bb4:
 #line 61 "tests/golden/run/fixedbugs-a-group-record-in-every-container.hero"
     t58 = h7_f1; t59 = t58.hero_as.hero_err;
-#line 351 "fixedbugsagrouprecordineverycontainer.c"
+#line 353 "fixedbugsagrouprecordineverycontainer.c"
     hero_panic_must_at(t59, "fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 61, 11);
     hero_unreachable();
 }

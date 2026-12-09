@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "adversarialdivergingarms.c"
+#line 55 "adversarialdivergingarms.c"
 typedef enum h_adversarialdivergingarms_0Step_tag {
     h_adversarialdivergingarms_0Step_tag_stop = 0,
     h_adversarialdivergingarms_0Step_tag_skip = 1,
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "adversarialdivergingarms.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "adversarialdivergingarms.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_adversarialdivergingarms_0Step_eq(const h_adversarialdivergingarms_Step *hero_a, const h_adversarialdivergingarms_Step *hero_b);
@@ -126,7 +128,7 @@ int64_t h_adversarialdivergingarms_walk(HeroArrayHeader * h0_xs) { int64_t h1_se
     t14 = h3_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("adversarial-diverging-arms.hero", "adversarial-diverging-arms.walk", 14, 9); h3_i0 = t16; goto hero_bb1; hero_bb4:
 #line 21
     t17 = h1_seen;
-#line 130 "adversarialdivergingarms.c"
+#line 132 "adversarialdivergingarms.c"
     hero_array_release_at(&h2_xs0);
     return t17;
 hero_bb6:

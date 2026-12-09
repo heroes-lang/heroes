@@ -184,7 +184,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "ffirestzeroarecordoflongarrays.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "ffirestzeroarecordoflongarrays.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffirestzeroarecordoflongarrays_0Big_eq(const struct big *hero_a, const struct big *hero_b);
@@ -284,13 +286,13 @@ struct big h_ffirestzeroarecordoflongarrays_one_named(void) { HERO_NODEBUG int32
     t1 = ((__INT64_TYPE__)7);
 #line 20
     t2 = (struct big){0}; __builtin_memset(&t2, 0, sizeof t2); t2.n = t1; return t2;
-#line 288 "ffirestzeroarecordoflongarrays.c"
+#line 290 "ffirestzeroarecordoflongarrays.c"
 }
 
 #line 26 "tests/golden/run/ffi-rest-zero-a-record-of-long-arrays.hero"
 struct big h_ffirestzeroarecordoflongarrays_none_named(void) { HERO_NODEBUG struct big t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (struct big){0}; __builtin_memset(&t1, 0, sizeof t1); return t1;
-#line 294 "ffirestzeroarecordoflongarrays.c"
+#line 296 "ffirestzeroarecordoflongarrays.c"
 }
 
 #line 29 "tests/golden/run/ffi-rest-zero-a-record-of-long-arrays.hero"
@@ -307,7 +309,7 @@ void h_ffirestzeroarecordoflongarrays_main(void) {
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 33, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t5 = h_ffirestzeroarecordoflongarrays_none_named(); h1_b = t5; hero_pad_fill(&h1_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0);
     t6 = h1_b.n; t7 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 35, 21}; hero_lend_local_name(hero_lend_h1_b, "big_arrays", "b"); hero_pad_fill(&h1_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0); t8 = big_arrays(&h1_b); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_arrays"); } hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); hero_lend_local_give(hero_lend_h0_a); return;
-#line 311 "ffirestzeroarecordoflongarrays.c"
+#line 313 "ffirestzeroarecordoflongarrays.c"
 }
 #undef h0_a
 #undef h1_b

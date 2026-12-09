@@ -158,13 +158,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2e, ".");
 HERO_STR_STATIC(hero_str_2d, "-");
 HERO_STR_STATIC(hero_str_30, "0");
 
-#line 168 "main.c"
+#line 170 "main.c"
 typedef struct h_main_Body {
     double f_x;
     double f_y;
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Body_eq(const h_main_Body *hero_a, const h_main_Body *hero_b);
@@ -285,25 +287,25 @@ _Bool h_main_near(double h0_a, double h1_b);
 #line 53 "examples/nbody/main.hero"
 double h_main_PI(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.921fb54442d18p+1; return t1;
-#line 289 "main.c"
+#line 291 "main.c"
 }
 
 #line 56 "examples/nbody/main.hero"
 double h_main_DAYS_PER_YEAR(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.6d3d70a3d70a4p+8; return t1;
-#line 295 "main.c"
+#line 297 "main.c"
 }
 
 #line 59 "examples/nbody/main.hero"
 double h_main_solar_mass(void) { HERO_NODEBUG double t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1p+2; t2 = h_main_PI(); t3 = t1 * t2; t4 = h_main_PI(); t5 = t3 * t4; return t5;
-#line 301 "main.c"
+#line 303 "main.c"
 }
 
 #line 76 "examples/nbody/main.hero"
 h_main_Body h_main_sun(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t7; HERO_NODEBUG h_main_Body t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x0p+0; t2 = 0x0p+0; t3 = 0x0p+0; t4 = 0x0p+0; t5 = 0x0p+0; t6 = 0x0p+0; t7 = h_main_solar_mass(); t8 = (h_main_Body){.f_x = t1, .f_y = t2, .f_z = t3, .f_vx = t4, .f_vy = t5, .f_vz = t6, .f_mass = t7}; return t8;
-#line 307 "main.c"
+#line 309 "main.c"
 }
 
 #line 85 "examples/nbody/main.hero"
@@ -318,7 +320,7 @@ h_main_Body h_main_jupiter(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t
     t16 = 0x1.f49601333c135p-11; t17 = h_main_solar_mass(); t18 = t16 * t17;
 #line 86
     t19 = (h_main_Body){.f_x = t1, .f_y = t3, .f_z = t5, .f_vx = t8, .f_vy = t11, .f_vz = t15, .f_mass = t18}; return t19;
-#line 322 "main.c"
+#line 324 "main.c"
 }
 
 #line 102 "examples/nbody/main.hero"
@@ -333,7 +335,7 @@ h_main_Body h_main_saturn(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t7
     t15 = 0x1.2bc5eeff5e6f8p-12; t16 = h_main_solar_mass(); t17 = t15 * t16;
 #line 103
     t18 = (h_main_Body){.f_x = t1, .f_y = t2, .f_z = t4, .f_vx = t8, .f_vy = t11, .f_vz = t14, .f_mass = t17}; return t18;
-#line 337 "main.c"
+#line 339 "main.c"
 }
 
 #line 119 "examples/nbody/main.hero"
@@ -348,7 +350,7 @@ h_main_Body h_main_uranus(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t7
     t16 = 0x1.6e44607a13bd6p-15; t17 = h_main_solar_mass(); t18 = t16 * t17;
 #line 120
     t19 = (h_main_Body){.f_x = t1, .f_y = t3, .f_z = t5, .f_vx = t8, .f_vy = t11, .f_vz = t15, .f_mass = t18}; return t19;
-#line 352 "main.c"
+#line 354 "main.c"
 }
 
 #line 136 "examples/nbody/main.hero"
@@ -363,13 +365,13 @@ h_main_Body h_main_neptune(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t
     t15 = 0x1.b0213ca2d0eecp-15; t16 = h_main_solar_mass(); t17 = t15 * t16;
 #line 137
     t18 = (h_main_Body){.f_x = t1, .f_y = t3, .f_z = t4, .f_vx = t7, .f_vy = t10, .f_vz = t14, .f_mass = t17}; return t18;
-#line 367 "main.c"
+#line 369 "main.c"
 }
 
 #line 150 "examples/nbody/main.hero"
 HeroArrayHeader * h_main_system(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t6, *t7; HERO_NODEBUG h_main_Body t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_main_sun(); t2 = h_main_jupiter(); t3 = h_main_saturn(); t4 = h_main_uranus(); t5 = h_main_neptune(); t6 = hero_array_new(&h_main_0Body_desc, 5); hero_array_push_owned(&t6, &t1); hero_array_push_owned(&t6, &t2); hero_array_push_owned(&t6, &t3); hero_array_push_owned(&t6, &t4); hero_array_push_owned(&t6, &t5); t7 = h0_own0; h0_own0 = t6; hero_array_decref(t7);
-#line 373 "main.c"
+#line 375 "main.c"
     hero_array_incref(t6);
     hero_array_release_at(&h0_own0);
     return t6;
@@ -409,7 +411,7 @@ HeroArrayHeader * h_main_offset_momentum(HeroArrayHeader * h0_bodies) { double h
     t62 = h9_at; t63 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t62, t63, &t64)) hero_panic_overflow_at("main.hero", "main.offset_momentum", 184, 14); h9_at = t64; goto hero_bb5; hero_bb7:
 #line 186
     t65 = h8_out;
-#line 413 "main.c"
+#line 415 "main.c"
     hero_array_incref(t65);
     hero_array_release_at(&h4_xs0);
     hero_array_release_at(&h8_out);
@@ -457,7 +459,7 @@ HeroArrayHeader * h_main_advanced(HeroArrayHeader * h0_bodies, double h1_dt) { H
     t100 = h12_at; t101 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t100, t101, &t102)) hero_panic_overflow_at("main.hero", "main.advanced", 226, 14); h12_at = t102; goto hero_bb7; hero_bb9:
 #line 228
     t103 = h2_moved;
-#line 461 "main.c"
+#line 463 "main.c"
     hero_array_incref(t103);
     hero_array_release_at(&h2_moved);
     return t103;
@@ -475,7 +477,7 @@ h_main_Body h_main_pulled(h_main_Body h0_b, double h1_dx, double h2_dy, double h
     t25 = h0_b.f_mass;
 #line 234
     t26 = (h_main_Body){.f_x = t1, .f_y = t2, .f_z = t3, .f_vx = t10, .f_vy = t17, .f_vz = t24, .f_mass = t25}; return t26;
-#line 479 "main.c"
+#line 481 "main.c"
 }
 
 #line 247 "examples/nbody/main.hero"
@@ -499,19 +501,19 @@ double h_main_energy(HeroArrayHeader * h0_bodies) { double h1_e; int64_t h2_i; h
     t64 = h4_j; t65 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t64, t65, &t66)) hero_panic_overflow_at("main.hero", "main.energy", 262, 17); h4_j = t66; goto hero_bb4; hero_bb6:
 #line 264
     t67 = h2_i; t68 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t67, t68, &t69)) hero_panic_overflow_at("main.hero", "main.energy", 264, 13); h2_i = t69; goto hero_bb1;
-#line 503 "main.c"
+#line 505 "main.c"
 }
 
 #line 269 "examples/nbody/main.hero"
 int64_t h_main_STEPS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1000); return t1;
-#line 509 "main.c"
+#line 511 "main.c"
 }
 
 #line 272 "examples/nbody/main.hero"
 double h_main_STEP(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.47ae147ae147bp-7; return t1;
-#line 515 "main.c"
+#line 517 "main.c"
 }
 
 #line 275 "examples/nbody/main.hero"
@@ -526,7 +528,7 @@ void h_main_main(void) { HeroArrayHeader * h0_start = {0}; HeroArrayHeader * h1_
     t14 = h2_step; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("main.hero", "main.main", 283, 16); h2_step = t16; goto hero_bb1; hero_bb3:
 #line 285
     t17 = h1_moved; t18 = h_main_energy(t17); t19 = h_main_nine_places(t18); t27 = h7_own7; h7_own7 = t19; hero_str_decref(t27); hero_print_str(t19); hero_print_end();
-#line 530 "main.c"
+#line 532 "main.c"
     hero_array_release_at(&h0_start);
     hero_array_release_at(&h1_moved);
     hero_array_release_at(&h3_own3);
@@ -540,7 +542,7 @@ void h_main_main(void) { HeroArrayHeader * h0_start = {0}; HeroArrayHeader * h1_
 #line 297 "examples/nbody/main.hero"
 double h_main_BILLION(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.dcd65p+29; return t1;
-#line 544 "main.c"
+#line 546 "main.c"
 }
 
 #line 300 "examples/nbody/main.hero"
@@ -561,7 +563,7 @@ HeroStr h_main_nine_places(double h0_v) { _Bool h1_negative; double h2_size; HER
     t35 = h1_negative; if (t35) goto hero_bb7; else goto hero_bb8; hero_bb5:
 #line 306
     t18 = h3_f0; t19 = t18.hero_as.hero_err;
-#line 565 "main.c"
+#line 567 "main.c"
     hero_panic_must_at(t19, "main.hero", "main.nine_places", 306, 14);
     hero_unreachable();
 hero_bb6:
@@ -569,7 +571,7 @@ hero_bb6:
     t39 = h7_text; h8_ret0 = t39; goto hero_bb9; hero_bb7:
 #line 312
     t36 = HERO_STR_LIT(hero_str_2d); t37 = h7_text; t38 = hero_str_concat(t36, t37); t48 = h14_own14; h14_own14 = t38; hero_str_decref(t48); h8_ret0 = t38; goto hero_bb9; hero_bb8: goto hero_bb6; hero_bb9:
-#line 573 "main.c"
+#line 575 "main.c"
     t40 = h8_ret0;
     hero_str_incref(t40);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -591,7 +593,7 @@ HeroStr h_main_padded(int64_t h0_rest) { HeroStr h1_digits = {0}; HERO_NODEBUG H
     t7 = HERO_STR_LIT(hero_str_30); t8 = h1_digits; t9 = hero_str_concat(t7, t8); t13 = h3_own3; h3_own3 = t9; hero_str_decref(t13); t14 = h1_digits; hero_str_incref(t9); h1_digits = t9; hero_str_decref(t14); goto hero_bb1; hero_bb3:
 #line 323
     t10 = h1_digits;
-#line 595 "main.c"
+#line 597 "main.c"
     hero_str_incref(t10);
     hero_str_release_at(&h1_digits);
     hero_str_release_at(&h2_own2);
@@ -608,7 +610,7 @@ _Bool h_main_near(double h0_a, double h1_b) { double h2_d; HERO_NODEBUG _Bool h3
     t11 = h2_d; t12 = 0x1.19799812dea11p-40; if (t11 != t11 || t12 != t12) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 413, 12); t13 = t11 < t12; h3_ret0 = t13; goto hero_bb4; hero_bb2:
 #line 412
     t7 = h2_d; t8 = -t7; t9 = 0x1.19799812dea11p-40; if (t8 != t8 || t9 != t9) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 412, 16); t10 = t8 < t9; h3_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 612 "main.c"
+#line 614 "main.c"
     t14 = h3_ret0;
     return t14;
 }

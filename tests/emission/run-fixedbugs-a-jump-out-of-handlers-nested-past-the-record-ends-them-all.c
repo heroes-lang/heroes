@@ -157,13 +157,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4294ee62, "handlers ");
 HERO_STR_STATIC(hero_str_5ed60b3d, " deep, alternate stack ");
 HERO_STR_STATIC(hero_str_1dce, ": ");
 
-#line 167 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 169 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -215,9 +217,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 223 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -272,7 +274,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsajumpoutofhandler
 #line 24 "tests/golden/run/fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.hero"
 int64_t h_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of(int64_t h0_n) { hero_thread_guard("fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.depth_of"); HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; return t1;
-#line 276 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 278 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of);
@@ -297,7 +299,7 @@ void h_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_main(void) { HE
     t12 = ((__INT64_TYPE__)4); t13 = ((__INT64_TYPE__)8); t14 = ((__INT64_TYPE__)9); t15 = ((__INT64_TYPE__)12); t16 = ((__INT64_TYPE__)40); t17 = hero_array_new(&hero_desc_int, 5); hero_array_push_owned(&t17, &t12); hero_array_push_owned(&t17, &t13); hero_array_push_owned(&t17, &t14); hero_array_push_owned(&t17, &t15); hero_array_push_owned(&t17, &t16); t44 = h7_own7; h7_own7 = t17; hero_array_decref(t44); t45 = h3_xs1; hero_array_incref(t17); h3_xs1 = t17; hero_array_decref(t45); t18 = ((__INT64_TYPE__)0); h4_i1 = t18; goto hero_bb5; hero_bb3:
 #line 28
     t39 = h1_i0; t40 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t39, t40, &t41)) hero_panic_overflow_at("fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.hero", "fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.main", 28, 9); h1_i0 = t41; goto hero_bb1; hero_bb4:
-#line 301 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 303 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h3_xs1);
     hero_array_release_at(&h6_own6);
@@ -317,7 +319,7 @@ hero_bb5:
     hero_print_str(t26); hero_print_int(t27); hero_print_str(t28); hero_print_int(t29); hero_print_str(t30); hero_print_int(t35); hero_print_end(); goto hero_bb7; hero_bb7:
 #line 29
     t36 = h4_i1; t37 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t36, t37, &t38)) hero_panic_overflow_at("fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.hero", "fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.main", 29, 13); h4_i1 = t38; goto hero_bb5; hero_bb8: goto hero_bb3;
-#line 321 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 323 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -172,12 +172,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_724db2d8, "state");
 HERO_STR_STATIC(hero_str_e51655b, "job ");
 
-#line 181 "main.c"
+#line 183 "main.c"
 typedef struct h_jobs_Job {
     HeroStr f_name;
     counter * f_counter;
@@ -281,9 +283,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 287 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 289 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_counters_0Counter_eq(counter * const *hero_a, counter * const *hero_b);
@@ -396,7 +398,7 @@ void h_main_main(void) { HeroMail * h0_inbox = {0}; HERO_NODEBUG h_0opt_16d320dd
     t13 = ((__INT64_TYPE__)0); h3_k = t13; goto hero_bb3; hero_bb2:
 #line 16
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 400 "main.c"
+#line 402 "main.c"
     hero_panic_must_at(t10, "main.hero", "main.main", 16, 9);
     hero_unreachable();
 hero_bb3:
@@ -411,7 +413,7 @@ hero_bb3:
     t29 = h3_k; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("main.hero", "main.main", 22, 13); h3_k = t31; goto hero_bb3; hero_bb7:
 #line 21
     t25 = h5_f1; t26 = t25.hero_as.hero_err;
-#line 415 "main.c"
+#line 417 "main.c"
     hero_panic_must_at(t26, "main.hero", "main.main", 21, 9);
     hero_unreachable();
 hero_bb8:
@@ -421,7 +423,7 @@ hero_bb8:
     t46 = h_main_keeper; t47 = h8_states; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 28, 9}; HERO_NODEBUG h_0box_7bb4f405 *hero_box = (h_0box_7bb4f405 *)hero_thread_box_new((int64_t)sizeof(h_0box_7bb4f405)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_7bb4f405; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t46; hero_box->hero_fn = t46; hero_cross_put_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t47); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t48 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroMail * hero_left; hero_cross_take_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_mail_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t48 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t87 = h20_own20; h20_own20 = t48; h_0opt_16d320dd_release(&t87); t88 = h9_f3; h_0opt_16d320dd_retain(&t48); h9_f3 = t48; h_0opt_16d320dd_release(&t88); t49 = h9_f3; t50 = t49.hero_tag; t51 = ((__INT64_TYPE__)0); t52 = t50 == t51; if (t52) goto hero_bb10; else goto hero_bb11; hero_bb9:
 #line 25
     t39 = h7_f2; t40 = t39.hero_as.hero_err;
-#line 425 "main.c"
+#line 427 "main.c"
     hero_panic_must_at(t40, "main.hero", "main.main", 25, 5);
     hero_unreachable();
 hero_bb10:
@@ -431,13 +433,13 @@ hero_bb10:
     t61 = h8_states; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 30, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t61, h_0put_585d334c, h_0sent_585d334c, (void *)&h11_state, &hero_here); t62 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t92 = h23_own23; h23_own23 = t62; h_0opt_a8ea2_release(&t92); t93 = h12_f4; h_0opt_a8ea2_retain(&t62); h12_f4 = t62; h_0opt_a8ea2_release(&t93); t63 = h12_f4; t64 = t63.hero_tag; t65 = ((__INT64_TYPE__)0); t66 = t64 == t65; if (t66) goto hero_bb12; else goto hero_bb13; hero_bb11:
 #line 28
     t53 = h9_f3; t54 = t53.hero_as.hero_err;
-#line 435 "main.c"
+#line 437 "main.c"
     hero_panic_must_at(t54, "main.hero", "main.main", 28, 9);
     hero_unreachable();
 hero_bb12:
 #line 31 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/main.hero"
     t71 = h10_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 31, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t71, &hero_here); t72 = *(int64_t *)__builtin_memset(&t72, 0, sizeof t72); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t72); hero_thread_box_free(hero_box); } hero_print_int(t72); hero_print_end();
-#line 441 "main.c"
+#line 443 "main.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_jobs_0Ask_release(hero_slot_escape(&h4_ask));
@@ -463,7 +465,7 @@ hero_bb12:
 hero_bb13:
 #line 30 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/main.hero"
     t67 = h12_f4; t68 = t67.hero_as.hero_err;
-#line 467 "main.c"
+#line 469 "main.c"
     hero_panic_must_at(t68, "main.hero", "main.main", 30, 5);
     hero_unreachable();
 }
@@ -487,7 +489,7 @@ int64_t h_main_worker(HeroMail * h0_inbox) { int64_t h1_total; h_0opt_7b79adef h
     t23 = h5_ask; t41 = h6_s0; h_jobs_0Ask_retain(&t23); h6_s0 = t23; h_jobs_0Ask_release(&t41); t24 = h6_s0; t25 = t24.hero_tag; switch (t25) { case 0: goto hero_bb10; case 1: goto hero_bb11; default: hero_unreachable(); } hero_bb8:
 #line 45
     t19 = h4_f1; t20 = t19.hero_as.hero_err;
-#line 491 "main.c"
+#line 493 "main.c"
     hero_panic_must_at(t20, "main.hero", "main.worker", 45, 15);
     hero_unreachable();
 hero_bb9:
@@ -498,7 +500,7 @@ hero_bb10:
     t27 = h6_s0; t28 = t27.hero_as.hero_c_count; t42 = h7_c; h_jobs_0Ask_c_count_retain(&t28); h7_c = t28; h_jobs_0Ask_c_count_release(&t42);
     t29 = h7_c.f_job.f_counter; h8_held = t29;
     t30 = h1_total; t31 = ((__INT64_TYPE__)1); t32 = h_counters_finish(&h8_held, t31); if (__builtin_add_overflow(t30, t32, &t33)) hero_panic_overflow_at("main.hero", "main.worker", 51, 25); h1_total = t33; goto hero_bb9; hero_bb12:
-#line 502 "main.c"
+#line 504 "main.c"
     t35 = h9_ret0;
     h_0opt_7b79adef_release(hero_slot_escape(&h2_got));
     h_0opt_7b79adef_release(hero_slot_escape(&h3_f0));
@@ -524,7 +526,7 @@ int64_t h_main_keeper(HeroMail * h0_states) { h_0opt_19de4933 h1_got = {0}; HERO
     t22 = ((__INT64_TYPE__)1); t23 = h_counters_finish(&h5_held, t22); h6_ret0 = t23; goto hero_bb6; hero_bb5:
 #line 60
     t17 = h3_f1; t18 = t17.hero_as.hero_err;
-#line 528 "main.c"
+#line 530 "main.c"
     hero_panic_must_at(t18, "main.hero", "main.keeper", 60, 13);
     hero_unreachable();
 hero_bb6:
@@ -540,7 +542,7 @@ hero_bb6:
 #line 9 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/counters.hero"
 counter * h_counters_made(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG counter *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.made", 10, 12}; t2 = counter_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_new"); hero_handle_acquired_at(t2, "counter_free", &hero_here); } return t2;
-#line 544 "main.c"
+#line 546 "main.c"
 }
 
 #line 13 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/counters.hero"
@@ -548,13 +550,13 @@ int64_t h_counters_finish(counter * *ph0_c, int64_t h1_by) { int64_t h2_n; HERO_
     t1 = (*ph0_c); t2 = h1_by; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.finish", 14, 9}; hero_handle_alive_at(t1, "the argument `c` of `counter_add`", &hero_here); t3 = counter_add(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } h2_n = t3;
     t4 = (*ph0_c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.finish", 15, 5}; { hero_handle_alive_at(t4, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "counter_free", ((void *)0), &hero_here); (void)counter_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_free"); if (hero_handle_ended(t4, hero_life_0_0) && (*ph0_c) == t4) (*ph0_c) = hero_handle_dead(); } }
     t5 = h2_n; return t5;
-#line 552 "main.c"
+#line 554 "main.c"
 }
 
 #line 14 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/jobs.hero"
 h_jobs_Ask h_jobs_asked(int64_t h0_k) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, t2, t3, t4, t9, t10; HERO_NODEBUG h_jobs_Job h3_own3 = {0}, t7, t11; HERO_NODEBUG h_jobs_Ask h4_own4 = {0}, t8, t12; HERO_NODEBUG int64_t t1, t5; HERO_NODEBUG counter *t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = HERO_STR_LIT(hero_str_e51655b); t3 = hero_int_to_str(t1); t9 = h1_own1; h1_own1 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h2_own2; h2_own2 = t4; hero_str_decref(t10); t5 = h0_k; t6 = h_counters_made(t5); hero_str_incref(t4); t7 = (h_jobs_Job){.f_name = t4, .f_counter = t6}; t11 = h3_own3; h3_own3 = t7; h_jobs_0Job_release(&t11); h_jobs_0Job_retain(&t7); t8 = (h_jobs_Ask){.hero_tag = h_jobs_0Ask_tag_count, .hero_as.hero_c_count = {.f_job = t7}}; t12 = h4_own4; h4_own4 = t8; h_jobs_0Ask_release(&t12);
-#line 558 "main.c"
+#line 560 "main.c"
     h_jobs_0Ask_retain(&t8);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -566,7 +568,7 @@ h_jobs_Ask h_jobs_asked(int64_t h0_k) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_o
 #line 17 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/jobs.hero"
 h_jobs_Job h_jobs_job(int64_t h0_k) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, t2, t3, t4, t8, t9; HERO_NODEBUG h_jobs_Job h3_own3 = {0}, t7, t10; HERO_NODEBUG int64_t t1, t5; HERO_NODEBUG counter *t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = HERO_STR_LIT(hero_str_e51655b); t3 = hero_int_to_str(t1); t8 = h1_own1; h1_own1 = t3; hero_str_decref(t8); t4 = hero_str_concat(t2, t3); t9 = h2_own2; h2_own2 = t4; hero_str_decref(t9); t5 = h0_k; t6 = h_counters_made(t5); hero_str_incref(t4); t7 = (h_jobs_Job){.f_name = t4, .f_counter = t6}; t10 = h3_own3; h3_own3 = t7; h_jobs_0Job_release(&t10);
-#line 570 "main.c"
+#line 572 "main.c"
     h_jobs_0Job_retain(&t7);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

@@ -173,7 +173,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname_0Big_eq(const struct big *hero_a, const struct big *hero_b);
@@ -264,7 +266,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 11 "tests/golden/run/fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.hero"
 void h_fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname_BIG_INIT(struct big *hero_out) {
-#line 268 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
+#line 270 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -276,7 +278,7 @@ void h_fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname_BIG_INIT(st
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 11 "tests/golden/run/fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.hero"
     static struct big hero_constant_value = BIG_INIT;
-#line 280 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
+#line 282 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
 #pragma clang diagnostic pop
     if (hero_out != ((void *)0)) *hero_out = hero_constant_value;
     return;
@@ -312,7 +314,7 @@ __attribute__((__noinline__)) void h_fixedbugs094apartialrecordsconstantkeepsthe
     h_fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname_BIG_INIT(&t1); h0_b = t1; hero_pad_fill(&h0_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_b.sig; hero_print_int(t2); hero_print_end();
     t3 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.hero", "fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.main", 17, 11}; t4 = big_rest(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_rest"); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_b); return;
-#line 316 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
+#line 318 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
 }
 #undef h0_b
 #undef t1

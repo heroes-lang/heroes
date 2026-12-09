@@ -188,7 +188,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_69fd5e8e, "127.0.0.1");
 HERO_STR_STATIC(hero_str_688dde01, "no listener");
@@ -197,7 +199,7 @@ HERO_STR_STATIC(hero_str_5001dc37, "no accept");
 HERO_STR_STATIC(hero_str_266e053e, "the accepted socket is given up for a number, and nothing takes it back: ");
 HERO_STR_STATIC(hero_str_2af20233, "main returns");
 
-#line 201 "theplatformlayertellsanumbernevertakenback.c"
+#line 203 "theplatformlayertellsanumbernevertakenback.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -253,9 +255,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 259 "theplatformlayertellsanumbernevertakenback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 261 "theplatformlayertellsanumbernevertakenback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_theplatformlayertellsanumbernevertakenback_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
@@ -303,7 +305,7 @@ void h_theplatformlayertellsanumbernevertakenback_main(void) { hero_net_socket *
     t25 = h1_client; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-tells-a-number-never-taken-back.hero", "the-platform-layer-tells-a-number-never-taken-back.main", 35, 13}; { hero_handle_alive_at(t25, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t25, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t25); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t25, hero_life_0_0) && h1_client == t25) h1_client = hero_handle_dead(); } }
     t27 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-tells-a-number-never-taken-back.hero", "the-platform-layer-tells-a-number-never-taken-back.main", 36, 13}; { hero_handle_alive_at(t27, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t27, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t27); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t27, hero_life_0_0) && h0_listener == t27) h0_listener = hero_handle_dead(); } }
     t29 = HERO_STR_LIT(hero_str_5001dc37); hero_print_str(t29); hero_print_end(); goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 307 "theplatformlayertellsanumbernevertakenback.c"
+#line 309 "theplatformlayertellsanumbernevertakenback.c"
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
     return;

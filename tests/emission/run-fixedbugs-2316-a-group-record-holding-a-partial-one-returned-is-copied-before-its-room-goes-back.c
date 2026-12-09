@@ -187,7 +187,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback_0Held_eq(const struct fixedbugs_2316_held *hero_a, const struct fixedbugs_2316_held *hero_b);
@@ -277,7 +279,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2316agrouprecordholdingapartial
     struct fixedbugs_2316_box *const hero_big_h1_b = (struct fixedbugs_2316_box *)hero_frame_take(sizeof(struct fixedbugs_2316_box)); HERO_NODEBUG int64_t t1, t2, t5; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t3 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_box *const hero_big_t4 = (struct fixedbugs_2316_box *)hero_frame_take(sizeof(struct fixedbugs_2316_box)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; t3 = *(struct fixedbugs_2316_held *)__builtin_memset(&t3, 0, sizeof t3); __builtin_memset(&t3, 0, sizeof t3); t3.first = t2; t4 = *(struct fixedbugs_2316_box *)__builtin_memset(&t4, 0, sizeof t4); t4.tag = t1; t4.inner = t3; h1_b = t4; hero_pad_fill(&h1_b, sizeof(struct fixedbugs_2316_box), 1, hero_pad_g_1, hero_pad_n_1);
     t5 = h1_b.tag; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_h1_b); return t5;
-#line 281 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
+#line 283 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
 }
 #undef h1_b
 #undef t3
@@ -298,7 +300,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316agrouprecordholdingapartialone
     t1 = h0_n; t2 = h0_n; t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2316-a-group-record-holding-a-partial-one-returned-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-group-record-holding-a-partial-one-returned-is-copied-before-its-room-goes-back.make", 26, 42); t5 = *(struct fixedbugs_2316_held *)__builtin_memset(&t5, 0, sizeof t5); __builtin_memset(&t5, 0, sizeof t5); t5.first = t4; t6 = *(struct fixedbugs_2316_box *)__builtin_memset(&t6, 0, sizeof t6); t6.tag = t1; t6.inner = t5; h1_out = t6; hero_pad_fill(&h1_out, sizeof(struct fixedbugs_2316_box), 1, hero_pad_g_1, hero_pad_n_1);
     t7 = h0_n; t8 = ((__INT64_TYPE__)2); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2316-a-group-record-holding-a-partial-one-returned-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-group-record-holding-a-partial-one-returned-is-copied-before-its-room-goes-back.make", 27, 21); t10 = h_fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback_helper(t9); hero_print_int(t10); hero_print_end();
     t11 = h1_out; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_h1_out); return;
-#line 302 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
+#line 304 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
 }
 #undef h1_out
 #undef t5
@@ -320,7 +322,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316agrouprecordholdingapartialone
     struct fixedbugs_2316_box *const hero_big_h0_b = (struct fixedbugs_2316_box *)hero_frame_take(sizeof(struct fixedbugs_2316_box)); HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG struct fixedbugs_2316_box *const hero_big_t2 = (struct fixedbugs_2316_box *)hero_frame_take(sizeof(struct fixedbugs_2316_box)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); h_fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback_make(&t2, t1); h0_b = t2; hero_pad_fill(&h0_b, sizeof(struct fixedbugs_2316_box), 1, hero_pad_g_1, hero_pad_n_1);
     t3 = h0_b.tag; t4 = h0_b.inner.first; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2316-a-group-record-holding-a-partial-one-returned-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-group-record-holding-a-partial-one-returned-is-copied-before-its-room-goes-back.main", 32, 11); hero_print_int(t5); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_b); return;
-#line 324 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
+#line 326 "fixedbugs2316agrouprecordholdingapartialonereturnediscopiedbeforeitsroomgoesback.c"
 }
 #undef h0_b
 #undef t2

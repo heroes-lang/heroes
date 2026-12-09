@@ -274,7 +274,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -325,9 +327,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 331 "fixedbugs2346thebitsbesideabitfieldinachainofnamedhalvesarezerowherecreadsthem.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 333 "fixedbugs2346thebitsbesideabitfieldinachainofnamedhalvesarezerowherecreadsthem.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2346thebitsbesideabitfieldinachainofnamedhalvesarezerowherecreadsthem_0B0_eq(const struct fixedbugs_2346_b0 *hero_a, const struct fixedbugs_2346_b0 *hero_b);
@@ -405,7 +407,7 @@ __attribute__((__noinline__)) void h_fixedbugs2346thebitsbesideabitfieldinachain
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2346-the-bits-beside-a-bit-field-in-a-chain-of-named-halves-are-zero-where-c-reads-them.hero", "fixedbugs-2346-the-bits-beside-a-bit-field-in-a-chain-of-named-halves-are-zero-where-c-reads-them.main", 48, 19}; t1 = fixedbugs_2346_b_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2346_b_make"); } h0_chain = t1; hero_pad_fill(&h0_chain, sizeof(struct fixedbugs_2346_b10), 1, hero_pad_g_10, hero_pad_n_10); hero_pad_clear(&h0_chain, sizeof(struct fixedbugs_2346_b10), 1, hero_pad_m_10, hero_pad_mn_10);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2346-the-bits-beside-a-bit-field-in-a-chain-of-named-halves-are-zero-where-c-reads-them.hero", "fixedbugs-2346-the-bits-beside-a-bit-field-in-a-chain-of-named-halves-are-zero-where-c-reads-them.main", 49, 11}; hero_lend_local_name(hero_lend_h0_chain, "fixedbugs_2346_b_check", "p"); hero_pad_fill(&h0_chain, sizeof(struct fixedbugs_2346_b10), 1, hero_pad_g_10, hero_pad_n_10); hero_pad_clear(&h0_chain, sizeof(struct fixedbugs_2346_b10), 1, hero_pad_m_10, hero_pad_mn_10); t2 = fixedbugs_2346_b_check(&h0_chain); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2346_b_check"); } hero_print_int(t2); hero_print_end();
     t3 = h0_chain.right.right.right.right.right.right.right.right.right.right.a; hero_print_int(t3); hero_print_end(); hero_lend_local_give(hero_lend_h0_chain); hero_frame_give(hero_big_t1); return;
-#line 409 "fixedbugs2346thebitsbesideabitfieldinachainofnamedhalvesarezerowherecreadsthem.c"
+#line 411 "fixedbugs2346thebitsbesideabitfieldinachainofnamedhalvesarezerowherecreadsthem.c"
 }
 #undef h0_chain
 #undef t1

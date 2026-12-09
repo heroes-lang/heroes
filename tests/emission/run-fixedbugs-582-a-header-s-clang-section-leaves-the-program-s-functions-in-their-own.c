@@ -157,9 +157,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 163 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 165 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 typedef struct h_fixedbugs582pair_Pair {
     uint8_t f_a;
     int64_t f_b;
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs582pair_0Pair_eq(const h_fixedbugs582pair_Pair *hero_a, const h_fixedbugs582pair_Pair *hero_b);
@@ -272,25 +274,25 @@ int64_t h_fixedbugs582pair_area(h_fixedbugs582pair_Shape h0_s);
 #line 13 "tests/golden/run/fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.hero"
 void h_fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown_main(void) { HERO_NODEBUG int64_t t1, t2, t4; HERO_NODEBUG h_fixedbugs582pair_Pair t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.hero", "fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.main", 14, 33}; t2 = llabs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t3 = h_fixedbugs582pair_make(t2); t4 = h_fixedbugs582pair_second(t3); hero_print_int(t4); hero_print_end(); return;
-#line 276 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 278 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs582/pair.hero"
 h_fixedbugs582pair_Pair h_fixedbugs582pair_make(int64_t h0_n) { HERO_NODEBUG uint8_t t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_fixedbugs582pair_Pair t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); t2 = h0_n; t3 = (h_fixedbugs582pair_Pair){.f_a = t1, .f_b = t2}; return t3;
-#line 282 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 284 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs582/pair.hero"
 int64_t h_fixedbugs582pair_second(h_fixedbugs582pair_Pair h0_p) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_b; return t1;
-#line 288 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 290 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs582/pair.hero"
 h_fixedbugs582pair_Shape h_fixedbugs582pair_shape(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG h_fixedbugs582pair_Shape t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; t3 = (h_fixedbugs582pair_Shape){.hero_tag = h_fixedbugs582pair_0Shape_tag_rect, .hero_as.hero_c_rect = {.f_w = t1, .f_h = t2}}; return t3;
-#line 294 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 296 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs582/pair.hero"
@@ -301,7 +303,7 @@ int64_t h_fixedbugs582pair_area(h_fixedbugs582pair_Shape h0_s) { HERO_NODEBUG h_
     t17 = h1_s0; t18 = t17.hero_as.hero_c_rect; h4_r = t18; t19 = h4_r.f_w; t20 = h4_r.f_h; if (__builtin_mul_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs582/pair.hero", "pair.area", 30, 27); h5_ret0 = t21; goto hero_bb7; hero_bb5:
 #line 29
     t15 = h3_f0; t16 = t15.hero_as.hero_ok; h5_ret0 = t16; goto hero_bb7; hero_bb6: t13 = h3_f0; t14 = t13.hero_as.hero_err;
-#line 305 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
+#line 307 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
     hero_panic_must_at(t14, "fixedbugs582/pair.hero", "pair.area", 29, 27);
     hero_unreachable();
 hero_bb7:

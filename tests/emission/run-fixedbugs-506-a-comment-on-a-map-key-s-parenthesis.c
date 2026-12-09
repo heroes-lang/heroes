@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_20286c, "zig");
 HERO_STR_STATIC(hero_str_352e, "gy");
 HERO_STR_STATIC(hero_str_61, "a");
 
-#line 60 "fixedbugs506acommentonamapkeysparenthesis.c"
+#line 62 "fixedbugs506acommentonamapkeysparenthesis.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -100,9 +102,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 106 "fixedbugs506acommentonamapkeysparenthesis.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 108 "fixedbugs506acommentonamapkeysparenthesis.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -128,7 +130,7 @@ void h_fixedbugs506acommentonamapkeysparenthesis_main(void);
 #line 11 "tests/golden/run/fixedbugs-506-a-comment-on-a-map-key-s-parenthesis.hero"
 void h_fixedbugs506acommentonamapkeysparenthesis_show(HeroMapHeader * h0_m) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h3_own3 = {0}, t6, t7, t11, t15, t16; HERO_NODEBUG int64_t h2_r0, t2, t8, t9, t12, t13, t14; HERO_NODEBUG HeroMapHeader *t1, *t4; HERO_NODEBUG HeroStr t3, t5; HERO_NODEBUG _Bool t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = hero_map_len(t1); t3 = HERO_STR_LIT(hero_str_20); t4 = h0_m; t5 = HERO_STR_LIT(hero_str_6bb5e50a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-506-a-comment-on-a-map-key-s-parenthesis.hero", "fixedbugs-506-a-comment-on-a-map-key-s-parenthesis.show", 12, 25}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t4, &t5, &hero_here); if (hero_found == ((void *)0)) { t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t6.hero_as.hero_ok, hero_found); } } t15 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t15); t16 = h1_f0; h_0opt_e201354_retain(&t6); h1_f0 = t6; h_0opt_e201354_release(&t16); t7 = h1_f0; t8 = t7.hero_tag; t9 = ((__INT64_TYPE__)0); t10 = t8 == t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h1_f0; t12 = t11.hero_as.hero_ok; h2_r0 = t12; goto hero_bb3; hero_bb2: t13 = ((__INT64_TYPE__)0); h2_r0 = t13; goto hero_bb3; hero_bb3: t14 = h2_r0; hero_print_int(t2); hero_print_str(t3); hero_print_int(t14); hero_print_end();
-#line 132 "fixedbugs506acommentonamapkeysparenthesis.c"
+#line 134 "fixedbugs506acommentonamapkeysparenthesis.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return;
@@ -174,7 +176,7 @@ void h_fixedbugs506acommentonamapkeysparenthesis_main(void) { HeroMapHeader * h0
     t35 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-506-a-comment-on-a-map-key-s-parenthesis.hero", "fixedbugs-506-a-comment-on-a-map-key-s-parenthesis.main", 53, 9}; hero_map_put_at(t35, &t33, &t34, &hero_here); } t51 = h14_own14; h14_own14 = t35; hero_map_decref(t51);
 #line 52
     h_fixedbugs506acommentonamapkeysparenthesis_show(t35);
-#line 178 "fixedbugs506acommentonamapkeysparenthesis.c"
+#line 180 "fixedbugs506acommentonamapkeysparenthesis.c"
     hero_map_release_at(&h0_first);
     hero_map_release_at(&h1_second);
     hero_map_release_at(&h2_third);

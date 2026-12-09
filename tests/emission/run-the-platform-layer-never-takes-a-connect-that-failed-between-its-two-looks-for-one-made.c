@@ -169,14 +169,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2e7e2568, "a connect whose far end fails while it waits is told failed: ");
 HERO_STR_STATIC(hero_str_39c97ec8, "a connect woken for nothing, failing between its two looks, is told failed: ");
 HERO_STR_STATIC(hero_str_24e603fa, "a connect raced over two addresses whose far ends fail while it waits is told failed: ");
 HERO_STR_STATIC(hero_str_64a89de2, "a connect raced over two addresses, woken for nothing, each failing between its two looks, is told failed: ");
 
-#line 180 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
+#line 182 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -259,7 +261,7 @@ void h_theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade_
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 35, 119}; t13 = connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing"); } t14 = HERO_STR_LIT(hero_str_64a89de2); t15 = hero_int_to_str(t13); t23 = h6_own6; h6_own6 = t15; hero_str_decref(t23); t16 = hero_str_concat(t14, t15); t24 = h7_own7; h7_own7 = t16; hero_str_decref(t24);
 #line 34
     hero_print_str(t16); hero_print_end();
-#line 263 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
+#line 265 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

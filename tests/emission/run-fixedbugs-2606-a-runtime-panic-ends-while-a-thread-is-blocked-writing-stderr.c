@@ -165,13 +165,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6cf3c36b, "worker ");
 HERO_STR_STATIC(hero_str_a, "\n");
 HERO_STR_STATIC(hero_str_9d22388, "main stops now");
 
-#line 175 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
+#line 177 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -226,9 +228,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 232 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 234 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -346,7 +348,7 @@ int64_t h_fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr_talk(
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.talk", 29, 13); h1_i = t13; goto hero_bb1; hero_bb3:
 #line 31
     t14 = h0_n;
-#line 350 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
+#line 352 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -377,7 +379,7 @@ void h_fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr_main(voi
     t5 = h_fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr_talk; t6 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.main", 37, 13}; t7 = hero_ccd_h_fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t7;
     t8 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.main", 38, 13}; (void)hero_ccd_h_fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr_usleep(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t10 = h0_t; t11 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.main", 39, 38); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.main", 39, 13}; (void)hero_ccd_h_fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr_hero_thread_join(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 381 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
+#line 383 "fixedbugs2606aruntimepanicendswhileathreadisblockedwritingstderr.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

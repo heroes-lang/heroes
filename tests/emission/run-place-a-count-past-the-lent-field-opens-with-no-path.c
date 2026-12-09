@@ -180,7 +180,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -231,9 +233,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 237 "placeacountpastthelentfieldopenswithnopath.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 239 "placeacountpastthelentfieldopenswithnopath.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_placeacountpastthelentfieldopenswithnopath_0Held_eq(const struct held *hero_a, const struct held *hero_b);
@@ -265,14 +267,14 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 12 "tests/golden/run/place-a-count-past-the-lent-field-opens-with-no-path.hero"
 uint64_t h_placeacountpastthelentfieldopenswithnopath_at_run_time(uint64_t h0_k) { HERO_NODEBUG uint64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = ((__UINT64_TYPE__)4); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("place-a-count-past-the-lent-field-opens-with-no-path.hero", "place-a-count-past-the-lent-field-opens-with-no-path.at_run_time", 13, 12); return t3;
-#line 269 "placeacountpastthelentfieldopenswithnopath.c"
+#line 271 "placeacountpastthelentfieldopenswithnopath.c"
 }
 
 #line 15 "tests/golden/run/place-a-count-past-the-lent-field-opens-with-no-path.hero"
 void h_placeacountpastthelentfieldopenswithnopath_main(void) { __attribute__((__unused__)) struct held h0_h; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16; HERO_NODEBUG int64_t t18, t25; HERO_NODEBUG struct held t19; HERO_NODEBUG void *t22; HERO_NODEBUG uint64_t t23, t24; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)0); t2 = ((__UINT64_TYPE__)0); t3 = ((__UINT64_TYPE__)0); t4 = ((__UINT64_TYPE__)0); t5 = ((__UINT64_TYPE__)0); t6 = ((__UINT64_TYPE__)0); t7 = ((__UINT64_TYPE__)0); t8 = ((__UINT64_TYPE__)0); t9 = ((__UINT64_TYPE__)0); t10 = ((__UINT64_TYPE__)0); t11 = ((__UINT64_TYPE__)0); t12 = ((__UINT64_TYPE__)0); t13 = ((__UINT64_TYPE__)0); t14 = ((__UINT64_TYPE__)0); t15 = ((__UINT64_TYPE__)0); t16 = ((__UINT64_TYPE__)0); t18 = ((__INT64_TYPE__)7); t19 = (struct held){.buf = {t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16}, .after = t18}; h0_h = t19; hero_pad_fill(&h0_h, sizeof(struct held), 1, hero_pad_g_0, hero_pad_n_0);
     t22 = (void *)(h0_h.buf); t23 = ((__UINT64_TYPE__)4); t24 = h_placeacountpastthelentfieldopenswithnopath_at_run_time(t23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-count-past-the-lent-field-opens-with-no-path.hero", "place-a-count-past-the-lent-field-opens-with-no-path.main", 17, 11}; if ((uint64_t)(t24) > (uint64_t)(sizeof(h0_h.buf) / sizeof(*(int *)0))) hero_panic_at(sizeof(*(int *)0) == 1 ? "`fill_ints` was given an extent past the 16 bytes of the field lent to it, read from `n` at run time" : "`fill_ints` was given an extent past the 16 bytes of the field lent to it, read from `n` at run time and counted in what the header's `int *` points at", "place-a-count-past-the-lent-field-opens-with-no-path.hero", "place-a-count-past-the-lent-field-opens-with-no-path.main", 17, 24); t25 = fill_ints(t22, t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill_ints"); } hero_print_int(t25); hero_print_end(); return;
-#line 276 "placeacountpastthelentfieldopenswithnopath.c"
+#line 278 "placeacountpastthelentfieldopenswithnopath.c"
 }
 HERO_TU_LOCAL _Bool h_placeacountpastthelentfieldopenswithnopath_0Held_eq(const struct held *hero_a, const struct held *hero_b) {
     if (!((hero_a->buf[0] == hero_b->buf[0] && hero_a->buf[1] == hero_b->buf[1] && hero_a->buf[2] == hero_b->buf[2] && hero_a->buf[3] == hero_b->buf[3] && hero_a->buf[4] == hero_b->buf[4] && hero_a->buf[5] == hero_b->buf[5] && hero_a->buf[6] == hero_b->buf[6] && hero_a->buf[7] == hero_b->buf[7] && hero_a->buf[8] == hero_b->buf[8] && hero_a->buf[9] == hero_b->buf[9] && hero_a->buf[10] == hero_b->buf[10] && hero_a->buf[11] == hero_b->buf[11] && hero_a->buf[12] == hero_b->buf[12] && hero_a->buf[13] == hero_b->buf[13] && hero_a->buf[14] == hero_b->buf[14] && hero_a->buf[15] == hero_b->buf[15]))) return false;

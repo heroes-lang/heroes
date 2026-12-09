@@ -161,7 +161,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_71f4ba3a, "the child went on and exited 0");
 HERO_STR_STATIC(hero_str_4b1d96a2, "the default action ended the child");
@@ -176,7 +178,7 @@ HERO_STR_STATIC(hero_str_15c873ae, "a lasting handler replaced by a one-shot");
 HERO_STR_STATIC(hero_str_56a994f7, "a one-shot replaced by a lasting handler");
 HERO_STR_STATIC(hero_str_594383d6, "a handler signal installed");
 
-#line 180 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
+#line 182 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -226,9 +228,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 232 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 234 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -259,7 +261,7 @@ HeroStr h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefau
     t9 = HERO_STR_LIT(hero_str_63130aca); h1_ret0 = t9; goto hero_bb7; hero_bb5:
 #line 30
     t8 = HERO_STR_LIT(hero_str_4b1d96a2); h1_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 263 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
+#line 265 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
     t10 = h1_ret0;
     hero_str_incref(t10);
     return t10;
@@ -269,7 +271,7 @@ HeroStr h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefau
 void h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault_shape(int64_t h0_k, HeroStr h1_what) { int64_t h2_ran; HERO_NODEBUG HeroStr h3_own3 = {0}, t3, t4, t6, t8, t9; HERO_NODEBUG int64_t t1, t2, t5, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-one-shot-handler-c-installs-runs-once-and-the-next-signal-takes-the-default.hero", "fixedbugs-a-one-shot-handler-c-installs-runs-once-and-the-next-signal-takes-the-default.shape", 34, 11}; t2 = os_ran(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "os_ran"); } h2_ran = t2;
     t3 = h1_what; t4 = HERO_STR_LIT(hero_str_3d10141d); t5 = h2_ran; t6 = HERO_STR_LIT(hero_str_16a4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-one-shot-handler-c-installs-runs-once-and-the-next-signal-takes-the-default.hero", "fixedbugs-a-one-shot-handler-c-installs-runs-once-and-the-next-signal-takes-the-default.shape", 35, 51}; t7 = os_end(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "os_end"); } t8 = h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault_ending(t7); t9 = h3_own3; h3_own3 = t8; hero_str_decref(t9); hero_print_str(t3); hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_str(t8); hero_print_end();
-#line 273 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
+#line 275 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
     hero_str_release_at(&h3_own3);
     return;
 }
@@ -283,7 +285,7 @@ void h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault_
     t9 = ((__INT64_TYPE__)4); t10 = HERO_STR_LIT(hero_str_15c873ae); h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault_shape(t9, t10);
     t11 = ((__INT64_TYPE__)5); t12 = HERO_STR_LIT(hero_str_56a994f7); h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault_shape(t11, t12);
     t13 = ((__INT64_TYPE__)6); t14 = HERO_STR_LIT(hero_str_594383d6); h_fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault_shape(t13, t14); return;
-#line 287 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
+#line 289 "fixedbugsaoneshothandlercinstallsrunsonceandthenextsignaltakesthedefault.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

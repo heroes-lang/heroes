@@ -161,7 +161,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_750951cb, "before ");
 HERO_STR_STATIC(hero_str_2f372a35, "held ");
@@ -170,7 +172,7 @@ HERO_STR_STATIC(hero_str_16a4, ", ");
 HERO_STR_STATIC(hero_str_170d40b0, "answer: ");
 HERO_STR_STATIC(hero_str_5ecbc06e, "again: ");
 
-#line 174 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
+#line 176 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -222,9 +224,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 228 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 230 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -298,7 +300,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2913acallbackhold
     t11 = h0_k; t12 = HERO_STR_LIT(hero_str_5b3d18f4); t13 = hero_int_to_str(t11); t29 = h8_own8; h8_own8 = t13; hero_str_decref(t29); t14 = hero_str_concat(t12, t13); t30 = h9_own9; h9_own9 = t14; hero_str_decref(t30); hero_array_push_owned(&h1_words, &t14);
     t16 = h1_words; t17 = HERO_STR_LIT(hero_str_16a4); t18 = hero_str_join(t16, t17); t31 = h10_own10; h10_own10 = t18; hero_str_decref(t31); t32 = h2_joined; hero_str_incref(t18); h2_joined = t18; hero_str_decref(t32);
     t19 = h2_joined; t20 = hero_str_len(t19); t21 = h0_k; if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero", "fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.body", 22, 12);
-#line 302 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
+#line 304 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
     hero_array_release_at(&h1_words);
     hero_str_release_at(&h2_joined);
     hero_str_release_at(&h3_own3);
@@ -332,7 +334,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused_main(void) { HERO_NODEBUG HeroStr t1, t4; HERO_NODEBUG h_0fn_48ac9712 t2, t5; HERO_NODEBUG int64_t t3, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_170d40b0); t2 = h_fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero", "fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.main", 25, 23}; t3 = hero_ccd_h_fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused_xr_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "xr_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_5ecbc06e); t5 = h_fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero", "fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.main", 26, 22}; t6 = hero_ccd_h_fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused_xr_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "xr_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); return;
-#line 336 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
+#line 338 "fixedbugs2913acallbackholdingvaluescsuspendsononethreadandresumesonanotherisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

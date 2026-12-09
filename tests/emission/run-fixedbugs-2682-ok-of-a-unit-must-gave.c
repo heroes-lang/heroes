@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs2682okofaunitmustgave.c"
+#line 55 "fixedbugs2682okofaunitmustgave.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs2682okofaunitmustgave.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs2682okofaunitmustgave.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -110,7 +112,7 @@ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682okofaunitmustgave_0sure_14a1(h_0opt_a8
 void h_fixedbugs2682okofaunitmustgave_main(void) { h_0opt_a8ea2 h0_x = {0}; HERO_NODEBUG h_0opt_a8ea2 h1_f0 = {0}, h2_own2 = {0}, h3_own3 = {0}, t1, t2, t3, t4, t8, t9, t10, t11; HERO_NODEBUG int64_t t5, t6; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t8 = h2_own2; h2_own2 = t1; h_0opt_a8ea2_release(&t8); t9 = h0_x; h_0opt_a8ea2_retain(&t1); h0_x = t1; h_0opt_a8ea2_release(&t9);
     t2 = h0_x; t3 = h_fixedbugs2682okofaunitmustgave_0sure_14a1(t2); t10 = h3_own3; h3_own3 = t3; h_0opt_a8ea2_release(&t10); t11 = h1_f0; h_0opt_a8ea2_retain(&t3); h1_f0 = t3; h_0opt_a8ea2_release(&t11); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)1); t7 = t5 == t6; hero_print_bool(t7); hero_print_end();
-#line 114 "fixedbugs2682okofaunitmustgave.c"
+#line 116 "fixedbugs2682okofaunitmustgave.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_x));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -122,7 +124,7 @@ void h_fixedbugs2682okofaunitmustgave_main(void) { h_0opt_a8ea2 h0_x = {0}; HERO
 /* sure<()> */ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682okofaunitmustgave_0sure_14a1(h_0opt_a8ea2 h0_r) { HERO_NODEBUG h_0opt_a8ea2 h1_f0 = {0}, h3_own3 = {0}, t1, t2, t6, t11, t12, t13; HERO_NODEBUG int64_t t3, t4; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroFailure t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; t12 = h1_f0; h_0opt_a8ea2_retain(&t1); h1_f0 = t1; h_0opt_a8ea2_release(&t12); t2 = h1_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1:
     t11 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t13 = h3_own3; h3_own3 = t11; h_0opt_a8ea2_release(&t13);
-#line 126 "fixedbugs2682okofaunitmustgave.c"
+#line 128 "fixedbugs2682okofaunitmustgave.c"
     h_0opt_a8ea2_retain(&t11);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
@@ -130,7 +132,7 @@ void h_fixedbugs2682okofaunitmustgave_main(void) { h_0opt_a8ea2 h0_x = {0}; HERO
 hero_bb2:
 #line 10 "tests/golden/run/fixedbugs-2682-ok-of-a-unit-must-gave.hero"
     t6 = h1_f0; t7 = t6.hero_as.hero_err;
-#line 134 "fixedbugs2682okofaunitmustgave.c"
+#line 136 "fixedbugs2682okofaunitmustgave.c"
     hero_panic_must_at(t7, "fixedbugs-2682-ok-of-a-unit-must-gave.hero", "fixedbugs-2682-ok-of-a-unit-must-gave.sure", 10, 9);
     hero_unreachable();
 }

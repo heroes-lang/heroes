@@ -168,11 +168,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3615c7bd, "a given back twice, and nothing said");
 
-#line 176 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+#line 178 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -222,9 +224,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 228 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 230 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_deadhandlecomparedafteritsaddresswashandedoutagain_0H_eq(hh * const *hero_a, hh * const *hero_b);
@@ -248,7 +250,7 @@ void h_deadhandlecomparedafteritsaddresswashandedoutagain_main(void);
 #line 18 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
 void h_deadhandlecomparedafteritsaddresswashandedoutagain_closed(hh * *ph0_x) { HERO_NODEBUG hh *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.closed", 19, 5}; { hero_handle_alive_at(t1, "the argument `x` of `f_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "f_close", ((void *)0), &hero_here); (void)f_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_x) == t1) (*ph0_x) = hero_handle_dead(); } } return;
-#line 252 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+#line 254 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
 }
 
 #line 21 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
@@ -259,7 +261,7 @@ void h_deadhandlecomparedafteritsaddresswashandedoutagain_main(void) { hh * h0_a
     t3 = h0_a; t4 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 25, 11}; t5 = hero_handle_eq_at(t3, t4, &hero_here); } hero_print_bool(t5); hero_print_end();
     t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 26, 5}; { hero_handle_alive_at(t6, "the argument `x` of `f_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "f_close", ((void *)0), &hero_here); (void)f_close(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_close"); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
     t7 = HERO_STR_LIT(hero_str_3615c7bd); hero_print_str(t7); hero_print_end(); return;
-#line 263 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+#line 265 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandlecomparedafteritsaddresswashandedoutagain_0H_eq(hh * const *hero_a, hh * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

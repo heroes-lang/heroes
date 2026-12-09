@@ -205,7 +205,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_32555b61, "build/heroes-golden-3031-");
 HERO_STR_STATIC(hero_str_4c92a4e3, "/log.txt");
@@ -222,7 +224,7 @@ HERO_STR_STATIC(hero_str_45a2250d, "locked");
 HERO_STR_STATIC(hero_str_d4093c5, "busy");
 HERO_STR_STATIC(hero_str_1de97f, "refused, kind ");
 
-#line 226 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 228 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -281,9 +283,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 287 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 289 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_0Stream_eq(hero_stream * const *hero_a, hero_stream * const *hero_b);
@@ -310,7 +312,7 @@ HeroStr h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_tried(her
 
 #line 19 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
 int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_STREAM_ACCESS_APPEND(void) {
-#line 314 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 316 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
     _Static_assert(HERO_RET_INT(HERO_STREAM_ACCESS_APPEND), "heroes-ffi-return HERO_STREAM_ACCESS_APPEND i64");
     _Static_assert(__builtin_constant_p(HERO_STREAM_ACCESS_APPEND), "heroes-ffi-const HERO_STREAM_ACCESS_APPEND");
 #pragma clang diagnostic push
@@ -322,7 +324,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_STRE
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
     return HERO_STREAM_ACCESS_APPEND;
-#line 326 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 328 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -340,7 +342,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_STRE
 
 #line 27 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
 int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_DISK_LOCK_EXCLUSIVE(void) {
-#line 344 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 346 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
     _Static_assert(HERO_RET_INT(HERO_DISK_LOCK_EXCLUSIVE), "heroes-ffi-return HERO_DISK_LOCK_EXCLUSIVE i64");
     _Static_assert(__builtin_constant_p(HERO_DISK_LOCK_EXCLUSIVE), "heroes-ffi-const HERO_DISK_LOCK_EXCLUSIVE");
 #pragma clang diagnostic push
@@ -352,7 +354,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_DISK
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 27 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
     return HERO_DISK_LOCK_EXCLUSIVE;
-#line 356 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 358 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -370,7 +372,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_DISK
 
 #line 28 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
 int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_DISK_BUSY(void) {
-#line 374 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 376 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
     _Static_assert(HERO_RET_INT(HERO_DISK_BUSY), "heroes-ffi-return HERO_DISK_BUSY i64");
     _Static_assert(__builtin_constant_p(HERO_DISK_BUSY), "heroes-ffi-const HERO_DISK_BUSY");
 #pragma clang diagnostic push
@@ -382,7 +384,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_DISK
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 28 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
     return HERO_DISK_BUSY;
-#line 386 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 388 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -400,7 +402,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_DISK
 
 #line 34 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
 int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_OS_OK(void) {
-#line 404 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 406 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -412,7 +414,7 @@ int64_t h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_HERO_OS_O
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 34 "tests/golden/run/fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero"
     return HERO_OS_OK;
-#line 416 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 418 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
 #pragma clang diagnostic pop
 }
 
@@ -444,7 +446,7 @@ void h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_main(void) {
 #line 51
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero", "fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.main", 51, 55}; t31 = hero_stream_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_stream_last_error"); } t32 = HERO_STR_LIT(hero_str_30cfdff9); t33 = hero_int_to_str(t31); t88 = h17_own17; h17_own17 = t33; hero_str_decref(t88); t34 = hero_str_concat(t32, t33); t89 = h18_own18; h18_own18 = t34; hero_str_decref(t89); hero_print_str(t34); hero_print_end();
     t35 = h2_first; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.hero", "fixedbugs-3031-a-stream-opened-to-append-is-locked-as-any-stream-on-a-file.main", 52, 13}; { hero_handle_alive_at(t35, "the argument `s` of `hero_stream_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t35, "hero_stream_close", ((void *)0), &hero_here); (void)hero_stream_close(t35); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_stream_close"); if (hero_handle_ended(t35, hero_life_0_0) && h2_first == t35) h2_first = hero_handle_dead(); } } goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 448 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 450 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
     hero_str_release_at(&h0_folder);
     hero_str_release_at(&h1_path);
     hero_array_release_at(&h4_data);
@@ -478,7 +480,7 @@ HeroStr h_fixedbugs3031astreamopenedtoappendislockedasanystreamonafile_tried(her
     t13 = h1_kind; t14 = HERO_STR_LIT(hero_str_1de97f); t15 = hero_int_to_str(t13); t18 = h3_own3; h3_own3 = t15; hero_str_decref(t18); t16 = hero_str_concat(t14, t15); t19 = h4_own4; h4_own4 = t16; hero_str_decref(t19); h2_ret0 = t16; goto hero_bb7; hero_bb5:
 #line 73
     t12 = HERO_STR_LIT(hero_str_d4093c5); h2_ret0 = t12; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 482 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
+#line 484 "fixedbugs3031astreamopenedtoappendislockedasanystreamonafile.c"
     t17 = h2_ret0;
     hero_str_incref(t17);
     hero_str_release_at(&h3_own3);

@@ -177,7 +177,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
@@ -270,7 +272,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286agrouprecordholdingafixedarray
 #line 13
     HERO_NODEBUG int64_t t1; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct fixedbugs_2286_held_array *const hero_big_t4 = (struct fixedbugs_2286_held_array *)hero_frame_take(sizeof(struct fixedbugs_2286_held_array)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; t4 = *(struct fixedbugs_2286_held_array *)__builtin_memset(&t4, 0, sizeof t4); t4.hs[0] = t2; if (hero_out != ((void *)0)) *hero_out = t4; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
-#line 274 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 276 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 }
 #undef t2
 #undef t4
@@ -290,7 +292,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286agrouprecordholdingafixedarray
     struct fixedbugs_2286_held_array *const hero_big_h0_a = (struct fixedbugs_2286_held_array *)hero_frame_take(sizeof(struct fixedbugs_2286_held_array)); HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG struct fixedbugs_2286_held_array *const hero_big_t2 = (struct fixedbugs_2286_held_array *)hero_frame_take(sizeof(struct fixedbugs_2286_held_array)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_make(&t2, t1); h0_a = t2; hero_pad_fill(&h0_a, sizeof(struct fixedbugs_2286_held_array), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_a) + hero_pad_k0 * sizeof(struct fixedbugs_2286_held_array) + __builtin_offsetof(struct fixedbugs_2286_held_array, hs), sizeof(struct heroes_held), sizeof(((struct fixedbugs_2286_held_array *)0)->hs) / sizeof(struct heroes_held), hero_pad_g_0, hero_pad_n_0); }
     t3 = ((__INT64_TYPE__)0); t4 = h0_a.hs[((uint64_t)(t3) >= ((__UINT64_TYPE__)1) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place.hero", "fixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place.go", 18, 11), (int64_t)0) : (t3))].first; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_a); return;
-#line 294 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 296 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 }
 #undef h0_a
 #undef t2
@@ -299,7 +301,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286agrouprecordholdingafixedarray
 void h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_main(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_go(); return;
-#line 303 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 305 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq: a partial record has no structural equality");

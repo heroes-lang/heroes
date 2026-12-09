@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "adversarialcowperstep.c"
+#line 55 "adversarialcowperstep.c"
 typedef struct h_adversarialcowperstep_Row {
     HeroArrayHeader * f_cells;
 } h_adversarialcowperstep_Row;
@@ -98,9 +100,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 104 "adversarialcowperstep.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 106 "adversarialcowperstep.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_adversarialcowperstep_0Row_retain(const h_adversarialcowperstep_Row *hero_v);
@@ -193,7 +195,7 @@ void h_adversarialcowperstep_main(void) { h_adversarialcowperstep_Grid h0_g = {0
     t100 = h4_xs; t129 = h5_ys; hero_array_incref(t100); h5_ys = t100; hero_array_decref(t129);
     t101 = ((__INT64_TYPE__)1); t102 = ((__INT64_TYPE__)9); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h4_xs); if (*hero_slot == ((void *)0) || t101 < 0 || t101 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t101, "adversarial-cow-per-step.hero", "adversarial-cow-per-step.main", 79, 5); hero_array_set(hero_slot, t101, &t102); }
     t103 = h4_xs; t104 = ((__INT64_TYPE__)1); t105 = ((void)((t103 == ((void *)0) || t104 < 0 || t104 >= t103->len) ? hero_panic_index_at(t103, t104, "adversarial-cow-per-step.hero", "adversarial-cow-per-step.main", 80, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t103) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t103 + 1))[t104]); t106 = h5_ys; t107 = ((__INT64_TYPE__)1); t108 = ((void)((t106 == ((void *)0) || t107 < 0 || t107 >= t106->len) ? hero_panic_index_at(t106, t107, "adversarial-cow-per-step.hero", "adversarial-cow-per-step.main", 80, 18) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t106) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t106 + 1))[t107]); hero_print_int(t105); hero_print_int(t108); hero_print_end();
-#line 197 "adversarialcowperstep.c"
+#line 199 "adversarialcowperstep.c"
     h_adversarialcowperstep_0Grid_release(hero_slot_escape(&h0_g));
     h_adversarialcowperstep_0Grid_release(hero_slot_escape(&h1_h));
     h_adversarialcowperstep_0Node_release(hero_slot_escape(&h2_n));

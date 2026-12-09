@@ -169,7 +169,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3ec4b3a8, "held by the callback, round ");
 HERO_STR_STATIC(hero_str_104e717, "carved, its coroutine abandoned: ");
@@ -178,7 +180,7 @@ HERO_STR_STATIC(hero_str_3acc3427, " bytes over the block: the callback left by 
 HERO_STR_STATIC(hero_str_72eea0ec, " times");
 HERO_STR_STATIC(hero_str_3286f97f, "the helper again, carving nothing, 128 bytes over the block: ");
 
-#line 182 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+#line 184 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -233,9 +235,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 239 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 241 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -339,7 +341,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugscallbacksleftbyse
 __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body(int64_t h0_n) { hero_thread_guard("fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.body"); HeroStr h1_held __attribute__((__cleanup__(hero_unwind_str))) = {0}; HERO_NODEBUG HeroStr h2_own2 __attribute__((__cleanup__(hero_unwind_str))) = {0}, h3_own3 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t2, t3, t4, t6, t9, t10, t11; HERO_NODEBUG int64_t t1, t5, t7, t8; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_3ec4b3a8); t3 = hero_int_to_str(t1); t9 = h2_own2; h2_own2 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h3_own3; h3_own3 = t4; hero_str_decref(t10); t11 = h1_held; hero_str_incref(t4); h1_held = t4; hero_str_decref(t11);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.body", 26, 12}; t5 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_leave(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_leave"); hero_unwind_returned(__builtin_frame_address(0)); } t6 = h1_held; t7 = hero_str_len(t6); if (__builtin_add_overflow(t5, t7, &t8)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.body", 26, 12);
-#line 343 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+#line 345 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
     hero_str_release_at(&h1_held);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -378,7 +380,7 @@ void h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegiven
     t48 = HERO_STR_LIT(hero_str_72eea0ec);
 #line 40
     hero_print_str(t42); hero_print_int(t47); hero_print_str(t48); hero_print_end();
-#line 382 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+#line 384 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h7_own7);
     return;
@@ -392,7 +394,7 @@ hero_bb5:
     t34 = HERO_STR_LIT(hero_str_4f783e0f); t35 = h2_above; t36 = HERO_STR_LIT(hero_str_3acc3427); t37 = h3_left; t38 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t34); hero_print_int(t35); hero_print_str(t36); hero_print_int(t37); hero_print_str(t38); hero_print_end(); goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
 #line 36
     t28 = h3_left; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 36, 24); h3_left = t30; goto hero_bb9; hero_bb11: goto hero_bb9;
-#line 396 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+#line 398 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

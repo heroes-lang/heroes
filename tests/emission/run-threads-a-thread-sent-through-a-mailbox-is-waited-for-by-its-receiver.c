@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 55 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -104,9 +106,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 110 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 112 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -147,20 +149,20 @@ void h_threadsathreadsentthroughamailboxiswaitedforbyitsreceiver_main(void);
 #line 6 "tests/golden/run/threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero"
 int64_t h_threadsathreadsentthroughamailboxiswaitedforbyitsreceiver_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.twice", 7, 12); return t3;
-#line 151 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 153 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
 }
 
 #line 9 "tests/golden/run/threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero"
 int64_t h_threadsathreadsentthroughamailboxiswaitedforbyitsreceiver_starter(int64_t h0_n) { HERO_NODEBUG h_0opt_16d320dd h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t10, t12, t13; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t5, t6, t11; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_threadsathreadsentthroughamailboxiswaitedforbyitsreceiver_twice; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.starter", 10, 12}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t12 = h2_own2; h2_own2 = t3; h_0opt_16d320dd_release(&t12); t13 = h1_f0; h_0opt_16d320dd_retain(&t3); h1_f0 = t3; h_0opt_16d320dd_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok;
-#line 157 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 159 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h2_own2));
     return t11;
 hero_bb2:
 #line 10 "tests/golden/run/threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 164 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 166 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_panic_must_at(t9, "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.starter", 10, 12);
     hero_unreachable();
 }
@@ -180,7 +182,7 @@ int64_t h_threadsathreadsentthroughamailboxiswaitedforbyitsreceiver_waiter(HeroM
 #line 19
     t13 = h1_sum; h5_ret0 = t13; goto hero_bb9; hero_bb6: goto hero_bb4; hero_bb7:
     t22 = h4_f1; t23 = t22.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.waiter", 20, 21}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t23, &hero_here); t24 = *(int64_t *)__builtin_memset(&t24, 0, sizeof t24); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t24); hero_thread_box_free(hero_box); } if (__builtin_add_overflow(t14, t24, &t25)) hero_panic_overflow_at("threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.waiter", 20, 15); h1_sum = t25; goto hero_bb1; hero_bb8: t20 = h4_f1; t21 = t20.hero_as.hero_err;
-#line 184 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 186 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_panic_must_at(t21, "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.waiter", 20, 21);
     hero_unreachable();
 hero_bb9:
@@ -199,7 +201,7 @@ void h_threadsathreadsentthroughamailboxiswaitedforbyitsreceiver_main(void) { He
     t13 = ((__INT64_TYPE__)1); h3_k = t13; goto hero_bb3; hero_bb2:
 #line 26
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 203 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 205 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_panic_must_at(t10, "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 26, 9);
     hero_unreachable();
 hero_bb3:
@@ -215,7 +217,7 @@ hero_bb3:
     t28 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 31, 9}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t28, hero_cross_put_thread, hero_thread_sent, (void *)&h5_t, &hero_here); t29 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t66 = h13_own13; h13_own13 = t29; h_0opt_a8ea2_release(&t66); t67 = h6_f2; h_0opt_a8ea2_retain(&t29); h6_f2 = t29; h_0opt_a8ea2_release(&t67); t30 = h6_f2; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb8; else goto hero_bb9; hero_bb7:
 #line 30
     t24 = h4_f1; t25 = t24.hero_as.hero_err;
-#line 219 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 221 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_panic_must_at(t25, "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 30, 28);
     hero_unreachable();
 hero_bb8:
@@ -223,14 +225,14 @@ hero_bb8:
     t38 = h3_k; t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 32, 13); h3_k = t40; goto hero_bb3; hero_bb9:
 #line 31
     t34 = h6_f2; t35 = t34.hero_as.hero_err;
-#line 227 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 229 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_panic_must_at(t35, "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 31, 9);
     hero_unreachable();
 hero_bb10:
 #line 36 "tests/golden/run/threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero"
     t53 = h7_f3; t54 = t53.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 36, 13}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t54, &hero_here); t55 = *(int64_t *)__builtin_memset(&t55, 0, sizeof t55); hero_cross_take_thread(HERO_THREAD_BOX_ANSWER(hero_box), &t55); hero_thread_box_free(hero_box); } h8_inner = t55;
     t56 = h8_inner; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 37, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t56, &hero_here); t57 = *(int64_t *)__builtin_memset(&t57, 0, sizeof t57); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t57); hero_thread_box_free(hero_box); } hero_print_int(t57); hero_print_end();
-#line 234 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 236 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h4_f1));
@@ -245,7 +247,7 @@ hero_bb10:
 hero_bb11:
 #line 36 "tests/golden/run/threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero"
     t51 = h7_f3; t52 = t51.hero_as.hero_err;
-#line 249 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
+#line 251 "threadsathreadsentthroughamailboxiswaitedforbyitsreceiver.c"
     hero_panic_must_at(t52, "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.hero", "threads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver.main", 36, 13);
     hero_unreachable();
 }

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6fc4002a, "said ");
 
-#line 55 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
+#line 57 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -112,14 +114,14 @@ void h_fixedbugs413anelementpasttheendisrefusedwhenthecallismade_main(void);
 #line 7 "tests/golden/run/fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.hero"
 void h_fixedbugs413anelementpasttheendisrefusedwhenthecallismade_set(int64_t *ph0_n, int64_t h1_k) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_k; (*ph0_n) = t1; return;
-#line 116 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
+#line 118 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.hero"
 int64_t h_fixedbugs413anelementpasttheendisrefusedwhenthecallismade_said(int64_t h0_k) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6fc4002a); t2 = h0_k; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_k; return t3;
-#line 123 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
+#line 125 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
 }
 
 #line 14 "tests/golden/run/fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.hero"
@@ -127,7 +129,7 @@ void h_fixedbugs413anelementpasttheendisrefusedwhenthecallismade_main(void) { He
     t1 = ((__INT64_TYPE__)0); t2 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t2, &t1); t9 = h1_own1; h1_own1 = t2; hero_array_decref(t9); t10 = h0_xs; hero_array_incref(t2); h0_xs = t2; hero_array_decref(t10);
     t3 = ((__INT64_TYPE__)3); t4 = ((__INT64_TYPE__)5); t5 = h_fixedbugs413anelementpasttheendisrefusedwhenthecallismade_said(t4); hero_array_unshare(&(h0_xs)); h_fixedbugs413anelementpasttheendisrefusedwhenthecallismade_set(&(*((void)((h0_xs == ((void *)0) || t3 < 0 || t3 >= h0_xs->len) ? hero_panic_index_at(h0_xs, t3, "fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.hero", "fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.main", 16, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_xs) != sizeof(int64_t) ? hero_unreachable() : (void)0), (int64_t *)(void *)(h0_xs + 1) + t3)), t5);
     t6 = h0_xs; t7 = ((__INT64_TYPE__)0); t8 = ((void)((t6 == ((void *)0) || t7 < 0 || t7 >= t6->len) ? hero_panic_index_at(t6, t7, "fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.hero", "fixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made.main", 17, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t6) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t6 + 1))[t7]); hero_print_int(t8); hero_print_end();
-#line 131 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
+#line 133 "fixedbugs413anelementpasttheendisrefusedwhenthecallismade.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return;

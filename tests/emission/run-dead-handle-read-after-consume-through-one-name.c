@@ -176,12 +176,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_63, "c");
 HERO_STR_STATIC(hero_str_1ca80789, "wrote into a deleted object");
 
-#line 185 "deadhandlereadafterconsumethroughonename.c"
+#line 187 "deadhandlereadafterconsumethroughonename.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -232,9 +234,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 238 "deadhandlereadafterconsumethroughonename.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 240 "deadhandlereadafterconsumethroughonename.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_deadhandlereadafterconsumethroughonename_0Json_eq(Obj * const *hero_a, Obj * const *hero_b);
@@ -265,7 +267,7 @@ void h_deadhandlereadafterconsumethroughonename_main(void) { Obj * h0_b; Obj * h
     t12 = HERO_STR_LIT(hero_str_1ca80789); hero_print_str(t12); hero_print_end(); return; hero_bb2:
 #line 25
     t5 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-read-after-consume-through-one-name.hero", "dead-handle-read-after-consume-through-one-name.main", 25, 9}; { hero_handle_alive_at(t5, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t5, hero_life_0_0) && h0_b == t5) h0_b = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 269 "deadhandlereadafterconsumethroughonename.c"
+#line 271 "deadhandlereadafterconsumethroughonename.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandlereadafterconsumethroughonename_0Json_eq(Obj * const *hero_a, Obj * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

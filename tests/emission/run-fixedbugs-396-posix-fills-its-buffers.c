@@ -211,7 +211,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_2f372e9c, "hello");
@@ -279,9 +281,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 285 "fixedbugs396posixfillsitsbuffers.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 287 "fixedbugs396posixfillsitsbuffers.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs396posixfillsitsbuffers_0PollFd_eq(const struct pollfd *hero_a, const struct pollfd *hero_b);
@@ -334,7 +336,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 21 "tests/golden/run/fixedbugs-396-posix-fills-its-buffers.hero"
 int32_t h_fixedbugs396posixfillsitsbuffers_POLLIN(void) {
-#line 338 "fixedbugs396posixfillsitsbuffers.c"
+#line 340 "fixedbugs396posixfillsitsbuffers.c"
     _Static_assert(HERO_RET_I32(POLLIN), "heroes-ffi-return POLLIN i32");
     _Static_assert(__builtin_constant_p(POLLIN), "heroes-ffi-const POLLIN");
 #pragma clang diagnostic push
@@ -346,7 +348,7 @@ int32_t h_fixedbugs396posixfillsitsbuffers_POLLIN(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-396-posix-fills-its-buffers.hero"
     return POLLIN;
-#line 350 "fixedbugs396posixfillsitsbuffers.c"
+#line 352 "fixedbugs396posixfillsitsbuffers.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -364,7 +366,7 @@ int32_t h_fixedbugs396posixfillsitsbuffers_POLLIN(void) {
 
 #line 22 "tests/golden/run/fixedbugs-396-posix-fills-its-buffers.hero"
 int32_t h_fixedbugs396posixfillsitsbuffers_POLLOUT(void) {
-#line 368 "fixedbugs396posixfillsitsbuffers.c"
+#line 370 "fixedbugs396posixfillsitsbuffers.c"
     _Static_assert(HERO_RET_I32(POLLOUT), "heroes-ffi-return POLLOUT i32");
     _Static_assert(__builtin_constant_p(POLLOUT), "heroes-ffi-const POLLOUT");
 #pragma clang diagnostic push
@@ -376,7 +378,7 @@ int32_t h_fixedbugs396posixfillsitsbuffers_POLLOUT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 22 "tests/golden/run/fixedbugs-396-posix-fills-its-buffers.hero"
     return POLLOUT;
-#line 380 "fixedbugs396posixfillsitsbuffers.c"
+#line 382 "fixedbugs396posixfillsitsbuffers.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -402,7 +404,7 @@ void h_fixedbugs396posixfillsitsbuffers_main(void) { HeroArrayHeader * h0_fds = 
     t36 = h0_fds; t37 = ((__INT64_TYPE__)1); t38 = ((void)((t36 == ((void *)0) || t37 < 0 || t37 >= t36->len) ? hero_panic_index_at(t36, t37, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 35, 20) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t36) != sizeof(int32_t) ? hero_unreachable() : (void)0), ((int32_t const *)(const void *)(t36 + 1))[t37]); t39 = h_fixedbugs396posixfillsitsbuffers_POLLOUT(); if (t39 >= -32768LL && t39 <= 32767LL) { t40 = (h_0opt_e1ec52d){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int16_t)t39}; } else { t40 = (h_0opt_e1ec52d){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t136 = h10_own10; h10_own10 = t40; h_0opt_e1ec52d_release(&t136); t137 = h2_f1; h_0opt_e1ec52d_retain(&t40); h2_f1 = t40; h_0opt_e1ec52d_release(&t137); t41 = h2_f1; t42 = t41.hero_tag; t43 = ((__INT64_TYPE__)0); t44 = t42 == t43; if (t44) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 34
     t30 = h1_f0; t31 = t30.hero_as.hero_err;
-#line 406 "fixedbugs396posixfillsitsbuffers.c"
+#line 408 "fixedbugs396posixfillsitsbuffers.c"
     hero_panic_must_at(t31, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 34, 36);
     hero_unreachable();
 hero_bb3:
@@ -418,7 +420,7 @@ hero_bb3:
     t59 = h3_watched; t60 = ((__INT64_TYPE__)0); t61 = ((void)((t59 == ((void *)0) || t60 < 0 || t60 >= t59->len) ? hero_panic_index_at(t59, t60, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 42, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t59) != sizeof(struct pollfd) ? hero_unreachable() : (void)0), ((struct pollfd const *)(const void *)(t59 + 1))[t60]); t62 = t61.revents; t63 = h_fixedbugs396posixfillsitsbuffers_POLLIN(); if (t63 >= -32768LL && t63 <= 32767LL) { t64 = (h_0opt_e1ec52d){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int16_t)t63}; } else { t64 = (h_0opt_e1ec52d){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t140 = h12_own12; h12_own12 = t64; h_0opt_e1ec52d_release(&t140); t141 = h4_f2; h_0opt_e1ec52d_retain(&t64); h4_f2 = t64; h_0opt_e1ec52d_release(&t141); t65 = h4_f2; t66 = t65.hero_tag; t67 = ((__INT64_TYPE__)0); t68 = t66 == t67; if (t68) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 35
     t45 = h2_f1; t46 = t45.hero_as.hero_err;
-#line 422 "fixedbugs396posixfillsitsbuffers.c"
+#line 424 "fixedbugs396posixfillsitsbuffers.c"
     hero_panic_must_at(t46, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 35, 36);
     hero_unreachable();
 hero_bb5:
@@ -428,7 +430,7 @@ hero_bb5:
     t75 = h3_watched; t76 = ((__INT64_TYPE__)1); t77 = ((void)((t75 == ((void *)0) || t76 < 0 || t76 >= t75->len) ? hero_panic_index_at(t75, t76, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 44, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t75) != sizeof(struct pollfd) ? hero_unreachable() : (void)0), ((struct pollfd const *)(const void *)(t75 + 1))[t76]); t78 = t77.revents; t79 = h_fixedbugs396posixfillsitsbuffers_POLLOUT(); if (t79 >= -32768LL && t79 <= 32767LL) { t80 = (h_0opt_e1ec52d){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int16_t)t79}; } else { t80 = (h_0opt_e1ec52d){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t142 = h13_own13; h13_own13 = t80; h_0opt_e1ec52d_release(&t142); t143 = h5_f3; h_0opt_e1ec52d_retain(&t80); h5_f3 = t80; h_0opt_e1ec52d_release(&t143); t81 = h5_f3; t82 = t81.hero_tag; t83 = ((__INT64_TYPE__)0); t84 = t82 == t83; if (t84) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 42
     t69 = h4_f2; t70 = t69.hero_as.hero_err;
-#line 432 "fixedbugs396posixfillsitsbuffers.c"
+#line 434 "fixedbugs396posixfillsitsbuffers.c"
     hero_panic_must_at(t70, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 42, 31);
     hero_unreachable();
 hero_bb7:
@@ -442,7 +444,7 @@ hero_bb7:
     t111 = h0_fds; t112 = ((__INT64_TYPE__)0); t113 = ((void)((t111 == ((void *)0) || t112 < 0 || t112 >= t111->len) ? hero_panic_index_at(t111, t112, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 48, 21) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t111) != sizeof(int32_t) ? hero_unreachable() : (void)0), ((int32_t const *)(const void *)(t111 + 1))[t112]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 48, 11}; t114 = close(t113); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close"); } t115 = HERO_STR_LIT(hero_str_20); t116 = h0_fds; t117 = ((__INT64_TYPE__)1); t118 = ((void)((t116 == ((void *)0) || t117 < 0 || t117 >= t116->len) ? hero_panic_index_at(t116, t117, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 48, 45) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t116) != sizeof(int32_t) ? hero_unreachable() : (void)0), ((int32_t const *)(const void *)(t116 + 1))[t117]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 48, 35}; t119 = close(t118); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close"); } hero_print_int(t114); hero_print_str(t115); hero_print_int(t119); hero_print_end();
     t120 = hero_array_new(&hero_desc_i8, 1); t146 = h15_own15; h15_own15 = t120; hero_array_decref(t146); t147 = h7_name; hero_array_incref(t120); h7_name = t120; hero_array_decref(t147);
     t121 = ((__UINT64_TYPE__)256); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 50, 11}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(char *)0), signed char) && sizeof(signed char) == sizeof(int8_t)) || (__builtin_types_compatible_p(__typeof__(*(char *)0), short) && sizeof(short) == sizeof(int8_t)) || (__builtin_types_compatible_p(__typeof__(*(char *)0), int) && sizeof(int) == sizeof(int8_t)) || (__builtin_types_compatible_p(__typeof__(*(char *)0), long) && sizeof(long) == sizeof(int8_t)) || (__builtin_types_compatible_p(__typeof__(*(char *)0), long long) && sizeof(long long) == sizeof(int8_t)) || (__builtin_types_compatible_p(__typeof__(*(char *)0), char) && (char)-1 < 0), "heroes-ffi-buffer gethostname name 1094 1098 i8 char *"); HERO_NODEBUG int64_t hero_lend_e56_0 = hero_lend_count_u64_at((uint64_t)(t121), "gethostname", "name", &hero_here); HERO_NODEBUG void *hero_lend_b56_0 = hero_lend_take_at(h7_name, hero_lend_e56_0, "gethostname", "name", &hero_here); t122 = gethostname((void *)hero_lend_b56_0, t121); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gethostname"); h7_name = hero_lend_give_at(h7_name, hero_lend_b56_0, hero_lend_e56_0, &hero_here); } } t123 = HERO_STR_LIT(hero_str_20); t124 = h7_name; t125 = ((void)(t124 == ((void *)0) ? ((void)hero_array_len(t124), hero_unreachable()) : (void)0), t124->len); t126 = HERO_STR_LIT(hero_str_20); t127 = h7_name; t128 = ((__INT64_TYPE__)0); t129 = ((void)((t127 == ((void *)0) || t128 < 0 || t128 >= t127->len) ? hero_panic_index_at(t127, t128, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 50, 67) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t127) != sizeof(int8_t) ? hero_unreachable() : (void)0), ((int8_t const *)(const void *)(t127 + 1))[t128]); t130 = ((__INT64_TYPE__)0); t131 = t129 != t130; hero_print_int(t122); hero_print_str(t123); hero_print_int(t125); hero_print_str(t126); hero_print_bool(t131); hero_print_end();
-#line 446 "fixedbugs396posixfillsitsbuffers.c"
+#line 448 "fixedbugs396posixfillsitsbuffers.c"
     hero_array_release_at(&h0_fds);
     h_0opt_e1ec52d_release(hero_slot_escape(&h1_f0));
     h_0opt_e1ec52d_release(hero_slot_escape(&h2_f1));
@@ -463,7 +465,7 @@ hero_bb7:
 hero_bb8:
 #line 44 "tests/golden/run/fixedbugs-396-posix-fills-its-buffers.hero"
     t85 = h5_f3; t86 = t85.hero_as.hero_err;
-#line 467 "fixedbugs396posixfillsitsbuffers.c"
+#line 469 "fixedbugs396posixfillsitsbuffers.c"
     hero_panic_must_at(t86, "fixedbugs-396-posix-fills-its-buffers.hero", "fixedbugs-396-posix-fills-its-buffers.main", 44, 31);
     hero_unreachable();
 }

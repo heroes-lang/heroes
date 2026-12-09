@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_26510ce5, "vowel");
 HERO_STR_STATIC(hero_str_71c473b9, "space");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_2c18a733, "other");
 HERO_STR_STATIC(hero_str_6548112e, "hi you");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 60 "aliteralarmtakesthewidthitmatches.c"
+#line 62 "aliteralarmtakesthewidthitmatches.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "aliteralarmtakesthewidthitmatches.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "aliteralarmtakesthewidthitmatches.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -123,7 +125,7 @@ HeroStr h_aliteralarmtakesthewidthitmatches_byte_class(uint8_t h0_b) { HERO_NODE
     t3 = ((__UINT64_TYPE__)97);
 #line 12
     t4 = t2 == t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: t30 = h2_r0;
-#line 127 "aliteralarmtakesthewidthitmatches.c"
+#line 129 "aliteralarmtakesthewidthitmatches.c"
     hero_str_incref(t30);
     hero_str_release_at(&h2_r0);
     return t30;
@@ -168,7 +170,7 @@ hero_bb2:
     t29 = HERO_STR_LIT(hero_str_2c18a733);
 #line 12
     t34 = h2_r0; hero_str_incref(t29); h2_r0 = t29; hero_str_decref(t34); goto hero_bb1;
-#line 172 "aliteralarmtakesthewidthitmatches.c"
+#line 174 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 18 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -192,7 +194,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_narrow(int32_t h0_n) { HERO_NODEBUG 
     t10 = ((__INT64_TYPE__)0);
 #line 19
     h2_r0 = t10; goto hero_bb1;
-#line 196 "aliteralarmtakesthewidthitmatches.c"
+#line 198 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 24 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -216,7 +218,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_wide(uint64_t h0_n) { HERO_NODEBUG u
     t10 = ((__INT64_TYPE__)0);
 #line 25
     h2_r0 = t10; goto hero_bb1;
-#line 220 "aliteralarmtakesthewidthitmatches.c"
+#line 222 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 30 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -240,7 +242,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_signed_edge(int64_t h0_n) { HERO_NOD
     t10 = ((__INT64_TYPE__)0);
 #line 31
     h2_r0 = t10; goto hero_bb1;
-#line 244 "aliteralarmtakesthewidthitmatches.c"
+#line 246 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 36 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -272,7 +274,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_small(int8_t h0_n) { HERO_NODEBUG in
     t14 = ((__INT64_TYPE__)0);
 #line 37
     h2_r0 = t14; goto hero_bb1;
-#line 276 "aliteralarmtakesthewidthitmatches.c"
+#line 278 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 43 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -291,7 +293,7 @@ void h_aliteralarmtakesthewidthitmatches_main(void) { HeroStr h0_text = {0}; Her
     t33 = ((__UINT64_TYPE__)18446744073709551615U); t34 = h_aliteralarmtakesthewidthitmatches_wide(t33); t35 = ((__UINT64_TYPE__)0); t36 = h_aliteralarmtakesthewidthitmatches_wide(t35); t37 = ((__UINT64_TYPE__)7); t38 = h_aliteralarmtakesthewidthitmatches_wide(t37); hero_print_int(t34); hero_print_int(t36); hero_print_int(t38); hero_print_end();
     t39 = (-__INT64_MAX__ - 1); t40 = h_aliteralarmtakesthewidthitmatches_signed_edge(t39); t41 = ((__INT64_TYPE__)9223372036854775807); t42 = h_aliteralarmtakesthewidthitmatches_signed_edge(t41); t43 = ((__INT64_TYPE__)1); t44 = h_aliteralarmtakesthewidthitmatches_signed_edge(t43); hero_print_int(t40); hero_print_int(t42); hero_print_int(t44); hero_print_end();
     t45 = ((__INT64_TYPE__)-128); t46 = h_aliteralarmtakesthewidthitmatches_small(t45); t47 = ((__INT64_TYPE__)127); t48 = h_aliteralarmtakesthewidthitmatches_small(t47); t49 = ((__INT64_TYPE__)0); t50 = h_aliteralarmtakesthewidthitmatches_small(t49); t51 = ((__INT64_TYPE__)5); t52 = h_aliteralarmtakesthewidthitmatches_small(t51); hero_print_int(t46); hero_print_int(t48); hero_print_int(t50); hero_print_int(t52); hero_print_end();
-#line 295 "aliteralarmtakesthewidthitmatches.c"
+#line 297 "aliteralarmtakesthewidthitmatches.c"
     hero_str_release_at(&h0_text);
     hero_array_release_at(&h1_classes);
     hero_array_release_at(&h5_own5);

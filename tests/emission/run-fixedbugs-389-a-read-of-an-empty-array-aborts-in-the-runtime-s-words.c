@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs389areadofanemptyarrayabortsintheruntimeswords.c"
+#line 55 "fixedbugs389areadofanemptyarrayabortsintheruntimeswords.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs389areadofanemptyarrayabortsintheruntimeswords.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs389areadofanemptyarrayabortsintheruntimeswords.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -110,7 +112,7 @@ void h_fixedbugs389areadofanemptyarrayabortsintheruntimeswords_main(void) { Hero
     t1 = hero_array_new(&hero_desc_int, 1); t7 = h1_own1; h1_own1 = t1; hero_array_decref(t7); t8 = h0_empty; hero_array_incref(t1); h0_empty = t1; hero_array_decref(t8);
     t2 = h0_empty; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); hero_print_int(t3); hero_print_end();
     t4 = h0_empty; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-389-a-read-of-an-empty-array-aborts-in-the-runtime-s-words.hero", "fixedbugs-389-a-read-of-an-empty-array-aborts-in-the-runtime-s-words.main", 8, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t4 + 1))[t5]); hero_print_int(t6); hero_print_end();
-#line 114 "fixedbugs389areadofanemptyarrayabortsintheruntimeswords.c"
+#line 116 "fixedbugs389areadofanemptyarrayabortsintheruntimeswords.c"
     hero_array_release_at(&h0_empty);
     hero_array_release_at(&h1_own1);
     return;

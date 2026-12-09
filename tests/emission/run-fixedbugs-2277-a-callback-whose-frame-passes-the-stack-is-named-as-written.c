@@ -172,7 +172,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
@@ -335,7 +337,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2277acallbackwhoseframepassesth
     hero_thread_guard("fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.worker"); struct heroes_held *const hero_big_h1_held = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct heroes_held *const hero_big_t3 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h1_held = t2; hero_pad_fill(&h1_held, sizeof(struct heroes_held), 1, hero_pad_g_2, hero_pad_n_2);
     t3 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.worker", 22, 12}; t4 = hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_first"); } hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_held); return t4;
-#line 339 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+#line 341 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 }
 #undef h1_held
 #undef t2
@@ -361,7 +363,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_main(void) { int64_t h0_t; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.main", 25, 9}; t3 = hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t3;
     t4 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.main", 26, 11}; t5 = hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t5); hero_print_end(); return;
-#line 365 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+#line 367 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq: a partial record has no structural equality");

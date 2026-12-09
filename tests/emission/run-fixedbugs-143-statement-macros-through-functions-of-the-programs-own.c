@@ -184,9 +184,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 190 "fixedbugs143statementmacrosthroughfunctionsoftheprogramsown.c"
+#line 192 "fixedbugs143statementmacrosthroughfunctionsoftheprogramsown.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -241,9 +243,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 247 "fixedbugs143statementmacrosthroughfunctionsoftheprogramsown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 249 "fixedbugs143statementmacrosthroughfunctionsoftheprogramsown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs143statementmacrosthroughfunctionsoftheprogramsown_0BitSet_eq(bit_set * const *hero_a, bit_set * const *hero_b);
@@ -274,7 +276,7 @@ void h_fixedbugs143statementmacrosthroughfunctionsoftheprogramsown_main(void) { 
     t12 = ((__INT64_TYPE__)4); t13 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-statement-macros-through-functions-of-the-programs-own.hero", "fixedbugs-143-statement-macros-through-functions-of-the-programs-own.main", 27, 11}; hero_handle_alive_at(t13, "the argument `s` of `hero_bits_isset`", &hero_here); t14 = hero_bits_isset(t12, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_bits_isset"); } hero_print_int(t14); hero_print_end();
     t15 = ((__INT64_TYPE__)70); t16 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-statement-macros-through-functions-of-the-programs-own.hero", "fixedbugs-143-statement-macros-through-functions-of-the-programs-own.main", 28, 11}; hero_handle_alive_at(t16, "the argument `s` of `hero_bits_isset`", &hero_here); t17 = hero_bits_isset(t15, t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_bits_isset"); } hero_print_int(t17); hero_print_end();
     t18 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-statement-macros-through-functions-of-the-programs-own.hero", "fixedbugs-143-statement-macros-through-functions-of-the-programs-own.main", 29, 5}; { hero_handle_alive_at(t18, "the argument `s` of `hero_bits_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t18, "hero_bits_free", ((void *)0), &hero_here); (void)hero_bits_free(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_bits_free"); if (hero_handle_ended(t18, hero_life_0_0) && h0_s == t18) h0_s = hero_handle_dead(); } } return;
-#line 278 "fixedbugs143statementmacrosthroughfunctionsoftheprogramsown.c"
+#line 280 "fixedbugs143statementmacrosthroughfunctionsoftheprogramsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs143statementmacrosthroughfunctionsoftheprogramsown_0BitSet_eq(bit_set * const *hero_a, bit_set * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

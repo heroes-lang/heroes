@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5dcdeee1, "stretch tree of depth ");
 HERO_STR_STATIC(hero_str_6db1dd9a, "\t check: ");
 HERO_STR_STATIC(hero_str_77f91b0d, "\t trees of depth ");
 HERO_STR_STATIC(hero_str_6772d07, "long lived tree of depth ");
 
-#line 58 "main.c"
+#line 60 "main.c"
 typedef enum h_main_0Tree_tag {
     h_main_0Tree_tag_leaf = 0,
     h_main_0Tree_tag_branch = 1,
@@ -106,9 +108,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 112 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 114 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_main_0Tree_c_branch_retain(const h_main_0Tree_c_branch *hero_v);
@@ -161,13 +163,13 @@ void h_main_main(void);
 #line 56 "examples/binarytrees/main.hero"
 int64_t h_main_MIN_DEPTH(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4); return t1;
-#line 165 "main.c"
+#line 167 "main.c"
 }
 
 #line 61 "examples/binarytrees/main.hero"
 int64_t h_main_DEPTH(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)10); return t1;
-#line 171 "main.c"
+#line 173 "main.c"
 }
 
 #line 74 "examples/binarytrees/main.hero"
@@ -177,7 +179,7 @@ h_main_Tree h_main_grown(int64_t h0_depth) { HERO_NODEBUG h_main_Tree h1_ret0 = 
     t5 = h0_depth; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("main.hero", "main.grown", 78, 35); t8 = h_main_grown(t7); t16 = h2_own2; h2_own2 = t8; h_main_0Tree_release(&t16); t9 = h0_depth; t10 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("main.hero", "main.grown", 78, 53); t12 = h_main_grown(t11); t17 = h3_own3; h3_own3 = t12; h_main_0Tree_release(&t17); t13 = hero_array_new(&h_main_0Tree_desc, 2); hero_array_push_owned(&t13, &t8); hero_array_push_owned(&t13, &t12); t18 = h4_own4; h4_own4 = t13; hero_array_decref(t18); hero_array_incref(t13); t14 = (h_main_Tree){.hero_tag = h_main_0Tree_tag_branch, .hero_as.hero_c_branch = {.f_halves = t13}}; t19 = h5_own5; h5_own5 = t14; h_main_0Tree_release(&t19); h1_ret0 = t14; goto hero_bb4; hero_bb2:
 #line 76
     t4 = (h_main_Tree){.hero_tag = h_main_0Tree_tag_leaf}; t20 = h6_own6; h6_own6 = t4; h_main_0Tree_release(&t20); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 181 "main.c"
+#line 183 "main.c"
     t15 = h1_ret0;
     h_main_0Tree_retain(&t15);
     h_main_0Tree_release(hero_slot_escape(&h2_own2));
@@ -191,7 +193,7 @@ h_main_Tree h_main_grown(int64_t h0_depth) { HERO_NODEBUG h_main_Tree h1_ret0 = 
 #line 84 "examples/binarytrees/main.hero"
 int64_t h_main_checked(h_main_Tree h0_t) { HERO_NODEBUG h_main_Tree h1_s0 = {0}, t1, t2, t5, t10, t15, t19; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t9, t11, t12, t14, t16, t17, t18; h_main_0Tree_c_branch h3_b = {0}; HERO_NODEBUG h_main_0Tree_c_branch t6, t20; HERO_NODEBUG HeroArrayHeader *t8, *t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_t; t19 = h1_s0; h_main_0Tree_retain(&t1); h1_s0 = t1; h_main_0Tree_release(&t19); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t18 = h2_r0;
-#line 195 "main.c"
+#line 197 "main.c"
     h_main_0Tree_release(hero_slot_escape(&h1_s0));
     h_main_0Tree_c_branch_release(hero_slot_escape(&h3_b));
     return t18;
@@ -204,13 +206,13 @@ hero_bb2:
     t5 = h1_s0; t6 = t5.hero_as.hero_c_branch; t20 = h3_b; h_main_0Tree_c_branch_retain(&t6); h3_b = t6; h_main_0Tree_c_branch_release(&t20); t7 = ((__INT64_TYPE__)1); t8 = h3_b.f_halves; t9 = ((__INT64_TYPE__)0); t10 = ((void)((t8 == ((void *)0) || t9 < 0 || t9 >= t8->len) ? hero_panic_index_at(t8, t9, "main.hero", "main.checked", 87, 34) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t8 + 1))[t9]); t11 = h_main_checked(t10); if (__builtin_add_overflow(t7, t11, &t12)) hero_panic_overflow_at("main.hero", "main.checked", 87, 22); t13 = h3_b.f_halves; t14 = ((__INT64_TYPE__)1); t15 = ((void)((t13 == ((void *)0) || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "main.hero", "main.checked", 87, 57) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t13) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t13 + 1))[t14]); t16 = h_main_checked(t15); if (__builtin_add_overflow(t12, t16, &t17)) hero_panic_overflow_at("main.hero", "main.checked", 87, 22);
 #line 85
     h2_r0 = t17; goto hero_bb1;
-#line 208 "main.c"
+#line 210 "main.c"
 }
 
 #line 91 "examples/binarytrees/main.hero"
 int64_t h_main_depth_of(h_main_Tree h0_t) { HERO_NODEBUG h_main_Tree h1_s0 = {0}, t1, t2, t5, t10, t14; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t9, t11, t12, t13; h_main_0Tree_c_branch h3_b = {0}; HERO_NODEBUG h_main_0Tree_c_branch t6, t15; HERO_NODEBUG HeroArrayHeader *t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_t; t14 = h1_s0; h_main_0Tree_retain(&t1); h1_s0 = t1; h_main_0Tree_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t13 = h2_r0;
-#line 214 "main.c"
+#line 216 "main.c"
     h_main_0Tree_release(hero_slot_escape(&h1_s0));
     h_main_0Tree_c_branch_release(hero_slot_escape(&h3_b));
     return t13;
@@ -223,13 +225,13 @@ hero_bb2:
     t5 = h1_s0; t6 = t5.hero_as.hero_c_branch; t15 = h3_b; h_main_0Tree_c_branch_retain(&t6); h3_b = t6; h_main_0Tree_c_branch_release(&t15); t7 = ((__INT64_TYPE__)1); t8 = h3_b.f_halves; t9 = ((__INT64_TYPE__)0); t10 = ((void)((t8 == ((void *)0) || t9 < 0 || t9 >= t8->len) ? hero_panic_index_at(t8, t9, "main.hero", "main.depth_of", 94, 35) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t8 + 1))[t9]); t11 = h_main_depth_of(t10); if (__builtin_add_overflow(t7, t11, &t12)) hero_panic_overflow_at("main.hero", "main.depth_of", 94, 22);
 #line 92
     h2_r0 = t12; goto hero_bb1;
-#line 227 "main.c"
+#line 229 "main.c"
 }
 
 #line 101 "examples/binarytrees/main.hero"
 _Bool h_main_balanced(h_main_Tree h0_t) { HERO_NODEBUG h_main_Tree h1_s0 = {0}, t1, t2, t5, t9, t13, t18, t22, t27; HERO_NODEBUG _Bool h2_r0, h4_b0, h5_b1, t4, t10, t14, t15, t24, t25, t26; h_main_0Tree_c_branch h3_b = {0}; HERO_NODEBUG int64_t t3, t8, t12, t17, t19, t21, t23; HERO_NODEBUG h_main_0Tree_c_branch t6, t28; HERO_NODEBUG HeroArrayHeader *t7, *t11, *t16, *t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_t; t27 = h1_s0; h_main_0Tree_retain(&t1); h1_s0 = t1; h_main_0Tree_release(&t27); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t26 = h2_r0;
-#line 233 "main.c"
+#line 235 "main.c"
     h_main_0Tree_release(hero_slot_escape(&h1_s0));
     h_main_0Tree_c_branch_release(hero_slot_escape(&h3_b));
     return t26;
@@ -242,7 +244,7 @@ hero_bb2:
     t5 = h1_s0; t6 = t5.hero_as.hero_c_branch; t28 = h3_b; h_main_0Tree_c_branch_retain(&t6); h3_b = t6; h_main_0Tree_c_branch_release(&t28); t7 = h3_b.f_halves; t8 = ((__INT64_TYPE__)0); t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "main.hero", "main.balanced", 104, 31) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t7 + 1))[t8]); t10 = h_main_balanced(t9); h5_b1 = t10; if (t10) goto hero_bb4; else goto hero_bb5; hero_bb4: t11 = h3_b.f_halves; t12 = ((__INT64_TYPE__)1); t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "main.hero", "main.balanced", 104, 56) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t11 + 1))[t12]); t14 = h_main_balanced(t13); h5_b1 = t14; goto hero_bb5; hero_bb5: t15 = h5_b1; h4_b0 = t15; if (t15) goto hero_bb6; else goto hero_bb7; hero_bb6: t16 = h3_b.f_halves; t17 = ((__INT64_TYPE__)0); t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "main.hero", "main.balanced", 104, 81) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t16 + 1))[t17]); t19 = h_main_depth_of(t18); t20 = h3_b.f_halves; t21 = ((__INT64_TYPE__)1); t22 = ((void)((t20 == ((void *)0) || t21 < 0 || t21 >= t20->len) ? hero_panic_index_at(t20, t21, "main.hero", "main.balanced", 104, 106) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t20) != sizeof(h_main_Tree) ? hero_unreachable() : (void)0), ((h_main_Tree const *)(const void *)(t20 + 1))[t21]); t23 = h_main_depth_of(t22); t24 = t19 == t23; h4_b0 = t24; goto hero_bb7; hero_bb7: t25 = h4_b0;
 #line 102
     h2_r0 = t25; goto hero_bb1;
-#line 246 "main.c"
+#line 248 "main.c"
 }
 
 #line 109 "examples/binarytrees/main.hero"
@@ -259,7 +261,7 @@ void h_main_main(void) { h_main_Tree h0_long_lived = {0}; int64_t h1_depth; int6
     t25 = ((__INT64_TYPE__)0); h4_i = t25; goto hero_bb4; hero_bb3:
 #line 134
     t45 = HERO_STR_LIT(hero_str_6772d07); t46 = h_main_DEPTH(); t47 = HERO_STR_LIT(hero_str_6db1dd9a); t48 = h0_long_lived; t49 = h_main_checked(t48); hero_print_str(t45); hero_print_int(t46); hero_print_str(t47); hero_print_int(t49); hero_print_end();
-#line 263 "main.c"
+#line 265 "main.c"
     h_main_0Tree_release(hero_slot_escape(&h0_long_lived));
     h_main_0Tree_release(hero_slot_escape(&h5_own5));
     h_main_0Tree_release(hero_slot_escape(&h6_own6));
@@ -273,7 +275,7 @@ hero_bb4:
 #line 131
     t37 = h2_iterations; t38 = HERO_STR_LIT(hero_str_77f91b0d); t39 = h1_depth; t40 = HERO_STR_LIT(hero_str_6db1dd9a); t41 = h3_total; hero_print_int(t37); hero_print_str(t38); hero_print_int(t39); hero_print_str(t40); hero_print_int(t41); hero_print_end();
     t42 = h1_depth; t43 = ((__INT64_TYPE__)2); if (__builtin_add_overflow(t42, t43, &t44)) hero_panic_overflow_at("main.hero", "main.main", 132, 17); h1_depth = t44; goto hero_bb1;
-#line 277 "main.c"
+#line 279 "main.c"
 }
 HERO_TU_LOCAL void h_main_0Tree_c_branch_retain(const h_main_0Tree_c_branch *hero_v) {
     hero_array_incref(hero_v->f_halves);

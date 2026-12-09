@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3a, ":");
 HERO_STR_STATIC(hero_str_61, "a");
@@ -74,7 +76,7 @@ HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_3f5d7cc3, " err ");
 HERO_STR_STATIC(hero_str_2c, ",");
 
-#line 78 "fixedbugs231everywayoutofmanyistaken.c"
+#line 80 "fixedbugs231everywayoutofmanyistaken.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -110,9 +112,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 116 "fixedbugs231everywayoutofmanyistaken.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 118 "fixedbugs231everywayoutofmanyistaken.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -209,7 +211,7 @@ HeroStr h_fixedbugs231everywayoutofmanyistaken_ladder(int64_t h0_x) { HeroStr h1
     t86 = h12_s11; t87 = HERO_STR_LIT(hero_str_21); t88 = hero_str_concat(t86, t87); t115 = h27_own27; h27_own27 = t88; hero_str_decref(t115); h13_ret0 = t88; goto hero_bb37; hero_bb35:
 #line 62
     t85 = h12_s11; h13_ret0 = t85; goto hero_bb37; hero_bb36: goto hero_bb34; hero_bb37:
-#line 213 "fixedbugs231everywayoutofmanyistaken.c"
+#line 215 "fixedbugs231everywayoutofmanyistaken.c"
     t89 = h13_ret0;
     hero_str_incref(t89);
     hero_str_release_at(&h1_s0);
@@ -291,7 +293,7 @@ h_0opt_f87774a h_fixedbugs231everywayoutofmanyistaken_pick(int64_t h0_x, int64_t
     t82 = h10_s6; t83 = h4_s2; t84 = hero_str_concat(t82, t83); t117 = h32_own32; h32_own32 = t84; hero_str_decref(t117); t85 = h3_s1; t86 = hero_str_concat(t84, t85); t118 = h33_own33; h33_own33 = t86; hero_str_decref(t118); hero_str_incref(t86); t87 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t86}; t119 = h34_own34; h34_own34 = t87; h_0opt_f87774a_release(&t119); h11_ret0 = t87; goto hero_bb24; hero_bb22:
 #line 97
     t80 = h10_s6; hero_str_incref(t80); t81 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t80}; t120 = h35_own35; h35_own35 = t81; h_0opt_f87774a_release(&t120); h11_ret0 = t81; goto hero_bb24; hero_bb23: goto hero_bb21; hero_bb24:
-#line 295 "fixedbugs231everywayoutofmanyistaken.c"
+#line 297 "fixedbugs231everywayoutofmanyistaken.c"
     t88 = h11_ret0;
     h_0opt_f87774a_retain(&t88);
     hero_str_release_at(&h2_s0);
@@ -336,7 +338,7 @@ h_0opt_e201354 h_fixedbugs231everywayoutofmanyistaken_tens(int64_t h0_x) { HERO_
     t7 = h0_x; t8 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-231-every-way-out-of-many-is-taken.hero", "fixedbugs-231-every-way-out-of-many-is-taken.tens", 103, 15); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t9}; t12 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 102
     t4 = HERO_STR_LIT(hero_str_70509edc); t5 = HERO_STR_LIT(hero_str_24f659ad); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t13 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t13); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 340 "fixedbugs231everywayoutofmanyistaken.c"
+#line 342 "fixedbugs231everywayoutofmanyistaken.c"
     t11 = h1_ret0;
     h_0opt_e201354_retain(&t11);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -355,7 +357,7 @@ void h_fixedbugs231everywayoutofmanyistaken_tally(int64_t h0_x, HeroArrayHeader 
     t12 = h0_x; t13 = ((__INT64_TYPE__)3); if (t13 == 0) hero_panic_at("division by zero", "fixedbugs-231-every-way-out-of-many-is-taken.hero", "fixedbugs-231-every-way-out-of-many-is-taken.tally", 114, 8); if (t12 == (-__INT64_MAX__ - 1) && t13 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-231-every-way-out-of-many-is-taken.hero", "fixedbugs-231-every-way-out-of-many-is-taken.tally", 114, 8); t14 = t12 % t13; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb5; else goto hero_bb6; hero_bb2: goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 116
     t18 = HERO_STR_LIT(hero_str_f613ce0); hero_array_push_owned(&(*ph1_seen), &t18); goto hero_bb7; hero_bb5: goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7: return;
-#line 359 "fixedbugs231everywayoutofmanyistaken.c"
+#line 361 "fixedbugs231everywayoutofmanyistaken.c"
 }
 
 #line 118 "tests/golden/run/fixedbugs-231-every-way-out-of-many-is-taken.hero"
@@ -374,7 +376,7 @@ void h_fixedbugs231everywayoutofmanyistaken_main(void) { int64_t h0_x; int64_t h
     t16 = h0_x; t17 = h_fixedbugs231everywayoutofmanyistaken_pick(t16, &h1_count); t49 = h8_own8; h8_own8 = t17; h_0opt_f87774a_release(&t49); t50 = h3_s0; h_0opt_f87774a_retain(&t17); h3_s0 = t17; h_0opt_f87774a_release(&t50); t18 = h3_s0; t19 = t18.hero_tag; switch (t19) { case 0: goto hero_bb8; case 1: goto hero_bb9; default: hero_unreachable(); } hero_bb6:
 #line 137
     t40 = h2_seen; t41 = ((void)(t40 == ((void *)0) ? ((void)hero_array_len(t40), hero_unreachable()) : (void)0), t40->len); t42 = HERO_STR_LIT(hero_str_20); t43 = h2_seen; t44 = HERO_STR_LIT(hero_str_2c); t45 = hero_str_join(t43, t44); t51 = h9_own9; h9_own9 = t45; hero_str_decref(t51); hero_print_int(t41); hero_print_str(t42); hero_print_str(t45); hero_print_end();
-#line 378 "fixedbugs231everywayoutofmanyistaken.c"
+#line 380 "fixedbugs231everywayoutofmanyistaken.c"
     hero_array_release_at(&h2_seen);
     h_0opt_f87774a_release(hero_slot_escape(&h3_s0));
     hero_str_release_at(&h4_s);
@@ -391,7 +393,7 @@ hero_bb7:
 #line 131
     t20 = h3_s0; t21 = t20.hero_as.hero_ok; t52 = h4_s; hero_str_incref(t21); h4_s = t21; hero_str_decref(t52); t22 = h0_x; t23 = HERO_STR_LIT(hero_str_466fb28); t24 = h4_s; t25 = HERO_STR_LIT(hero_str_20); t26 = h1_count; hero_print_int(t22); hero_print_str(t23); hero_print_str(t24); hero_print_str(t25); hero_print_int(t26); hero_print_end(); goto hero_bb7; hero_bb9:
     t27 = h3_s0; t28 = t27.hero_as.hero_err; t53 = h5_e; hero_failure_retain(&t28); h5_e = t28; hero_failure_release(&t53); t29 = h0_x; t30 = HERO_STR_LIT(hero_str_3f5d7cc3); t31 = h5_e.hero_code; t32 = HERO_STR_LIT(hero_str_20); t33 = h5_e.hero_msg; t34 = HERO_STR_LIT(hero_str_20); t35 = h1_count; hero_print_int(t29); hero_print_str(t30); hero_print_str(t31); hero_print_str(t32); hero_print_str(t33); hero_print_str(t34); hero_print_int(t35); hero_print_end(); goto hero_bb7;
-#line 395 "fixedbugs231everywayoutofmanyistaken.c"
+#line 397 "fixedbugs231everywayoutofmanyistaken.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

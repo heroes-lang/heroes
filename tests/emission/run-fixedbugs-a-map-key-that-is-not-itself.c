@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugsamapkeythatisnotitself.c"
+#line 55 "fixedbugsamapkeythatisnotitself.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugsamapkeythatisnotitself.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugsamapkeythatisnotitself.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -121,7 +123,7 @@ void h_fixedbugsamapkeythatisnotitself_main(void) { HeroArrayHeader * h0_ks = {0
     t24 = h0_ks; t25 = h1_vs; t26 = 0x1.3p+3; t27 = h_fixedbugsamapkeythatisnotitself_0missing_1ad16c(t24, t25, t26); hero_print_bool(t27); hero_print_end();
 #line 100
     t28 = h0_ks; t29 = h1_vs; t30 = h_fixedbugsamapkeythatisnotitself_0same_1ad16c(t28, t29); hero_print_bool(t30); hero_print_end();
-#line 125 "fixedbugsamapkeythatisnotitself.c"
+#line 127 "fixedbugsamapkeythatisnotitself.c"
     hero_array_release_at(&h0_ks);
     hero_array_release_at(&h1_vs);
     hero_array_release_at(&h2_own2);
@@ -139,7 +141,7 @@ void h_fixedbugsamapkeythatisnotitself_main(void) { HeroArrayHeader * h0_ks = {0
     t13 = h3_i; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-a-map-key-that-is-not-itself.hero", "fixedbugs-a-map-key-that-is-not-itself.keyed", 37, 13); h3_i = t15; goto hero_bb1; hero_bb3:
 #line 39
     t16 = h2_m; t17 = hero_map_len(t16);
-#line 143 "fixedbugsamapkeythatisnotitself.c"
+#line 145 "fixedbugsamapkeythatisnotitself.c"
     hero_map_release_at(&h2_m);
     hero_map_release_at(&h4_own4);
     return t17;
@@ -155,7 +157,7 @@ void h_fixedbugsamapkeythatisnotitself_main(void) { HeroArrayHeader * h0_ks = {0
     t13 = h4_i; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-a-map-key-that-is-not-itself.hero", "fixedbugs-a-map-key-that-is-not-itself.found", 47, 13); h4_i = t15; goto hero_bb1; hero_bb3:
 #line 49
     t16 = h3_m; t17 = h2_want; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-map-key-that-is-not-itself.hero", "fixedbugs-a-map-key-that-is-not-itself.found", 49, 12}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t16, &t17, &hero_here); if (hero_found == ((void *)0)) { t18 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t18 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t18.hero_as.hero_ok, hero_found); } } t29 = h8_own8; h8_own8 = t18; h_0opt_e201354_release(&t29); t30 = h5_f0; h_0opt_e201354_retain(&t18); h5_f0 = t18; h_0opt_e201354_release(&t30); t19 = h5_f0; t20 = t19.hero_tag; t21 = ((__INT64_TYPE__)0); t22 = t20 == t21; if (t22) goto hero_bb4; else goto hero_bb5; hero_bb4: t23 = h5_f0; t24 = t23.hero_as.hero_ok; h6_r0 = t24; goto hero_bb6; hero_bb5: t25 = ((__INT64_TYPE__)0); h6_r0 = t25; goto hero_bb6; hero_bb6: t26 = h6_r0;
-#line 159 "fixedbugsamapkeythatisnotitself.c"
+#line 161 "fixedbugsamapkeythatisnotitself.c"
     hero_map_release_at(&h3_m);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     hero_map_release_at(&h7_own7);
@@ -173,7 +175,7 @@ void h_fixedbugsamapkeythatisnotitself_main(void) { HeroArrayHeader * h0_ks = {0
     t13 = h4_i; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-a-map-key-that-is-not-itself.hero", "fixedbugs-a-map-key-that-is-not-itself.missing", 57, 13); h4_i = t15; goto hero_bb1; hero_bb3:
 #line 59
     t16 = h3_m; t17 = h2_want; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-map-key-that-is-not-itself.hero", "fixedbugs-a-map-key-that-is-not-itself.missing", 59, 12}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t16, &t17, &hero_here); if (hero_found == ((void *)0)) { t18 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t18 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t18.hero_as.hero_ok, hero_found); } } t25 = h7_own7; h7_own7 = t18; h_0opt_e201354_release(&t25); t26 = h5_f0; h_0opt_e201354_retain(&t18); h5_f0 = t18; h_0opt_e201354_release(&t26); t19 = h5_f0; t20 = t19.hero_tag; t21 = ((__INT64_TYPE__)1); t22 = t20 == t21;
-#line 177 "fixedbugsamapkeythatisnotitself.c"
+#line 179 "fixedbugsamapkeythatisnotitself.c"
     hero_map_release_at(&h3_m);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     hero_map_release_at(&h6_own6);
@@ -193,7 +195,7 @@ void h_fixedbugsamapkeythatisnotitself_main(void) { HeroArrayHeader * h0_ks = {0
     t20 = h4_i; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-a-map-key-that-is-not-itself.hero", "fixedbugs-a-map-key-that-is-not-itself.same", 69, 13); h4_i = t22; goto hero_bb1; hero_bb3:
 #line 71
     t23 = h2_a; t24 = h3_b; t25 = hero_map_eq(t23, t24);
-#line 197 "fixedbugsamapkeythatisnotitself.c"
+#line 199 "fixedbugsamapkeythatisnotitself.c"
     hero_map_release_at(&h2_a);
     hero_map_release_at(&h3_b);
     hero_map_release_at(&h5_own5);

@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_6b, "k");
 HERO_STR_STATIC(hero_str_6a, "j");
 
-#line 58 "inferredcelleveryshaperuns.c"
+#line 60 "inferredcelleveryshaperuns.c"
 typedef struct h_inferredcelleveryshaperuns_Point {
     int64_t f_x;
     int64_t f_y;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "inferredcelleveryshaperuns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "inferredcelleveryshaperuns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_inferredcelleveryshaperuns_0Point_eq(const h_inferredcelleveryshaperuns_Point *hero_a, const h_inferredcelleveryshaperuns_Point *hero_b);
@@ -121,7 +123,7 @@ void h_inferredcelleveryshaperuns_main(void);
 #line 10 "tests/golden/run/inferred-cell-every-shape-runs.hero"
 void h_inferredcelleveryshaperuns_bump(int64_t *ph0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_n); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("inferred-cell-every-shape-runs.hero", "inferred-cell-every-shape-runs.bump", 11, 9); (*ph0_n) = t3; return;
-#line 125 "inferredcelleveryshaperuns.c"
+#line 127 "inferredcelleveryshaperuns.c"
 }
 
 #line 13 "tests/golden/run/inferred-cell-every-shape-runs.hero"
@@ -150,7 +152,7 @@ void h_inferredcelleveryshaperuns_main(void) { int64_t h0_v; HeroStr h1_s = {0};
     t39 = h5_f; hero_print_f64(t39); hero_print_end();
     t40 = h6_b; hero_print_bool(t40); hero_print_end();
     t41 = h7_n; hero_print_int(t41); hero_print_end();
-#line 154 "inferredcelleveryshaperuns.c"
+#line 156 "inferredcelleveryshaperuns.c"
     hero_str_release_at(&h1_s);
     hero_array_release_at(&h3_xs);
     hero_map_release_at(&h4_m);

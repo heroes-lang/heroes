@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "abortcallsthrougharecursion.c"
+#line 57 "abortcallsthrougharecursion.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "abortcallsthrougharecursion.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "abortcallsthrougharecursion.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,7 +117,7 @@ int64_t h_abortcallsthrougharecursion_down(int64_t h0_n, HeroArrayHeader * h1_xs
     t7 = h0_n; t8 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("abort-calls-through-a-recursion.hero", "abort-calls-through-a-recursion.down", 9, 20); t10 = h1_xs; t11 = h_abortcallsthrougharecursion_down(t9, t10); t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("abort-calls-through-a-recursion.hero", "abort-calls-through-a-recursion.down", 9, 12); h2_ret0 = t13; goto hero_bb4; hero_bb2:
 #line 8
     t4 = h1_xs; t5 = ((__INT64_TYPE__)5); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "abort-calls-through-a-recursion.hero", "abort-calls-through-a-recursion.down", 8, 16) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t4 + 1))[t5]); h2_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 119 "abortcallsthrougharecursion.c"
+#line 121 "abortcallsthrougharecursion.c"
     t14 = h2_ret0;
     return t14;
 }
@@ -125,7 +127,7 @@ void h_abortcallsthrougharecursion_main(void) { HeroArrayHeader * h0_xs = {0}; H
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)2); t4 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t8 = h1_own1; h1_own1 = t4; hero_array_decref(t8); t9 = h0_xs; hero_array_incref(t4); h0_xs = t4; hero_array_decref(t9);
     t5 = ((__INT64_TYPE__)40); t6 = h0_xs; t7 = h_abortcallsthrougharecursion_down(t5, t6); hero_print_int(t7); hero_print_end();
-#line 129 "abortcallsthrougharecursion.c"
+#line 131 "abortcallsthrougharecursion.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return;

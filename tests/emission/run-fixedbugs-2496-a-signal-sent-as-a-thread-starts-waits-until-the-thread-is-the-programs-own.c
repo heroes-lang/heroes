@@ -191,12 +191,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1ed9a28, " rounds, ");
 HERO_STR_STATIC(hero_str_98ec32f, " signals handled on the worker they were sent to");
 
-#line 200 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
+#line 202 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef void (*h_0fn_71885b7d)(int32_t);
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
@@ -257,9 +259,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 263 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 265 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
 #pragma clang diagnostic pop
 
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown_fresh_on_signal(int32_t hero_a0);
@@ -451,7 +453,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2496asignalsentas
 
 #line 35 "tests/golden/run/fixedbugs-2496-a-signal-sent-as-a-thread-starts-waits-until-the-thread-is-the-programs-own.hero"
 int32_t h_fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown_SIGUSR1(void) {
-#line 455 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
+#line 457 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -463,7 +465,7 @@ int32_t h_fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogram
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 35 "tests/golden/run/fixedbugs-2496-a-signal-sent-as-a-thread-starts-waits-until-the-thread-is-the-programs-own.hero"
     return SIGUSR1;
-#line 467 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
+#line 469 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -489,7 +491,7 @@ int64_t h_fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogram
 #line 49
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2496-a-signal-sent-as-a-thread-starts-waits-until-the-thread-is-the-programs-own.hero", "fixedbugs-2496-a-signal-sent-as-a-thread-starts-waits-until-the-thread-is-the-programs-own.awaits", 49, 22}; t10 = hero_ccd_h_fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown_fresh_here(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fresh_here"); hero_unwind_returned(__builtin_frame_address(0)); } t11 = ((__INT64_TYPE__)1); t12 = t10 == t11; h2_b0 = t12; goto hero_bb3; hero_bb3: t13 = h2_b0; if (t13) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t14 = ((__INT64_TYPE__)1); h3_ret0 = t14; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 493 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
+#line 495 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
     t16 = h3_ret0;
     return t16;
 }
@@ -525,7 +527,7 @@ void h_fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsow
     t19 = h0_rounds; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2496-a-signal-sent-as-a-thread-starts-waits-until-the-thread-is-the-programs-own.hero", "fixedbugs-2496-a-signal-sent-as-a-thread-starts-waits-until-the-thread-is-the-programs-own.main", 64, 18); h0_rounds = t21; goto hero_bb1; hero_bb3:
 #line 66
     t22 = h0_rounds; t23 = HERO_STR_LIT(hero_str_1ed9a28); t24 = h1_seen; t25 = HERO_STR_LIT(hero_str_98ec32f); hero_print_int(t22); hero_print_str(t23); hero_print_int(t24); hero_print_str(t25); hero_print_end(); return;
-#line 529 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
+#line 531 "fixedbugs2496asignalsentasathreadstartswaitsuntilthethreadistheprogramsown.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

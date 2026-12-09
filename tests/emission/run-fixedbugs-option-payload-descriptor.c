@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_edaa230, "none");
 HERO_STR_STATIC(hero_str_6e, "n");
 
-#line 56 "fixedbugsoptionpayloaddescriptor.c"
+#line 58 "fixedbugsoptionpayloaddescriptor.c"
 typedef struct h_fixedbugsoptionpayloaddescriptor_Block {
     int64_t f_n;
 } h_fixedbugsoptionpayloaddescriptor_Block;
@@ -120,9 +122,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 126 "fixedbugsoptionpayloaddescriptor.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 128 "fixedbugsoptionpayloaddescriptor.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsoptionpayloaddescriptor_0Block_eq(const h_fixedbugsoptionpayloaddescriptor_Block *hero_a, const h_fixedbugsoptionpayloaddescriptor_Block *hero_b);
@@ -207,7 +209,7 @@ void h_fixedbugsoptionpayloaddescriptor_main(void) { h_fixedbugsoptionpayloaddes
     t21 = ((__INT64_TYPE__)1); t22 = (h_fixedbugsoptionpayloaddescriptor_Block){.f_n = t21}; t23 = (h_0opt_4dbf93f0){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t22}; t44 = h14_own14; h14_own14 = t23; h_0opt_4dbf93f0_release(&t44); h_0opt_4dbf93f0_retain(&t23); t24 = (h_fixedbugsoptionpayloaddescriptor_Node){.hero_tag = h_fixedbugsoptionpayloaddescriptor_0Node_tag_branch, .hero_as.hero_c_branch = {.f_otherwise = t23}}; t45 = h15_own15; h15_own15 = t24; h_fixedbugsoptionpayloaddescriptor_0Node_release(&t45); t46 = h5_d; h_fixedbugsoptionpayloaddescriptor_0Node_retain(&t24); h5_d = t24; h_fixedbugsoptionpayloaddescriptor_0Node_release(&t46);
     t25 = h4_c; t26 = h5_d; t27 = h_fixedbugsoptionpayloaddescriptor_0Node_eq(&t25, &t26); hero_print_bool(t27); hero_print_end();
     t28 = h4_c; t29 = h0_a; t30 = h_fixedbugsoptionpayloaddescriptor_0Node_eq(&t28, &t29); hero_print_bool(t30); hero_print_end();
-#line 211 "fixedbugsoptionpayloaddescriptor.c"
+#line 213 "fixedbugsoptionpayloaddescriptor.c"
     h_fixedbugsoptionpayloaddescriptor_0Node_release(hero_slot_escape(&h0_a));
     h_fixedbugsoptionpayloaddescriptor_0Node_release(hero_slot_escape(&h1_b));
     h_fixedbugsoptionpayloaddescriptor_0Held_release(hero_slot_escape(&h2_h));

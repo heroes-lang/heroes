@@ -171,7 +171,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -222,9 +224,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 228 "fixedbugs092acountinacellpasttherecordaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 230 "fixedbugs092acountinacellpasttherecordaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs092acountinacellpasttherecordaborts_0One_eq(const struct one *hero_a, const struct one *hero_b);
@@ -265,7 +267,7 @@ void h_fixedbugs092acountinacellpasttherecordaborts_main(void) {
     t4 = h0_o.a; hero_print_int(t4); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-count-in-a-cell-past-the-record-aborts.hero", "fixedbugs-092-a-count-in-a-cell-past-the-record-aborts.main", 18, 11}; if ((uint64_t)(h1_n) > (uint64_t)(sizeof(h0_o) / sizeof(*(void *)0))) hero_panic_at(sizeof(*(void *)0) == 1 ? "`fill_len` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in bytes" : "`fill_len` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in what the header's `void *` points at", "fixedbugs-092-a-count-in-a-cell-past-the-record-aborts.hero", "fixedbugs-092-a-count-in-a-cell-past-the-record-aborts.main", 18, 11); hero_lend_local_name(hero_lend_h0_o, "fill_len", "buf"); hero_lend_local_name(hero_lend_h1_n, "fill_len", "n"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t5 = fill_len(&h0_o, (void *)&h1_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill_len"); } hero_print_int(t5); hero_print_end();
     t6 = h0_o.a; hero_print_int(t6); hero_print_end(); hero_lend_local_give(hero_lend_h1_n); hero_lend_local_give(hero_lend_h0_o); return;
-#line 269 "fixedbugs092acountinacellpasttherecordaborts.c"
+#line 271 "fixedbugs092acountinacellpasttherecordaborts.c"
 }
 #undef h0_o
 #undef h1_n

@@ -183,7 +183,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3255e0f0, "build/heroes-golden-3050-");
 HERO_STR_STATIC(hero_str_6488fca, ".txt");
@@ -208,7 +210,7 @@ HERO_STR_STATIC(hero_str_7e662f9e, "write_failed");
 HERO_STR_STATIC(hero_str_1755ec20, "could not write a path holding a NUL byte, which names no file");
 HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 
-#line 212 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 214 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -263,9 +265,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 269 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 271 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -308,7 +310,7 @@ void h_fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor_main(void) { 
     t63 = h2_m; t64 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 41, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t63, h_0put_1b9a87, ((void *)0), (void *)&t64, &hero_here); t65 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t181 = h30_own30; h30_own30 = t65; h_0opt_a8ea2_release(&t181); t182 = h3_f1; h_0opt_a8ea2_retain(&t65); h3_f1 = t65; h_0opt_a8ea2_release(&t182); t66 = h3_f1; t67 = t66.hero_tag; t68 = ((__INT64_TYPE__)0); t69 = t67 == t68; if (t69) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 28
     t14 = h1_f0; t15 = t14.hero_as.hero_err;
-#line 312 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 314 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
     hero_panic_must_at(t15, "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 28, 5);
     hero_unreachable();
 hero_bb3:
@@ -320,7 +322,7 @@ hero_bb3:
     t90 = h2_m; t91 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 47, 9}; t92 = *(h_0opt_e201354 *)__builtin_memset(&t92, 0, sizeof t92); t92.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t90, &t92.hero_as.hero_ok, t91, &hero_here); if (hero_answer != 0) t92 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t189 = h37_own37; h37_own37 = t92; h_0opt_e201354_release(&t189); t190 = h4_f2; h_0opt_e201354_retain(&t92); h4_f2 = t92; h_0opt_e201354_release(&t190); t93 = h4_f2; t94 = t93.hero_tag; t95 = ((__INT64_TYPE__)0); t96 = t94 == t95; if (t96) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 41
     t70 = h3_f1; t71 = t70.hero_as.hero_err;
-#line 324 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 326 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
     hero_panic_must_at(t71, "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 41, 5);
     hero_unreachable();
 hero_bb5:
@@ -334,7 +336,7 @@ hero_bb5:
     t127 = h5_e; t128 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 54, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t127, h_0put_1b9a87, ((void *)0), (void *)&t128, &hero_here); t129 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t203 = h49_own49; h49_own49 = t129; h_0opt_a8ea2_release(&t203); t204 = h6_f3; h_0opt_a8ea2_retain(&t129); h6_f3 = t129; h_0opt_a8ea2_release(&t204); t130 = h6_f3; t131 = t130.hero_tag; t132 = ((__INT64_TYPE__)0); t133 = t131 == t132; if (t133) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 47
     t97 = h4_f2; t98 = t97.hero_as.hero_err;
-#line 338 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 340 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
     hero_panic_must_at(t98, "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 47, 9);
     hero_unreachable();
 hero_bb7:
@@ -343,7 +345,7 @@ hero_bb7:
     t143 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 56, 31}; t144 = added_told(t143); if (hero_c_watched != 0) hero_c_returned(&hero_here, "added_told"); } t145 = HERO_STR_LIT(hero_str_4aae7758); t146 = hero_int_to_str(t144); t207 = h52_own52; h52_own52 = t146; hero_str_decref(t207); t147 = hero_str_concat(t145, t146); t208 = h53_own53; h53_own53 = t147; hero_str_decref(t208); hero_print_str(t147); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 57, 43}; t148 = added_closed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "added_closed"); } t149 = HERO_STR_LIT(hero_str_6f63ab58); t150 = hero_int_to_str(t148); t209 = h54_own54; h54_own54 = t150; hero_str_decref(t209); t151 = hero_str_concat(t149, t150); t210 = h55_own55; h55_own55 = t151; hero_str_decref(t210); hero_print_str(t151); hero_print_end();
     t152 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 58, 30}; t153 = hero_str_lend_at(t152, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 58, 9}; (void)hero_fs_remove(hero_cstr_nonnull_at(t153, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_fs_remove"); }
-#line 347 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 349 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
     hero_str_release_at(&h0_path);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     hero_mail_release_at(&h2_m);
@@ -404,34 +406,34 @@ hero_bb7:
 hero_bb8:
 #line 54 "tests/golden/run/fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero"
     t134 = h6_f3; t135 = t134.hero_as.hero_err;
-#line 408 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 410 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
     hero_panic_must_at(t135, "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.hero", "fixedbugs-3050-an-entry-added-ready-to-a-shown-set-rings-its-descriptor.main", 54, 5);
     hero_unreachable();
 }
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 415 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 417 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 420 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 422 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
 }
 
-#line 185 "<heroes library>"
+#line 188 "<heroes library>"
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller) { int64_t h2_wrote; HERO_NODEBUG h_0opt_a8ea2 h3_ret0 = {0}, h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t7, t13, t18, t19, t20, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t1, t2, t11, t12, t14, t15, t16, t17, t21; HERO_NODEBUG int64_t t3, t4, t5, t8, t9; HERO_NODEBUG _Bool t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_write_str"); } h2_wrote = t3;
     t4 = h2_wrote; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 189
+#line 192
     t8 = h2_wrote; t9 = h_library_HERO_OS_BAD_NAME(); t10 = t8 == t9; if (t10) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 188
-    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 191
+    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 194
     t14 = HERO_STR_LIT(hero_str_7e662f9e); t15 = HERO_STR_LIT(hero_str_39d7c22a); t16 = h0_path; t17 = hero_str_concat(t15, t16); t21 = h5_own5; h5_own5 = t17; hero_str_decref(t21); hero_str_incref(t14); hero_str_incref(t17); t18 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t17}}; t22 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t22); h3_ret0 = t18; goto hero_bb7; hero_bb5:
-#line 190
+#line 193
     t11 = HERO_STR_LIT(hero_str_7e662f9e); t12 = HERO_STR_LIT(hero_str_1755ec20); hero_str_incref(t11); hero_str_incref(t12); t13 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t12}}; t23 = h7_own7; h7_own7 = t13; h_0opt_a8ea2_release(&t23); h3_ret0 = t13; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 435 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
+#line 437 "fixedbugs3050anentryaddedreadytoashownsetringsitsdescriptor.c"
     t19 = h3_ret0;
     h_0opt_a8ea2_retain(&t19);
     h_0opt_a8ea2_release(hero_slot_escape(&h4_own4));
@@ -441,7 +443,7 @@ h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPl
     return t19;
 }
 __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr h0_path, HeroStr h1_text) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 185, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 188, 1};
     return h_library_write_file(h0_path, h1_text, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {

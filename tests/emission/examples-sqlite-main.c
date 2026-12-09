@@ -199,7 +199,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_41b4cad0, ":memory:");
 HERO_STR_STATIC(hero_str_4e2b1705, "cannot open the database");
@@ -211,7 +213,7 @@ HERO_STR_STATIC(hero_str_31daf47e, "longest: ");
 HERO_STR_STATIC(hero_str_4ea48131, "select max(length(body)) from note");
 HERO_STR_STATIC(hero_str_7e3f900, "sqlite kept the connection open, answering ");
 
-#line 215 "main.c"
+#line 217 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -268,9 +270,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 274 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 276 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Db_eq(sqlite3 * const *hero_a, sqlite3 * const *hero_b);
@@ -299,7 +301,7 @@ void h_main_given_back(sqlite3 * *ph0_db);
 
 #line 32 "examples/sqlite/main.hero"
 int64_t h_main_SQLITE_OK(void) {
-#line 303 "main.c"
+#line 305 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_OK), "heroes-ffi-return SQLITE_OK i64");
     _Static_assert(__builtin_constant_p(SQLITE_OK), "heroes-ffi-const SQLITE_OK");
 #pragma clang diagnostic push
@@ -311,7 +313,7 @@ int64_t h_main_SQLITE_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 32 "examples/sqlite/main.hero"
     return SQLITE_OK;
-#line 315 "main.c"
+#line 317 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -329,7 +331,7 @@ int64_t h_main_SQLITE_OK(void) {
 
 #line 33 "examples/sqlite/main.hero"
 int64_t h_main_SQLITE_ROW(void) {
-#line 333 "main.c"
+#line 335 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_ROW), "heroes-ffi-return SQLITE_ROW i64");
     _Static_assert(__builtin_constant_p(SQLITE_ROW), "heroes-ffi-const SQLITE_ROW");
 #pragma clang diagnostic push
@@ -341,7 +343,7 @@ int64_t h_main_SQLITE_ROW(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 33 "examples/sqlite/main.hero"
     return SQLITE_ROW;
-#line 345 "main.c"
+#line 347 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -360,7 +362,7 @@ int64_t h_main_SQLITE_ROW(void) {
 #line 88 "examples/sqlite/main.hero"
 int64_t h_main_run(sqlite3 * h0_db, HeroStr h1_sql) { HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG HeroStr t2; HERO_NODEBUG const char *t3; HERO_NODEBUG void *t4, *t5, *t6; HERO_NODEBUG int64_t t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_db; t2 = h1_sql; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.run", 89, 38}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((void *)0); t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.run", 89, 12}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_exec`", &hero_here); t7 = sqlite3_exec(t1, hero_cstr_nonnull_at(t3, &hero_here), t4, t5, t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_exec"); } return t7;
-#line 364 "main.c"
+#line 366 "main.c"
 }
 
 #line 92 "examples/sqlite/main.hero"
@@ -392,7 +394,7 @@ int64_t h_main_first_int(sqlite3 * h0_db, HeroStr h1_sql) {
     t26 = h5_value; h6_ret0 = t26; goto hero_bb7; hero_bb5:
 #line 108
     t21 = h2_statement; t22 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 108, 17}; hero_handle_alive_at(t21, "the argument `statement` of `sqlite3_column_int`", &hero_here); t23 = sqlite3_column_int(t21, t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_column_int"); } h5_value = t23; goto hero_bb4; hero_bb6: goto hero_bb4; hero_bb7:
-#line 396 "main.c"
+#line 398 "main.c"
     t27 = h6_ret0;
     hero_lend_local_give(hero_lend_h3_tail);
     hero_lend_local_give(hero_lend_h2_statement);
@@ -419,7 +421,7 @@ void h_main_main(void) {
 #line 124
     t7 = HERO_STR_LIT(hero_str_4e2b1705); hero_print_str(t7); hero_print_end();
     h_main_given_back(&h0_db); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4: hero_lend_local_give(hero_lend_h0_db); return;
-#line 423 "main.c"
+#line 425 "main.c"
 }
 #undef h0_db
 
@@ -429,7 +431,7 @@ void h_main_given_back(sqlite3 * *ph0_db) { int64_t h1_answer; HERO_NODEBUG sqli
 #line 142
     t3 = h1_answer; t4 = h_main_SQLITE_OK(); t5 = t3 != t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t6 = HERO_STR_LIT(hero_str_7e3f900); t7 = h1_answer; hero_print_str(t6); hero_print_int(t7); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 433 "main.c"
+#line 435 "main.c"
 }
 HERO_TU_LOCAL _Bool h_main_0Db_eq(sqlite3 * const *hero_a, sqlite3 * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

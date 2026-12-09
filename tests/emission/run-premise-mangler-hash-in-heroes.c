@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1afbd0d1, "map<i64, str>");
 HERO_STR_STATIC(hero_str_38777701, "fold<i64, i64>");
 HERO_STR_STATIC(hero_str_642c20d9, "pair<i64, str_x>");
 HERO_STR_STATIC(hero_str_1343f73c, "pair<i64_str, x>");
 
-#line 58 "premisemanglerhashinheroes.c"
+#line 60 "premisemanglerhashinheroes.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "premisemanglerhashinheroes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "premisemanglerhashinheroes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -121,14 +123,14 @@ int64_t h_premisemanglerhashinheroes_typehash(HeroStr h0_rendered) { int64_t h1_
     t27 = h3_i0; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("premise-mangler-hash-in-heroes.hero", "premise-mangler-hash-in-heroes.typehash", 27, 9); h3_i0 = t29; goto hero_bb1; hero_bb4:
 #line 30
     t30 = h1_h;
-#line 125 "premisemanglerhashinheroes.c"
+#line 127 "premisemanglerhashinheroes.c"
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     h_0opt_e201354_release(hero_slot_escape(&h6_own6));
     return t30;
 hero_bb5:
 #line 28 "tests/golden/run/premise-mangler-hash-in-heroes.hero"
     t22 = h5_f0; t23 = t22.hero_as.hero_ok; if (__builtin_add_overflow(t11, t23, &t24)) hero_panic_overflow_at("premise-mangler-hash-in-heroes.hero", "premise-mangler-hash-in-heroes.typehash", 28, 14); t25 = ((__INT64_TYPE__)2147483647); if (t25 == 0) hero_panic_at("division by zero", "premise-mangler-hash-in-heroes.hero", "premise-mangler-hash-in-heroes.typehash", 28, 13); if (t24 == (-__INT64_MAX__ - 1) && t25 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "premise-mangler-hash-in-heroes.hero", "premise-mangler-hash-in-heroes.typehash", 28, 13); t26 = t24 % t25; h1_h = t26; goto hero_bb3; hero_bb6: t20 = h5_f0; t21 = t20.hero_as.hero_err;
-#line 132 "premisemanglerhashinheroes.c"
+#line 134 "premisemanglerhashinheroes.c"
     hero_panic_must_at(t21, "premise-mangler-hash-in-heroes.hero", "premise-mangler-hash-in-heroes.typehash", 28, 24);
     hero_unreachable();
 }
@@ -140,7 +142,7 @@ void h_premisemanglerhashinheroes_main(void) { HERO_NODEBUG HeroStr t1, t3, t5, 
 #line 38
     t5 = HERO_STR_LIT(hero_str_642c20d9); t6 = h_premisemanglerhashinheroes_typehash(t5); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_1343f73c); t8 = h_premisemanglerhashinheroes_typehash(t7); hero_print_int(t8); hero_print_end(); return;
-#line 144 "premisemanglerhashinheroes.c"
+#line 146 "premisemanglerhashinheroes.c"
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

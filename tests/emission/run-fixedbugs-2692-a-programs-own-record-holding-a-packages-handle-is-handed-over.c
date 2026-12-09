@@ -172,12 +172,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_724db2d8, "state");
 HERO_STR_STATIC(hero_str_4f29d10e, ":counter:");
 
-#line 181 "main.c"
+#line 183 "main.c"
 typedef struct h_1vaultstore_Store {
     HeroStr f_path;
     counter * f_counter;
@@ -256,9 +258,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 262 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 264 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_1vaultstore_0Counter_eq(counter * const *hero_a, counter * const *hero_b);
@@ -334,13 +336,13 @@ void h_main_main(void) { HeroMail * h0_states = {0}; HERO_NODEBUG h_0opt_16d320d
     t17 = h0_states; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 16, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t17, h_0put_585d334c, h_0sent_585d334c, (void *)&h3_state, &hero_here); t18 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t36 = h9_own9; h9_own9 = t18; h_0opt_a8ea2_release(&t36); t37 = h4_f1; h_0opt_a8ea2_retain(&t18); h4_f1 = t18; h_0opt_a8ea2_release(&t37); t19 = h4_f1; t20 = t19.hero_tag; t21 = ((__INT64_TYPE__)0); t22 = t20 == t21; if (t22) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 14
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 338 "main.c"
+#line 340 "main.c"
     hero_panic_must_at(t10, "main.hero", "main.main", 14, 9);
     hero_unreachable();
 hero_bb3:
 #line 17 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/main.hero"
     t27 = h2_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 17, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t27, &hero_here); t28 = *(int64_t *)__builtin_memset(&t28, 0, sizeof t28); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t28); hero_thread_box_free(hero_box); } hero_print_int(t28); hero_print_end();
-#line 344 "main.c"
+#line 346 "main.c"
     hero_mail_release_at(&h0_states);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_main_0State_release(hero_slot_escape(&h3_state));
@@ -354,7 +356,7 @@ hero_bb3:
 hero_bb4:
 #line 16 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/main.hero"
     t23 = h4_f1; t24 = t23.hero_as.hero_err;
-#line 358 "main.c"
+#line 360 "main.c"
     hero_panic_must_at(t24, "main.hero", "main.main", 16, 5);
     hero_unreachable();
 }
@@ -373,7 +375,7 @@ int64_t h_main_owner(HeroMail * h0_states) { h_0opt_19de4933 h1_got = {0}; HERO_
     t22 = ((__INT64_TYPE__)1); t23 = h_1vaultstore_close(&h5_held, t22); h6_ret0 = t23; goto hero_bb6; hero_bb5:
 #line 28
     t17 = h3_f1; t18 = t17.hero_as.hero_err;
-#line 377 "main.c"
+#line 379 "main.c"
     hero_panic_must_at(t18, "main.hero", "main.owner", 28, 13);
     hero_unreachable();
 hero_bb6:
@@ -390,7 +392,7 @@ hero_bb6:
 #line 15 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-163b36ed28779812/store.hero"
 h_1vaultstore_Store h_1vaultstore_open(int64_t h0_n) { HERO_NODEBUG h_1vaultstore_Store h1_own1 = {0}, t4, t5; HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG counter *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4f29d10e); t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<vault>/store.hero", "store.open", 16, 46}; t3 = counter_new(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_new"); hero_handle_acquired_at(t3, "counter_free", &hero_here); } hero_str_incref(t1); t4 = (h_1vaultstore_Store){.f_path = t1, .f_counter = t3}; t5 = h1_own1; h1_own1 = t4; h_1vaultstore_0Store_release(&t5);
-#line 394 "main.c"
+#line 396 "main.c"
     h_1vaultstore_0Store_retain(&t4);
     h_1vaultstore_0Store_release(hero_slot_escape(&h1_own1));
     return t4;
@@ -401,7 +403,7 @@ int64_t h_1vaultstore_close(h_1vaultstore_Store *ph0_s, int64_t h1_by) { int64_t
     t1 = (*ph0_s).f_counter; t2 = h1_by; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<vault>/store.hero", "store.close", 21, 9}; hero_handle_alive_at(t1, "the argument `c` of `counter_add`", &hero_here); t3 = counter_add(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } h2_n = t3;
     t4 = (*ph0_s).f_counter; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<vault>/store.hero", "store.close", 22, 5}; { hero_handle_alive_at(t4, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "counter_free", ((void *)0), &hero_here); (void)counter_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_free"); if (hero_handle_ended(t4, hero_life_0_0) && (*ph0_s).f_counter == t4) (*ph0_s).f_counter = hero_handle_dead(); } }
     t5 = h2_n; return t5;
-#line 405 "main.c"
+#line 407 "main.c"
 }
 HERO_TU_LOCAL _Bool h_1vaultstore_0Counter_eq(counter * const *hero_a, counter * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

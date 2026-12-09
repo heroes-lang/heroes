@@ -157,13 +157,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5a9dc0a0, "never called back");
 HERO_STR_STATIC(hero_str_63013f3c, "lending nearly all the room");
 HERO_STR_STATIC(hero_str_fabd39a, "never ");
 
-#line 167 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
+#line 169 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -215,9 +217,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 223 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -273,7 +275,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs3056acallbackssta
 int64_t h_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_back(int64_t h0_n) { hero_thread_guard("fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.back"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5a9dc0a0); hero_print_str(t1); hero_print_end();
     t2 = h0_n; t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.hero", "fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.back", 21, 12); return t4;
-#line 277 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
+#line 279 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_back);
@@ -297,7 +299,7 @@ void h_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_main(
     t1 = HERO_STR_LIT(hero_str_63013f3c); hero_print_str(t1); hero_print_end();
     t2 = hero_array_new(&hero_desc_u8, 1); t6 = h1_own1; h1_own1 = t2; hero_array_decref(t6); t7 = h0_md; hero_array_incref(t2); h0_md = t2; hero_array_decref(t7);
     t3 = HERO_STR_LIT(hero_str_fabd39a); t4 = h_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_back; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.hero", "fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.main", 26, 21}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lends_call md 1091 1093 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e1_0 = ((__INT64_TYPE__)1073700000); HERO_NODEBUG void *hero_lend_b1_0 = hero_lend_take_at(h0_md, hero_lend_e1_0, "lends_call", "md", &hero_here); t5 = hero_ccd_h_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_lends_call((void *)hero_lend_b1_0, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lends_call"); hero_unwind_returned(__builtin_frame_address(0)); h0_md = hero_lend_give_at(h0_md, hero_lend_b1_0, hero_lend_e1_0, &hero_here); } } hero_print_str(t3); hero_print_int(t5); hero_print_end();
-#line 301 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
+#line 303 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
     hero_array_release_at(&h0_md);
     hero_array_release_at(&h1_own1);
     return;

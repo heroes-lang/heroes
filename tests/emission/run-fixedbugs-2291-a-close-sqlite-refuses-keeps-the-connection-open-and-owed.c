@@ -192,7 +192,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2e8bab6, "sqlite3_open(\":memory:\".cstr(), @db) == SQLITE_OK");
 HERO_STR_STATIC(hero_str_41b4cad0, ":memory:");
@@ -209,7 +211,7 @@ HERO_STR_STATIC(hero_str_5263489, "a null `cstr` holds no text");
 HERO_STR_STATIC(hero_str_34624695, "not_text");
 HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8");
 
-#line 213 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 215 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -264,9 +266,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 270 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 272 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_0Db_eq(sqlite3 * const *hero_a, sqlite3 * const *hero_b);
@@ -289,12 +291,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 int64_t h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_SQLITE_OK(void);
 void h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_main(void);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 
 #line 13 "tests/golden/run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero"
 int64_t h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_SQLITE_OK(void) {
-#line 298 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 301 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
     _Static_assert(HERO_RET_INT(SQLITE_OK), "heroes-ffi-return SQLITE_OK i64");
     _Static_assert(__builtin_constant_p(SQLITE_OK), "heroes-ffi-const SQLITE_OK");
 #pragma clang diagnostic push
@@ -306,7 +309,7 @@ int64_t h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_SQLITE_O
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero"
     return SQLITE_OK;
-#line 310 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 313 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -337,14 +340,14 @@ void h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_main(void) 
     t8 = ((void *)0); h1_statement = t8;
     t9 = ((void *)0); h2_tail = t9;
     t10 = HERO_STR_LIT(hero_str_5f071f6a); t11 = h0_db; t12 = HERO_STR_LIT(hero_str_5689c81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 28, 44}; t13 = hero_str_lend_at(t12, &hero_here); } t14 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 28, 12}; hero_lend_local_name(hero_lend_h1_statement, "sqlite3_prepare_v2", "statement"); hero_lend_local_name(hero_lend_h2_tail, "sqlite3_prepare_v2", "tail"); hero_handle_alive_at(t11, "the argument `db` of `sqlite3_prepare_v2`", &hero_here); t15 = sqlite3_prepare_v2(t11, hero_cstr_nonnull_at(t13, &hero_here), t14, &h1_statement, (void *)&h2_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); hero_handle_acquired_at(h1_statement, "sqlite3_finalize", &hero_here); } t16 = h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_SQLITE_OK(); t17 = t15 == t16; if (t17) goto hero_bb3; else goto hero_bb4; hero_bb2:
-#line 341 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 344 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
     hero_panic_assert_shown_at(t2, hero_show_i64, &t5, &t6, 1, "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 25, 12);
     hero_unreachable();
 hero_bb3:
 #line 29 "tests/golden/run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero"
     t18 = HERO_STR_LIT(hero_str_51010b14); t19 = h0_db; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 29, 50}; { hero_handle_alive_at(t19, "the argument `db` of `sqlite3_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "sqlite3_close", ((void *)0), &hero_here); t20 = sqlite3_close(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_close"); if (t20 == 0LL) { if (hero_handle_ended(t19, hero_life_0_0) && h0_db == t19) h0_db = hero_handle_dead(); } else { hero_handle_kept(t19, hero_life_0_0); } } } hero_print_str(t18); hero_print_int(t20); hero_print_end();
     t21 = HERO_STR_LIT(hero_str_17ec5cfb); t22 = h0_db; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 30, 28}; hero_handle_alive_at(t22, "the argument `db` of `sqlite3_errmsg`", &hero_here); t23 = (const char *)sqlite3_errmsg(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_errmsg"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 30, 28}; t24 = h_library_validated(t23, &hero_here); } t42 = h5_own5; h5_own5 = t24; h_0opt_f87774a_release(&t42); t43 = h3_f0; h_0opt_f87774a_retain(&t24); h3_f0 = t24; h_0opt_f87774a_release(&t43); t25 = h3_f0; t26 = t25.hero_tag; t27 = ((__INT64_TYPE__)0); t28 = t26 == t27; if (t28) goto hero_bb5; else goto hero_bb6; hero_bb4:
-#line 348 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 351 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
     hero_panic_assert_shown_at(t10, hero_show_i64, &t15, &t16, 1, "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 28, 12);
     hero_unreachable();
 hero_bb5:
@@ -353,7 +356,7 @@ hero_bb5:
     t33 = HERO_STR_LIT(hero_str_3bff8858); t34 = h1_statement; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 31, 42}; hero_handle_alive_at(t34, "the argument `statement` of `sqlite3_step`", &hero_here); t35 = sqlite3_step(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_step"); } hero_print_str(t33); hero_print_int(t35); hero_print_end();
     t36 = HERO_STR_LIT(hero_str_52630375); t37 = h1_statement; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 32, 26}; { hero_handle_alive_at(t37, "the argument `statement` of `sqlite3_finalize`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t37, "sqlite3_finalize", ((void *)0), &hero_here); t38 = sqlite3_finalize(t37); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_finalize"); if (hero_handle_ended(t37, hero_life_0_0) && h1_statement == t37) h1_statement = hero_handle_dead(); } } hero_print_str(t36); hero_print_int(t38); hero_print_end();
     t39 = HERO_STR_LIT(hero_str_68312d6c); t40 = h0_db; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero", "fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.main", 33, 23}; { hero_handle_alive_at(t40, "the argument `db` of `sqlite3_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t40, "sqlite3_close", ((void *)0), &hero_here); t41 = sqlite3_close(t40); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_close"); if (t41 == 0LL) { if (hero_handle_ended(t40, hero_life_0_0) && h0_db == t40) h0_db = hero_handle_dead(); } else { hero_handle_kept(t40, hero_life_0_0); } } } hero_print_str(t39); hero_print_int(t41); hero_print_end();
-#line 357 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 360 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
     h_0opt_f87774a_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_r0);
     h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
@@ -366,42 +369,52 @@ hero_bb5:
 #undef h1_statement
 #undef h2_tail
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 372 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+#line 375 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 380 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 392 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 403 "fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2291aclosesqliterefuseskeepstheconnectionopenandowed_0Db_eq(sqlite3 * const *hero_a, sqlite3 * const *hero_b) {

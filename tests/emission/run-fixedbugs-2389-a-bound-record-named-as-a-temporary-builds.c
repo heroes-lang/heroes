@@ -201,7 +201,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -255,9 +257,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 261 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 263 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(const hero_bound_type_t1 *hero_a, const hero_bound_type_t1 *hero_b);
@@ -307,7 +309,7 @@ void h_fixedbugs2389aboundrecordnamedasatemporarybuilds_main(void) {
     t13 = ((__INT64_TYPE__)40); t14 = (hero_bound_type_t1){.a = t13}; t15 = ((__INT64_TYPE__)2); t16 = (outer){.inner = t14, .b = t15}; h3_o = t16; hero_pad_fill(&h3_o, sizeof(outer), 1, hero_pad_g_1, hero_pad_n_1);
     t17 = h3_o; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 32, 11}; t18 = sum(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sum"); } hero_print_int(t18); hero_print_end();
     t19 = h3_o.inner.a; t20 = ((__INT64_TYPE__)2); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 33, 11); hero_print_int(t21); hero_print_end(); hero_lend_local_give(hero_lend_h2_n); return;
-#line 311 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
+#line 313 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 }
 #undef h2_n
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(const hero_bound_type_t1 *hero_a, const hero_bound_type_t1 *hero_b) {

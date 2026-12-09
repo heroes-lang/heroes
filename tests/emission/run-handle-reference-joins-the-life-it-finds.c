@@ -180,13 +180,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7b9bb5d3, "refs: ");
 HERO_STR_STATIC(hero_str_45d6e555, " up_ref: ");
 HERO_STR_STATIC(hero_str_3f94e3d, "released three times, as C expects");
 
-#line 190 "handlereferencejoinsthelifeitfinds.c"
+#line 192 "handlereferencejoinsthelifeitfinds.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -240,9 +242,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 246 "handlereferencejoinsthelifeitfinds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 248 "handlereferencejoinsthelifeitfinds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_handlereferencejoinsthelifeitfinds_0Ob_eq(ob * const *hero_a, ob * const *hero_b);
@@ -272,7 +274,7 @@ void h_handlereferencejoinsthelifeitfinds_main(void) { ob * h0_a; ob * h1_b; int
     t13 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-reference-joins-the-life-it-finds.hero", "handle-reference-joins-the-life-it-finds.main", 22, 5}; { hero_handle_alive_at(t13, "the argument `o` of `ob_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t13, "ob_put", ((void *)0), &hero_here); (void)ob_put(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_put"); if (hero_handle_ended(t13, hero_life_0_0) && h0_a == t13) h0_a = hero_handle_dead(); } }
     t14 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-reference-joins-the-life-it-finds.hero", "handle-reference-joins-the-life-it-finds.main", 23, 5}; { hero_handle_alive_at(t14, "the argument `o` of `ob_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t14, "ob_put", ((void *)0), &hero_here); (void)ob_put(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_put"); if (hero_handle_ended(t14, hero_life_0_0) && h0_a == t14) h0_a = hero_handle_dead(); } }
     t15 = HERO_STR_LIT(hero_str_3f94e3d); hero_print_str(t15); hero_print_end(); return;
-#line 276 "handlereferencejoinsthelifeitfinds.c"
+#line 278 "handlereferencejoinsthelifeitfinds.c"
 }
 HERO_TU_LOCAL _Bool h_handlereferencejoinsthelifeitfinds_0Ob_eq(ob * const *hero_a, ob * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

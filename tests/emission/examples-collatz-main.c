@@ -49,12 +49,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_58d299d3, "longest chain below ");
 HERO_STR_STATIC(hero_str_1dce, ": ");
 
-#line 58 "main.c"
+#line 60 "main.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -166,13 +168,13 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int6
 #line 21 "examples/collatz/main.hero"
 int64_t h_main_BANDS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)8); return t1;
-#line 170 "main.c"
+#line 172 "main.c"
 }
 
 #line 24 "examples/collatz/main.hero"
 int64_t h_main_PER_BAND(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2500); return t1;
-#line 176 "main.c"
+#line 178 "main.c"
 }
 
 #line 29 "examples/collatz/main.hero"
@@ -190,7 +192,7 @@ int64_t h_main_steps(int64_t h0_n) { int64_t h1_count; int64_t h2_v; HERO_NODEBU
     t11 = h2_v; t12 = ((__INT64_TYPE__)2); if (t12 == 0) hero_panic_at("division by zero", "main.hero", "main.steps", 35, 17); if (t11 == (-__INT64_MAX__ - 1) && t12 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("main.hero", "main.steps", 35, 17); t13 = t11 / t12; h2_v = t13; goto hero_bb4; hero_bb6:
 #line 37
     t14 = ((__INT64_TYPE__)3); t15 = h2_v; if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("main.hero", "main.steps", 37, 17); t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("main.hero", "main.steps", 37, 17); h2_v = t18; goto hero_bb4;
-#line 194 "main.c"
+#line 196 "main.c"
 }
 
 #line 43 "examples/collatz/main.hero"
@@ -208,7 +210,7 @@ int64_t h_main_longest_in(int64_t h0_index) { hero_thread_guard("main.longest_in
     t20 = h2_n; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("main.hero", "main.longest_in", 52, 13); h2_n = t22; goto hero_bb1; hero_bb5:
 #line 51
     t19 = h3_s; h1_best = t19; goto hero_bb4; hero_bb6: goto hero_bb4;
-#line 212 "main.c"
+#line 214 "main.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_main_longest_in);
@@ -246,7 +248,7 @@ int64_t h_main_longest_at_once(void) { HeroArrayHeader * h0_handles = {0}; int64
     t30 = h4_i0; t31 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t30, t31, &t32)) hero_panic_overflow_at("main.hero", "main.longest_at_once", 66, 9); h4_i0 = t32; goto hero_bb4; hero_bb7:
 #line 72
     t33 = h2_best;
-#line 250 "main.c"
+#line 252 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h7_own7);
@@ -256,7 +258,7 @@ hero_bb8:
 hero_bb9:
 #line 70 "examples/collatz/main.hero"
     t29 = h6_found; h2_best = t29; goto hero_bb8; hero_bb10: goto hero_bb8;
-#line 260 "main.c"
+#line 262 "main.c"
 }
 
 #line 75 "examples/collatz/main.hero"
@@ -274,13 +276,13 @@ int64_t h_main_longest_alone(void) { int64_t h0_best; int64_t h1_n; int64_t h2_s
     t14 = h1_n; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("main.hero", "main.longest_alone", 84, 13); h1_n = t16; goto hero_bb1; hero_bb5:
 #line 83
     t13 = h2_s; h0_best = t13; goto hero_bb4; hero_bb6: goto hero_bb4;
-#line 278 "main.c"
+#line 280 "main.c"
 }
 
 #line 88 "examples/collatz/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG int64_t t2, t3, t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_58d299d3); t2 = h_main_BANDS(); t3 = h_main_PER_BAND(); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.main", 89, 35); t5 = HERO_STR_LIT(hero_str_1dce); t6 = h_main_longest_at_once(); hero_print_str(t1); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
-#line 284 "main.c"
+#line 286 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

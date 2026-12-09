@@ -181,7 +181,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_57d4b3b2, "a quiet recv and a quiet accept meet their deadline: ");
 HERO_STR_STATIC(hero_str_5ea15c28, "a byte sent before the deadline is received: ");
@@ -191,7 +193,7 @@ HERO_STR_STATIC(hero_str_3c0811a5, "a deadline of 0 ends a wait at once, a waiti
 HERO_STR_STATIC(hero_str_305a81ef, "a call that need not wait is spared, and the deadline crosses as a number: ");
 HERO_STR_STATIC(hero_str_6065e141, "a time below -1 and a closed socket are refused, HERO_NET_FOREVER taken: ");
 
-#line 195 "theplatformlayerendsawaitatitssocketsdeadline.c"
+#line 197 "theplatformlayerendsawaitatitssocketsdeadline.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "theplatformlayerendsawaitatitssocketsdeadline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "theplatformlayerendsawaitatitssocketsdeadline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -275,7 +277,7 @@ void h_theplatformlayerendsawaitatitssocketsdeadline_main(void) { HERO_NODEBUG H
     hero_print_str(t24); hero_print_end();
 #line 40
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 40, 87}; t25 = deadline_refusals(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_refusals"); } t26 = HERO_STR_LIT(hero_str_6065e141); t27 = hero_int_to_str(t25); t41 = h12_own12; h12_own12 = t27; hero_str_decref(t41); t28 = hero_str_concat(t26, t27); t42 = h13_own13; h13_own13 = t28; hero_str_decref(t42); hero_print_str(t28); hero_print_end();
-#line 279 "theplatformlayerendsawaitatitssocketsdeadline.c"
+#line 281 "theplatformlayerendsawaitatitssocketsdeadline.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

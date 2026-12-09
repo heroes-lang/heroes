@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1ff6b865, "x == y");
 
-#line 55 "fixedbugs016anassertonnarrownumberswritesthemasprintdoes.c"
+#line 57 "fixedbugs016anassertonnarrownumberswritesthemasprintdoes.c"
 typedef struct h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_Narrow {
     int8_t f_a;
     uint16_t f_b;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugs016anassertonnarrownumberswritesthemasprintdoes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugs016anassertonnarrownumberswritesthemasprintdoes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_0Narrow_eq(const h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_Narrow *hero_a, const h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_Narrow *hero_b);
@@ -123,7 +125,7 @@ void h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_main(void) { h_f
     t1 = ((__INT64_TYPE__)-3); t2 = ((__UINT64_TYPE__)65535); t3 = 0x1p-2; t4 = ((__UINT64_TYPE__)7); t5 = (h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_Narrow){.f_a = t1, .f_b = t2, .f_c = t3, .f_d = t4}; h0_x = t5;
     t6 = ((__INT64_TYPE__)-3); t7 = ((__UINT64_TYPE__)65535); t8 = 0x1p-1; t9 = ((__UINT64_TYPE__)7); t10 = (h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_Narrow){.f_a = t6, .f_b = t7, .f_c = t8, .f_d = t9}; h1_y = t10;
     t11 = HERO_STR_LIT(hero_str_1ff6b865); t12 = h0_x; t13 = h1_y; t14 = h_fixedbugs016anassertonnarrownumberswritesthemasprintdoes_0Narrow_eq(&t12, &t13); if (t14) goto hero_bb1; else goto hero_bb2; hero_bb1: return; hero_bb2:
-#line 127 "fixedbugs016anassertonnarrownumberswritesthemasprintdoes.c"
+#line 129 "fixedbugs016anassertonnarrownumberswritesthemasprintdoes.c"
     hero_panic_assert_shown_at(t11, h_0show_706673d, &t12, &t13, 1, "fixedbugs-016-an-assert-on-narrow-numbers-writes-them-as-print-does.hero", "fixedbugs-016-an-assert-on-narrow-numbers-writes-them-as-print-does.main", 15, 12);
     hero_unreachable();
 }

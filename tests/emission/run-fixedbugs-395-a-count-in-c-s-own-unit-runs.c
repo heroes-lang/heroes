@@ -234,7 +234,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -295,9 +297,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 301 "fixedbugs395acountincsownunitruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 303 "fixedbugs395acountincsownunitruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs395acountincsownunitruns_0Held_eq(const struct held *hero_a, const struct held *hero_b);
@@ -335,7 +337,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/fixedbugs-395-a-count-in-c-s-own-unit-runs.hero"
 uint64_t h_fixedbugs395acountincsownunitruns_HELD_INTS(void) {
-#line 339 "fixedbugs395acountincsownunitruns.c"
+#line 341 "fixedbugs395acountincsownunitruns.c"
     _Static_assert(HERO_RET_U64(HELD_INTS), "heroes-ffi-return HELD_INTS u64");
     _Static_assert(__builtin_constant_p(HELD_INTS), "heroes-ffi-const HELD_INTS");
 #pragma clang diagnostic push
@@ -347,7 +349,7 @@ uint64_t h_fixedbugs395acountincsownunitruns_HELD_INTS(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-395-a-count-in-c-s-own-unit-runs.hero"
     return HELD_INTS;
-#line 351 "fixedbugs395acountincsownunitruns.c"
+#line 353 "fixedbugs395acountincsownunitruns.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -366,7 +368,7 @@ uint64_t h_fixedbugs395acountincsownunitruns_HELD_INTS(void) {
 #line 34 "tests/golden/run/fixedbugs-395-a-count-in-c-s-own-unit-runs.hero"
 uint64_t h_fixedbugs395acountincsownunitruns_at_run_time(uint64_t h0_k) { HERO_NODEBUG uint64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; return t1;
-#line 370 "fixedbugs395acountincsownunitruns.c"
+#line 372 "fixedbugs395acountincsownunitruns.c"
 }
 
 #line 37 "tests/golden/run/fixedbugs-395-a-count-in-c-s-own-unit-runs.hero"
@@ -394,7 +396,7 @@ void h_fixedbugs395acountincsownunitruns_main(void) {
     t107 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-395-a-count-in-c-s-own-unit-runs.hero", "fixedbugs-395-a-count-in-c-s-own-unit-runs.main", 54, 11}; if ((uint64_t)(h2_n) > (uint64_t)(sizeof(h0_h.buf) / sizeof(*(void *)0))) hero_panic_at(sizeof(*(void *)0) == 1 ? "`fill_len` was given an extent past the 16 bytes of the field lent to it, read from `n` at run time" : "`fill_len` was given an extent past the 16 bytes of the field lent to it, read from `n` at run time and counted in what the header's `void *` points at", "fixedbugs-395-a-count-in-c-s-own-unit-runs.hero", "fixedbugs-395-a-count-in-c-s-own-unit-runs.main", 54, 25); hero_lend_local_name(hero_lend_h2_n, "fill_len", "n"); t108 = fill_len(t107, (void *)&h2_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill_len"); } hero_print_int(t108); hero_print_end();
     t109 = h0_h.after; hero_print_int(t109); hero_print_end();
     t110 = h1_t.after; hero_print_int(t110); hero_print_end(); hero_lend_local_give(hero_lend_h2_n); return;
-#line 398 "fixedbugs395acountincsownunitruns.c"
+#line 400 "fixedbugs395acountincsownunitruns.c"
 }
 #undef h2_n
 HERO_TU_LOCAL _Bool h_fixedbugs395acountincsownunitruns_0Held_eq(const struct held *hero_a, const struct held *hero_b) {

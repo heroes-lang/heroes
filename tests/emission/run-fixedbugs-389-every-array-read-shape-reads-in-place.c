@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_79718c63, "four is more");
 HERO_STR_STATIC(hero_str_62, "b");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_3289, "bc");
 
-#line 59 "fixedbugs389everyarrayreadshapereadsinplace.c"
+#line 61 "fixedbugs389everyarrayreadshapereadsinplace.c"
 typedef struct h_fixedbugs389everyarrayreadshapereadsinplace_Bag {
     HeroArrayHeader * f_items;
     HeroStr f_name;
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "fixedbugs389everyarrayreadshapereadsinplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "fixedbugs389everyarrayreadshapereadsinplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs389everyarrayreadshapereadsinplace_0Bag_retain(const h_fixedbugs389everyarrayreadshapereadsinplace_Bag *hero_v);
@@ -125,7 +127,7 @@ void h_fixedbugs389everyarrayreadshapereadsinplace_main(void);
 #line 13 "tests/golden/run/fixedbugs-389-every-array-read-shape-reads-in-place.hero"
 void h_fixedbugs389everyarrayreadshapereadsinplace_bump(int64_t *ph0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_n); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-389-every-array-read-shape-reads-in-place.hero", "fixedbugs-389-every-array-read-shape-reads-in-place.bump", 14, 9); (*ph0_n) = t3; return;
-#line 129 "fixedbugs389everyarrayreadshapereadsinplace.c"
+#line 131 "fixedbugs389everyarrayreadshapereadsinplace.c"
 }
 
 #line 16 "tests/golden/run/fixedbugs-389-every-array-read-shape-reads-in-place.hero"
@@ -138,7 +140,7 @@ int64_t h_fixedbugs389everyarrayreadshapereadsinplace_total(HeroArrayHeader * h0
     t14 = h3_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-389-every-array-read-shape-reads-in-place.hero", "fixedbugs-389-every-array-read-shape-reads-in-place.total", 19, 9); h3_i0 = t16; goto hero_bb1; hero_bb4:
 #line 22
     t17 = h1_sum;
-#line 142 "fixedbugs389everyarrayreadshapereadsinplace.c"
+#line 144 "fixedbugs389everyarrayreadshapereadsinplace.c"
     hero_array_release_at(&h2_xs0);
     return t17;
 }
@@ -169,7 +171,7 @@ void h_fixedbugs389everyarrayreadshapereadsinplace_main(void) { HeroArrayHeader 
     t67 = h5_small; t68 = ((__INT64_TYPE__)0); t69 = ((void)((t67 == ((void *)0) || t68 < 0 || t68 >= t67->len) ? hero_panic_index_at(t67, t68, "fixedbugs-389-every-array-read-shape-reads-in-place.hero", "fixedbugs-389-every-array-read-shape-reads-in-place.main", 52, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t67) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t67 + 1))[t68]); hero_print_int(t69); hero_print_end();
     t70 = hero_array_new(&hero_desc_int, 1); t88 = h16_own16; h16_own16 = t70; hero_array_decref(t88); t89 = h6_empty; hero_array_incref(t70); h6_empty = t70; hero_array_decref(t89);
     t71 = h6_empty; t72 = ((void)(t71 == ((void *)0) ? ((void)hero_array_len(t71), hero_unreachable()) : (void)0), t71->len); hero_print_int(t72); hero_print_end();
-#line 173 "fixedbugs389everyarrayreadshapereadsinplace.c"
+#line 175 "fixedbugs389everyarrayreadshapereadsinplace.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_grid);
     h_fixedbugs389everyarrayreadshapereadsinplace_0Bag_release(hero_slot_escape(&h2_bag));
@@ -191,7 +193,7 @@ void h_fixedbugs389everyarrayreadshapereadsinplace_main(void) { HeroArrayHeader 
 hero_bb2:
 #line 31 "tests/golden/run/fixedbugs-389-every-array-read-shape-reads-in-place.hero"
     t17 = HERO_STR_LIT(hero_str_79718c63); hero_print_str(t17); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 195 "fixedbugs389everyarrayreadshapereadsinplace.c"
+#line 197 "fixedbugs389everyarrayreadshapereadsinplace.c"
 }
 HERO_TU_LOCAL void h_fixedbugs389everyarrayreadshapereadsinplace_0Bag_retain(const h_fixedbugs389everyarrayreadshapereadsinplace_Bag *hero_v) {
     hero_array_incref(hero_v->f_items);

@@ -177,7 +177,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5304390f, " times: its stack found ");
 HERO_STR_STATIC(hero_str_4f3360a3, ", a redzone left there cleared ");
@@ -185,7 +187,7 @@ HERO_STR_STATIC(hero_str_68b1d84e, ", the shadow below its frames written whole 
 HERO_STR_STATIC(hero_str_409546f7, "C jumped out of a callback ");
 HERO_STR_STATIC(hero_str_5a4c4f7e, "C jumped out of a nested callback ");
 
-#line 189 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 191 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -389,7 +391,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs3034ajumpoutofcal
 #line 32 "tests/golden/run/fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero"
 int64_t h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_alone(int64_t h0_n) { hero_thread_guard("fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.alone"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.alone", 33, 12}; t2 = hero_ccd_h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_shc_out(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shc_out"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.alone", 33, 12); return t4;
-#line 393 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 395 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_alone);
@@ -411,7 +413,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 35 "tests/golden/run/fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero"
 int64_t h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_outer(int64_t h0_n) { hero_thread_guard("fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.outer"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_inner; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.outer", 36, 12}; t3 = hero_ccd_h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_shc_nest((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shc_nest"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 415 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 417 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_outer);
@@ -433,7 +435,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 38 "tests/golden/run/fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero"
 int64_t h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_inner(int64_t h0_n) { hero_thread_guard("fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.inner"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.inner", 39, 12}; t2 = hero_ccd_h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_shc_out(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shc_out"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.inner", 39, 12); return t4;
-#line 437 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 439 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_inner);
@@ -465,14 +467,14 @@ void h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwh
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.tell", 50, 9}; t12 = hero_ccd_h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_shc_written(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shc_written"); hero_unwind_returned(__builtin_frame_address(0)); } t13 = ((__INT64_TYPE__)1); t14 = t12 == t13;
 #line 42
     hero_print_str(t1); hero_print_int(t2); hero_print_str(t3); hero_print_bool(t6); hero_print_str(t7); hero_print_bool(t10); hero_print_str(t11); hero_print_bool(t14); hero_print_end(); return;
-#line 469 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 471 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 }
 
 #line 53 "tests/golden/run/fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero"
 void h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_main(void) { HERO_NODEBUG HeroStr t1, t6; HERO_NODEBUG h_0fn_48ac9712 t2, t7; HERO_NODEBUG int64_t t3, t4, t5, t8, t9, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_409546f7); t2 = h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_alone; t3 = ((__INT64_TYPE__)200); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.main", 54, 55}; t5 = hero_ccd_h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_shc_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shc_run"); hero_unwind_returned(__builtin_frame_address(0)); } h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_tell(t1, t5);
     t6 = HERO_STR_LIT(hero_str_5a4c4f7e); t7 = h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_outer; t8 = ((__INT64_TYPE__)200); t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.hero", "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.main", 55, 62}; t10 = hero_ccd_h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_shc_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shc_run"); hero_unwind_returned(__builtin_frame_address(0)); } h_fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole_tell(t6, t10); return;
-#line 476 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
+#line 478 "fixedbugs3034ajumpoutofcallbacksclearstheirstacksshadowwithoutwritingitwhole.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

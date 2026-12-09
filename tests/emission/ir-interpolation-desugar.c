@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_724db1e0, "stars");
 HERO_STR_STATIC(hero_str_75f7c07a, "line ");
 HERO_STR_STATIC(hero_str_1dce, ": ");
 HERO_STR_STATIC(hero_str_3ed33309, " and ");
 
-#line 58 "interpolationdesugar.c"
+#line 60 "interpolationdesugar.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "interpolationdesugar.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "interpolationdesugar.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -116,7 +118,7 @@ void h_interpolationdesugar_main(void) { int64_t h0_n; HeroStr h1_word = {0}; He
     t2 = HERO_STR_LIT(hero_str_724db1e0); t19 = h1_word; hero_str_incref(t2); h1_word = t2; hero_str_decref(t19);
     t3 = h0_n; t4 = h1_word; t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("interpolation-desugar.hero", "interpolation-desugar.main", 11, 33); t8 = HERO_STR_LIT(hero_str_75f7c07a); t9 = hero_int_to_str(t3); t20 = h3_own3; h3_own3 = t9; hero_str_decref(t20); t10 = HERO_STR_LIT(hero_str_1dce); t11 = HERO_STR_LIT(hero_str_3ed33309); t12 = hero_int_to_str(t7); t21 = h4_own4; h4_own4 = t12; hero_str_decref(t21); t13 = hero_str_concat(t8, t9); t22 = h5_own5; h5_own5 = t13; hero_str_decref(t22); t14 = hero_str_concat(t13, t10); t23 = h6_own6; h6_own6 = t14; hero_str_decref(t23); t15 = hero_str_concat(t14, t4); t24 = h7_own7; h7_own7 = t15; hero_str_decref(t24); t16 = hero_str_concat(t15, t11); t25 = h8_own8; h8_own8 = t16; hero_str_decref(t25); t17 = hero_str_concat(t16, t12); t26 = h9_own9; h9_own9 = t17; hero_str_decref(t26); t27 = h2_s; hero_str_incref(t17); h2_s = t17; hero_str_decref(t27);
     t18 = h2_s; hero_print_str(t18); hero_print_end();
-#line 120 "interpolationdesugar.c"
+#line 122 "interpolationdesugar.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_s);
     hero_str_release_at(&h3_own3);

@@ -165,7 +165,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_77, "w");
 HERO_STR_STATIC(hero_str_78, "x");
@@ -177,7 +179,7 @@ HERO_STR_STATIC(hero_str_1dce, ": ");
 HERO_STR_STATIC(hero_str_1da1c4d1, "C jumped over the callbacks ");
 HERO_STR_STATIC(hero_str_739f22bf, " times, blocks still live: ");
 
-#line 181 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 183 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_Named {
     HeroStr f_name;
@@ -234,9 +236,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 242 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_0Named_retain(const h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_Named *hero_v);
@@ -340,7 +342,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2924acjumpovercal
     t16 = h0_n; t17 = ((__INT64_TYPE__)0); t18 = t16 >= t17; if (t18) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 37
     t19 = h1_words; t20 = ((void)(t19 == ((void *)0) ? ((void)hero_array_len(t19), hero_unreachable()) : (void)0), t19->len); t21 = h2_named.f_size; if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.deeper", 37, 12);
-#line 344 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 346 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
     hero_array_release_at(&h1_words);
     h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_0Named_release(hero_slot_escape(&h2_named));
     hero_str_release_at(&h3_own3);
@@ -355,7 +357,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2924acjumpovercal
 hero_bb2:
 #line 36 "tests/golden/run/fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero"
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.deeper", 36, 9}; (void)hero_ccd_h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 359 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 361 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
 }
 
 #line 39 "tests/golden/run/fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero"
@@ -363,7 +365,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2924acjumpovercal
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_3ec4b3a8); t3 = hero_int_to_str(t1); t13 = h2_own2; h2_own2 = t3; hero_str_decref(t13); t4 = hero_str_concat(t2, t3); t14 = h3_own3; h3_own3 = t4; hero_str_decref(t14); t15 = h1_held; hero_str_incref(t4); h1_held = t4; hero_str_decref(t15);
     t5 = h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_inner; t6 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.body", 41, 9}; (void)hero_ccd_h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_uw_guard((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_guard"); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h1_held; t9 = hero_str_len(t8); t10 = h0_n; t11 = h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_deeper(t10); if (__builtin_add_overflow(t9, t11, &t12)) hero_panic_overflow_at("fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.body", 42, 12);
-#line 367 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 369 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
     hero_str_release_at(&h1_held);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -391,7 +393,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2924acjumpovercal
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_42ff5603); t3 = hero_int_to_str(t1); t7 = h2_own2; h2_own2 = t3; hero_str_decref(t7); t4 = hero_str_concat(t2, t3); t8 = h3_own3; h3_own3 = t4; hero_str_decref(t8); t9 = h1_kept; hero_str_incref(t4); h1_kept = t4; hero_str_decref(t9);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.inner", 46, 5}; (void)hero_ccd_h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_kept; t6 = hero_str_len(t5);
-#line 395 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 397 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
     hero_str_release_at(&h1_kept);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -431,7 +433,7 @@ void h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimetheca
     t14 = h1_jumped; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.main", 55, 22); h1_jumped = t16; goto hero_bb5; hero_bb7: goto hero_bb5; hero_bb8: goto hero_bb3; hero_bb9:
 #line 58
     t20 = HERO_STR_LIT(hero_str_7690df91); t21 = h4_round; t22 = HERO_STR_LIT(hero_str_1dce); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.main", 58, 60}; t23 = hero_ccd_h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_uwr_live(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uwr_live"); hero_unwind_returned(__builtin_frame_address(0)); } t24 = h0_before; if (__builtin_sub_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero", "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.main", 58, 60); hero_print_str(t20); hero_print_int(t21); hero_print_str(t22); hero_print_int(t25); hero_print_end(); goto hero_bb8; hero_bb10: goto hero_bb8;
-#line 435 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
+#line 437 "fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns.c"
 }
 HERO_TU_LOCAL void h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_0Named_retain(const h_fixedbugs2924acjumpovercallbacksgivesbackwhattheirframesheldeachtimethecallinmainreturns_Named *hero_v) {
     hero_str_incref(hero_v->f_name);

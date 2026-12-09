@@ -208,7 +208,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -262,9 +264,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 268 "ffiaunionarmcwroteiskept.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 270 "ffiaunionarmcwroteiskept.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiaunionarmcwroteiskept_0UN_eq(const UN *hero_a, const UN *hero_b);
@@ -314,7 +316,7 @@ void h_ffiaunionarmcwroteiskept_main(void) {
     t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)0); t6 = (V){.fd = t5}; t7 = (struct nu){.kind = t4, .via = t6}; h1_n = t7; hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 27, 5}; hero_lend_local_name(hero_lend_h1_n, "nu_set", "p"); hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2); (void)nu_set(&h1_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nu_set"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 28, 11}; hero_lend_local_name(hero_lend_h1_n, "nu_get", "p"); hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2); t8 = nu_get(&h1_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nu_get"); } hero_print_int(t8); hero_print_end(); hero_lend_local_give(hero_lend_h1_n); hero_lend_local_give(hero_lend_h0_u); return;
-#line 318 "ffiaunionarmcwroteiskept.c"
+#line 320 "ffiaunionarmcwroteiskept.c"
 }
 #undef h0_u
 #undef h1_n

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 55 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 57 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -135,9 +137,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 141 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 143 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -191,13 +193,13 @@ void h_fixedbugs2427theotherconversionsofau64holdattheiredges_main(void) { uint6
     t37 = h3_w; if (t37 <= 4294967295ULL) { t38 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint32_t)t37}; } else { t38 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t130 = h23_own23; h23_own23 = t38; h_0opt_fbaec77_release(&t130); t131 = h8_f3; h_0opt_fbaec77_retain(&t38); h8_f3 = t38; h_0opt_fbaec77_release(&t131); t39 = h8_f3; t40 = t39.hero_tag; t41 = ((__INT64_TYPE__)0); t42 = t40 == t41; if (t42) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 13
     t19 = h5_f0; t20 = t19.hero_as.hero_err;
-#line 195 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 197 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
     hero_panic_must_at(t20, "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 13, 11);
     hero_unreachable();
 hero_bb3:
 #line 14 "tests/golden/run/fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero"
     t45 = h8_f3; t46 = t45.hero_as.hero_ok; t47 = HERO_STR_LIT(hero_str_20); t48 = h4_over; if (t48 <= 4294967295ULL) { t49 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint32_t)t48}; } else { t49 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t132 = h24_own24; h24_own24 = t49; h_0opt_fbaec77_release(&t132); t133 = h9_f4; h_0opt_fbaec77_retain(&t49); h9_f4 = t49; h_0opt_fbaec77_release(&t133); t50 = h9_f4; t51 = t50.hero_tag; t52 = ((__INT64_TYPE__)1); t53 = t51 == t52; t54 = HERO_STR_LIT(hero_str_20); t55 = h0_top; t56 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t55}; t134 = h25_own25; h25_own25 = t56; h_0opt_fbbb698_release(&t134); t135 = h10_f5; h_0opt_fbbb698_retain(&t56); h10_f5 = t56; h_0opt_fbbb698_release(&t135); t57 = h10_f5; t58 = t57.hero_tag; t59 = ((__INT64_TYPE__)0); t60 = t58 == t59; if (t60) goto hero_bb5; else goto hero_bb6; hero_bb4: t43 = h8_f3; t44 = t43.hero_as.hero_err;
-#line 201 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 203 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
     hero_panic_must_at(t44, "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 14, 11);
     hero_unreachable();
 hero_bb5:
@@ -207,19 +209,19 @@ hero_bb5:
     t92 = h4_over; t93 = ((__UINT64_TYPE__)1); if (__builtin_sub_overflow(t92, t93, &t94)) hero_panic_overflow_at("fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 16, 25); if (t94 <= 4294967295ULL) { t95 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint32_t)t94}; } else { t95 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t144 = h30_own30; h30_own30 = t95; h_0opt_fbaec77_release(&t144); t145 = h15_f10; h_0opt_fbaec77_retain(&t95); h15_f10 = t95; h_0opt_fbaec77_release(&t145); t96 = h15_f10; t97 = t96.hero_tag; t98 = ((__INT64_TYPE__)0); t99 = t97 == t98; if (t99) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 14
     t61 = h10_f5; t62 = t61.hero_as.hero_err;
-#line 211 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 213 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
     hero_panic_must_at(t62, "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 14, 62);
     hero_unreachable();
 hero_bb7:
 #line 16 "tests/golden/run/fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero"
     t102 = h15_f10; t103 = t102.hero_as.hero_ok; if (t103 <= 2147483647ULL) { t104 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t103}; } else { t104 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t146 = h31_own31; h31_own31 = t104; h_0opt_e1f4933_release(&t146); t147 = h16_f11; h_0opt_e1f4933_retain(&t104); h16_f11 = t104; h_0opt_e1f4933_release(&t147); t105 = h16_f11; t106 = t105.hero_tag; t107 = ((__INT64_TYPE__)1); t108 = t106 == t107; t109 = HERO_STR_LIT(hero_str_20); t110 = h3_w; t111 = ((__UINT64_TYPE__)65537); if (t111 == 0) hero_panic_at("division by zero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 16, 65); t112 = t110 / t111; if (t112 <= 65535ULL) { t113 = (h_0opt_fba6871){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint16_t)t112}; } else { t113 = (h_0opt_fba6871){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t148 = h32_own32; h32_own32 = t113; h_0opt_fba6871_release(&t148); t149 = h17_f12; h_0opt_fba6871_retain(&t113); h17_f12 = t113; h_0opt_fba6871_release(&t149); t114 = h17_f12; t115 = t114.hero_tag; t116 = ((__INT64_TYPE__)0); t117 = t115 == t116; if (t117) goto hero_bb9; else goto hero_bb10; hero_bb8: t100 = h15_f10; t101 = t100.hero_as.hero_err;
-#line 217 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 219 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
     hero_panic_must_at(t101, "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 16, 18);
     hero_unreachable();
 hero_bb9:
 #line 16 "tests/golden/run/fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero"
     t120 = h17_f12; t121 = t120.hero_as.hero_ok; hero_print_bool(t108); hero_print_str(t109); hero_print_int(t121); hero_print_end();
-#line 223 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 225 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     h_0opt_e201354_release(hero_slot_escape(&h6_f1));
     h_0opt_e201354_release(hero_slot_escape(&h7_f2));
@@ -252,7 +254,7 @@ hero_bb9:
 hero_bb10:
 #line 16 "tests/golden/run/fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero"
     t118 = h17_f12; t119 = t118.hero_as.hero_err;
-#line 256 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
+#line 258 "fixedbugs2427theotherconversionsofau64holdattheiredges.c"
     hero_panic_must_at(t119, "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.hero", "fixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges.main", 16, 58);
     hero_unreachable();
 }

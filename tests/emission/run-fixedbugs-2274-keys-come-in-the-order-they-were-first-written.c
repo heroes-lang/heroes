@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_f1c9872, "pear");
 HERO_STR_STATIC(hero_str_35d19427, "apple");
@@ -59,7 +61,7 @@ HERO_STR_STATIC(hero_str_27b433a0, "thirty");
 HERO_STR_STATIC(hero_str_1e9431, "ten");
 HERO_STR_STATIC(hero_str_2e779fd1, "twenty");
 
-#line 63 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
+#line 65 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -132,7 +134,7 @@ void h_fixedbugs2274keyscomeintheordertheywerefirstwritten_main(void) { HeroMapH
     t49 = h5_numbers; t50 = hero_map_keys(t49); t86 = h16_own16; h16_own16 = t50; hero_array_decref(t86); t87 = h6_xs1; hero_array_incref(t50); h6_xs1 = t50; hero_array_decref(t87); t51 = ((__INT64_TYPE__)0); h7_i1 = t51; goto hero_bb7; hero_bb5:
 #line 15
     t37 = h4_f0; t38 = t37.hero_as.hero_ok; hero_print_str(t26); hero_print_str(t27); hero_print_int(t38); hero_print_end(); goto hero_bb3; hero_bb6: t35 = h4_f0; t36 = t35.hero_as.hero_err;
-#line 136 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
+#line 138 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
     hero_panic_must_at(t36, "fixedbugs-2274-keys-come-in-the-order-they-were-first-written.hero", "fixedbugs-2274-keys-come-in-the-order-they-were-first-written.main", 15, 23);
     hero_unreachable();
 hero_bb7:
@@ -141,7 +143,7 @@ hero_bb7:
     t59 = h8_n; t60 = HERO_STR_LIT(hero_str_20); t61 = h5_numbers; t62 = h8_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-keys-come-in-the-order-they-were-first-written.hero", "fixedbugs-2274-keys-come-in-the-order-they-were-first-written.main", 21, 23}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t61, &t62, &hero_here); if (hero_found == ((void *)0)) { t63 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t63 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t63.hero_as.hero_ok, hero_found); } } t88 = h17_own17; h17_own17 = t63; h_0opt_f87774a_release(&t88); t89 = h9_f1; h_0opt_f87774a_retain(&t63); h9_f1 = t63; h_0opt_f87774a_release(&t89); t64 = h9_f1; t65 = t64.hero_tag; t66 = ((__INT64_TYPE__)0); t67 = t65 == t66; if (t67) goto hero_bb11; else goto hero_bb12; hero_bb9:
 #line 20
     t72 = h7_i1; t73 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t72, t73, &t74)) hero_panic_overflow_at("fixedbugs-2274-keys-come-in-the-order-they-were-first-written.hero", "fixedbugs-2274-keys-come-in-the-order-they-were-first-written.main", 20, 9); h7_i1 = t74; goto hero_bb7; hero_bb10:
-#line 145 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
+#line 147 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
     hero_map_release_at(&h0_m);
     hero_array_release_at(&h1_xs0);
     hero_str_release_at(&h3_k);
@@ -161,7 +163,7 @@ hero_bb7:
 hero_bb11:
 #line 21 "tests/golden/run/fixedbugs-2274-keys-come-in-the-order-they-were-first-written.hero"
     t70 = h9_f1; t71 = t70.hero_as.hero_ok; hero_print_int(t59); hero_print_str(t60); hero_print_str(t71); hero_print_end(); goto hero_bb9; hero_bb12: t68 = h9_f1; t69 = t68.hero_as.hero_err;
-#line 165 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
+#line 167 "fixedbugs2274keyscomeintheordertheywerefirstwritten.c"
     hero_panic_must_at(t69, "fixedbugs-2274-keys-come-in-the-order-they-were-first-written.hero", "fixedbugs-2274-keys-come-in-the-order-they-were-first-written.main", 21, 23);
     hero_unreachable();
 }

@@ -168,11 +168,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6b2f15b6, "kept != a: ");
 
-#line 176 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+#line 178 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -223,9 +225,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 231 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2258neonahandlegivenbacknamesitsplace_0Outer_eq(outer * const *hero_a, outer * const *hero_b);
@@ -249,7 +251,7 @@ void h_fixedbugs2258neonahandlegivenbacknamesitsplace_main(void);
 #line 11 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
 void h_fixedbugs2258neonahandlegivenbacknamesitsplace_closed(outer * *ph0_x) { HERO_NODEBUG outer *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.closed", 12, 5}; { hero_handle_alive_at(t1, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "release", ((void *)0), &hero_here); (void)release(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_x) == t1) (*ph0_x) = hero_handle_dead(); } } return;
-#line 253 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+#line 255 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
 }
 
 #line 14 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
@@ -258,7 +260,7 @@ void h_fixedbugs2258neonahandlegivenbacknamesitsplace_main(void) { outer * h0_a;
     t3 = h0_a; h1_kept = t3;
     h_fixedbugs2258neonahandlegivenbacknamesitsplace_closed(&h0_a);
     t4 = HERO_STR_LIT(hero_str_6b2f15b6); t5 = h1_kept; t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.main", 18, 26}; t7 = !hero_handle_eq_at(t5, t6, &hero_here); } hero_print_str(t4); hero_print_bool(t7); hero_print_end(); return;
-#line 262 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+#line 264 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2258neonahandlegivenbacknamesitsplace_0Outer_eq(outer * const *hero_a, outer * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

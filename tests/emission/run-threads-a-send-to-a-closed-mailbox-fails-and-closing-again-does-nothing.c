@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 HERO_STR_STATIC(hero_str_347b94b5, "after");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_1dce, ": ");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_dea85c0, "got ");
 
-#line 60 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
+#line 62 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
 typedef struct h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_Note {
     HeroStr f_text;
     HeroArrayHeader * f_marks;
@@ -105,9 +107,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 111 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 113 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_0Note_retain(const h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_Note *hero_v);
@@ -171,7 +173,7 @@ void h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_main(void) { 
     t27 = h4_refused; t78 = h5_s0; h_0opt_a8ea2_retain(&t27); h5_s0 = t27; h_0opt_a8ea2_release(&t78); t28 = h5_s0; t29 = t28.hero_tag; switch (t29) { case 0: goto hero_bb4; case 1: goto hero_bb5; default: hero_unreachable(); } hero_bb2:
 #line 14
     t14 = h2_f0; t15 = t14.hero_as.hero_err;
-#line 175 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
+#line 177 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
     hero_panic_must_at(t15, "threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.hero", "threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.main", 14, 5);
     hero_unreachable();
 hero_bb3:
@@ -187,7 +189,7 @@ hero_bb3:
     t52 = h0_m; t53 = ((__INT64_TYPE__)0); t54 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t53, t54, &t55)) hero_panic_overflow_at("threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.hero", "threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.main", 27, 32); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.hero", "threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.main", 27, 11}; t56 = *(h_0opt_636eb2c9 *)__builtin_memset(&t56, 0, sizeof t56); t56.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t52, &t56.hero_as.hero_ok, t55, &hero_here); if (hero_answer != 0) t56 = (h_0opt_636eb2c9){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t82 = h19_own19; h19_own19 = t56; h_0opt_636eb2c9_release(&t82); t83 = h8_s1; h_0opt_636eb2c9_retain(&t56); h8_s1 = t56; h_0opt_636eb2c9_release(&t83); t57 = h8_s1; t58 = t57.hero_tag; switch (t58) { case 0: goto hero_bb9; case 1: goto hero_bb10; default: hero_unreachable(); } hero_bb7:
 #line 25
     t47 = h7_f1; t48 = t47.hero_as.hero_err;
-#line 191 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
+#line 193 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
     hero_panic_must_at(t48, "threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.hero", "threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.main", 25, 11);
     hero_unreachable();
 hero_bb8:
@@ -216,7 +218,7 @@ hero_bb9:
 #line 28 "tests/golden/run/threads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing.hero"
     t59 = h8_s1; t60 = t59.hero_as.hero_ok; t84 = h9_n; h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_0Note_retain(&t60); h9_n = t60; h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_0Note_release(&t84); t61 = HERO_STR_LIT(hero_str_dea85c0); t62 = h9_n.f_text; hero_print_str(t61); hero_print_str(t62); hero_print_end(); goto hero_bb8; hero_bb10:
     t63 = h8_s1; t64 = t63.hero_as.hero_err; t85 = h10_e; hero_failure_retain(&t64); h10_e = t64; hero_failure_release(&t85); t65 = h10_e.hero_code; hero_print_str(t65); hero_print_end(); goto hero_bb8;
-#line 220 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
+#line 222 "threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing.c"
 }
 HERO_TU_LOCAL void h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_0Note_retain(const h_threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing_Note *hero_v) {
     hero_str_incref(hero_v->f_text);

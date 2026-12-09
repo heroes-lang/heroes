@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_edaa230, "none");
 HERO_STR_STATIC(hero_str_76b28ffd, "no key asked");
@@ -58,7 +60,7 @@ HERO_STR_STATIC(hero_str_466f899, " of ");
 HERO_STR_STATIC(hero_str_24701499, ", entries ");
 HERO_STR_STATIC(hero_str_2f004eff, ", hits ");
 
-#line 62 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 64 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
 typedef enum h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_tag {
     h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_tag_get = 0,
     h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_tag_put = 1,
@@ -176,9 +178,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 182 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 184 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_c_get_retain(const h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_c_get *hero_v);
@@ -322,7 +324,7 @@ HeroMapHeader * h_threadsanownerthreadholdsthestateeveryconnectionasks_own(HeroM
     t6 = h0_inbox; t7 = ((__INT64_TYPE__)60000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 33, 15}; t8 = *(h_0opt_73499dc0 *)__builtin_memset(&t8, 0, sizeof t8); t8.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t6, &t8.hero_as.hero_ok, t7, &hero_here); if (hero_answer != 0) t8 = (h_0opt_73499dc0){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t110 = h17_own17; h17_own17 = t8; h_0opt_73499dc0_release(&t110); t111 = h3_f0; h_0opt_73499dc0_retain(&t8); h3_f0 = t8; h_0opt_73499dc0_release(&t111); t9 = h3_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb4; else goto hero_bb5; hero_bb3:
 #line 47
     t105 = h1_state.f_hits;
-#line 326 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 328 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_map_incref(t105);
     h_threadsanownerthreadholdsthestateeveryconnectionasks_0Owned_release(hero_slot_escape(&h1_state));
     h_0opt_73499dc0_release(hero_slot_escape(&h3_f0));
@@ -357,7 +359,7 @@ HeroMapHeader * h_threadsanownerthreadholdsthestateeveryconnectionasks_own(HeroM
 hero_bb4:
 #line 33 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
     t15 = h3_f0; t16 = t15.hero_as.hero_ok; t112 = h4_s0; h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_retain(&t16); h4_s0 = t16; h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_release(&t112); t17 = h4_s0; t18 = t17.hero_tag; switch (t18) { case 0: goto hero_bb7; case 1: goto hero_bb8; case 2: goto hero_bb9; case 3: goto hero_bb10; default: hero_unreachable(); } hero_bb5: t13 = h3_f0; t14 = t13.hero_as.hero_err;
-#line 361 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 363 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t14, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 33, 15);
     hero_unreachable();
 hero_bb6:
@@ -383,25 +385,25 @@ hero_bb7:
 #line 36
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 36, 17}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t35, h_0put_73b11d55, ((void *)0), (void *)&t53, &hero_here); t54 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t133 = h31_own31; h31_own31 = t54; h_0opt_a8ea2_release(&t133); t134 = h9_f3; h_0opt_a8ea2_retain(&t54); h9_f3 = t54; h_0opt_a8ea2_release(&t134); t55 = h9_f3; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)0); t58 = t56 == t57; if (t58) goto hero_bb16; else goto hero_bb17; hero_bb15:
     t46 = h8_f2; t47 = t46.hero_as.hero_err;
-#line 387 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 389 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t47, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 37, 61);
     hero_unreachable();
 hero_bb16:
 #line 36 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
     goto hero_bb6; hero_bb17: t59 = h9_f3; t60 = t59.hero_as.hero_err;
-#line 393 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 395 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t60, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 36, 17);
     hero_unreachable();
 hero_bb18:
 #line 41 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
     goto hero_bb6; hero_bb19: t80 = h11_f4; t81 = t80.hero_as.hero_err;
-#line 399 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 401 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t81, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 41, 17);
     hero_unreachable();
 hero_bb20:
 #line 42 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
     goto hero_bb6; hero_bb21: t100 = h13_f5; t101 = t100.hero_as.hero_err;
-#line 405 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 407 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t101, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.own", 42, 25);
     hero_unreachable();
 }
@@ -418,7 +420,7 @@ int64_t h_threadsanownerthreadholdsthestateeveryconnectionasks_serve(h_threadsan
 #line 70
     t93 = h1_back; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 70, 5}; hero_mail_close(t93, &hero_here); }
     t94 = h2_agreed;
-#line 422 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 424 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_mail_release_at(&h1_back);
     hero_str_release_at(&h4_key);
     h_0opt_a8ea2_release(hero_slot_escape(&h5_f0));
@@ -446,7 +448,7 @@ hero_bb4:
     t32 = h1_back; t33 = ((__INT64_TYPE__)60000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 62, 13}; t34 = *(h_0opt_529f1339 *)__builtin_memset(&t34, 0, sizeof t34); t34.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t32, &t34.hero_as.hero_ok, t33, &hero_here); if (hero_answer != 0) t34 = (h_0opt_529f1339){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t105 = h19_own19; h19_own19 = t34; h_0opt_529f1339_release(&t105); t106 = h6_f1; h_0opt_529f1339_retain(&t34); h6_f1 = t34; h_0opt_529f1339_release(&t106); t35 = h6_f1; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb6; else goto hero_bb7; hero_bb5:
 #line 61
     t28 = h5_f0; t29 = t28.hero_as.hero_err;
-#line 450 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 452 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t29, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 61, 9);
     hero_unreachable();
 hero_bb6:
@@ -454,7 +456,7 @@ hero_bb6:
     t43 = h0_c.f_owner; t44 = h4_key; t45 = h1_back; hero_str_incref(t44); hero_mail_incref(t45); t46 = (h_threadsanownerthreadholdsthestateeveryconnectionasks_Ask){.hero_tag = h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_tag_get, .hero_as.hero_c_get = {.f_key = t44, .f_back = t45}}; t107 = h20_own20; h20_own20 = t46; h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_release(&t107); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 63, 9}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t43, h_0put_59a44318, ((void *)0), (void *)&t46, &hero_here); t47 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t108 = h21_own21; h21_own21 = t47; h_0opt_a8ea2_release(&t108); t109 = h7_f2; h_0opt_a8ea2_retain(&t47); h7_f2 = t47; h_0opt_a8ea2_release(&t109); t48 = h7_f2; t49 = t48.hero_tag; t50 = ((__INT64_TYPE__)0); t51 = t49 == t50; if (t51) goto hero_bb8; else goto hero_bb9; hero_bb7:
 #line 62
     t39 = h6_f1; t40 = t39.hero_as.hero_err;
-#line 458 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 460 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t40, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 62, 13);
     hero_unreachable();
 hero_bb8:
@@ -462,7 +464,7 @@ hero_bb8:
     t56 = h1_back; t57 = ((__INT64_TYPE__)60000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 64, 18}; t58 = *(h_0opt_529f1339 *)__builtin_memset(&t58, 0, sizeof t58); t58.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t56, &t58.hero_as.hero_ok, t57, &hero_here); if (hero_answer != 0) t58 = (h_0opt_529f1339){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t110 = h22_own22; h22_own22 = t58; h_0opt_529f1339_release(&t110); t111 = h8_f3; h_0opt_529f1339_retain(&t58); h8_f3 = t58; h_0opt_529f1339_release(&t111); t59 = h8_f3; t60 = t59.hero_tag; t61 = ((__INT64_TYPE__)0); t62 = t60 == t61; if (t62) goto hero_bb10; else goto hero_bb11; hero_bb9:
 #line 63
     t52 = h7_f2; t53 = t52.hero_as.hero_err;
-#line 466 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 468 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t53, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 63, 9);
     hero_unreachable();
 hero_bb10:
@@ -472,7 +474,7 @@ hero_bb10:
     t67 = h9_answer.f_found; t113 = h11_f4; h_0opt_f87774a_retain(&t67); h11_f4 = t67; h_0opt_f87774a_release(&t113); t68 = h11_f4; t69 = t68.hero_tag; t70 = ((__INT64_TYPE__)0); t71 = t69 == t70; if (t71) goto hero_bb13; else goto hero_bb14; hero_bb11:
 #line 64
     t63 = h8_f3; t64 = t63.hero_as.hero_err;
-#line 476 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 478 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t64, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 64, 18);
     hero_unreachable();
 hero_bb12:
@@ -480,14 +482,14 @@ hero_bb12:
     t90 = h3_k; t91 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t90, t91, &t92)) hero_panic_overflow_at("threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 68, 13); h3_k = t92; goto hero_bb1; hero_bb13:
 #line 66
     t74 = h11_f4; t75 = t74.hero_as.hero_ok; t76 = h3_k; t77 = ((__INT64_TYPE__)50); if (t77 == 0) hero_panic_at("division by zero", "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 66, 44); if (t76 == (-__INT64_MAX__ - 1) && t77 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 66, 44); t78 = t76 % t77; t79 = HERO_STR_LIT(hero_str_24447865); t80 = hero_int_to_str(t78); t114 = h23_own23; h23_own23 = t80; hero_str_decref(t114); t81 = hero_str_concat(t79, t80); t115 = h24_own24; h24_own24 = t81; hero_str_decref(t115); t82 = hero_str_eq(t75, t81); h10_b0 = t82; if (t82) goto hero_bb15; else goto hero_bb16; hero_bb14: t72 = h11_f4; t73 = t72.hero_as.hero_err;
-#line 484 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 486 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t73, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 66, 12);
     hero_unreachable();
 hero_bb15:
 #line 66 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
     t83 = h9_answer.f_hits; t84 = ((__INT64_TYPE__)1); t85 = t83 >= t84; h10_b0 = t85; goto hero_bb16; hero_bb16: t86 = h10_b0; if (t86) goto hero_bb17; else goto hero_bb18; hero_bb17:
     t87 = h2_agreed; t88 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t87, t88, &t89)) hero_panic_overflow_at("threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.serve", 67, 22); h2_agreed = t89; goto hero_bb12; hero_bb18: goto hero_bb12;
-#line 491 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 493 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
 }
 
 #line 73 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
@@ -498,7 +500,7 @@ void h_threadsanownerthreadholdsthestateeveryconnectionasks_main(void) { HeroMai
     t14 = ((__INT64_TYPE__)0); h4_n = t14; goto hero_bb3; hero_bb2:
 #line 75
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 502 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 504 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t10, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 75, 12);
     hero_unreachable();
 hero_bb3:
@@ -514,7 +516,7 @@ hero_bb3:
     t34 = h4_n; t35 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 81, 13); h4_n = t36; goto hero_bb3; hero_bb7:
 #line 80
     t29 = h5_f1; t30 = t29.hero_as.hero_err;
-#line 518 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 520 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t30, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 80, 40);
     hero_unreachable();
 hero_bb8:
@@ -529,7 +531,7 @@ hero_bb8:
     t67 = h10_last; t68 = ((__INT64_TYPE__)60000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 90, 15}; t69 = *(h_0opt_529f1339 *)__builtin_memset(&t69, 0, sizeof t69); t69.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t67, &t69.hero_as.hero_ok, t68, &hero_here); if (hero_answer != 0) t69 = (h_0opt_529f1339){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t146 = h29_own29; h29_own29 = t69; h_0opt_529f1339_release(&t146); t147 = h12_f3; h_0opt_529f1339_retain(&t69); h12_f3 = t69; h_0opt_529f1339_release(&t147); t70 = h12_f3; t71 = t70.hero_tag; t72 = ((__INT64_TYPE__)0); t73 = t71 == t72; if (t73) goto hero_bb14; else goto hero_bb15; hero_bb13:
 #line 89
     t63 = h11_f2; t64 = t63.hero_as.hero_err;
-#line 533 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 535 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t64, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 89, 5);
     hero_unreachable();
 hero_bb14:
@@ -539,7 +541,7 @@ hero_bb14:
     t80 = h0_owner; t81 = (h_threadsanownerthreadholdsthestateeveryconnectionasks_Ask){.hero_tag = h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_tag_stop}; t148 = h30_own30; h30_own30 = t81; h_threadsanownerthreadholdsthestateeveryconnectionasks_0Ask_release(&t148); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 92, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t80, h_0put_59a44318, ((void *)0), (void *)&t81, &hero_here); t82 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t149 = h31_own31; h31_own31 = t82; h_0opt_a8ea2_release(&t149); t150 = h14_f4; h_0opt_a8ea2_retain(&t82); h14_f4 = t82; h_0opt_a8ea2_release(&t150); t83 = h14_f4; t84 = t83.hero_tag; t85 = ((__INT64_TYPE__)0); t86 = t84 == t85; if (t86) goto hero_bb16; else goto hero_bb17; hero_bb15:
 #line 90
     t74 = h12_f3; t75 = t74.hero_as.hero_err;
-#line 543 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 545 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t75, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 90, 15);
     hero_unreachable();
 hero_bb16:
@@ -551,7 +553,7 @@ hero_bb16:
     t95 = h15_hits; t96 = hero_map_keys(t95); t153 = h33_own33; h33_own33 = t96; hero_array_decref(t153); t154 = h17_xs1; hero_array_incref(t96); h17_xs1 = t96; hero_array_decref(t154); t97 = ((__INT64_TYPE__)0); h18_i1 = t97; goto hero_bb18; hero_bb17:
 #line 92
     t87 = h14_f4; t88 = t87.hero_as.hero_err;
-#line 555 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 557 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t88, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 92, 5);
     hero_unreachable();
 hero_bb18:
@@ -562,7 +564,7 @@ hero_bb18:
     t118 = h18_i1; t119 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t118, t119, &t120)) hero_panic_overflow_at("threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 97, 9); h18_i1 = t120; goto hero_bb18; hero_bb21:
 #line 100
     t121 = HERO_STR_LIT(hero_str_8a95f93); t122 = h6_agreed; t123 = HERO_STR_LIT(hero_str_466f899); t124 = ((__INT64_TYPE__)16); t125 = ((__INT64_TYPE__)500); if (__builtin_mul_overflow(t124, t125, &t126)) hero_panic_overflow_at("threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 100, 38); t127 = HERO_STR_LIT(hero_str_24701499); t128 = h13_entries; t129 = HERO_STR_LIT(hero_str_2f004eff); t130 = h16_total; hero_print_str(t121); hero_print_int(t122); hero_print_str(t123); hero_print_int(t126); hero_print_str(t127); hero_print_int(t128); hero_print_str(t129); hero_print_int(t130); hero_print_end();
-#line 566 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 568 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_mail_release_at(&h0_owner);
     h_0opt_59e8b3e4_release(hero_slot_escape(&h1_f0));
     hero_array_release_at(&h3_connections);
@@ -594,7 +596,7 @@ hero_bb18:
 hero_bb22:
 #line 98 "tests/golden/run/threads-an-owner-thread-holds-the-state-every-connection-asks.hero"
     t115 = h20_f5; t116 = t115.hero_as.hero_ok; if (__builtin_add_overflow(t105, t116, &t117)) hero_panic_overflow_at("threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 98, 17); h16_total = t117; goto hero_bb20; hero_bb23: t113 = h20_f5; t114 = t113.hero_as.hero_err;
-#line 598 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
+#line 600 "threadsanownerthreadholdsthestateeveryconnectionasks.c"
     hero_panic_must_at(t114, "threads-an-owner-thread-holds-the-state-every-connection-asks.hero", "threads-an-owner-thread-holds-the-state-every-connection-asks.main", 98, 25);
     hero_unreachable();
 }

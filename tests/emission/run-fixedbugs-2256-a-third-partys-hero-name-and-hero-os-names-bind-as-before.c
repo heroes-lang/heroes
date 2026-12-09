@@ -162,7 +162,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_394414e0, "jump: ");
 HERO_STR_STATIC(hero_str_41b8354c, ", level: ");
@@ -170,7 +172,7 @@ HERO_STR_STATIC(hero_str_60e900f9, "pid positive: ");
 HERO_STR_STATIC(hero_str_cc378ff, "sources: ");
 HERO_STR_STATIC(hero_str_1958b0af, " characters");
 
-#line 174 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
+#line 176 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -220,9 +222,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 226 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 228 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -243,7 +245,7 @@ void h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_main(void);
 
 #line 11 "tests/golden/run/fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero"
 int64_t h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_HERO_LEVEL(void) {
-#line 247 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
+#line 249 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
     _Static_assert(HERO_RET_INT(HERO_LEVEL), "heroes-ffi-return HERO_LEVEL i64");
     _Static_assert(__builtin_constant_p(HERO_LEVEL), "heroes-ffi-const HERO_LEVEL");
 #pragma clang diagnostic push
@@ -255,7 +257,7 @@ int64_t h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_HERO_LEVEL
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 11 "tests/golden/run/fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero"
     return HERO_LEVEL;
-#line 259 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
+#line 261 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -276,7 +278,7 @@ void h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_main(void) { 
     t1 = HERO_STR_LIT(hero_str_394414e0); t2 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 18, 21}; t3 = hero_jump(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_jump"); } t4 = HERO_STR_LIT(hero_str_41b8354c); t5 = h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_HERO_LEVEL(); hero_print_str(t1); hero_print_int(t3); hero_print_str(t4); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_60e900f9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 19, 29}; t7 = hero_os_pid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_os_pid"); } t8 = ((__INT64_TYPE__)0); t9 = t7 > t8; hero_print_str(t6); hero_print_bool(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_cc378ff); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 20, 24}; t11 = hero_program_sources(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_program_sources"); } t14 = h0_own0; h0_own0 = t11; hero_str_decref(t14); t12 = hero_str_len(t11); t13 = HERO_STR_LIT(hero_str_1958b0af); hero_print_str(t10); hero_print_int(t12); hero_print_str(t13); hero_print_end();
-#line 280 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
+#line 282 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
     hero_str_release_at(&h0_own0);
     return;
 }

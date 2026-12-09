@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_31361e06, "depth reached: ");
 
-#line 165 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
+#line 167 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -213,9 +215,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 221 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -275,7 +277,7 @@ int64_t h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_deep(
     t9 = h1_r; t10 = ((__INT64_TYPE__)3); if (__builtin_mul_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.deep", 22, 12); t12 = ((__INT64_TYPE__)1000003); if (t12 == 0) hero_panic_at("division by zero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.deep", 22, 12); if (t11 == (-__INT64_MAX__ - 1) && t12 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.deep", 22, 12); t13 = t11 % t12; t14 = h0_n; t15 = ((__INT64_TYPE__)7); if (t15 == 0) hero_panic_at("division by zero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.deep", 22, 30); if (t14 == (-__INT64_MAX__ - 1) && t15 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.deep", 22, 30); t16 = t14 % t15; if (__builtin_add_overflow(t13, t16, &t17)) hero_panic_overflow_at("fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.deep", 22, 12); h2_ret0 = t17; goto hero_bb4; hero_bb2:
 #line 20
     t4 = ((__INT64_TYPE__)1); h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 279 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
+#line 281 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
     t18 = h2_ret0;
     return t18;
 }
@@ -299,7 +301,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 24 "tests/golden/run/fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero"
 void h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_31361e06); t2 = h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_deep; t3 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.main", 25, 30}; t4 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 303 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
+#line 305 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

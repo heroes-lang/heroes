@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "main.c"
+#line 55 "main.c"
 typedef enum h_main_0Token_tag {
     h_main_0Token_tag_num = 0,
 } h_main_0Token_tag;
@@ -115,9 +117,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 121 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 123 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Token_c_num_eq(const h_main_0Token_c_num *hero_a, const h_main_0Token_c_num *hero_b);
@@ -153,7 +155,7 @@ int64_t h_main_mine(h_main_Token h0_t) { HERO_NODEBUG h_main_Token h1_s0, t1, t2
     t4 = h1_s0; t5 = t4.hero_as.hero_c_num; h3_n = t5; t6 = h3_n; t7 = h_main_0same_1d900241(t6); t8 = t7.f_v;
 #line 21
     h2_r0 = t8; goto hero_bb1;
-#line 157 "main.c"
+#line 159 "main.c"
 }
 
 #line 24 "tests/golden/run/fixedbugs-2650-a-generic-at-two-modules-cases-of-one-name.case/main.hero"
@@ -162,25 +164,25 @@ int64_t h_main_theirs(h_other_Token h0_t) { HERO_NODEBUG h_other_Token h1_s0, t1
     t4 = h1_s0; t5 = t4.hero_as.hero_c_num; h3_n = t5; t6 = h3_n; t7 = h_main_0same_4ea292f6(t6); t8 = t7.f_v; t9 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t8, t9, &t10)) hero_panic_overflow_at("main.hero", "main.theirs", 26, 19);
 #line 25
     h2_r0 = t10; goto hero_bb1;
-#line 166 "main.c"
+#line 168 "main.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2650-a-generic-at-two-modules-cases-of-one-name.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t3, t4, t6, t7; HERO_NODEBUG h_main_Token t2; HERO_NODEBUG h_other_Token t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = (h_main_Token){.hero_tag = h_main_0Token_tag_num, .hero_as.hero_c_num = {.f_v = t1}}; t3 = h_main_mine(t2); t4 = ((__INT64_TYPE__)2); t5 = (h_other_Token){.hero_tag = h_other_0Token_tag_num, .hero_as.hero_c_num = {.f_v = t4}}; t6 = h_main_theirs(t5); if (__builtin_add_overflow(t3, t6, &t7)) hero_panic_overflow_at("main.hero", "main.main", 29, 11); hero_print_int(t7); hero_print_end(); return;
-#line 172 "main.c"
+#line 174 "main.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-2650-a-generic-at-two-modules-cases-of-one-name.case/main.hero"
 /* same<Token.num> */ HERO_TU_LOCAL h_main_0Token_c_num h_main_0same_1d900241(h_main_0Token_c_num h0_x) { HERO_NODEBUG h_main_0Token_c_num t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 178 "main.c"
+#line 180 "main.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-2650-a-generic-at-two-modules-cases-of-one-name.case/main.hero"
 /* same<Token.num> */ HERO_TU_LOCAL h_other_0Token_c_num h_main_0same_4ea292f6(h_other_0Token_c_num h0_x) { HERO_NODEBUG h_other_0Token_c_num t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 184 "main.c"
+#line 186 "main.c"
 }
 HERO_TU_LOCAL _Bool h_main_0Token_c_num_eq(const h_main_0Token_c_num *hero_a, const h_main_0Token_c_num *hero_b) {
     if (!(hero_a->f_v == hero_b->f_v)) return false;

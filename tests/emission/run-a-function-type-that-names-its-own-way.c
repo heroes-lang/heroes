@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4996, "one");
 HERO_STR_STATIC(hero_str_2f, "/");
 
-#line 56 "afunctiontypethatnamesitsownway.c"
+#line 58 "afunctiontypethatnamesitsownway.c"
 typedef HeroStr (*h_0fn_573f54ce)(HeroStr, int64_t);
 typedef HeroStr (*h_0fn_1fb9aa18)(HeroStr, int64_t);
 typedef struct h_0opt_f87774a {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "afunctiontypethatnamesitsownway.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "afunctiontypethatnamesitsownway.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,7 +117,7 @@ HeroStr h_afunctiontypethatnamesitsownway_pair(HeroStr h0_code, int64_t h1_at);
 #line 24 "tests/golden/run/a-function-type-that-names-its-own-way.hero"
 HeroStr h_afunctiontypethatnamesitsownway_relay(h_0fn_573f54ce h0_f) { HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t4, t5; HERO_NODEBUG h_0fn_573f54ce t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = HERO_STR_LIT(hero_str_1d4996); t3 = ((__INT64_TYPE__)2); t4 = t1(t2, t3); t5 = h1_own1; h1_own1 = t4; hero_str_decref(t5);
-#line 119 "afunctiontypethatnamesitsownway.c"
+#line 121 "afunctiontypethatnamesitsownway.c"
     hero_str_incref(t4);
     hero_str_release_at(&h1_own1);
     return t4;
@@ -124,7 +126,7 @@ HeroStr h_afunctiontypethatnamesitsownway_relay(h_0fn_573f54ce h0_f) { HERO_NODE
 #line 27 "tests/golden/run/a-function-type-that-names-its-own-way.hero"
 void h_afunctiontypethatnamesitsownway_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t2, t3; HERO_NODEBUG h_0fn_1fb9aa18 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_afunctiontypethatnamesitsownway_pair; t2 = h_afunctiontypethatnamesitsownway_relay(t1); t3 = h0_own0; h0_own0 = t2; hero_str_decref(t3); hero_print_str(t2); hero_print_end();
-#line 128 "afunctiontypethatnamesitsownway.c"
+#line 130 "afunctiontypethatnamesitsownway.c"
     hero_str_release_at(&h0_own0);
     return;
 }
@@ -132,7 +134,7 @@ void h_afunctiontypethatnamesitsownway_main(void) { HERO_NODEBUG HeroStr h0_own0
 #line 30 "tests/golden/run/a-function-type-that-names-its-own-way.hero"
 HeroStr h_afunctiontypethatnamesitsownway_pair(HeroStr h0_code, int64_t h1_at) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, t1, t2, t3, t5, t6, t7, t8, t9; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_code; t2 = HERO_STR_LIT(hero_str_2f); t3 = hero_str_concat(t1, t2); t7 = h2_own2; h2_own2 = t3; hero_str_decref(t7); t4 = h1_at; t5 = hero_int_to_str(t4); t8 = h3_own3; h3_own3 = t5; hero_str_decref(t8); t6 = hero_str_concat(t3, t5); t9 = h4_own4; h4_own4 = t6; hero_str_decref(t9);
-#line 136 "afunctiontypethatnamesitsownway.c"
+#line 138 "afunctiontypethatnamesitsownway.c"
     hero_str_incref(t6);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);

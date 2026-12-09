@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "adversarialrecursivetree.c"
+#line 55 "adversarialrecursivetree.c"
 typedef enum h_adversarialrecursivetree_0Expr_tag {
     h_adversarialrecursivetree_0Expr_tag_number = 0,
     h_adversarialrecursivetree_0Expr_tag_add = 1,
@@ -112,9 +114,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 118 "adversarialrecursivetree.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 120 "adversarialrecursivetree.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_adversarialrecursivetree_0Expr_c_number_eq(const h_adversarialrecursivetree_0Expr_c_number *hero_a, const h_adversarialrecursivetree_0Expr_c_number *hero_b);
@@ -171,7 +173,7 @@ void h_adversarialrecursivetree_main(void);
 #line 35 "tests/golden/run/adversarial-recursive-tree.hero"
 int64_t h_adversarialrecursivetree_value_of(h_adversarialrecursivetree_Expr h0_e) { HERO_NODEBUG h_adversarialrecursivetree_Expr h1_s0 = {0}, t1, t2, t4, t7, t11, t18; HERO_NODEBUG int64_t h2_r0, t3, t6, t10, t13, t15, t16, t17; h_adversarialrecursivetree_0Expr_c_number h3_n; h_adversarialrecursivetree_0Expr_c_add h4_a = {0}; h_adversarialrecursivetree_0Expr_c_negate h5_g = {0}; HERO_NODEBUG h_adversarialrecursivetree_0Expr_c_number t5; HERO_NODEBUG h_adversarialrecursivetree_0Expr_c_add t8, t19; HERO_NODEBUG HeroArrayHeader *t9, *t14; HERO_NODEBUG h_adversarialrecursivetree_0Expr_c_negate t12, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e; t18 = h1_s0; h_adversarialrecursivetree_0Expr_retain(&t1); h1_s0 = t1; h_adversarialrecursivetree_0Expr_release(&t18); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1: t17 = h2_r0;
-#line 175 "adversarialrecursivetree.c"
+#line 177 "adversarialrecursivetree.c"
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h1_s0));
     h_adversarialrecursivetree_0Expr_c_add_release(hero_slot_escape(&h4_a));
     h_adversarialrecursivetree_0Expr_c_negate_release(hero_slot_escape(&h5_g));
@@ -189,7 +191,7 @@ hero_bb2:
     t11 = h1_s0; t12 = t11.hero_as.hero_c_negate; t20 = h5_g; h_adversarialrecursivetree_0Expr_c_negate_retain(&t12); h5_g = t12; h_adversarialrecursivetree_0Expr_c_negate_release(&t20); t13 = ((__INT64_TYPE__)0); t14 = h5_g.f_inner; t15 = h_adversarialrecursivetree_sum_of(t14); if (__builtin_sub_overflow(t13, t15, &t16)) hero_panic_overflow_at("adversarial-recursive-tree.hero", "adversarial-recursive-tree.value_of", 39, 22);
 #line 36
     h2_r0 = t16; goto hero_bb1;
-#line 193 "adversarialrecursivetree.c"
+#line 195 "adversarialrecursivetree.c"
 }
 
 #line 41 "tests/golden/run/adversarial-recursive-tree.hero"
@@ -202,7 +204,7 @@ int64_t h_adversarialrecursivetree_sum_of(HeroArrayHeader * h0_parts) { int64_t 
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("adversarial-recursive-tree.hero", "adversarial-recursive-tree.sum_of", 44, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 47
     t18 = h1_total;
-#line 206 "adversarialrecursivetree.c"
+#line 208 "adversarialrecursivetree.c"
     hero_array_release_at(&h2_xs0);
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h4_part));
     return t18;
@@ -211,7 +213,7 @@ int64_t h_adversarialrecursivetree_sum_of(HeroArrayHeader * h0_parts) { int64_t 
 #line 49 "tests/golden/run/adversarial-recursive-tree.hero"
 int64_t h_adversarialrecursivetree_depth_of(h_adversarialrecursivetree_Expr h0_e) { HERO_NODEBUG h_adversarialrecursivetree_Expr h1_s0 = {0}, t1, t2, t5, t11, t18; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t9, t10, t13, t15, t16, t17; h_adversarialrecursivetree_0Expr_c_add h3_a = {0}; h_adversarialrecursivetree_0Expr_c_negate h4_g = {0}; HERO_NODEBUG h_adversarialrecursivetree_0Expr_c_add t6, t19; HERO_NODEBUG HeroArrayHeader *t8, *t14; HERO_NODEBUG h_adversarialrecursivetree_0Expr_c_negate t12, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e; t18 = h1_s0; h_adversarialrecursivetree_0Expr_retain(&t1); h1_s0 = t1; h_adversarialrecursivetree_0Expr_release(&t18); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1: t17 = h2_r0;
-#line 215 "adversarialrecursivetree.c"
+#line 217 "adversarialrecursivetree.c"
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h1_s0));
     h_adversarialrecursivetree_0Expr_c_add_release(hero_slot_escape(&h3_a));
     h_adversarialrecursivetree_0Expr_c_negate_release(hero_slot_escape(&h4_g));
@@ -229,7 +231,7 @@ hero_bb2:
     t11 = h1_s0; t12 = t11.hero_as.hero_c_negate; t20 = h4_g; h_adversarialrecursivetree_0Expr_c_negate_retain(&t12); h4_g = t12; h_adversarialrecursivetree_0Expr_c_negate_release(&t20); t13 = ((__INT64_TYPE__)1); t14 = h4_g.f_inner; t15 = h_adversarialrecursivetree_deepest(t14); if (__builtin_add_overflow(t13, t15, &t16)) hero_panic_overflow_at("adversarial-recursive-tree.hero", "adversarial-recursive-tree.depth_of", 53, 22);
 #line 50
     h2_r0 = t16; goto hero_bb1;
-#line 233 "adversarialrecursivetree.c"
+#line 235 "adversarialrecursivetree.c"
 }
 
 #line 55 "tests/golden/run/adversarial-recursive-tree.hero"
@@ -244,7 +246,7 @@ int64_t h_adversarialrecursivetree_deepest(HeroArrayHeader * h0_parts) { int64_t
     t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("adversarial-recursive-tree.hero", "adversarial-recursive-tree.deepest", 58, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 64
     t20 = h1_best;
-#line 248 "adversarialrecursivetree.c"
+#line 250 "adversarialrecursivetree.c"
     hero_array_release_at(&h2_xs0);
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h4_part));
     return t20;
@@ -253,7 +255,7 @@ hero_bb5:
 hero_bb6:
 #line 62 "tests/golden/run/adversarial-recursive-tree.hero"
     t16 = h5_d; h1_best = t16; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 257 "adversarialrecursivetree.c"
+#line 259 "adversarialrecursivetree.c"
 }
 
 #line 66 "tests/golden/run/adversarial-recursive-tree.hero"
@@ -281,7 +283,7 @@ void h_adversarialrecursivetree_main(void) { h_adversarialrecursivetree_Expr h0_
     t49 = h2_tree; t50 = h3_deep; t51 = h_adversarialrecursivetree_0Expr_eq(&t49, &t50); hero_print_bool(t51); hero_print_end();
 #line 96
     t52 = h1_inner; t53 = h_adversarialrecursivetree_value_of(t52); hero_print_int(t53); hero_print_end();
-#line 285 "adversarialrecursivetree.c"
+#line 287 "adversarialrecursivetree.c"
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h0_leaf));
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h1_inner));
     h_adversarialrecursivetree_0Expr_release(hero_slot_escape(&h2_tree));

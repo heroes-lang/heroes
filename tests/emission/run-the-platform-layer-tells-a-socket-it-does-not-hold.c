@@ -187,7 +187,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_48fb93ad, "closed twice: ");
 HERO_STR_STATIC(hero_str_2731e935, "null: ");
@@ -196,7 +198,7 @@ HERO_STR_STATIC(hero_str_155b68c, "a slot taken again: ");
 HERO_STR_STATIC(hero_str_4db98ba1, "no bytes behind a count: ");
 HERO_STR_STATIC(hero_str_4fd839fd, "a success clears the kind: ");
 
-#line 200 "theplatformlayertellsasocketitdoesnothold.c"
+#line 202 "theplatformlayertellsasocketitdoesnothold.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -244,9 +246,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 250 "theplatformlayertellsasocketitdoesnothold.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 252 "theplatformlayertellsasocketitdoesnothold.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -269,7 +271,7 @@ void h_theplatformlayertellsasocketitdoesnothold_main(void);
 
 #line 11 "tests/golden/run/the-platform-layer-tells-a-socket-it-does-not-hold.hero"
 int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_OK(void) {
-#line 273 "theplatformlayertellsasocketitdoesnothold.c"
+#line 275 "theplatformlayertellsasocketitdoesnothold.c"
     _Static_assert(HERO_RET_INT(HERO_NET_OK), "heroes-ffi-return HERO_NET_OK i64");
     _Static_assert(__builtin_constant_p(HERO_NET_OK), "heroes-ffi-const HERO_NET_OK");
 #pragma clang diagnostic push
@@ -281,7 +283,7 @@ int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 11 "tests/golden/run/the-platform-layer-tells-a-socket-it-does-not-hold.hero"
     return HERO_NET_OK;
-#line 285 "theplatformlayertellsasocketitdoesnothold.c"
+#line 287 "theplatformlayertellsasocketitdoesnothold.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -299,7 +301,7 @@ int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_OK(void) {
 
 #line 12 "tests/golden/run/the-platform-layer-tells-a-socket-it-does-not-hold.hero"
 int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_INVALID(void) {
-#line 303 "theplatformlayertellsasocketitdoesnothold.c"
+#line 305 "theplatformlayertellsasocketitdoesnothold.c"
     _Static_assert(HERO_RET_INT(HERO_NET_INVALID), "heroes-ffi-return HERO_NET_INVALID i64");
     _Static_assert(__builtin_constant_p(HERO_NET_INVALID), "heroes-ffi-const HERO_NET_INVALID");
 #pragma clang diagnostic push
@@ -311,7 +313,7 @@ int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_INVALID(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 12 "tests/golden/run/the-platform-layer-tells-a-socket-it-does-not-hold.hero"
     return HERO_NET_INVALID;
-#line 315 "theplatformlayertellsasocketitdoesnothold.c"
+#line 317 "theplatformlayertellsasocketitdoesnothold.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -329,7 +331,7 @@ int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_INVALID(void) {
 
 #line 13 "tests/golden/run/the-platform-layer-tells-a-socket-it-does-not-hold.hero"
 int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_NOT_OPEN(void) {
-#line 333 "theplatformlayertellsasocketitdoesnothold.c"
+#line 335 "theplatformlayertellsasocketitdoesnothold.c"
     _Static_assert(HERO_RET_INT(HERO_NET_NOT_OPEN), "heroes-ffi-return HERO_NET_NOT_OPEN i64");
     _Static_assert(__builtin_constant_p(HERO_NET_NOT_OPEN), "heroes-ffi-const HERO_NET_NOT_OPEN");
 #pragma clang diagnostic push
@@ -341,7 +343,7 @@ int64_t h_theplatformlayertellsasocketitdoesnothold_HERO_NET_NOT_OPEN(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/the-platform-layer-tells-a-socket-it-does-not-hold.hero"
     return HERO_NET_NOT_OPEN;
-#line 345 "theplatformlayertellsasocketitdoesnothold.c"
+#line 347 "theplatformlayertellsasocketitdoesnothold.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -365,7 +367,7 @@ void h_theplatformlayertellsasocketitdoesnothold_main(void) { HERO_NODEBUG HeroS
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-tells-a-socket-it-does-not-hold.hero", "the-platform-layer-tells-a-socket-it-does-not-hold.main", 27, 34}; t19 = stale_after_reuse(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stale_after_reuse"); } t20 = h_theplatformlayertellsasocketitdoesnothold_HERO_NET_NOT_OPEN(); t21 = t19 == t20; t22 = HERO_STR_LIT(hero_str_155b68c); t23 = hero_bool_to_str(t21); t43 = h6_own6; h6_own6 = t23; hero_str_decref(t43); t24 = hero_str_concat(t22, t23); t44 = h7_own7; h7_own7 = t24; hero_str_decref(t44); hero_print_str(t24); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-tells-a-socket-it-does-not-hold.hero", "the-platform-layer-tells-a-socket-it-does-not-hold.main", 28, 39}; t25 = bytes_not_there(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "bytes_not_there"); } t26 = h_theplatformlayertellsasocketitdoesnothold_HERO_NET_INVALID(); t27 = t25 == t26; t28 = HERO_STR_LIT(hero_str_4db98ba1); t29 = hero_bool_to_str(t27); t45 = h8_own8; h8_own8 = t29; hero_str_decref(t45); t30 = hero_str_concat(t28, t29); t46 = h9_own9; h9_own9 = t30; hero_str_decref(t46); hero_print_str(t30); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-tells-a-socket-it-does-not-hold.hero", "the-platform-layer-tells-a-socket-it-does-not-hold.main", 29, 41}; t31 = cleared_after_success(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cleared_after_success"); } t32 = h_theplatformlayertellsasocketitdoesnothold_HERO_NET_OK(); t33 = t31 == t32; t34 = HERO_STR_LIT(hero_str_4fd839fd); t35 = hero_bool_to_str(t33); t47 = h10_own10; h10_own10 = t35; hero_str_decref(t47); t36 = hero_str_concat(t34, t35); t48 = h11_own11; h11_own11 = t36; hero_str_decref(t48); hero_print_str(t36); hero_print_end();
-#line 369 "theplatformlayertellsasocketitdoesnothold.c"
+#line 371 "theplatformlayertellsasocketitdoesnothold.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

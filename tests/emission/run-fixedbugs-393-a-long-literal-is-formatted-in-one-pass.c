@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_36f1, "k0");
 HERO_STR_STATIC(hero_str_36f2, "k1");
@@ -116,7 +118,7 @@ HERO_STR_STATIC(hero_str_1c2098, "k63");
 HERO_STR_STATIC(hero_str_6b, "k");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 120 "fixedbugs393alongliteralisformattedinonepass.c"
+#line 122 "fixedbugs393alongliteralisformattedinonepass.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -152,9 +154,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 158 "fixedbugs393alongliteralisformattedinonepass.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 160 "fixedbugs393alongliteralisformattedinonepass.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -773,7 +775,7 @@ void h_fixedbugs393alongliteralisformattedinonepass_main(void) { HeroArrayHeader
     t563 = h10_i1; t564 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t563, t564, &t565)) hero_panic_overflow_at("fixedbugs-393-a-long-literal-is-formatted-in-one-pass.hero", "fixedbugs-393-a-long-literal-is-formatted-in-one-pass.main", 420, 9); h10_i1 = t565; goto hero_bb5; hero_bb8:
 #line 423
     t566 = h0_xs; t567 = ((void)(t566 == ((void *)0) ? ((void)hero_array_len(t566), hero_unreachable()) : (void)0), t566->len); t568 = HERO_STR_LIT(hero_str_20); t569 = h3_weighted; t570 = HERO_STR_LIT(hero_str_20); t571 = h1_m; t572 = hero_map_len(t571); t573 = HERO_STR_LIT(hero_str_20); t574 = h8_keyed; t575 = HERO_STR_LIT(hero_str_20); t576 = h2_chained; hero_print_int(t567); hero_print_str(t568); hero_print_int(t569); hero_print_str(t570); hero_print_int(t572); hero_print_str(t573); hero_print_int(t574); hero_print_str(t575); hero_print_int(t576); hero_print_end();
-#line 777 "fixedbugs393alongliteralisformattedinonepass.c"
+#line 779 "fixedbugs393alongliteralisformattedinonepass.c"
     hero_array_release_at(&h0_xs);
     hero_map_release_at(&h1_m);
     hero_array_release_at(&h5_xs0);
@@ -787,7 +789,7 @@ void h_fixedbugs393alongliteralisformattedinonepass_main(void) { HeroArrayHeader
 hero_bb9:
 #line 421 "tests/golden/run/fixedbugs-393-a-long-literal-is-formatted-in-one-pass.hero"
     t556 = h12_f0; t557 = t556.hero_as.hero_ok; t558 = h11_k; t559 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t558, t559, &t560)) hero_panic_overflow_at("fixedbugs-393-a-long-literal-is-formatted-in-one-pass.hero", "fixedbugs-393-a-long-literal-is-formatted-in-one-pass.main", 421, 46); if (__builtin_mul_overflow(t557, t560, &t561)) hero_panic_overflow_at("fixedbugs-393-a-long-literal-is-formatted-in-one-pass.hero", "fixedbugs-393-a-long-literal-is-formatted-in-one-pass.main", 421, 25); if (__builtin_add_overflow(t543, t561, &t562)) hero_panic_overflow_at("fixedbugs-393-a-long-literal-is-formatted-in-one-pass.hero", "fixedbugs-393-a-long-literal-is-formatted-in-one-pass.main", 421, 17); h8_keyed = t562; goto hero_bb7; hero_bb10: t554 = h12_f0; t555 = t554.hero_as.hero_err;
-#line 791 "fixedbugs393alongliteralisformattedinonepass.c"
+#line 793 "fixedbugs393alongliteralisformattedinonepass.c"
     hero_panic_must_at(t555, "fixedbugs-393-a-long-literal-is-formatted-in-one-pass.hero", "fixedbugs-393-a-long-literal-is-formatted-in-one-pass.main", 421, 25);
     hero_unreachable();
 }

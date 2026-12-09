@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 57 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 typedef struct h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E0 {
     int64_t f_x;
 } h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E0;
@@ -169,9 +171,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 175 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 177 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_0E0_eq(const h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E0 *hero_a, const h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E0 *hero_b);
@@ -288,7 +290,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargerecordreturnedthroughafu
     t48 = h6_u5; t49 = h6_u5; t50 = h6_u5; t51 = h6_u5; t52 = h6_u5; t53 = h6_u5; t54 = h6_u5; t55 = h6_u5; t56 = *(h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E6 *)__builtin_memset(&t56, 0, sizeof t56); t56.f_a = t48; t56.f_b = t49; t56.f_c = t50; t56.f_d = t51; t56.f_e = t52; t56.f_f = t53; t56.f_g = t54; t56.f_h = t55; h7_u6 = t56;
     t57 = h7_u6; t58 = h7_u6; t59 = h7_u6; t60 = h7_u6; t61 = h7_u6; t62 = h7_u6; t63 = h7_u6; t64 = h7_u6; t65 = *(h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E7 *)__builtin_memset(&t65, 0, sizeof t65); t65.f_a = t57; t65.f_b = t58; t65.f_c = t59; t65.f_d = t60; t65.f_e = t61; t65.f_f = t62; t65.f_g = t63; t65.f_h = t64; h8_u7 = t65;
     t66 = h8_u7; if (hero_out != ((void *)0)) *hero_out = t66; hero_frame_give(hero_big_t66); hero_frame_give(hero_big_t65); hero_frame_give(hero_big_t64); hero_frame_give(hero_big_t63); hero_frame_give(hero_big_t62); hero_frame_give(hero_big_t61); hero_frame_give(hero_big_t60); hero_frame_give(hero_big_t59); hero_frame_give(hero_big_t58); hero_frame_give(hero_big_t57); hero_frame_give(hero_big_t56); hero_frame_give(hero_big_t55); hero_frame_give(hero_big_t54); hero_frame_give(hero_big_t53); hero_frame_give(hero_big_t52); hero_frame_give(hero_big_t51); hero_frame_give(hero_big_t50); hero_frame_give(hero_big_t49); hero_frame_give(hero_big_t48); hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h8_u7); hero_frame_give(hero_big_h7_u6); hero_frame_give(hero_big_h6_u5); hero_frame_give(hero_big_h5_u4); return;
-#line 292 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 294 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 }
 #undef h5_u4
 #undef h6_u5
@@ -331,14 +333,14 @@ int64_t h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel
 #line 89
     HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e.f_h.f_h.f_h.f_h.f_h.f_h.f_h.f_x; return t1;
-#line 335 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 337 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 }
 #undef h0_e
 
 #line 92 "tests/golden/run/fixedbugs-2278-a-large-record-returned-through-a-function-value-runs-at-every-level.hero"
 h_0fn_90e0429 h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_pick(void) { HERO_NODEBUG h_0fn_90e0429 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_give; return t1;
-#line 342 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 344 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 }
 
 #line 95 "tests/golden/run/fixedbugs-2278-a-large-record-returned-through-a-function-value-runs-at-every-level.hero"
@@ -354,7 +356,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargerecordreturnedthroughafu
     t1 = h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_pick(); h0_f = t1;
     t2 = h0_f; t3 = ((__INT64_TYPE__)5); t2(&t4, t3); h1_a = t4;
     t5 = h1_a; t6 = h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_first(&t5); hero_print_int(t6); hero_print_end(); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_a); return;
-#line 358 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 360 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 }
 #undef h1_a
 #undef t4
@@ -364,7 +366,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargerecordreturnedthroughafu
 void h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_main(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_go(); return;
-#line 368 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
+#line 370 "fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_0E0_eq(const h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E0 *hero_a, const h_fixedbugs2278alargerecordreturnedthroughafunctionvaluerunsateverylevel_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

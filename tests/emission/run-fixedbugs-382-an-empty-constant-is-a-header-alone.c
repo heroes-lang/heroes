@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_2c, ",");
 HERO_STR_STATIC(hero_str_7c, "|");
 HERO_STR_STATIC(hero_str_eb4ac31, "mars");
 
-#line 58 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 60 "fixedbugs382anemptyconstantisaheaderalone.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "fixedbugs382anemptyconstantisaheaderalone.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -116,14 +118,14 @@ void h_fixedbugs382anemptyconstantisaheaderalone_main(void);
 #if HERO_STATIC_CONSTANTS
 #line 7 "tests/golden/run/fixedbugs-382-an-empty-constant-is-a-header-alone.hero"
 HERO_ARRAY_STATIC_EMPTY(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_NONE_1, &hero_desc_int); HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_NONE(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_NONE_1);
-#line 120 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 122 "fixedbugs382anemptyconstantisaheaderalone.c"
 }
 #else
 
 #line 7 "tests/golden/run/fixedbugs-382-an-empty-constant-is-a-header-alone.hero"
 HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_NONE(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t1, *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t2 = h0_own0; h0_own0 = t1; hero_array_decref(t2);
-#line 127 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 129 "fixedbugs382anemptyconstantisaheaderalone.c"
     hero_array_incref(t1);
     hero_array_release_at(&h0_own0);
     return t1;
@@ -133,14 +135,14 @@ HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_NONE(void) { HERO_
 #if HERO_STATIC_CONSTANTS
 #line 10 "tests/golden/run/fixedbugs-382-an-empty-constant-is-a-header-alone.hero"
 HERO_ARRAY_STATIC_EMPTY(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_NO_WORDS_1, &hero_desc_str); HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_NO_WORDS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_NO_WORDS_1);
-#line 137 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 139 "fixedbugs382anemptyconstantisaheaderalone.c"
 }
 #else
 
 #line 10 "tests/golden/run/fixedbugs-382-an-empty-constant-is-a-header-alone.hero"
 HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_NO_WORDS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t1, *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_str, 1); t2 = h0_own0; h0_own0 = t1; hero_array_decref(t2);
-#line 144 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 146 "fixedbugs382anemptyconstantisaheaderalone.c"
     hero_array_incref(t1);
     hero_array_release_at(&h0_own0);
     return t1;
@@ -150,14 +152,14 @@ HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_NO_WORDS(void) { H
 #if HERO_STATIC_CONSTANTS
 #line 13 "tests/golden/run/fixedbugs-382-an-empty-constant-is-a-header-alone.hero"
 HERO_ARRAY_STATIC_EMPTY(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW_1, &hero_desc_int); HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW_2, HeroArrayHeader *, &hero_desc_array, 1, HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW_1)); HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW_2);
-#line 154 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 156 "fixedbugs382anemptyconstantisaheaderalone.c"
 }
 #else
 
 #line 13 "tests/golden/run/fixedbugs-382-an-empty-constant-is-a-header-alone.hero"
 HeroArrayHeader * h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *h1_own1 = {0}, *t1, *t2, *t3, *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t3 = h0_own0; h0_own0 = t1; hero_array_decref(t3); t2 = hero_array_new(&hero_desc_array, 1); hero_array_push_owned(&t2, &t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4);
-#line 161 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 163 "fixedbugs382anemptyconstantisaheaderalone.c"
     hero_array_incref(t2);
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
@@ -183,7 +185,7 @@ void h_fixedbugs382anemptyconstantisaheaderalone_main(void) { int64_t h0_walked;
     t53 = h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW(); t99 = h20_own20; h20_own20 = t53; hero_array_decref(t99); t100 = h6_deep; hero_array_incref(t53); h6_deep = t53; hero_array_decref(t100);
     t54 = ((__INT64_TYPE__)0); t55 = h6_deep; t56 = ((__INT64_TYPE__)0); t57 = ((void)((t55 == ((void *)0) || t56 < 0 || t56 >= t55->len) ? hero_panic_index_at(t55, t56, "fixedbugs-382-an-empty-constant-is-a-header-alone.hero", "fixedbugs-382-an-empty-constant-is-a-header-alone.main", 29, 15) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t55) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t55 + 1))[t56]); t58 = ((__INT64_TYPE__)9); t59 = hero_array_push(t57, &t58); t101 = h21_own21; h21_own21 = t59; hero_array_decref(t101); hero_array_incref(t59); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h6_deep); if (*hero_slot == ((void *)0) || t54 < 0 || t54 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t54, "fixedbugs-382-an-empty-constant-is-a-header-alone.hero", "fixedbugs-382-an-empty-constant-is-a-header-alone.main", 29, 5); hero_array_set(hero_slot, t54, &t59); }
     t60 = h4_xs; t61 = ((void)(t60 == ((void *)0) ? ((void)hero_array_len(t60), hero_unreachable()) : (void)0), t60->len); t62 = HERO_STR_LIT(hero_str_20); t63 = h5_words; t64 = ((__INT64_TYPE__)0); t65 = ((void)((t63 == ((void *)0) || t64 < 0 || t64 >= t63->len) ? hero_panic_index_at(t63, t64, "fixedbugs-382-an-empty-constant-is-a-header-alone.hero", "fixedbugs-382-an-empty-constant-is-a-header-alone.main", 30, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t63) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t63 + 1))[t64]); t66 = HERO_STR_LIT(hero_str_20); t67 = h6_deep; t68 = ((__INT64_TYPE__)0); t69 = ((void)((t67 == ((void *)0) || t68 < 0 || t68 >= t67->len) ? hero_panic_index_at(t67, t68, "fixedbugs-382-an-empty-constant-is-a-header-alone.hero", "fixedbugs-382-an-empty-constant-is-a-header-alone.main", 30, 41) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t67) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t67 + 1))[t68]); t70 = ((__INT64_TYPE__)0); t71 = ((void)((t69 == ((void *)0) || t70 < 0 || t70 >= t69->len) ? hero_panic_index_at(t69, t70, "fixedbugs-382-an-empty-constant-is-a-header-alone.hero", "fixedbugs-382-an-empty-constant-is-a-header-alone.main", 30, 41) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t69) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t69 + 1))[t70]); t72 = HERO_STR_LIT(hero_str_20); t73 = h_fixedbugs382anemptyconstantisaheaderalone_NONE(); t102 = h22_own22; h22_own22 = t73; hero_array_decref(t102); t74 = ((void)(t73 == ((void *)0) ? ((void)hero_array_len(t73), hero_unreachable()) : (void)0), t73->len); t75 = HERO_STR_LIT(hero_str_20); t76 = h_fixedbugs382anemptyconstantisaheaderalone_NO_WORDS(); t103 = h23_own23; h23_own23 = t76; hero_array_decref(t103); t77 = ((void)(t76 == ((void *)0) ? ((void)hero_array_len(t76), hero_unreachable()) : (void)0), t76->len); t78 = HERO_STR_LIT(hero_str_20); t79 = h_fixedbugs382anemptyconstantisaheaderalone_HOLLOW(); t104 = h24_own24; h24_own24 = t79; hero_array_decref(t104); t80 = ((__INT64_TYPE__)0); t81 = ((void)((t79 == ((void *)0) || t80 < 0 || t80 >= t79->len) ? hero_panic_index_at(t79, t80, "fixedbugs-382-an-empty-constant-is-a-header-alone.hero", "fixedbugs-382-an-empty-constant-is-a-header-alone.main", 30, 96) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t79) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t79 + 1))[t80]); t82 = ((void)(t81 == ((void *)0) ? ((void)hero_array_len(t81), hero_unreachable()) : (void)0), t81->len); hero_print_int(t61); hero_print_str(t62); hero_print_str(t65); hero_print_str(t66); hero_print_int(t71); hero_print_str(t72); hero_print_int(t74); hero_print_str(t75); hero_print_int(t77); hero_print_str(t78); hero_print_int(t82); hero_print_end();
-#line 187 "fixedbugs382anemptyconstantisaheaderalone.c"
+#line 189 "fixedbugs382anemptyconstantisaheaderalone.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h4_xs);
     hero_array_release_at(&h5_words);

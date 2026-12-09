@@ -184,7 +184,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_fixedbugs559holder_Holder {
     Pt f_p;
@@ -242,9 +244,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 248 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 250 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs559points_0Pt_eq(const Pt *hero_a, const Pt *hero_b);
@@ -303,7 +305,7 @@ void h_fixedbugs559arecordanothermodulereachesisreadbyitsunit_main(void) { Pt h0
     t11 = h2_xs; t12 = ((void)(t11 == ((void *)0) ? ((void)hero_array_len(t11), hero_unreachable()) : (void)0), t11->len); hero_print_int(t12); hero_print_end();
     t13 = h1_h.f_p.w; hero_print_int(t13); hero_print_end();
     t14 = h0_p; t15 = h2_xs; t16 = ((__INT64_TYPE__)0); t17 = ((void)((t15 == ((void *)0) || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "fixedbugs-559-a-record-another-module-reaches-is-read-by-its-unit.hero", "fixedbugs-559-a-record-another-module-reaches-is-read-by-its-unit.main", 21, 16) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(Pt) ? hero_unreachable() : (void)0), ((Pt const *)(const void *)(t15 + 1))[t16]); t18 = h_fixedbugs559points_0Pt_eq(&t14, &t17); hero_print_bool(t18); hero_print_end();
-#line 307 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
+#line 309 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
     hero_array_release_at(&h2_xs);
     hero_array_release_at(&h3_own3);
     return;
@@ -312,14 +314,14 @@ void h_fixedbugs559arecordanothermodulereachesisreadbyitsunit_main(void) { Pt h0
 #line 13 "tests/golden/run/fixedbugs559/holder.hero"
 int64_t h_fixedbugs559holder_get(Pt h0_p) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t4, t5, t9, t11, t14, t15; HERO_NODEBUG int32_t t1, t2, t3; HERO_NODEBUG int64_t t6, t7, t12, t13; HERO_NODEBUG _Bool t8; HERO_NODEBUG HeroFailure t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.v; t2 = h0_p.w; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs559/holder.hero", "holder.get", 14, 28); t4 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t3}; t14 = h2_own2; h2_own2 = t4; h_0opt_e201354_release(&t14); t15 = h1_f0; h_0opt_e201354_retain(&t4); h1_f0 = t4; h_0opt_e201354_release(&t15); t5 = h1_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h1_f0; t12 = t11.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/holder.hero", "holder.get", 14, 12}; t13 = twice(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "twice"); }
-#line 316 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
+#line 318 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t13;
 hero_bb2:
 #line 14 "tests/golden/run/fixedbugs559/holder.hero"
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 323 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
+#line 325 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
     hero_panic_must_at(t10, "fixedbugs559/holder.hero", "holder.get", 14, 21);
     hero_unreachable();
 }
@@ -327,13 +329,13 @@ hero_bb2:
 #line 16 "tests/golden/run/fixedbugs559/holder.hero"
 h_fixedbugs559holder_Holder h_fixedbugs559holder_hold(Pt h0_p) { HERO_NODEBUG Pt t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_fixedbugs559holder_Holder t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p; t2 = ((__INT64_TYPE__)1); t3 = (h_fixedbugs559holder_Holder){.f_p = t1, .f_n = t2}; return t3;
-#line 331 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
+#line 333 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs559/points.hero"
 Pt h_fixedbugs559points_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pt t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/points.hero", "points.make", 11, 12}; t2 = pt_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t2;
-#line 337 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
+#line 339 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs559points_0Pt_eq(const Pt *hero_a, const Pt *hero_b) {
     if (!(hero_a->v == hero_b->v)) return false;

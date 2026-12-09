@@ -237,7 +237,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_52d4a3de, "an odd number has no half");
@@ -345,9 +347,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 351 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 353 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_0Pair_eq(const struct macro_pair *hero_a, const struct macro_pair *hero_b);
@@ -520,7 +522,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 42 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
 int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_MACRO_LIMIT(void) {
-#line 524 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 526 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     _Static_assert(HERO_RET_INT(MACRO_LIMIT), "heroes-ffi-return MACRO_LIMIT i64");
     _Static_assert(__builtin_constant_p(MACRO_LIMIT), "heroes-ffi-const MACRO_LIMIT");
 #pragma clang diagnostic push
@@ -532,7 +534,7 @@ int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_MACRO_
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 42 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
     return MACRO_LIMIT;
-#line 536 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 538 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -562,7 +564,7 @@ int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_area(h
     t16 = ((__INT64_TYPE__)0);
 #line 53
     h2_r0 = t16; goto hero_bb1;
-#line 566 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 568 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 }
 
 #line 58 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
@@ -572,7 +574,7 @@ h_0opt_e201354 h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding
     t9 = h0_x; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.half", 61, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.half", 61, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 60
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_52d4a3de); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 576 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 578 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -583,7 +585,7 @@ h_0opt_e201354 h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding
 #line 63 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
 int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(int64_t h0_x) { hero_thread_guard("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.twice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.twice", 64, 12); return t3;
-#line 587 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 589 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
@@ -605,7 +607,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 66 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
 __attribute__((__no_sanitize__("address"))) HeroStr h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(HeroStr h0_word) { hero_thread_guard("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.shout"); HERO_NODEBUG HeroStr h1_own1 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t1, t2, t3, t4; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_word; t2 = HERO_STR_LIT(hero_str_21); t3 = hero_str_concat(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
-#line 609 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 611 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     return t3;
@@ -633,13 +635,13 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugsaheadersmacrosove
     t12 = h0_m; t13 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.fill", 71, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t12, h_0put_1b9a87, ((void *)0), (void *)&t13, &hero_here); t14 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t26 = h4_own4; h4_own4 = t14; h_0opt_a8ea2_release(&t26); t27 = h2_f1; h_0opt_a8ea2_retain(&t14); h2_f1 = t14; h_0opt_a8ea2_release(&t27); t15 = h2_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 70
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 637 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 639 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t9, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.fill", 70, 5);
     hero_unreachable();
 hero_bb3:
 #line 72 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
     t23 = ((__INT64_TYPE__)2);
-#line 643 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 645 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f1));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
@@ -648,7 +650,7 @@ hero_bb3:
 hero_bb4:
 #line 71 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
     t19 = h2_f1; t20 = t19.hero_as.hero_err;
-#line 652 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 654 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t20, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.fill", 71, 5);
     hero_unreachable();
 }
@@ -680,7 +682,7 @@ void h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_main(void
     t14 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout; t15 = HERO_STR_LIT(hero_str_b573dcf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 77, 9}; HERO_NODEBUG h_0box_6f1dc5d7 *hero_box = (h_0box_6f1dc5d7 *)hero_thread_box_new((int64_t)sizeof(h_0box_6f1dc5d7)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_6f1dc5d7; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t14; hero_box->hero_fn = t14; hero_cross_put_str(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t15); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t16 = (h_0opt_4ebb47c0){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroStr hero_left; hero_cross_take_str(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_str_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t16 = (h_0opt_4ebb47c0){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t186 = h33_own33; h33_own33 = t16; h_0opt_4ebb47c0_release(&t186); t187 = h2_f1; h_0opt_4ebb47c0_retain(&t16); h2_f1 = t16; h_0opt_4ebb47c0_release(&t187); t17 = h2_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 75
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 684 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 686 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t9, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 75, 9);
     hero_unreachable();
 hero_bb3:
@@ -691,7 +693,7 @@ hero_bb3:
     t28 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill; t29 = h4_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 80, 9}; HERO_NODEBUG h_0box_663c3019 *hero_box = (h_0box_663c3019 *)hero_thread_box_new((int64_t)sizeof(h_0box_663c3019)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_663c3019; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t28; hero_box->hero_fn = t28; hero_cross_put_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t29); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t30 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroMail * hero_left; hero_cross_take_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_mail_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t30 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t191 = h36_own36; h36_own36 = t30; h_0opt_16d320dd_release(&t191); t192 = h5_f2; h_0opt_16d320dd_retain(&t30); h5_f2 = t30; h_0opt_16d320dd_release(&t192); t31 = h5_f2; t32 = t31.hero_tag; t33 = ((__INT64_TYPE__)0); t34 = t32 == t33; if (t34) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 77
     t21 = h2_f1; t22 = t21.hero_as.hero_err;
-#line 695 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 697 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t22, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 77, 9);
     hero_unreachable();
 hero_bb5:
@@ -701,7 +703,7 @@ hero_bb5:
     t41 = h4_m; t42 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 82, 9}; t43 = *(h_0opt_e201354 *)__builtin_memset(&t43, 0, sizeof t43); t43.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t41, &t43.hero_as.hero_ok, t42, &hero_here); if (hero_answer != 0) t43 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t193 = h37_own37; h37_own37 = t43; h_0opt_e201354_release(&t193); t194 = h7_f3; h_0opt_e201354_retain(&t43); h7_f3 = t43; h_0opt_e201354_release(&t194); t44 = h7_f3; t45 = t44.hero_tag; t46 = ((__INT64_TYPE__)0); t47 = t45 == t46; if (t47) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 80
     t35 = h5_f2; t36 = t35.hero_as.hero_err;
-#line 705 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 707 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t36, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 80, 9);
     hero_unreachable();
 hero_bb7:
@@ -710,7 +712,7 @@ hero_bb7:
     t52 = h4_m; t53 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 83, 9}; t54 = *(h_0opt_e201354 *)__builtin_memset(&t54, 0, sizeof t54); t54.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t52, &t54.hero_as.hero_ok, t53, &hero_here); if (hero_answer != 0) t54 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t195 = h38_own38; h38_own38 = t54; h_0opt_e201354_release(&t195); t196 = h9_f4; h_0opt_e201354_retain(&t54); h9_f4 = t54; h_0opt_e201354_release(&t196); t55 = h9_f4; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)0); t58 = t56 == t57; if (t58) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 82
     t48 = h7_f3; t49 = t48.hero_as.hero_err;
-#line 714 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 716 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t49, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 82, 9);
     hero_unreachable();
 hero_bb9:
@@ -721,7 +723,7 @@ hero_bb9:
     t77 = ((__INT64_TYPE__)10); t78 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_half(t77); t197 = h39_own39; h39_own39 = t78; h_0opt_e201354_release(&t197); t198 = h11_f5; h_0opt_e201354_retain(&t78); h11_f5 = t78; h_0opt_e201354_release(&t198); t79 = h11_f5; t80 = t79.hero_tag; t81 = ((__INT64_TYPE__)0); t82 = t80 == t81; if (t82) goto hero_bb11; else goto hero_bb12; hero_bb10:
 #line 83
     t59 = h9_f4; t60 = t59.hero_as.hero_err;
-#line 725 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 727 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t60, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 83, 9);
     hero_unreachable();
 hero_bb11:
@@ -750,7 +752,7 @@ hero_bb11:
     t168 = h24_xs; t218 = h29_xs0; hero_array_incref(t168); h29_xs0 = t168; hero_array_decref(t218); t169 = ((__INT64_TYPE__)0); h30_i0 = t169; goto hero_bb25; hero_bb24:
 #line 101
     t165 = h26_assert0; t166 = h27_assert1;
-#line 754 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 756 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_assert_shown_at(t161, h_0show_4b7fe249, &t165, &t166, 1, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 101, 12);
     hero_unreachable();
 hero_bb25:
@@ -761,7 +763,7 @@ hero_bb25:
     t180 = h30_i0; t181 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t180, t181, &t182)) hero_panic_overflow_at("fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 104, 9); h30_i0 = t182; goto hero_bb25; hero_bb28:
 #line 107
     t183 = h28_total; hero_print_int(t183); hero_print_end();
-#line 765 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 767 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_4ebb47c0_release(hero_slot_escape(&h2_f1));
     hero_mail_release_at(&h4_m);
@@ -810,7 +812,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 814 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 816 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

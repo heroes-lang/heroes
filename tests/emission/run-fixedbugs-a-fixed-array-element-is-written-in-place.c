@@ -171,7 +171,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_727306ec, "sum: ");
 
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugsafixedarrayelementiswritteninplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugsafixedarrayelementiswritteninplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsafixedarrayelementiswritteninplace_0Nums_eq(const struct nums *hero_a, const struct nums *hero_b);
@@ -259,7 +261,7 @@ void h_fixedbugsafixedarrayelementiswritteninplace_main(void) { struct nums h0_n
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = ((__INT64_TYPE__)4); t6 = (struct nums){.a = {t1, t2, t3, t4}}; h0_n = t6; hero_pad_fill(&h0_n, sizeof(struct nums), 1, hero_pad_g_0, hero_pad_n_0);
     t7 = ((__INT64_TYPE__)0); t8 = ((__INT64_TYPE__)9); h0_n.a[((uint64_t)(t7) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-in-place.hero", "fixedbugs-a-fixed-array-element-is-written-in-place.main", 28, 5), (int64_t)0) : (t7))] = t8;
     t9 = HERO_STR_LIT(hero_str_727306ec); t10 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-in-place.hero", "fixedbugs-a-fixed-array-element-is-written-in-place.main", 29, 20}; t11 = nums_sum(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nums_sum"); } hero_print_str(t9); hero_print_int(t11); hero_print_end(); return;
-#line 263 "fixedbugsafixedarrayelementiswritteninplace.c"
+#line 265 "fixedbugsafixedarrayelementiswritteninplace.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsafixedarrayelementiswritteninplace_0Nums_eq(const struct nums *hero_a, const struct nums *hero_b) {
     if (!((hero_a->a[0] == hero_b->a[0] && hero_a->a[1] == hero_b->a[1] && hero_a->a[2] == hero_b->a[2] && hero_a->a[3] == hero_b->a[3]))) return false;

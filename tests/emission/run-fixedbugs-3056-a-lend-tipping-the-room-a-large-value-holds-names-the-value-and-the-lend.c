@@ -170,7 +170,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_fabd39a, "never ");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend_0Big_eq(const struct lends_big *hero_a, const struct lends_big *hero_b);
@@ -257,7 +259,7 @@ void h_fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend_l
     HeroArrayHeader * h1_md = {0}; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t5, *t9, *t10; HERO_NODEBUG HeroStr t2, t4, t7; HERO_NODEBUG int32_t t3; HERO_NODEBUG int64_t t6, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_u8, 1); t9 = h2_own2; h2_own2 = t1; hero_array_decref(t9); t10 = h1_md; hero_array_incref(t1); h1_md = t1; hero_array_decref(t10);
     t2 = HERO_STR_LIT(hero_str_fabd39a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3056-a-lend-tipping-the-room-a-large-value-holds-names-the-value-and-the-lend.hero", "fixedbugs-3056-a-lend-tipping-the-room-a-large-value-holds-names-the-value-and-the-lend.lend", 21, 21}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lends_fill md 1011 1013 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)1060000000); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h1_md, hero_lend_e0_0, "lends_fill", "md", &hero_here); t3 = lends_fill((void *)hero_lend_b0_0); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lends_fill"); h1_md = hero_lend_give_at(h1_md, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } } t4 = HERO_STR_LIT(hero_str_20); t5 = h1_md; t6 = ((void)(t5 == ((void *)0) ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); t7 = HERO_STR_LIT(hero_str_20); t8 = h0_big.first; hero_print_str(t2); hero_print_int(t3); hero_print_str(t4); hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_end();
-#line 261 "fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend.c"
+#line 263 "fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend.c"
     hero_array_release_at(&h1_md);
     hero_array_release_at(&h2_own2);
     return;
@@ -275,7 +277,7 @@ __attribute__((__noinline__)) void h_fixedbugs3056alendtippingtheroomalargevalue
     HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG struct lends_big *const hero_big_t3 = (struct lends_big *)hero_frame_take(sizeof(struct lends_big)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_78ba0eed); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)7); t3 = *(struct lends_big *)__builtin_memset(&t3, 0, sizeof t3); __builtin_memset(&t3, 0, sizeof t3); t3.first = t2; h_fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend_lend(&t3); hero_frame_give(hero_big_t3); return;
-#line 279 "fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend.c"
+#line 281 "fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend.c"
 }
 #undef t3
 HERO_TU_LOCAL _Bool h_fixedbugs3056alendtippingtheroomalargevalueholdsnamesthevalueandthelend_0Big_eq(const struct lends_big *hero_a, const struct lends_big *hero_b) {

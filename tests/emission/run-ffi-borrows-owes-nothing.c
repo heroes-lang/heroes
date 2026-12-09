@@ -173,11 +173,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2f69e1a4, "the borrowed one was not given back");
 
-#line 181 "ffiborrowsowesnothing.c"
+#line 183 "ffiborrowsowesnothing.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -230,9 +232,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 236 "ffiborrowsowesnothing.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 238 "ffiborrowsowesnothing.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiborrowsowesnothing_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b);
@@ -259,7 +261,7 @@ void h_ffiborrowsowesnothing_main(void) { Slot * h0_mine; Slot * h1_theirs; HERO
     t4 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 11}; hero_handle_alive_at(t4, "the argument `s` of `slot_value`", &hero_here); t5 = slot_value(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } t6 = h1_theirs; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 33}; hero_handle_alive_at(t6, "the argument `s` of `slot_value`", &hero_here); t7 = slot_value(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } if (__builtin_add_overflow(t5, t7, &t8)) hero_panic_overflow_at("ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 11); hero_print_int(t8); hero_print_end();
     t9 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 28, 5}; { hero_handle_alive_at(t9, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "slot_close", ((void *)0), &hero_here); (void)slot_close(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t9, hero_life_0_0) && h0_mine == t9) h0_mine = hero_handle_dead(); } }
     t10 = HERO_STR_LIT(hero_str_2f69e1a4); hero_print_str(t10); hero_print_end(); return;
-#line 263 "ffiborrowsowesnothing.c"
+#line 265 "ffiborrowsowesnothing.c"
 }
 HERO_TU_LOCAL _Bool h_ffiborrowsowesnothing_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

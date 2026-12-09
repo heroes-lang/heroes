@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4da9aa66, "xs == ys");
 
-#line 55 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
+#line 57 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -117,7 +119,7 @@ void h_asserttwosideswrittenalikepasttheboundaretoldwhy_main(void) { HeroArrayHe
     t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"assert-two-sides-written-alike-past-the-bound-are-told-why.hero", "assert-two-sides-written-alike-past-the-bound-are-told-why.main", 7, 18}; t6 = h_library_range(t4, t5, &hero_here); } t17 = h5_own5; h5_own5 = t6; hero_array_decref(t17); t18 = h1_ys; hero_array_incref(t6); h1_ys = t6; hero_array_decref(t18);
     t7 = ((__INT64_TYPE__)19); t8 = ((__INT64_TYPE__)99); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h1_ys); if (*hero_slot == ((void *)0) || t7 < 0 || t7 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t7, "assert-two-sides-written-alike-past-the-bound-are-told-why.hero", "assert-two-sides-written-alike-past-the-bound-are-told-why.main", 8, 5); hero_array_set(hero_slot, t7, &t8); }
     t9 = HERO_STR_LIT(hero_str_4da9aa66); t10 = h0_xs; t11 = h1_ys; t12 = hero_array_eq(t10, t11); t19 = h2_assert0; hero_array_incref(t10); h2_assert0 = t10; hero_array_decref(t19); t20 = h3_assert1; hero_array_incref(t11); h3_assert1 = t11; hero_array_decref(t20); if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 121 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
+#line 123 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_ys);
     hero_array_release_at(&h2_assert0);
@@ -128,7 +130,7 @@ void h_asserttwosideswrittenalikepasttheboundaretoldwhy_main(void) { HeroArrayHe
 hero_bb2:
 #line 9 "tests/golden/run/assert-two-sides-written-alike-past-the-bound-are-told-why.hero"
     t13 = h2_assert0; t14 = h3_assert1;
-#line 132 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
+#line 134 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
     hero_panic_assert_shown_at(t9, h_0show_4b7fe249, &t13, &t14, 1, "assert-two-sides-written-alike-past-the-bound-are-told-why.hero", "assert-two-sides-written-alike-past-the-bound-are-told-why.main", 9, 12);
     hero_unreachable();
 }
@@ -141,7 +143,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 145 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
+#line 147 "asserttwosideswrittenalikepasttheboundaretoldwhy.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

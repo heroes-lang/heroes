@@ -169,13 +169,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_2486d684, "on each thread's own stack ");
 HERO_STR_STATIC(hero_str_5b8399fe, "on an alternate stack of each thread's own ");
 
-#line 179 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 181 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -360,7 +362,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsawatchdogoneachof
 #line 27 "tests/golden/run/fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero"
 int64_t h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_touched(int64_t h0_n) { hero_thread_guard("fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.touched"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.touched", 28, 12}; t2 = hero_ccd_h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_wde_touch(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wde_touch"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.touched", 28, 12); return t4;
-#line 364 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 366 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_touched);
@@ -382,7 +384,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 30 "tests/golden/run/fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero"
 int64_t h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_watching(int64_t h0_onstack) { hero_thread_guard("fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.watching"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_touched; t2 = ((__INT64_TYPE__)2000); t3 = h0_onstack; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.watching", 31, 12}; t4 = hero_ccd_h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_wde_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wde_run"); hero_unwind_returned(__builtin_frame_address(0)); } return t4;
-#line 386 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 388 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_watching);
@@ -408,7 +410,7 @@ HeroStr h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_round(int
     t14 = h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_watching; t15 = h0_onstack; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 36, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t14; hero_box->hero_fn = t14; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t15); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t16 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t16 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t70 = h10_own10; h10_own10 = t16; h_0opt_16d320dd_release(&t70); t71 = h4_f1; h_0opt_16d320dd_retain(&t16); h4_f1 = t16; h_0opt_16d320dd_release(&t71); t17 = h4_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 35
     t10 = h2_f0; t11 = t10.hero_as.hero_err;
-#line 412 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 414 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
     hero_panic_must_at(t11, "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 35, 9);
     hero_unreachable();
 hero_bb3:
@@ -417,7 +419,7 @@ hero_bb3:
     t25 = h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_watching; t26 = h0_onstack; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 37, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t25; hero_box->hero_fn = t25; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t26); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t27 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t27 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t72 = h11_own11; h11_own11 = t27; h_0opt_16d320dd_release(&t72); t73 = h6_f2; h_0opt_16d320dd_retain(&t27); h6_f2 = t27; h_0opt_16d320dd_release(&t73); t28 = h6_f2; t29 = t28.hero_tag; t30 = ((__INT64_TYPE__)0); t31 = t29 == t30; if (t31) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 36
     t21 = h4_f1; t22 = t21.hero_as.hero_err;
-#line 421 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 423 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
     hero_panic_must_at(t22, "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 36, 9);
     hero_unreachable();
 hero_bb5:
@@ -425,7 +427,7 @@ hero_bb5:
     t34 = h6_f2; t35 = t34.hero_as.hero_ok; h7_c = t35;
     t36 = h0_onstack; t37 = h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_watching(t36); h8_mine = t37;
     t38 = h8_mine; t39 = hero_int_to_str(t38); t74 = h12_own12; h12_own12 = t39; hero_str_decref(t74); t40 = HERO_STR_LIT(hero_str_20); t41 = hero_str_concat(t39, t40); t75 = h13_own13; h13_own13 = t41; hero_str_decref(t75); t42 = h3_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 39, 34}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t42, &hero_here); t43 = *(int64_t *)__builtin_memset(&t43, 0, sizeof t43); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t43); hero_thread_box_free(hero_box); } t44 = hero_int_to_str(t43); t76 = h14_own14; h14_own14 = t44; hero_str_decref(t76); t45 = hero_str_concat(t41, t44); t77 = h15_own15; h15_own15 = t45; hero_str_decref(t77); t46 = HERO_STR_LIT(hero_str_20); t47 = hero_str_concat(t45, t46); t78 = h16_own16; h16_own16 = t47; hero_str_decref(t78); t48 = h5_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 39, 60}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t48, &hero_here); t49 = *(int64_t *)__builtin_memset(&t49, 0, sizeof t49); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t49); hero_thread_box_free(hero_box); } t50 = hero_int_to_str(t49); t79 = h17_own17; h17_own17 = t50; hero_str_decref(t79); t51 = hero_str_concat(t47, t50); t80 = h18_own18; h18_own18 = t51; hero_str_decref(t80); t52 = HERO_STR_LIT(hero_str_20); t53 = hero_str_concat(t51, t52); t81 = h19_own19; h19_own19 = t53; hero_str_decref(t81); t54 = h7_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 39, 86}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t54, &hero_here); t55 = *(int64_t *)__builtin_memset(&t55, 0, sizeof t55); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t55); hero_thread_box_free(hero_box); } t56 = hero_int_to_str(t55); t82 = h20_own20; h20_own20 = t56; hero_str_decref(t82); t57 = hero_str_concat(t53, t56); t83 = h21_own21; h21_own21 = t57; hero_str_decref(t83); t58 = HERO_STR_LIT(hero_str_20); t59 = hero_str_concat(t57, t58); t84 = h22_own22; h22_own22 = t59; hero_str_decref(t84); t60 = h1_started; t61 = hero_int_to_str(t60); t85 = h23_own23; h23_own23 = t61; hero_str_decref(t85); t62 = hero_str_concat(t59, t61); t86 = h24_own24; h24_own24 = t62; hero_str_decref(t86); t63 = HERO_STR_LIT(hero_str_20); t64 = hero_str_concat(t62, t63); t87 = h25_own25; h25_own25 = t64; hero_str_decref(t87); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 39, 137}; t65 = hero_ccd_h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_wde_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wde_stop"); hero_unwind_returned(__builtin_frame_address(0)); } t66 = hero_int_to_str(t65); t88 = h26_own26; h26_own26 = t66; hero_str_decref(t88); t67 = hero_str_concat(t64, t66); t89 = h27_own27; h27_own27 = t67; hero_str_decref(t89);
-#line 429 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 431 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
     hero_str_incref(t67);
     h_0opt_16d320dd_release(hero_slot_escape(&h2_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h4_f1));
@@ -453,7 +455,7 @@ hero_bb5:
 hero_bb6:
 #line 37 "tests/golden/run/fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero"
     t32 = h6_f2; t33 = t32.hero_as.hero_err;
-#line 457 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 459 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
     hero_panic_must_at(t33, "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.hero", "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.round", 37, 9);
     hero_unreachable();
 }
@@ -462,7 +464,7 @@ hero_bb6:
 void h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t1, t3, t4, t6, t7, t8; HERO_NODEBUG int64_t t2, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_2486d684); t2 = ((__INT64_TYPE__)0); t3 = h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_round(t2); t7 = h0_own0; h0_own0 = t3; hero_str_decref(t7); hero_print_str(t1); hero_print_str(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_5b8399fe); t5 = ((__INT64_TYPE__)1); t6 = h_fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop_round(t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t4); hero_print_str(t6); hero_print_end();
-#line 466 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
+#line 468 "fixedbugsawatchdogoneachoffourthreadsjumpsbackintoitsownloop.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     return;

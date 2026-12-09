@@ -188,7 +188,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -270,9 +272,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 276 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 278 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout_0Packed582_eq(const Packed582 *hero_a, const Packed582 *hero_b);
@@ -318,25 +320,25 @@ void h_fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout_main(void
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-record-bound-from-a-packing-header-keeps-the-header-s-layout.hero", "fixedbugs-582-a-record-bound-from-a-packing-header-keeps-the-header-s-layout.main", 20, 11}; t3 = packed_size(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "packed_size"); } t4 = HERO_STR_LIT(hero_str_20); t5 = h0_made.a; t6 = HERO_STR_LIT(hero_str_20); t7 = h0_made.b; t8 = HERO_STR_LIT(hero_str_20); t9 = ((__UINT64_TYPE__)3); t10 = ((__INT64_TYPE__)987654321); t11 = (Packed582){.a = t9, .b = t10}; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-record-bound-from-a-packing-header-keeps-the-header-s-layout.hero", "fixedbugs-582-a-record-bound-from-a-packing-header-keeps-the-header-s-layout.main", 20, 57}; t12 = packed_b(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "packed_b"); } hero_print_int(t3); hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_int(t12); hero_print_end();
     t13 = h0_made.b; t14 = h_fixedbugs582pair_make(t13); h1_p = t14;
     t15 = h1_p.f_b; t16 = HERO_STR_LIT(hero_str_20); t17 = h1_p; t18 = h_fixedbugs582pair_second(t17); hero_print_int(t15); hero_print_str(t16); hero_print_int(t18); hero_print_end(); return;
-#line 322 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
+#line 324 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs582/pair.hero"
 h_fixedbugs582pair_Pair h_fixedbugs582pair_make(int64_t h0_n) { HERO_NODEBUG uint8_t t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_fixedbugs582pair_Pair t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); t2 = h0_n; t3 = (h_fixedbugs582pair_Pair){.f_a = t1, .f_b = t2}; return t3;
-#line 328 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
+#line 330 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs582/pair.hero"
 int64_t h_fixedbugs582pair_second(h_fixedbugs582pair_Pair h0_p) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_b; return t1;
-#line 334 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
+#line 336 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs582/pair.hero"
 h_fixedbugs582pair_Shape h_fixedbugs582pair_shape(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG h_fixedbugs582pair_Shape t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; t3 = (h_fixedbugs582pair_Shape){.hero_tag = h_fixedbugs582pair_0Shape_tag_rect, .hero_as.hero_c_rect = {.f_w = t1, .f_h = t2}}; return t3;
-#line 340 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
+#line 342 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs582/pair.hero"
@@ -347,7 +349,7 @@ int64_t h_fixedbugs582pair_area(h_fixedbugs582pair_Shape h0_s) { HERO_NODEBUG h_
     t17 = h1_s0; t18 = t17.hero_as.hero_c_rect; h4_r = t18; t19 = h4_r.f_w; t20 = h4_r.f_h; if (__builtin_mul_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs582/pair.hero", "pair.area", 30, 27); h5_ret0 = t21; goto hero_bb7; hero_bb5:
 #line 29
     t15 = h3_f0; t16 = t15.hero_as.hero_ok; h5_ret0 = t16; goto hero_bb7; hero_bb6: t13 = h3_f0; t14 = t13.hero_as.hero_err;
-#line 351 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
+#line 353 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
     hero_panic_must_at(t14, "fixedbugs582/pair.hero", "pair.area", 29, 27);
     hero_unreachable();
 hero_bb7:

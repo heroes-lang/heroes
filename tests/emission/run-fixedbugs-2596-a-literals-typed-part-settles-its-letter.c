@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_63, "c");
 
-#line 58 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 60 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -154,7 +156,7 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
     t82 = HERO_STR_LIT(hero_str_61); t83 = hero_array_new(&hero_desc_str, 1); t145 = h44_own44; h44_own44 = t83; hero_array_decref(t145); t84 = HERO_STR_LIT(hero_str_62); t85 = HERO_STR_LIT(hero_str_63); t86 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t86, &t85); t146 = h45_own45; h45_own45 = t86; hero_array_decref(t146); t87 = hero_map_new(&hero_desc_str, &hero_desc_array, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero", "fixedbugs-2596-a-literals-typed-part-settles-its-letter.main", 47, 13}; hero_map_put_at(t87, &t82, &t83, &hero_here); hero_map_put_at(t87, &t84, &t86, &hero_here); } t147 = h46_own46; h46_own46 = t87; hero_map_decref(t147); t148 = h3_pairs; hero_map_incref(t87); h3_pairs = t87; hero_map_decref(t148);
     t88 = HERO_STR_LIT(hero_str_61); t89 = hero_array_new(&hero_desc_str, 1); t149 = h47_own47; h47_own47 = t89; hero_array_decref(t149); t90 = hero_map_new(&hero_desc_str, &hero_desc_array, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero", "fixedbugs-2596-a-literals-typed-part-settles-its-letter.main", 48, 15}; hero_map_put_at(t90, &t88, &t89, &hero_here); } t150 = h48_own48; h48_own48 = t90; hero_map_decref(t150); t91 = HERO_STR_LIT(hero_str_62); t92 = HERO_STR_LIT(hero_str_63); t93 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t93, &t92); t151 = h49_own49; h49_own49 = t93; hero_array_decref(t151); t94 = hero_map_new(&hero_desc_str, &hero_desc_array, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero", "fixedbugs-2596-a-literals-typed-part-settles-its-letter.main", 48, 26}; hero_map_put_at(t94, &t91, &t93, &hero_here); } t152 = h50_own50; h50_own50 = t94; hero_map_decref(t152); t95 = hero_array_new(&hero_desc_map, 2); hero_array_push_owned(&t95, &t90); hero_array_push_owned(&t95, &t94); t153 = h51_own51; h51_own51 = t95; hero_array_decref(t153); t154 = h4_nested; hero_array_incref(t95); h4_nested = t95; hero_array_decref(t154);
     t96 = h2_rows; t97 = ((void)(t96 == ((void *)0) ? ((void)hero_array_len(t96), hero_unreachable()) : (void)0), t96->len); t98 = HERO_STR_LIT(hero_str_20); t99 = h3_pairs; t100 = hero_map_len(t99); t101 = HERO_STR_LIT(hero_str_20); t102 = h4_nested; t103 = ((void)(t102 == ((void *)0) ? ((void)hero_array_len(t102), hero_unreachable()) : (void)0), t102->len); hero_print_int(t97); hero_print_str(t98); hero_print_int(t100); hero_print_str(t101); hero_print_int(t103); hero_print_end();
-#line 158 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 160 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_str_release_at(&h0_k);
     hero_array_release_at(&h2_rows);
     hero_map_release_at(&h3_pairs);
@@ -212,7 +214,7 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 16 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_lists<str> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_lists_1e58d9(HeroMapHeader * h0_graph) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t4; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_graph; t2 = hero_map_keys(t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4); t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len);
-#line 216 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 218 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_array_release_at(&h1_own1);
     return t3;
 }
@@ -220,7 +222,7 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 19 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* first_key<str> */ HERO_TU_LOCAL HeroStr h_fixedbugs2596aliteralstypedpartsettlesitsletter_0first_key_1e58d9(HeroMapHeader * h0_graph) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t5; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_graph; t2 = hero_map_keys(t1); t5 = h1_own1; h1_own1 = t2; hero_array_decref(t5); t3 = ((__INT64_TYPE__)0); t4 = ((void)((t2 == ((void *)0) || t3 < 0 || t3 >= t2->len) ? hero_panic_index_at(t2, t3, "fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero", "fixedbugs-2596-a-literals-typed-part-settles-its-letter.first_key", 20, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t2) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t2 + 1))[t3]);
-#line 224 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 226 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_str_incref(t4);
     hero_array_release_at(&h1_own1);
     return t4;
@@ -229,7 +231,7 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 16 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_lists<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_lists_1b9a87(HeroMapHeader * h0_graph) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t4; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_graph; t2 = hero_map_keys(t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4); t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len);
-#line 233 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 235 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_array_release_at(&h1_own1);
     return t3;
 }
@@ -237,7 +239,7 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 19 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* first_key<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0first_key_1b9a87(HeroMapHeader * h0_graph) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t5; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_graph; t2 = hero_map_keys(t1); t5 = h1_own1; h1_own1 = t2; hero_array_decref(t5); t3 = ((__INT64_TYPE__)0); t4 = ((void)((t2 == ((void *)0) || t3 < 0 || t3 >= t2->len) ? hero_panic_index_at(t2, t3, "fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero", "fixedbugs-2596-a-literals-typed-part-settles-its-letter.first_key", 20, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t2) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t2 + 1))[t3]);
-#line 241 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 243 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_array_release_at(&h1_own1);
     return t4;
 }
@@ -245,7 +247,7 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 22 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_maps<str> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_maps_1e58d9(HeroMapHeader * h0_m) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t4; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = hero_map_keys(t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4); t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len);
-#line 249 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 251 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_array_release_at(&h1_own1);
     return t3;
 }
@@ -253,13 +255,13 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 25 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_nested<str> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_nested_1e58d9(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); return t2;
-#line 257 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 259 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_held<str> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_held_1e58d9(HeroMapHeader * h0_m) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t4; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = hero_map_keys(t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4); t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len);
-#line 263 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 265 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_array_release_at(&h1_own1);
     return t3;
 }
@@ -267,13 +269,13 @@ void h_fixedbugs2596aliteralstypedpartsettlesitsletter_main(void) { HeroStr h0_k
 #line 31 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_rows<str> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_rows_1e58d9(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); return t2;
-#line 271 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 273 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
 }
 
 #line 16 "tests/golden/run/fixedbugs-2596-a-literals-typed-part-settles-its-letter.hero"
 /* count_lists<u8> */ HERO_TU_LOCAL int64_t h_fixedbugs2596aliteralstypedpartsettlesitsletter_0count_lists_3c17(HeroMapHeader * h0_graph) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t4; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_graph; t2 = hero_map_keys(t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4); t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len);
-#line 277 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
+#line 279 "fixedbugs2596aliteralstypedpartsettlesitsletter.c"
     hero_array_release_at(&h1_own1);
     return t3;
 }

@@ -181,7 +181,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_69dca954, "on the thread's own stack ");
 HERO_STR_STATIC(hero_str_6d7ae6aa, "on an alternate stack ");
@@ -191,7 +193,7 @@ HERO_STR_STATIC(hero_str_586a17ca, "beside ");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_6fbb6881, " strays ");
 
-#line 195 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 197 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
@@ -255,9 +257,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 261 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 263 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -425,7 +427,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsawatchdogonmainbe
 #line 38 "tests/golden/run/fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero"
 int64_t h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_touched(int64_t h0_n) { hero_thread_guard("fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.touched"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero", "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.touched", 39, 12}; t2 = hero_ccd_h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_wdt_touch(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wdt_touch"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero", "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.touched", 39, 12); return t4;
-#line 429 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 431 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_touched);
@@ -447,7 +449,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 41 "tests/golden/run/fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero"
 int64_t h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_beside(int64_t h0_back) { hero_thread_guard("fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.beside"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_touched; t2 = h0_back; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero", "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.beside", 42, 12}; t3 = hero_ccd_h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_wdt_beside((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wdt_beside"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 451 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 453 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_beside);
@@ -473,7 +475,7 @@ void h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmits
     t13 = h_fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself_beside; t14 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero", "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.main", 47, 12}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t13; hero_box->hero_fn = t13; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t14); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t15 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t15 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t67 = h8_own8; h8_own8 = t15; h_0opt_16d320dd_release(&t67); t68 = h3_f1; h_0opt_16d320dd_retain(&t15); h3_f1 = t15; h_0opt_16d320dd_release(&t68); t16 = h3_f1; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 46
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 477 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 479 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
     hero_panic_must_at(t10, "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero", "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.main", 46, 13);
     hero_unreachable();
 hero_bb3:
@@ -500,7 +502,7 @@ hero_bb3:
     t64 = h6_stopped;
 #line 54
     hero_print_str(t47); hero_print_bool(t51); hero_print_str(t52); hero_print_bool(t56); hero_print_str(t57); hero_print_int(t58); hero_print_str(t59); hero_print_int(t60); hero_print_str(t61); hero_print_int(t62); hero_print_str(t63); hero_print_int(t64); hero_print_end();
-#line 504 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 506 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h3_f1));
     h_0opt_16d320dd_release(hero_slot_escape(&h7_own7));
@@ -509,7 +511,7 @@ hero_bb3:
 hero_bb4:
 #line 47 "tests/golden/run/fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero"
     t20 = h3_f1; t21 = t20.hero_as.hero_err;
-#line 513 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
+#line 515 "fixedbugsawatchdogonmainbesidetwothreadsholdingitsalarmtakeseveryalarmitself.c"
     hero_panic_must_at(t21, "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.hero", "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.main", 47, 12);
     hero_unreachable();
 }

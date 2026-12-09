@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_79aa128c, "O_RDWR|O_ACCMODE = ");
 HERO_STR_STATIC(hero_str_54856257, "S_IRWXU|S_IRUSR  = ");
@@ -65,7 +67,7 @@ HERO_STR_STATIC(hero_str_3e4223b, "every = ");
 HERO_STR_STATIC(hero_str_5671f1f7, "has write = ");
 HERO_STR_STATIC(hero_str_6cc5431, "cleared = ");
 
-#line 69 "bitwise.c"
+#line 71 "bitwise.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -101,9 +103,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 107 "bitwise.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 109 "bitwise.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -147,7 +149,7 @@ void h_bitwise_main(void) { int64_t h0_read; int64_t h1_write; int64_t h2_exec; 
     t75 = HERO_STR_LIT(hero_str_3e4223b); t76 = h3_every; hero_print_str(t75); hero_print_int(t76); hero_print_end();
     t77 = HERO_STR_LIT(hero_str_5671f1f7); t78 = h3_every; t79 = h1_write; t80 = t78 & t79; t81 = h1_write; t82 = t80 == t81; hero_print_str(t77); hero_print_bool(t82); hero_print_end();
     t83 = HERO_STR_LIT(hero_str_6cc5431); t84 = h3_every; t85 = h1_write; t86 = ~t85; t87 = t84 & t86; hero_print_str(t83); hero_print_int(t87); hero_print_end(); return;
-#line 151 "bitwise.c"
+#line 153 "bitwise.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

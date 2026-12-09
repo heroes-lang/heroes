@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "placeanankeyinaliteralnamesitsplace.c"
+#line 55 "placeanankeyinaliteralnamesitsplace.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "placeanankeyinaliteralnamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "placeanankeyinaliteralnamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -111,7 +113,7 @@ void h_placeanankeyinaliteralnamesitsplace_main(void) { double h0_zero; HERO_NOD
     t1 = 0x0p+0; h0_zero = t1;
     t2 = 0x1p+0; t3 = h_placeanankeyinaliteralnamesitsplace_0single_1ad16c(t2); t10 = h1_own1; h1_own1 = t3; hero_map_decref(t10); t4 = hero_map_len(t3); hero_print_int(t4); hero_print_end();
     t5 = h0_zero; t6 = h0_zero; t7 = t5 / t6; t8 = h_placeanankeyinaliteralnamesitsplace_0single_1ad16c(t7); t11 = h2_own2; h2_own2 = t8; hero_map_decref(t11); t9 = hero_map_len(t8); hero_print_int(t9); hero_print_end();
-#line 115 "placeanankeyinaliteralnamesitsplace.c"
+#line 117 "placeanankeyinaliteralnamesitsplace.c"
     hero_map_release_at(&h1_own1);
     hero_map_release_at(&h2_own2);
     return;
@@ -120,7 +122,7 @@ void h_placeanankeyinaliteralnamesitsplace_main(void) { double h0_zero; HERO_NOD
 #line 6 "tests/golden/run/place-a-nan-key-in-a-literal-names-its-place.hero"
 /* single<f64> */ HERO_TU_LOCAL HeroMapHeader * h_placeanankeyinaliteralnamesitsplace_0single_1ad16c(double h0_k) { HERO_NODEBUG HeroMapHeader *h1_own1 = {0}, *t3, *t4; HERO_NODEBUG double t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = ((__INT64_TYPE__)1); t3 = hero_map_new(&hero_desc_f64, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-nan-key-in-a-literal-names-its-place.hero", "place-a-nan-key-in-a-literal-names-its-place.single", 7, 12}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t4 = h1_own1; h1_own1 = t3; hero_map_decref(t4);
-#line 124 "placeanankeyinaliteralnamesitsplace.c"
+#line 126 "placeanankeyinaliteralnamesitsplace.c"
     hero_map_incref(t3);
     hero_map_release_at(&h1_own1);
     return t3;

@@ -203,13 +203,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_45e1421d, "holds_terminal: ");
 HERO_STR_STATIC(hero_str_e2ea623, ", unsupported: ");
 HERO_STR_STATIC(hero_str_7f01710f, "take_terminal: ");
 
-#line 213 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 215 "fixedbugs3030asocketonstandardinputisnoterminal.c"
 typedef struct h_0opt_e1f4933 {
     int64_t hero_tag;
     union {
@@ -275,9 +277,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 281 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 283 "fixedbugs3030asocketonstandardinputisnoterminal.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs3030asocketonstandardinputisnoterminal_0Stream_eq(hero_stream * const *hero_a, hero_stream * const *hero_b);
@@ -306,7 +308,7 @@ void h_fixedbugs3030asocketonstandardinputisnoterminal_main(void);
 
 #line 13 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
 int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_AF_UNIX(void) {
-#line 310 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 312 "fixedbugs3030asocketonstandardinputisnoterminal.c"
     _Static_assert(HERO_RET_INT(AF_UNIX), "heroes-ffi-return AF_UNIX i64");
     _Static_assert(__builtin_constant_p(AF_UNIX), "heroes-ffi-const AF_UNIX");
 #pragma clang diagnostic push
@@ -318,7 +320,7 @@ int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_AF_UNIX(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
     return AF_UNIX;
-#line 322 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 324 "fixedbugs3030asocketonstandardinputisnoterminal.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -336,7 +338,7 @@ int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_AF_UNIX(void) {
 
 #line 14 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
 int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_SOCK_STREAM(void) {
-#line 340 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 342 "fixedbugs3030asocketonstandardinputisnoterminal.c"
     _Static_assert(HERO_RET_INT(SOCK_STREAM), "heroes-ffi-return SOCK_STREAM i64");
     _Static_assert(__builtin_constant_p(SOCK_STREAM), "heroes-ffi-const SOCK_STREAM");
 #pragma clang diagnostic push
@@ -348,7 +350,7 @@ int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_SOCK_STREAM(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 14 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
     return SOCK_STREAM;
-#line 352 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 354 "fixedbugs3030asocketonstandardinputisnoterminal.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -366,7 +368,7 @@ int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_SOCK_STREAM(void) {
 
 #line 24 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
 int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_HERO_PROC_UNSUPPORTED(void) {
-#line 370 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 372 "fixedbugs3030asocketonstandardinputisnoterminal.c"
     _Static_assert(HERO_RET_INT(HERO_PROC_UNSUPPORTED), "heroes-ffi-return HERO_PROC_UNSUPPORTED i64");
     _Static_assert(__builtin_constant_p(HERO_PROC_UNSUPPORTED), "heroes-ffi-const HERO_PROC_UNSUPPORTED");
 #pragma clang diagnostic push
@@ -378,7 +380,7 @@ int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_HERO_PROC_UNSUPPORTED(
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 24 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
     return HERO_PROC_UNSUPPORTED;
-#line 382 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 384 "fixedbugs3030asocketonstandardinputisnoterminal.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -397,7 +399,7 @@ int64_t h_fixedbugs3030asocketonstandardinputisnoterminal_HERO_PROC_UNSUPPORTED(
 #line 30 "tests/golden/run/fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero"
 void h_fixedbugs3030asocketonstandardinputisnoterminal_main(void) { HERO_NODEBUG h_0opt_e1f4933 h0_f0 = {0}, h1_f1 = {0}, h10_own10 = {0}, h11_own11 = {0}, t2, t3, t7, t9, t12, t13, t17, t19, t80, t81, t82, t83; int32_t h2_socket_fd; int32_t h3_saved; HERO_NODEBUG _Bool h4_b0, h8_b1, h9_b2, t6, t16, t27, t30, t31, t36, t44, t57, t69, t73, t74, t78, t79; hero_stream * h5_input; int64_t h6_held; int64_t h7_taken; HERO_NODEBUG HeroStr h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, h15_own15 = {0}, h16_own16 = {0}, h17_own17 = {0}, h18_own18 = {0}, h19_own19 = {0}, h20_own20 = {0}, h21_own21 = {0}, t45, t46, t47, t48, t49, t50, t51, t58, t59, t60, t61, t62, t63, t64, t84, t85, t86, t87, t88, t89, t90, t91, t92, t93; HERO_NODEBUG int64_t t1, t4, t5, t11, t14, t15, t37, t40, t41, t42, t43, t53, t54, t55, t56; HERO_NODEBUG HeroFailure t8, t18; HERO_NODEBUG int32_t t10, t20, t21, t22, t23, t24, t25, t26, t28, t29, t32, t33, t34, t35, t65, t66, t67, t68, t70, t71, t72, t75, t76, t77; HERO_NODEBUG hero_stream *t38, *t39, *t52; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs3030asocketonstandardinputisnoterminal_AF_UNIX(); if (t1 >= -2147483648LL && t1 <= 2147483647LL) { t2 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t1}; } else { t2 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t80 = h10_own10; h10_own10 = t2; h_0opt_e1f4933_release(&t80); t81 = h0_f0; h_0opt_e1f4933_retain(&t2); h0_f0 = t2; h_0opt_e1f4933_release(&t81); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h0_f0; t10 = t9.hero_as.hero_ok; t11 = h_fixedbugs3030asocketonstandardinputisnoterminal_SOCK_STREAM(); if (t11 >= -2147483648LL && t11 <= 2147483647LL) { t12 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t11}; } else { t12 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t82 = h11_own11; h11_own11 = t12; h_0opt_e1f4933_release(&t82); t83 = h1_f1; h_0opt_e1f4933_retain(&t12); h1_f1 = t12; h_0opt_e1f4933_release(&t83); t13 = h1_f1; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb3; else goto hero_bb4; hero_bb2: t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 401 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 403 "fixedbugs3030asocketonstandardinputisnoterminal.c"
     hero_panic_must_at(t8, "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 31, 32);
     hero_unreachable();
 hero_bb3:
@@ -407,7 +409,7 @@ hero_bb3:
     t25 = h2_socket_fd; t26 = ((__INT64_TYPE__)0); t27 = t25 >= t26; h4_b0 = t27; if (t27) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 31
     t17 = h1_f1; t18 = t17.hero_as.hero_err;
-#line 411 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 413 "fixedbugs3030asocketonstandardinputisnoterminal.c"
     hero_panic_must_at(t18, "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 31, 63);
     hero_unreachable();
 hero_bb5:
@@ -420,7 +422,7 @@ hero_bb5:
     t52 = h5_input; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 38, 13}; hero_handle_alive_at(t52, "the argument `terminal` of `hero_proc_take_terminal`", &hero_here); t53 = hero_proc_take_terminal(t52); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_proc_take_terminal"); } h7_taken = t53;
     t54 = h7_taken; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 39, 51}; t55 = hero_proc_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_proc_last_error"); } t56 = h_fixedbugs3030asocketonstandardinputisnoterminal_HERO_PROC_UNSUPPORTED(); t57 = t55 == t56; t58 = HERO_STR_LIT(hero_str_7f01710f); t59 = hero_int_to_str(t54); t89 = h17_own17; h17_own17 = t59; hero_str_decref(t89); t60 = HERO_STR_LIT(hero_str_e2ea623); t61 = hero_bool_to_str(t57); t90 = h18_own18; h18_own18 = t61; hero_str_decref(t90); t62 = hero_str_concat(t58, t59); t91 = h19_own19; h19_own19 = t62; hero_str_decref(t91); t63 = hero_str_concat(t62, t60); t92 = h20_own20; h20_own20 = t63; hero_str_decref(t92); t64 = hero_str_concat(t63, t61); t93 = h21_own21; h21_own21 = t64; hero_str_decref(t93); hero_print_str(t64); hero_print_end();
     t65 = h3_saved; t66 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 40, 11}; t67 = dup2(t65, t66); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dup2"); } t68 = ((__INT64_TYPE__)0); t69 = t67 == t68; h9_b2 = t69; if (t69) goto hero_bb7; else goto hero_bb8; hero_bb7: t70 = h3_saved; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 40, 44}; t71 = close(t70); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close"); } t72 = ((__INT64_TYPE__)0); t73 = t71 == t72; h9_b2 = t73; goto hero_bb8; hero_bb8: t74 = h9_b2; h8_b1 = t74; if (t74) goto hero_bb9; else goto hero_bb10; hero_bb9: t75 = h2_socket_fd; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.hero", "fixedbugs-3030-a-socket-on-standard-input-is-no-terminal.main", 40, 69}; t76 = close(t75); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close"); } t77 = ((__INT64_TYPE__)0); t78 = t76 == t77; h8_b1 = t78; goto hero_bb10; hero_bb10: t79 = h8_b1; hero_print_bool(t79); hero_print_end();
-#line 424 "fixedbugs3030asocketonstandardinputisnoterminal.c"
+#line 426 "fixedbugs3030asocketonstandardinputisnoterminal.c"
     h_0opt_e1f4933_release(hero_slot_escape(&h0_f0));
     h_0opt_e1f4933_release(hero_slot_escape(&h1_f1));
     h_0opt_e1f4933_release(hero_slot_escape(&h10_own10));

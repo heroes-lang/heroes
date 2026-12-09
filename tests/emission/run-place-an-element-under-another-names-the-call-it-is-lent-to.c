@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_45197abb, "unreached");
 
-#line 55 "placeanelementunderanothernamesthecallitislentto.c"
+#line 57 "placeanelementunderanothernamesthecallitislentto.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "placeanelementunderanothernamesthecallitislentto.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "placeanelementunderanothernamesthecallitislentto.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -111,7 +113,7 @@ void h_placeanelementunderanothernamesthecallitislentto_main(void);
 #line 6 "tests/golden/run/place-an-element-under-another-names-the-call-it-is-lent-to.hero"
 void h_placeanelementunderanothernamesthecallitislentto_bump(int64_t *ph0_x, int64_t h1_by) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_x); t2 = h1_by; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("place-an-element-under-another-names-the-call-it-is-lent-to.hero", "place-an-element-under-another-names-the-call-it-is-lent-to.bump", 7, 9); (*ph0_x) = t3; return;
-#line 115 "placeanelementunderanothernamesthecallitislentto.c"
+#line 117 "placeanelementunderanothernamesthecallitislentto.c"
 }
 
 #line 9 "tests/golden/run/place-an-element-under-another-names-the-call-it-is-lent-to.hero"
@@ -121,7 +123,7 @@ void h_placeanelementunderanothernamesthecallitislentto_main(void) { HeroArrayHe
     t10 = h0_g; t11 = ((__INT64_TYPE__)0); t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "place-an-element-under-another-names-the-call-it-is-lent-to.hero", "place-an-element-under-another-names-the-call-it-is-lent-to.main", 12, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t10 + 1))[t11]); t13 = ((__INT64_TYPE__)1); t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "place-an-element-under-another-names-the-call-it-is-lent-to.hero", "place-an-element-under-another-names-the-call-it-is-lent-to.main", 12, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); hero_print_int(t14); hero_print_end();
     t15 = ((__INT64_TYPE__)1); t16 = ((__INT64_TYPE__)1); t17 = ((__INT64_TYPE__)10); hero_array_unshare(&(h0_g)); hero_array_unshare(&((*((void)((h0_g == ((void *)0) || t15 < 0 || t15 >= h0_g->len) ? hero_panic_index_at(h0_g, t15, "place-an-element-under-another-names-the-call-it-is-lent-to.hero", "place-an-element-under-another-names-the-call-it-is-lent-to.main", 13, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_g) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_g + 1) + t15)))); h_placeanelementunderanothernamesthecallitislentto_bump(&(*(int64_t *)hero_array_at_mut_at((*((void)((h0_g == ((void *)0) || t15 < 0 || t15 >= h0_g->len) ? hero_panic_index_at(h0_g, t15, "place-an-element-under-another-names-the-call-it-is-lent-to.hero", "place-an-element-under-another-names-the-call-it-is-lent-to.main", 13, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_g) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_g + 1) + t15)), t16, "place-an-element-under-another-names-the-call-it-is-lent-to.hero", "place-an-element-under-another-names-the-call-it-is-lent-to.main", 13, 5)), t17);
     t18 = HERO_STR_LIT(hero_str_45197abb); hero_print_str(t18); hero_print_end();
-#line 125 "placeanelementunderanothernamesthecallitislentto.c"
+#line 127 "placeanelementunderanothernamesthecallitislentto.c"
     hero_array_release_at(&h0_g);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);

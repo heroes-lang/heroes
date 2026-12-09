@@ -167,13 +167,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_24a1a3db, "watching SIGUSR1 here: ");
 HERO_STR_STATIC(hero_str_704e8df3, "sent ");
 HERO_STR_STATIC(hero_str_2a441536, ", taken in the other module ");
 
-#line 177 "main.c"
+#line 179 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -252,7 +254,7 @@ int64_t h_counter_taken(void);
 
 #line 16 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/main.hero"
 int32_t h_main_SIGUSR1(void) {
-#line 256 "main.c"
+#line 258 "main.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -264,7 +266,7 @@ int32_t h_main_SIGUSR1(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/main.hero"
     return SIGUSR1;
-#line 268 "main.c"
+#line 270 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -290,12 +292,12 @@ void h_main_main(void) { int64_t h0_sent; HERO_NODEBUG HeroStr t1, t14, t16; HER
     t11 = h0_sent; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("main.hero", "main.main", 28, 16); h0_sent = t13; goto hero_bb1; hero_bb3:
 #line 30
     t14 = HERO_STR_LIT(hero_str_704e8df3); t15 = h0_sent; t16 = HERO_STR_LIT(hero_str_2a441536); t17 = h_counter_taken(); hero_print_str(t14); hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_end(); return;
-#line 294 "main.c"
+#line 296 "main.c"
 }
 
 #line 4 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/counter.hero"
 int32_t h_counter_SIGUSR1(void) {
-#line 299 "main.c"
+#line 301 "main.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -307,7 +309,7 @@ int32_t h_counter_SIGUSR1(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 4 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/counter.hero"
     return SIGUSR1;
-#line 311 "main.c"
+#line 313 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -326,7 +328,7 @@ int32_t h_counter_SIGUSR1(void) {
 #line 10 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/counter.hero"
 int64_t h_counter_taken(void) { HERO_NODEBUG int32_t t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_counter_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counter.hero", "counter.taken", 11, 12}; t2 = hero_signal_take(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } return t2;
-#line 330 "main.c"
+#line 332 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

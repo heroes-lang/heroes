@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs139matchstatementsthatleave.c"
+#line 55 "fixedbugs139matchstatementsthatleave.c"
 typedef enum h_fixedbugs139matchstatementsthatleave_0Color_tag {
     h_fixedbugs139matchstatementsthatleave_0Color_tag_red = 0,
     h_fixedbugs139matchstatementsthatleave_0Color_tag_blue = 1,
@@ -104,9 +106,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 110 "fixedbugs139matchstatementsthatleave.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 112 "fixedbugs139matchstatementsthatleave.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs139matchstatementsthatleave_0Color_eq(const h_fixedbugs139matchstatementsthatleave_Color *hero_a, const h_fixedbugs139matchstatementsthatleave_Color *hero_b);
@@ -147,7 +149,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_all_return(h_fixedbugs139matchsta
     t1 = h0_c; h1_s0 = t1; t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t4 = ((__INT64_TYPE__)1); h2_ret0 = t4; goto hero_bb4; hero_bb3:
     t5 = ((__INT64_TYPE__)2); h2_ret0 = t5; goto hero_bb4; hero_bb4:
-#line 151 "fixedbugs139matchstatementsthatleave.c"
+#line 153 "fixedbugs139matchstatementsthatleave.c"
     t6 = h2_ret0;
     return t6;
 }
@@ -161,7 +163,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_block_arms(h_fixedbugs139matchsta
 #line 30
     t6 = ((__INT64_TYPE__)20); hero_print_int(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)4); h2_ret0 = t7; goto hero_bb4; hero_bb4:
-#line 165 "fixedbugs139matchstatementsthatleave.c"
+#line 167 "fixedbugs139matchstatementsthatleave.c"
     t8 = h2_ret0;
     return t8;
 }
@@ -177,7 +179,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_arm_if_else(h_fixedbugs139matchst
     t7 = ((__INT64_TYPE__)5); h3_ret0 = t7; goto hero_bb7; hero_bb6:
 #line 39
     t8 = ((__INT64_TYPE__)6); h3_ret0 = t8; goto hero_bb7; hero_bb7:
-#line 181 "fixedbugs139matchstatementsthatleave.c"
+#line 183 "fixedbugs139matchstatementsthatleave.c"
     t10 = h3_ret0;
     return t10;
 }
@@ -194,7 +196,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_both_branches(h_fixedbugs139match
 #line 49
     t10 = ((__INT64_TYPE__)10); h4_ret0 = t10; goto hero_bb10; hero_bb9:
     t11 = ((__INT64_TYPE__)11); h4_ret0 = t11; goto hero_bb10; hero_bb10:
-#line 198 "fixedbugs139matchstatementsthatleave.c"
+#line 200 "fixedbugs139matchstatementsthatleave.c"
     t12 = h4_ret0;
     return t12;
 }
@@ -215,7 +217,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_else_if_chain(h_fixedbugs139match
 #line 59
     t15 = ((__INT64_TYPE__)14); h4_ret0 = t15; goto hero_bb12; hero_bb11:
     t16 = ((__INT64_TYPE__)15); h4_ret0 = t16; goto hero_bb12; hero_bb12:
-#line 219 "fixedbugs139matchstatementsthatleave.c"
+#line 221 "fixedbugs139matchstatementsthatleave.c"
     t18 = h4_ret0;
     return t18;
 }
@@ -230,7 +232,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_nested(h_fixedbugs139matchstateme
 #line 68
     t7 = ((__INT64_TYPE__)17); h4_ret0 = t7; goto hero_bb7; hero_bb6:
     t8 = ((__INT64_TYPE__)18); h4_ret0 = t8; goto hero_bb7; hero_bb7:
-#line 234 "fixedbugs139matchstatementsthatleave.c"
+#line 236 "fixedbugs139matchstatementsthatleave.c"
     t10 = h4_ret0;
     return t10;
 }
@@ -240,7 +242,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_shades(h_fixedbugs139matchstateme
     t1 = h0_c; h1_s0 = t1; t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb2; case 2: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t4 = ((__INT64_TYPE__)20); h2_ret0 = t4; goto hero_bb4; hero_bb3:
     t5 = ((__INT64_TYPE__)21); h2_ret0 = t5; goto hero_bb4; hero_bb4:
-#line 244 "fixedbugs139matchstatementsthatleave.c"
+#line 246 "fixedbugs139matchstatementsthatleave.c"
     t6 = h2_ret0;
     return t6;
 }
@@ -253,7 +255,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_on_an_i64(int64_t h0_n) { HERO_NO
     t4 = t2 == t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t5 = ((__INT64_TYPE__)22); h2_ret0 = t5; goto hero_bb5; hero_bb3: goto hero_bb4; hero_bb4:
     t6 = ((__INT64_TYPE__)23); h2_ret0 = t6; goto hero_bb5; hero_bb5:
-#line 257 "fixedbugs139matchstatementsthatleave.c"
+#line 259 "fixedbugs139matchstatementsthatleave.c"
     t7 = h2_ret0;
     return t7;
 }
@@ -268,7 +270,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_in_a_loop(h_fixedbugs139matchstat
     t8 = h0_c; h2_s0 = t8; t9 = h2_s0; t10 = t9.hero_tag; switch (t10) { case 0: goto hero_bb5; case 1: goto hero_bb6; default: hero_unreachable(); } hero_bb3:
 #line 92
     t11 = h1_n; return t11; hero_bb5: goto hero_bb3; hero_bb6: goto hero_bb1;
-#line 272 "fixedbugs139matchstatementsthatleave.c"
+#line 274 "fixedbugs139matchstatementsthatleave.c"
 }
 
 #line 94 "tests/golden/run/fixedbugs-139-match-statements-that-leave.hero"
@@ -293,7 +295,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_in_a_for(HeroArrayHeader * h0_xs)
 #line 100
     t18 = ((__INT64_TYPE__)-1); h6_ret0 = t18; goto hero_bb11; hero_bb9: goto hero_bb10; hero_bb10:
     t19 = h1_total; t20 = h4_x; if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-139-match-statements-that-leave.hero", "fixedbugs-139-match-statements-that-leave.in_a_for", 101, 26); h1_total = t21; goto hero_bb5; hero_bb11:
-#line 297 "fixedbugs139matchstatementsthatleave.c"
+#line 299 "fixedbugs139matchstatementsthatleave.c"
     t26 = h6_ret0;
     hero_array_release_at(&h2_xs0);
     return t26;
@@ -310,7 +312,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_two_in_sequence(h_fixedbugs139mat
 #line 111
     t9 = ((__INT64_TYPE__)26); h3_ret0 = t9; goto hero_bb7; hero_bb6:
     t10 = ((__INT64_TYPE__)27); h3_ret0 = t10; goto hero_bb7; hero_bb7:
-#line 314 "fixedbugs139matchstatementsthatleave.c"
+#line 316 "fixedbugs139matchstatementsthatleave.c"
     t11 = h3_ret0;
     return t11;
 }
@@ -344,7 +346,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_value_if(_Bool h0_b) { HERO_NODEB
 #line 123
     t13 = ((__INT64_TYPE__)30); hero_print_int(t13); hero_print_end(); goto hero_bb8; hero_bb10: goto hero_bb11; hero_bb11:
     t14 = ((__INT64_TYPE__)99); hero_print_int(t14); hero_print_end(); goto hero_bb8;
-#line 348 "fixedbugs139matchstatementsthatleave.c"
+#line 350 "fixedbugs139matchstatementsthatleave.c"
 }
 
 #line 130 "tests/golden/run/fixedbugs-139-match-statements-that-leave.hero"
@@ -379,7 +381,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_value_match(int64_t h0_k) { HERO_
 #line 140
     t16 = ((__INT64_TYPE__)99); hero_print_int(t16); hero_print_end(); goto hero_bb9; hero_bb11: goto hero_bb12; hero_bb12:
     t17 = ((__INT64_TYPE__)34); hero_print_int(t17); hero_print_end(); goto hero_bb9;
-#line 383 "fixedbugs139matchstatementsthatleave.c"
+#line 385 "fixedbugs139matchstatementsthatleave.c"
 }
 
 #line 147 "tests/golden/run/fixedbugs-139-match-statements-that-leave.hero"
@@ -393,7 +395,7 @@ int64_t h_fixedbugs139matchstatementsthatleave_checked_if_one_branch_returns(_Bo
     t3 = ((__INT64_TYPE__)37);
 #line 148
     h1_r0 = t3; goto hero_bb1; hero_bb4:
-#line 397 "fixedbugs139matchstatementsthatleave.c"
+#line 399 "fixedbugs139matchstatementsthatleave.c"
     t6 = h3_ret0;
     return t6;
 }
@@ -429,7 +431,7 @@ void h_fixedbugs139matchstatementsthatleave_main(void) { HERO_NODEBUG HeroArrayH
     t69 = ((__INT64_TYPE__)5); t70 = h_fixedbugs139matchstatementsthatleave_value_match(t69); hero_print_int(t70); hero_print_end();
     t71 = true; t72 = h_fixedbugs139matchstatementsthatleave_checked_if_one_branch_returns(t71); hero_print_int(t72); hero_print_end();
     t73 = false; t74 = h_fixedbugs139matchstatementsthatleave_checked_if_one_branch_returns(t73); hero_print_int(t74); hero_print_end();
-#line 433 "fixedbugs139matchstatementsthatleave.c"
+#line 435 "fixedbugs139matchstatementsthatleave.c"
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
     return;

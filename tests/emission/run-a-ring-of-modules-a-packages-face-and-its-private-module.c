@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 55 "main.c"
+#line 57 "main.c"
 typedef struct h_1ringlibshapes_Rect {
     int64_t f_w;
     int64_t f_h;
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_1ringlibshapes_0Rect_eq(const h_1ringlibshapes_Rect *hero_a, const h_1ringlibshapes_Rect *hero_b);
@@ -122,31 +124,31 @@ h_1ringlibshapes_Rect h_1ringlibshapesinternalcalc_wider(h_1ringlibshapes_Rect h
 void h_main_main(void) { h_1ringlibshapes_Rect h0_r; HERO_NODEBUG int64_t t1, t2, t5, t9; HERO_NODEBUG h_1ringlibshapes_Rect t3, t4, t7, t8; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); t2 = ((__INT64_TYPE__)6); t3 = (h_1ringlibshapes_Rect){.f_w = t1, .f_h = t2}; h0_r = t3;
     t4 = h0_r; t5 = h_1ringlibshapes_area(t4); t6 = HERO_STR_LIT(hero_str_20); t7 = h0_r; t8 = h_1ringlibshapes_doubled(t7); t9 = t8.f_w; hero_print_int(t5); hero_print_str(t6); hero_print_int(t9); hero_print_end(); return;
-#line 126 "main.c"
+#line 128 "main.c"
 }
 
 #line 9 "tests/golden/run/a-ring-of-modules-a-packages-face-and-its-private-module.case/heroes.packages/ringlib@1.0.0-73fb582a4081347f/shapes.hero"
 int64_t h_1ringlibshapes_area(h_1ringlibshapes_Rect h0_r) { HERO_NODEBUG h_1ringlibshapes_Rect t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; t2 = h_1ringlibshapesinternalcalc_area_of(t1); return t2;
-#line 132 "main.c"
+#line 134 "main.c"
 }
 
 #line 13 "tests/golden/run/a-ring-of-modules-a-packages-face-and-its-private-module.case/heroes.packages/ringlib@1.0.0-73fb582a4081347f/shapes.hero"
 h_1ringlibshapes_Rect h_1ringlibshapes_doubled(h_1ringlibshapes_Rect h0_r) { HERO_NODEBUG h_1ringlibshapes_Rect t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; t2 = h_1ringlibshapesinternalcalc_wider(t1); return t2;
-#line 138 "main.c"
+#line 140 "main.c"
 }
 
 #line 4 "tests/golden/run/a-ring-of-modules-a-packages-face-and-its-private-module.case/heroes.packages/ringlib@1.0.0-73fb582a4081347f/shapes/internal/calc.hero"
 int64_t h_1ringlibshapesinternalcalc_area_of(h_1ringlibshapes_Rect h0_r) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.f_w; t2 = h0_r.f_h; if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("<ringlib>/shapes/internal/calc.hero", "calc.area_of", 5, 12); return t3;
-#line 144 "main.c"
+#line 146 "main.c"
 }
 
 #line 8 "tests/golden/run/a-ring-of-modules-a-packages-face-and-its-private-module.case/heroes.packages/ringlib@1.0.0-73fb582a4081347f/shapes/internal/calc.hero"
 h_1ringlibshapes_Rect h_1ringlibshapesinternalcalc_wider(h_1ringlibshapes_Rect h0_r) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG h_1ringlibshapes_Rect t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.f_w; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("<ringlib>/shapes/internal/calc.hero", "calc.wider", 9, 27); t4 = h0_r.f_h; t5 = (h_1ringlibshapes_Rect){.f_w = t3, .f_h = t4}; return t5;
-#line 150 "main.c"
+#line 152 "main.c"
 }
 HERO_TU_LOCAL _Bool h_1ringlibshapes_0Rect_eq(const h_1ringlibshapes_Rect *hero_a, const h_1ringlibshapes_Rect *hero_b) {
     if (!(hero_a->f_w == hero_b->f_w)) return false;

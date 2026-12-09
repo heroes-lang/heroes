@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_21, "!");
 HERO_STR_STATIC(hero_str_73, "s");
 
-#line 56 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
+#line 58 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -233,7 +235,7 @@ int64_t h_fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder_mix
     t551 = (*ph79_b39); t552 = HERO_STR_LIT(hero_str_21); t553 = hero_str_concat(t551, t552); t641 = h160_own160; h160_own160 = t553; hero_str_decref(t641); t642 = (*ph79_b39); hero_str_incref(t553); (*ph79_b39) = t553; hero_str_decref(t642);
     t554 = h80_total; t555 = h78_a39; if (__builtin_add_overflow(t554, t555, &t556)) hero_panic_overflow_at("fixedbugs-478-a-prologue-meets-a-parameter-a-local-and-an-at-place-in-every-order.hero", "fixedbugs-478-a-prologue-meets-a-parameter-a-local-and-an-at-place-in-every-order.mix", 136, 13); t557 = h120_l39; if (__builtin_add_overflow(t556, t557, &t558)) hero_panic_overflow_at("fixedbugs-478-a-prologue-meets-a-parameter-a-local-and-an-at-place-in-every-order.hero", "fixedbugs-478-a-prologue-meets-a-parameter-a-local-and-an-at-place-in-every-order.mix", 136, 13); t559 = (*ph79_b39); t560 = hero_str_len(t559); if (__builtin_add_overflow(t558, t560, &t561)) hero_panic_overflow_at("fixedbugs-478-a-prologue-meets-a-parameter-a-local-and-an-at-place-in-every-order.hero", "fixedbugs-478-a-prologue-meets-a-parameter-a-local-and-an-at-place-in-every-order.mix", 136, 13); h80_total = t561;
     t562 = h80_total;
-#line 237 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
+#line 239 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
     hero_str_release_at(&h121_own121);
     hero_str_release_at(&h122_own122);
     hero_str_release_at(&h123_own123);
@@ -406,7 +408,7 @@ void h_fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder_main(v
 #line 264
     t82 = h0_s0; hero_print_str(t82); hero_print_end();
     t83 = h39_s39; hero_print_str(t83); hero_print_end();
-#line 410 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
+#line 412 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
     hero_str_release_at(&h0_s0);
     hero_str_release_at(&h1_s1);
     hero_str_release_at(&h2_s2);

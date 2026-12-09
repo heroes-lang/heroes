@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3205, "ab");
 HERO_STR_STATIC(hero_str_785c2d54, "s == \"ab\"");
 
-#line 56 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
+#line 58 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
 typedef struct h_0opt_fbbb698 {
     int64_t hero_tag;
     union {
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_fbbb698_retain(const h_0opt_fbbb698 *hero_v);
@@ -126,7 +128,7 @@ void h_fixedbugs2225astrsidelongerthan1024bytesiscut_main(void) { HERO_NODEBUG h
     t13 = HERO_STR_LIT(hero_str_785c2d54); t14 = h1_s; t15 = HERO_STR_LIT(hero_str_3205); t16 = hero_str_eq(t14, t15); t23 = h2_assert0; hero_str_incref(t14); h2_assert0 = t14; hero_str_decref(t23); t24 = h3_assert1; hero_str_incref(t15); h3_assert1 = t15; hero_str_decref(t24); if (t16) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 7
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 130 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
+#line 132 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
     hero_panic_must_at(t9, "fixedbugs-2225-a-str-side-longer-than-1024-bytes-is-cut.hero", "fixedbugs-2225-a-str-side-longer-than-1024-bytes-is-cut.main", 7, 22);
     hero_unreachable();
 hero_bb3:
@@ -140,7 +142,7 @@ hero_bb3:
 hero_bb4:
 #line 8 "tests/golden/run/fixedbugs-2225-a-str-side-longer-than-1024-bytes-is-cut.hero"
     t17 = h2_assert0; t18 = h3_assert1;
-#line 144 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
+#line 146 "fixedbugs2225astrsidelongerthan1024bytesiscut.c"
     hero_panic_assert_shown_at(t13, hero_show_str, &t17, &t18, 1, "fixedbugs-2225-a-str-side-longer-than-1024-bytes-is-cut.hero", "fixedbugs-2225-a-str-side-longer-than-1024-bytes-is-cut.main", 8, 12);
     hero_unreachable();
 }

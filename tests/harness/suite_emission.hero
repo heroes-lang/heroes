@@ -263,9 +263,15 @@ constant LEAST: i64
 # count the gate read alone: a blessing run had told `FLOOR emission` at 45,
 # three new `run` cases counted before their emissions were blessed. Batch
 # 29's gate, 2026-11-10, told it at 53 the same way, eleven new `run` cases
-# counted before their blessing, and read 42 after it.
+# counted before their blessing, and read 42 after it. **49 at round 269's
+# gate, 2026-12-09**, by the author's answer *3b*, meant as *measure it now
+# and raise it*: round 268's gate had told 72 before its blessing, and after
+# round 269's, Linux arm64's blessings copied back, the tree held 1,534
+# programs and 1,485 blessed, `fixedbugs/` 32, `ir/` 3 and `run/` 14; six of
+# those `run/` cases are the `pkg-config` ones this Mac and Linux arm64 both
+# skip, which no platform has blessed.
 constant LEAST_REFUSED: i64
-    42
+    49
 
 # One program and the bytes it was blessed to emit. `stored` is the file this
 # machine compares and blesses: `shared`, the one text of every platform, or,

@@ -181,12 +181,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_170d40b0, "answer: ");
 HERO_STR_STATIC(hero_str_48e8d2a, ", below: ");
 
-#line 190 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
+#line 192 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -242,9 +244,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 248 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 250 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -320,7 +322,7 @@ int64_t h_fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrigh
     t9 = h1_r; t10 = ((__INT64_TYPE__)3); if (__builtin_mul_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.deep", 17, 12); t12 = ((__INT64_TYPE__)1000003); if (t12 == 0) hero_panic_at("division by zero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.deep", 17, 12); if (t11 == (-__INT64_MAX__ - 1) && t12 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.deep", 17, 12); t13 = t11 % t12; t14 = h0_n; t15 = ((__INT64_TYPE__)7); if (t15 == 0) hero_panic_at("division by zero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.deep", 17, 30); if (t14 == (-__INT64_MAX__ - 1) && t15 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.deep", 17, 30); t16 = t14 % t15; if (__builtin_add_overflow(t13, t16, &t17)) hero_panic_overflow_at("fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.deep", 17, 12); h2_ret0 = t17; goto hero_bb4; hero_bb2:
 #line 15
     t4 = ((__INT64_TYPE__)1); h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 324 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
+#line 326 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
     t18 = h2_ret0;
     return t18;
 }
@@ -344,7 +346,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 19 "tests/golden/run/fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero"
 void h_fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow_main(void) { HERO_NODEBUG HeroStr t1, t7; HERO_NODEBUG int64_t t2, t4, t5, t6, t8; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_170d40b0); t2 = ((__INT64_TYPE__)4); t3 = h_fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow_deep; t4 = ((__INT64_TYPE__)300); t5 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.main", 20, 23}; t6 = hero_ccd_h_fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow_canary_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3), t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_run"); hero_unwind_returned(__builtin_frame_address(0)); } t7 = HERO_STR_LIT(hero_str_48e8d2a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.main", 20, 85}; t8 = hero_ccd_h_fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow_canary_below(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_below"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_end(); return;
-#line 348 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
+#line 350 "fixedbugs2913acallbackrecursingwithinacoroutinesmallocstackreturnsrightwithnothingwrittenbelow.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

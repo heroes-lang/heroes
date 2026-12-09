@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_38b9, "no");
 HERO_STR_STATIC(hero_str_edaa230, "none");
 
-#line 56 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 58 "fixedbugsdescriptorforwhattheemitternames.c"
 typedef struct h_fixedbugsdescriptorforwhattheemitternames_P {
     int64_t f_x;
 } h_fixedbugsdescriptorforwhattheemitternames_P;
@@ -124,9 +126,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 130 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 132 "fixedbugsdescriptorforwhattheemitternames.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsdescriptorforwhattheemitternames_0P_eq(const h_fixedbugsdescriptorforwhattheemitternames_P *hero_a, const h_fixedbugsdescriptorforwhattheemitternames_P *hero_b);
@@ -222,7 +224,7 @@ h_0opt_786b106a h_fixedbugsdescriptorforwhattheemitternames_grab(_Bool h0_f) { H
     t5 = HERO_STR_LIT(hero_str_38b9); t6 = HERO_STR_LIT(hero_str_edaa230); hero_str_incref(t5); hero_str_incref(t6); t7 = (h_0opt_786b106a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t6}}; t9 = h2_own2; h2_own2 = t7; h_0opt_786b106a_release(&t9); h1_ret0 = t7; goto hero_bb4; hero_bb2:
 #line 29
     t2 = ((__INT64_TYPE__)1); t3 = (h_fixedbugsdescriptorforwhattheemitternames_P){.f_x = t2}; t4 = (h_0opt_786b106a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t3}; t10 = h3_own3; h3_own3 = t4; h_0opt_786b106a_release(&t10); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 226 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 228 "fixedbugsdescriptorforwhattheemitternames.c"
     t8 = h1_ret0;
     h_0opt_786b106a_retain(&t8);
     h_0opt_786b106a_release(hero_slot_escape(&h2_own2));
@@ -237,7 +239,7 @@ h_0opt_538f2d82 h_fixedbugsdescriptorforwhattheemitternames_shape_of(_Bool h0_f)
     t5 = HERO_STR_LIT(hero_str_38b9); t6 = HERO_STR_LIT(hero_str_edaa230); hero_str_incref(t5); hero_str_incref(t6); t7 = (h_0opt_538f2d82){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t6}}; t9 = h2_own2; h2_own2 = t7; h_0opt_538f2d82_release(&t9); h1_ret0 = t7; goto hero_bb4; hero_bb2:
 #line 34
     t2 = ((__INT64_TYPE__)2); t3 = (h_fixedbugsdescriptorforwhattheemitternames_Shape){.hero_tag = h_fixedbugsdescriptorforwhattheemitternames_0Shape_tag_box, .hero_as.hero_c_box = {.f_w = t2}}; t4 = (h_0opt_538f2d82){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t3}; t10 = h3_own3; h3_own3 = t4; h_0opt_538f2d82_release(&t10); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 241 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 243 "fixedbugsdescriptorforwhattheemitternames.c"
     t8 = h1_ret0;
     h_0opt_538f2d82_retain(&t8);
     h_0opt_538f2d82_release(hero_slot_escape(&h2_own2));
@@ -255,13 +257,13 @@ int64_t h_fixedbugsdescriptorforwhattheemitternames_width_of(h_fixedbugsdescript
     t5 = h1_s0; t6 = t5.hero_as.hero_c_box; h3_b = t6; t7 = h3_b.f_w;
 #line 43
     h2_r0 = t7; goto hero_bb1;
-#line 259 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 261 "fixedbugsdescriptorforwhattheemitternames.c"
 }
 
 #line 47 "tests/golden/run/fixedbugs-descriptor-for-what-the-emitter-names.hero"
 int64_t h_fixedbugsdescriptorforwhattheemitternames_width(_Bool h0_f) { HERO_NODEBUG h_0opt_538f2d82 h1_s0 = {0}, h4_own4 = {0}, t2, t3, t5, t13, t14; HERO_NODEBUG int64_t h2_r0, t4, t8, t9, t10, t11, t12; h_fixedbugsdescriptorforwhattheemitternames_Shape h3_s; HERO_NODEBUG _Bool t1; HERO_NODEBUG h_fixedbugsdescriptorforwhattheemitternames_Shape t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h_fixedbugsdescriptorforwhattheemitternames_shape_of(t1); t13 = h4_own4; h4_own4 = t2; h_0opt_538f2d82_release(&t13); t14 = h1_s0; h_0opt_538f2d82_retain(&t2); h1_s0 = t2; h_0opt_538f2d82_release(&t14); t3 = h1_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t12 = h2_r0;
-#line 265 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 267 "fixedbugsdescriptorforwhattheemitternames.c"
     h_0opt_538f2d82_release(hero_slot_escape(&h1_s0));
     h_0opt_538f2d82_release(hero_slot_escape(&h4_own4));
     return t12;
@@ -274,7 +276,7 @@ hero_bb2:
     t9 = ((__INT64_TYPE__)0); t10 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-descriptor-for-what-the-emitter-names.hero", "fixedbugs-descriptor-for-what-the-emitter-names.width", 50, 19);
 #line 48
     h2_r0 = t11; goto hero_bb1;
-#line 278 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 280 "fixedbugsdescriptorforwhattheemitternames.c"
 }
 
 #line 52 "tests/golden/run/fixedbugs-descriptor-for-what-the-emitter-names.hero"
@@ -284,7 +286,7 @@ void h_fixedbugsdescriptorforwhattheemitternames_main(void) { HERO_NODEBUG h_0op
     t18 = true; t19 = h_fixedbugsdescriptorforwhattheemitternames_width(t18); hero_print_int(t19); hero_print_end();
     t20 = hero_array_new(&h_0opt_e201354_desc, 1); t27 = h5_own5; h5_own5 = t20; hero_array_decref(t27); t28 = h2_ys; hero_array_incref(t20); h2_ys = t20; hero_array_decref(t28);
     t21 = h2_ys; t22 = h_fixedbugsdescriptorforwhattheemitternames_0count_1b9a87(t21); hero_print_int(t22); hero_print_end();
-#line 288 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 290 "fixedbugsdescriptorforwhattheemitternames.c"
     h_0opt_786b106a_release(hero_slot_escape(&h0_f0));
     h_0opt_786b106a_release(hero_slot_escape(&h1_f1));
     hero_array_release_at(&h2_ys);
@@ -295,7 +297,7 @@ void h_fixedbugsdescriptorforwhattheemitternames_main(void) { HERO_NODEBUG h_0op
 hero_bb2:
 #line 53 "tests/golden/run/fixedbugs-descriptor-for-what-the-emitter-names.hero"
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 299 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 301 "fixedbugsdescriptorforwhattheemitternames.c"
     hero_panic_must_at(t8, "fixedbugs-descriptor-for-what-the-emitter-names.hero", "fixedbugs-descriptor-for-what-the-emitter-names.main", 53, 11);
     hero_unreachable();
 }
@@ -303,7 +305,7 @@ hero_bb2:
 #line 39 "tests/golden/run/fixedbugs-descriptor-for-what-the-emitter-names.hero"
 /* count<i64> */ HERO_TU_LOCAL int64_t h_fixedbugsdescriptorforwhattheemitternames_0count_1b9a87(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); return t2;
-#line 307 "fixedbugsdescriptorforwhattheemitternames.c"
+#line 309 "fixedbugsdescriptorforwhattheemitternames.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsdescriptorforwhattheemitternames_0P_eq(const h_fixedbugsdescriptorforwhattheemitternames_P *hero_a, const h_fixedbugsdescriptorforwhattheemitternames_P *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

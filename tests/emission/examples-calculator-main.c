@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_78, "x");
 HERO_STR_STATIC(hero_str_79, "y");
@@ -78,7 +80,7 @@ HERO_STR_STATIC(hero_str_285737f8, "the expression ends too soon");
 HERO_STR_STATIC(hero_str_a9c11e6, "found an operator");
 HERO_STR_STATIC(hero_str_6ebbfefc, "missing closing paren");
 
-#line 82 "main.c"
+#line 84 "main.c"
 typedef enum h_lex_0Token_tag {
     h_lex_0Token_tag_num = 0,
     h_lex_0Token_tag_name = 1,
@@ -202,9 +204,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 208 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 210 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_lex_0Token_c_num_eq(const h_lex_0Token_c_num *hero_a, const h_lex_0Token_c_num *hero_b);
@@ -347,13 +349,13 @@ HERO_TU_LOCAL int64_t h_main_0reduce_37f8817a(HeroArrayHeader * h0_xs, int64_t h
 #line 56 "examples/calculator/main.hero"
 int64_t h_main_plus(int64_t h0_a, int64_t h1_b) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.plus", 57, 12); return t3;
-#line 351 "main.c"
+#line 353 "main.c"
 }
 
 #line 63 "examples/calculator/main.hero"
 int64_t h_main_double(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.double", 64, 12); return t3;
-#line 357 "main.c"
+#line 359 "main.c"
 }
 
 #line 68 "examples/calculator/main.hero"
@@ -372,7 +374,7 @@ void h_main_main(void) { HeroMapHeader * h0_env = {0}; HeroArrayHeader * h1_case
     t21 = h4_c; t22 = h0_env; t23 = h_eval_calculate(t21, t22); t47 = h10_own10; h10_own10 = t23; h_0opt_e201354_release(&t47); t48 = h5_s0; h_0opt_e201354_retain(&t23); h5_s0 = t23; h_0opt_e201354_release(&t48); t24 = h5_s0; t25 = t24.hero_tag; switch (t25) { case 0: goto hero_bb6; case 1: goto hero_bb7; default: hero_unreachable(); } hero_bb3:
 #line 79
     t38 = h3_i0; t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("main.hero", "main.main", 79, 9); h3_i0 = t40; goto hero_bb1; hero_bb4:
-#line 376 "main.c"
+#line 378 "main.c"
     hero_map_release_at(&h0_env);
     hero_array_release_at(&h1_cases);
     hero_array_release_at(&h2_xs0);
@@ -389,13 +391,13 @@ hero_bb6:
 #line 81 "examples/calculator/main.hero"
     t26 = h5_s0; t27 = t26.hero_as.hero_ok; h6_v = t27; t28 = h4_c; t29 = HERO_STR_LIT(hero_str_88077); t30 = h6_v; hero_print_str(t28); hero_print_str(t29); hero_print_int(t30); hero_print_end(); goto hero_bb5; hero_bb7:
     t31 = h5_s0; t32 = t31.hero_as.hero_err; t49 = h7_e; hero_failure_retain(&t32); h7_e = t32; hero_failure_release(&t49); t33 = h4_c; t34 = HERO_STR_LIT(hero_str_4559bcf); t35 = h7_e.hero_code; t36 = HERO_STR_LIT(hero_str_1dce); t37 = h7_e.hero_msg; hero_print_str(t33); hero_print_str(t34); hero_print_str(t35); hero_print_str(t36); hero_print_str(t37); hero_print_end(); goto hero_bb5;
-#line 393 "main.c"
+#line 395 "main.c"
 }
 
 #line 14 "examples/calculator/eval.hero"
 HeroStr h_eval_ERR_TRAILING_TOKENS(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_a26a417);
-#line 399 "main.c"
+#line 401 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -403,7 +405,7 @@ HeroStr h_eval_ERR_TRAILING_TOKENS(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_S
 #line 17 "examples/calculator/eval.hero"
 HeroStr h_eval_ERR_UNKNOWN_NAME(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7d34d37c);
-#line 407 "main.c"
+#line 409 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -411,7 +413,7 @@ HeroStr h_eval_ERR_UNKNOWN_NAME(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP
 #line 23 "examples/calculator/eval.hero"
 int64_t h_eval_SMALLEST(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-9223372036854775807); t2 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("eval.hero", "eval.SMALLEST", 24, 5); return t3;
-#line 415 "main.c"
+#line 417 "main.c"
 }
 
 #line 29 "examples/calculator/eval.hero"
@@ -422,7 +424,7 @@ h_0opt_e201354 h_eval_lookup(HeroMapHeader * h0_env, HeroStr h1_name) { HERO_NOD
 #line 31
     t8 = h_eval_ERR_UNKNOWN_NAME(); t30 = h7_own7; h7_own7 = t8; hero_str_decref(t30); t9 = HERO_STR_LIT(hero_str_35795a65); t10 = h1_name; t11 = hero_str_concat(t9, t10); t31 = h8_own8; h8_own8 = t11; hero_str_decref(t31); hero_str_incref(t8); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t11}}; t32 = h9_own9; h9_own9 = t12; h_0opt_e201354_release(&t32); h4_ret0 = t12; goto hero_bb6; hero_bb3: goto hero_bb1; hero_bb4:
     t22 = h3_f1; t23 = t22.hero_as.hero_ok; t24 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t23}; t33 = h10_own10; h10_own10 = t24; h_0opt_e201354_release(&t33); h4_ret0 = t24; goto hero_bb6; hero_bb5: t20 = h3_f1; t21 = t20.hero_as.hero_err;
-#line 426 "main.c"
+#line 428 "main.c"
     hero_panic_must_at(t21, "eval.hero", "eval.lookup", 32, 15);
     hero_unreachable();
 hero_bb6:
@@ -462,7 +464,7 @@ h_0opt_e201354 h_eval_sum_of(HeroArrayHeader * h0_children, HeroMapHeader * h1_e
     t27 = h2_tot; t28 = hero_int_to_str(t27); t53 = h13_own13; h13_own13 = t28; hero_str_decref(t53); t29 = HERO_STR_LIT(hero_str_87741); t30 = hero_str_concat(t28, t29); t54 = h14_own14; h14_own14 = t30; hero_str_decref(t54); t31 = h7_addend; t32 = hero_int_to_str(t31); t55 = h15_own15; h15_own15 = t32; hero_str_decref(t55); t33 = hero_str_concat(t30, t32); t56 = h16_own16; h16_own16 = t33; hero_str_decref(t56); t34 = HERO_STR_LIT(hero_str_34adc7ac); t35 = hero_str_concat(t33, t34); t57 = h17_own17; h17_own17 = t35; hero_str_decref(t57);
 #line 49
     hero_str_incref(t26); hero_str_incref(t35); t36 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t35}}; t58 = h18_own18; h18_own18 = t36; h_0opt_e201354_release(&t58); h8_ret0 = t36; goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 466 "main.c"
+#line 468 "main.c"
     t45 = h8_ret0;
     h_0opt_e201354_retain(&t45);
     hero_array_release_at(&h3_xs0);
@@ -504,7 +506,7 @@ h_0opt_e201354 h_eval_product_of(HeroArrayHeader * h0_children, HeroMapHeader * 
     t27 = h2_tot; t28 = hero_int_to_str(t27); t53 = h13_own13; h13_own13 = t28; hero_str_decref(t53); t29 = HERO_STR_LIT(hero_str_876be); t30 = hero_str_concat(t28, t29); t54 = h14_own14; h14_own14 = t30; hero_str_decref(t54); t31 = h7_multiplier; t32 = hero_int_to_str(t31); t55 = h15_own15; h15_own15 = t32; hero_str_decref(t55); t33 = hero_str_concat(t30, t32); t56 = h16_own16; h16_own16 = t33; hero_str_decref(t56); t34 = HERO_STR_LIT(hero_str_34adc7ac); t35 = hero_str_concat(t33, t34); t57 = h17_own17; h17_own17 = t35; hero_str_decref(t57);
 #line 65
     hero_str_incref(t26); hero_str_incref(t35); t36 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t35}}; t58 = h18_own18; h18_own18 = t36; h_0opt_e201354_release(&t58); h8_ret0 = t36; goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 508 "main.c"
+#line 510 "main.c"
     t45 = h8_ret0;
     h_0opt_e201354_retain(&t45);
     hero_array_release_at(&h3_xs0);
@@ -526,7 +528,7 @@ h_0opt_e201354 h_eval_product_of(HeroArrayHeader * h0_children, HeroMapHeader * 
 #line 76 "examples/calculator/eval.hero"
 _Bool h_eval_sum_passes(int64_t h0_total, int64_t h1_addend) { HERO_NODEBUG _Bool h2_b0, h3_b1, h4_b2, t3, t8, t9, t12, t17, t18, t19; HERO_NODEBUG int64_t t1, t2, t4, t5, t6, t7, t10, t11, t13, t14, t15, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_addend; t2 = ((__INT64_TYPE__)0); t3 = t1 > t2; h3_b1 = t3; if (t3) goto hero_bb1; else goto hero_bb2; hero_bb1: t4 = h0_total; t5 = h_lex_LARGEST(); t6 = h1_addend; if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("eval.hero", "eval.sum_passes", 77, 34); t8 = t4 > t7; h3_b1 = t8; goto hero_bb2; hero_bb2: t9 = h3_b1; h2_b0 = t9; if (t9) goto hero_bb4; else goto hero_bb3; hero_bb3: t10 = h1_addend; t11 = ((__INT64_TYPE__)0); t12 = t10 < t11; h4_b2 = t12; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb4: t19 = h2_b0; return t19; hero_bb5: t13 = h0_total; t14 = h_eval_SMALLEST(); t15 = h1_addend; if (__builtin_sub_overflow(t14, t15, &t16)) hero_panic_overflow_at("eval.hero", "eval.sum_passes", 77, 80); t17 = t13 < t16; h4_b2 = t17; goto hero_bb6; hero_bb6: t18 = h4_b2; h2_b0 = t18; goto hero_bb4;
-#line 530 "main.c"
+#line 532 "main.c"
 }
 
 #line 85 "examples/calculator/eval.hero"
@@ -550,7 +552,7 @@ _Bool h_eval_product_passes(int64_t h0_total, int64_t h1_multiplier) { HERO_NODE
     t37 = h1_multiplier; t38 = h_lex_LARGEST(); t39 = h0_total; if (t39 == 0) hero_panic_at("division by zero", "eval.hero", "eval.product_passes", 97, 25); if (t38 == (-__INT64_MAX__ - 1) && t39 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("eval.hero", "eval.product_passes", 97, 25); t40 = t38 / t39; t41 = t37 < t40; h4_ret0 = t41; goto hero_bb17; hero_bb15:
 #line 96
     t32 = h0_total; t33 = h_eval_SMALLEST(); t34 = h1_multiplier; if (t34 == 0) hero_panic_at("division by zero", "eval.hero", "eval.product_passes", 96, 24); if (t33 == (-__INT64_MAX__ - 1) && t34 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("eval.hero", "eval.product_passes", 96, 24); t35 = t33 / t34; t36 = t32 < t35; h4_ret0 = t36; goto hero_bb17; hero_bb16: goto hero_bb14; hero_bb17:
-#line 554 "main.c"
+#line 556 "main.c"
     t42 = h4_ret0;
     return t42;
 }
@@ -558,7 +560,7 @@ _Bool h_eval_product_passes(int64_t h0_total, int64_t h1_multiplier) { HERO_NODE
 #line 100 "examples/calculator/eval.hero"
 h_0opt_e201354 h_eval_evaluate(h_parse_Expr h0_e, HeroMapHeader * h1_env) { HERO_NODEBUG h_parse_Expr h2_s0 = {0}, t1, t2, t4, t8, t13, t18, t24; HERO_NODEBUG h_0opt_e201354 h3_r0 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t7, t12, t17, t22, t23, t25, t26, t28, t29, t31, t32, t34, t35; h_parse_0Expr_c_num h4_n; h_parse_0Expr_c_variable h5_x = {0}; h_parse_0Expr_c_sum h6_s = {0}; h_parse_0Expr_c_product h7_q = {0}; HERO_NODEBUG int64_t t3, t6; HERO_NODEBUG h_parse_0Expr_c_num t5; HERO_NODEBUG h_parse_0Expr_c_variable t9, t27; HERO_NODEBUG HeroMapHeader *t10, *t16, *t21; HERO_NODEBUG HeroStr t11; HERO_NODEBUG h_parse_0Expr_c_sum t14, t30; HERO_NODEBUG HeroArrayHeader *t15, *t20; HERO_NODEBUG h_parse_0Expr_c_product t19, t33; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e; t24 = h2_s0; h_parse_0Expr_retain(&t1); h2_s0 = t1; h_parse_0Expr_release(&t24); t2 = h2_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; default: hero_unreachable(); } hero_bb1: t23 = h3_r0;
-#line 562 "main.c"
+#line 564 "main.c"
     h_0opt_e201354_retain(&t23);
     h_parse_0Expr_release(hero_slot_escape(&h2_s0));
     h_0opt_e201354_release(hero_slot_escape(&h3_r0));
@@ -587,13 +589,13 @@ hero_bb2:
     t18 = h2_s0; t19 = t18.hero_as.hero_c_product; t33 = h7_q; h_parse_0Expr_c_product_retain(&t19); h7_q = t19; h_parse_0Expr_c_product_release(&t33); t20 = h7_q.f_children; t21 = h1_env; t22 = h_eval_product_of(t20, t21); t34 = h11_own11; h11_own11 = t22; h_0opt_e201354_release(&t34);
 #line 101
     t35 = h3_r0; h_0opt_e201354_retain(&t22); h3_r0 = t22; h_0opt_e201354_release(&t35); goto hero_bb1;
-#line 591 "main.c"
+#line 593 "main.c"
 }
 
 #line 108 "examples/calculator/eval.hero"
 HeroArrayHeader * h_eval_names_used(h_parse_Expr h0_e) { HERO_NODEBUG h_parse_Expr h1_s0 = {0}, t1, t2, t5, t9, t13, t18; HERO_NODEBUG HeroArrayHeader *h2_r0 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *t4, *t8, *t11, *t12, *t15, *t16, *t17, *t19, *t20, *t22, *t23, *t25, *t26, *t28, *t29; h_parse_0Expr_c_variable h3_x = {0}; h_parse_0Expr_c_sum h4_s = {0}; h_parse_0Expr_c_product h5_q = {0}; HERO_NODEBUG int64_t t3; HERO_NODEBUG h_parse_0Expr_c_variable t6, t21; HERO_NODEBUG HeroStr t7; HERO_NODEBUG h_parse_0Expr_c_sum t10, t24; HERO_NODEBUG h_parse_0Expr_c_product t14, t27; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e; t18 = h1_s0; h_parse_0Expr_retain(&t1); h1_s0 = t1; h_parse_0Expr_release(&t18); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; default: hero_unreachable(); } hero_bb1: t17 = h2_r0;
-#line 597 "main.c"
+#line 599 "main.c"
     hero_array_incref(t17);
     h_parse_0Expr_release(hero_slot_escape(&h1_s0));
     hero_array_release_at(&h2_r0);
@@ -622,7 +624,7 @@ hero_bb2:
     t13 = h1_s0; t14 = t13.hero_as.hero_c_product; t27 = h5_q; h_parse_0Expr_c_product_retain(&t14); h5_q = t14; h_parse_0Expr_c_product_release(&t27); t15 = h5_q.f_children; t16 = h_eval_names_of(t15); t28 = h9_own9; h9_own9 = t16; hero_array_decref(t28);
 #line 109
     t29 = h2_r0; hero_array_incref(t16); h2_r0 = t16; hero_array_decref(t29); goto hero_bb1;
-#line 626 "main.c"
+#line 628 "main.c"
 }
 
 #line 115 "examples/calculator/eval.hero"
@@ -635,7 +637,7 @@ HeroArrayHeader * h_eval_names_of(HeroArrayHeader * h0_children) { HeroArrayHead
     t27 = h3_i0; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("eval.hero", "eval.names_of", 118, 9); h3_i0 = t29; goto hero_bb1; hero_bb4:
 #line 122
     t30 = h1_out;
-#line 639 "main.c"
+#line 641 "main.c"
     hero_array_incref(t30);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -651,7 +653,7 @@ hero_bb5:
     t22 = h7_n; hero_array_push_owned(&h1_out, &t22); goto hero_bb7; hero_bb7:
 #line 119
     t24 = h6_i1; t25 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t24, t25, &t26)) hero_panic_overflow_at("eval.hero", "eval.names_of", 119, 13); h6_i1 = t26; goto hero_bb5; hero_bb8: goto hero_bb3;
-#line 655 "main.c"
+#line 657 "main.c"
 }
 
 #line 127 "examples/calculator/eval.hero"
@@ -671,7 +673,7 @@ h_0opt_e201354 h_eval_calculate(HeroStr h0_text, HeroMapHeader * h1_env) { HERO_
     t31 = h6_tree; t32 = h1_env; t33 = h_eval_evaluate(t31, t32); t45 = h13_own13; h13_own13 = t33; h_0opt_e201354_release(&t45); h7_ret0 = t33; goto hero_bb8; hero_bb6:
 #line 133
     t28 = h_eval_ERR_TRAILING_TOKENS(); t46 = h14_own14; h14_own14 = t28; hero_str_decref(t46); t29 = HERO_STR_LIT(hero_str_331fd7f5); hero_str_incref(t28); hero_str_incref(t29); t30 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t28, .hero_msg = t29}}; t47 = h15_own15; h15_own15 = t30; h_0opt_e201354_release(&t47); h7_ret0 = t30; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 675 "main.c"
+#line 677 "main.c"
     t34 = h7_ret0;
     h_0opt_e201354_retain(&t34);
     h_0opt_7894d480_release(hero_slot_escape(&h2_f0));
@@ -693,7 +695,7 @@ h_0opt_e201354 h_eval_calculate(HeroStr h0_text, HeroMapHeader * h1_env) { HERO_
 #line 208 "examples/calculator/eval.hero"
 h_parse_Expr h_eval_simplify(h_parse_Expr h0_e) { HERO_NODEBUG h_parse_Expr h1_s0 = {0}, h2_r0 = {0}, h6_own6 = {0}, h8_own8 = {0}, t1, t2, t4, t5, t6, t11, t12, t17, t18, t19, t20, t21, t24, t25, t28, t29; h_parse_0Expr_c_sum h3_s = {0}; h_parse_0Expr_c_product h4_q = {0}; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *h7_own7 = {0}, *t8, *t9, *t14, *t15, *t23, *t27; HERO_NODEBUG int64_t t3; HERO_NODEBUG h_parse_0Expr_c_sum t7, t22; HERO_NODEBUG _Bool t10, t16; HERO_NODEBUG h_parse_0Expr_c_product t13, t26; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e; t19 = h1_s0; h_parse_0Expr_retain(&t1); h1_s0 = t1; h_parse_0Expr_release(&t19); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; default: hero_unreachable(); } hero_bb1: t18 = h2_r0;
-#line 697 "main.c"
+#line 699 "main.c"
     h_parse_0Expr_retain(&t18);
     h_parse_0Expr_release(hero_slot_escape(&h1_s0));
     h_parse_0Expr_release(hero_slot_escape(&h2_r0));
@@ -721,7 +723,7 @@ hero_bb2:
     t12 = h1_s0; t13 = t12.hero_as.hero_c_product; t26 = h4_q; h_parse_0Expr_c_product_retain(&t13); h4_q = t13; h_parse_0Expr_c_product_release(&t26); t14 = h4_q.f_children; t15 = h_eval_keep_product(t14); t27 = h7_own7; h7_own7 = t15; hero_array_decref(t27); t16 = false; t17 = h_eval_rebuild(t15, t16); t28 = h8_own8; h8_own8 = t17; h_parse_0Expr_release(&t28);
 #line 209
     t29 = h2_r0; h_parse_0Expr_retain(&t17); h2_r0 = t17; h_parse_0Expr_release(&t29); goto hero_bb1;
-#line 725 "main.c"
+#line 727 "main.c"
 }
 
 #line 217 "examples/calculator/eval.hero"
@@ -736,7 +738,7 @@ HeroArrayHeader * h_eval_keep_sum(HeroArrayHeader * h0_children) { HeroArrayHead
     t20 = h3_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("eval.hero", "eval.keep_sum", 220, 9); h3_i0 = t22; goto hero_bb1; hero_bb4:
 #line 226
     t23 = h1_out;
-#line 740 "main.c"
+#line 742 "main.c"
     hero_array_incref(t23);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -750,7 +752,7 @@ hero_bb5:
 hero_bb6:
 #line 224 "examples/calculator/eval.hero"
     t18 = h5_one; hero_array_push_owned(&h1_out, &t18); goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 754 "main.c"
+#line 756 "main.c"
 }
 
 #line 229 "examples/calculator/eval.hero"
@@ -765,7 +767,7 @@ HeroArrayHeader * h_eval_keep_product(HeroArrayHeader * h0_children) { HeroArray
     t20 = h3_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("eval.hero", "eval.keep_product", 232, 9); h3_i0 = t22; goto hero_bb1; hero_bb4:
 #line 238
     t23 = h1_out;
-#line 769 "main.c"
+#line 771 "main.c"
     hero_array_incref(t23);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -779,13 +781,13 @@ hero_bb5:
 hero_bb6:
 #line 236 "examples/calculator/eval.hero"
     t18 = h5_one; hero_array_push_owned(&h1_out, &t18); goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 783 "main.c"
+#line 785 "main.c"
 }
 
 #line 241 "examples/calculator/eval.hero"
 _Bool h_eval_is_literal(h_parse_Expr h0_e, int64_t h1_v) { HERO_NODEBUG h_parse_Expr h2_s0 = {0}, t1, t2, t4, t13; HERO_NODEBUG _Bool h3_r0, t8, t9, t10, t11, t12; h_parse_0Expr_c_num h4_n; HERO_NODEBUG int64_t t3, t6, t7; HERO_NODEBUG h_parse_0Expr_c_num t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e; t13 = h2_s0; h_parse_0Expr_retain(&t1); h2_s0 = t1; h_parse_0Expr_release(&t13); t2 = h2_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; default: hero_unreachable(); } hero_bb1: t12 = h3_r0;
-#line 789 "main.c"
+#line 791 "main.c"
     h_parse_0Expr_release(hero_slot_escape(&h2_s0));
     return t12;
 hero_bb2:
@@ -805,7 +807,7 @@ hero_bb2:
     t11 = false;
 #line 242
     h3_r0 = t11; goto hero_bb1;
-#line 809 "main.c"
+#line 811 "main.c"
 }
 
 #line 249 "examples/calculator/eval.hero"
@@ -827,7 +829,7 @@ h_parse_Expr h_eval_rebuild(HeroArrayHeader * h0_kept, _Bool h1_zero) { HERO_NOD
     t20 = h0_kept; hero_array_incref(t20); t21 = (h_parse_Expr){.hero_tag = h_parse_0Expr_tag_product, .hero_as.hero_c_product = {.f_children = t20}}; t25 = h5_own5; h5_own5 = t21; h_parse_0Expr_release(&t25); h2_ret0 = t21; goto hero_bb13; hero_bb11:
 #line 259
     t18 = h0_kept; hero_array_incref(t18); t19 = (h_parse_Expr){.hero_tag = h_parse_0Expr_tag_sum, .hero_as.hero_c_sum = {.f_children = t18}}; t26 = h6_own6; h6_own6 = t19; h_parse_0Expr_release(&t26); h2_ret0 = t19; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 831 "main.c"
+#line 833 "main.c"
     t22 = h2_ret0;
     h_parse_0Expr_retain(&t22);
     h_parse_0Expr_release(hero_slot_escape(&h3_own3));
@@ -840,7 +842,7 @@ h_parse_Expr h_eval_rebuild(HeroArrayHeader * h0_kept, _Bool h1_zero) { HERO_NOD
 #line 12 "examples/calculator/lex.hero"
 HeroStr h_lex_ERR_UNKNOWN_CHAR(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7bbd4cfb);
-#line 844 "main.c"
+#line 846 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -848,7 +850,7 @@ HeroStr h_lex_ERR_UNKNOWN_CHAR(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP;
 #line 16 "examples/calculator/lex.hero"
 HeroStr h_lex_ERR_DOES_NOT_FIT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_2633b9f3);
-#line 852 "main.c"
+#line 854 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -856,37 +858,37 @@ HeroStr h_lex_ERR_DOES_NOT_FIT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP;
 #line 20 "examples/calculator/lex.hero"
 int64_t h_lex_LARGEST(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)9223372036854775807); return t1;
-#line 860 "main.c"
+#line 862 "main.c"
 }
 
 #line 38 "examples/calculator/lex.hero"
 _Bool h_lex_at_end(h_lex_Lex h0_l) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG HeroStr t2; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_l.f_pos; t2 = h0_l.f_text; t3 = hero_str_len(t2); t4 = t1 >= t3; return t4;
-#line 866 "main.c"
+#line 868 "main.c"
 }
 
 #line 41 "examples/calculator/lex.hero"
 uint8_t h_lex_here(h_lex_Lex h0_l) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG uint8_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_l.f_text; t2 = h0_l.f_pos; t3 = ((void)((t1.ptr == ((void *)0) || t2 < 0 || t2 >= t1.len) ? hero_panic_byte_at(t1, t2, "lex.hero", "lex.here", 42, 12) : (void)0), (int64_t)(unsigned char)t1.ptr[t2]); return t3;
-#line 872 "main.c"
+#line 874 "main.c"
 }
 
 #line 44 "examples/calculator/lex.hero"
 void h_lex_advance(h_lex_Lex *ph0_l) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_l).f_pos; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("lex.hero", "lex.advance", 45, 13); (*ph0_l).f_pos = t3; return;
-#line 878 "main.c"
+#line 880 "main.c"
 }
 
 #line 47 "examples/calculator/lex.hero"
 _Bool h_lex_is_digit(uint8_t h0_c) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7; HERO_NODEBUG uint8_t t1, t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t2 = ((__UINT64_TYPE__)48); t3 = t1 >= t2; h1_b0 = t3; if (t3) goto hero_bb1; else goto hero_bb2; hero_bb1: t4 = h0_c; t5 = ((__UINT64_TYPE__)57); t6 = t4 <= t5; h1_b0 = t6; goto hero_bb2; hero_bb2: t7 = h1_b0; return t7;
-#line 884 "main.c"
+#line 886 "main.c"
 }
 
 #line 50 "examples/calculator/lex.hero"
 _Bool h_lex_is_letter(uint8_t h0_c) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7; HERO_NODEBUG uint8_t t1, t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t2 = ((__UINT64_TYPE__)97); t3 = t1 >= t2; h1_b0 = t3; if (t3) goto hero_bb1; else goto hero_bb2; hero_bb1: t4 = h0_c; t5 = ((__UINT64_TYPE__)122); t6 = t4 <= t5; h1_b0 = t6; goto hero_bb2; hero_bb2: t7 = h1_b0; return t7;
-#line 890 "main.c"
+#line 892 "main.c"
 }
 
 #line 60 "examples/calculator/lex.hero"
@@ -905,7 +907,7 @@ h_0opt_e201354 h_lex_read_number(h_lex_Lex *ph0_l) { int64_t h1_start; int64_t h
     t24 = h3_past; h7_b1 = t24; if (t24) goto hero_bb9; else goto hero_bb8; hero_bb7:
 #line 66
     t20 = h5_f0; t21 = t20.hero_as.hero_err;
-#line 909 "main.c"
+#line 911 "main.c"
     hero_panic_must_at(t21, "lex.hero", "lex.read_number", 66, 17);
     hero_unreachable();
 hero_bb8:
@@ -924,7 +926,7 @@ hero_bb8:
     t42 = HERO_STR_LIT(hero_str_60); t43 = (*ph0_l).f_text; t44 = h1_start; t45 = (*ph0_l).f_pos; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lex.hero", "lex.read_number", 76, 24}; t46 = hero_str_slice_at(t43, t44, t45, &hero_here); } t63 = h12_own12; h12_own12 = t46; hero_str_decref(t63); t47 = hero_str_concat(t42, t46); t64 = h13_own13; h13_own13 = t47; hero_str_decref(t64); t48 = HERO_STR_LIT(hero_str_5d7cabd9); t49 = hero_str_concat(t47, t48); t65 = h14_own14; h14_own14 = t49; hero_str_decref(t65); t50 = h1_start; t51 = hero_int_to_str(t50); t66 = h15_own15; h15_own15 = t51; hero_str_decref(t66); t52 = hero_str_concat(t49, t51); t67 = h16_own16; h16_own16 = t52; hero_str_decref(t67); t53 = HERO_STR_LIT(hero_str_34adc7ac); t54 = hero_str_concat(t52, t53); t68 = h17_own17; h17_own17 = t54; hero_str_decref(t68);
 #line 74
     hero_str_incref(t41); hero_str_incref(t54); t55 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t41, .hero_msg = t54}}; t69 = h18_own18; h18_own18 = t55; h_0opt_e201354_release(&t69); h8_ret0 = t55; goto hero_bb16; hero_bb15: goto hero_bb13; hero_bb16:
-#line 928 "main.c"
+#line 930 "main.c"
     t58 = h8_ret0;
     h_0opt_e201354_retain(&t58);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
@@ -949,14 +951,14 @@ HeroStr h_lex_read_name(h_lex_Lex *ph0_l) { int64_t h1_start; HERO_NODEBUG _Bool
     h_lex_advance(&(*ph0_l)); goto hero_bb1; hero_bb3:
 #line 87
     t9 = (*ph0_l).f_text; t10 = h1_start; t11 = (*ph0_l).f_pos; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lex.hero", "lex.read_name", 87, 12}; t12 = hero_str_slice_at(t9, t10, t11, &hero_here); } t13 = h3_own3; h3_own3 = t12; hero_str_decref(t13);
-#line 953 "main.c"
+#line 955 "main.c"
     hero_str_incref(t12);
     hero_str_release_at(&h3_own3);
     return t12;
 hero_bb4:
 #line 84 "examples/calculator/lex.hero"
     t5 = (*ph0_l); t6 = h_lex_here(t5); t7 = h_lex_is_letter(t6); h2_b0 = t7; goto hero_bb5; hero_bb5: t8 = h2_b0; if (t8) goto hero_bb2; else goto hero_bb3;
-#line 960 "main.c"
+#line 962 "main.c"
 }
 
 #line 90 "examples/calculator/lex.hero"
@@ -993,7 +995,7 @@ h_0opt_7894d480 h_lex_tokenize(HeroStr h0_text) { h_lex_Lex h1_l = {0}; HeroArra
     h_lex_advance(&h1_l); goto hero_bb4; hero_bb20:
 #line 116
     t58 = h_lex_ERR_UNKNOWN_CHAR(); t82 = h18_own18; h18_own18 = t58; hero_str_decref(t82); t59 = HERO_STR_LIT(hero_str_5cc0e0ec); t60 = h1_l.f_pos; t61 = hero_int_to_str(t60); t83 = h19_own19; h19_own19 = t61; hero_str_decref(t83); t62 = hero_str_concat(t59, t61); t84 = h20_own20; h20_own20 = t62; hero_str_decref(t84); hero_str_incref(t58); hero_str_incref(t62); t63 = (h_0opt_7894d480){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t58, .hero_msg = t62}}; t85 = h21_own21; h21_own21 = t63; h_0opt_7894d480_release(&t85); h5_ret0 = t63; goto hero_bb21; hero_bb21:
-#line 997 "main.c"
+#line 999 "main.c"
     t66 = h5_ret0;
     h_0opt_7894d480_retain(&t66);
     h_lex_0Lex_release(hero_slot_escape(&h1_l));
@@ -1021,7 +1023,7 @@ h_0opt_7894d480 h_lex_tokenize(HeroStr h0_text) { h_lex_Lex h1_l = {0}; HeroArra
 #line 13 "examples/calculator/parse.hero"
 HeroStr h_parse_ERR_EXPECTED_FACTOR(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7c822393);
-#line 1025 "main.c"
+#line 1027 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1029,7 +1031,7 @@ HeroStr h_parse_ERR_EXPECTED_FACTOR(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_
 #line 16 "examples/calculator/parse.hero"
 HeroStr h_parse_ERR_UNCLOSED_PAREN(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7b0b513f);
-#line 1033 "main.c"
+#line 1035 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1037,7 +1039,7 @@ HeroStr h_parse_ERR_UNCLOSED_PAREN(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_S
 #line 19 "examples/calculator/parse.hero"
 HeroStr h_parse_ERR_UNEXPECTED_END(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7423baed);
-#line 1041 "main.c"
+#line 1043 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1045,13 +1047,13 @@ HeroStr h_parse_ERR_UNEXPECTED_END(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_S
 #line 41 "examples/calculator/parse.hero"
 _Bool h_parse_parse_at_end(h_parse_Parse h0_p) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG HeroArrayHeader *t2; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_pos; t2 = h0_p.f_ts; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); t4 = t1 >= t3; return t4;
-#line 1049 "main.c"
+#line 1051 "main.c"
 }
 
 #line 44 "examples/calculator/parse.hero"
 h_lex_Token h_parse_parse_here(h_parse_Parse h0_p) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_lex_Token t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_ts; t2 = h0_p.f_pos; t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "parse.hero", "parse.parse_here", 45, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(h_lex_Token) ? hero_unreachable() : (void)0), ((h_lex_Token const *)(const void *)(t1 + 1))[t2]);
-#line 1055 "main.c"
+#line 1057 "main.c"
     h_lex_0Token_retain(&t3);
     return t3;
 }
@@ -1059,7 +1061,7 @@ h_lex_Token h_parse_parse_here(h_parse_Parse h0_p) { HERO_NODEBUG HeroArrayHeade
 #line 47 "examples/calculator/parse.hero"
 void h_parse_parse_advance(h_parse_Parse *ph0_p) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_p).f_pos; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("parse.hero", "parse.parse_advance", 48, 13); (*ph0_p).f_pos = t3; return;
-#line 1063 "main.c"
+#line 1065 "main.c"
 }
 
 #line 58 "examples/calculator/parse.hero"
@@ -1089,7 +1091,7 @@ h_0opt_56c12c78 h_parse_factor(h_parse_Parse *ph0_p) { h_lex_Token h1_t = {0}; H
     t22 = h_parse_ERR_EXPECTED_FACTOR(); t41 = h15_own15; h15_own15 = t22; hero_str_decref(t41); t23 = HERO_STR_LIT(hero_str_a9c11e6); hero_str_incref(t22); hero_str_incref(t23); t24 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t22, .hero_msg = t23}}; t42 = h16_own16; h16_own16 = t24; h_0opt_56c12c78_release(&t42);
 #line 65
     t43 = h3_r0; h_0opt_56c12c78_retain(&t24); h3_r0 = t24; h_0opt_56c12c78_release(&t43); goto hero_bb4; hero_bb9:
-#line 1093 "main.c"
+#line 1095 "main.c"
     t26 = h6_ret0;
     h_0opt_56c12c78_retain(&t26);
     h_lex_0Token_release(hero_slot_escape(&h1_t));
@@ -1125,7 +1127,7 @@ h_0opt_56c12c78 h_parse_group(h_parse_Parse *ph0_p) { HERO_NODEBUG h_0opt_56c12c
     t23 = h2_inner; h_parse_0Expr_retain(&t23); t24 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t23}; t34 = h10_own10; h10_own10 = t24; h_0opt_56c12c78_release(&t34); h3_ret0 = t24; goto hero_bb9; hero_bb7:
 #line 79
     t20 = h_parse_ERR_UNCLOSED_PAREN(); t35 = h11_own11; h11_own11 = t20; hero_str_decref(t35); t21 = HERO_STR_LIT(hero_str_6ebbfefc); hero_str_incref(t20); hero_str_incref(t21); t22 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t20, .hero_msg = t21}}; t36 = h12_own12; h12_own12 = t22; h_0opt_56c12c78_release(&t36); h3_ret0 = t22; goto hero_bb9; hero_bb8: goto hero_bb6; hero_bb9:
-#line 1129 "main.c"
+#line 1131 "main.c"
     t25 = h3_ret0;
     h_0opt_56c12c78_retain(&t25);
     h_0opt_56c12c78_release(hero_slot_escape(&h1_f0));
@@ -1162,7 +1164,7 @@ h_0opt_56c12c78 h_parse_term(h_parse_Parse *ph0_p) { HERO_NODEBUG h_0opt_56c12c7
     t39 = h3_children; hero_array_incref(t39); t40 = (h_parse_Expr){.hero_tag = h_parse_0Expr_tag_product, .hero_as.hero_c_product = {.f_children = t39}}; t54 = h14_own14; h14_own14 = t40; h_parse_0Expr_release(&t54); h_parse_0Expr_retain(&t40); t41 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t40}; t55 = h15_own15; h15_own15 = t41; h_0opt_56c12c78_release(&t55); h6_ret0 = t41; goto hero_bb13; hero_bb11:
 #line 93
     t37 = h2_first; h_parse_0Expr_retain(&t37); t38 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t37}; t56 = h16_own16; h16_own16 = t38; h_0opt_56c12c78_release(&t56); h6_ret0 = t38; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 1166 "main.c"
+#line 1168 "main.c"
     t42 = h6_ret0;
     h_0opt_56c12c78_retain(&t42);
     h_0opt_56c12c78_release(hero_slot_escape(&h1_f0));
@@ -1202,7 +1204,7 @@ h_0opt_56c12c78 h_parse_expression(h_parse_Parse *ph0_p) { HERO_NODEBUG h_0opt_5
     t39 = h3_children; hero_array_incref(t39); t40 = (h_parse_Expr){.hero_tag = h_parse_0Expr_tag_sum, .hero_as.hero_c_sum = {.f_children = t39}}; t54 = h14_own14; h14_own14 = t40; h_parse_0Expr_release(&t54); h_parse_0Expr_retain(&t40); t41 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t40}; t55 = h15_own15; h15_own15 = t41; h_0opt_56c12c78_release(&t55); h6_ret0 = t41; goto hero_bb13; hero_bb11:
 #line 106
     t37 = h2_first; h_parse_0Expr_retain(&t37); t38 = (h_0opt_56c12c78){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t37}; t56 = h16_own16; h16_own16 = t38; h_0opt_56c12c78_release(&t56); h6_ret0 = t38; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 1206 "main.c"
+#line 1208 "main.c"
     t42 = h6_ret0;
     h_0opt_56c12c78_retain(&t42);
     h_0opt_56c12c78_release(hero_slot_escape(&h1_f0));
@@ -1232,7 +1234,7 @@ h_0opt_56c12c78 h_parse_expression(h_parse_Parse *ph0_p) { HERO_NODEBUG h_0opt_5
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("main.hero", "main.apply", 41, 9); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 44
     t19 = h2_out;
-#line 1236 "main.c"
+#line 1238 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -1250,7 +1252,7 @@ h_0opt_56c12c78 h_parse_expression(h_parse_Parse *ph0_p) { HERO_NODEBUG h_0opt_5
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("main.hero", "main.reduce", 51, 9); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 54
     t18 = h3_acc;
-#line 1254 "main.c"
+#line 1256 "main.c"
     hero_array_release_at(&h4_xs0);
     return t18;
 }

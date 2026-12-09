@@ -173,12 +173,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7a4a137a, "the new cell reads ");
 HERO_STR_STATIC(hero_str_1a39e328, "the stale copy was given back, and the new cell's life ended with it");
 
-#line 182 "limitacopygivenbackaftercreuseditsaddressisnotcaught.c"
+#line 184 "limitacopygivenbackaftercreuseditsaddressisnotcaught.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -229,9 +231,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 235 "limitacopygivenbackaftercreuseditsaddressisnotcaught.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 237 "limitacopygivenbackaftercreuseditsaddressisnotcaught.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_limitacopygivenbackaftercreuseditsaddressisnotcaught_0Cell_eq(cell * const *hero_a, cell * const *hero_b);
@@ -260,7 +262,7 @@ void h_limitacopygivenbackaftercreuseditsaddressisnotcaught_main(void) { cell * 
     t5 = HERO_STR_LIT(hero_str_7a4a137a); t6 = h2_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-given-back-after-c-reused-its-address-is-not-caught.hero", "limit-a-copy-given-back-after-c-reused-its-address-is-not-caught.main", 26, 34}; hero_handle_alive_at(t6, "the argument `c` of `cell_value`", &hero_here); t7 = cell_value(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_value"); } hero_print_str(t5); hero_print_int(t7); hero_print_end();
     t8 = h1_kept; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-given-back-after-c-reused-its-address-is-not-caught.hero", "limit-a-copy-given-back-after-c-reused-its-address-is-not-caught.main", 27, 5}; { hero_handle_alive_at(t8, "the argument `c` of `cell_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "cell_close", ((void *)0), &hero_here); (void)cell_close(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_close"); if (hero_handle_ended(t8, hero_life_0_0) && h1_kept == t8) h1_kept = hero_handle_dead(); } }
     t9 = HERO_STR_LIT(hero_str_1a39e328); hero_print_str(t9); hero_print_end(); return;
-#line 264 "limitacopygivenbackaftercreuseditsaddressisnotcaught.c"
+#line 266 "limitacopygivenbackaftercreuseditsaddressisnotcaught.c"
 }
 HERO_TU_LOCAL _Bool h_limitacopygivenbackaftercreuseditsaddressisnotcaught_0Cell_eq(cell * const *hero_a, cell * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

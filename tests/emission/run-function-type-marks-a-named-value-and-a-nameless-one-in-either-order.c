@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_6e, "n");
 HERO_STR_STATIC(hero_str_3ee8, "zz");
 
-#line 57 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
+#line 59 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
 typedef int64_t (*h_0fn_51522a2e)(int64_t, HeroStr);
 typedef int64_t (*h_0fn_206b285f)(int64_t, HeroStr);
 typedef struct h_0opt_1d0b961c {
@@ -99,9 +101,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 105 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 107 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_1d0b961c_retain(const h_0opt_1d0b961c *hero_v);
@@ -127,7 +129,7 @@ void h_functiontypemarksanamedvalueandanamelessoneineitherorder_main(void);
 #line 6 "tests/golden/run/function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero"
 int64_t h_functiontypemarksanamedvalueandanamelessoneineitherorder_blank(int64_t h0_n, HeroStr h1_s) { HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG HeroStr t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h1_s; t3 = hero_str_len(t2); if (__builtin_add_overflow(t1, t3, &t4)) hero_panic_overflow_at("function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero", "function-type-marks-a-named-value-and-a-nameless-one-in-either-order.blank", 7, 12); return t4;
-#line 131 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
+#line 133 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
 }
 
 #line 9 "tests/golden/run/function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero"
@@ -143,13 +145,13 @@ void h_functiontypemarksanamedvalueandanamelessoneineitherorder_main(void) { h_0
     t44 = h4_k; t45 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero", "function-type-marks-a-named-value-and-a-nameless-one-in-either-order.main", 18, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t44, &t45, &hero_here); if (hero_found == ((void *)0)) { t46 = (h_0opt_1d0b961c){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t46 = (h_0opt_1d0b961c){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_func)(&t46.hero_as.hero_ok, hero_found); } } t68 = h12_own12; h12_own12 = t46; h_0opt_1d0b961c_release(&t68); t69 = h6_f1; h_0opt_1d0b961c_retain(&t46); h6_f1 = t46; h_0opt_1d0b961c_release(&t69); t47 = h6_f1; t48 = t47.hero_tag; t49 = ((__INT64_TYPE__)0); t50 = t48 == t49; if (t50) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 17
     t37 = h5_f0; t38 = t37.hero_as.hero_err;
-#line 147 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
+#line 149 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
     hero_panic_must_at(t38, "function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero", "function-type-marks-a-named-value-and-a-nameless-one-in-either-order.main", 17, 11);
     hero_unreachable();
 hero_bb3:
 #line 18 "tests/golden/run/function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero"
     t53 = h6_f1; t54 = t53.hero_as.hero_ok; t55 = ((__INT64_TYPE__)1); t56 = HERO_STR_LIT(hero_str_3ee8); t57 = t54(t55, t56); hero_print_int(t57); hero_print_end();
-#line 153 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
+#line 155 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
     hero_array_release_at(&h1_xs);
     hero_array_release_at(&h2_ys);
     hero_map_release_at(&h3_m);
@@ -166,7 +168,7 @@ hero_bb3:
 hero_bb4:
 #line 18 "tests/golden/run/function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero"
     t51 = h6_f1; t52 = t51.hero_as.hero_err;
-#line 170 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
+#line 172 "functiontypemarksanamedvalueandanamelessoneineitherorder.c"
     hero_panic_must_at(t52, "function-type-marks-a-named-value-and-a-nameless-one-in-either-order.hero", "function-type-marks-a-named-value-and-a-nameless-one-in-either-order.main", 18, 11);
     hero_unreachable();
 }

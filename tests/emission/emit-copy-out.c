@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "copyout.c"
+#line 55 "copyout.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "copyout.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "copyout.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -113,7 +115,7 @@ void h_copyout_count_down(int64_t *ph0_n, int64_t *ph1_seen) { HERO_NODEBUG int6
     t7 = (*ph0_n); t8 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("copy-out.hero", "copy-out.count_down", 13, 13); (*ph0_n) = t9;
 #line 15
     t10 = (*ph1_seen); t11 = ((__INT64_TYPE__)2); t12 = t10 > t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb3: goto hero_bb7; hero_bb4: goto hero_bb1; hero_bb5: goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7: return;
-#line 117 "copyout.c"
+#line 119 "copyout.c"
 }
 
 #line 18 "tests/golden/emit/copy-out.hero"
@@ -123,7 +125,7 @@ void h_copyout_main(void) { int64_t h0_n; int64_t h1_seen; HERO_NODEBUG int64_t 
     h_copyout_count_down(&h0_n, &h1_seen);
     t3 = h0_n; hero_print_int(t3); hero_print_end();
     t4 = h1_seen; hero_print_int(t4); hero_print_end(); return;
-#line 127 "copyout.c"
+#line 129 "copyout.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

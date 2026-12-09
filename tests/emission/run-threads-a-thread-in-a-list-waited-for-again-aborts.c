@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "threadsathreadinalistwaitedforagainaborts.c"
+#line 55 "threadsathreadinalistwaitedforagainaborts.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "threadsathreadinalistwaitedforagainaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "threadsathreadinalistwaitedforagainaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -127,13 +129,13 @@ void h_threadsathreadinalistwaitedforagainaborts_main(void);
 #line 6 "tests/golden/run/threads-a-thread-in-a-list-waited-for-again-aborts.hero"
 int64_t h_threadsathreadinalistwaitedforagainaborts_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.twice", 7, 12); return t3;
-#line 131 "threadsathreadinalistwaitedforagainaborts.c"
+#line 133 "threadsathreadinalistwaitedforagainaborts.c"
 }
 
 #line 9 "tests/golden/run/threads-a-thread-in-a-list-waited-for-again-aborts.hero"
 void h_threadsathreadinalistwaitedforagainaborts_main(void) { HERO_NODEBUG h_0opt_16d320dd h0_f0 = {0}, h1_f1 = {0}, h7_own7 = {0}, h8_own8 = {0}, t3, t4, t8, t10, t14, t15, t19, t21, t46, t47, t48, t49; HeroArrayHeader * h2_threads = {0}; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h9_own9 = {0}, *t23, *t24, *t27, *t30, *t38, *t42, *t50, *t51, *t52; HERO_NODEBUG int64_t h4_i0, t2, t5, t6, t11, t13, t16, t17, t22, t25, t26, t28, t31, t32, t33, t34, t35, t36, t37, t39, t40, t41, t43, t44, t45; int64_t h5_t; int64_t h6_which; HERO_NODEBUG h_0fn_48ac9712 t1, t12; HERO_NODEBUG _Bool t7, t18, t29; HERO_NODEBUG HeroFailure t9, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_threadsathreadinalistwaitedforagainaborts_twice; t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 10, 32}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t46 = h7_own7; h7_own7 = t3; h_0opt_16d320dd_release(&t46); t47 = h0_f0; h_0opt_16d320dd_retain(&t3); h0_f0 = t3; h_0opt_16d320dd_release(&t47); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; t12 = h_threadsathreadinalistwaitedforagainaborts_twice; t13 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 10, 56}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t12; hero_box->hero_fn = t12; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t13); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t14 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t14 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t48 = h8_own8; h8_own8 = t14; h_0opt_16d320dd_release(&t48); t49 = h1_f1; h_0opt_16d320dd_retain(&t14); h1_f1 = t14; h_0opt_16d320dd_release(&t49); t15 = h1_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2: t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 137 "threadsathreadinalistwaitedforagainaborts.c"
+#line 139 "threadsathreadinalistwaitedforagainaborts.c"
     hero_panic_must_at(t9, "threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 10, 32);
     hero_unreachable();
 hero_bb3:
@@ -143,7 +145,7 @@ hero_bb3:
     t24 = h2_threads; t52 = h3_xs0; hero_array_incref(t24); h3_xs0 = t24; hero_array_decref(t52); t25 = ((__INT64_TYPE__)0); h4_i0 = t25; goto hero_bb5; hero_bb4:
 #line 10
     t19 = h1_f1; t20 = t19.hero_as.hero_err;
-#line 147 "threadsathreadinalistwaitedforagainaborts.c"
+#line 149 "threadsathreadinalistwaitedforagainaborts.c"
     hero_panic_must_at(t20, "threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 10, 56);
     hero_unreachable();
 hero_bb5:
@@ -155,7 +157,7 @@ hero_bb5:
 #line 15
     t38 = h2_threads; t39 = ((void)(t38 == ((void *)0) ? ((void)hero_array_len(t38), hero_unreachable()) : (void)0), t38->len); t40 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t39, t40, &t41)) hero_panic_overflow_at("threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 15, 13); h6_which = t41;
     t42 = h2_threads; t43 = h6_which; t44 = ((void)((t42 == ((void *)0) || t43 < 0 || t43 >= t42->len) ? hero_panic_index_at(t42, t43, "threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 16, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t42) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t42 + 1))[t43]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-in-a-list-waited-for-again-aborts.hero", "threads-a-thread-in-a-list-waited-for-again-aborts.main", 16, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t44, &hero_here); t45 = *(int64_t *)__builtin_memset(&t45, 0, sizeof t45); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t45); hero_thread_box_free(hero_box); } hero_print_int(t45); hero_print_end();
-#line 159 "threadsathreadinalistwaitedforagainaborts.c"
+#line 161 "threadsathreadinalistwaitedforagainaborts.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f1));
     hero_array_release_at(&h2_threads);

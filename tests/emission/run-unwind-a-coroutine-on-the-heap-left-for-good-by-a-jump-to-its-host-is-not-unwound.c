@@ -173,13 +173,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_68c6c2a6, "answer ran for ");
 HERO_STR_STATIC(hero_str_168233bf, "left: ");
 HERO_STR_STATIC(hero_str_25322baa, "result ");
 
-#line 183 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
+#line 185 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -235,9 +237,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 241 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 243 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -361,7 +363,7 @@ int64_t h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_leave
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", "unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.leave", 23, 5}; (void)hero_ccd_h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_sw_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sw_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", "unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.leave", 24, 5}; (void)hero_ccd_h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_esc_leave(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "esc_leave"); hero_unwind_returned(__builtin_frame_address(0)); }
     t1 = h0_k; return t1;
-#line 365 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
+#line 367 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_leave);
@@ -384,7 +386,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 int64_t h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_answer(int64_t h0_n) { hero_thread_guard("unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", "unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.answer", 29, 12); return t5;
-#line 388 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
+#line 390 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_answer);
@@ -408,7 +410,7 @@ void h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_main(voi
     t1 = ((__INT64_TYPE__)0); t2 = h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_leave; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", "unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.main", 32, 5}; (void)hero_ccd_h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_sw_start(t1, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sw_start"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = HERO_STR_LIT(hero_str_168233bf); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", "unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.main", 33, 21}; t5 = hero_ccd_h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_esc_resume(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "esc_resume"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t3); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_25322baa); t7 = h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_answer; t8 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", "unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.main", 34, 22}; t9 = hero_ccd_h_unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound_esc_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "esc_call"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t9); hero_print_end(); return;
-#line 412 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
+#line 414 "unwindacoroutineontheheapleftforgoodbyajumptoitshostisnotunwound.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

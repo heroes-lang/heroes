@@ -173,12 +173,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1999f9, "add");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 182 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 184 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_Holder {
     box * f_box;
@@ -245,9 +247,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 251 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 253 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_0Box_eq(box * const *hero_a, box * const *hero_b);
@@ -346,7 +348,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_functiontypemarksavaluetak
 #line 19 "tests/golden/run/function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero"
 int64_t h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_plus(int64_t h0_n) { hero_thread_guard("functiontypemarksavaluetakingarecordholdingahandlehasnothunk.plus"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.plus", 20, 12); return t3;
-#line 350 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 352 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_plus);
@@ -368,13 +370,13 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 22 "tests/golden/run/function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero"
 void h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_add(int64_t *ph0_total, h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_Holder h1_h) { hero_thread_guard("functiontypemarksavaluetakingarecordholdingahandlehasnothunk.add"); HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG box *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_total); t2 = h1_h.f_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.add", 23, 21}; hero_handle_alive_at(t2, "the argument `b` of `box_value`", &hero_here); t3 = hero_ccd_h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_box_value(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "box_value"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t1, t3, &t4)) hero_panic_overflow_at("function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.add", 23, 13); (*ph0_total) = t4; return;
-#line 372 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 374 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
 }
 
 #line 25 "tests/golden/run/function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero"
 int64_t h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_show(h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_Holder h0_h) { hero_thread_guard("functiontypemarksavaluetakingarecordholdingahandlehasnothunk.show"); HERO_NODEBUG box *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_h.f_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.show", 26, 12}; hero_handle_alive_at(t1, "the argument `b` of `box_value`", &hero_here); t2 = hero_ccd_h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_box_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "box_value"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 378 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 380 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
 }
 
 #line 28 "tests/golden/run/function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero"
@@ -385,7 +387,7 @@ void h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_main(void) {
     t7 = h2_handlers; t8 = HERO_STR_LIT(hero_str_1999f9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.main", 32, 5}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t7, &t8, &hero_here); if (hero_found == ((void *)0)) { t9 = (h_0opt_360449d4){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t9 = (h_0opt_360449d4){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_func)(&t9.hero_as.hero_ok, hero_found); } } t33 = h6_own6; h6_own6 = t9; h_0opt_360449d4_release(&t33); t34 = h3_f0; h_0opt_360449d4_retain(&t9); h3_f0 = t9; h_0opt_360449d4_release(&t34); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb1; else goto hero_bb2; hero_bb1: t16 = h3_f0; t17 = t16.hero_as.hero_ok; t18 = h0_h; t17(&h1_total, t18);
     t19 = h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_show; t20 = hero_array_new(&hero_desc_func, 1); hero_array_push_owned(&t20, &t19); t35 = h7_own7; h7_own7 = t20; hero_array_decref(t35); t36 = h4_readers; hero_array_incref(t20); h4_readers = t20; hero_array_decref(t36);
     t21 = h1_total; t22 = HERO_STR_LIT(hero_str_20); t23 = h4_readers; t24 = ((__INT64_TYPE__)0); t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.main", 34, 23) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(h_0fn_560133cf) ? hero_unreachable() : (void)0), ((h_0fn_560133cf const *)(const void *)(t23 + 1))[t24]); t26 = h0_h; t27 = t25(t26); t28 = HERO_STR_LIT(hero_str_20); t29 = h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_plus; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.main", 34, 43}; t30 = hero_ccd_h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_call_twice((h_0fn_48ac9712)hero_callback_of((void (*)(void))t29)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_twice"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t21); hero_print_str(t22); hero_print_int(t27); hero_print_str(t28); hero_print_int(t30); hero_print_end();
-#line 389 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 391 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
     hero_map_release_at(&h2_handlers);
     h_0opt_360449d4_release(hero_slot_escape(&h3_f0));
     hero_array_release_at(&h4_readers);
@@ -396,7 +398,7 @@ void h_functiontypemarksavaluetakingarecordholdingahandlehasnothunk_main(void) {
 hero_bb2:
 #line 32 "tests/golden/run/function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero"
     t14 = h3_f0; t15 = t14.hero_as.hero_err;
-#line 400 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
+#line 402 "functiontypemarksavaluetakingarecordholdingahandlehasnothunk.c"
     hero_panic_must_at(t15, "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.hero", "function-type-marks-a-value-taking-a-record-holding-a-handle-has-no-thunk.main", 32, 5);
     hero_unreachable();
 }

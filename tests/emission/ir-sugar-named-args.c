@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "sugarnamedargs.c"
+#line 55 "sugarnamedargs.c"
 typedef struct h_sugarnamedargs_Point {
     int64_t f_x;
     int64_t f_y;
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "sugarnamedargs.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "sugarnamedargs.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_sugarnamedargs_0Point_eq(const h_sugarnamedargs_Point *hero_a, const h_sugarnamedargs_Point *hero_b);
@@ -117,19 +119,19 @@ void h_sugarnamedargs_main(void);
 #line 9 "tests/golden/ir/sugar-named-args.hero"
 h_sugarnamedargs_Point h_sugarnamedargs_moved(h_sugarnamedargs_Point h0_p, int64_t h1_by) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG h_sugarnamedargs_Point t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_x; t2 = h1_by; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("sugar-named-args.hero", "sugar-named-args.moved", 10, 21); t4 = h0_p.f_y; t5 = (h_sugarnamedargs_Point){.f_x = t3, .f_y = t4}; return t5;
-#line 121 "sugarnamedargs.c"
+#line 123 "sugarnamedargs.c"
 }
 
 #line 12 "tests/golden/ir/sugar-named-args.hero"
 int64_t h_sugarnamedargs_copy_between(int64_t h0_from, int64_t h1_to) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_to; t2 = h0_from; if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("sugar-named-args.hero", "sugar-named-args.copy_between", 13, 12); return t3;
-#line 127 "sugarnamedargs.c"
+#line 129 "sugarnamedargs.c"
 }
 
 #line 15 "tests/golden/ir/sugar-named-args.hero"
 void h_sugarnamedargs_main(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)4); t3 = h_sugarnamedargs_copy_between(t1, t2); hero_print_int(t3); hero_print_end(); return;
-#line 133 "sugarnamedargs.c"
+#line 135 "sugarnamedargs.c"
 }
 HERO_TU_LOCAL _Bool h_sugarnamedargs_0Point_eq(const h_sugarnamedargs_Point *hero_a, const h_sugarnamedargs_Point *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

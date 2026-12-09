@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_d3dd7e7, "bk: ");
 
-#line 165 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
+#line 167 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -213,9 +215,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 221 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -277,7 +279,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2919atimerwhoseha
     t11 = h2_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.answer", 27, 13); h2_i = t13; goto hero_bb1; hero_bb3:
 #line 29
     t14 = h0_n; t15 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.answer", 29, 12); t17 = h1_rows; t18 = ((void)(t17 == ((void *)0) ? ((void)hero_array_len(t17), hero_unreachable()) : (void)0), t17->len); if (__builtin_add_overflow(t16, t18, &t19)) hero_panic_overflow_at("fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.answer", 29, 12); t20 = ((__INT64_TYPE__)64); if (__builtin_sub_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.answer", 29, 12);
-#line 281 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
+#line 283 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
     hero_array_release_at(&h1_rows);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);
@@ -303,7 +305,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 31 "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero"
 void h_fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_d3dd7e7); t2 = ((__INT64_TYPE__)14); t3 = h_fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.main", 32, 19}; t4 = hero_ccd_h_fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused_bk_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "bk_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 307 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
+#line 309 "fixedbugs2919atimerwhosehandleronthealternatestackpreemptsboostcoroutinesandtheschedulerrecoversbyalocaljumpisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

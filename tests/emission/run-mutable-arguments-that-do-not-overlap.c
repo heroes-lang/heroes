@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "mutableargumentsthatdonotoverlap.c"
+#line 55 "mutableargumentsthatdonotoverlap.c"
 typedef struct h_mutableargumentsthatdonotoverlap_P {
     int64_t f_x;
     int64_t f_y;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "mutableargumentsthatdonotoverlap.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "mutableargumentsthatdonotoverlap.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_mutableargumentsthatdonotoverlap_0P_eq(const h_mutableargumentsthatdonotoverlap_P *hero_a, const h_mutableargumentsthatdonotoverlap_P *hero_b);
@@ -141,7 +143,7 @@ void h_mutableargumentsthatdonotoverlap_main(void);
 void h_mutableargumentsthatdonotoverlap_shift(int64_t *ph0_a, int64_t *ph1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_a); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("mutable-arguments-that-do-not-overlap.hero", "mutable-arguments-that-do-not-overlap.shift", 21, 9); (*ph0_a) = t3;
     t4 = (*ph1_b); t5 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("mutable-arguments-that-do-not-overlap.hero", "mutable-arguments-that-do-not-overlap.shift", 22, 9); (*ph1_b) = t6; return;
-#line 145 "mutableargumentsthatdonotoverlap.c"
+#line 147 "mutableargumentsthatdonotoverlap.c"
 }
 
 #line 24 "tests/golden/run/mutable-arguments-that-do-not-overlap.hero"
@@ -186,7 +188,7 @@ void h_mutableargumentsthatdonotoverlap_main(void) { h_mutableargumentsthatdonot
     h_mutableargumentsthatdonotoverlap_shift(&h6_u, &h7_v);
     t61 = h6_u; hero_print_int(t61); hero_print_end();
     t62 = h7_v; hero_print_int(t62); hero_print_end();
-#line 190 "mutableargumentsthatdonotoverlap.c"
+#line 192 "mutableargumentsthatdonotoverlap.c"
     hero_array_release_at(&h2_xs);
     hero_array_release_at(&h3_ys);
     hero_array_release_at(&h5_ps);

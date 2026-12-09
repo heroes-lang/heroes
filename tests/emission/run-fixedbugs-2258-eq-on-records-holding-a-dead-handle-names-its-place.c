@@ -168,11 +168,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6ec3571b, "b == c: ");
 
-#line 176 "fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace.c"
+#line 178 "fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace.c"
 typedef struct h_fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace_Box {
     outer * f_h;
 } h_fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace_Box;
@@ -227,9 +229,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 235 "fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace_0Outer_eq(outer * const *hero_a, outer * const *hero_b);
@@ -258,7 +260,7 @@ void h_fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace_main(void) { h_fi
     t7 = h0_b.f_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-records-holding-a-dead-handle-names-its-place.hero", "fixedbugs-2258-eq-on-records-holding-a-dead-handle-names-its-place.main", 20, 5}; { hero_handle_alive_at(t7, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "release", ((void *)0), &hero_here); (void)release(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t7, hero_life_0_0) && h0_b.f_h == t7) h0_b.f_h = hero_handle_dead(); } }
     t8 = HERO_STR_LIT(hero_str_6ec3571b); t9 = h0_b; t10 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-records-holding-a-dead-handle-names-its-place.hero", "fixedbugs-2258-eq-on-records-holding-a-dead-handle-names-its-place.main", 21, 23}; hero_handle_eq_from(&hero_here); t11 = h_fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace_0Box_eq(&t9, &t10); hero_handle_eq_from(((void *)0)); } hero_print_str(t8); hero_print_bool(t11); hero_print_end();
     t12 = h1_c.f_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-records-holding-a-dead-handle-names-its-place.hero", "fixedbugs-2258-eq-on-records-holding-a-dead-handle-names-its-place.main", 22, 5}; { hero_handle_alive_at(t12, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t12, "release", ((void *)0), &hero_here); (void)release(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t12, hero_life_0_0) && h1_c.f_h == t12) h1_c.f_h = hero_handle_dead(); } } return;
-#line 262 "fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace.c"
+#line 264 "fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2258eqonrecordsholdingadeadhandlenamesitsplace_0Outer_eq(outer * const *hero_a, outer * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

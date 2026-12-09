@@ -198,7 +198,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_60181f24, "room ");
 HERO_STR_STATIC(hero_str_51ebcf75, ": two records right: ");
@@ -263,9 +265,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 269 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 271 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_0UD2_eq(const struct UD2 *hero_a, const struct UD2 *hero_b);
@@ -378,7 +380,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913callbackswhos
 #line 28 "tests/golden/run/fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero"
 struct UD2 h_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_pair(struct UD2 h0_r, struct UF2 h1_f) { hero_thread_guard("fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.pair"); HERO_NODEBUG double t1, t2, t4, t5, t7, t8; HERO_NODEBUG float t3, t6; HERO_NODEBUG struct UD2 t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.a; t2 = h0_r.b; t3 = h1_f.a; t4 = hero_f32_to_f64(t3); t5 = t2 + t4; t6 = h1_f.b; t7 = hero_f32_to_f64(t6); t8 = t5 + t7; t9 = (struct UD2){.a = t1, .b = t8}; return t9;
-#line 382 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
+#line 384 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_pair);
@@ -401,7 +403,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 31 "tests/golden/run/fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero"
 struct UD2 h_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_late(double h0_d0, double h1_d1, double h2_d2, double h3_d3, double h4_d4, double h5_d5, double h6_d6, double h7_d7, struct UD2 h8_r) { hero_thread_guard("fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.late"); HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18; HERO_NODEBUG struct UD2 t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h8_r.a; t2 = h0_d0; t3 = t1 + t2; t4 = h1_d1; t5 = t3 + t4; t6 = h2_d2; t7 = t5 + t6; t8 = h3_d3; t9 = t7 + t8; t10 = h4_d4; t11 = t9 + t10; t12 = h5_d5; t13 = t11 + t12; t14 = h6_d6; t15 = t13 + t14; t16 = h7_d7; t17 = t15 + t16; t18 = h8_r.b; t19 = (struct UD2){.a = t17, .b = t18}; return t19;
-#line 405 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
+#line 407 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_late);
@@ -459,7 +461,7 @@ void h_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingb
     t45 = HERO_STR_LIT(hero_str_4a8dea51); t46 = h5_room; t47 = HERO_STR_LIT(hero_str_65b9f543); t48 = h_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_late; t49 = ((__INT64_TYPE__)21); t50 = h5_room; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.main", 47, 58}; t51 = hero_ccd_h_fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright_un_late_unknown((h_0fn_c1e1a06)hero_callback_of((void (*)(void))t48), t49, t50); if (hero_c_watched != 0) hero_c_returned(&hero_here, "un_late_unknown"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t45); hero_print_int(t46); hero_print_str(t47); hero_print_int(t51); hero_print_end(); goto hero_bb7; hero_bb7:
 #line 46
     t52 = h4_i1; t53 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t52, t53, &t54)) hero_panic_overflow_at("fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.main", 46, 9); h4_i1 = t54; goto hero_bb5; hero_bb8:
-#line 463 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
+#line 465 "fixedbugs2913callbackswhosectypesdonotcounttheirstackedbyteswritenothingbelowandarehandedthemright.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h3_xs1);
     hero_array_release_at(&h6_own6);

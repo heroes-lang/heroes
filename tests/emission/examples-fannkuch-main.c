@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_515417d6, "Pfannkuchen(");
 HERO_STR_STATIC(hero_str_586ee4a, ") = ");
 
-#line 56 "main.c"
+#line 58 "main.c"
 typedef struct h_main_Fannkuch {
     int64_t f_checksum;
     int64_t f_max_flips;
@@ -101,9 +103,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 107 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 109 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Fannkuch_eq(const h_main_Fannkuch *hero_a, const h_main_Fannkuch *hero_b);
@@ -144,7 +146,7 @@ int64_t h_main_flips(HeroArrayHeader * h0_order) { HeroArrayHeader * h1_work = {
     t9 = h1_work; t10 = ((__INT64_TYPE__)0); t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "main.hero", "main.flips", 79, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t9 + 1))[t10]); h4_high = t11; goto hero_bb4; hero_bb3:
 #line 90
     t33 = h2_done;
-#line 148 "main.c"
+#line 150 "main.c"
     hero_array_release_at(&h1_work);
     return t33;
 hero_bb4:
@@ -157,7 +159,7 @@ hero_bb4:
     t27 = h4_high; t28 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t27, t28, &t29)) hero_panic_overflow_at("main.hero", "main.flips", 86, 20); h4_high = t29; goto hero_bb4; hero_bb6:
 #line 88
     t30 = h2_done; t31 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t30, t31, &t32)) hero_panic_overflow_at("main.hero", "main.flips", 88, 16); h2_done = t32; goto hero_bb1;
-#line 161 "main.c"
+#line 163 "main.c"
 }
 
 #line 94 "examples/fannkuch/main.hero"
@@ -172,7 +174,7 @@ h_main_Walk h_main_start(int64_t h0_n) { HeroArrayHeader * h1_order = {0}; HeroA
     t13 = h3_i; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("main.hero", "main.start", 102, 13); h3_i = t15; goto hero_bb1; hero_bb3:
 #line 104
     t16 = h1_order; t17 = h2_left; t18 = h0_n; t19 = false; hero_array_incref(t16); hero_array_incref(t17); t20 = (h_main_Walk){.f_order = t16, .f_left = t17, .f_at = t18, .f_ended = t19}; t25 = h6_own6; h6_own6 = t20; h_main_0Walk_release(&t25);
-#line 176 "main.c"
+#line 178 "main.c"
     h_main_0Walk_retain(&t20);
     hero_array_release_at(&h1_order);
     hero_array_release_at(&h2_left);
@@ -187,7 +189,7 @@ void h_main_reset(h_main_Walk *ph0_w) { HERO_NODEBUG int64_t t1, t2, t4, t5, t6,
     t1 = (*ph0_w).f_at; t2 = ((__INT64_TYPE__)1); t3 = t1 != t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t4 = (*ph0_w).f_at; t5 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t4, t5, &t6)) hero_panic_overflow_at("main.hero", "main.reset", 111, 16); t7 = (*ph0_w).f_at; { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*ph0_w).f_left); if (*hero_slot == ((void *)0) || t6 < 0 || t6 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t6, "main.hero", "main.reset", 111, 9); hero_array_set(hero_slot, t6, &t7); }
     t8 = (*ph0_w).f_at; t9 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t8, t9, &t10)) hero_panic_overflow_at("main.hero", "main.reset", 112, 16); (*ph0_w).f_at = t10; goto hero_bb1; hero_bb3: return;
-#line 191 "main.c"
+#line 193 "main.c"
 }
 
 #line 118 "examples/fannkuch/main.hero"
@@ -210,7 +212,7 @@ void h_main_advance(h_main_Walk *ph0_w) { int64_t h1_head; int64_t h2_i; HERO_NO
     t31 = (*ph0_w).f_left; t32 = (*ph0_w).f_at; t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "main.hero", "main.advance", 133, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t31 + 1))[t32]); t34 = ((__INT64_TYPE__)0); t35 = t33 > t34; if (t35) goto hero_bb11; else goto hero_bb12; hero_bb10:
 #line 135
     t36 = (*ph0_w).f_at; t37 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t36, t37, &t38)) hero_panic_overflow_at("main.hero", "main.advance", 135, 16); (*ph0_w).f_at = t38; goto hero_bb1; hero_bb11: goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13: return;
-#line 214 "main.c"
+#line 216 "main.c"
 }
 
 #line 140 "examples/fannkuch/main.hero"
@@ -227,7 +229,7 @@ h_main_Fannkuch h_main_fannkuch(int64_t h0_n) { h_main_Walk h1_w = {0}; int64_t 
     t10 = h5_count; t11 = h3_max_flips; t12 = t10 > t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 160
     t28 = h2_checksum; t29 = h3_max_flips; t30 = h4_visited; t31 = (h_main_Fannkuch){.f_checksum = t28, .f_max_flips = t29, .f_visited = t30};
-#line 231 "main.c"
+#line 233 "main.c"
     h_main_0Walk_release(hero_slot_escape(&h1_w));
     h_main_0Walk_release(hero_slot_escape(&h6_own6));
     return t31;
@@ -243,7 +245,7 @@ hero_bb4:
     t19 = h2_checksum; t20 = h5_count; if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("main.hero", "main.fannkuch", 154, 24); h2_checksum = t21; goto hero_bb7; hero_bb9:
 #line 156
     t22 = h2_checksum; t23 = h5_count; if (__builtin_sub_overflow(t22, t23, &t24)) hero_panic_overflow_at("main.hero", "main.fannkuch", 156, 24); h2_checksum = t24; goto hero_bb7;
-#line 247 "main.c"
+#line 249 "main.c"
 }
 
 #line 163 "examples/fannkuch/main.hero"
@@ -256,7 +258,7 @@ int64_t h_main_factorial(int64_t h0_n) { int64_t h1_out; int64_t h2_i; HERO_NODE
     t9 = h2_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("main.hero", "main.factorial", 169, 13); h2_i = t11; goto hero_bb1; hero_bb3:
 #line 171
     t12 = h1_out; return t12;
-#line 260 "main.c"
+#line 262 "main.c"
 }
 
 #line 175 "examples/fannkuch/main.hero"
@@ -265,7 +267,7 @@ void h_main_main(void) { int64_t h0_n; h_main_Fannkuch h1_said; HERO_NODEBUG int
     t2 = h0_n; t3 = h_main_fannkuch(t2); h1_said = t3;
     t4 = h1_said.f_checksum; hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_515417d6); t6 = h0_n; t7 = HERO_STR_LIT(hero_str_586ee4a); t8 = h1_said.f_max_flips; hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_end(); return;
-#line 269 "main.c"
+#line 271 "main.c"
 }
 
 #line 267 "examples/fannkuch/main.hero"
@@ -278,7 +280,7 @@ HeroArrayHeader * h_main_shown(HeroArrayHeader * h0_numbers) { HeroArrayHeader *
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("main.hero", "main.shown", 270, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 273
     t18 = h1_out;
-#line 282 "main.c"
+#line 284 "main.c"
     hero_array_incref(t18);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);

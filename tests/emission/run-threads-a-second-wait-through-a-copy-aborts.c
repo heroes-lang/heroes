@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "threadsasecondwaitthroughacopyaborts.c"
+#line 55 "threadsasecondwaitthroughacopyaborts.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "threadsasecondwaitthroughacopyaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "threadsasecondwaitthroughacopyaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -127,7 +129,7 @@ void h_threadsasecondwaitthroughacopyaborts_main(void);
 #line 5 "tests/golden/run/threads-a-second-wait-through-a-copy-aborts.hero"
 int64_t h_threadsasecondwaitthroughacopyaborts_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("threads-a-second-wait-through-a-copy-aborts.hero", "threads-a-second-wait-through-a-copy-aborts.twice", 6, 12); return t3;
-#line 131 "threadsasecondwaitthroughacopyaborts.c"
+#line 133 "threadsasecondwaitthroughacopyaborts.c"
 }
 
 #line 8 "tests/golden/run/threads-a-second-wait-through-a-copy-aborts.hero"
@@ -136,14 +138,14 @@ void h_threadsasecondwaitthroughacopyaborts_main(void) { HERO_NODEBUG h_0opt_16d
     t12 = h1_t; h2_copy = t12;
     t13 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-second-wait-through-a-copy-aborts.hero", "threads-a-second-wait-through-a-copy-aborts.main", 11, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t13, &hero_here); t14 = *(int64_t *)__builtin_memset(&t14, 0, sizeof t14); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t14); hero_thread_box_free(hero_box); } hero_print_int(t14); hero_print_end();
     t15 = h2_copy; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-second-wait-through-a-copy-aborts.hero", "threads-a-second-wait-through-a-copy-aborts.main", 12, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t15, &hero_here); t16 = *(int64_t *)__builtin_memset(&t16, 0, sizeof t16); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t16); hero_thread_box_free(hero_box); } hero_print_int(t16); hero_print_end();
-#line 140 "threadsasecondwaitthroughacopyaborts.c"
+#line 142 "threadsasecondwaitthroughacopyaborts.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h3_own3));
     return;
 hero_bb2:
 #line 9 "tests/golden/run/threads-a-second-wait-through-a-copy-aborts.hero"
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 147 "threadsasecondwaitthroughacopyaborts.c"
+#line 149 "threadsasecondwaitthroughacopyaborts.c"
     hero_panic_must_at(t9, "threads-a-second-wait-through-a-copy-aborts.hero", "threads-a-second-wait-through-a-copy-aborts.main", 9, 9);
     hero_unreachable();
 }

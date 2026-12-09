@@ -210,7 +210,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -259,9 +261,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 265 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 267 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b);
@@ -304,7 +306,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 14 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void) {
-#line 308 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 310 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_B), "heroes-ffi-return E_B i32");
     _Static_assert(__builtin_constant_p(E_B), "heroes-ffi-const E_B");
 #pragma clang diagnostic push
@@ -316,7 +318,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 14 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_B;
-#line 320 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 322 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -334,7 +336,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void) {
 
 #line 15 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_NEXT(void) {
-#line 338 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 340 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_NEXT), "heroes-ffi-return E_NEXT i32");
     _Static_assert(__builtin_constant_p(E_NEXT), "heroes-ffi-const E_NEXT");
 #pragma clang diagnostic push
@@ -346,7 +348,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_NEXT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_NEXT;
-#line 350 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 352 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -364,7 +366,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_NEXT(void) {
 
 #line 16 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_SIZE(void) {
-#line 368 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 370 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_SIZE), "heroes-ffi-return E_SIZE i32");
     _Static_assert(__builtin_constant_p(E_SIZE), "heroes-ffi-const E_SIZE");
 #pragma clang diagnostic push
@@ -376,7 +378,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_SIZE(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_SIZE;
-#line 380 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 382 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -394,7 +396,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_SIZE(void) {
 
 #line 17 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_OFF(void) {
-#line 398 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 400 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_OFF), "heroes-ffi-return E_OFF i32");
     _Static_assert(__builtin_constant_p(E_OFF), "heroes-ffi-const E_OFF");
 #pragma clang diagnostic push
@@ -406,7 +408,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_OFF(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_OFF;
-#line 410 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 412 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -424,7 +426,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_OFF(void) {
 
 #line 18 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_30(void) {
-#line 428 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 430 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_30), "heroes-ffi-return E_30 i32");
     _Static_assert(__builtin_constant_p(E_30), "heroes-ffi-const E_30");
 #pragma clang diagnostic push
@@ -436,7 +438,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_30(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_30;
-#line 440 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 442 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -454,7 +456,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_30(void) {
 
 #line 19 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_FDIV(void) {
-#line 458 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 460 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_FDIV), "heroes-ffi-return E_FDIV i32");
     _Static_assert(__builtin_constant_p(E_FDIV), "heroes-ffi-const E_FDIV");
 #pragma clang diagnostic push
@@ -466,7 +468,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_FDIV(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_FDIV;
-#line 470 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 472 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -484,7 +486,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_FDIV(void) {
 
 #line 20 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FROME(void) {
-#line 488 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 490 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(S_FROME), "heroes-ffi-return S_FROME i32");
     _Static_assert(__builtin_constant_p(S_FROME), "heroes-ffi-const S_FROME");
 #pragma clang diagnostic push
@@ -496,7 +498,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FROME(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_FROME;
-#line 500 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 502 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -514,7 +516,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FROME(void) {
 
 #line 21 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 uint32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_WRAP(void) {
-#line 518 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 520 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_U32(S_WRAP), "heroes-ffi-return S_WRAP u32");
     _Static_assert(__builtin_constant_p(S_WRAP), "heroes-ffi-const S_WRAP");
 #pragma clang diagnostic push
@@ -526,7 +528,7 @@ uint32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_WRAP(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_WRAP;
-#line 530 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 532 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -544,7 +546,7 @@ uint32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_WRAP(void) {
 
 #line 22 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_NEGOK(void) {
-#line 548 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 550 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(S_NEGOK), "heroes-ffi-return S_NEGOK i32");
     _Static_assert(__builtin_constant_p(S_NEGOK), "heroes-ffi-const S_NEGOK");
 #pragma clang diagnostic push
@@ -556,7 +558,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_NEGOK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 22 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_NEGOK;
-#line 560 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 562 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -574,12 +576,12 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_NEGOK(void) {
 
 #line 23 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 double h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FOK(void) {
-#line 578 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 580 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_F64(S_FOK), "heroes-ffi-return S_FOK f64");
     _Static_assert(__builtin_constant_p(S_FOK), "heroes-ffi-const S_FOK");
 #line 23 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_FOK;
-#line 583 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 585 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -596,7 +598,7 @@ double h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FOK(void) {
 
 #line 24 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_BCPV(void) {
-#line 600 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 602 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(S_BCPV), "heroes-ffi-return S_BCPV i32");
     _Static_assert(__builtin_constant_p(S_BCPV), "heroes-ffi-const S_BCPV");
 #pragma clang diagnostic push
@@ -608,7 +610,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_BCPV(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 24 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_BCPV;
-#line 612 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 614 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -626,7 +628,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_BCPV(void) {
 
 #line 25 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_R_OK(void) {
-#line 630 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 632 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -638,7 +640,7 @@ struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_R_OK(void) {
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 25 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     static struct pt hero_constant_value = R_OK;
-#line 642 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 644 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
     return hero_constant_value;
 }
@@ -657,7 +659,7 @@ struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_R_OK(void) {
 
 #line 26 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_M_ROBJ_OK(void) {
-#line 661 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 663 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -669,7 +671,7 @@ struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_M_ROBJ_OK(void) {
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 26 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     static struct pt hero_constant_value = M_ROBJ_OK;
-#line 673 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 675 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
     return hero_constant_value;
 }
@@ -704,7 +706,7 @@ void h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_main(void) { struct pt h
     t14 = h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_M_ROBJ_OK(); h1_o = t14; hero_pad_fill(&h1_o, sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0);
     t15 = h1_o.x; hero_print_int(t15); hero_print_end();
     t16 = h1_o.y; hero_print_int(t16); hero_print_end(); return;
-#line 708 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 710 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b) {
     if (!(hero_a->x == hero_b->x)) return false;

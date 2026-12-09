@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_fab1332, "type");
 HERO_STR_STATIC(hero_str_69, "i");
 HERO_STR_STATIC(hero_str_6b, "k");
 
-#line 57 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 59 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -185,37 +187,37 @@ HERO_TU_LOCAL h_0fn_48ac9712 h_fixedbugs541anargumentwithnotypeofitsowntakesonef
 #line 91 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_double(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.double", 92, 12); return t3;
-#line 189 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 191 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 94 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 uint8_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_less(uint8_t h0_x) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__UINT64_TYPE__)100); if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.less", 95, 12); return t3;
-#line 195 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 197 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 97 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 uint8_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_add(uint8_t h0_acc, uint8_t h1_item) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.add", 98, 12); return t3;
-#line 201 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 203 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 100 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_count(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); return t2;
-#line 207 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 209 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 103 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 uint8_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_times_two(uint8_t h0_x) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__UINT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.times_two", 104, 12); return t3;
-#line 213 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 215 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 106 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_value(h_0opt_e201354 h0_n) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, t1, t2, t6, t10; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t8, t9; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t10 = h1_f0; h_0opt_e201354_retain(&t1); h1_f0 = t1; h_0opt_e201354_release(&t10); t2 = h1_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t6 = h1_f0; t7 = t6.hero_as.hero_ok; h2_r0 = t7; goto hero_bb3; hero_bb2: t8 = ((__INT64_TYPE__)0); h2_r0 = t8; goto hero_bb3; hero_bb3: t9 = h2_r0;
-#line 219 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 221 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     return t9;
 }
@@ -223,7 +225,7 @@ int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_value(h_0o
 #line 109 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 HeroStr h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_shown(uint8_t h0_v) { HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t3; HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t2 = hero_int_to_str(t1); t3 = h1_own1; h1_own1 = t2; hero_str_decref(t3);
-#line 227 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 229 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_str_incref(t2);
     hero_str_release_at(&h1_own1);
     return t2;
@@ -232,13 +234,13 @@ HeroStr h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_shown(uint
 #line 112 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_wide(uint8_t h0_v) { HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; hero_print_int(t1); hero_print_end(); return;
-#line 236 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 238 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 115 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 uint8_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_declared(void) { HERO_NODEBUG uint8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)250); t2 = ((__UINT64_TYPE__)1); t3 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_3c17(t1, t2); return t3;
-#line 242 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 244 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 118 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
@@ -256,7 +258,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_fourteen(void
     t39 = h1_y; t40 = ((__INT64_TYPE__)2); t41 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t40}; t99 = h17_own17; h17_own17 = t41; h_0opt_e201354_release(&t99); t42 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_e201354(t39, t41); t100 = h18_own18; h18_own18 = t42; h_0opt_e201354_release(&t100); t101 = h6_f1; h_0opt_e201354_retain(&t42); h6_f1 = t42; h_0opt_e201354_release(&t101); t43 = h6_f1; t44 = t43.hero_tag; t45 = ((__INT64_TYPE__)0); t46 = t44 == t45; if (t46) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 128
     t35 = h5_f0; t36 = t35.hero_as.hero_err;
-#line 260 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 262 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_panic_must_at(t36, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.fourteen", 128, 11);
     hero_unreachable();
 hero_bb3:
@@ -265,7 +267,7 @@ hero_bb3:
     t51 = h1_y; t52 = HERO_STR_LIT(hero_str_69); t53 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0wanted_1b9a87(t52); t102 = h19_own19; h19_own19 = t53; h_0opt_e201354_release(&t102); t54 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_e201354(t51, t53); t103 = h20_own20; h20_own20 = t54; h_0opt_e201354_release(&t103); t104 = h7_f2; h_0opt_e201354_retain(&t54); h7_f2 = t54; h_0opt_e201354_release(&t104); t55 = h7_f2; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)0); t58 = t56 == t57; if (t58) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 129
     t47 = h6_f1; t48 = t47.hero_as.hero_err;
-#line 269 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 271 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_panic_must_at(t48, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.fourteen", 129, 11);
     hero_unreachable();
 hero_bb5:
@@ -278,7 +280,7 @@ hero_bb5:
     t76 = ((__INT64_TYPE__)1); t77 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87; t78 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0valued_1b9a87(t76, t77); hero_print_int(t78); hero_print_end();
     t79 = ((__INT64_TYPE__)7); t80 = ((__UINT64_TYPE__)255); t81 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0narrow_1b9a87(t79, t80); hero_print_int(t81); hero_print_end();
     t82 = h3_xs; t83 = hero_array_new(&hero_desc_int, 1); t106 = h22_own22; h22_own22 = t83; hero_array_decref(t106); t84 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_4b7fe249(t82, t83); t107 = h23_own23; h23_own23 = t84; hero_array_decref(t107); t85 = ((void)(t84 == ((void *)0) ? ((void)hero_array_len(t84), hero_unreachable()) : (void)0), t84->len); hero_print_int(t85); hero_print_end();
-#line 282 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 284 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h0_ns);
     h_0opt_e201354_release(hero_slot_escape(&h1_y));
     hero_array_release_at(&h3_xs);
@@ -312,7 +314,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_widths(void) 
     t8 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_declared(); hero_print_int(t8); hero_print_end();
     t9 = ((__UINT64_TYPE__)1); t10 = ((__UINT64_TYPE__)2); t11 = ((__UINT64_TYPE__)3); t12 = hero_array_new(&hero_desc_u8, 3); hero_array_push_owned(&t12, &t9); hero_array_push_owned(&t12, &t10); hero_array_push_owned(&t12, &t11); t17 = h2_own2; h2_own2 = t12; hero_array_decref(t17); t18 = h1_us; hero_array_incref(t12); h1_us = t12; hero_array_decref(t18);
     t13 = h1_us; t14 = ((__UINT64_TYPE__)0); t15 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_add; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.widths", 145, 11}; t16 = h_library_0fold_5064595f(t13, t14, t15, &hero_here); } hero_print_int(t16); hero_print_end();
-#line 316 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 318 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h1_us);
     hero_array_release_at(&h2_own2);
     return;
@@ -334,7 +336,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_both_orders(v
     t55 = ((__INT64_TYPE__)2); t56 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t55}; t107 = h31_own31; h31_own31 = t56; h_0opt_e201354_release(&t107); t57 = h1_y; t58 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_e201354(t56, t57); t108 = h32_own32; h32_own32 = t58; h_0opt_e201354_release(&t108); t109 = h2_f0; h_0opt_e201354_retain(&t58); h2_f0 = t58; h_0opt_e201354_release(&t109); t59 = h2_f0; t60 = t59.hero_tag; t61 = ((__INT64_TYPE__)0); t62 = t60 == t61; if (t62) goto hero_bb1; else goto hero_bb2; hero_bb1: t65 = h2_f0; t66 = t65.hero_as.hero_ok; hero_print_int(t66); hero_print_end();
     t67 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87; t68 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_double; t69 = hero_array_new(&hero_desc_func, 2); hero_array_push_owned(&t69, &t67); hero_array_push_owned(&t69, &t68); t110 = h33_own33; h33_own33 = t69; hero_array_decref(t110); t70 = ((__INT64_TYPE__)3); t71 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0apply_all_1b9a87(t69, t70); hero_print_int(t71); hero_print_end();
     t72 = ((__INT64_TYPE__)3); t73 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87; t74 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_double; t75 = hero_array_new(&hero_desc_func, 2); hero_array_push_owned(&t75, &t73); hero_array_push_owned(&t75, &t74); t111 = h34_own34; h34_own34 = t75; hero_array_decref(t111); t76 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0apply_rev_1b9a87(t72, t75); hero_print_int(t76); hero_print_end();
-#line 338 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 340 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h0_xs);
     h_0opt_e201354_release(hero_slot_escape(&h1_y));
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -374,7 +376,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_both_orders(v
 hero_bb2:
 #line 159 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
     t63 = h2_f0; t64 = t63.hero_as.hero_err;
-#line 378 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 380 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_panic_must_at(t64, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.both_orders", 159, 11);
     hero_unreachable();
 }
@@ -395,7 +397,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_own_before_de
     t54 = h2_k64; t55 = ((__UINT64_TYPE__)2); t56 = ((__INT64_TYPE__)3); t57 = hero_map_new(&hero_desc_u16, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 175, 26}; hero_map_put_at(t57, &t55, &t56, &hero_here); } t101 = h23_own23; h23_own23 = t57; hero_map_decref(t101); t58 = hero_map_new(&hero_desc_int, &hero_desc_map, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 175, 20}; hero_map_put_at(t58, &t54, &t57, &hero_here); } t102 = h24_own24; h24_own24 = t58; hero_map_decref(t102); t59 = ((__INT64_TYPE__)4); t60 = h3_k16; t61 = ((__INT64_TYPE__)5); t62 = hero_map_new(&hero_desc_u16, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 175, 42}; hero_map_put_at(t62, &t60, &t61, &hero_here); } t103 = h25_own25; h25_own25 = t62; hero_map_decref(t103); t63 = hero_map_new(&hero_desc_int, &hero_desc_map, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 175, 38}; hero_map_put_at(t63, &t59, &t62, &hero_here); } t104 = h26_own26; h26_own26 = t63; hero_map_decref(t104); t64 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_240a7cde(t58, t63); t105 = h27_own27; h27_own27 = t64; hero_map_decref(t105); t65 = hero_map_len(t64); hero_print_int(t65); hero_print_end();
     t66 = ((__INT64_TYPE__)4); t67 = h3_k16; t68 = ((__INT64_TYPE__)5); t69 = hero_map_new(&hero_desc_u16, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 176, 24}; hero_map_put_at(t69, &t67, &t68, &hero_here); } t106 = h28_own28; h28_own28 = t69; hero_map_decref(t106); t70 = hero_map_new(&hero_desc_int, &hero_desc_map, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 176, 20}; hero_map_put_at(t70, &t66, &t69, &hero_here); } t107 = h29_own29; h29_own29 = t70; hero_map_decref(t107); t71 = h2_k64; t72 = ((__UINT64_TYPE__)2); t73 = ((__INT64_TYPE__)3); t74 = hero_map_new(&hero_desc_u16, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 176, 44}; hero_map_put_at(t74, &t72, &t73, &hero_here); } t108 = h30_own30; h30_own30 = t74; hero_map_decref(t108); t75 = hero_map_new(&hero_desc_int, &hero_desc_map, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.own_before_default", 176, 38}; hero_map_put_at(t75, &t71, &t74, &hero_here); } t109 = h31_own31; h31_own31 = t75; hero_map_decref(t109); t76 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_240a7cde(t70, t75); t110 = h32_own32; h32_own32 = t76; hero_map_decref(t110); t77 = hero_map_len(t76); hero_print_int(t77); hero_print_end();
     t78 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_less; t79 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_3c17; t80 = hero_array_new(&hero_desc_func, 2); hero_array_push_owned(&t80, &t78); hero_array_push_owned(&t80, &t79); t111 = h33_own33; h33_own33 = t80; hero_array_decref(t111); t81 = ((__UINT64_TYPE__)200); t82 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0apply_all_3c17(t80, t81); hero_print_int(t82); hero_print_end();
-#line 399 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 401 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h5_own5);
     hero_array_release_at(&h6_own6);
     hero_array_release_at(&h7_own7);
@@ -435,7 +437,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_calls_and_nam
     t13 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87; t14 = ((__INT64_TYPE__)1); t15 = hero_array_new(&hero_desc_int, 1); t35 = h8_own8; h8_own8 = t15; hero_array_decref(t35); t16 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0pairs_37f8817a(t13, t14, t15); hero_print_int(t16); hero_print_end();
     t17 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87; t18 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_double; t19 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_48ac9712(t17, t18); t20 = ((__INT64_TYPE__)3); t21 = t19(t20); hero_print_int(t21); hero_print_end();
     t22 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_double; t23 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87; t24 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_48ac9712(t22, t23); t25 = ((__INT64_TYPE__)3); t26 = t24(t25); hero_print_int(t26); hero_print_end();
-#line 439 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 441 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
@@ -454,7 +456,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_receivers(voi
     t3 = ((__UINT64_TYPE__)5); t4 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_times_two(t3); hero_print_int(t4); hero_print_end();
     t5 = ((__INT64_TYPE__)1); t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t5}; t13 = h1_own1; h1_own1 = t6; h_0opt_e201354_release(&t13); t7 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_value(t6); hero_print_int(t7); hero_print_end();
     t8 = ((__UINT64_TYPE__)1); t9 = ((__UINT64_TYPE__)2); t10 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_3c17(t8, t9); t11 = h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_shown(t10); t14 = h2_own2; h2_own2 = t11; hero_str_decref(t14); hero_print_str(t11); hero_print_end();
-#line 458 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 460 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h0_own0);
     h_0opt_e201354_release(hero_slot_escape(&h1_own1));
     hero_str_release_at(&h2_own2);
@@ -469,14 +471,14 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_main(void) { 
     h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_own_before_default();
     h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_calls_and_names();
     h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_receivers(); return;
-#line 473 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 475 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* first<u8> */ HERO_TU_LOCAL uint8_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_3c17(uint8_t h0_a, uint8_t h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG uint8_t t1, t2, t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_u8, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t4 + 1))[t5]);
-#line 480 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 482 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
     return t6;
@@ -485,13 +487,13 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_main(void) { 
 #line 25 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* ident<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_1b9a87(int64_t h0_x) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 489 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 491 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 42 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* app<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0app_1b9a87(h_0fn_48ac9712 h0_f, int64_t h1_x) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = t1(t2); return t3;
-#line 495 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 497 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 36 "<heroes library>"
@@ -503,7 +505,7 @@ void h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_main(void) { 
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 507 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 509 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -519,7 +521,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 /* keep_left<i64, i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0keep_left_37f8817a(int64_t h0_acc, int64_t h1_item) { HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 69
     t2 = h0_acc; return t2;
-#line 523 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 525 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 58 "<heroes library>"
@@ -531,7 +533,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 535 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 537 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h4_xs0);
     return t18;
 }
@@ -544,7 +546,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) int64_t hero_value_h_library_0fold_37f
 /* keep<i64> */ HERO_TU_LOCAL _Bool h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0keep_1b9a87(int64_t h0_x) { HERO_NODEBUG _Bool t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 73
     t2 = true; return t2;
-#line 548 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 550 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 43 "<heroes library>"
@@ -556,7 +558,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) int64_t hero_value_h_library_0fold_37f
     t17 = h4_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t19; goto hero_bb1; hero_bb4:
 #line 48
     t20 = h2_out;
-#line 560 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 562 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t20);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -567,7 +569,7 @@ hero_bb5:
 hero_bb6:
 #line 47 "<heroes library>"
     t15 = h5_x; hero_array_push_owned(&h2_out, &t15); goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 571 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 573 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_0filter_1b9a87(HeroArrayHeader * h0_xs, h_0fn_3d242f50 h1_f) {
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.filter", 43, 1};
@@ -578,7 +580,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 /* first<i64?> */ HERO_TU_LOCAL h_0opt_e201354 h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_e201354(h_0opt_e201354 h0_a, h_0opt_e201354 h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG h_0opt_e201354 t1, t2, t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&h_0opt_e201354_desc, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(h_0opt_e201354) ? hero_unreachable() : (void)0), ((h_0opt_e201354 const *)(const void *)(t4 + 1))[t5]);
-#line 582 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 584 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     h_0opt_e201354_retain(&t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -588,7 +590,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 39 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* wanted<i64> */ HERO_TU_LOCAL h_0opt_e201354 h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0wanted_1b9a87(HeroStr h0_what) { HERO_NODEBUG h_0opt_e201354 h1_own1 = {0}, t3, t4; HERO_NODEBUG HeroStr t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_fab1332); t2 = h0_what; hero_str_incref(t1); hero_str_incref(t2); t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t2}}; t4 = h1_own1; h1_own1 = t3; h_0opt_e201354_release(&t4);
-#line 592 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 594 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     h_0opt_e201354_retain(&t3);
     h_0opt_e201354_release(hero_slot_escape(&h1_own1));
     return t3;
@@ -598,14 +600,14 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 /* narrow<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0narrow_1b9a87(int64_t h0_x, uint8_t h1_n) { HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 77
     t2 = h0_x; return t2;
-#line 602 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 604 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 79 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* fallible<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0fallible_1b9a87(int64_t h0_x, h_0opt_e201354 h1_n) { HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, t1, t2, t6, t11; HERO_NODEBUG __attribute__((__unused__)) int64_t h3_r0; HERO_NODEBUG int64_t t3, t4, t7, t8, t10; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_n; t11 = h2_f0; h_0opt_e201354_retain(&t1); h2_f0 = t1; h_0opt_e201354_release(&t11); t2 = h2_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t6 = h2_f0; t7 = t6.hero_as.hero_ok; h3_r0 = t7; goto hero_bb3; hero_bb2: t8 = ((__INT64_TYPE__)0); h3_r0 = t8; goto hero_bb3; hero_bb3:
     t10 = h0_x;
-#line 609 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 611 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     return t10;
 }
@@ -614,14 +616,14 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 /* valued<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0valued_1b9a87(int64_t h0_x, h_0fn_48ac9712 h1_f) { HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 85
     t2 = h0_x; return t2;
-#line 618 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 620 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* first<[i64]> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_4b7fe249(HeroArrayHeader * h0_a, HeroArrayHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t1, *t2, *t3, *t4, *t6, *t7, *t8; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_array, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 625 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 627 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -637,7 +639,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 641 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 643 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h4_xs0);
     return t18;
 }
@@ -650,7 +652,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* first<{str: i64}> */ HERO_TU_LOCAL HeroMapHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_7348c008(HeroMapHeader * h0_a, HeroMapHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG HeroMapHeader *t1, *t2, *t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_map, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroMapHeader *) ? hero_unreachable() : (void)0), ((HeroMapHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 654 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 656 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_map_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -661,7 +663,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* first<[[i64]]> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_5df176b8(HeroArrayHeader * h0_a, HeroArrayHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t1, *t2, *t3, *t4, *t6, *t7, *t8; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_array, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 665 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 667 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -671,13 +673,13 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 #line 45 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* app_rev<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0app_rev_1b9a87(int64_t h0_x, h_0fn_48ac9712 h1_f) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_f; t2 = h0_x; t3 = t1(t2); return t3;
-#line 675 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 677 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 48 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* mapr<i64, i64> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0mapr_37f8817a(h_0fn_48ac9712 h0_f, HeroArrayHeader * h1_xs) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_xs; t2 = h0_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.mapr", 49, 12}; t3 = h_library_0map_37f8817a(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 681 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 683 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -693,7 +695,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
     t14 = h4_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.apply_all", 54, 9); h4_i0 = t16; goto hero_bb1; hero_bb4:
 #line 57
     t17 = h2_out;
-#line 697 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 699 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h3_xs0);
     return t17;
 }
@@ -708,7 +710,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
     t14 = h4_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.apply_rev", 62, 9); h4_i0 = t16; goto hero_bb1; hero_bb4:
 #line 65
     t17 = h2_out;
-#line 712 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 714 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h3_xs0);
     return t17;
 }
@@ -717,7 +719,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* first<[u8]> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_c50563b(HeroArrayHeader * h0_a, HeroArrayHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t1, *t2, *t3, *t4, *t6, *t7, *t8; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_array, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 721 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 723 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -728,7 +730,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* first<{u8: i64}> */ HERO_TU_LOCAL HeroMapHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_9ef1555(HeroMapHeader * h0_a, HeroMapHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG HeroMapHeader *t1, *t2, *t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_map, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroMapHeader *) ? hero_unreachable() : (void)0), ((HeroMapHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 732 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 734 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_map_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -739,7 +741,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* first<{i64: u8}> */ HERO_TU_LOCAL HeroMapHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_611f7680(HeroMapHeader * h0_a, HeroMapHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG HeroMapHeader *t1, *t2, *t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_map, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroMapHeader *) ? hero_unreachable() : (void)0), ((HeroMapHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 743 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 745 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_map_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -750,7 +752,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* first<{i64: {u16: i64}}> */ HERO_TU_LOCAL HeroMapHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_240a7cde(HeroMapHeader * h0_a, HeroMapHeader * h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG HeroMapHeader *t1, *t2, *t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_map, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroMapHeader *) ? hero_unreachable() : (void)0), ((HeroMapHeader * const *)(const void *)(t4 + 1))[t5]);
-#line 754 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 756 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_map_incref(t6);
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
@@ -760,7 +762,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 #line 25 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* ident<u8> */ HERO_TU_LOCAL uint8_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0ident_3c17(uint8_t h0_x) { HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 764 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 766 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 51 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
@@ -773,7 +775,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
     t14 = h4_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.apply_all", 54, 9); h4_i0 = t16; goto hero_bb1; hero_bb4:
 #line 57
     t17 = h2_out;
-#line 777 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 779 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h3_xs0);
     return t17;
 }
@@ -782,7 +784,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* empty<i64> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0empty_1b9a87(void) { HeroArrayHeader * h0_out = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t1, *t2, *t3, *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t3 = h1_own1; h1_own1 = t1; hero_array_decref(t3); t4 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t4);
     t2 = h0_out;
-#line 786 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 788 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t2);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h1_own1);
@@ -792,7 +794,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 #line 32 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* same<[i64]> */ HERO_TU_LOCAL HeroArrayHeader * h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0same_4b7fe249(HeroArrayHeader * h0_x) { HERO_NODEBUG HeroArrayHeader *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x;
-#line 796 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 798 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_incref(t1);
     return t1;
 }
@@ -801,14 +803,14 @@ HERO_TU_LOCAL __attribute__((__unused__)) uint8_t hero_value_h_library_0fold_506
 /* pairs<i64, i64> */ HERO_TU_LOCAL int64_t h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0pairs_37f8817a(h_0fn_48ac9712 h0_f, int64_t h1_x, HeroArrayHeader * h2_ys) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG HeroArrayHeader *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t1(t2);
     t4 = h2_ys; t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); return t5;
-#line 805 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 807 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero"
 /* first<(function(i64) -> i64)> */ HERO_TU_LOCAL h_0fn_48ac9712 h_fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall_0first_48ac9712(h_0fn_48ac9712 h0_a, h_0fn_48ac9712 h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG h_0fn_48ac9712 t1, t2, t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_func, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
     t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.hero", "fixedbugs-541-an-argument-with-no-type-of-its-own-takes-one-from-the-call.first", 30, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(h_0fn_48ac9712) ? hero_unreachable() : (void)0), ((h_0fn_48ac9712 const *)(const void *)(t4 + 1))[t5]);
-#line 812 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
+#line 814 "fixedbugs541anargumentwithnotypeofitsowntakesonefromthecall.c"
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
     return t6;

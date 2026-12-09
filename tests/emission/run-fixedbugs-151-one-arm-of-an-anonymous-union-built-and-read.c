@@ -184,7 +184,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -235,9 +237,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 241 "fixedbugs151onearmofananonymousunionbuiltandread.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 243 "fixedbugs151onearmofananonymousunionbuiltandread.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs151onearmofananonymousunionbuiltandread_0SA_eq(const SA *hero_a, const SA *hero_b);
@@ -282,7 +284,7 @@ void h_fixedbugs151onearmofananonymousunionbuiltandread_main(void) { SA h0_s; HE
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)7); t3 = ((__INT64_TYPE__)3); t4 = (SA){.kind = t1, .i = t2, .x = t3}; h0_s = t4; hero_pad_fill(&h0_s, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = h0_s.i; hero_print_int(t5); hero_print_end();
     t6 = ((__INT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 11}; t7 = make_sa(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } t8 = t7.i; t9 = ((__INT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 30}; t10 = make_sa(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } t11 = t10.x; if (__builtin_add_overflow(t8, t11, &t12)) hero_panic_overflow_at("fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 11); hero_print_int(t12); hero_print_end(); return;
-#line 286 "fixedbugs151onearmofananonymousunionbuiltandread.c"
+#line 288 "fixedbugs151onearmofananonymousunionbuiltandread.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151onearmofananonymousunionbuiltandread_0SA_eq(const SA *hero_a, const SA *hero_b) {
     if (!(hero_a->kind == hero_b->kind)) return false;

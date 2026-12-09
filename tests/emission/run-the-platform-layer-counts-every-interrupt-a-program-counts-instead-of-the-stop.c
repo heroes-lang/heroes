@@ -183,7 +183,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_36efb128, "the program starts with the interrupt at its default: ");
 HERO_STR_STATIC(hero_str_2432ea93, "the runtime's door alone refuses it: ");
@@ -196,7 +198,7 @@ HERO_STR_STATIC(hero_str_4d62f898, "the stop refused now: ");
 HERO_STR_STATIC(hero_str_1d478ee2, ", as invalid: ");
 HERO_STR_STATIC(hero_str_20418c1e, "counted a second time: ");
 
-#line 200 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 202 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -253,9 +255,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 259 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 261 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -278,7 +280,7 @@ void h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_main(v
 
 #line 12 "tests/golden/run/the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero"
 int64_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_HERO_NET_INVALID(void) {
-#line 282 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 284 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
     _Static_assert(HERO_RET_INT(HERO_NET_INVALID), "heroes-ffi-return HERO_NET_INVALID i64");
     _Static_assert(__builtin_constant_p(HERO_NET_INVALID), "heroes-ffi-const HERO_NET_INVALID");
 #pragma clang diagnostic push
@@ -290,7 +292,7 @@ int64_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_HER
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 12 "tests/golden/run/the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero"
     return HERO_NET_INVALID;
-#line 294 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 296 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -308,7 +310,7 @@ int64_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_HER
 
 #line 18 "tests/golden/run/the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero"
 int32_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_HERO_SIGNAL_INTERRUPT(void) {
-#line 312 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 314 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
     _Static_assert(HERO_RET_I32(HERO_SIGNAL_INTERRUPT), "heroes-ffi-return HERO_SIGNAL_INTERRUPT i32");
     _Static_assert(__builtin_constant_p(HERO_SIGNAL_INTERRUPT), "heroes-ffi-const HERO_SIGNAL_INTERRUPT");
 #pragma clang diagnostic push
@@ -320,13 +322,13 @@ int32_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_HER
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero"
     return HERO_SIGNAL_INTERRUPT;
-#line 324 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 326 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
 #pragma clang diagnostic pop
 }
 
 #line 24 "tests/golden/run/the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero"
 int64_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_STOP_INTERRUPT(void) {
-#line 330 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 332 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -338,7 +340,7 @@ int64_t h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_STO
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 24 "tests/golden/run/the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero"
     return STOP_INTERRUPT;
-#line 342 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 344 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -372,7 +374,7 @@ void h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_main(v
 #line 42
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero", "the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.main", 42, 36}; t46 = hero_net_catch_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_catch_stop"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero", "the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.main", 42, 73}; t47 = hero_net_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_last_error"); } t48 = h_theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop_HERO_NET_INVALID(); t49 = t47 == t48; t50 = HERO_STR_LIT(hero_str_4d62f898); t51 = hero_int_to_str(t46); t78 = h18_own18; h18_own18 = t51; hero_str_decref(t78); t52 = HERO_STR_LIT(hero_str_1d478ee2); t53 = hero_bool_to_str(t49); t79 = h19_own19; h19_own19 = t53; hero_str_decref(t79); t54 = hero_str_concat(t50, t51); t80 = h20_own20; h20_own20 = t54; hero_str_decref(t80); t55 = hero_str_concat(t54, t52); t81 = h21_own21; h21_own21 = t55; hero_str_decref(t81); t56 = hero_str_concat(t55, t53); t82 = h22_own22; h22_own22 = t56; hero_str_decref(t82); hero_print_str(t56); hero_print_end();
     t57 = h0_interrupt; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.hero", "the-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop.main", 43, 37}; t58 = hero_net_count_signal(t57); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_count_signal"); } t59 = HERO_STR_LIT(hero_str_20418c1e); t60 = hero_int_to_str(t58); t83 = h23_own23; h23_own23 = t60; hero_str_decref(t83); t61 = hero_str_concat(t59, t60); t84 = h24_own24; h24_own24 = t61; hero_str_decref(t84); hero_print_str(t61); hero_print_end();
-#line 376 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
+#line 378 "theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_e0a370d, "hex ");
 HERO_STR_STATIC(hero_str_9b8122d, "HEX ");
@@ -62,7 +64,7 @@ HERO_STR_STATIC(hero_str_6745c33, "mask ");
 HERO_STR_STATIC(hero_str_eb4aef0, "max ");
 HERO_STR_STATIC(hero_str_d1be6eb, "all ");
 
-#line 66 "literalbases.c"
+#line 68 "literalbases.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -98,9 +100,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 104 "literalbases.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 106 "literalbases.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -131,7 +133,7 @@ void h_literalbases_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t3, t5,
     t24 = HERO_STR_LIT(hero_str_6745c33); t25 = ((__INT64_TYPE__)240); t26 = ((__INT64_TYPE__)60); t27 = t25 & t26; t28 = HERO_STR_LIT(hero_str_20); t29 = ((__INT64_TYPE__)10); t30 = ((__INT64_TYPE__)5); t31 = t29 | t30; t32 = HERO_STR_LIT(hero_str_20); t33 = ((__INT64_TYPE__)255); t34 = ((__INT64_TYPE__)15); t35 = t33 ^ t34; hero_print_str(t24); hero_print_int(t27); hero_print_str(t28); hero_print_int(t31); hero_print_str(t32); hero_print_int(t35); hero_print_end();
     t36 = HERO_STR_LIT(hero_str_eb4aef0); t37 = ((__INT64_TYPE__)9223372036854775807); hero_print_str(t36); hero_print_int(t37); hero_print_end();
     t38 = HERO_STR_LIT(hero_str_d1be6eb); t39 = ((__INT64_TYPE__)0); t40 = ~t39; hero_print_str(t38); hero_print_int(t40); hero_print_end();
-#line 135 "literalbases.c"
+#line 137 "literalbases.c"
     hero_str_release_at(&h0_own0);
     return;
 }

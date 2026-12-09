@@ -184,7 +184,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -223,9 +225,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 231 "fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown_0Via_eq(const Via *hero_a, const Via *hero_b);
@@ -259,7 +261,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown_main(void) { struct tagged h0_t; HERO_NODEBUG int32_t t1, t2, t5, t7; HERO_NODEBUG Via t3; HERO_NODEBUG struct tagged t4; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)3); t3 = (Via){.fd = t2}; t4 = (struct tagged){.kind = t1, .via = t3}; h0_t = t4; hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_1, hero_pad_n_1);
     t5 = h0_t.kind; t6 = HERO_STR_LIT(hero_str_20); t7 = h0_t.via.fd; hero_print_int(t5); hero_print_str(t6); hero_print_int(t7); hero_print_end(); return;
-#line 263 "fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown.c"
+#line 265 "fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2417aunionnamedaboveasciiisboundthroughatypedefoftheprogramsown_0Via_eq(const Via *hero_a, const Via *hero_b) {
     if (!(hero_a->fd == hero_b->fd)) return false;

@@ -170,11 +170,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_19d86d81, "99999999999999999999999");
 
-#line 178 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
+#line 180 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -247,7 +249,7 @@ void h_fixedbugs152anobjectthroughafunctionoftheprogramsown_main(void);
 
 #line 19 "tests/golden/run/fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero"
 int32_t h_fixedbugs152anobjectthroughafunctionoftheprogramsown_ERANGE(void) {
-#line 251 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
+#line 253 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
     _Static_assert(HERO_RET_I32(ERANGE), "heroes-ffi-return ERANGE i32");
     _Static_assert(__builtin_constant_p(ERANGE), "heroes-ffi-const ERANGE");
 #pragma clang diagnostic push
@@ -259,7 +261,7 @@ int32_t h_fixedbugs152anobjectthroughafunctionoftheprogramsown_ERANGE(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero"
     return ERANGE;
-#line 263 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
+#line 265 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -282,7 +284,7 @@ void h_fixedbugs152anobjectthroughafunctionoftheprogramsown_main(void) { int64_t
     t2 = HERO_STR_LIT(hero_str_19d86d81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 24, 25}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((__INT64_TYPE__)10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 24, 11}; t6 = strtoll(hero_cstr_nonnull_at(t3, &hero_here), t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strtoll"); } h0_big = t6;
     t7 = h0_big; hero_print_int(t7); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 26, 11}; t8 = hero_errno(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_errno"); } t9 = h_fixedbugs152anobjectthroughafunctionoftheprogramsown_ERANGE(); t10 = t8 == t9; hero_print_bool(t10); hero_print_end(); return;
-#line 286 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
+#line 288 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

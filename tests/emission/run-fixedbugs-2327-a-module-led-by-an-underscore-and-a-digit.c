@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_edaa230, "none");
 HERO_STR_STATIC(hero_str_5306bcfc, "no number");
 
-#line 56 "main.c"
+#line 58 "main.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -114,7 +116,7 @@ h_0opt_e201354 h_m0opt_maybe(int64_t h0_n);
 void h_main_main(void) { HERO_NODEBUG h_0opt_e201354 h0_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG int64_t h1_r0, t1, t2, t5, t6, t9, t10, t11; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_m0opt_f87774a(); hero_print_int(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)3); t3 = h_m0opt_maybe(t2); t12 = h2_own2; h2_own2 = t3; h_0opt_e201354_release(&t12); t13 = h0_f0; h_0opt_e201354_retain(&t3); h0_f0 = t3; h_0opt_e201354_release(&t13); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h0_f0; t9 = t8.hero_as.hero_ok; h1_r0 = t9; goto hero_bb3; hero_bb2: t10 = ((__INT64_TYPE__)0); h1_r0 = t10; goto hero_bb3; hero_bb3: t11 = h1_r0; hero_print_int(t11); hero_print_end();
-#line 118 "main.c"
+#line 120 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return;
@@ -123,7 +125,7 @@ void h_main_main(void) { HERO_NODEBUG h_0opt_e201354 h0_f0 = {0}, h2_own2 = {0},
 #line 3 "tests/golden/run/fixedbugs-2327-a-module-led-by-an-underscore-and-a-digit.case/_0opt.hero"
 int64_t h_m0opt_f87774a(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); return t1;
-#line 127 "main.c"
+#line 129 "main.c"
 }
 
 #line 6 "tests/golden/run/fixedbugs-2327-a-module-led-by-an-underscore-and-a-digit.case/_0opt.hero"
@@ -133,7 +135,7 @@ h_0opt_e201354 h_m0opt_maybe(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h1_ret0
     t6 = HERO_STR_LIT(hero_str_edaa230); t7 = HERO_STR_LIT(hero_str_5306bcfc); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t10 = h2_own2; h2_own2 = t8; h_0opt_e201354_release(&t10); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 8
     t4 = h0_n; t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t4}; t11 = h3_own3; h3_own3 = t5; h_0opt_e201354_release(&t11); h1_ret0 = t5; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 137 "main.c"
+#line 139 "main.c"
     t9 = h1_ret0;
     h_0opt_e201354_retain(&t9);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));

@@ -188,7 +188,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -249,9 +251,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 255 "ffiarecordholdingalockislentinplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 257 "ffiarecordholdingalockislentinplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiarecordholdingalockislentinplace_0Counter_eq(const struct counter *hero_a, const struct counter *hero_b);
@@ -300,7 +302,7 @@ void h_ffiarecordholdingalockislentinplace_twice(struct counter *ph0_c) { HERO_E
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.twice", 24, 9}; (void)add_to((void *)&(*ph0_c).n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "add_to"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.twice", 25, 9}; (void)add_to((void *)&(*ph0_c).n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "add_to"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.twice", 26, 9}; hero_lend_local_name(ph0_c, "counter_unlock", "c"); hero_pad_fill(&(*ph0_c), sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_unlock(&(*ph0_c)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_unlock"); } return;
-#line 304 "ffiarecordholdingalockislentinplace.c"
+#line 306 "ffiarecordholdingalockislentinplace.c"
 }
 
 #line 28 "tests/golden/run/ffi-a-record-holding-a-lock-is-lent-in-place.hero"
@@ -332,7 +334,7 @@ __attribute__((__noinline__)) void h_ffiarecordholdingalockislentinplace_main(vo
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 37, 9}; hero_lend_local_name(hero_lend_h2_m, "counter_lock", "c"); hero_pad_fill(&h2_m, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_lock(&h2_m); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_lock"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 38, 9}; hero_lend_local_name(hero_lend_h2_m, "counter_unlock", "c"); hero_pad_fill(&h2_m, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_unlock(&h2_m); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_unlock"); }
     t15 = h0_c.n; t16 = HERO_STR_LIT(hero_str_20); t17 = h1_h.f_c.n; t18 = HERO_STR_LIT(hero_str_20); t19 = h1_h.f_k; t20 = HERO_STR_LIT(hero_str_20); t21 = h2_m.n; hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_str(t18); hero_print_int(t19); hero_print_str(t20); hero_print_int(t21); hero_print_end(); hero_lend_local_give(hero_lend_h2_m); hero_lend_local_give(hero_lend_h0_c); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_h); return;
-#line 336 "ffiarecordholdingalockislentinplace.c"
+#line 338 "ffiarecordholdingalockislentinplace.c"
 }
 #undef h0_c
 #undef h2_m

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_fab1332, "type");
 HERO_STR_STATIC(hero_str_73a616c5, "expected ");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_724db1e1, "start");
 HERO_STR_STATIC(hero_str_6e02d4d4, "more text");
 HERO_STR_STATIC(hero_str_3498eaad, "again");
 
-#line 60 "fixedbugsacontextboundstrisreleased.c"
+#line 62 "fixedbugsacontextboundstrisreleased.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "fixedbugsacontextboundstrisreleased.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "fixedbugsacontextboundstrisreleased.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -125,13 +127,13 @@ void h_fixedbugsacontextboundstrisreleased_main(void) { h_0opt_f87774a h0_s = {0
     t28 = h2_cell; t48 = h5_f3; h_0opt_f87774a_retain(&t28); h5_f3 = t28; h_0opt_f87774a_release(&t48); t29 = h5_f3; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 16
     t15 = h3_f1; t16 = t15.hero_as.hero_err;
-#line 129 "fixedbugsacontextboundstrisreleased.c"
+#line 131 "fixedbugsacontextboundstrisreleased.c"
     hero_panic_must_at(t16, "fixedbugs-a-context-bound-str-is-released.hero", "fixedbugs-a-context-bound-str-is-released.main", 16, 11);
     hero_unreachable();
 hero_bb3:
 #line 20 "tests/golden/run/fixedbugs-a-context-bound-str-is-released.hero"
     t35 = h5_f3; t36 = t35.hero_as.hero_ok; hero_print_str(t36); hero_print_end();
-#line 135 "fixedbugsacontextboundstrisreleased.c"
+#line 137 "fixedbugsacontextboundstrisreleased.c"
     h_0opt_f87774a_release(hero_slot_escape(&h0_s));
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_cell));
@@ -146,7 +148,7 @@ hero_bb3:
 hero_bb4:
 #line 20 "tests/golden/run/fixedbugs-a-context-bound-str-is-released.hero"
     t33 = h5_f3; t34 = t33.hero_as.hero_err;
-#line 150 "fixedbugsacontextboundstrisreleased.c"
+#line 152 "fixedbugsacontextboundstrisreleased.c"
     hero_panic_must_at(t34, "fixedbugs-a-context-bound-str-is-released.hero", "fixedbugs-a-context-bound-str-is-released.main", 20, 11);
     hero_unreachable();
 }
@@ -154,7 +156,7 @@ hero_bb4:
 #line 9 "tests/golden/run/fixedbugs-a-context-bound-str-is-released.hero"
 /* wanted<str> */ HERO_TU_LOCAL h_0opt_f87774a h_fixedbugsacontextboundstrisreleased_0wanted_1e58d9(HeroStr h0_what) { HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t2, t3, t4, t6; HERO_NODEBUG h_0opt_f87774a h2_own2 = {0}, t5, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_fab1332); t2 = HERO_STR_LIT(hero_str_73a616c5); t3 = h0_what; t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_str_incref(t1); hero_str_incref(t4); t5 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t4}}; t7 = h2_own2; h2_own2 = t5; h_0opt_f87774a_release(&t7);
-#line 158 "fixedbugsacontextboundstrisreleased.c"
+#line 160 "fixedbugsacontextboundstrisreleased.c"
     h_0opt_f87774a_retain(&t5);
     hero_str_release_at(&h1_own1);
     h_0opt_f87774a_release(hero_slot_escape(&h2_own2));

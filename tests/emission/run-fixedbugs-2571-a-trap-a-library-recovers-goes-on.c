@@ -165,7 +165,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_31d1dc59, "a trap answered: ");
 HERO_STR_STATIC(hero_str_6f039a03, "an illegal instruction stepped over: ");
@@ -173,7 +175,7 @@ HERO_STR_STATIC(hero_str_3a2a3841, "the trap again: ");
 HERO_STR_STATIC(hero_str_52438b06, "the illegal instruction again: ");
 HERO_STR_STATIC(hero_str_6dabca36, "both on a thread of its own: ");
 
-#line 177 "fixedbugs2571atrapalibraryrecoversgoeson.c"
+#line 179 "fixedbugs2571atrapalibraryrecoversgoeson.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -223,9 +225,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "fixedbugs2571atrapalibraryrecoversgoeson.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 231 "fixedbugs2571atrapalibraryrecoversgoeson.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -250,7 +252,7 @@ void h_fixedbugs2571atrapalibraryrecoversgoeson_main(void) { HERO_NODEBUG HeroSt
     t5 = HERO_STR_LIT(hero_str_3a2a3841); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-goes-on.main", 29, 31}; t6 = lib_trap_answered(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_trap_answered"); } hero_print_str(t5); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_52438b06); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-goes-on.main", 30, 46}; t8 = lib_illegal_stepped(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_illegal_stepped"); } hero_print_str(t7); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_6dabca36); t10 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-goes-on.main", 31, 44}; t11 = lib_on_own_thread(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_on_own_thread"); } t12 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-goes-on.main", 31, 73}; t13 = lib_on_own_thread(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_on_own_thread"); } if (__builtin_add_overflow(t11, t13, &t14)) hero_panic_overflow_at("fixedbugs-2571-a-trap-a-library-recovers-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-goes-on.main", 31, 44); hero_print_str(t9); hero_print_int(t14); hero_print_end(); return;
-#line 254 "fixedbugs2571atrapalibraryrecoversgoeson.c"
+#line 256 "fixedbugs2571atrapalibraryrecoversgoeson.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

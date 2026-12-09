@@ -212,7 +212,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -261,9 +263,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 267 "fixedbugs2388anarrayofrecordswithnoconstmemberbuilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 269 "fixedbugs2388anarrayofrecordswithnoconstmemberbuilds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2388anarrayofrecordswithnoconstmemberbuilds_0Cell_eq(const struct fixedbugs_2388_cell *hero_a, const struct fixedbugs_2388_cell *hero_b);
@@ -333,7 +335,7 @@ __attribute__((__noinline__)) void h_fixedbugs2388anarrayofrecordswithnoconstmem
     t18 = ((__INT64_TYPE__)7); t19 = *(struct fixedbugs_2388_pointing *)__builtin_memset(&t19, 0, sizeof t19); __builtin_memset(&t19, 0, sizeof t19); t19.n = t18; h2_pointing = t19; hero_pad_fill(&h2_pointing, sizeof(struct fixedbugs_2388_pointing), 1, hero_pad_g_2, hero_pad_n_2);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2388-an-array-of-records-with-no-const-member-builds.hero", "fixedbugs-2388-an-array-of-records-with-no-const-member-builds.main", 25, 14}; t20 = fixedbugs_2388_pointing_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2388_pointing_make"); } h3_handed = t20; hero_pad_fill(&h3_handed, sizeof(struct fixedbugs_2388_pointing), 1, hero_pad_g_2, hero_pad_n_2);
     t21 = h2_pointing.n; t22 = h3_handed.n; if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-2388-an-array-of-records-with-no-const-member-builds.hero", "fixedbugs-2388-an-array-of-records-with-no-const-member-builds.main", 26, 11); hero_print_int(t23); hero_print_end(); hero_frame_give(hero_big_t20); hero_frame_give(hero_big_t19); hero_frame_give(hero_big_h3_handed); hero_frame_give(hero_big_h2_pointing); return;
-#line 337 "fixedbugs2388anarrayofrecordswithnoconstmemberbuilds.c"
+#line 339 "fixedbugs2388anarrayofrecordswithnoconstmemberbuilds.c"
 }
 #undef h2_pointing
 #undef h3_handed

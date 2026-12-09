@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
@@ -57,7 +59,7 @@ HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_78, "x");
 HERO_STR_STATIC(hero_str_79, "y");
 
-#line 61 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 63 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -93,9 +95,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 99 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 101 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -121,19 +123,19 @@ void h_fixedbugs2274akeywrittenagainkeepsitsplace_main(void) { HeroMapHeader * h
     t12 = HERO_STR_LIT(hero_str_62); t13 = ((__INT64_TYPE__)20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 10, 5}; hero_map_set_at(&(h0_m), &t12, &t13, &hero_here); }
     t14 = h0_m; t15 = hero_map_keys(t14); t93 = h8_own8; h8_own8 = t15; hero_array_decref(t93); t16 = HERO_STR_LIT(hero_str_20); t17 = hero_str_join(t15, t16); t94 = h9_own9; h9_own9 = t17; hero_str_decref(t94); hero_print_str(t17); hero_print_end();
     t18 = h0_m; t19 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t18, &t19, &hero_here); if (hero_found == ((void *)0)) { t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t20.hero_as.hero_ok, hero_found); } } t95 = h10_own10; h10_own10 = t20; h_0opt_e201354_release(&t95); t96 = h1_f0; h_0opt_e201354_retain(&t20); h1_f0 = t20; h_0opt_e201354_release(&t96); t21 = h1_f0; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)0); t24 = t22 == t23; if (t24) goto hero_bb1; else goto hero_bb2; hero_bb1: t27 = h1_f0; t28 = t27.hero_as.hero_ok; t29 = HERO_STR_LIT(hero_str_20); t30 = h0_m; t31 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 31}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t30, &t31, &hero_here); if (hero_found == ((void *)0)) { t32 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t32 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t32.hero_as.hero_ok, hero_found); } } t97 = h11_own11; h11_own11 = t32; h_0opt_e201354_release(&t97); t98 = h2_f1; h_0opt_e201354_retain(&t32); h2_f1 = t32; h_0opt_e201354_release(&t98); t33 = h2_f1; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb3; else goto hero_bb4; hero_bb2: t25 = h1_f0; t26 = t25.hero_as.hero_err;
-#line 125 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 127 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
     hero_panic_must_at(t26, "fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 11);
     hero_unreachable();
 hero_bb3:
 #line 12 "tests/golden/run/fixedbugs-2274-a-key-written-again-keeps-its-place.hero"
     t39 = h2_f1; t40 = t39.hero_as.hero_ok; t41 = HERO_STR_LIT(hero_str_20); t42 = h0_m; t43 = HERO_STR_LIT(hero_str_63); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 51}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t42, &t43, &hero_here); if (hero_found == ((void *)0)) { t44 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t44 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t44.hero_as.hero_ok, hero_found); } } t99 = h12_own12; h12_own12 = t44; h_0opt_e201354_release(&t99); t100 = h3_f2; h_0opt_e201354_retain(&t44); h3_f2 = t44; h_0opt_e201354_release(&t100); t45 = h3_f2; t46 = t45.hero_tag; t47 = ((__INT64_TYPE__)0); t48 = t46 == t47; if (t48) goto hero_bb5; else goto hero_bb6; hero_bb4: t37 = h2_f1; t38 = t37.hero_as.hero_err;
-#line 131 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 133 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
     hero_panic_must_at(t38, "fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 31);
     hero_unreachable();
 hero_bb5:
 #line 12 "tests/golden/run/fixedbugs-2274-a-key-written-again-keeps-its-place.hero"
     t51 = h3_f2; t52 = t51.hero_as.hero_ok; t53 = HERO_STR_LIT(hero_str_20); t54 = h0_m; t55 = HERO_STR_LIT(hero_str_64); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 71}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t54, &t55, &hero_here); if (hero_found == ((void *)0)) { t56 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t56 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t56.hero_as.hero_ok, hero_found); } } t101 = h13_own13; h13_own13 = t56; h_0opt_e201354_release(&t101); t102 = h4_f3; h_0opt_e201354_retain(&t56); h4_f3 = t56; h_0opt_e201354_release(&t102); t57 = h4_f3; t58 = t57.hero_tag; t59 = ((__INT64_TYPE__)0); t60 = t58 == t59; if (t60) goto hero_bb7; else goto hero_bb8; hero_bb6: t49 = h3_f2; t50 = t49.hero_as.hero_err;
-#line 137 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 139 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
     hero_panic_must_at(t50, "fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 51);
     hero_unreachable();
 hero_bb7:
@@ -144,13 +146,13 @@ hero_bb7:
     t72 = h5_twice; t73 = hero_map_keys(t72); t105 = h15_own15; h15_own15 = t73; hero_array_decref(t105); t74 = HERO_STR_LIT(hero_str_20); t75 = hero_str_join(t73, t74); t106 = h16_own16; h16_own16 = t75; hero_str_decref(t106); t76 = HERO_STR_LIT(hero_str_20); t77 = h5_twice; t78 = HERO_STR_LIT(hero_str_78); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 15, 39}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t77, &t78, &hero_here); if (hero_found == ((void *)0)) { t79 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t79 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t79.hero_as.hero_ok, hero_found); } } t107 = h17_own17; h17_own17 = t79; h_0opt_e201354_release(&t107); t108 = h6_f4; h_0opt_e201354_retain(&t79); h6_f4 = t79; h_0opt_e201354_release(&t108); t80 = h6_f4; t81 = t80.hero_tag; t82 = ((__INT64_TYPE__)0); t83 = t81 == t82; if (t83) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 12
     t61 = h4_f3; t62 = t61.hero_as.hero_err;
-#line 148 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 150 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
     hero_panic_must_at(t62, "fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 12, 71);
     hero_unreachable();
 hero_bb9:
 #line 15 "tests/golden/run/fixedbugs-2274-a-key-written-again-keeps-its-place.hero"
     t86 = h6_f4; t87 = t86.hero_as.hero_ok; t88 = HERO_STR_LIT(hero_str_20); t89 = h5_twice; t90 = hero_map_len(t89); hero_print_str(t75); hero_print_str(t76); hero_print_int(t87); hero_print_str(t88); hero_print_int(t90); hero_print_end();
-#line 154 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 156 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
     hero_map_release_at(&h0_m);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_f1));
@@ -173,7 +175,7 @@ hero_bb9:
 hero_bb10:
 #line 15 "tests/golden/run/fixedbugs-2274-a-key-written-again-keeps-its-place.hero"
     t84 = h6_f4; t85 = t84.hero_as.hero_err;
-#line 177 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
+#line 179 "fixedbugs2274akeywrittenagainkeepsitsplace.c"
     hero_panic_must_at(t85, "fixedbugs-2274-a-key-written-again-keeps-its-place.hero", "fixedbugs-2274-a-key-written-again-keeps-its-place.main", 15, 39);
     hero_unreachable();
 }

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7526cf07, "never read");
 HERO_STR_STATIC(hero_str_e711c1a, "kept");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_1d4996, "one");
 HERO_STR_STATIC(hero_str_1e9d68, "two");
 HERO_STR_STATIC(hero_str_713f20a6, "main returns with four mailboxes and four values never received");
 
-#line 60 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 62 "threadsvaluesneverreceivedgowiththelastcopy.c"
 typedef struct h_threadsvaluesneverreceivedgowiththelastcopy_Letter {
     HeroStr f_text;
     HeroMail * f_reply;
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "threadsvaluesneverreceivedgowiththelastcopy.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_threadsvaluesneverreceivedgowiththelastcopy_0Letter_retain(const h_threadsvaluesneverreceivedgowiththelastcopy_Letter *hero_v);
@@ -152,7 +154,7 @@ void h_threadsvaluesneverreceivedgowiththelastcopy_main(void) { HeroMail * h0_op
     t14 = h2_replies; t15 = HERO_STR_LIT(hero_str_e711c1a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 15, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t14, hero_cross_put_str, ((void *)0), (void *)&t15, &hero_here); t16 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t61 = h11_own11; h11_own11 = t16; h_0opt_a8ea2_release(&t61); t62 = h3_f1; h_0opt_a8ea2_retain(&t16); h3_f1 = t16; h_0opt_a8ea2_release(&t62); t17 = h3_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 13
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 156 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 158 "threadsvaluesneverreceivedgowiththelastcopy.c"
     hero_panic_must_at(t10, "threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 13, 5);
     hero_unreachable();
 hero_bb3:
@@ -161,7 +163,7 @@ hero_bb3:
     t26 = h4_letters; t27 = HERO_STR_LIT(hero_str_eb3e254); t28 = h2_replies; hero_str_incref(t27); hero_mail_incref(t28); t29 = (h_threadsvaluesneverreceivedgowiththelastcopy_Letter){.f_text = t27, .f_reply = t28}; t65 = h13_own13; h13_own13 = t29; h_threadsvaluesneverreceivedgowiththelastcopy_0Letter_release(&t65); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 17, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t26, h_0put_38ad990, ((void *)0), (void *)&t29, &hero_here); t30 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t66 = h14_own14; h14_own14 = t30; h_0opt_a8ea2_release(&t66); t67 = h5_f2; h_0opt_a8ea2_retain(&t30); h5_f2 = t30; h_0opt_a8ea2_release(&t67); t31 = h5_f2; t32 = t31.hero_tag; t33 = ((__INT64_TYPE__)0); t34 = t32 == t33; if (t34) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 15
     t21 = h3_f1; t22 = t21.hero_as.hero_err;
-#line 165 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 167 "threadsvaluesneverreceivedgowiththelastcopy.c"
     hero_panic_must_at(t22, "threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 15, 5);
     hero_unreachable();
 hero_bb5:
@@ -170,14 +172,14 @@ hero_bb5:
     t40 = h6_closed; t41 = HERO_STR_LIT(hero_str_1d4996); t42 = HERO_STR_LIT(hero_str_1e9d68); t43 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t43, &t41); hero_array_push_owned(&t43, &t42); t70 = h16_own16; h16_own16 = t43; hero_array_decref(t70); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 19, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t40, h_0put_4ce7463f, ((void *)0), (void *)&t43, &hero_here); t44 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t71 = h17_own17; h17_own17 = t44; h_0opt_a8ea2_release(&t71); t72 = h7_f3; h_0opt_a8ea2_retain(&t44); h7_f3 = t44; h_0opt_a8ea2_release(&t72); t45 = h7_f3; t46 = t45.hero_tag; t47 = ((__INT64_TYPE__)0); t48 = t46 == t47; if (t48) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 17
     t35 = h5_f2; t36 = t35.hero_as.hero_err;
-#line 174 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 176 "threadsvaluesneverreceivedgowiththelastcopy.c"
     hero_panic_must_at(t36, "threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 17, 5);
     hero_unreachable();
 hero_bb7:
 #line 20 "tests/golden/run/threads-values-never-received-go-with-the-last-copy.hero"
     t53 = h6_closed; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 20, 5}; hero_mail_close(t53, &hero_here); }
     t54 = HERO_STR_LIT(hero_str_713f20a6); hero_print_str(t54); hero_print_end();
-#line 181 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 183 "threadsvaluesneverreceivedgowiththelastcopy.c"
     hero_mail_release_at(&h0_open);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     hero_mail_release_at(&h2_replies);
@@ -200,7 +202,7 @@ hero_bb7:
 hero_bb8:
 #line 19 "tests/golden/run/threads-values-never-received-go-with-the-last-copy.hero"
     t49 = h7_f3; t50 = t49.hero_as.hero_err;
-#line 204 "threadsvaluesneverreceivedgowiththelastcopy.c"
+#line 206 "threadsvaluesneverreceivedgowiththelastcopy.c"
     hero_panic_must_at(t50, "threads-values-never-received-go-with-the-last-copy.hero", "threads-values-never-received-go-with-the-last-copy.main", 19, 5);
     hero_unreachable();
 }

@@ -172,11 +172,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_e51655b, "job ");
 
-#line 180 "threadsachandlesentisheldbythethreadthatreceivesit.c"
+#line 182 "threadsachandlesentisheldbythethreadthatreceivesit.c"
 typedef struct h_threadsachandlesentisheldbythethreadthatreceivesit_Job {
     HeroStr f_name;
     counter * f_counter;
@@ -250,9 +252,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 256 "threadsachandlesentisheldbythethreadthatreceivesit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 258 "threadsachandlesentisheldbythethreadthatreceivesit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_threadsachandlesentisheldbythethreadthatreceivesit_0Counter_eq(counter * const *hero_a, counter * const *hero_b);
@@ -330,7 +332,7 @@ int64_t h_threadsachandlesentisheldbythethreadthatreceivesit_worker(HeroMail * h
     t28 = h5_job.f_counter; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.worker", 28, 9}; { hero_handle_alive_at(t28, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t28, "counter_free", ((void *)0), &hero_here); (void)counter_free(t28); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_free"); if (hero_handle_ended(t28, hero_life_0_0) && h5_job.f_counter == t28) h5_job.f_counter = hero_handle_dead(); } } goto hero_bb1; hero_bb8:
 #line 26
     t19 = h4_f1; t20 = t19.hero_as.hero_err;
-#line 334 "threadsachandlesentisheldbythethreadthatreceivesit.c"
+#line 336 "threadsachandlesentisheldbythethreadthatreceivesit.c"
     hero_panic_must_at(t20, "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.worker", 26, 15);
     hero_unreachable();
 hero_bb9:
@@ -350,7 +352,7 @@ void h_threadsachandlesentisheldbythethreadthatreceivesit_main(void) { HeroMail 
     t13 = ((__INT64_TYPE__)0); h3_k = t13; goto hero_bb3; hero_bb2:
 #line 34
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 354 "threadsachandlesentisheldbythethreadthatreceivesit.c"
+#line 356 "threadsachandlesentisheldbythethreadthatreceivesit.c"
     hero_panic_must_at(t10, "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.main", 34, 9);
     hero_unreachable();
 hero_bb3:
@@ -361,7 +363,7 @@ hero_bb3:
 #line 42
     t37 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.main", 42, 5}; hero_mail_close(t37, &hero_here); }
     t38 = h2_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.main", 43, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t38, &hero_here); t39 = *(int64_t *)__builtin_memset(&t39, 0, sizeof t39); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t39); hero_thread_box_free(hero_box); } hero_print_int(t39); hero_print_end();
-#line 365 "threadsachandlesentisheldbythethreadthatreceivesit.c"
+#line 367 "threadsachandlesentisheldbythethreadthatreceivesit.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_threadsachandlesentisheldbythethreadthatreceivesit_0Job_release(hero_slot_escape(&h4_job));
@@ -378,7 +380,7 @@ hero_bb6:
     t34 = h3_k; t35 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.main", 40, 13); h3_k = t36; goto hero_bb3; hero_bb7:
 #line 39
     t30 = h5_f1; t31 = t30.hero_as.hero_err;
-#line 382 "threadsachandlesentisheldbythethreadthatreceivesit.c"
+#line 384 "threadsachandlesentisheldbythethreadthatreceivesit.c"
     hero_panic_must_at(t31, "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.hero", "threads-a-c-handle-sent-is-held-by-the-thread-that-receives-it.main", 39, 9);
     hero_unreachable();
 }

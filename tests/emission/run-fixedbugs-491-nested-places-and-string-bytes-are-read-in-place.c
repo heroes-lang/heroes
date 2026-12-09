@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2a0b7016, "heroes");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 57 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
+#line 59 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
 typedef struct h_fixedbugs491nestedplacesandstringbytesarereadinplace_Row {
     HeroArrayHeader * f_cells;
     HeroStr f_label;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs491nestedplacesandstringbytesarereadinplace_0Row_retain(const h_fixedbugs491nestedplacesandstringbytesarereadinplace_Row *hero_v);
@@ -140,7 +142,7 @@ void h_fixedbugs491nestedplacesandstringbytesarereadinplace_main(void);
 #line 19 "tests/golden/run/fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero"
 void h_fixedbugs491nestedplacesandstringbytesarereadinplace_bump(int64_t *ph0_x, int64_t h1_by) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_x); t2 = h1_by; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.bump", 20, 9); (*ph0_x) = t3; return;
-#line 144 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
+#line 146 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero"
@@ -171,7 +173,7 @@ void h_fixedbugs491nestedplacesandstringbytesarereadinplace_main(void) { HeroStr
     t110 = h2_grid; t111 = ((__INT64_TYPE__)1); t112 = ((void)((t110 == ((void *)0) || t111 < 0 || t111 >= t110->len) ? hero_panic_index_at(t110, t111, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 47, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t110) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t110 + 1))[t111]); t113 = ((__INT64_TYPE__)0); t114 = ((void)((t112 == ((void *)0) || t113 < 0 || t113 >= t112->len) ? hero_panic_index_at(t112, t113, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 47, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t112) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t112 + 1))[t113]); t115 = ((__INT64_TYPE__)0); t116 = ((void)((t114 == ((void *)0) || t115 < 0 || t115 >= t114->len) ? hero_panic_index_at(t114, t115, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 47, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t114) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t114 + 1))[t115]); hero_print_int(t116); hero_print_end();
     t117 = h4_before; t118 = ((__INT64_TYPE__)1); t119 = ((void)((t117 == ((void *)0) || t118 < 0 || t118 >= t117->len) ? hero_panic_index_at(t117, t118, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 48, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t117) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t117 + 1))[t118]); t120 = ((__INT64_TYPE__)0); t121 = ((void)((t119 == ((void *)0) || t120 < 0 || t120 >= t119->len) ? hero_panic_index_at(t119, t120, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 48, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t119) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t119 + 1))[t120]); t122 = ((__INT64_TYPE__)1); t123 = ((void)((t121 == ((void *)0) || t122 < 0 || t122 >= t121->len) ? hero_panic_index_at(t121, t122, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 48, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t121) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t121 + 1))[t122]); hero_print_int(t123); hero_print_end();
     t124 = h4_before; t125 = ((__INT64_TYPE__)0); t126 = ((void)((t124 == ((void *)0) || t125 < 0 || t125 >= t124->len) ? hero_panic_index_at(t124, t125, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 49, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t124) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t124 + 1))[t125]); t127 = ((__INT64_TYPE__)1); t128 = ((void)((t126 == ((void *)0) || t127 < 0 || t127 >= t126->len) ? hero_panic_index_at(t126, t127, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 49, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t126) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t126 + 1))[t127]); t129 = ((__INT64_TYPE__)0); t130 = ((void)((t128 == ((void *)0) || t129 < 0 || t129 >= t128->len) ? hero_panic_index_at(t128, t129, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 49, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t128) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t128 + 1))[t129]); hero_print_int(t130); hero_print_end();
-#line 175 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
+#line 177 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
     hero_str_release_at(&h0_text);
     hero_array_release_at(&h1_rows);
     hero_array_release_at(&h2_grid);
@@ -199,7 +201,7 @@ hero_bb4:
     t55 = h5_i; t56 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t55, t56, &t57)) hero_panic_overflow_at("fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 33, 13); h5_i = t57; goto hero_bb1; hero_bb5:
 #line 32
     t50 = h7_f0; t51 = t50.hero_as.hero_err;
-#line 203 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
+#line 205 "fixedbugs491nestedplacesandstringbytesarereadinplace.c"
     hero_panic_must_at(t51, "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.hero", "fixedbugs-491-nested-places-and-string-bytes-are-read-in-place.main", 32, 21);
     hero_unreachable();
 }

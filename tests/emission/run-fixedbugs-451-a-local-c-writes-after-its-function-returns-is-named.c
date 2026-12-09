@@ -165,11 +165,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_42bddec1, "written");
 
-#line 173 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
+#line 175 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -221,9 +223,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 227 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 229 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -252,7 +254,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend(void) {
     t1 = ((__INT64_TYPE__)0); h0_n = t1;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.lend", 37, 5}; hero_lend_local_name(hero_lend_h0_n, "cell_keep", "out"); (void)cell_keep((void *)&h0_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_keep"); }
     t2 = h0_n; hero_lend_local_give(hero_lend_h0_n); return t2;
-#line 256 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
+#line 258 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 }
 #undef h0_n
 
@@ -265,7 +267,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend_again(voi
     t1 = ((__INT64_TYPE__)0); h0_m = t1;
     t2 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.lend_again", 42, 5}; hero_lend_local_name(hero_lend_h0_m, "put_one", "x"); (void)put_one((void *)&h0_m, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_one"); }
     t3 = h0_m; hero_lend_local_give(hero_lend_h0_m); return t3;
-#line 269 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
+#line 271 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 }
 #undef h0_m
 
@@ -275,7 +277,7 @@ void h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_main(void) { HERO
     t2 = ((__INT64_TYPE__)77); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.main", 47, 5}; (void)cell_write_later(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_write_later"); }
     t3 = HERO_STR_LIT(hero_str_42bddec1); hero_print_str(t3); hero_print_end();
     t4 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend_again(); hero_print_int(t4); hero_print_end(); return;
-#line 279 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
+#line 281 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -173,14 +173,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_522fdfd0, "installed ");
 HERO_STR_STATIC(hero_str_4337eb9d, "escaped ");
 HERO_STR_STATIC(hero_str_50e4e0db, "shallow ");
 HERO_STR_STATIC(hero_str_68fe81d5, "deep ");
 
-#line 184 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
+#line 186 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -235,9 +237,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 241 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 243 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -340,7 +342,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522acallbackafte
 
 #line 16 "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero"
 int32_t h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_SIGUSR1(void) {
-#line 344 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
+#line 346 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -352,7 +354,7 @@ int32_t h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestacks
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero"
     return SIGUSR1;
-#line 356 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
+#line 358 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -371,7 +373,7 @@ int32_t h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestacks
 #line 18 "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero"
 int64_t h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.answer"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.answer", 19, 12); return t3;
-#line 375 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
+#line 377 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_answer);
@@ -396,7 +398,7 @@ void h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshal
     t5 = HERO_STR_LIT(hero_str_4337eb9d); t6 = h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_SIGUSR1(); t7 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.main", 23, 23}; t8 = hero_ccd_h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_depth_escape(t6, t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_escape"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_50e4e0db); t10 = h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.main", 24, 23}; t11 = hero_ccd_h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_depth_shallow((h_0fn_48ac9712)hero_callback_of((void (*)(void))t10)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_shallow"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t11); hero_print_end();
     t12 = HERO_STR_LIT(hero_str_68fe81d5); t13 = ((__INT64_TYPE__)32); t14 = h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.main", 25, 20}; t15 = hero_ccd_h_fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns_depth_deep(t13, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t14)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_deep"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t12); hero_print_int(t15); hero_print_end(); return;
-#line 400 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
+#line 402 "fixedbugs2522acallbackafterasiglongjmpoutofahandleronanalternatestackshallowfirstruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

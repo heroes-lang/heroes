@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3205, "ab");
 
-#line 55 "placearepeatpastalengthnamesitsplace.c"
+#line 57 "placearepeatpastalengthnamesitsplace.c"
 typedef struct h_0opt_fbbb698 {
     int64_t hero_tag;
     union {
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "placearepeatpastalengthnamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "placearepeatpastalengthnamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_fbbb698_retain(const h_0opt_fbbb698 *hero_v);
@@ -125,14 +127,14 @@ void h_placearepeatpastalengthnamesitsplace_main(void) { HERO_NODEBUG h_0opt_fbb
     t13 = ((__INT64_TYPE__)9223372036854775807); if (t13 >= 0LL) { t14 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t13}; } else { t14 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t30 = h5_own5; h5_own5 = t14; h_0opt_fbbb698_release(&t30); t31 = h1_f1; h_0opt_fbbb698_retain(&t14); h1_f1 = t14; h_0opt_fbbb698_release(&t31); t15 = h1_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 6
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 129 "placearepeatpastalengthnamesitsplace.c"
+#line 131 "placearepeatpastalengthnamesitsplace.c"
     hero_panic_must_at(t9, "place-a-repeat-past-a-length-names-its-place.hero", "place-a-repeat-past-a-length-names-its-place.main", 6, 24);
     hero_unreachable();
 hero_bb3:
 #line 7 "tests/golden/run/place-a-repeat-past-a-length-names-its-place.hero"
     t21 = h1_f1; t22 = t21.hero_as.hero_ok; h2_huge = t22;
     t23 = HERO_STR_LIT(hero_str_3205); t24 = h2_huge; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-repeat-past-a-length-names-its-place.hero", "place-a-repeat-past-a-length-names-its-place.main", 8, 11}; t25 = hero_str_repeat_at(t23, t24, &hero_here); } t32 = h6_own6; h6_own6 = t25; hero_str_decref(t32); t26 = hero_str_len(t25); hero_print_int(t26); hero_print_end();
-#line 136 "placearepeatpastalengthnamesitsplace.c"
+#line 138 "placearepeatpastalengthnamesitsplace.c"
     h_0opt_fbbb698_release(hero_slot_escape(&h0_f0));
     h_0opt_fbbb698_release(hero_slot_escape(&h1_f1));
     h_0opt_fbbb698_release(hero_slot_escape(&h3_own3));
@@ -143,7 +145,7 @@ hero_bb3:
 hero_bb4:
 #line 7 "tests/golden/run/place-a-repeat-past-a-length-names-its-place.hero"
     t19 = h1_f1; t20 = t19.hero_as.hero_err;
-#line 147 "placearepeatpastalengthnamesitsplace.c"
+#line 149 "placearepeatpastalengthnamesitsplace.c"
     hero_panic_must_at(t20, "place-a-repeat-past-a-length-names-its-place.hero", "place-a-repeat-past-a-length-names-its-place.main", 7, 12);
     hero_unreachable();
 }

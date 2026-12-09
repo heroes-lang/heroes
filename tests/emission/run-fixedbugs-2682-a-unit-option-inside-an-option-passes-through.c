@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_27d81b09, "ok inside ok");
 
-#line 55 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 57 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -145,7 +147,7 @@ void h_fixedbugs2682aunitoptioninsideanoptionpassesthrough_main(void) { h_0opt_a
     t1 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h6_own6; h6_own6 = t1; h_0opt_a8ea2_release(&t20); t21 = h0_inner; h_0opt_a8ea2_retain(&t1); h0_inner = t1; h_0opt_a8ea2_release(&t21);
 #line 21
     t2 = h0_inner; t3 = h_fixedbugs2682aunitoptioninsideanoptionpassesthrough_0wrap_a8ea2(t2); t22 = h7_own7; h7_own7 = t3; h_0opt_566fd25_release(&t22); t4 = h_fixedbugs2682aunitoptioninsideanoptionpassesthrough_0pass_a8ea2(t3); t23 = h8_own8; h8_own8 = t4; h_0opt_566fd25_release(&t23); t24 = h1_s0; h_0opt_566fd25_retain(&t4); h1_s0 = t4; h_0opt_566fd25_release(&t24); t5 = h1_s0; t6 = t5.hero_tag; switch (t6) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1:
-#line 149 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 151 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_inner));
     h_0opt_566fd25_release(hero_slot_escape(&h1_s0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_v));
@@ -166,13 +168,13 @@ hero_bb2:
 #line 24
     t13 = HERO_STR_LIT(hero_str_27d81b09); hero_print_str(t13); hero_print_end(); goto hero_bb4; hero_bb6:
     t14 = h3_s1; t15 = t14.hero_as.hero_err; t29 = h4_e; hero_failure_retain(&t15); h4_e = t15; hero_failure_release(&t29); t16 = h4_e.hero_code; hero_print_str(t16); hero_print_end(); goto hero_bb4;
-#line 170 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 172 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs-2682-a-unit-option-inside-an-option-passes-through.hero"
 /* wrap<()?> */ HERO_TU_LOCAL h_0opt_566fd25 h_fixedbugs2682aunitoptioninsideanoptionpassesthrough_0wrap_a8ea2(h_0opt_a8ea2 h0_x) { HERO_NODEBUG h_0opt_566fd25 h1_own1 = {0}, t2, t3; HERO_NODEBUG h_0opt_a8ea2 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; h_0opt_a8ea2_retain(&t1); t2 = (h_0opt_566fd25){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t1}; t3 = h1_own1; h1_own1 = t2; h_0opt_566fd25_release(&t3);
-#line 176 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 178 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
     h_0opt_566fd25_retain(&t2);
     h_0opt_566fd25_release(hero_slot_escape(&h1_own1));
     return t2;
@@ -183,7 +185,7 @@ hero_bb2:
     t1 = h0_r; t14 = h1_s0; h_0opt_566fd25_retain(&t1); h1_s0 = t1; h_0opt_566fd25_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t4 = h1_s0; t5 = t4.hero_as.hero_ok; t15 = h2_v; h_0opt_a8ea2_retain(&t5); h2_v = t5; h_0opt_a8ea2_release(&t15); t6 = h2_v; h_0opt_a8ea2_retain(&t6); t7 = (h_0opt_566fd25){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t6}; t16 = h5_own5; h5_own5 = t7; h_0opt_566fd25_release(&t16); h4_ret0 = t7; goto hero_bb4; hero_bb3:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t17 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t17); t10 = h3_e.hero_code; t11 = h3_e.hero_msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_566fd25){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t18 = h6_own6; h6_own6 = t12; h_0opt_566fd25_release(&t18); h4_ret0 = t12; goto hero_bb4; hero_bb4:
-#line 187 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 189 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
     t13 = h4_ret0;
     h_0opt_566fd25_retain(&t13);
     h_0opt_566fd25_release(hero_slot_escape(&h1_s0));
@@ -199,7 +201,7 @@ hero_bb2:
     t1 = h0_r; t14 = h1_s0; h_0opt_a8ea2_retain(&t1); h1_s0 = t1; h_0opt_a8ea2_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t15 = h5_own5; h5_own5 = t7; h_0opt_a8ea2_release(&t15); h4_ret0 = t7; goto hero_bb4; hero_bb3:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t16 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t16); t10 = h3_e.hero_code; t11 = h3_e.hero_msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t17 = h6_own6; h6_own6 = t12; h_0opt_a8ea2_release(&t17); h4_ret0 = t12; goto hero_bb4; hero_bb4:
-#line 203 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
+#line 205 "fixedbugs2682aunitoptioninsideanoptionpassesthrough.c"
     t13 = h4_ret0;
     h_0opt_a8ea2_retain(&t13);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_s0));

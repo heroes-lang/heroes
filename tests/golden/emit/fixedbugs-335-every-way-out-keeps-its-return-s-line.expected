@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_21, "!");
 HERO_STR_STATIC(hero_str_2d, "-");
@@ -60,7 +62,7 @@ HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_dc838fa, "four");
 HERO_STR_STATIC(hero_str_78, "x");
 
-#line 64 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 66 "fixedbugs335everywayoutkeepsitsreturnsline.c"
 typedef struct h_fixedbugs335everywayoutkeepsitsreturnsline_Tally {
     int64_t f_n;
 } h_fixedbugs335everywayoutkeepsitsreturnsline_Tally;
@@ -100,9 +102,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 106 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 108 "fixedbugs335everywayoutkeepsitsreturnsline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs335everywayoutkeepsitsreturnsline_0Tally_eq(const h_fixedbugs335everywayoutkeepsitsreturnsline_Tally *hero_a, const h_fixedbugs335everywayoutkeepsitsreturnsline_Tally *hero_b);
@@ -142,7 +144,7 @@ HeroStr h_fixedbugs335everywayoutkeepsitsreturnsline_pick(h_fixedbugs335everyway
     t16 = h1_word; h3_ret0 = t16; goto hero_bb7; hero_bb5:
 #line 23
     t15 = h2_found; h3_ret0 = t15; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 146 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 148 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     t18 = h3_ret0;
     hero_str_incref(t18);
     hero_str_release_at(&h2_found);
@@ -157,7 +159,7 @@ h_0opt_e201354 h_fixedbugs335everywayoutkeepsitsreturnsline_half(int64_t h0_n) {
     t9 = h0_n; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-335-every-way-out-keeps-its-return-s-line.hero", "fixedbugs-335-every-way-out-keeps-its-return-s-line.half", 30, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-335-every-way-out-keeps-its-return-s-line.hero", "fixedbugs-335-every-way-out-keeps-its-return-s-line.half", 30, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 29
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_1d4477); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 161 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 163 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -172,7 +174,7 @@ h_0opt_e201354 h_fixedbugs335everywayoutkeepsitsreturnsline_halves(h_fixedbugs33
     t15 = h3_h; t16 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t15}; t20 = h6_own6; h6_own6 = t16; h_0opt_e201354_release(&t20); h4_ret0 = t16; goto hero_bb3; hero_bb2:
 #line 33
     t7 = h2_f0; t8 = t7.hero_as.hero_err; hero_failure_retain(&t8); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t8}; t21 = h7_own7; h7_own7 = t9; h_0opt_e201354_release(&t21); h4_ret0 = t9; goto hero_bb3; hero_bb3:
-#line 176 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 178 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     t17 = h4_ret0;
     h_0opt_e201354_retain(&t17);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -189,7 +191,7 @@ void h_fixedbugs335everywayoutkeepsitsreturnsline_count(h_fixedbugs335everywayou
     t4 = h1_word; t5 = HERO_STR_LIT(hero_str_0); t6 = hero_str_eq(t4, t5); if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 42
     t7 = (*ph0_t).f_n; t8 = h2_shout; t9 = hero_str_len(t8); if (__builtin_add_overflow(t7, t9, &t10)) hero_panic_overflow_at("fixedbugs-335-every-way-out-keeps-its-return-s-line.hero", "fixedbugs-335-every-way-out-keeps-its-return-s-line.count", 42, 11); (*ph0_t).f_n = t10; goto hero_bb4; hero_bb2: goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 193 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 195 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     hero_str_release_at(&h2_shout);
     hero_str_release_at(&h3_own3);
     return;
@@ -199,7 +201,7 @@ void h_fixedbugs335everywayoutkeepsitsreturnsline_count(h_fixedbugs335everywayou
 void h_fixedbugs335everywayoutkeepsitsreturnsline_grow(h_fixedbugs335everywayoutkeepsitsreturnsline_Tally *ph0_t, HeroStr h1_word) { HeroStr h2_shout = {0}; HERO_NODEBUG HeroStr h3_own3 = {0}, t1, t2, t3, t5, t8, t9; HERO_NODEBUG int64_t t4, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_word; t2 = HERO_STR_LIT(hero_str_21); t3 = hero_str_concat(t1, t2); t8 = h3_own3; h3_own3 = t3; hero_str_decref(t8); t9 = h2_shout; hero_str_incref(t3); h2_shout = t3; hero_str_decref(t9);
     t4 = (*ph0_t).f_n; t5 = h2_shout; t6 = hero_str_len(t5); if (__builtin_add_overflow(t4, t6, &t7)) hero_panic_overflow_at("fixedbugs-335-every-way-out-keeps-its-return-s-line.hero", "fixedbugs-335-every-way-out-keeps-its-return-s-line.grow", 46, 11); (*ph0_t).f_n = t7;
-#line 203 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 205 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     hero_str_release_at(&h2_shout);
     hero_str_release_at(&h3_own3);
     return;
@@ -209,7 +211,7 @@ void h_fixedbugs335everywayoutkeepsitsreturnsline_grow(h_fixedbugs335everywayout
 HeroStr h_fixedbugs335everywayoutkeepsitsreturnsline_only(h_fixedbugs335everywayoutkeepsitsreturnsline_Tally *ph0_t, HeroStr h1_word) { HERO_NODEBUG HeroStr h2_own2 = {0}, t4, t5, t6, t7; HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_t).f_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-335-every-way-out-keeps-its-return-s-line.hero", "fixedbugs-335-every-way-out-keeps-its-return-s-line.only", 49, 11); (*ph0_t).f_n = t3;
     t4 = h1_word; t5 = HERO_STR_LIT(hero_str_3f); t6 = hero_str_concat(t4, t5); t7 = h2_own2; h2_own2 = t6; hero_str_decref(t7);
-#line 213 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 215 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     hero_str_incref(t6);
     hero_str_release_at(&h2_own2);
     return t6;
@@ -224,7 +226,7 @@ void h_fixedbugs335everywayoutkeepsitsreturnsline_main(void) { h_fixedbugs335eve
     t30 = HERO_STR_LIT(hero_str_0); h_fixedbugs335everywayoutkeepsitsreturnsline_count(&h0_t, t30);
     t31 = HERO_STR_LIT(hero_str_3205); h_fixedbugs335everywayoutkeepsitsreturnsline_grow(&h0_t, t31);
     t32 = HERO_STR_LIT(hero_str_78); t33 = h_fixedbugs335everywayoutkeepsitsreturnsline_only(&h0_t, t32); t42 = h10_own10; h10_own10 = t33; hero_str_decref(t42); t34 = h0_t.f_n; hero_print_str(t33); hero_print_int(t34); hero_print_end();
-#line 228 "fixedbugs335everywayoutkeepsitsreturnsline.c"
+#line 230 "fixedbugs335everywayoutkeepsitsreturnsline.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_f1));
     hero_str_release_at(&h5_own5);

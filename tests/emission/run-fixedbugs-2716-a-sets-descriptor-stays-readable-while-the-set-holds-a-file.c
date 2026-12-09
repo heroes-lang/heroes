@@ -175,7 +175,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_21b740ca, "build/heroes-golden-2716-");
 HERO_STR_STATIC(hero_str_6488fca, ".txt");
@@ -193,7 +195,7 @@ HERO_STR_STATIC(hero_str_7e662f9e, "write_failed");
 HERO_STR_STATIC(hero_str_1755ec20, "could not write a path holding a NUL byte, which names no file");
 HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 
-#line 197 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 199 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -247,9 +249,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 253 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 255 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -287,7 +289,7 @@ void h_fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile_main(void)
     t53 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.hero", "fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.main", 37, 33}; t54 = filed_readable(t53); if (hero_c_watched != 0) hero_c_returned(&hero_here, "filed_readable"); } t55 = HERO_STR_LIT(hero_str_320044fc); t56 = hero_int_to_str(t54); t85 = h20_own20; h20_own20 = t56; hero_str_decref(t85); t57 = hero_str_concat(t55, t56); t86 = h21_own21; h21_own21 = t57; hero_str_decref(t86); hero_print_str(t57); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.hero", "fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.main", 38, 43}; t58 = filed_closed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "filed_closed"); } t59 = HERO_STR_LIT(hero_str_6f63ab58); t60 = hero_int_to_str(t58); t87 = h22_own22; h22_own22 = t60; hero_str_decref(t87); t61 = hero_str_concat(t59, t60); t88 = h23_own23; h23_own23 = t61; hero_str_decref(t88); hero_print_str(t61); hero_print_end();
     t62 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.hero", "fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.main", 39, 30}; t63 = hero_str_lend_at(t62, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.hero", "fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.main", 39, 9}; (void)hero_fs_remove(hero_cstr_nonnull_at(t63, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_fs_remove"); }
-#line 291 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 293 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
     hero_str_release_at(&h0_path);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_own2);
@@ -316,34 +318,34 @@ void h_fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile_main(void)
 hero_bb2:
 #line 25 "tests/golden/run/fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.hero"
     t14 = h1_f0; t15 = t14.hero_as.hero_err;
-#line 320 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 322 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
     hero_panic_must_at(t15, "fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.hero", "fixedbugs-2716-a-sets-descriptor-stays-readable-while-the-set-holds-a-file.main", 25, 5);
     hero_unreachable();
 }
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 327 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 329 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 332 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 334 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
 }
 
-#line 185 "<heroes library>"
+#line 188 "<heroes library>"
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller) { int64_t h2_wrote; HERO_NODEBUG h_0opt_a8ea2 h3_ret0 = {0}, h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t7, t13, t18, t19, t20, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t1, t2, t11, t12, t14, t15, t16, t17, t21; HERO_NODEBUG int64_t t3, t4, t5, t8, t9; HERO_NODEBUG _Bool t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_write_str"); } h2_wrote = t3;
     t4 = h2_wrote; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 189
+#line 192
     t8 = h2_wrote; t9 = h_library_HERO_OS_BAD_NAME(); t10 = t8 == t9; if (t10) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 188
-    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 191
+    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 194
     t14 = HERO_STR_LIT(hero_str_7e662f9e); t15 = HERO_STR_LIT(hero_str_39d7c22a); t16 = h0_path; t17 = hero_str_concat(t15, t16); t21 = h5_own5; h5_own5 = t17; hero_str_decref(t21); hero_str_incref(t14); hero_str_incref(t17); t18 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t17}}; t22 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t22); h3_ret0 = t18; goto hero_bb7; hero_bb5:
-#line 190
+#line 193
     t11 = HERO_STR_LIT(hero_str_7e662f9e); t12 = HERO_STR_LIT(hero_str_1755ec20); hero_str_incref(t11); hero_str_incref(t12); t13 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t12}}; t23 = h7_own7; h7_own7 = t13; h_0opt_a8ea2_release(&t23); h3_ret0 = t13; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 347 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
+#line 349 "fixedbugs2716asetsdescriptorstaysreadablewhilethesetholdsafile.c"
     t19 = h3_ret0;
     h_0opt_a8ea2_retain(&t19);
     h_0opt_a8ea2_release(hero_slot_escape(&h4_own4));
@@ -353,7 +355,7 @@ h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPl
     return t19;
 }
 __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr h0_path, HeroStr h1_text) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 185, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 188, 1};
     return h_library_write_file(h0_path, h1_text, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {

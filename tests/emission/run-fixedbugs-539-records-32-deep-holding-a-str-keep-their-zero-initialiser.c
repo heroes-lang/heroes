@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_78, "x");
 HERO_STR_STATIC(hero_str_3e65, "yz");
 
-#line 56 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
+#line 58 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
 typedef struct h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_R0 {
     HeroStr f_s;
 } h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_R0;
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R0_retain(const h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_R0 *hero_v);
@@ -400,7 +402,7 @@ h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_R31 h_fixedbugs53
     t61 = h30_v29; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R29_retain(&t61); t62 = (h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_R30){.f_inner = t61}; t126 = h63_own63; h63_own63 = t62; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R30_release(&t126); t127 = h31_v30; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R30_retain(&t62); h31_v30 = t62; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R30_release(&t127);
     t63 = h31_v30; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R30_retain(&t63); t64 = (h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_R31){.f_inner = t63}; t128 = h64_own64; h64_own64 = t64; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_release(&t128); t129 = h32_v31; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_retain(&t64); h32_v31 = t64; h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_release(&t129);
     t65 = h32_v31;
-#line 404 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
+#line 406 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
     h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_retain(&t65);
     h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R0_release(hero_slot_escape(&h1_v0));
     h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R1_release(hero_slot_escape(&h2_v1));
@@ -482,7 +484,7 @@ void h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_main(void) {
     t6 = h0_kept.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_inner.f_s;
 #line 147
     hero_print_str(t6); hero_print_end();
-#line 486 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
+#line 488 "fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser.c"
     h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_release(hero_slot_escape(&h0_kept));
     h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_release(hero_slot_escape(&h1_own1));
     h_fixedbugs539records32deepholdingastrkeeptheirzeroinitialiser_0R31_release(hero_slot_escape(&h2_own2));

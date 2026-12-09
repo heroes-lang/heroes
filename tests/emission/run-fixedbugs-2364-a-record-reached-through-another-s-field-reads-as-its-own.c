@@ -199,7 +199,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -252,9 +254,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 258 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 260 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2364defineswide_0Pw_eq(const Pw *hero_a, const Pw *hero_b);
@@ -300,19 +302,19 @@ void h_fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown_main(void) {
     t6 = h1_o.c; hero_print_int(t6); hero_print_end();
     t7 = h1_o.r.a; hero_print_int(t7); hero_print_end();
     t8 = h1_o.r.b; hero_print_int(t8); hero_print_end(); return;
-#line 304 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
+#line 306 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs2364/defines_wide.hero"
 Pw h_fixedbugs2364defineswide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
-#line 310 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
+#line 312 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs2364/outer.hero"
 Outer h_fixedbugs2364outer_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Outer t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/outer.hero", "outer.make", 13, 12}; t2 = outer_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "outer_make"); } return t2;
-#line 316 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
+#line 318 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364defineswide_0Pw_eq(const Pw *hero_a, const Pw *hero_b) {
     if (!(hero_a->w == hero_b->w)) return false;

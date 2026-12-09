@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 HERO_STR_STATIC(hero_str_0, "");
@@ -61,7 +63,7 @@ HERO_STR_STATIC(hero_str_2c, ",");
 HERO_STR_STATIC(hero_str_318606e5, "stardust");
 HERO_STR_STATIC(hero_str_473ed093, "bowie");
 
-#line 65 "fixedbugs382aconstantofstringsisonestaticblock.c"
+#line 67 "fixedbugs382aconstantofstringsisonestaticblock.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "fixedbugs382aconstantofstringsisonestaticblock.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "fixedbugs382aconstantofstringsisonestaticblock.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -121,14 +123,14 @@ void h_fixedbugs382aconstantofstringsisonestaticblock_main(void);
 #if HERO_STATIC_CONSTANTS
 #line 8 "tests/golden/run/fixedbugs-382-a-constant-of-strings-is-one-static-block.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantofstringsisonestaticblock_WORDS_8, HeroStr, &hero_desc_str, 7, HERO_STR_LIT(hero_str_6bb5e50a), HERO_STR_LIT(hero_str_0), HERO_STR_LIT(hero_str_76c1f302), HERO_STR_LIT(hero_str_dc8fefe), HERO_STR_LIT(hero_str_eb4ac31), HERO_STR_LIT(hero_str_6bb5e50a), HERO_STR_LIT(hero_str_6b221074)); HeroArrayHeader * h_fixedbugs382aconstantofstringsisonestaticblock_WORDS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantofstringsisonestaticblock_WORDS_8);
-#line 125 "fixedbugs382aconstantofstringsisonestaticblock.c"
+#line 127 "fixedbugs382aconstantofstringsisonestaticblock.c"
 }
 #else
 
 #line 8 "tests/golden/run/fixedbugs-382-a-constant-of-strings-is-one-static-block.hero"
 HeroArrayHeader * h_fixedbugs382aconstantofstringsisonestaticblock_WORDS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t8, *t9; HERO_NODEBUG HeroStr t1, t2, t3, t4, t5, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6bb5e50a); t2 = HERO_STR_LIT(hero_str_0); t3 = HERO_STR_LIT(hero_str_76c1f302); t4 = HERO_STR_LIT(hero_str_dc8fefe); t5 = HERO_STR_LIT(hero_str_eb4ac31); t6 = HERO_STR_LIT(hero_str_6bb5e50a); t7 = HERO_STR_LIT(hero_str_6b221074); t8 = hero_array_new(&hero_desc_str, 7); hero_array_push_owned(&t8, &t1); hero_array_push_owned(&t8, &t2); hero_array_push_owned(&t8, &t3); hero_array_push_owned(&t8, &t4); hero_array_push_owned(&t8, &t5); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t9 = h0_own0; h0_own0 = t8; hero_array_decref(t9);
-#line 132 "fixedbugs382aconstantofstringsisonestaticblock.c"
+#line 134 "fixedbugs382aconstantofstringsisonestaticblock.c"
     hero_array_incref(t8);
     hero_array_release_at(&h0_own0);
     return t8;
@@ -152,7 +154,7 @@ void h_fixedbugs382aconstantofstringsisonestaticblock_main(void) { int64_t h0_le
     t59 = ((__INT64_TYPE__)1); t60 = HERO_STR_LIT(hero_str_318606e5); hero_str_incref(t60); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_xs); if (*hero_slot == ((void *)0) || t59 < 0 || t59 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t59, "fixedbugs-382-a-constant-of-strings-is-one-static-block.hero", "fixedbugs-382-a-constant-of-strings-is-one-static-block.main", 24, 5); hero_array_set(hero_slot, t59, &t60); }
     t62 = HERO_STR_LIT(hero_str_473ed093); hero_array_push_owned(&h2_xs, &t62);
     t64 = h2_xs; t65 = HERO_STR_LIT(hero_str_20); t66 = hero_str_join(t64, t65); t94 = h21_own21; h21_own21 = t66; hero_str_decref(t94); t67 = HERO_STR_LIT(hero_str_20); t68 = h_fixedbugs382aconstantofstringsisonestaticblock_WORDS(); t95 = h22_own22; h22_own22 = t68; hero_array_decref(t95); t69 = ((__INT64_TYPE__)1); t70 = ((void)((t68 == ((void *)0) || t69 < 0 || t69 >= t68->len) ? hero_panic_index_at(t68, t69, "fixedbugs-382-a-constant-of-strings-is-one-static-block.hero", "fixedbugs-382-a-constant-of-strings-is-one-static-block.main", 26, 30) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t68) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t68 + 1))[t69]); t71 = hero_str_len(t70); t72 = HERO_STR_LIT(hero_str_20); t73 = h_fixedbugs382aconstantofstringsisonestaticblock_WORDS(); t96 = h23_own23; h23_own23 = t73; hero_array_decref(t96); t74 = ((void)(t73 == ((void *)0) ? ((void)hero_array_len(t73), hero_unreachable()) : (void)0), t73->len); hero_print_str(t66); hero_print_str(t67); hero_print_int(t71); hero_print_str(t72); hero_print_int(t74); hero_print_end();
-#line 156 "fixedbugs382aconstantofstringsisonestaticblock.c"
+#line 158 "fixedbugs382aconstantofstringsisonestaticblock.c"
     hero_array_release_at(&h2_xs);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);

@@ -163,12 +163,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_23f33d70, "-held");
 HERO_STR_STATIC(hero_str_6d6edeb9, "thread ");
 
-#line 172 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
+#line 174 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -223,9 +225,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 231 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -335,7 +337,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2704athreadwhosec
     t1 = h0_n; t2 = hero_int_to_str(t1); t7 = h2_own2; h2_own2 = t2; hero_str_decref(t7); t3 = HERO_STR_LIT(hero_str_23f33d70); t4 = hero_str_concat(t2, t3); t8 = h3_own3; h3_own3 = t4; hero_str_decref(t8); t9 = h1_word; hero_str_incref(t4); h1_word = t4; hero_str_decref(t9);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.hero", "fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.body", 18, 5}; (void)hero_ccd_h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_ab_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_word; t6 = hero_str_len(t5);
-#line 339 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
+#line 341 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -361,7 +363,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 21 "tests/golden/run/fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.hero"
 int64_t h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_worker(int64_t h0_n) { hero_thread_guard("fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.worker"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.hero", "fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.worker", 22, 12}; t2 = hero_ccd_h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_try"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = h0_n; if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.hero", "fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.worker", 22, 12); return t4;
-#line 365 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
+#line 367 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_worker);
@@ -384,7 +386,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t5, t6; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_worker; t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.hero", "fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.main", 25, 14}; t3 = hero_ccd_h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_handle = t3;
     t4 = HERO_STR_LIT(hero_str_6d6edeb9); t5 = h0_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.hero", "fixedbugs-2704-a-thread-whose-callback-frame-a-c-longjmp-abandoned-ends-the-program-quietly.main", 26, 22}; t6 = hero_ccd_h_fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly_hero_thread_join(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); return;
-#line 388 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
+#line 390 "fixedbugs2704athreadwhosecallbackframeaclongjmpabandonedendstheprogramquietly.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

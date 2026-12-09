@@ -174,7 +174,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_37104695, "door-2531-script");
 HERO_STR_STATIC(hero_str_486cca80, "door-2531-tool");
@@ -230,7 +232,7 @@ HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 234 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 236 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -293,9 +295,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 299 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 301 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -326,6 +328,7 @@ void h_fixedbugs2531afilethatisnoprogramishandedtotheshell_main(void);
 int64_t h_library_HERO_OS_OK(void);
 int64_t h_library_HERO_OS_BAD_NAME(void);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller);
@@ -335,7 +338,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void);
 
 #line 22 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 int32_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_X_OK(void) {
-#line 339 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 342 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     _Static_assert(HERO_RET_I32(X_OK), "heroes-ffi-return X_OK i32");
     _Static_assert(__builtin_constant_p(X_OK), "heroes-ffi-const X_OK");
 #pragma clang diagnostic push
@@ -347,7 +350,7 @@ int32_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_X_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 22 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
     return X_OK;
-#line 351 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 354 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -365,7 +368,7 @@ int32_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_X_OK(void) {
 
 #line 40 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 int64_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_HERO_OS_OK(void) {
-#line 369 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 372 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -377,13 +380,13 @@ int64_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_HERO_OS_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 40 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
     return HERO_OS_OK;
-#line 381 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 384 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 #pragma clang diagnostic pop
 }
 
 #line 41 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 int64_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_HERO_OS_NOT_FOUND(void) {
-#line 387 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 390 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
 #pragma clang diagnostic push
@@ -395,14 +398,14 @@ int64_t h_fixedbugs2531afilethatisnoprogramishandedtotheshell_HERO_OS_NOT_FOUND(
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 41 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
     return HERO_OS_NOT_FOUND;
-#line 399 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 402 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 #pragma clang diagnostic pop
 }
 
 #line 43 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_SCRIPT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_37104695);
-#line 406 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 409 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -410,7 +413,7 @@ HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_SCRIPT(void) { HER
 #line 46 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_TOOL(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_486cca80);
-#line 414 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 417 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -418,7 +421,7 @@ HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_TOOL(void) { HERO_
 #line 50 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_CHILDS(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_36ec2ae9);
-#line 422 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 425 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -426,7 +429,7 @@ HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_CHILDS(void) { HER
 #line 54 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
 HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_TEXT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1e2869e5);
-#line 430 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 433 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -442,7 +445,7 @@ HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_itself(void) {
     t1 = ((__INT64_TYPE__)0); h0_status = t1;
     t2 = ((__INT64_TYPE__)0); h1_marks = t2;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero", "fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.itself", 60, 12}; hero_lend_local_name(hero_lend_h0_status, "hero_exe_path_shown", "status"); hero_lend_local_name(hero_lend_h1_marks, "hero_exe_path_shown", "marks"); t3 = hero_exe_path_shown((void *)&h0_status, (void *)&h1_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exe_path_shown"); } t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 446 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 449 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     hero_lend_local_give(hero_lend_h1_marks);
@@ -463,7 +466,7 @@ HeroStr h_fixedbugs2531afilethatisnoprogramishandedtotheshell_said(int64_t h0_st
     t9 = HERO_STR_LIT(hero_str_5a8e78fd); t10 = h0_status; t11 = hero_int_to_str(t10); t14 = h2_own2; h2_own2 = t11; hero_str_decref(t14); t12 = hero_str_concat(t9, t11); t15 = h3_own3; h3_own3 = t12; hero_str_decref(t15); h1_ret0 = t12; goto hero_bb7; hero_bb5:
 #line 68
     t8 = HERO_STR_LIT(hero_str_7451cc90); h1_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 467 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 470 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     t13 = h1_ret0;
     hero_str_incref(t13);
     hero_str_release_at(&h2_own2);
@@ -491,7 +494,7 @@ void h_fixedbugs2531afilethatisnoprogramishandedtotheshell_start(HeroStr h0_what
     t19 = h3_status; t20 = h_fixedbugs2531afilethatisnoprogramishandedtotheshell_HERO_OS_OK(); t21 = t19 == t20; if (t21) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 81
     t8 = h2_folder; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero", "fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.start", 81, 9}; (void)hero_run_dir(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); } goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
-#line 495 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 498 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_release_at(&h5_own5);
     hero_str_release_at(&h6_own6);
     hero_str_release_at(&h7_own7);
@@ -507,7 +510,7 @@ hero_bb5:
     t22 = h0_what; t23 = HERO_STR_LIT(hero_str_1dce); t24 = hero_str_concat(t22, t23); t42 = h5_own5; h5_own5 = t24; hero_str_decref(t42); t25 = h3_status; t26 = h_fixedbugs2531afilethatisnoprogramishandedtotheshell_said(t25); t43 = h6_own6; h6_own6 = t26; hero_str_decref(t43); t27 = hero_str_concat(t24, t26); t44 = h7_own7; h7_own7 = t27; hero_str_decref(t44); t28 = HERO_STR_LIT(hero_str_7c56d740); t29 = hero_str_concat(t27, t28); t45 = h8_own8; h8_own8 = t29; hero_str_decref(t45); t30 = h4_code; hero_print_str(t29); hero_print_int(t30); hero_print_end(); goto hero_bb4; hero_bb6:
 #line 89
     t31 = h0_what; t32 = HERO_STR_LIT(hero_str_1dce); t33 = hero_str_concat(t31, t32); t46 = h9_own9; h9_own9 = t33; hero_str_decref(t46); t34 = h3_status; t35 = h_fixedbugs2531afilethatisnoprogramishandedtotheshell_said(t34); t47 = h10_own10; h10_own10 = t35; hero_str_decref(t47); t36 = hero_str_concat(t33, t35); t48 = h11_own11; h11_own11 = t36; hero_str_decref(t48); t37 = HERO_STR_LIT(hero_str_7c56d740); t38 = hero_str_concat(t36, t37); t49 = h12_own12; h12_own12 = t38; hero_str_decref(t49); t39 = h4_code; t40 = HERO_STR_LIT(hero_str_f294114); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero", "fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.start", 89, 74}; t41 = hero_run_why(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_why"); } hero_print_str(t38); hero_print_int(t39); hero_print_str(t40); hero_print_int(t41); hero_print_end(); goto hero_bb4;
-#line 511 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 514 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 }
 #undef h3_status
 
@@ -531,7 +534,7 @@ void h_fixedbugs2531afilethatisnoprogramishandedtotheshell_through(HeroStr h0_pr
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero", "fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.through", 105, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
 #line 107
     t22 = h6_status; t23 = h_fixedbugs2531afilethatisnoprogramishandedtotheshell_HERO_OS_OK(); t24 = t22 != t23; h8_b0 = t24; if (t24) goto hero_bb3; else goto hero_bb2; hero_bb1:
-#line 535 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 538 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_release_at(&h9_own9);
     hero_str_release_at(&h10_own10);
     hero_str_release_at(&h11_own11);
@@ -543,7 +546,7 @@ hero_bb2:
 #line 107 "tests/golden/run/fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero"
     t25 = h7_code; t26 = ((__INT64_TYPE__)0); t27 = t25 != t26; h8_b0 = t27; goto hero_bb3; hero_bb3: t28 = h8_b0; if (t28) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t29 = HERO_STR_LIT(hero_str_6a3f40f3); t30 = h2_what; t31 = hero_str_concat(t29, t30); t40 = h9_own9; h9_own9 = t31; hero_str_decref(t40); t32 = HERO_STR_LIT(hero_str_19412e); t33 = hero_str_concat(t31, t32); t41 = h10_own10; h10_own10 = t33; hero_str_decref(t41); t34 = h6_status; t35 = h_fixedbugs2531afilethatisnoprogramishandedtotheshell_said(t34); t42 = h11_own11; h11_own11 = t35; hero_str_decref(t42); t36 = hero_str_concat(t33, t35); t43 = h12_own12; h12_own12 = t36; hero_str_decref(t43); t37 = HERO_STR_LIT(hero_str_7c56d740); t38 = hero_str_concat(t36, t37); t44 = h13_own13; h13_own13 = t38; hero_str_decref(t44); t39 = h7_code; hero_print_str(t38); hero_print_int(t39); hero_print_end(); goto hero_bb1; hero_bb5: goto hero_bb1;
-#line 547 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 550 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 }
 #undef h6_status
 
@@ -638,7 +641,7 @@ void h_fixedbugs2531afilethatisnoprogramishandedtotheshell_main(void) {
 #line 177
     t178 = HERO_STR_LIT(hero_str_334d1f75); t179 = HERO_STR_LIT(hero_str_0); t180 = HERO_STR_LIT(hero_str_2d); h_fixedbugs2531afilethatisnoprogramishandedtotheshell_start(t178, t179, t180);
     t181 = h1_root; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero", "fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.main", 178, 36}; t182 = hero_str_lend_at(t181, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.hero", "fixedbugs-2531-a-file-that-is-no-program-is-handed-to-the-shell.main", 178, 9}; (void)hero_dir_remove_tree(hero_cstr_nonnull_at(t182, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_dir_remove_tree"); } goto hero_bb20; hero_bb20:
-#line 642 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 645 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_str_release_at(&h1_root);
     hero_str_release_at(&h2_script);
     hero_str_release_at(&h3_locked);
@@ -700,66 +703,76 @@ void h_fixedbugs2531afilethatisnoprogramishandedtotheshell_main(void) {
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 704 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 707 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 709 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 712 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 }
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 714 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 717 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 722 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 734 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 745 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 
-#line 185 "<heroes library>"
+#line 188 "<heroes library>"
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller) { int64_t h2_wrote; HERO_NODEBUG h_0opt_a8ea2 h3_ret0 = {0}, h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t7, t13, t18, t19, t20, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t1, t2, t11, t12, t14, t15, t16, t17, t21; HERO_NODEBUG int64_t t3, t4, t5, t8, t9; HERO_NODEBUG _Bool t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_write_str"); } h2_wrote = t3;
     t4 = h2_wrote; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 189
+#line 192
     t8 = h2_wrote; t9 = h_library_HERO_OS_BAD_NAME(); t10 = t8 == t9; if (t10) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 188
-    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 191
+    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 194
     t14 = HERO_STR_LIT(hero_str_7e662f9e); t15 = HERO_STR_LIT(hero_str_39d7c22a); t16 = h0_path; t17 = hero_str_concat(t15, t16); t21 = h5_own5; h5_own5 = t17; hero_str_decref(t21); hero_str_incref(t14); hero_str_incref(t17); t18 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t17}}; t22 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t22); h3_ret0 = t18; goto hero_bb7; hero_bb5:
-#line 190
+#line 193
     t11 = HERO_STR_LIT(hero_str_7e662f9e); t12 = HERO_STR_LIT(hero_str_1755ec20); hero_str_incref(t11); hero_str_incref(t12); t13 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t12}}; t23 = h7_own7; h7_own7 = t13; h_0opt_a8ea2_release(&t23); h3_ret0 = t13; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 763 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 776 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     t19 = h3_ret0;
     h_0opt_a8ea2_retain(&t19);
     h_0opt_a8ea2_release(hero_slot_escape(&h4_own4));
@@ -769,20 +782,20 @@ h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPl
     return t19;
 }
 __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr h0_path, HeroStr h1_text) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 185, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 188, 1};
     return h_library_write_file(h0_path, h1_text, &hero_here);
 }
 
-#line 196 "<heroes library>"
+#line 199 "<heroes library>"
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader * h0_out = {0}; int64_t h1_i; h_0opt_f87774a h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_f0 = {0}, h5_f1 = {0}, h6_f2 = {0}, h8_own8 = {0}, h12_own12 = {0}, t8, t9, t10, t21, t23, t24, t28, t30, t34, t35, t39, t41, t50, t51, t52, t56, t57, t58, t59; h_0opt_f87774a h4_unread = {0}; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t47, *t48, *t49; HERO_NODEBUG HeroStr h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t14, t15, t17, t18, t19, t20, t31, t42, t53, t54, t55; HERO_NODEBUG int64_t t2, t3, t4, t6, t11, t12, t16, t25, t26, t36, t37, t44, t45, t46; HERO_NODEBUG _Bool t5, t13, t27, t38; HERO_NODEBUG const char *t7; HERO_NODEBUG HeroFailure t29, t40; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_str, 1); t48 = h7_own7; h7_own7 = t1; hero_array_decref(t48); t49 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t49);
     t2 = ((__INT64_TYPE__)0); h1_i = t2; goto hero_bb1; hero_bb1:
     t3 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t4 = hero_args_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_count"); } t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t7 = (const char *)hero_args_raw(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t8 = h_library_validated(t7, hero_caller); t50 = h8_own8; h8_own8 = t8; h_0opt_f87774a_release(&t50); t51 = h2_text; h_0opt_f87774a_retain(&t8); h2_text = t8; h_0opt_f87774a_release(&t51);
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
-#line 207
+#line 210
     t47 = h0_out;
-#line 786 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 799 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -798,27 +811,27 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     h_0opt_f87774a_release(hero_slot_escape(&h12_own12));
     return t47;
 hero_bb4:
-#line 206 "<heroes library>"
+#line 209 "<heroes library>"
     t44 = h1_i; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t46; goto hero_bb1; hero_bb5:
-#line 202
+#line 205
     t14 = HERO_STR_LIT(hero_str_34624695); t15 = HERO_STR_LIT(hero_str_5ffd8fa5); t16 = h1_i; t17 = hero_int_to_str(t16); t53 = h9_own9; h9_own9 = t17; hero_str_decref(t53); t18 = hero_str_concat(t15, t17); t54 = h10_own10; h10_own10 = t18; hero_str_decref(t54); t19 = HERO_STR_LIT(hero_str_14b8f7ca); t20 = hero_str_concat(t18, t19); t55 = h11_own11; h11_own11 = t20; hero_str_decref(t55); hero_str_incref(t14); hero_str_incref(t20); t21 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t20}}; t56 = h12_own12; h12_own12 = t21; h_0opt_f87774a_release(&t56); t57 = h4_unread; h_0opt_f87774a_retain(&t21); h4_unread = t21; h_0opt_f87774a_release(&t57);
     t23 = h4_unread; t58 = h5_f1; h_0opt_f87774a_retain(&t23); h5_f1 = t23; h_0opt_f87774a_release(&t58); t24 = h5_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb7; else goto hero_bb8; hero_bb6:
-#line 205
+#line 208
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
-#line 203
+#line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 811 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 824 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
-#line 205 "<heroes library>"
+#line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 817 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
+#line 830 "fixedbugs2531afilethatisnoprogramishandedtotheshell.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 196, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 199, 1};
     return h_library_args(&hero_here);
 }
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {

@@ -199,7 +199,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -254,9 +256,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 260 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 262 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffirestzeroaunionnoneofwhosemembersisnamed_0SA_eq(const SA *hero_a, const SA *hero_b);
@@ -314,19 +316,19 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 26 "tests/golden/run/ffi-rest-zero-a-union-none-of-whose-members-is-named.hero"
 SA h_ffirestzeroaunionnoneofwhosemembersisnamed_in_a_struct(void) { HERO_NODEBUG int32_t t1; HERO_NODEBUG SA t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = (SA){0}; __builtin_memset(&t2, 0, sizeof t2); t2.kind = t1; return t2;
-#line 318 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
+#line 320 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
 }
 
 #line 29 "tests/golden/run/ffi-rest-zero-a-union-none-of-whose-members-is-named.hero"
 UD h_ffirestzeroaunionnoneofwhosemembersisnamed_a_union_type(void) { HERO_NODEBUG UD t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (UD){0}; __builtin_memset(&t1, 0, sizeof t1); return t1;
-#line 324 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
+#line 326 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
 }
 
 #line 32 "tests/golden/run/ffi-rest-zero-a-union-none-of-whose-members-is-named.hero"
 SA h_ffirestzeroaunionnoneofwhosemembersisnamed_nothing_named(void) { HERO_NODEBUG SA t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (SA){0}; __builtin_memset(&t1, 0, sizeof t1); return t1;
-#line 330 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
+#line 332 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
 }
 
 #line 35 "tests/golden/run/ffi-rest-zero-a-union-none-of-whose-members-is-named.hero"
@@ -348,7 +350,7 @@ void h_ffirestzeroaunionnoneofwhosemembersisnamed_main(void) {
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-none-of-whose-members-is-named.hero", "ffi-rest-zero-a-union-none-of-whose-members-is-named.main", 42, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t11 = h_ffirestzeroaunionnoneofwhosemembersisnamed_nothing_named(); h2_n = t11; hero_pad_fill(&h2_n, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t12 = h2_n.kind; t13 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-none-of-whose-members-is-named.hero", "ffi-rest-zero-a-union-none-of-whose-members-is-named.main", 44, 24}; hero_lend_local_name(hero_lend_h2_n, "sa_union", "s"); hero_pad_fill(&h2_n, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0); t14 = sa_union(&h2_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_union"); } t15 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-none-of-whose-members-is-named.hero", "ffi-rest-zero-a-union-none-of-whose-members-is-named.main", 44, 43}; hero_lend_local_name(hero_lend_h2_n, "sa_x", "s"); hero_pad_fill(&h2_n, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0); t16 = sa_x(&h2_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_x"); } hero_print_int(t12); hero_print_str(t13); hero_print_int(t14); hero_print_str(t15); hero_print_int(t16); hero_print_end(); hero_lend_local_give(hero_lend_h2_n); hero_lend_local_give(hero_lend_h1_u); hero_lend_local_give(hero_lend_h0_s); return;
-#line 352 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
+#line 354 "ffirestzeroaunionnoneofwhosemembersisnamed.c"
 }
 #undef h0_s
 #undef h1_u

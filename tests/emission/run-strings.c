@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2f372e9c, "hello");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_37dd7796, "world");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 59 "strings.c"
+#line 61 "strings.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -91,9 +93,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 97 "strings.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 99 "strings.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -121,7 +123,7 @@ void h_strings_main(void) { HeroStr h0_greeting = {0}; HERO_NODEBUG HeroStr h1_o
     t13 = h0_greeting; t14 = ((__INT64_TYPE__)1); t15 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.main", 11, 11}; t16 = hero_str_slice_at(t13, t14, t15, &hero_here); } t30 = h3_own3; h3_own3 = t16; hero_str_decref(t30); hero_print_str(t16); hero_print_end();
     t17 = HERO_STR_LIT(hero_str_61); t18 = HERO_STR_LIT(hero_str_61); t19 = hero_str_eq(t17, t18); t20 = HERO_STR_LIT(hero_str_61); t21 = HERO_STR_LIT(hero_str_62); t22 = hero_str_eq(t20, t21); hero_print_bool(t19); hero_print_bool(t22); hero_print_end();
     t23 = ((__INT64_TYPE__)42); t24 = hero_int_to_str(t23); t31 = h4_own4; h4_own4 = t24; hero_str_decref(t31); t25 = true; t26 = hero_bool_to_str(t25); t32 = h5_own5; h5_own5 = t26; hero_str_decref(t32); hero_print_str(t24); hero_print_str(t26); hero_print_end();
-#line 125 "strings.c"
+#line 127 "strings.c"
     hero_str_release_at(&h0_greeting);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

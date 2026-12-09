@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_7fc615fd, "not divisible by two");
 
-#line 56 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
+#line 58 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -116,7 +118,7 @@ h_0opt_e201354 h_fixedbugs2254amustwrittenasacallabortswherethecallbegins_half(i
     t9 = h0_n; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.hero", "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.half", 10, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.hero", "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.half", 10, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 9
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_7fc615fd); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 120 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
+#line 122 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -130,13 +132,13 @@ void h_fixedbugs2254amustwrittenasacallabortswherethecallbegins_main(void) { HER
     t11 = ((__INT64_TYPE__)7); t12 = h_fixedbugs2254amustwrittenasacallabortswherethecallbegins_half(t11); t23 = h3_own3; h3_own3 = t12; h_0opt_e201354_release(&t23); t24 = h1_f1; h_0opt_e201354_retain(&t12); h1_f1 = t12; h_0opt_e201354_release(&t24); t13 = h1_f1; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 13
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 134 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
+#line 136 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
     hero_panic_must_at(t8, "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.hero", "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.main", 13, 11);
     hero_unreachable();
 hero_bb3:
 #line 14 "tests/golden/run/fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.hero"
     t19 = h1_f1; t20 = t19.hero_as.hero_ok; hero_print_int(t20); hero_print_end();
-#line 140 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
+#line 142 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_f0));
     h_0opt_e201354_release(hero_slot_escape(&h1_f1));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -145,7 +147,7 @@ hero_bb3:
 hero_bb4:
 #line 14 "tests/golden/run/fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.hero"
     t17 = h1_f1; t18 = t17.hero_as.hero_err;
-#line 149 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
+#line 151 "fixedbugs2254amustwrittenasacallabortswherethecallbegins.c"
     hero_panic_must_at(t18, "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.hero", "fixedbugs-2254-a-must-written-as-a-call-aborts-where-the-call-begins.main", 14, 11);
     hero_unreachable();
 }

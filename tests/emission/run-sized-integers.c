@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2e07432, "small ");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -58,7 +60,7 @@ HERO_STR_STATIC(hero_str_745f764e, "signed ");
 HERO_STR_STATIC(hero_str_217c, "A9");
 HERO_STR_STATIC(hero_str_2445ed02, "bytes ");
 
-#line 62 "sizedintegers.c"
+#line 64 "sizedintegers.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -118,9 +120,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 124 "sizedintegers.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 126 "sizedintegers.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -167,7 +169,7 @@ void h_sizedintegers_main(void) { uint8_t h0_a; int8_t h1_b; int32_t h2_c; uint1
     t37 = HERO_STR_LIT(hero_str_526294ee); t38 = ((__INT64_TYPE__)300); if (t38 >= 0LL && t38 <= 255LL) { t39 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t38}; } else { t39 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t79 = h13_own13; h13_own13 = t39; h_0opt_1ec004_release(&t79); t80 = h8_f1; h_0opt_1ec004_retain(&t39); h8_f1 = t39; h_0opt_1ec004_release(&t80); t40 = h8_f1; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)1); t43 = t41 == t42; t44 = HERO_STR_LIT(hero_str_20); t45 = ((__INT64_TYPE__)42); if (t45 >= 0LL && t45 <= 255LL) { t46 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t45}; } else { t46 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t81 = h14_own14; h14_own14 = t46; h_0opt_1ec004_release(&t81); t82 = h9_f2; h_0opt_1ec004_retain(&t46); h9_f2 = t46; h_0opt_1ec004_release(&t82); t47 = h9_f2; t48 = t47.hero_tag; t49 = ((__INT64_TYPE__)0); t50 = t48 == t49; if (t50) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 39
     t31 = h7_f0; t32 = t31.hero_as.hero_err;
-#line 171 "sizedintegers.c"
+#line 173 "sizedintegers.c"
     hero_panic_must_at(t32, "sized-integers.hero", "sized-integers.main", 39, 21);
     hero_unreachable();
 hero_bb3:
@@ -177,7 +179,7 @@ hero_bb3:
 #line 43
     t62 = HERO_STR_LIT(hero_str_217c); t85 = h11_text; hero_str_incref(t62); h11_text = t62; hero_str_decref(t85);
     t63 = HERO_STR_LIT(hero_str_2445ed02); t64 = h11_text; t65 = ((__INT64_TYPE__)0); t66 = ((void)((t64.ptr == ((void *)0) || t65 < 0 || t65 >= t64.len) ? hero_panic_byte_at(t64, t65, "sized-integers.hero", "sized-integers.main", 44, 21) : (void)0), (int64_t)(unsigned char)t64.ptr[t65]); t67 = HERO_STR_LIT(hero_str_20); t68 = h11_text; t69 = ((__INT64_TYPE__)1); t70 = ((void)((t68.ptr == ((void *)0) || t69 < 0 || t69 >= t68.len) ? hero_panic_byte_at(t68, t69, "sized-integers.hero", "sized-integers.main", 44, 35) : (void)0), (int64_t)(unsigned char)t68.ptr[t69]); t71 = HERO_STR_LIT(hero_str_20); t72 = h11_text; t73 = ((__INT64_TYPE__)0); t74 = ((void)((t72.ptr == ((void *)0) || t73 < 0 || t73 >= t72.len) ? hero_panic_byte_at(t72, t73, "sized-integers.hero", "sized-integers.main", 44, 49) : (void)0), (int64_t)(unsigned char)t72.ptr[t73]); t75 = ((__UINT64_TYPE__)65); t76 = t74 == t75; hero_print_str(t63); hero_print_int(t66); hero_print_str(t67); hero_print_int(t70); hero_print_str(t71); hero_print_bool(t76); hero_print_end();
-#line 181 "sizedintegers.c"
+#line 183 "sizedintegers.c"
     h_0opt_e201354_release(hero_slot_escape(&h7_f0));
     h_0opt_1ec004_release(hero_slot_escape(&h8_f1));
     h_0opt_1ec004_release(hero_slot_escape(&h9_f2));
@@ -191,7 +193,7 @@ hero_bb3:
 hero_bb4:
 #line 40 "tests/golden/run/sized-integers.hero"
     t51 = h9_f2; t52 = t51.hero_as.hero_err;
-#line 195 "sizedintegers.c"
+#line 197 "sizedintegers.c"
     hero_panic_must_at(t52, "sized-integers.hero", "sized-integers.main", 40, 48);
     hero_unreachable();
 }

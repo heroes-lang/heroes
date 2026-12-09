@@ -174,7 +174,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_713ef5c, "a == b");
 
@@ -213,9 +215,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "fixedbugs016anassertonaunionwriteseachmember.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 221 "fixedbugs016anassertonaunionwriteseachmember.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs016anassertonaunionwriteseachmember_0Num_eq(const Num *hero_a, const Num *hero_b);
@@ -256,7 +258,7 @@ void h_fixedbugs016anassertonaunionwriteseachmember_main(void) { Num h0_a; Num h
     t1 = ((__INT64_TYPE__)1); t2 = (Num){.i = t1}; h0_a = t2; hero_pad_fill(&h0_a, sizeof(Num), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = ((__INT64_TYPE__)2); t4 = (Num){.i = t3}; h1_b = t4; hero_pad_fill(&h1_b, sizeof(Num), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = HERO_STR_LIT(hero_str_713ef5c); t6 = h0_a; t7 = h1_b; t8 = h_fixedbugs016anassertonaunionwriteseachmember_0Num_eq(&t6, &t7); if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: return; hero_bb2:
-#line 260 "fixedbugs016anassertonaunionwriteseachmember.c"
+#line 262 "fixedbugs016anassertonaunionwriteseachmember.c"
     hero_panic_assert_shown_at(t5, h_0show_610e812c, &t6, &t7, 1, "fixedbugs-016-an-assert-on-a-union-writes-each-member.hero", "fixedbugs-016-an-assert-on-a-union-writes-each-member.main", 15, 12);
     hero_unreachable();
 }

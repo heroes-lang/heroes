@@ -161,13 +161,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_60181f24, "room ");
 HERO_STR_STATIC(hero_str_65b9f543, ": right: ");
 HERO_STR_STATIC(hero_str_48e8d2a, ", below: ");
 
-#line 171 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
+#line 173 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -219,9 +221,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 227 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -296,7 +298,7 @@ int64_t h_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwrit
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.step", 21, 17); t8 = h_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step(t7); t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.step", 21, 12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 20
     t4 = ((__INT64_TYPE__)0); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 300 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
+#line 302 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
     t11 = h1_ret0;
     return t11;
 }
@@ -324,7 +326,7 @@ void h_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesn
     t19 = HERO_STR_LIT(hero_str_60181f24); t20 = h2_room; t21 = HERO_STR_LIT(hero_str_65b9f543); t22 = h3_right; t23 = HERO_STR_LIT(hero_str_48e8d2a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.main", 26, 63}; t24 = hero_ccd_h_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_at_below(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "at_below"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_bool(t22); hero_print_str(t23); hero_print_int(t24); hero_print_end(); goto hero_bb3; hero_bb3:
 #line 24
     t25 = h1_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.main", 24, 9); h1_i0 = t27; goto hero_bb1; hero_bb4:
-#line 328 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
+#line 330 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h4_own4);
     return;

@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 HERO_STR_STATIC(hero_str_eb4ac31, "mars");
 
-#line 56 "fixedbugs382anarrayliteralisoneblock.c"
+#line 58 "fixedbugs382anarrayliteralisoneblock.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs382anarrayliteralisoneblock.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs382anarrayliteralisoneblock.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -113,14 +115,14 @@ void h_fixedbugs382anarrayliteralisoneblock_main(void);
 #if HERO_STATIC_CONSTANTS
 #line 15 "tests/golden/emit/fixedbugs-382-an-array-literal-is-one-block.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anarrayliteralisoneblock_DIGITS_4, int64_t, &hero_desc_int, 3, ((__INT64_TYPE__)3), ((__INT64_TYPE__)1), ((__INT64_TYPE__)4)); HeroArrayHeader * h_fixedbugs382anarrayliteralisoneblock_DIGITS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anarrayliteralisoneblock_DIGITS_4);
-#line 117 "fixedbugs382anarrayliteralisoneblock.c"
+#line 119 "fixedbugs382anarrayliteralisoneblock.c"
 }
 #else
 
 #line 15 "tests/golden/emit/fixedbugs-382-an-array-literal-is-one-block.hero"
 HeroArrayHeader * h_fixedbugs382anarrayliteralisoneblock_DIGITS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t4, *t5; HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)4); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t5 = h0_own0; h0_own0 = t4; hero_array_decref(t5);
-#line 124 "fixedbugs382anarrayliteralisoneblock.c"
+#line 126 "fixedbugs382anarrayliteralisoneblock.c"
     hero_array_incref(t4);
     hero_array_release_at(&h0_own0);
     return t4;
@@ -130,14 +132,14 @@ HeroArrayHeader * h_fixedbugs382anarrayliteralisoneblock_DIGITS(void) { HERO_NOD
 #if HERO_STATIC_CONSTANTS
 #line 18 "tests/golden/emit/fixedbugs-382-an-array-literal-is-one-block.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anarrayliteralisoneblock_WORDS_3, HeroStr, &hero_desc_str, 2, HERO_STR_LIT(hero_str_6bb5e50a), HERO_STR_LIT(hero_str_eb4ac31)); HeroArrayHeader * h_fixedbugs382anarrayliteralisoneblock_WORDS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anarrayliteralisoneblock_WORDS_3);
-#line 134 "fixedbugs382anarrayliteralisoneblock.c"
+#line 136 "fixedbugs382anarrayliteralisoneblock.c"
 }
 #else
 
 #line 18 "tests/golden/emit/fixedbugs-382-an-array-literal-is-one-block.hero"
 HeroArrayHeader * h_fixedbugs382anarrayliteralisoneblock_WORDS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG HeroStr t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6bb5e50a); t2 = HERO_STR_LIT(hero_str_eb4ac31); t3 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
-#line 141 "fixedbugs382anarrayliteralisoneblock.c"
+#line 143 "fixedbugs382anarrayliteralisoneblock.c"
     hero_array_incref(t3);
     hero_array_release_at(&h0_own0);
     return t3;
@@ -148,7 +150,7 @@ HeroArrayHeader * h_fixedbugs382anarrayliteralisoneblock_WORDS(void) { HERO_NODE
 void h_fixedbugs382anarrayliteralisoneblock_main(void) { HeroArrayHeader * h0_pair = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *h2_own2 = {0}, *h3_own3 = {0}, *t1, *t4, *t8, *t9, *t12, *t16, *t17, *t18, *t19; HERO_NODEBUG int64_t t2, t3, t5, t7, t10, t11, t13, t14, t15; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs382anarrayliteralisoneblock_DIGITS(); t16 = h1_own1; h1_own1 = t1; hero_array_decref(t16); t2 = ((__INT64_TYPE__)2); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "fixedbugs-382-an-array-literal-is-one-block.hero", "fixedbugs-382-an-array-literal-is-one-block.main", 22, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t2]); t4 = h_fixedbugs382anarrayliteralisoneblock_WORDS(); t17 = h2_own2; h2_own2 = t4; hero_array_decref(t17); t5 = ((__INT64_TYPE__)1); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-382-an-array-literal-is-one-block.hero", "fixedbugs-382-an-array-literal-is-one-block.main", 22, 24) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t4 + 1))[t5]); t7 = hero_str_len(t6); t8 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t8, &t3); hero_array_push_owned(&t8, &t7); t18 = h3_own3; h3_own3 = t8; hero_array_decref(t18); t19 = h0_pair; hero_array_incref(t8); h0_pair = t8; hero_array_decref(t19);
     t9 = h0_pair; t10 = ((__INT64_TYPE__)0); t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "fixedbugs-382-an-array-literal-is-one-block.hero", "fixedbugs-382-an-array-literal-is-one-block.main", 23, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t9 + 1))[t10]); t12 = h0_pair; t13 = ((__INT64_TYPE__)1); t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-382-an-array-literal-is-one-block.hero", "fixedbugs-382-an-array-literal-is-one-block.main", 23, 21) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); if (__builtin_add_overflow(t11, t14, &t15)) hero_panic_overflow_at("fixedbugs-382-an-array-literal-is-one-block.hero", "fixedbugs-382-an-array-literal-is-one-block.main", 23, 11); hero_print_int(t15); hero_print_end();
-#line 152 "fixedbugs382anarrayliteralisoneblock.c"
+#line 154 "fixedbugs382anarrayliteralisoneblock.c"
     hero_array_release_at(&h0_pair);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);

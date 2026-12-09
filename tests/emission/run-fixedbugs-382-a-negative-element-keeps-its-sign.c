@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 55 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 57 "fixedbugs382anegativeelementkeepsitssign.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "fixedbugs382anegativeelementkeepsitssign.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -114,14 +116,14 @@ void h_fixedbugs382anegativeelementkeepsitssign_main(void);
 #if HERO_STATIC_CONSTANTS
 #line 7 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_NEG_6, int64_t, &hero_desc_int, 5, ((__INT64_TYPE__)3), ((__INT64_TYPE__)-1), ((__INT64_TYPE__)4), (-__INT64_MAX__ - 1), ((__INT64_TYPE__)9223372036854775807)); HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_NEG(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_NEG_6);
-#line 118 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 120 "fixedbugs382anegativeelementkeepsitssign.c"
 }
 #else
 
 #line 7 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_NEG(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t6, *t7; HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)-1); t3 = ((__INT64_TYPE__)4); t4 = (-__INT64_MAX__ - 1); t5 = ((__INT64_TYPE__)9223372036854775807); t6 = hero_array_new(&hero_desc_int, 5); hero_array_push_owned(&t6, &t1); hero_array_push_owned(&t6, &t2); hero_array_push_owned(&t6, &t3); hero_array_push_owned(&t6, &t4); hero_array_push_owned(&t6, &t5); t7 = h0_own0; h0_own0 = t6; hero_array_decref(t7);
-#line 125 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 127 "fixedbugs382anegativeelementkeepsitssign.c"
     hero_array_incref(t6);
     hero_array_release_at(&h0_own0);
     return t6;
@@ -131,14 +133,14 @@ HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_NEG(void) { HERO_NO
 #if HERO_STATIC_CONSTANTS
 #line 10 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_NARROW_4, int8_t, &hero_desc_i8, 3, ((__INT64_TYPE__)-128), ((__INT64_TYPE__)127), ((__INT64_TYPE__)-1)); HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_NARROW(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_NARROW_4);
-#line 135 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 137 "fixedbugs382anegativeelementkeepsitssign.c"
 }
 #else
 
 #line 10 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_NARROW(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t4, *t5; HERO_NODEBUG int8_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-128); t2 = ((__INT64_TYPE__)127); t3 = ((__INT64_TYPE__)-1); t4 = hero_array_new(&hero_desc_i8, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t5 = h0_own0; h0_own0 = t4; hero_array_decref(t5);
-#line 142 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 144 "fixedbugs382anegativeelementkeepsitssign.c"
     hero_array_incref(t4);
     hero_array_release_at(&h0_own0);
     return t4;
@@ -148,14 +150,14 @@ HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_NARROW(void) { HERO
 #if HERO_STATIC_CONSTANTS
 #line 13 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_WIDER_3, int16_t, &hero_desc_i16, 2, ((__INT64_TYPE__)-32768), ((__INT64_TYPE__)32767)); HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_WIDER(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_WIDER_3);
-#line 152 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 154 "fixedbugs382anegativeelementkeepsitssign.c"
 }
 #else
 
 #line 13 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_WIDER(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG int16_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-32768); t2 = ((__INT64_TYPE__)32767); t3 = hero_array_new(&hero_desc_i16, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
-#line 159 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 161 "fixedbugs382anegativeelementkeepsitssign.c"
     hero_array_incref(t3);
     hero_array_release_at(&h0_own0);
     return t3;
@@ -165,14 +167,14 @@ HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_WIDER(void) { HERO_
 #if HERO_STATIC_CONSTANTS
 #line 16 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_WIDEST_3, int32_t, &hero_desc_i32, 2, ((__INT64_TYPE__)-2147483648), ((__INT64_TYPE__)2147483647)); HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_WIDEST(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382anegativeelementkeepsitssign_WIDEST_3);
-#line 169 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 171 "fixedbugs382anegativeelementkeepsitssign.c"
 }
 #else
 
 #line 16 "tests/golden/run/fixedbugs-382-a-negative-element-keeps-its-sign.hero"
 HeroArrayHeader * h_fixedbugs382anegativeelementkeepsitssign_WIDEST(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG int32_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-2147483648); t2 = ((__INT64_TYPE__)2147483647); t3 = hero_array_new(&hero_desc_i32, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
-#line 176 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 178 "fixedbugs382anegativeelementkeepsitssign.c"
     hero_array_incref(t3);
     hero_array_release_at(&h0_own0);
     return t3;
@@ -191,7 +193,7 @@ void h_fixedbugs382anegativeelementkeepsitssign_main(void) { int64_t h0_total; i
     t14 = h0_total; t15 = HERO_STR_LIT(hero_str_20); t16 = h_fixedbugs382anegativeelementkeepsitssign_NEG(); t68 = h3_own3; h3_own3 = t16; hero_array_decref(t68); t17 = ((__INT64_TYPE__)3); t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 27, 23) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); t19 = HERO_STR_LIT(hero_str_20); t20 = h_fixedbugs382anegativeelementkeepsitssign_NEG(); t69 = h4_own4; h4_own4 = t20; hero_array_decref(t69); t21 = ((__INT64_TYPE__)4); t22 = ((void)((t20 == ((void *)0) || t21 < 0 || t21 >= t20->len) ? hero_panic_index_at(t20, t21, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 27, 36) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t20) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t20 + 1))[t21]); t23 = HERO_STR_LIT(hero_str_20); t24 = h_fixedbugs382anegativeelementkeepsitssign_NEG(); t70 = h5_own5; h5_own5 = t24; hero_array_decref(t70); t25 = ((__INT64_TYPE__)3); t26 = ((void)((t24 == ((void *)0) || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 27, 49) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t24) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t24 + 1))[t25]); t27 = h_fixedbugs382anegativeelementkeepsitssign_NEG(); t71 = h6_own6; h6_own6 = t27; hero_array_decref(t71); t28 = ((__INT64_TYPE__)1); t29 = ((void)((t27 == ((void *)0) || t28 < 0 || t28 >= t27->len) ? hero_panic_index_at(t27, t28, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 27, 58) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t27) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t27 + 1))[t28]); t30 = t26 < t29; hero_print_int(t14); hero_print_str(t15); hero_print_int(t18); hero_print_str(t19); hero_print_int(t22); hero_print_str(t23); hero_print_bool(t30); hero_print_end();
     t31 = h_fixedbugs382anegativeelementkeepsitssign_NARROW(); t72 = h7_own7; h7_own7 = t31; hero_array_decref(t72); t32 = ((__INT64_TYPE__)0); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(int8_t) ? hero_unreachable() : (void)0), ((int8_t const *)(const void *)(t31 + 1))[t32]); t34 = HERO_STR_LIT(hero_str_20); t35 = h_fixedbugs382anegativeelementkeepsitssign_NARROW(); t73 = h8_own8; h8_own8 = t35; hero_array_decref(t73); t36 = ((__INT64_TYPE__)1); t37 = ((void)((t35 == ((void *)0) || t36 < 0 || t36 >= t35->len) ? hero_panic_index_at(t35, t36, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t35) != sizeof(int8_t) ? hero_unreachable() : (void)0), ((int8_t const *)(const void *)(t35 + 1))[t36]); t38 = HERO_STR_LIT(hero_str_20); t39 = h_fixedbugs382anegativeelementkeepsitssign_NARROW(); t74 = h9_own9; h9_own9 = t39; hero_array_decref(t74); t40 = ((__INT64_TYPE__)2); t41 = ((void)((t39 == ((void *)0) || t40 < 0 || t40 >= t39->len) ? hero_panic_index_at(t39, t40, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 43) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t39) != sizeof(int8_t) ? hero_unreachable() : (void)0), ((int8_t const *)(const void *)(t39 + 1))[t40]); t42 = HERO_STR_LIT(hero_str_20); t43 = h_fixedbugs382anegativeelementkeepsitssign_WIDER(); t75 = h10_own10; h10_own10 = t43; hero_array_decref(t75); t44 = ((__INT64_TYPE__)0); t45 = ((void)((t43 == ((void *)0) || t44 < 0 || t44 >= t43->len) ? hero_panic_index_at(t43, t44, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 59) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t43) != sizeof(int16_t) ? hero_unreachable() : (void)0), ((int16_t const *)(const void *)(t43 + 1))[t44]); t46 = HERO_STR_LIT(hero_str_20); t47 = h_fixedbugs382anegativeelementkeepsitssign_WIDER(); t76 = h11_own11; h11_own11 = t47; hero_array_decref(t76); t48 = ((__INT64_TYPE__)1); t49 = ((void)((t47 == ((void *)0) || t48 < 0 || t48 >= t47->len) ? hero_panic_index_at(t47, t48, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 74) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t47) != sizeof(int16_t) ? hero_unreachable() : (void)0), ((int16_t const *)(const void *)(t47 + 1))[t48]); t50 = HERO_STR_LIT(hero_str_20); t51 = h_fixedbugs382anegativeelementkeepsitssign_WIDEST(); t77 = h12_own12; h12_own12 = t51; hero_array_decref(t77); t52 = ((__INT64_TYPE__)0); t53 = ((void)((t51 == ((void *)0) || t52 < 0 || t52 >= t51->len) ? hero_panic_index_at(t51, t52, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 89) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t51) != sizeof(int32_t) ? hero_unreachable() : (void)0), ((int32_t const *)(const void *)(t51 + 1))[t52]); t54 = HERO_STR_LIT(hero_str_20); t55 = h_fixedbugs382anegativeelementkeepsitssign_WIDEST(); t78 = h13_own13; h13_own13 = t55; hero_array_decref(t78); t56 = ((__INT64_TYPE__)1); t57 = ((void)((t55 == ((void *)0) || t56 < 0 || t56 >= t55->len) ? hero_panic_index_at(t55, t56, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 28, 105) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t55) != sizeof(int32_t) ? hero_unreachable() : (void)0), ((int32_t const *)(const void *)(t55 + 1))[t56]); hero_print_int(t33); hero_print_str(t34); hero_print_int(t37); hero_print_str(t38); hero_print_int(t41); hero_print_str(t42); hero_print_int(t45); hero_print_str(t46); hero_print_int(t49); hero_print_str(t50); hero_print_int(t53); hero_print_str(t54); hero_print_int(t57); hero_print_end();
     t58 = h_fixedbugs382anegativeelementkeepsitssign_NEG(); t79 = h14_own14; h14_own14 = t58; hero_array_decref(t79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 29, 11}; t59 = hero_array_sort_at(t58, &hero_here); } t80 = h15_own15; h15_own15 = t59; hero_array_decref(t80); t60 = ((__INT64_TYPE__)0); t61 = ((void)((t59 == ((void *)0) || t60 < 0 || t60 >= t59->len) ? hero_panic_index_at(t59, t60, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 29, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t59) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t59 + 1))[t60]); t62 = HERO_STR_LIT(hero_str_20); t63 = h_fixedbugs382anegativeelementkeepsitssign_NARROW(); t81 = h16_own16; h16_own16 = t63; hero_array_decref(t81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 29, 30}; t64 = hero_array_sort_at(t63, &hero_here); } t82 = h17_own17; h17_own17 = t64; hero_array_decref(t82); t65 = ((__INT64_TYPE__)2); t66 = ((void)((t64 == ((void *)0) || t65 < 0 || t65 >= t64->len) ? hero_panic_index_at(t64, t65, "fixedbugs-382-a-negative-element-keeps-its-sign.hero", "fixedbugs-382-a-negative-element-keeps-its-sign.main", 29, 30) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t64) != sizeof(int8_t) ? hero_unreachable() : (void)0), ((int8_t const *)(const void *)(t64 + 1))[t65]); hero_print_int(t61); hero_print_str(t62); hero_print_int(t66); hero_print_end();
-#line 195 "fixedbugs382anegativeelementkeepsitssign.c"
+#line 197 "fixedbugs382anegativeelementkeepsitssign.c"
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);

@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "main.c"
+#line 55 "main.c"
 typedef struct h_one_Value {
     int64_t f_n;
 } h_one_Value;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_one_0Value_eq(const h_one_Value *hero_a, const h_one_Value *hero_b);
@@ -166,13 +168,13 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 17 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/main.hero"
 h_two_Value h_main_there(h_one_Value h0_v) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_two_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v.f_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.there", 18, 25); t4 = (h_two_Value){.f_n = t3}; return t4;
-#line 170 "main.c"
+#line 172 "main.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/main.hero"
 h_one_Value h_main_here(h_two_Value h0_v) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_one_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v.f_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.here", 21, 25); t4 = (h_one_Value){.f_n = t3}; return t4;
-#line 176 "main.c"
+#line 178 "main.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/main.hero"
@@ -182,7 +184,7 @@ void h_main_main(void) { HeroArrayHeader * h0_a = {0}; HeroArrayHeader * h1_b = 
     t9 = h1_b; t10 = h_main_there; t11 = h_right_go(t9, t10); t24 = h7_own7; h7_own7 = t11; hero_array_decref(t24); t25 = h2_c; hero_array_incref(t11); h2_c = t11; hero_array_decref(t25);
     t12 = h2_c; t13 = h_main_here; t14 = h_left_back(t12, t13); t26 = h8_own8; h8_own8 = t14; hero_array_decref(t26); t27 = h3_d; hero_array_incref(t14); h3_d = t14; hero_array_decref(t27);
     t15 = h3_d; t16 = ((__INT64_TYPE__)0); t17 = ((void)((t15 == ((void *)0) || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "main.hero", "main.main", 28, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(h_one_Value) ? hero_unreachable() : (void)0), ((h_one_Value const *)(const void *)(t15 + 1))[t16]); t18 = t17.f_n; hero_print_int(t18); hero_print_end();
-#line 186 "main.c"
+#line 188 "main.c"
     hero_array_release_at(&h0_a);
     hero_array_release_at(&h1_b);
     hero_array_release_at(&h2_c);
@@ -198,7 +200,7 @@ void h_main_main(void) { HeroArrayHeader * h0_a = {0}; HeroArrayHeader * h1_b = 
 #line 5 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/left.hero"
 HeroArrayHeader * h_left_go(HeroArrayHeader * h0_xs, h_0fn_5de30379 h1_f) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_5de30379 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"left.hero", "left.go", 6, 12}; t3 = h_library_0map_6684d576(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 202 "main.c"
+#line 204 "main.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -207,7 +209,7 @@ HeroArrayHeader * h_left_go(HeroArrayHeader * h0_xs, h_0fn_5de30379 h1_f) { HERO
 #line 8 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/left.hero"
 HeroArrayHeader * h_left_back(HeroArrayHeader * h0_xs, h_0fn_606b598f h1_f) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_606b598f t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"left.hero", "left.back", 9, 12}; t3 = h_library_0map_690d2b8c(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 211 "main.c"
+#line 213 "main.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -216,7 +218,7 @@ HeroArrayHeader * h_left_back(HeroArrayHeader * h0_xs, h_0fn_606b598f h1_f) { HE
 #line 6 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/right.hero"
 HeroArrayHeader * h_right_go(HeroArrayHeader * h0_xs, h_0fn_5de30379 h1_f) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_5de30379 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"right.hero", "right.go", 7, 12}; t3 = h_library_0map_6684d576(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 220 "main.c"
+#line 222 "main.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -225,7 +227,7 @@ HeroArrayHeader * h_right_go(HeroArrayHeader * h0_xs, h_0fn_5de30379 h1_f) { HER
 #line 9 "tests/golden/run/fixedbugs-2650-one-pair-of-types-through-two-use-paths.case/right.hero"
 HeroArrayHeader * h_right_back(HeroArrayHeader * h0_xs, h_0fn_606b598f h1_f) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_606b598f t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"right.hero", "right.back", 10, 12}; t3 = h_library_0map_690d2b8c(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 229 "main.c"
+#line 231 "main.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -240,7 +242,7 @@ HeroArrayHeader * h_right_back(HeroArrayHeader * h0_xs, h_0fn_606b598f h1_f) { H
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 244 "main.c"
+#line 246 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -261,7 +263,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 265 "main.c"
+#line 267 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

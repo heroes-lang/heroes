@@ -183,7 +183,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -232,9 +234,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 238 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 240 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_0SubRec_eq(const struct sub_rec *hero_a, const struct sub_rec *hero_b);
@@ -265,7 +267,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 22 "tests/golden/run/fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero"
 int64_t h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_SUB_MAX(void) {
-#line 269 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
+#line 271 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
     _Static_assert(HERO_RET_INT(SUB_MAX), "heroes-ffi-return SUB_MAX i64");
     _Static_assert(__builtin_constant_p(SUB_MAX), "heroes-ffi-const SUB_MAX");
 #pragma clang diagnostic push
@@ -277,7 +279,7 @@ int64_t h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 22 "tests/golden/run/fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero"
     return SUB_MAX;
-#line 281 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
+#line 283 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -297,7 +299,7 @@ int64_t h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_
 void h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_main(void) { struct sub_rec h0_r; HERO_NODEBUG int64_t t1, t3, t4, t5, t6, t7, t8, t9, t10, t11; HERO_NODEBUG struct sub_rec t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); t2 = (struct sub_rec){.a = t1}; h0_r = t2; hero_pad_fill(&h0_r, sizeof(struct sub_rec), 1, hero_pad_g_4, hero_pad_n_4);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 11}; t3 = sub_plain(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sub_plain"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 25}; t4 = top_one(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "top_one"); } if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 11); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 37}; t6 = sub_extra(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sub_extra"); } if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 11); t8 = h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_SUB_MAX(); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 11); t10 = h0_r.a; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.hero", "fixedbugs-2429-a-header-whose-include-an-earlier-header-read-first-binds-its-names.main", 28, 11); hero_print_int(t11); hero_print_end(); return;
-#line 301 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
+#line 303 "fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2429aheaderwhoseincludeanearlierheaderreadfirstbindsitsnames_0SubRec_eq(const struct sub_rec *hero_a, const struct sub_rec *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

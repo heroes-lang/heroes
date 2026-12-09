@@ -185,7 +185,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "ffiabytefieldcrossestoc.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "ffiabytefieldcrossestoc.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiabytefieldcrossestoc_0Slot_eq(const Slot *hero_a, const Slot *hero_b);
@@ -283,13 +285,13 @@ void h_ffiabytefieldcrossestoc_main(void) { Slot h0_s; HERO_NODEBUG h_0opt_e2013
     t63 = h2_t; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t63.nsap), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t65 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t65 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t76 = h5_own5; h5_own5 = t65; h_0opt_f87774a_release(&t76); t77 = h3_f1; h_0opt_f87774a_retain(&t65); h3_f1 = t65; h_0opt_f87774a_release(&t77); t66 = h3_f1; t67 = t66.hero_tag; t68 = ((__INT64_TYPE__)0); t69 = t67 == t68; if (t69) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 56
     t43 = h1_f0; t44 = t43.hero_as.hero_err;
-#line 287 "ffiabytefieldcrossestoc.c"
+#line 289 "ffiabytefieldcrossestoc.c"
     hero_panic_must_at(t44, "ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 56, 11);
     hero_unreachable();
 hero_bb3:
 #line 61 "tests/golden/run/ffi-a-byte-field-crosses-to-c.hero"
     t72 = h3_f1; t73 = t72.hero_as.hero_ok; hero_print_str(t73); hero_print_end();
-#line 293 "ffiabytefieldcrossestoc.c"
+#line 295 "ffiabytefieldcrossestoc.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h3_f1));
     h_0opt_e201354_release(hero_slot_escape(&h4_own4));
@@ -298,7 +300,7 @@ hero_bb3:
 hero_bb4:
 #line 61 "tests/golden/run/ffi-a-byte-field-crosses-to-c.hero"
     t70 = h3_f1; t71 = t70.hero_as.hero_err;
-#line 302 "ffiabytefieldcrossestoc.c"
+#line 304 "ffiabytefieldcrossestoc.c"
     hero_panic_must_at(t71, "ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 61, 11);
     hero_unreachable();
 }

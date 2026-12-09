@@ -179,7 +179,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
@@ -230,9 +232,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 236 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 238 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2364rsconfigured_0Rs_eq(const Rs *hero_a, const Rs *hero_b);
@@ -265,14 +267,14 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit_main(void) { Rs h0_r; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t5, t6, t10, t12, t15, t16; HERO_NODEBUG int32_t t1, t4; HERO_NODEBUG Rs t2; HERO_NODEBUG int64_t t3, t7, t8, t13, t14; HERO_NODEBUG _Bool t9; HERO_NODEBUG HeroFailure t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = h_fixedbugs2364rsconfigured_make(t1); h0_r = t2; hero_pad_fill(&h0_r, sizeof(Rs), 1, hero_pad_g_2, hero_pad_n_2);
     t3 = h0_r.a; t4 = h0_r.b; t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t15 = h2_own2; h2_own2 = t5; h_0opt_e201354_release(&t15); t16 = h1_f0; h_0opt_e201354_retain(&t5); h1_f0 = t5; h_0opt_e201354_release(&t16); t6 = h1_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h1_f0; t13 = t12.hero_as.hero_ok; if (__builtin_add_overflow(t3, t13, &t14)) hero_panic_overflow_at("fixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it.hero", "fixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it.main", 14, 11); hero_print_int(t14); hero_print_end();
-#line 269 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
+#line 271 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 14 "tests/golden/run/fixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it.hero"
     t10 = h1_f0; t11 = t10.hero_as.hero_err;
-#line 276 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
+#line 278 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
     hero_panic_must_at(t11, "fixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it.hero", "fixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it.main", 14, 17);
     hero_unreachable();
 }
@@ -280,7 +282,7 @@ hero_bb2:
 #line 12 "tests/golden/run/fixedbugs2364/rs_configured.hero"
 Rs h_fixedbugs2364rsconfigured_make(int32_t h0_v) { HERO_NODEBUG int32_t t1, t2, t3; HERO_NODEBUG Rs t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 27}; t2 = cfg_one(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cfg_one"); } if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 12}; t4 = rs_make(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rs_make"); } return t4;
-#line 284 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
+#line 286 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364rsconfigured_0Rs_eq(const Rs *hero_a, const Rs *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 55 "main.c"
+#line 57 "main.c"
 typedef struct h_main_Value {
     int64_t f_n;
 } h_main_Value;
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Value_eq(const h_main_Value *hero_a, const h_main_Value *hero_b);
@@ -164,13 +166,13 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 17 "tests/golden/run/fixedbugs-2650-two-records-of-one-name-mapped-one-way-and-back.case/main.hero"
 h_other_Value h_main_to_other(h_main_Value h0_v) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_other_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v.f_n; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.to_other", 18, 27); t4 = (h_other_Value){.f_n = t3}; return t4;
-#line 168 "main.c"
+#line 170 "main.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs-2650-two-records-of-one-name-mapped-one-way-and-back.case/main.hero"
 h_main_Value h_main_of_other(h_other_Value h0_v) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_main_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v.f_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.of_other", 21, 21); t4 = (h_main_Value){.f_n = t3}; return t4;
-#line 174 "main.c"
+#line 176 "main.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-2650-two-records-of-one-name-mapped-one-way-and-back.case/main.hero"
@@ -181,7 +183,7 @@ void h_main_main(void) { HeroArrayHeader * h0_there = {0}; HeroArrayHeader * h1_
     t20 = h_main_to_other; h2_f = t20;
     t21 = h_main_of_other; h3_g = t21;
     t22 = h3_g; t23 = h2_f; t24 = ((__INT64_TYPE__)3); t25 = (h_main_Value){.f_n = t24}; t26 = t23(t25); t27 = t22(t26); t28 = t27.f_n; hero_print_int(t28); hero_print_end();
-#line 185 "main.c"
+#line 187 "main.c"
     hero_array_release_at(&h0_there);
     hero_array_release_at(&h1_back);
     hero_array_release_at(&h4_own4);
@@ -199,7 +201,7 @@ void h_main_main(void) { HeroArrayHeader * h0_there = {0}; HeroArrayHeader * h1_
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 203 "main.c"
+#line 205 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -220,7 +222,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 224 "main.c"
+#line 226 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

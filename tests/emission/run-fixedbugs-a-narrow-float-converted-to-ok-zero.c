@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugsanarrowfloatconvertedtookzero.c"
+#line 55 "fixedbugsanarrowfloatconvertedtookzero.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugsanarrowfloatconvertedtookzero.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugsanarrowfloatconvertedtookzero.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -113,7 +115,7 @@ void h_fixedbugsanarrowfloatconvertedtookzero_main(void) { float h0_small; HERO_
     t14 = h2_negative; if (hero_f64_fits_int(hero_f32_to_f64(t14))) { t15 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(hero_f32_to_f64(t14))}; } else { t15 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t44 = h9_own9; h9_own9 = t15; h_0opt_e201354_release(&t44); t45 = h3_f1; h_0opt_e201354_retain(&t15); h3_f1 = t15; h_0opt_e201354_release(&t45); t16 = h3_f1; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 25
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 117 "fixedbugsanarrowfloatconvertedtookzero.c"
+#line 119 "fixedbugsanarrowfloatconvertedtookzero.c"
     hero_panic_must_at(t9, "fixedbugs-a-narrow-float-converted-to-ok-zero.hero", "fixedbugs-a-narrow-float-converted-to-ok-zero.main", 25, 11);
     hero_unreachable();
 hero_bb3:
@@ -126,13 +128,13 @@ hero_bb3:
     t32 = h6_wide; if (hero_f64_fits_int(t32)) { t33 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t32)}; } else { t33 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t48 = h11_own11; h11_own11 = t33; h_0opt_e201354_release(&t48); t49 = h7_f3; h_0opt_e201354_retain(&t33); h7_f3 = t33; h_0opt_e201354_release(&t49); t34 = h7_f3; t35 = t34.hero_tag; t36 = ((__INT64_TYPE__)0); t37 = t35 == t36; if (t37) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 27
     t20 = h3_f1; t21 = t20.hero_as.hero_err;
-#line 130 "fixedbugsanarrowfloatconvertedtookzero.c"
+#line 132 "fixedbugsanarrowfloatconvertedtookzero.c"
     hero_panic_must_at(t21, "fixedbugs-a-narrow-float-converted-to-ok-zero.hero", "fixedbugs-a-narrow-float-converted-to-ok-zero.main", 27, 11);
     hero_unreachable();
 hero_bb5:
 #line 34 "tests/golden/run/fixedbugs-a-narrow-float-converted-to-ok-zero.hero"
     t40 = h7_f3; t41 = t40.hero_as.hero_ok; hero_print_int(t41); hero_print_end();
-#line 136 "fixedbugsanarrowfloatconvertedtookzero.c"
+#line 138 "fixedbugsanarrowfloatconvertedtookzero.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_f1));
     h_0opt_e201354_release(hero_slot_escape(&h5_f2));
@@ -145,7 +147,7 @@ hero_bb5:
 hero_bb6:
 #line 34 "tests/golden/run/fixedbugs-a-narrow-float-converted-to-ok-zero.hero"
     t38 = h7_f3; t39 = t38.hero_as.hero_err;
-#line 149 "fixedbugsanarrowfloatconvertedtookzero.c"
+#line 151 "fixedbugsanarrowfloatconvertedtookzero.c"
     hero_panic_must_at(t39, "fixedbugs-a-narrow-float-converted-to-ok-zero.hero", "fixedbugs-a-narrow-float-converted-to-ok-zero.main", 34, 11);
     hero_unreachable();
 }

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 
-#line 55 "threadsacopyofathreadisthatonethread.c"
+#line 57 "threadsacopyofathreadisthatonethread.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "threadsacopyofathreadisthatonethread.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "threadsacopyofathreadisthatonethread.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -129,7 +131,7 @@ void h_threadsacopyofathreadisthatonethread_main(void);
 #line 8 "tests/golden/run/threads-a-copy-of-a-thread-is-that-one-thread.hero"
 int64_t h_threadsacopyofathreadisthatonethread_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.twice", 9, 12); return t3;
-#line 133 "threadsacopyofathreadisthatonethread.c"
+#line 135 "threadsacopyofathreadisthatonethread.c"
 }
 
 #line 11 "tests/golden/run/threads-a-copy-of-a-thread-is-that-one-thread.hero"
@@ -148,7 +150,7 @@ void h_threadsacopyofathreadisthatonethread_main(void) { HeroArrayHeader * h0_th
     t19 = h1_k; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 17, 13); h1_k = t21; goto hero_bb1; hero_bb5:
 #line 16
     t14 = h2_f0; t15 = t14.hero_as.hero_err;
-#line 152 "threadsacopyofathreadisthatonethread.c"
+#line 154 "threadsacopyofathreadisthatonethread.c"
     hero_panic_must_at(t15, "threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 16, 32);
     hero_unreachable();
 hero_bb6:
@@ -160,7 +162,7 @@ hero_bb6:
 #line 24
     t39 = h3_sum; hero_print_int(t39); hero_print_end();
     t40 = h_threadsacopyofathreadisthatonethread_twice; t41 = ((__INT64_TYPE__)10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 25, 29}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t40; hero_box->hero_fn = t40; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t41); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t42 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t42 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t119 = h18_own18; h18_own18 = t42; h_0opt_16d320dd_release(&t119); t120 = h7_f1; h_0opt_16d320dd_retain(&t42); h7_f1 = t42; h_0opt_16d320dd_release(&t120); t43 = h7_f1; t44 = t43.hero_tag; t45 = ((__INT64_TYPE__)0); t46 = t44 == t45; if (t46) goto hero_bb10; else goto hero_bb11; hero_bb10: t49 = h7_f1; t50 = t49.hero_as.hero_ok; t51 = h_threadsacopyofathreadisthatonethread_twice; t52 = ((__INT64_TYPE__)11); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 25, 54}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t51; hero_box->hero_fn = t51; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t52); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t53 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t53 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t121 = h19_own19; h19_own19 = t53; h_0opt_16d320dd_release(&t121); t122 = h8_f2; h_0opt_16d320dd_retain(&t53); h8_f2 = t53; h_0opt_16d320dd_release(&t122); t54 = h8_f2; t55 = t54.hero_tag; t56 = ((__INT64_TYPE__)0); t57 = t55 == t56; if (t57) goto hero_bb12; else goto hero_bb13; hero_bb11: t47 = h7_f1; t48 = t47.hero_as.hero_err;
-#line 164 "threadsacopyofathreadisthatonethread.c"
+#line 166 "threadsacopyofathreadisthatonethread.c"
     hero_panic_must_at(t48, "threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 25, 29);
     hero_unreachable();
 hero_bb12:
@@ -169,7 +171,7 @@ hero_bb12:
     t63 = ((__INT64_TYPE__)0); h1_k = t63; goto hero_bb14; hero_bb13:
 #line 25
     t58 = h8_f2; t59 = t58.hero_as.hero_err;
-#line 173 "threadsacopyofathreadisthatonethread.c"
+#line 175 "threadsacopyofathreadisthatonethread.c"
     hero_panic_must_at(t59, "threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 25, 54);
     hero_unreachable();
 hero_bb14:
@@ -185,7 +187,7 @@ hero_bb14:
     t90 = HERO_STR_LIT(hero_str_61); t91 = h_threadsacopyofathreadisthatonethread_twice; t92 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 36, 20}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t91; hero_box->hero_fn = t91; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t92); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t93 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t93 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t129 = h23_own23; h23_own23 = t93; h_0opt_16d320dd_release(&t129); t130 = h14_f4; h_0opt_16d320dd_retain(&t93); h14_f4 = t93; h_0opt_16d320dd_release(&t130); t94 = h14_f4; t95 = t94.hero_tag; t96 = ((__INT64_TYPE__)0); t97 = t95 == t96; if (t97) goto hero_bb19; else goto hero_bb20; hero_bb18:
 #line 32
     t82 = h10_f3; t83 = t82.hero_as.hero_err;
-#line 189 "threadsacopyofathreadisthatonethread.c"
+#line 191 "threadsacopyofathreadisthatonethread.c"
     hero_panic_must_at(t83, "threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 32, 11);
     hero_unreachable();
 hero_bb19:
@@ -194,13 +196,13 @@ hero_bb19:
     t102 = h13_by_name; t103 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 37, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t102, &t103, &hero_here); if (hero_found == ((void *)0)) { t104 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t104 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_thread)(&t104.hero_as.hero_ok, hero_found); } } t131 = h24_own24; h24_own24 = t104; h_0opt_16d320dd_release(&t131); t132 = h15_f5; h_0opt_16d320dd_retain(&t104); h15_f5 = t104; h_0opt_16d320dd_release(&t132); t105 = h15_f5; t106 = t105.hero_tag; t107 = ((__INT64_TYPE__)0); t108 = t106 == t107; if (t108) goto hero_bb21; else goto hero_bb22; hero_bb20:
 #line 36
     t98 = h14_f4; t99 = t98.hero_as.hero_err;
-#line 198 "threadsacopyofathreadisthatonethread.c"
+#line 200 "threadsacopyofathreadisthatonethread.c"
     hero_panic_must_at(t99, "threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 36, 20);
     hero_unreachable();
 hero_bb21:
 #line 37 "tests/golden/run/threads-a-copy-of-a-thread-is-that-one-thread.hero"
     t111 = h15_f5; t112 = t111.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 37, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t112, &hero_here); t113 = *(int64_t *)__builtin_memset(&t113, 0, sizeof t113); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t113); hero_thread_box_free(hero_box); } hero_print_int(t113); hero_print_end();
-#line 204 "threadsacopyofathreadisthatonethread.c"
+#line 206 "threadsacopyofathreadisthatonethread.c"
     hero_array_release_at(&h0_threads);
     h_0opt_16d320dd_release(hero_slot_escape(&h2_f0));
     hero_array_release_at(&h4_xs0);
@@ -224,7 +226,7 @@ hero_bb21:
 hero_bb22:
 #line 37 "tests/golden/run/threads-a-copy-of-a-thread-is-that-one-thread.hero"
     t109 = h15_f5; t110 = t109.hero_as.hero_err;
-#line 228 "threadsacopyofathreadisthatonethread.c"
+#line 230 "threadsacopyofathreadisthatonethread.c"
     hero_panic_must_at(t110, "threads-a-copy-of-a-thread-is-that-one-thread.hero", "threads-a-copy-of-a-thread-is-that-one-thread.main", 37, 11);
     hero_unreachable();
 }

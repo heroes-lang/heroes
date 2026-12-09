@@ -169,7 +169,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_55ad8127, "body holds ");
 HERO_STR_STATIC(hero_str_3ed33309, " and ");
@@ -180,7 +182,7 @@ HERO_STR_STATIC(hero_str_19f8cfa1, "tasks carved, stepped: ");
 HERO_STR_STATIC(hero_str_7202eae0, "a fibre of main's C call answers ");
 HERO_STR_STATIC(hero_str_b78e7f1, " (-1 is right)");
 
-#line 184 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
+#line 186 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -235,9 +237,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 241 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 243 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -351,7 +353,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackjumpedou
 #line 28 "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero"
 int64_t h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_step(int64_t h0_n) { hero_thread_guard("fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.step"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", "fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.step", 29, 12); return t3;
-#line 355 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
+#line 357 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_step);
@@ -374,7 +376,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 int64_t h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_low(int64_t h0_n) { hero_thread_guard("fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.low"); HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", "fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.low", 32, 5}; (void)hero_ccd_h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_fm_jump(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_jump"); hero_unwind_returned(__builtin_frame_address(0)); }
     t1 = h0_n; return t1;
-#line 378 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
+#line 380 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_low);
@@ -402,7 +404,7 @@ int64_t h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthef
     t23 = HERO_STR_LIT(hero_str_55ad8127); t24 = h1_a; t25 = HERO_STR_LIT(hero_str_3ed33309); t26 = h2_b; t27 = HERO_STR_LIT(hero_str_3f1a028c); t28 = h3_started; t29 = HERO_STR_LIT(hero_str_432b6522); t30 = h4_first; hero_print_str(t23); hero_print_int(t24); hero_print_str(t25); hero_print_int(t26); hero_print_str(t27); hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_end();
     t31 = HERO_STR_LIT(hero_str_49e36172); hero_print_str(t31); hero_print_end();
     t32 = h1_a; t33 = h2_b; if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", "fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.body", 42, 12); return t34;
-#line 406 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
+#line 408 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_body);
@@ -425,7 +427,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_main(void) { HERO_NODEBUG HeroStr t1, t5, t8; HERO_NODEBUG h_0fn_48ac9712 t2, t6; HERO_NODEBUG int64_t t3, t4, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_19f8cfa1); t2 = h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", "fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.main", 45, 38}; t4 = hero_ccd_h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_fm_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_7202eae0); t6 = h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_low; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", "fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.main", 46, 48}; t7 = hero_ccd_h_fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone_nd_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nd_run"); hero_unwind_returned(__builtin_frame_address(0)); } t8 = HERO_STR_LIT(hero_str_b78e7f1); hero_print_str(t5); hero_print_int(t7); hero_print_str(t8); hero_print_end(); return;
-#line 429 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
+#line 431 "fixedbugsacallbackjumpedoutoflowonacarvedfibreleavestheframesbelowthefibrealone.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

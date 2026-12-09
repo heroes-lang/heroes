@@ -157,12 +157,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_68c6c2a6, "answer ran for ");
 HERO_STR_STATIC(hero_str_caa410e, "nj_1_1_0: ");
 
-#line 166 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
+#line 168 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -214,9 +216,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 220 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 222 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -272,7 +274,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2745anestedhandle
 int64_t h_fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2745-a-nested-handler-jumps-back-into-the-outer-handler-which-calls-the-function-on-an-alternate-stack-is-refused.hero", "fixedbugs-2745-a-nested-handler-jumps-back-into-the-outer-handler-which-calls-the-function-on-an-alternate-stack-is-refused.answer", 22, 12); return t5;
-#line 276 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
+#line 278 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused_answer);
@@ -294,7 +296,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 24 "tests/golden/run/fixedbugs-2745-a-nested-handler-jumps-back-into-the-outer-handler-which-calls-the-function-on-an-alternate-stack-is-refused.hero"
 void h_fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2, t3, t4; HERO_NODEBUG h_0fn_48ac9712 t5; HERO_NODEBUG int64_t t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_caa410e); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)1); t4 = ((__INT64_TYPE__)0); t5 = h_fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2745-a-nested-handler-jumps-back-into-the-outer-handler-which-calls-the-function-on-an-alternate-stack-is-refused.hero", "fixedbugs-2745-a-nested-handler-jumps-back-into-the-outer-handler-which-calls-the-function-on-an-alternate-stack-is-refused.main", 25, 25}; t6 = hero_ccd_h_fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused_nj_run(t2, t3, t4, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t5)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nj_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t6); hero_print_end(); return;
-#line 298 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
+#line 300 "fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctiononanalternatestackisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -202,7 +202,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_42ff5603, "inner ");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -275,9 +277,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 281 "fixedbugs396alocallentinplaceisguarded.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 283 "fixedbugs396alocallentinplaceisguarded.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs396alocallentinplaceisguarded_0Keeper_eq(const struct keeper *hero_a, const struct keeper *hero_b);
@@ -472,7 +474,7 @@ void h_fixedbugs396alocallentinplaceisguarded_inner(void) {
     t1 = ((__INT64_TYPE__)0); h0_y = t1;
     t2 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.inner", 34, 5}; hero_lend_local_name(hero_lend_h0_y, "put_one", "x"); (void)hero_ccd_h_fixedbugs396alocallentinplaceisguarded_put_one((void *)&h0_y, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_one"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = HERO_STR_LIT(hero_str_42ff5603); t4 = h0_y; hero_print_str(t3); hero_print_int(t4); hero_print_end(); hero_lend_local_give(hero_lend_h0_y); return;
-#line 476 "fixedbugs396alocallentinplaceisguarded.c"
+#line 478 "fixedbugs396alocallentinplaceisguarded.c"
 }
 #undef h0_y
 
@@ -502,7 +504,7 @@ int64_t h_fixedbugs396alocallentinplaceisguarded_depth(int64_t h0_n) {
     t12 = h0_n; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb4; else goto hero_bb5; hero_bb2:
 #line 39
     t8 = h2_f0; t9 = t8.hero_as.hero_err;
-#line 506 "fixedbugs396alocallentinplaceisguarded.c"
+#line 508 "fixedbugs396alocallentinplaceisguarded.c"
     hero_panic_must_at(t9, "fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.depth", 39, 23);
     hero_unreachable();
 hero_bb3:
@@ -513,7 +515,7 @@ hero_bb3:
     t15 = ((__INT64_TYPE__)0); h5_ret0 = t15; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 44
     t29 = h4_f1; t30 = t29.hero_as.hero_ok; if (__builtin_add_overflow(t20, t30, &t31)) hero_panic_overflow_at("fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.depth", 44, 12); h5_ret0 = t31; goto hero_bb8; hero_bb7: t27 = h4_f1; t28 = t27.hero_as.hero_err;
-#line 517 "fixedbugs396alocallentinplaceisguarded.c"
+#line 519 "fixedbugs396alocallentinplaceisguarded.c"
     hero_panic_must_at(t28, "fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.depth", 44, 20);
     hero_unreachable();
 hero_bb8:
@@ -542,7 +544,7 @@ int32_t h_fixedbugs396alocallentinplaceisguarded_early(_Bool h0_flag) {
     t5 = h1_x; h2_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 51
     t4 = h1_x; h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 546 "fixedbugs396alocallentinplaceisguarded.c"
+#line 548 "fixedbugs396alocallentinplaceisguarded.c"
     t6 = h2_ret0;
     hero_lend_local_give(hero_lend_h1_x);
     return t6;
@@ -561,13 +563,13 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs396alocallentinpl
     t12 = h1_x; t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t12}; t24 = h5_own5; h5_own5 = t13; h_0opt_e201354_release(&t24); t25 = h3_f1; h_0opt_e201354_retain(&t13); h3_f1 = t13; h_0opt_e201354_release(&t25); t14 = h3_f1; t15 = t14.hero_tag; t16 = ((__INT64_TYPE__)0); t17 = t15 == t16; if (t17) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 57
     t8 = h2_f0; t9 = t8.hero_as.hero_err;
-#line 565 "fixedbugs396alocallentinplaceisguarded.c"
+#line 567 "fixedbugs396alocallentinplaceisguarded.c"
     hero_panic_must_at(t9, "fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.on_a_thread", 57, 23);
     hero_unreachable();
 hero_bb3:
 #line 59 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
     t20 = h3_f1; t21 = t20.hero_as.hero_ok;
-#line 571 "fixedbugs396alocallentinplaceisguarded.c"
+#line 573 "fixedbugs396alocallentinplaceisguarded.c"
     h_0opt_e1f4933_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_f1));
     h_0opt_e1f4933_release(hero_slot_escape(&h4_own4));
@@ -577,7 +579,7 @@ hero_bb3:
 hero_bb4:
 #line 59 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
     t18 = h3_f1; t19 = t18.hero_as.hero_err;
-#line 581 "fixedbugs396alocallentinplaceisguarded.c"
+#line 583 "fixedbugs396alocallentinplaceisguarded.c"
     hero_panic_must_at(t19, "fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.on_a_thread", 59, 12);
     hero_unreachable();
 }
@@ -602,19 +604,19 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 61 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
 void h_fixedbugs396alocallentinplaceisguarded_start(struct keeper *ph0_k) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.start", 62, 5}; hero_lend_local_name(ph0_k, "keeper_init", "k"); hero_pad_fill(&(*ph0_k), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); (void)hero_ccd_h_fixedbugs396alocallentinplaceisguarded_keeper_init(&(*ph0_k)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keeper_init"); hero_unwind_returned(__builtin_frame_address(0)); } return;
-#line 606 "fixedbugs396alocallentinplaceisguarded.c"
+#line 608 "fixedbugs396alocallentinplaceisguarded.c"
 }
 
 #line 64 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
 int32_t h_fixedbugs396alocallentinplaceisguarded_step(struct keeper *ph0_k) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.step", 65, 12}; hero_lend_local_name(ph0_k, "keeper_step", "k"); hero_pad_fill(&(*ph0_k), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t1 = hero_ccd_h_fixedbugs396alocallentinplaceisguarded_keeper_step(&(*ph0_k)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keeper_step"); hero_unwind_returned(__builtin_frame_address(0)); } return t1;
-#line 612 "fixedbugs396alocallentinplaceisguarded.c"
+#line 614 "fixedbugs396alocallentinplaceisguarded.c"
 }
 
 #line 67 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
 int32_t h_fixedbugs396alocallentinplaceisguarded_step_twice(struct keeper *ph0_k) { HERO_NODEBUG int32_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs396alocallentinplaceisguarded_step(&(*ph0_k)); t2 = h_fixedbugs396alocallentinplaceisguarded_step(&(*ph0_k)); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.step_twice", 68, 12); return t3;
-#line 618 "fixedbugs396alocallentinplaceisguarded.c"
+#line 620 "fixedbugs396alocallentinplaceisguarded.c"
 }
 
 #line 70 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
@@ -657,7 +659,7 @@ void h_fixedbugs396alocallentinplaceisguarded_main(void) {
     t52 = ((void *)0); t53 = ((__INT64_TYPE__)0); t54 = (struct keeper){.self = t52, .count = t53}; h8_w = t54; hero_pad_fill(&h8_w, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0);
     h_fixedbugs396alocallentinplaceisguarded_start(&h8_w);
     t55 = h_fixedbugs396alocallentinplaceisguarded_step_twice(&h8_w); t56 = HERO_STR_LIT(hero_str_20); t57 = h8_w.count; hero_print_int(t55); hero_print_str(t56); hero_print_int(t57); hero_print_end();
-#line 661 "fixedbugs396alocallentinplaceisguarded.c"
+#line 663 "fixedbugs396alocallentinplaceisguarded.c"
     hero_array_release_at(&h5_md);
     h_0opt_e1f4933_release(hero_slot_escape(&h7_f0));
     hero_array_release_at(&h9_own9);
@@ -671,7 +673,7 @@ void h_fixedbugs396alocallentinplaceisguarded_main(void) {
 hero_bb5:
 #line 92 "tests/golden/run/fixedbugs-396-a-local-lent-in-place-is-guarded.hero"
     t43 = h7_f0; t44 = t43.hero_as.hero_err;
-#line 675 "fixedbugs396alocallentinplaceisguarded.c"
+#line 677 "fixedbugs396alocallentinplaceisguarded.c"
     hero_panic_must_at(t44, "fixedbugs-396-a-local-lent-in-place-is-guarded.hero", "fixedbugs-396-a-local-lent-in-place-is-guarded.main", 92, 23);
     hero_unreachable();
 }

@@ -61,7 +61,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_486cca80, "door-2531-tool");
 HERO_STR_STATIC(hero_str_36ec2ae9, "the-childs-folder");
@@ -114,7 +116,7 @@ HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 118 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 120 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -162,9 +164,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 168 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 170 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -195,6 +197,7 @@ void h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_main(void);
 int64_t h_library_HERO_OS_OK(void);
 int64_t h_library_HERO_OS_BAD_NAME(void);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller);
@@ -204,7 +207,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void);
 
 #line 47 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
 int64_t h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_HERO_OS_OK(void) {
-#line 208 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 211 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -216,13 +219,13 @@ int64_t h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_HERO_OS_OK(
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 47 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
     return HERO_OS_OK;
-#line 220 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 223 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 #pragma clang diagnostic pop
 }
 
 #line 48 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
 int64_t h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_HERO_OS_NOT_FOUND(void) {
-#line 226 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 229 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
 #pragma clang diagnostic push
@@ -234,14 +237,14 @@ int64_t h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_HERO_OS_NOT
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 48 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
     return HERO_OS_NOT_FOUND;
-#line 238 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 241 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 #pragma clang diagnostic pop
 }
 
 #line 50 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
 HeroStr h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_TOOL(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_486cca80);
-#line 245 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 248 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -249,7 +252,7 @@ HeroStr h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_TOOL(void) 
 #line 54 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
 HeroStr h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_CHILDS(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_36ec2ae9);
-#line 253 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 256 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -265,7 +268,7 @@ HeroStr h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_itself(void
     t1 = ((__INT64_TYPE__)0); h0_status = t1;
     t2 = ((__INT64_TYPE__)0); h1_marks = t2;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.itself", 60, 12}; hero_lend_local_name(hero_lend_h0_status, "hero_exe_path_shown", "status"); hero_lend_local_name(hero_lend_h1_marks, "hero_exe_path_shown", "marks"); t3 = hero_exe_path_shown((void *)&h0_status, (void *)&h1_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exe_path_shown"); } t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 269 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 272 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     hero_lend_local_give(hero_lend_h1_marks);
@@ -282,7 +285,7 @@ HeroStr h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_separator(v
     t5 = HERO_STR_LIT(hero_str_3a); h0_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 64
     t4 = HERO_STR_LIT(hero_str_3b); h0_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 286 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 289 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     t6 = h0_ret0;
     hero_str_incref(t6);
     hero_str_release_at(&h1_own1);
@@ -296,7 +299,7 @@ _Bool h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_ends_with(Her
     t7 = h0_path; t8 = h0_path; t9 = hero_str_len(t8); t10 = h1_tail; t11 = hero_str_len(t10); if (__builtin_sub_overflow(t9, t11, &t12)) hero_panic_overflow_at("fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.ends_with", 72, 29); t13 = h0_path; t14 = hero_str_len(t13); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.ends_with", 72, 12}; t15 = hero_str_slice_at(t7, t12, t14, &hero_here); } t19 = h3_own3; h3_own3 = t15; hero_str_decref(t19); t16 = h1_tail; t17 = hero_str_eq(t15, t16); h2_ret0 = t17; goto hero_bb4; hero_bb2:
 #line 71
     t6 = false; h2_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 300 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 303 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     t18 = h2_ret0;
     hero_str_release_at(&h3_own3);
     return t18;
@@ -316,7 +319,7 @@ _Bool h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_from_the_chil
 #line 81
     t23 = h0_exe; t24 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_CHILDS(); t53 = h15_own15; h15_own15 = t24; hero_str_decref(t53); t25 = h4_sep; t26 = hero_str_concat(t24, t25); t54 = h16_own16; h16_own16 = t26; hero_str_decref(t54); t27 = HERO_STR_LIT(hero_str_19df9b); t28 = hero_str_concat(t26, t27); t55 = h17_own17; h17_own17 = t28; hero_str_decref(t55); t29 = h4_sep; t30 = hero_str_concat(t28, t29); t56 = h18_own18; h18_own18 = t30; hero_str_decref(t56); t31 = h1_name; t32 = hero_str_concat(t30, t31); t57 = h19_own19; h19_own19 = t32; hero_str_decref(t57); t33 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_ends_with(t23, t32); h5_b0 = t33; goto hero_bb7; hero_bb7: t34 = h5_b0; if (t34) goto hero_bb8; else goto hero_bb9; hero_bb8:
     t35 = true; h6_ret0 = t35; goto hero_bb10; hero_bb9: goto hero_bb5; hero_bb10:
-#line 320 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 323 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     t40 = h6_ret0;
     hero_str_release_at(&h0_exe);
     hero_str_release_at(&h1_name);
@@ -349,7 +352,7 @@ HeroStr h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_said(int64_
     t9 = HERO_STR_LIT(hero_str_5a8e78fd); t10 = h0_status; t11 = hero_int_to_str(t10); t14 = h2_own2; h2_own2 = t11; hero_str_decref(t14); t12 = hero_str_concat(t9, t11); t15 = h3_own3; h3_own3 = t12; hero_str_decref(t15); h1_ret0 = t12; goto hero_bb7; hero_bb5:
 #line 92
     t8 = HERO_STR_LIT(hero_str_7451cc90); h1_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 353 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 356 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     t13 = h1_ret0;
     hero_str_incref(t13);
     hero_str_release_at(&h2_own2);
@@ -376,7 +379,7 @@ void h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_middle(HeroStr
     t18 = h3_status; t19 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_HERO_OS_OK(); t20 = t18 == t19; if (t20) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 103
     t7 = h1_folder; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.middle", 103, 9}; (void)hero_run_dir(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); } goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
-#line 380 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 383 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_str_release_at(&h5_own5);
     hero_str_release_at(&h6_own6);
     hero_str_release_at(&h7_own7);
@@ -392,7 +395,7 @@ hero_bb5:
     t21 = h0_what; t22 = HERO_STR_LIT(hero_str_1dce); t23 = hero_str_concat(t21, t22); t43 = h5_own5; h5_own5 = t23; hero_str_decref(t43); t24 = h3_status; t25 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_said(t24); t44 = h6_own6; h6_own6 = t25; hero_str_decref(t44); t26 = hero_str_concat(t23, t25); t45 = h7_own7; h7_own7 = t26; hero_str_decref(t45); t27 = HERO_STR_LIT(hero_str_7c56d740); t28 = hero_str_concat(t26, t27); t46 = h8_own8; h8_own8 = t28; hero_str_decref(t46); t29 = h4_code; hero_print_str(t28); hero_print_int(t29); hero_print_end(); goto hero_bb4; hero_bb6:
 #line 111
     t30 = h0_what; t31 = HERO_STR_LIT(hero_str_1dce); t32 = hero_str_concat(t30, t31); t47 = h9_own9; h9_own9 = t32; hero_str_decref(t47); t33 = h3_status; t34 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_said(t33); t48 = h10_own10; h10_own10 = t34; hero_str_decref(t48); t35 = hero_str_concat(t32, t34); t49 = h11_own11; h11_own11 = t35; hero_str_decref(t49); t36 = HERO_STR_LIT(hero_str_7c56d740); t37 = hero_str_concat(t35, t36); t50 = h12_own12; h12_own12 = t37; hero_str_decref(t50); t38 = h4_code; t39 = HERO_STR_LIT(hero_str_734ef0b3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.middle", 111, 82}; t40 = hero_run_why(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_why"); } t41 = ((__INT64_TYPE__)0); t42 = t40 != t41; hero_print_str(t37); hero_print_int(t38); hero_print_str(t39); hero_print_bool(t42); hero_print_end(); goto hero_bb4;
-#line 396 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 399 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 }
 #undef h3_status
 
@@ -415,7 +418,7 @@ void h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_through(HeroSt
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.through", 125, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
 #line 127
     t20 = h6_status; t21 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_HERO_OS_OK(); t22 = t20 != t21; h8_b0 = t22; if (t22) goto hero_bb3; else goto hero_bb2; hero_bb1:
-#line 419 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 422 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_str_release_at(&h9_own9);
     hero_str_release_at(&h10_own10);
     hero_str_release_at(&h11_own11);
@@ -427,7 +430,7 @@ hero_bb2:
 #line 127 "tests/golden/run/fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero"
     t23 = h7_code; t24 = ((__INT64_TYPE__)0); t25 = t23 != t24; h8_b0 = t25; goto hero_bb3; hero_bb3: t26 = h8_b0; if (t26) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t27 = HERO_STR_LIT(hero_str_6a3f40f3); t28 = h2_what; t29 = hero_str_concat(t27, t28); t38 = h9_own9; h9_own9 = t29; hero_str_decref(t38); t30 = HERO_STR_LIT(hero_str_19412e); t31 = hero_str_concat(t29, t30); t39 = h10_own10; h10_own10 = t31; hero_str_decref(t39); t32 = h6_status; t33 = h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_said(t32); t40 = h11_own11; h11_own11 = t33; hero_str_decref(t40); t34 = hero_str_concat(t31, t33); t41 = h12_own12; h12_own12 = t34; hero_str_decref(t41); t35 = HERO_STR_LIT(hero_str_7c56d740); t36 = hero_str_concat(t34, t35); t42 = h13_own13; h13_own13 = t36; hero_str_decref(t42); t37 = h7_code; hero_print_str(t36); hero_print_int(t37); hero_print_end(); goto hero_bb1; hero_bb5: goto hero_bb1;
-#line 431 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 434 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 }
 #undef h6_status
 
@@ -546,7 +549,7 @@ void h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_main(void) {
     h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_through(t204, t205, t206, t211, t212, t213);
 #line 212
     t214 = h2_root; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.main", 212, 36}; t215 = hero_str_lend_at(t214, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.hero", "fixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs.main", 212, 9}; (void)hero_dir_remove_tree(hero_cstr_nonnull_at(t215, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_dir_remove_tree"); } goto hero_bb25; hero_bb25:
-#line 550 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 553 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_str_release_at(&h2_root);
     hero_str_release_at(&h3_childs);
     hero_str_release_at(&h4_name);
@@ -632,66 +635,76 @@ void h_fixedbugs2531apathentrynamestheparentsfolderneverthechilds_main(void) {
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 636 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 639 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 641 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 644 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 }
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 646 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 649 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 654 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 666 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 677 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 
-#line 185 "<heroes library>"
+#line 188 "<heroes library>"
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller) { int64_t h2_wrote; HERO_NODEBUG h_0opt_a8ea2 h3_ret0 = {0}, h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t7, t13, t18, t19, t20, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t1, t2, t11, t12, t14, t15, t16, t17, t21; HERO_NODEBUG int64_t t3, t4, t5, t8, t9; HERO_NODEBUG _Bool t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_write_str"); } h2_wrote = t3;
     t4 = h2_wrote; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 189
+#line 192
     t8 = h2_wrote; t9 = h_library_HERO_OS_BAD_NAME(); t10 = t8 == t9; if (t10) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 188
-    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 191
+    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t20 = h4_own4; h4_own4 = t7; h_0opt_a8ea2_release(&t20); h3_ret0 = t7; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 194
     t14 = HERO_STR_LIT(hero_str_7e662f9e); t15 = HERO_STR_LIT(hero_str_39d7c22a); t16 = h0_path; t17 = hero_str_concat(t15, t16); t21 = h5_own5; h5_own5 = t17; hero_str_decref(t21); hero_str_incref(t14); hero_str_incref(t17); t18 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t17}}; t22 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t22); h3_ret0 = t18; goto hero_bb7; hero_bb5:
-#line 190
+#line 193
     t11 = HERO_STR_LIT(hero_str_7e662f9e); t12 = HERO_STR_LIT(hero_str_1755ec20); hero_str_incref(t11); hero_str_incref(t12); t13 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t12}}; t23 = h7_own7; h7_own7 = t13; h_0opt_a8ea2_release(&t23); h3_ret0 = t13; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 695 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 708 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     t19 = h3_ret0;
     h_0opt_a8ea2_retain(&t19);
     h_0opt_a8ea2_release(hero_slot_escape(&h4_own4));
@@ -701,20 +714,20 @@ h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPl
     return t19;
 }
 __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr h0_path, HeroStr h1_text) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 185, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 188, 1};
     return h_library_write_file(h0_path, h1_text, &hero_here);
 }
 
-#line 196 "<heroes library>"
+#line 199 "<heroes library>"
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader * h0_out = {0}; int64_t h1_i; h_0opt_f87774a h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_f0 = {0}, h5_f1 = {0}, h6_f2 = {0}, h8_own8 = {0}, h12_own12 = {0}, t8, t9, t10, t21, t23, t24, t28, t30, t34, t35, t39, t41, t50, t51, t52, t56, t57, t58, t59; h_0opt_f87774a h4_unread = {0}; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t47, *t48, *t49; HERO_NODEBUG HeroStr h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t14, t15, t17, t18, t19, t20, t31, t42, t53, t54, t55; HERO_NODEBUG int64_t t2, t3, t4, t6, t11, t12, t16, t25, t26, t36, t37, t44, t45, t46; HERO_NODEBUG _Bool t5, t13, t27, t38; HERO_NODEBUG const char *t7; HERO_NODEBUG HeroFailure t29, t40; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_str, 1); t48 = h7_own7; h7_own7 = t1; hero_array_decref(t48); t49 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t49);
     t2 = ((__INT64_TYPE__)0); h1_i = t2; goto hero_bb1; hero_bb1:
     t3 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t4 = hero_args_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_count"); } t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t7 = (const char *)hero_args_raw(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t8 = h_library_validated(t7, hero_caller); t50 = h8_own8; h8_own8 = t8; h_0opt_f87774a_release(&t50); t51 = h2_text; h_0opt_f87774a_retain(&t8); h2_text = t8; h_0opt_f87774a_release(&t51);
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
-#line 207
+#line 210
     t47 = h0_out;
-#line 718 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 731 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -730,27 +743,27 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     h_0opt_f87774a_release(hero_slot_escape(&h12_own12));
     return t47;
 hero_bb4:
-#line 206 "<heroes library>"
+#line 209 "<heroes library>"
     t44 = h1_i; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t46; goto hero_bb1; hero_bb5:
-#line 202
+#line 205
     t14 = HERO_STR_LIT(hero_str_34624695); t15 = HERO_STR_LIT(hero_str_5ffd8fa5); t16 = h1_i; t17 = hero_int_to_str(t16); t53 = h9_own9; h9_own9 = t17; hero_str_decref(t53); t18 = hero_str_concat(t15, t17); t54 = h10_own10; h10_own10 = t18; hero_str_decref(t54); t19 = HERO_STR_LIT(hero_str_14b8f7ca); t20 = hero_str_concat(t18, t19); t55 = h11_own11; h11_own11 = t20; hero_str_decref(t55); hero_str_incref(t14); hero_str_incref(t20); t21 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t20}}; t56 = h12_own12; h12_own12 = t21; h_0opt_f87774a_release(&t56); t57 = h4_unread; h_0opt_f87774a_retain(&t21); h4_unread = t21; h_0opt_f87774a_release(&t57);
     t23 = h4_unread; t58 = h5_f1; h_0opt_f87774a_retain(&t23); h5_f1 = t23; h_0opt_f87774a_release(&t58); t24 = h5_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb7; else goto hero_bb8; hero_bb6:
-#line 205
+#line 208
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
-#line 203
+#line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 743 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 756 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
-#line 205 "<heroes library>"
+#line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 749 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
+#line 762 "fixedbugs2531apathentrynamestheparentsfolderneverthechilds.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 196, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 199, 1};
     return h_library_args(&hero_here);
 }
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {

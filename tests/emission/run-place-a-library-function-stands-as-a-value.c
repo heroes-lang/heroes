@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "placealibraryfunctionstandsasavalue.c"
+#line 55 "placealibraryfunctionstandsasavalue.c"
 typedef HeroArrayHeader * (*h_0fn_60b7da88)(int64_t, int64_t);
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef HeroArrayHeader * (*h_0fn_59e11ce6)(HeroArrayHeader *, h_0fn_48ac9712);
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "placealibraryfunctionstandsasavalue.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "placealibraryfunctionstandsasavalue.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -119,7 +121,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 7 "tests/golden/run/place-a-library-function-stands-as-a-value.hero"
 int64_t h_placealibraryfunctionstandsasavalue_apply(h_0fn_60b7da88 h0_f) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t4, *t6; HERO_NODEBUG h_0fn_60b7da88 t1; HERO_NODEBUG int64_t t2, t3, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)3); t4 = t1(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_array_decref(t6); t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len);
-#line 123 "placealibraryfunctionstandsasavalue.c"
+#line 125 "placealibraryfunctionstandsasavalue.c"
     hero_array_release_at(&h1_own1);
     return t5;
 }
@@ -127,13 +129,13 @@ int64_t h_placealibraryfunctionstandsasavalue_apply(h_0fn_60b7da88 h0_f) { HERO_
 #line 10 "tests/golden/run/place-a-library-function-stands-as-a-value.hero"
 int64_t h_placealibraryfunctionstandsasavalue_double(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("place-a-library-function-stands-as-a-value.hero", "place-a-library-function-stands-as-a-value.double", 11, 12); return t3;
-#line 131 "placealibraryfunctionstandsasavalue.c"
+#line 133 "placealibraryfunctionstandsasavalue.c"
 }
 
 #line 13 "tests/golden/run/place-a-library-function-stands-as-a-value.hero"
 int64_t h_placealibraryfunctionstandsasavalue_over(HeroArrayHeader * h0_xs, h_0fn_59e11ce6 h1_g) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t2, *t4, *t6; HERO_NODEBUG h_0fn_59e11ce6 t1; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_g; t2 = h0_xs; t3 = h_placealibraryfunctionstandsasavalue_double; t4 = t1(t2, t3); t6 = h2_own2; h2_own2 = t4; hero_array_decref(t6); t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len);
-#line 137 "placealibraryfunctionstandsasavalue.c"
+#line 139 "placealibraryfunctionstandsasavalue.c"
     hero_array_release_at(&h2_own2);
     return t5;
 }
@@ -144,7 +146,7 @@ void h_placealibraryfunctionstandsasavalue_main(void) { HERO_NODEBUG HeroArrayHe
     t5 = hero_value_h_library_range; t6 = h_placealibraryfunctionstandsasavalue_apply(t5); hero_print_int(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)1); t8 = ((__INT64_TYPE__)2); t9 = ((__INT64_TYPE__)3); t10 = ((__INT64_TYPE__)4); t11 = hero_array_new(&hero_desc_int, 4); hero_array_push_owned(&t11, &t7); hero_array_push_owned(&t11, &t8); hero_array_push_owned(&t11, &t9); hero_array_push_owned(&t11, &t10); t22 = h1_own1; h1_own1 = t11; hero_array_decref(t22); t12 = hero_value_h_library_0map_37f8817a; t13 = h_placealibraryfunctionstandsasavalue_over(t11, t12); hero_print_int(t13); hero_print_end();
     t14 = ((__INT64_TYPE__)1); t15 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-library-function-stands-as-a-value.hero", "place-a-library-function-stands-as-a-value.main", 20, 15}; t16 = h_library_range(t14, t15, &hero_here); } t23 = h2_own2; h2_own2 = t16; hero_array_decref(t23); t17 = h_placealibraryfunctionstandsasavalue_double; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-library-function-stands-as-a-value.hero", "place-a-library-function-stands-as-a-value.main", 20, 11}; t18 = h_library_0map_37f8817a(t16, t17, &hero_here); } t24 = h3_own3; h3_own3 = t18; hero_array_decref(t24); t19 = ((__INT64_TYPE__)2); t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "place-a-library-function-stands-as-a-value.hero", "place-a-library-function-stands-as-a-value.main", 20, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t18 + 1))[t19]); hero_print_int(t20); hero_print_end();
-#line 148 "placealibraryfunctionstandsasavalue.c"
+#line 150 "placealibraryfunctionstandsasavalue.c"
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
@@ -160,7 +162,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 164 "placealibraryfunctionstandsasavalue.c"
+#line 166 "placealibraryfunctionstandsasavalue.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -180,7 +182,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 184 "placealibraryfunctionstandsasavalue.c"
+#line 186 "placealibraryfunctionstandsasavalue.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

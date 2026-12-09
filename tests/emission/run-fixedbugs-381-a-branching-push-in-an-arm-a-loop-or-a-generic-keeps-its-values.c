@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_77, "w");
@@ -57,7 +59,7 @@ HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_2b, "+");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 61 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 63 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -101,9 +103,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 107 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 109 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -177,7 +179,7 @@ h_0opt_e201354 h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_
     t10 = HERO_STR_LIT(hero_str_1d4477); t11 = HERO_STR_LIT(hero_str_1d4477); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 12
     t6 = h0_n; t7 = ((__INT64_TYPE__)2); if (t7 == 0) hero_panic_at("division by zero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.half", 12, 19); if (t6 == (-__INT64_MAX__ - 1) && t7 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.half", 12, 19); t8 = t6 / t7; t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t8}; t15 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 181 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 183 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -195,7 +197,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
     t45 = h3_i0; t46 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t45, t46, &t47)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.in_an_arm", 18, 9); h3_i0 = t47; goto hero_bb1; hero_bb4:
 #line 23
     t48 = h1_out;
-#line 199 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 201 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t48);
     hero_array_release_at(&h1_out);
     h_0opt_e201354_release(hero_slot_escape(&h5_s0));
@@ -215,13 +217,13 @@ hero_bb6:
     t28 = h5_s0; t29 = t28.hero_as.hero_err; t55 = h8_e; hero_failure_retain(&t29); h8_e = t29; hero_failure_release(&t55); t31 = h8_e.hero_msg; t32 = hero_str_len(t31); t33 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t32}; t56 = h14_own14; h14_own14 = t33; h_0opt_e201354_release(&t56); t57 = h9_f1; h_0opt_e201354_retain(&t33); h9_f1 = t33; h_0opt_e201354_release(&t57); t34 = h9_f1; t35 = t34.hero_tag; t36 = ((__INT64_TYPE__)0); t37 = t35 == t36; if (t37) goto hero_bb10; else goto hero_bb11; hero_bb8:
 #line 20
     t25 = h7_f0; t26 = t25.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t26); goto hero_bb5; hero_bb9: t23 = h7_f0; t24 = t23.hero_as.hero_err;
-#line 219 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 221 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_panic_must_at(t24, "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.in_an_arm", 20, 38);
     hero_unreachable();
 hero_bb10:
 #line 21 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
     t38 = h9_f1; t39 = t38.hero_as.hero_ok; h10_r0 = t39; goto hero_bb12; hero_bb11: t40 = ((__INT64_TYPE__)0); h10_r0 = t40; goto hero_bb12; hero_bb12: t41 = h10_r0; t42 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t41, t42, &t43)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.in_an_arm", 21, 38); hero_array_push_owned(&h1_out, &t43); goto hero_bb5;
-#line 225 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 227 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
 }
 
 #line 25 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
@@ -234,7 +236,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
     t37 = h3_i0; t38 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t37, t38, &t39)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.in_a_loop", 28, 9); h3_i0 = t39; goto hero_bb1; hero_bb4:
 #line 32
     t40 = h1_out;
-#line 238 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 240 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t40);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -251,7 +253,7 @@ hero_bb5:
 #line 29
     t34 = h6_i1; t35 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.in_a_loop", 29, 13); h6_i1 = t36; goto hero_bb5; hero_bb8: goto hero_bb3; hero_bb9:
     t27 = h8_f0; t28 = t27.hero_as.hero_ok; h9_r0 = t28; goto hero_bb11; hero_bb10: t29 = ((__INT64_TYPE__)0); t30 = h7_x; if (__builtin_sub_overflow(t29, t30, &t31)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.in_a_loop", 30, 44); h9_r0 = t31; goto hero_bb11; hero_bb11: t32 = h9_r0; hero_array_push_owned(&h1_out, &t32); goto hero_bb7;
-#line 255 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 257 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
 }
 
 #line 42 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
@@ -264,7 +266,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
     t23 = h3_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.words", 45, 9); h3_i0 = t25; goto hero_bb1; hero_bb4:
 #line 48
     t26 = h1_out;
-#line 268 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 270 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t26);
     hero_array_release_at(&h1_out);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
@@ -276,7 +278,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
 hero_bb5:
 #line 46 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
     t15 = h5_f0; t16 = t15.hero_as.hero_ok; h6_r0 = t16; goto hero_bb7; hero_bb6: t17 = ((__INT64_TYPE__)9); h6_r0 = t17; goto hero_bb7; hero_bb7: t18 = h6_r0; t19 = HERO_STR_LIT(hero_str_77); t20 = hero_int_to_str(t18); t31 = h9_own9; h9_own9 = t20; hero_str_decref(t31); t21 = hero_str_concat(t19, t20); t32 = h10_own10; h10_own10 = t21; hero_str_decref(t32); hero_array_push_owned(&h1_out, &t21); goto hero_bb3;
-#line 280 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 282 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
 }
 
 #line 50 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
@@ -290,7 +292,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
     t25 = h3_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.rows", 53, 9); h3_i0 = t27; goto hero_bb1; hero_bb4:
 #line 57
     t28 = h1_out;
-#line 294 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 296 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t28);
     hero_array_release_at(&h1_out);
     h_0opt_2270cbe7_release(hero_slot_escape(&h5_row));
@@ -302,7 +304,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
 hero_bb5:
 #line 55 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
     t22 = h6_f0; t23 = t22.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t23); goto hero_bb3; hero_bb6: t20 = h6_f0; t21 = t20.hero_as.hero_err;
-#line 306 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 308 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_panic_must_at(t21, "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.rows", 55, 24);
     hero_unreachable();
 }
@@ -317,7 +319,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
     t27 = h3_i0; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.lengths_before", 62, 9); h3_i0 = t29; goto hero_bb1; hero_bb4:
 #line 65
     t30 = h1_out;
-#line 321 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 323 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t30);
     hero_array_release_at(&h1_out);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
@@ -327,7 +329,7 @@ HeroArrayHeader * h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalu
 hero_bb5:
 #line 63 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
     t23 = h5_f0; t24 = t23.hero_as.hero_ok; if (__builtin_add_overflow(t12, t24, &t25)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.lengths_before", 63, 24); hero_array_push_owned(&h1_out, &t25); goto hero_bb3; hero_bb6: t21 = h5_f0; t22 = t21.hero_as.hero_err;
-#line 331 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 333 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_panic_must_at(t22, "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.lengths_before", 63, 42);
     hero_unreachable();
 }
@@ -342,7 +344,7 @@ HeroStr h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_shown(H
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.shown", 70, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 73
     t18 = h1_parts; t19 = HERO_STR_LIT(hero_str_2c); t20 = hero_str_join(t18, t19); t25 = h7_own7; h7_own7 = t20; hero_str_decref(t25);
-#line 346 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 348 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_str_incref(t20);
     hero_array_release_at(&h1_parts);
     hero_array_release_at(&h2_xs0);
@@ -364,7 +366,7 @@ void h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_main(void)
     t34 = ((__INT64_TYPE__)3); t35 = h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_rows(t34); t68 = h23_own23; h23_own23 = t35; hero_array_decref(t68); t69 = h2_grid; hero_array_incref(t35); h2_grid = t35; hero_array_decref(t69);
     t36 = h2_grid; t37 = ((void)(t36 == ((void *)0) ? ((void)hero_array_len(t36), hero_unreachable()) : (void)0), t36->len); t38 = HERO_STR_LIT(hero_str_20); t39 = h2_grid; t40 = ((__INT64_TYPE__)2); t41 = ((void)((t39 == ((void *)0) || t40 < 0 || t40 >= t39->len) ? hero_panic_index_at(t39, t40, "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.main", 84, 34) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t39) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t39 + 1))[t40]); t42 = h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_shown(t41); t70 = h24_own24; h24_own24 = t42; hero_str_decref(t70); hero_print_int(t37); hero_print_str(t38); hero_print_str(t42); hero_print_end();
     t43 = ((__INT64_TYPE__)4); t44 = h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_lengths_before(t43); t71 = h25_own25; h25_own25 = t44; hero_array_decref(t71); t45 = h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_shown(t44); t72 = h26_own26; h26_own26 = t45; hero_str_decref(t72); hero_print_str(t45); hero_print_end();
-#line 368 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 370 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_release_at(&h0_given);
     hero_array_release_at(&h1_named);
     hero_array_release_at(&h2_grid);
@@ -405,7 +407,7 @@ void h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_main(void)
     t22 = h3_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.all_of", 37, 9); h3_i0 = t24; goto hero_bb1; hero_bb4:
 #line 40
     t25 = h1_out;
-#line 409 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 411 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t25);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -416,7 +418,7 @@ void h_fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues_main(void)
 hero_bb5:
 #line 38 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
     t19 = h5_f0; t20 = t19.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t20); goto hero_bb3; hero_bb6: t17 = h5_f0; t18 = t17.hero_as.hero_err;
-#line 420 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 422 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_panic_must_at(t18, "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.all_of", 38, 24);
     hero_unreachable();
 }
@@ -431,7 +433,7 @@ hero_bb5:
     t22 = h3_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.all_of", 37, 9); h3_i0 = t24; goto hero_bb1; hero_bb4:
 #line 40
     t25 = h1_out;
-#line 435 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 437 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_array_incref(t25);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -442,7 +444,7 @@ hero_bb5:
 hero_bb5:
 #line 38 "tests/golden/run/fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero"
     t19 = h5_f0; t20 = t19.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t20); goto hero_bb3; hero_bb6: t17 = h5_f0; t18 = t17.hero_as.hero_err;
-#line 446 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
+#line 448 "fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues.c"
     hero_panic_must_at(t18, "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.hero", "fixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values.all_of", 38, 24);
     hero_unreachable();
 }

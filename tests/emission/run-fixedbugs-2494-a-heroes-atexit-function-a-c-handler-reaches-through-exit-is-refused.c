@@ -170,7 +170,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_107fe385, "the atexit function ran: ");
 HERO_STR_STATIC(hero_str_23929d25, "registered: ");
@@ -178,7 +180,7 @@ HERO_STR_STATIC(hero_str_e7f9532, "installed: ");
 HERO_STR_STATIC(hero_str_3ea721c7, "raised: ");
 HERO_STR_STATIC(hero_str_19cafbb3, "never reached");
 
-#line 182 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 184 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef void (*h_0fn_294870dd)(void);
 typedef struct h_0opt_f87774a {
@@ -233,9 +235,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 239 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 241 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -322,7 +324,7 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesatexit
 
 #line 19 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
 int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(void) {
-#line 326 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 328 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -334,7 +336,7 @@ int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
     return SIGUSR1;
-#line 338 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 340 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -353,7 +355,7 @@ int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused
 #line 21 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
 __attribute__((__no_sanitize__("address"))) void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) { hero_thread_guard("fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end"); HERO_NODEBUG HeroStr h0_own0 __attribute__((__cleanup__(hero_unwind_str))) = {0}, h1_own1 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t4, t5, t6, t7, t8; HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)41); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.at_end", 22, 39); t4 = HERO_STR_LIT(hero_str_107fe385); t5 = hero_int_to_str(t3); t7 = h0_own0; h0_own0 = t5; hero_str_decref(t7); t6 = hero_str_concat(t4, t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t6); hero_print_end();
-#line 357 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 359 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     return;
@@ -379,7 +381,7 @@ void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_ma
     t4 = HERO_STR_LIT(hero_str_e7f9532); t5 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 26, 26}; t6 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "leaving_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_3ea721c7); t8 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 27, 23}; t9 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "leaving_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_19cafbb3); hero_print_str(t10); hero_print_end(); return;
-#line 383 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 385 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

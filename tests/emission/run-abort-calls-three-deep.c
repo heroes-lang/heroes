@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "abortcallsthreedeep.c"
+#line 57 "abortcallsthreedeep.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "abortcallsthreedeep.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "abortcallsthreedeep.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -113,20 +115,20 @@ void h_abortcallsthreedeep_main(void);
 #line 10 "tests/golden/run/abort-calls-three-deep.hero"
 int64_t h_abortcallsthreedeep_pick(HeroArrayHeader * h0_xs, int64_t h1_at) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_at; t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "abort-calls-three-deep.hero", "abort-calls-three-deep.pick", 11, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t2]); return t3;
-#line 117 "abortcallsthreedeep.c"
+#line 119 "abortcallsthreedeep.c"
 }
 
 #line 13 "tests/golden/run/abort-calls-three-deep.hero"
 int64_t h_abortcallsthreedeep_middle(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((__INT64_TYPE__)7); t3 = h_abortcallsthreedeep_pick(t1, t2); return t3;
-#line 123 "abortcallsthreedeep.c"
+#line 125 "abortcallsthreedeep.c"
 }
 
 #line 16 "tests/golden/run/abort-calls-three-deep.hero"
 int64_t h_abortcallsthreedeep_outer(void) { HeroArrayHeader * h0_xs = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t4, *t5, *t7, *t8; HERO_NODEBUG int64_t t1, t2, t3, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t7 = h1_own1; h1_own1 = t4; hero_array_decref(t7); t8 = h0_xs; hero_array_incref(t4); h0_xs = t4; hero_array_decref(t8);
     t5 = h0_xs; t6 = h_abortcallsthreedeep_middle(t5);
-#line 130 "abortcallsthreedeep.c"
+#line 132 "abortcallsthreedeep.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return t6;
@@ -136,7 +138,7 @@ int64_t h_abortcallsthreedeep_outer(void) { HeroArrayHeader * h0_xs = {0}; HERO_
 void h_abortcallsthreedeep_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = h_abortcallsthreedeep_outer(); hero_print_int(t2); hero_print_end(); return;
-#line 140 "abortcallsthreedeep.c"
+#line 142 "abortcallsthreedeep.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

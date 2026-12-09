@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 
-#line 55 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
+#line 57 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -144,7 +146,7 @@ void h_fixedbugs2682amapsunitoptionvaluepassesthrough_main(void) { HeroMapHeader
     t2 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t23 = h5_own5; h5_own5 = t2; h_0opt_a8ea2_release(&t23); t24 = h1_x; h_0opt_a8ea2_retain(&t2); h1_x = t2; h_0opt_a8ea2_release(&t24);
     t3 = HERO_STR_LIT(hero_str_61); t4 = h1_x; h_0opt_a8ea2_retain(&t4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2682-a-maps-unit-option-value-passes-through.hero", "fixedbugs-2682-a-maps-unit-option-value-passes-through.main", 18, 5}; hero_map_set_at(&(h0_m), &t3, &t4, &hero_here); }
     t5 = h0_m; t6 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2682-a-maps-unit-option-value-passes-through.hero", "fixedbugs-2682-a-maps-unit-option-value-passes-through.main", 19, 16}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t5, &t6, &hero_here); if (hero_found == ((void *)0)) { t7 = (h_0opt_566fd25){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t7 = (h_0opt_566fd25){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&h_0opt_a8ea2_desc)(&t7.hero_as.hero_ok, hero_found); } } t25 = h6_own6; h6_own6 = t7; h_0opt_566fd25_release(&t25); t26 = h2_f0; h_0opt_566fd25_retain(&t7); h2_f0 = t7; h_0opt_566fd25_release(&t26); t8 = h2_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h2_f0; t15 = t14.hero_as.hero_ok; t16 = h_fixedbugs2682amapsunitoptionvaluepassesthrough_0pass_14a1(t15); t27 = h7_own7; h7_own7 = t16; h_0opt_a8ea2_release(&t27); t28 = h3_f1; h_0opt_a8ea2_retain(&t16); h3_f1 = t16; h_0opt_a8ea2_release(&t28); t17 = h3_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)1); t20 = t18 == t19; hero_print_bool(t20); hero_print_end();
-#line 148 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
+#line 150 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
     hero_map_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_x));
     h_0opt_566fd25_release(hero_slot_escape(&h2_f0));
@@ -157,7 +159,7 @@ void h_fixedbugs2682amapsunitoptionvaluepassesthrough_main(void) { HeroMapHeader
 hero_bb2:
 #line 19 "tests/golden/run/fixedbugs-2682-a-maps-unit-option-value-passes-through.hero"
     t12 = h2_f0; t13 = t12.hero_as.hero_err;
-#line 161 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
+#line 163 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
     hero_panic_must_at(t13, "fixedbugs-2682-a-maps-unit-option-value-passes-through.hero", "fixedbugs-2682-a-maps-unit-option-value-passes-through.main", 19, 16);
     hero_unreachable();
 }
@@ -167,7 +169,7 @@ hero_bb2:
     t1 = h0_r; t14 = h1_s0; h_0opt_a8ea2_retain(&t1); h1_s0 = t1; h_0opt_a8ea2_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t15 = h5_own5; h5_own5 = t7; h_0opt_a8ea2_release(&t15); h4_ret0 = t7; goto hero_bb4; hero_bb3:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t16 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t16); t10 = h3_e.hero_code; t11 = h3_e.hero_msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t17 = h6_own6; h6_own6 = t12; h_0opt_a8ea2_release(&t17); h4_ret0 = t12; goto hero_bb4; hero_bb4:
-#line 171 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
+#line 173 "fixedbugs2682amapsunitoptionvaluepassesthrough.c"
     t13 = h4_ret0;
     h_0opt_a8ea2_retain(&t13);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_s0));

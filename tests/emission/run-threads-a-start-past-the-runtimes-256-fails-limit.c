@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1dce, ": ");
 
-#line 55 "threadsastartpasttheruntimes256failslimit.c"
+#line 57 "threadsastartpasttheruntimes256failslimit.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "threadsastartpasttheruntimes256failslimit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "threadsastartpasttheruntimes256failslimit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -129,7 +131,7 @@ void h_threadsastartpasttheruntimes256failslimit_main(void);
 #line 6 "tests/golden/run/threads-a-start-past-the-runtimes-256-fails-limit.hero"
 int64_t h_threadsastartpasttheruntimes256failslimit_hold(HeroMail * h0_gate) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h3_own3 = {0}, t5, t6, t10, t14, t15; HERO_NODEBUG int64_t h2_r0, t2, t3, t4, t7, t8, t11, t12, t13; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG _Bool t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_gate; t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t2, t3, &t4)) hero_panic_overflow_at("threads-a-start-past-the-runtimes-256-fails-limit.hero", "threads-a-start-past-the-runtimes-256-fails-limit.hold", 7, 36); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-start-past-the-runtimes-256-fails-limit.hero", "threads-a-start-past-the-runtimes-256-fails-limit.hold", 7, 12}; t5 = *(h_0opt_e201354 *)__builtin_memset(&t5, 0, sizeof t5); t5.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t1, &t5.hero_as.hero_ok, t4, &hero_here); if (hero_answer != 0) t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t14 = h3_own3; h3_own3 = t5; h_0opt_e201354_release(&t14); t15 = h1_f0; h_0opt_e201354_retain(&t5); h1_f0 = t5; h_0opt_e201354_release(&t15); t6 = h1_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok; h2_r0 = t11; goto hero_bb3; hero_bb2: t12 = ((__INT64_TYPE__)1); h2_r0 = t12; goto hero_bb3; hero_bb3: t13 = h2_r0;
-#line 133 "threadsastartpasttheruntimes256failslimit.c"
+#line 135 "threadsastartpasttheruntimes256failslimit.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t13;
@@ -163,7 +165,7 @@ void h_threadsastartpasttheruntimes256failslimit_main(void) { HeroMail * h0_gate
     t40 = h9_i0; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("threads-a-start-past-the-runtimes-256-fails-limit.hero", "threads-a-start-past-the-runtimes-256-fails-limit.main", 27, 9); h9_i0 = t42; goto hero_bb7; hero_bb10:
 #line 30
     t43 = h7_sum; hero_print_int(t43); hero_print_end();
-#line 167 "threadsastartpasttheruntimes256failslimit.c"
+#line 169 "threadsastartpasttheruntimes256failslimit.c"
     hero_mail_release_at(&h0_gate);
     hero_array_release_at(&h1_running);
     h_0opt_16d320dd_release(hero_slot_escape(&h3_got));

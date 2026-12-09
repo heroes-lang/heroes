@@ -214,7 +214,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_69fd5e8e, "127.0.0.1");
 HERO_STR_STATIC(hero_str_688dde01, "no listener");
@@ -228,7 +230,7 @@ HERO_STR_STATIC(hero_str_759ce581, "a number the layer never gave is refused: ")
 HERO_STR_STATIC(hero_str_56955f3, "in C, the handle given up names nothing and the one taken back is new: ");
 HERO_STR_STATIC(hero_str_7dc99231, "in C, numbers never given are refused: ");
 
-#line 232 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 234 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
 typedef int64_t (*h_0fn_65e16c85)(int64_t);
 typedef struct h_0opt_fbbb698 {
     int64_t hero_tag;
@@ -300,9 +302,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 306 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 308 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_theplatformlayerhandsaconnectiontoathreadasanumber_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
@@ -584,7 +586,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerhandsaconn
 
 #line 15 "tests/golden/run/the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero"
 int64_t h_theplatformlayerhandsaconnectiontoathreadasanumber_HERO_NET_NOT_OPEN(void) {
-#line 588 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 590 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
     _Static_assert(HERO_RET_INT(HERO_NET_NOT_OPEN), "heroes-ffi-return HERO_NET_NOT_OPEN i64");
     _Static_assert(__builtin_constant_p(HERO_NET_NOT_OPEN), "heroes-ffi-const HERO_NET_NOT_OPEN");
 #pragma clang diagnostic push
@@ -596,7 +598,7 @@ int64_t h_theplatformlayerhandsaconnectiontoathreadasanumber_HERO_NET_NOT_OPEN(v
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero"
     return HERO_NET_NOT_OPEN;
-#line 600 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 602 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -631,7 +633,7 @@ int64_t h_theplatformlayerhandsaconnectiontoathreadasanumber_serve(int64_t h0_nu
 #line 46
     t14 = h1_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero", "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.serve", 46, 13}; { hero_handle_alive_at(t14, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t14, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerhandsaconnectiontoathreadasanumber_hero_net_close(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t14, hero_life_0_0) && h1_s == t14) h1_s = hero_handle_dead(); } }
     t16 = ((__INT64_TYPE__)-2); h5_ret0 = t16; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 635 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 637 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
     t24 = h5_ret0;
     hero_array_release_at(&h2_heard);
     hero_array_release_at(&h3_back);
@@ -670,7 +672,7 @@ HeroArrayHeader * h_theplatformlayerhandsaconnectiontoathreadasanumber_received(
     t22 = h5_n; t23 = ((__INT64_TYPE__)0); t24 = t22 <= t23; if (t24) goto hero_bb7; else goto hero_bb8; hero_bb5:
 #line 60
     t17 = h4_f0; t18 = t17.hero_as.hero_err;
-#line 674 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 676 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
     hero_panic_must_at(t18, "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero", "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.received", 60, 42);
     hero_unreachable();
 hero_bb6:
@@ -683,7 +685,7 @@ hero_bb6:
     t39 = h8_b; hero_array_push_owned(&h2_got, &t39); goto hero_bb11; hero_bb11:
 #line 65
     t41 = h7_i0; t42 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t41, t42, &t43)) hero_panic_overflow_at("the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero", "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.received", 65, 13); h7_i0 = t43; goto hero_bb9; hero_bb12: goto hero_bb1; hero_bb13:
-#line 687 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 689 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
     t45 = h9_ret0;
     hero_array_incref(t45);
     hero_array_release_at(&h2_got);
@@ -707,7 +709,7 @@ _Bool h_theplatformlayerhandsaconnectiontoathreadasanumber_refused(int64_t h0_nu
 #line 76
     t6 = h1_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero", "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.refused", 76, 13}; { hero_handle_alive_at(t6, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerhandsaconnectiontoathreadasanumber_hero_net_close(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t6, hero_life_0_0) && h1_s == t6) h1_s = hero_handle_dead(); } }
     t8 = false; h2_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 711 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 713 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
     t12 = h2_ret0;
     return t12;
 }
@@ -779,7 +781,7 @@ void h_theplatformlayerhandsaconnectiontoathreadasanumber_main(void) { hero_net_
     t176 = h24_i3; t177 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t176, t177, &t178)) hero_panic_overflow_at("the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero", "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.main", 125, 9); h24_i3 = t178; goto hero_bb30; hero_bb33:
 #line 128
     t179 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-hands-a-connection-to-a-thread-as-a-number.hero", "the-platform-layer-hands-a-connection-to-a-thread-as-a-number.main", 128, 9}; { hero_handle_alive_at(t179, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t179, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerhandsaconnectiontoathreadasanumber_hero_net_close(t179); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t179, hero_life_0_0) && h0_listener == t179) h0_listener = hero_handle_dead(); } } goto hero_bb34; hero_bb34:
-#line 783 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
+#line 785 "theplatformlayerhandsaconnectiontoathreadasanumber.c"
     hero_array_release_at(&h2_clients);
     hero_array_release_at(&h3_workers);
     hero_array_release_at(&h4_numbers);

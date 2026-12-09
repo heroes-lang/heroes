@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_515972f2, "ur_1: ");
 
-#line 165 "fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns.c"
+#line 167 "fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -211,9 +213,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 217 "fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 219 "fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -234,7 +236,7 @@ void h_fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns_main(vo
 #line 19 "tests/golden/run/fixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs.hero"
 void h_fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_515972f2); t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs.hero", "fixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs.main", 20, 21}; t3 = ur_run(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ur_run"); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 238 "fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns.c"
+#line 240 "fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

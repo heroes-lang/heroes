@@ -51,11 +51,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_23b7cf2b, "written by a thread that then ended\n");
 
-#line 59 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
+#line 61 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -200,7 +202,7 @@ void h_fixedbugs2605aprintspanathreadleavesopenendswithit_main(void) {
     t1 = ((__INT64_TYPE__)0); h0_why = t1;
     t2 = h_fixedbugs2605aprintspanathreadleavesopenendswithit_command; t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)1048576); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.main", 21, 14}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_sized", "why"); t5 = hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4, (void *)&h0_why); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn_sized"); } h1_handle = t5;
     t6 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.main", 22, 21}; t7 = hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.main", 22, 5}; (void)hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); } hero_lend_local_give(hero_lend_h0_why); return;
-#line 204 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
+#line 206 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
 }
 #undef h0_why
 
@@ -208,7 +210,7 @@ void h_fixedbugs2605aprintspanathreadleavesopenendswithit_main(void) {
 int64_t h_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_) { hero_thread_guard("fixedbugs2605aprintspanathreadleavesopenendswithit.command"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_23b7cf2b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.command", 26, 5}; (void)hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_write_out"); }
     t2 = ((__INT64_TYPE__)0); return t2;
-#line 212 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
+#line 214 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command);

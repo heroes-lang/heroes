@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 165 "abortcallswhileanotherthreadholdstheloader.c"
+#line 167 "abortcallswhileanotherthreadholdstheloader.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -209,9 +211,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 215 "abortcallswhileanotherthreadholdstheloader.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 217 "abortcallswhileanotherthreadholdstheloader.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -235,7 +237,7 @@ void h_abortcallswhileanotherthreadholdstheloader_main(void);
 int64_t h_abortcallswhileanotherthreadholdstheloader_pick(int64_t h0_at) { HeroArrayHeader * h1_xs = {0}; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG int64_t t1, t2, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h2_own2; h2_own2 = t3; hero_array_decref(t7); t8 = h1_xs; hero_array_incref(t3); h1_xs = t3; hero_array_decref(t8);
     t4 = h1_xs; t5 = h0_at; t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "abort-calls-while-another-thread-holds-the-loader.hero", "abort-calls-while-another-thread-holds-the-loader.pick", 14, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t4 + 1))[t5]);
-#line 239 "abortcallswhileanotherthreadholdstheloader.c"
+#line 241 "abortcallswhileanotherthreadholdstheloader.c"
     hero_array_release_at(&h1_xs);
     hero_array_release_at(&h2_own2);
     return t6;
@@ -244,7 +246,7 @@ int64_t h_abortcallswhileanotherthreadholdstheloader_pick(int64_t h0_at) { HeroA
 #line 16 "tests/golden/run/abort-calls-while-another-thread-holds-the-loader.hero"
 int64_t h_abortcallswhileanotherthreadholdstheloader_middle(int64_t h0_at) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_at; t2 = h_abortcallswhileanotherthreadholdstheloader_pick(t1); t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("abort-calls-while-another-thread-holds-the-loader.hero", "abort-calls-while-another-thread-holds-the-loader.middle", 17, 12); return t4;
-#line 248 "abortcallswhileanotherthreadholdstheloader.c"
+#line 250 "abortcallswhileanotherthreadholdstheloader.c"
 }
 
 #line 19 "tests/golden/run/abort-calls-while-another-thread-holds-the-loader.hero"
@@ -252,7 +254,7 @@ void h_abortcallswhileanotherthreadholdstheloader_main(void) { HERO_NODEBUG Hero
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-while-another-thread-holds-the-loader.hero", "abort-calls-while-another-thread-holds-the-loader.main", 21, 11}; t2 = fixedbugs_2622_hold_loader(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2622_hold_loader"); } hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)9); t4 = h_abortcallswhileanotherthreadholdstheloader_middle(t3); hero_print_int(t4); hero_print_end(); return;
-#line 256 "abortcallswhileanotherthreadholdstheloader.c"
+#line 258 "abortcallswhileanotherthreadholdstheloader.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -175,7 +175,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
@@ -229,9 +231,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 235 "fixedbugs2354abitfieldinanestedrecordpasteverystackiskept.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 237 "fixedbugs2354abitfieldinanestedrecordpasteverystackiskept.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2354abitfieldinanestedrecordpasteverystackiskept_0Nested_eq(const struct fixedbugs_2354_nested *hero_a, const struct fixedbugs_2354_nested *hero_b);
@@ -296,7 +298,7 @@ __attribute__((__noinline__)) void h_fixedbugs2354abitfieldinanestedrecordpastev
     t2 = ((__INT64_TYPE__)7); t3 = *(struct fixedbugs_2354_nested *)__builtin_memset(&t3, 0, sizeof t3); __builtin_memset(&t3, 0, sizeof t3); t3.a = t2; h0_held = t3; hero_pad_fill(&h0_held, sizeof(struct fixedbugs_2354_nested), 1, hero_pad_g_0, hero_pad_n_0); hero_pad_clear(&h0_held, sizeof(struct fixedbugs_2354_nested), 1, hero_pad_m_0, hero_pad_mn_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2354-a-bit-field-in-a-nested-record-past-every-stack-is-kept.hero", "fixedbugs-2354-a-bit-field-in-a-nested-record-past-every-stack-is-kept.main", 16, 5}; hero_lend_local_name(hero_lend_h0_held, "fixedbugs_2354_nested_dirty", "p"); hero_pad_fill(&h0_held, sizeof(struct fixedbugs_2354_nested), 1, hero_pad_g_0, hero_pad_n_0); hero_pad_clear(&h0_held, sizeof(struct fixedbugs_2354_nested), 1, hero_pad_m_0, hero_pad_mn_0); (void)fixedbugs_2354_nested_dirty(&h0_held); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2354_nested_dirty"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2354-a-bit-field-in-a-nested-record-past-every-stack-is-kept.hero", "fixedbugs-2354-a-bit-field-in-a-nested-record-past-every-stack-is-kept.main", 17, 11}; hero_lend_local_name(hero_lend_h0_held, "fixedbugs_2354_nested_check", "p"); hero_pad_fill(&h0_held, sizeof(struct fixedbugs_2354_nested), 1, hero_pad_g_0, hero_pad_n_0); hero_pad_clear(&h0_held, sizeof(struct fixedbugs_2354_nested), 1, hero_pad_m_0, hero_pad_mn_0); t4 = fixedbugs_2354_nested_check(&h0_held); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2354_nested_check"); } hero_print_int(t4); hero_print_end(); hero_lend_local_give(hero_lend_h0_held); hero_frame_give(hero_big_t3); return;
-#line 300 "fixedbugs2354abitfieldinanestedrecordpasteverystackiskept.c"
+#line 302 "fixedbugs2354abitfieldinanestedrecordpasteverystackiskept.c"
 }
 #undef h0_held
 #undef t3

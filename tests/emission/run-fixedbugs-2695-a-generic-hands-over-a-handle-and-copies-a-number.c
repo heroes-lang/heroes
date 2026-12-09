@@ -168,9 +168,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 174 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 176 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
 typedef struct h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_Boxed {
     FILE * f_f;
 } h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_Boxed;
@@ -241,9 +243,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 247 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 249 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0File_eq(FILE * const *hero_a, FILE * const *hero_b);
@@ -306,7 +308,7 @@ HERO_TU_LOCAL void h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0answ
 #line 30 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
 void h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_quiet(int64_t h0_) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     return;
-#line 310 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 312 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
 }
 
 #line 33 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
@@ -323,14 +325,14 @@ void h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_main(void) { HeroMa
     t26 = ((__INT64_TYPE__)0); h5_k = t26; goto hero_bb3; hero_bb2:
 #line 41
     t21 = h4_f0; t22 = t21.hero_as.hero_err;
-#line 327 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 329 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     hero_panic_must_at(t22, "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.main", 41, 11);
     hero_unreachable();
 hero_bb3:
 #line 45 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
     t27 = h5_k; t28 = ((__INT64_TYPE__)2); t29 = t27 < t28; if (t29) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t30 = h0_boxes; t31 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.main", 46, 15}; t32 = *(h_0opt_6d509a24 *)__builtin_memset(&t32, 0, sizeof t32); t32.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t30, &t32.hero_as.hero_ok, t31, &hero_here); if (hero_answer != 0) t32 = (h_0opt_6d509a24){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t54 = h11_own11; h11_own11 = t32; h_0opt_6d509a24_release(&t54); t55 = h6_f1; h_0opt_6d509a24_retain(&t32); h6_f1 = t32; h_0opt_6d509a24_release(&t55); t33 = h6_f1; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb6; else goto hero_bb7; hero_bb5:
-#line 334 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 336 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     hero_mail_release_at(&h0_boxes);
     hero_mail_release_at(&h3_numbers);
     h_0opt_e201354_release(hero_slot_escape(&h4_f0));
@@ -347,7 +349,7 @@ hero_bb6:
     t45 = h5_k; t46 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t45, t46, &t47)) hero_panic_overflow_at("fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.main", 48, 13); h5_k = t47; goto hero_bb3; hero_bb7:
 #line 46
     t37 = h6_f1; t38 = t37.hero_as.hero_err;
-#line 351 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 353 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     hero_panic_must_at(t38, "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.main", 46, 15);
     hero_unreachable();
 }
@@ -355,7 +357,7 @@ hero_bb6:
 #line 17 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
 /* hand<Boxed> */ HERO_TU_LOCAL _Bool h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0hand_43d9d06a(HeroMail * h0_m, h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_Boxed *ph1_v) { HERO_NODEBUG h_0opt_a8ea2 h2_f0 = {0}, h3_own3 = {0}, t2, t3, t7, t8; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG _Bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hand", 18, 12}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t1, h_0put_43d9d06a, h_0sent_43d9d06a, (void *)&(*ph1_v), &hero_here); t2 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t7 = h3_own3; h3_own3 = t2; h_0opt_a8ea2_release(&t7); t8 = h2_f0; h_0opt_a8ea2_retain(&t2); h2_f0 = t2; h_0opt_a8ea2_release(&t8); t3 = h2_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)1); t6 = t4 == t5;
-#line 359 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 361 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
     return t6;
@@ -364,13 +366,13 @@ hero_bb6:
 #line 20 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
 /* hand_on<Boxed> */ HERO_TU_LOCAL _Bool h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0hand_on_43d9d06a(HeroMail * h0_m, h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_Boxed *ph1_v) { HERO_NODEBUG HeroMail *t1; HERO_NODEBUG _Bool t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0hand_43d9d06a(t1, &(*ph1_v)); return t2;
-#line 368 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 370 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
 /* copy<i64> */ HERO_TU_LOCAL _Bool h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0copy_1b9a87(HeroMail * h0_m, int64_t h1_v) { HERO_NODEBUG h_0opt_a8ea2 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t9; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG int64_t t2, t5, t6; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = h1_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.copy", 24, 12}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t1, h_0put_1b9a87, ((void *)0), (void *)&t2, &hero_here); t3 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t8 = h3_own3; h3_own3 = t3; h_0opt_a8ea2_release(&t8); t9 = h2_f0; h_0opt_a8ea2_retain(&t3); h2_f0 = t3; h_0opt_a8ea2_release(&t9); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)1); t7 = t5 == t6;
-#line 374 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 376 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
     return t7;
@@ -380,14 +382,14 @@ hero_bb6:
 /* answer<()> */ HERO_TU_LOCAL void h_fixedbugs2695agenerichandsoverahandleandcopiesanumber_0answer_14a1(h_0fn_47d100e5 h0_f) { HERO_NODEBUG h_0opt_6ea83cb1 h1_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t10, t14, t15; int64_t h2_t; HERO_NODEBUG h_0fn_47d100e5 t1; HERO_NODEBUG int64_t t2, t5, t6, t11, t12; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.answer", 27, 21}; HERO_NODEBUG h_0box_47d100e5 *hero_box = (h_0box_47d100e5 *)hero_thread_box_new((int64_t)sizeof(h_0box_47d100e5)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_47d100e5; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_6ea83cb1){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_6ea83cb1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t14 = h3_own3; h3_own3 = t3; h_0opt_6ea83cb1_release(&t14); t15 = h1_f0; h_0opt_6ea83cb1_retain(&t3); h1_f0 = t3; h_0opt_6ea83cb1_release(&t15); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok; h2_t = t11;
     t12 = h2_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.answer", 28, 12}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t12, &hero_here); hero_thread_box_free(hero_box); }
-#line 384 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 386 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     h_0opt_6ea83cb1_release(hero_slot_escape(&h1_f0));
     h_0opt_6ea83cb1_release(hero_slot_escape(&h3_own3));
     return;
 hero_bb2:
 #line 27 "tests/golden/run/fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 391 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
+#line 393 "fixedbugs2695agenerichandsoverahandleandcopiesanumber.c"
     hero_panic_must_at(t9, "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.hero", "fixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number.answer", 27, 21);
     hero_unreachable();
 }

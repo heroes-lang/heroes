@@ -202,7 +202,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -253,9 +255,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 259 "fixedbugs156recordsbesidebitfieldsbuild.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 261 "fixedbugs156recordsbesidebitfieldsbuild.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs156recordsbesidebitfieldsbuild_0BF_eq(const BF *hero_a, const BF *hero_b);
@@ -322,7 +324,7 @@ __attribute__((__noinline__)) void h_fixedbugs156recordsbesidebitfieldsbuild_mai
     t5 = h0_built.kind; hero_print_int(t5); hero_print_end();
     t6 = ((__INT64_TYPE__)1); t7 = ((__INT64_TYPE__)2); t8 = (UNNAMED){.a = t6, .b = t7}; h1_u = t8; hero_pad_fill(&h1_u, sizeof(UNNAMED), 1, hero_pad_g_1, hero_pad_n_1);
     t9 = h1_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 16}; t10 = make_unnamed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_unnamed"); } t11 = h_fixedbugs156recordsbesidebitfieldsbuild_0UNNAMED_eq(&t9, &t10); t12 = HERO_STR_LIT(hero_str_20); t13 = h1_u.b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 43}; t14 = make_zerow(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_zerow"); } t15 = t14.b; if (__builtin_add_overflow(t13, t15, &t16)) hero_panic_overflow_at("fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 37); hero_print_bool(t11); hero_print_str(t12); hero_print_int(t16); hero_print_end(); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_built); return;
-#line 326 "fixedbugs156recordsbesidebitfieldsbuild.c"
+#line 328 "fixedbugs156recordsbesidebitfieldsbuild.c"
 }
 #undef h0_built
 #undef t1

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_0, "");
 HERO_STR_STATIC(hero_str_22, "\"");
@@ -61,7 +63,7 @@ HERO_STR_STATIC(hero_str_690861d0, "name,role,note\nada,engineer,\"first, and by
 HERO_STR_STATIC(hero_str_8a0b4, " | ");
 HERO_STR_STATIC(hero_str_141e32a0, "a,\"unclosed");
 
-#line 65 "main.c"
+#line 67 "main.c"
 typedef struct h_main_Table {
     HeroArrayHeader * f_rows;
 } h_main_Table;
@@ -117,9 +119,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 123 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 125 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_main_0Table_retain(const h_main_Table *hero_v);
@@ -236,7 +238,7 @@ h_0opt_755e4b59 h_main_parse(HeroStr h0_text) { HeroArrayHeader * h1_rows = {0};
     t74 = h3_field; t75 = hero_str_len(t74); t76 = ((__INT64_TYPE__)0); t77 = t75 > t76; h12_b2 = t77; goto hero_bb33; hero_bb33: t78 = h12_b2; h11_b1 = t78; if (t78) goto hero_bb35; else goto hero_bb34; hero_bb34: t79 = h2_row; t80 = ((void)(t79 == ((void *)0) ? ((void)hero_array_len(t79), hero_unreachable()) : (void)0), t79->len); t81 = ((__INT64_TYPE__)0); t82 = t80 > t81; h11_b1 = t82; goto hero_bb35; hero_bb35: t83 = h11_b1; if (t83) goto hero_bb36; else goto hero_bb37; hero_bb36:
     t85 = h3_field; hero_array_push_owned(&h2_row, &t85);
     t88 = h2_row; hero_array_push_owned(&h1_rows, &t88); goto hero_bb31; hero_bb37: goto hero_bb31; hero_bb38:
-#line 240 "main.c"
+#line 242 "main.c"
     t93 = h13_ret0;
     h_0opt_755e4b59_retain(&t93);
     hero_array_release_at(&h1_rows);
@@ -267,7 +269,7 @@ int64_t h_main_width(h_main_Table h0_t) { HERO_NODEBUG int64_t h1_r0, t2, t3, t5
     t6 = h0_t.f_rows; t7 = ((__INT64_TYPE__)0); t8 = ((void)((t6 == ((void *)0) || t7 < 0 || t7 >= t6->len) ? hero_panic_index_at(t6, t7, "main.hero", "main.width", 87, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t6) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t6 + 1))[t7]); t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len);
 #line 84
     h1_r0 = t9; goto hero_bb1;
-#line 271 "main.c"
+#line 273 "main.c"
 }
 
 #line 91 "examples/csv/main.hero"
@@ -280,7 +282,7 @@ _Bool h_main_rectangular(h_main_Table h0_t) { HERO_NODEBUG HeroArrayHeader *h1_x
     t19 = true; h4_ret0 = t19; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 94
     t15 = false; h4_ret0 = t15; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 284 "main.c"
+#line 286 "main.c"
     t20 = h4_ret0;
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h3_one);
@@ -306,7 +308,7 @@ h_0opt_5a58f2ca h_main_column(h_main_Table h0_t, int64_t h1_at) { HERO_NODEBUG _
     t34 = h3_out; hero_array_incref(t34); t35 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t34}; t42 = h10_own10; h10_own10 = t35; h_0opt_5a58f2ca_release(&t42); h7_ret0 = t35; goto hero_bb13; hero_bb10: goto hero_bb8; hero_bb11:
 #line 105
     t27 = h6_one; t28 = h1_at; t29 = ((void)((t27 == ((void *)0) || t28 < 0 || t28 >= t27->len) ? hero_panic_index_at(t27, t28, "main.hero", "main.column", 105, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t27) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t27 + 1))[t28]); hero_array_push_owned(&h3_out, &t29); goto hero_bb10; hero_bb12: goto hero_bb10; hero_bb13:
-#line 310 "main.c"
+#line 312 "main.c"
     t36 = h7_ret0;
     h_0opt_5a58f2ca_retain(&t36);
     hero_array_release_at(&h3_out);
@@ -321,7 +323,7 @@ h_0opt_5a58f2ca h_main_column(h_main_Table h0_t, int64_t h1_at) { HERO_NODEBUG _
 #line 109 "examples/csv/main.hero"
 HeroStr h_main_SAMPLE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_690861d0);
-#line 325 "main.c"
+#line 327 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -338,7 +340,7 @@ void h_main_main(void) { HERO_NODEBUG h_0opt_755e4b59 h0_f0 = {0}, h4_f3 = {0}, 
     t27 = h1_table; t28 = ((__INT64_TYPE__)0); t29 = h_main_column(t27, t28); t71 = h10_own10; h10_own10 = t29; h_0opt_5a58f2ca_release(&t71); t72 = h2_f1; h_0opt_5a58f2ca_retain(&t29); h2_f1 = t29; h_0opt_5a58f2ca_release(&t72); t30 = h2_f1; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 113
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 342 "main.c"
+#line 344 "main.c"
     hero_panic_must_at(t8, "main.hero", "main.main", 113, 13);
     hero_unreachable();
 hero_bb3:
@@ -350,13 +352,13 @@ hero_bb3:
     t53 = HERO_STR_LIT(hero_str_0); t54 = h_main_parse(t53); t78 = h14_own14; h14_own14 = t54; h_0opt_755e4b59_release(&t78); t79 = h5_f4; h_0opt_755e4b59_retain(&t54); h5_f4 = t54; h_0opt_755e4b59_release(&t79); t55 = h5_f4; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)0); t58 = t56 == t57; if (t58) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 120
     t34 = h2_f1; t35 = t34.hero_as.hero_err;
-#line 354 "main.c"
+#line 356 "main.c"
     hero_panic_must_at(t35, "main.hero", "main.main", 120, 16);
     hero_unreachable();
 hero_bb5:
 #line 125 "examples/csv/main.hero"
     t61 = h5_f4; t62 = t61.hero_as.hero_ok; t63 = t62.f_rows; t64 = ((void)(t63 == ((void *)0) ? ((void)hero_array_len(t63), hero_unreachable()) : (void)0), t63->len); hero_print_int(t64); hero_print_end();
-#line 360 "main.c"
+#line 362 "main.c"
     h_0opt_755e4b59_release(hero_slot_escape(&h0_f0));
     h_main_0Table_release(hero_slot_escape(&h1_table));
     h_0opt_5a58f2ca_release(hero_slot_escape(&h2_f1));
@@ -376,7 +378,7 @@ hero_bb5:
 hero_bb6:
 #line 125 "examples/csv/main.hero"
     t59 = h5_f4; t60 = t59.hero_as.hero_err;
-#line 380 "main.c"
+#line 382 "main.c"
     hero_panic_must_at(t60, "main.hero", "main.main", 125, 11);
     hero_unreachable();
 }

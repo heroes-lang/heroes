@@ -178,11 +178,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_52c92387, "heroes-589-XXXXXX");
 
-#line 186 "fixedbugs589acallofmktemplinkssilentonlinux.c"
+#line 188 "fixedbugs589acallofmktemplinkssilentonlinux.c"
 typedef struct h_0opt_fbbb698 {
     int64_t hero_tag;
     union {
@@ -245,9 +247,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 251 "fixedbugs589acallofmktemplinkssilentonlinux.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 253 "fixedbugs589acallofmktemplinkssilentonlinux.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_fbbb698_retain(const h_0opt_fbbb698 *hero_v);
@@ -272,7 +274,7 @@ void h_fixedbugs589acallofmktemplinkssilentonlinux_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero"
 int32_t h_fixedbugs589acallofmktemplinkssilentonlinux_PR_GET_PDEATHSIG(void) {
-#line 276 "fixedbugs589acallofmktemplinkssilentonlinux.c"
+#line 278 "fixedbugs589acallofmktemplinkssilentonlinux.c"
     _Static_assert(HERO_RET_I32(PR_GET_PDEATHSIG), "heroes-ffi-return PR_GET_PDEATHSIG i32");
     _Static_assert(__builtin_constant_p(PR_GET_PDEATHSIG), "heroes-ffi-const PR_GET_PDEATHSIG");
 #pragma clang diagnostic push
@@ -284,7 +286,7 @@ int32_t h_fixedbugs589acallofmktemplinkssilentonlinux_PR_GET_PDEATHSIG(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero"
     return PR_GET_PDEATHSIG;
-#line 288 "fixedbugs589acallofmktemplinkssilentonlinux.c"
+#line 290 "fixedbugs589acallofmktemplinkssilentonlinux.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -307,14 +309,14 @@ void h_fixedbugs589acallofmktemplinkssilentonlinux_main(void) { HERO_NODEBUG h_0
     t16 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 30, 13}; t17 = (void *)mktemp(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mktemp"); } h2_named = t17;
     t18 = h2_named; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 31, 11}; t19 = strlen(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t19); hero_print_end();
     t20 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 32, 5}; (void)free(t20); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); }
-#line 311 "fixedbugs589acallofmktemplinkssilentonlinux.c"
+#line 313 "fixedbugs589acallofmktemplinkssilentonlinux.c"
     h_0opt_fbbb698_release(hero_slot_escape(&h0_f0));
     h_0opt_fbbb698_release(hero_slot_escape(&h3_own3));
     return;
 hero_bb2:
 #line 28 "tests/golden/run/fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero"
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 318 "fixedbugs589acallofmktemplinkssilentonlinux.c"
+#line 320 "fixedbugs589acallofmktemplinkssilentonlinux.c"
     hero_panic_must_at(t8, "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 28, 16);
     hero_unreachable();
 }

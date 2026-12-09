@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_65, "e");
 HERO_STR_STATIC(hero_str_5ef853e9, "m \033[2J here ");
 
-#line 56 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
+#line 58 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,13 +117,13 @@ void h_fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode_main(void
     t19 = h2_r; t35 = h3_f1; h_0opt_f87774a_retain(&t19); h3_f1 = t19; h_0opt_f87774a_release(&t35); t20 = h3_f1; t21 = t20.hero_tag; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; if (t23) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 10
     t13 = h1_f0; t14 = t13.hero_as.hero_err;
-#line 119 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
+#line 121 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
     hero_panic_must_at(t14, "fixedbugs-355-a-must-message-is-written-whole-and-its-controls-by-their-code.hero", "fixedbugs-355-a-must-message-is-written-whole-and-its-controls-by-their-code.main", 10, 58);
     hero_unreachable();
 hero_bb3:
 #line 11 "tests/golden/run/fixedbugs-355-a-must-message-is-written-whole-and-its-controls-by-their-code.hero"
     t26 = h3_f1; t27 = t26.hero_as.hero_ok; hero_print_str(t27); hero_print_end();
-#line 125 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
+#line 127 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
     hero_array_release_at(&h0_b);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_r));
@@ -134,7 +136,7 @@ hero_bb3:
 hero_bb4:
 #line 11 "tests/golden/run/fixedbugs-355-a-must-message-is-written-whole-and-its-controls-by-their-code.hero"
     t24 = h3_f1; t25 = t24.hero_as.hero_err;
-#line 138 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
+#line 140 "fixedbugs355amustmessageiswrittenwholeanditscontrolsbytheircode.c"
     hero_panic_must_at(t25, "fixedbugs-355-a-must-message-is-written-whole-and-its-controls-by-their-code.hero", "fixedbugs-355-a-must-message-is-written-whole-and-its-controls-by-their-code.main", 11, 11);
     hero_unreachable();
 }

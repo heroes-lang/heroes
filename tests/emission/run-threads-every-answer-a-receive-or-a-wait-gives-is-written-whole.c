@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_78, "x");
@@ -63,7 +65,7 @@ HERO_STR_STATIC(hero_str_6d, "m");
 HERO_STR_STATIC(hero_str_10e95140, "not positive");
 HERO_STR_STATIC(hero_str_4f56a47b, "quiet");
 
-#line 67 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 69 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
 typedef struct h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Several {
     HeroStr f_name;
     HeroArrayHeader * f_parts;
@@ -232,9 +234,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 238 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 240 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Several_retain(const h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Several *hero_v);
@@ -458,7 +460,7 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_several(void) { Hero
     t20 = h0_m; t21 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 38, 11}; t22 = *(h_0opt_71688fb1 *)__builtin_memset(&t22, 0, sizeof t22); t22.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t20, &t22.hero_as.hero_ok, t21, &hero_here); if (hero_answer != 0) t22 = (h_0opt_71688fb1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t63 = h11_own11; h11_own11 = t22; h_0opt_71688fb1_release(&t63); t64 = h2_f1; h_0opt_71688fb1_retain(&t22); h2_f1 = t22; h_0opt_71688fb1_release(&t64); t23 = h2_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 37
     t16 = h1_f0; t17 = t16.hero_as.hero_err;
-#line 462 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 464 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t17, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 37, 5);
     hero_unreachable();
 hero_bb3:
@@ -467,14 +469,14 @@ hero_bb3:
     t31 = h3_got.f_name; t32 = h3_got.f_parts; t33 = ((__INT64_TYPE__)1); t34 = ((void)((t32 == ((void *)0) || t33 < 0 || t33 >= t32->len) ? hero_panic_index_at(t32, t33, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 39, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t32) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t32 + 1))[t33]); t35 = hero_str_concat(t31, t34); t66 = h12_own12; h12_own12 = t35; hero_str_decref(t66); t36 = h3_got.f_weights; t37 = HERO_STR_LIT(hero_str_6b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 39, 37}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t36, &t37, &hero_here); if (hero_found == ((void *)0)) { t38 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t38 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t38.hero_as.hero_ok, hero_found); } } t67 = h13_own13; h13_own13 = t38; h_0opt_e201354_release(&t67); t68 = h4_f2; h_0opt_e201354_retain(&t38); h4_f2 = t38; h_0opt_e201354_release(&t68); t39 = h4_f2; t40 = t39.hero_tag; t41 = ((__INT64_TYPE__)0); t42 = t40 == t41; if (t42) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 38
     t27 = h2_f1; t28 = t27.hero_as.hero_err;
-#line 471 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 473 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t28, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 38, 11);
     hero_unreachable();
 hero_bb5:
 #line 39 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t45 = h4_f2; t46 = t45.hero_as.hero_ok; t47 = hero_int_to_str(t46); t69 = h14_own14; h14_own14 = t47; hero_str_decref(t69); t48 = hero_str_concat(t35, t47); t70 = h15_own15; h15_own15 = t48; hero_str_decref(t70); hero_print_str(t48); hero_print_end();
     t49 = h0_m; t50 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 40, 11}; t51 = *(h_0opt_71688fb1 *)__builtin_memset(&t51, 0, sizeof t51); t51.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t49, &t51.hero_as.hero_ok, t50, &hero_here); if (hero_answer != 0) t51 = (h_0opt_71688fb1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t71 = h16_own16; h16_own16 = t51; h_0opt_71688fb1_release(&t71); t72 = h5_f3; h_0opt_71688fb1_retain(&t51); h5_f3 = t51; h_0opt_71688fb1_release(&t72); t52 = h5_f3; t53 = t52.hero_tag; t54 = ((__INT64_TYPE__)1); t55 = t53 == t54; hero_print_bool(t55); hero_print_end();
-#line 478 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 480 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_mail_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_71688fb1_release(hero_slot_escape(&h2_f1));
@@ -496,7 +498,7 @@ hero_bb5:
 hero_bb6:
 #line 39 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t43 = h4_f2; t44 = t43.hero_as.hero_err;
-#line 500 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 502 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t44, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.several", 39, 37);
     hero_unreachable();
 }
@@ -508,14 +510,14 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_nested(void) { HeroM
     t21 = h0_m; t22 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.nested", 45, 11}; t23 = *(h_0opt_3ca904b0 *)__builtin_memset(&t23, 0, sizeof t23); t23.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t21, &t23.hero_as.hero_ok, t22, &hero_here); if (hero_answer != 0) t23 = (h_0opt_3ca904b0){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t54 = h10_own10; h10_own10 = t23; h_0opt_3ca904b0_release(&t54); t55 = h2_f1; h_0opt_3ca904b0_retain(&t23); h2_f1 = t23; h_0opt_3ca904b0_release(&t55); t24 = h2_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 44
     t17 = h1_f0; t18 = t17.hero_as.hero_err;
-#line 512 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 514 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t18, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.nested", 44, 5);
     hero_unreachable();
 hero_bb3:
 #line 45 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t30 = h2_f1; t31 = t30.hero_as.hero_ok; t56 = h3_got; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Outer_retain(&t31); h3_got = t31; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Outer_release(&t56);
     t32 = h3_got.f_inner.f_tag; t33 = h3_got.f_more; t34 = ((__INT64_TYPE__)0); t35 = ((void)((t33 == ((void *)0) || t34 < 0 || t34 >= t33->len) ? hero_panic_index_at(t33, t34, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.nested", 46, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t33) != sizeof(h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner) ? hero_unreachable() : (void)0), ((h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner const *)(const void *)(t33 + 1))[t34]); t36 = t35.f_tag; t37 = hero_str_concat(t32, t36); t57 = h11_own11; h11_own11 = t37; hero_str_decref(t57); t38 = h3_got.f_inner.f_n; t39 = h3_got.f_more; t40 = ((__INT64_TYPE__)0); t41 = ((void)((t39 == ((void *)0) || t40 < 0 || t40 >= t39->len) ? hero_panic_index_at(t39, t40, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.nested", 46, 60) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t39) != sizeof(h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner) ? hero_unreachable() : (void)0), ((h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner const *)(const void *)(t39 + 1))[t40]); t42 = t41.f_n; if (__builtin_add_overflow(t38, t42, &t43)) hero_panic_overflow_at("threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.nested", 46, 46); t44 = hero_int_to_str(t43); t58 = h12_own12; h12_own12 = t44; hero_str_decref(t58); t45 = hero_str_concat(t37, t44); t59 = h13_own13; h13_own13 = t45; hero_str_decref(t59); hero_print_str(t45); hero_print_end();
-#line 519 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 521 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_mail_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_3ca904b0_release(hero_slot_escape(&h2_f1));
@@ -534,7 +536,7 @@ hero_bb3:
 hero_bb4:
 #line 45 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t28 = h2_f1; t29 = t28.hero_as.hero_err;
-#line 538 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 540 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t29, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.nested", 45, 11);
     hero_unreachable();
 }
@@ -546,7 +548,7 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_shaped(void) { HeroM
     t15 = h0_m; t16 = (h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape){.hero_tag = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_tag_none}; t74 = h14_own14; h14_own14 = t16; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t74); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.shaped", 51, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t15, h_0put_8364742, ((void *)0), (void *)&t16, &hero_here); t17 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t75 = h15_own15; h15_own15 = t17; h_0opt_a8ea2_release(&t75); t76 = h2_f1; h_0opt_a8ea2_retain(&t17); h2_f1 = t17; h_0opt_a8ea2_release(&t76); t18 = h2_f1; t19 = t18.hero_tag; t20 = ((__INT64_TYPE__)0); t21 = t19 == t20; if (t21) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 50
     t11 = h1_f0; t12 = t11.hero_as.hero_err;
-#line 550 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 552 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t12, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.shaped", 50, 5);
     hero_unreachable();
 hero_bb3:
@@ -554,13 +556,13 @@ hero_bb3:
     t26 = h0_m; t27 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.shaped", 53, 11}; t28 = *(h_0opt_1fe1460c *)__builtin_memset(&t28, 0, sizeof t28); t28.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t26, &t28.hero_as.hero_ok, t27, &hero_here); if (hero_answer != 0) t28 = (h_0opt_1fe1460c){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t77 = h16_own16; h16_own16 = t28; h_0opt_1fe1460c_release(&t77); t78 = h3_f2; h_0opt_1fe1460c_retain(&t28); h3_f2 = t28; h_0opt_1fe1460c_release(&t78); t29 = h3_f2; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 51
     t22 = h2_f1; t23 = t22.hero_as.hero_err;
-#line 558 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 560 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t23, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.shaped", 51, 5);
     hero_unreachable();
 hero_bb5:
 #line 53 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t35 = h3_f2; t36 = t35.hero_as.hero_ok; t79 = h4_s0; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_retain(&t36); h4_s0 = t36; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t79); t37 = h4_s0; t38 = t37.hero_tag; switch (t38) { case 0: goto hero_bb8; case 1: goto hero_bb9; case 2: goto hero_bb10; default: hero_unreachable(); } hero_bb6: t33 = h3_f2; t34 = t33.hero_as.hero_err;
-#line 564 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 566 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t34, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.shaped", 53, 11);
     hero_unreachable();
 hero_bb7:
@@ -572,7 +574,7 @@ hero_bb7:
     t48 = HERO_STR_LIT(hero_str_edaa230); hero_print_str(t48); hero_print_end(); goto hero_bb7; hero_bb11:
 #line 58
     t58 = h7_f3; t59 = t58.hero_as.hero_ok; t85 = h8_s1; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_retain(&t59); h8_s1 = t59; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t85); t60 = h8_s1; t61 = t60.hero_tag; switch (t61) { case 0: goto hero_bb14; case 1: goto hero_bb15; case 2: goto hero_bb16; default: hero_unreachable(); } hero_bb12: t56 = h7_f3; t57 = t56.hero_as.hero_err;
-#line 576 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 578 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t57, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.shaped", 58, 11);
     hero_unreachable();
 hero_bb13:
@@ -600,7 +602,7 @@ hero_bb14:
     t62 = h8_s1; t63 = t62.hero_as.hero_c_circle; t86 = h9_c; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_c_circle_retain(&t63); h9_c = t63; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_c_circle_release(&t86); t64 = h9_c.f_label; hero_print_str(t64); hero_print_end(); goto hero_bb13; hero_bb15:
     t65 = h8_s1; t66 = t65.hero_as.hero_c_square; h10_s = t66; t67 = h10_s.f_side; hero_print_int(t67); hero_print_end(); goto hero_bb13; hero_bb16:
     t68 = HERO_STR_LIT(hero_str_edaa230); hero_print_str(t68); hero_print_end(); goto hero_bb13;
-#line 604 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 606 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
 }
 
 #line 63 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
@@ -610,19 +612,19 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_optional(void) { Her
     t14 = h0_m; t15 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.optional", 66, 11}; t16 = *(h_0opt_3a69e449 *)__builtin_memset(&t16, 0, sizeof t16); t16.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t14, &t16.hero_as.hero_ok, t15, &hero_here); if (hero_answer != 0) t16 = (h_0opt_3a69e449){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t38 = h7_own7; h7_own7 = t16; h_0opt_3a69e449_release(&t38); t39 = h2_f1; h_0opt_3a69e449_retain(&t16); h2_f1 = t16; h_0opt_3a69e449_release(&t39); t17 = h2_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 65
     t10 = h1_f0; t11 = t10.hero_as.hero_err;
-#line 614 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 616 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t11, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.optional", 65, 5);
     hero_unreachable();
 hero_bb3:
 #line 66 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t23 = h2_f1; t24 = t23.hero_as.hero_ok; t40 = h3_f2; h_0opt_e201354_retain(&t24); h3_f2 = t24; h_0opt_e201354_release(&t40); t25 = h3_f2; t26 = t25.hero_tag; t27 = ((__INT64_TYPE__)0); t28 = t26 == t27; if (t28) goto hero_bb5; else goto hero_bb6; hero_bb4: t21 = h2_f1; t22 = t21.hero_as.hero_err;
-#line 620 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 622 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t22, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.optional", 66, 11);
     hero_unreachable();
 hero_bb5:
 #line 66 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t31 = h3_f2; t32 = t31.hero_as.hero_ok; hero_print_int(t32); hero_print_end();
-#line 626 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 628 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_mail_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_3a69e449_release(hero_slot_escape(&h2_f1));
@@ -635,7 +637,7 @@ hero_bb5:
 hero_bb6:
 #line 66 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t29 = h3_f2; t30 = t29.hero_as.hero_err;
-#line 639 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 641 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t30, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.optional", 66, 11);
     hero_unreachable();
 }
@@ -647,7 +649,7 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_small(void) { HeroMa
     t13 = h0_m; t14 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.small", 71, 11}; t15 = *(h_0opt_473cb9ae *)__builtin_memset(&t15, 0, sizeof t15); t15.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t13, &t15.hero_as.hero_ok, t14, &hero_here); if (hero_answer != 0) t15 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t36 = h6_own6; h6_own6 = t15; h_0opt_473cb9ae_release(&t36); t37 = h2_f1; h_0opt_473cb9ae_retain(&t15); h2_f1 = t15; h_0opt_473cb9ae_release(&t37); t16 = h2_f1; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 70
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 651 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 653 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t10, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.small", 70, 5);
     hero_unreachable();
 hero_bb3:
@@ -655,7 +657,7 @@ hero_bb3:
     t22 = h2_f1; t23 = t22.hero_as.hero_ok; hero_print_bool(t23); hero_print_end();
     t24 = h0_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.small", 72, 5}; hero_mail_close(t24, &hero_here); }
     t25 = h0_m; t26 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.small", 73, 11}; t27 = *(h_0opt_473cb9ae *)__builtin_memset(&t27, 0, sizeof t27); t27.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t25, &t27.hero_as.hero_ok, t26, &hero_here); if (hero_answer != 0) t27 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t38 = h7_own7; h7_own7 = t27; h_0opt_473cb9ae_release(&t38); t39 = h3_f2; h_0opt_473cb9ae_retain(&t27); h3_f2 = t27; h_0opt_473cb9ae_release(&t39); t28 = h3_f2; t29 = t28.hero_tag; t30 = ((__INT64_TYPE__)1); t31 = t29 == t30; hero_print_bool(t31); hero_print_end();
-#line 659 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 661 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_mail_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_473cb9ae_release(hero_slot_escape(&h2_f1));
@@ -668,7 +670,7 @@ hero_bb3:
 hero_bb4:
 #line 71 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t20 = h2_f1; t21 = t20.hero_as.hero_err;
-#line 672 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 674 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t21, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.small", 71, 11);
     hero_unreachable();
 }
@@ -680,13 +682,13 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_one_field(void) { He
     t15 = h0_m; t16 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.one_field", 78, 11}; t17 = *(h_0opt_35592ed2 *)__builtin_memset(&t17, 0, sizeof t17); t17.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t15, &t17.hero_as.hero_ok, t16, &hero_here); if (hero_answer != 0) t17 = (h_0opt_35592ed2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t32 = h6_own6; h6_own6 = t17; h_0opt_35592ed2_release(&t32); t33 = h2_f1; h_0opt_35592ed2_retain(&t17); h2_f1 = t17; h_0opt_35592ed2_release(&t33); t18 = h2_f1; t19 = t18.hero_tag; t20 = ((__INT64_TYPE__)0); t21 = t19 == t20; if (t21) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 77
     t11 = h1_f0; t12 = t11.hero_as.hero_err;
-#line 684 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 686 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t12, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.one_field", 77, 5);
     hero_unreachable();
 hero_bb3:
 #line 78 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t24 = h2_f1; t25 = t24.hero_as.hero_ok; t26 = t25.f_tag; hero_print_str(t26); hero_print_end();
-#line 690 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 692 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_mail_release_at(&h0_m);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_35592ed2_release(hero_slot_escape(&h2_f1));
@@ -698,7 +700,7 @@ hero_bb3:
 hero_bb4:
 #line 78 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t22 = h2_f1; t23 = t22.hero_as.hero_err;
-#line 702 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 704 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t23, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.one_field", 78, 11);
     hero_unreachable();
 }
@@ -710,7 +712,7 @@ h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape h_threadseveryanswe
     t7 = (h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape){.hero_tag = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_tag_none}; t9 = h2_own2; h2_own2 = t7; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t9); h1_ret0 = t7; goto hero_bb4; hero_bb2:
 #line 82
     t4 = h0_n; t5 = HERO_STR_LIT(hero_str_63); hero_str_incref(t5); t6 = (h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape){.hero_tag = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_tag_circle, .hero_as.hero_c_circle = {.f_r = t4, .f_label = t5}}; t10 = h3_own3; h3_own3 = t6; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t10); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 714 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 716 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     t8 = h1_ret0;
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_retain(&t8);
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(hero_slot_escape(&h2_own2));
@@ -721,7 +723,7 @@ h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape h_threadseveryanswe
 #line 85 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
 h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Outer h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_outer_of(int64_t h0_n) { HERO_NODEBUG h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner h1_own1 = {0}, h2_own2 = {0}, t3, t8, t12, t13; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t9, *t14; HERO_NODEBUG h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Outer h4_own4 = {0}, t11, t15; HERO_NODEBUG HeroStr t1, t4; HERO_NODEBUG int64_t t2, t5, t6, t7; HERO_NODEBUG _Bool t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6f); t2 = h0_n; hero_str_incref(t1); t3 = (h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner){.f_tag = t1, .f_n = t2}; t12 = h1_own1; h1_own1 = t3; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Inner_release(&t12); t4 = HERO_STR_LIT(hero_str_6d); t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.outer_of", 86, 74); hero_str_incref(t4); t8 = (h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Inner){.f_tag = t4, .f_n = t7}; t13 = h2_own2; h2_own2 = t8; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Inner_release(&t13); t9 = hero_array_new(&h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Inner_desc, 1); hero_array_push_owned(&t9, &t8); t14 = h3_own3; h3_own3 = t9; hero_array_decref(t14); t10 = true; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Inner_retain(&t3); hero_array_incref(t9); t11 = (h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Outer){.f_inner = t3, .f_more = t9, .f_flag = t10}; t15 = h4_own4; h4_own4 = t11; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Outer_release(&t15);
-#line 725 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 727 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Outer_retain(&t11);
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Inner_release(hero_slot_escape(&h1_own1));
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Inner_release(hero_slot_escape(&h2_own2));
@@ -737,7 +739,7 @@ h_0opt_e201354 h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_maybe_of(i
     t8 = HERO_STR_LIT(hero_str_edaa230); t9 = HERO_STR_LIT(hero_str_10e95140); hero_str_incref(t8); hero_str_incref(t9); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t9}}; t12 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 90
     t4 = h0_n; t5 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t4, t5, &t6)) hero_panic_overflow_at("threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.maybe_of", 90, 19); t7 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t6}; t13 = h3_own3; h3_own3 = t7; h_0opt_e201354_release(&t13); h1_ret0 = t7; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 741 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 743 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     t11 = h1_ret0;
     h_0opt_e201354_retain(&t11);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -748,14 +750,14 @@ h_0opt_e201354 h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_maybe_of(i
 #line 93 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
 _Bool h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_flag_of(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); t3 = t1 > t2; return t3;
-#line 752 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 754 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
 }
 
 #line 96 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
 void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_quiet(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t4; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)100); t3 = t1 > t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t4 = h0_n; hero_print_int(t4); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 759 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 761 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
 }
 
 #line 100 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
@@ -765,7 +767,7 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_waited(void) { HERO_
     t12 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 103, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t12, &hero_here); t13 = *(h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape *)__builtin_memset(&t13, 0, sizeof t13); h_0take_8364742(HERO_THREAD_BOX_ANSWER(hero_box), &t13); hero_thread_box_free(hero_box); } t141 = h24_own24; h24_own24 = t13; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t141); t142 = h2_s0; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_retain(&t13); h2_s0 = t13; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t142); t14 = h2_s0; t15 = t14.hero_tag; switch (t15) { case 0: goto hero_bb4; case 1: goto hero_bb5; case 2: goto hero_bb6; default: hero_unreachable(); } hero_bb2:
 #line 101
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 769 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 771 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t9, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 101, 9);
     hero_unreachable();
 hero_bb3:
@@ -781,7 +783,7 @@ hero_bb3:
     t37 = h6_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 110, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t37, &hero_here); t38 = *(h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Shape *)__builtin_memset(&t38, 0, sizeof t38); h_0take_8364742(HERO_THREAD_BOX_ANSWER(hero_box), &t38); hero_thread_box_free(hero_box); } t148 = h28_own28; h28_own28 = t38; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t148); t149 = h7_s1; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_retain(&t38); h7_s1 = t38; h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(&t149); t39 = h7_s1; t40 = t39.hero_tag; switch (t40) { case 0: goto hero_bb10; case 1: goto hero_bb11; case 2: goto hero_bb12; default: hero_unreachable(); } hero_bb8:
 #line 108
     t33 = h5_f1; t34 = t33.hero_as.hero_err;
-#line 785 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 787 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t34, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 108, 9);
     hero_unreachable();
 hero_bb9:
@@ -798,7 +800,7 @@ hero_bb9:
     t75 = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_maybe_of; t76 = ((__INT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 118, 9}; HERO_NODEBUG h_0box_305159eb *hero_box = (h_0box_305159eb *)hero_thread_box_new((int64_t)sizeof(h_0box_305159eb)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_305159eb; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t75; hero_box->hero_fn = t75; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t76); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t77 = (h_0opt_2e0f88f1){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t77 = (h_0opt_2e0f88f1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t158 = h34_own34; h34_own34 = t77; h_0opt_2e0f88f1_release(&t158); t159 = h13_f3; h_0opt_2e0f88f1_retain(&t77); h13_f3 = t77; h_0opt_2e0f88f1_release(&t159); t78 = h13_f3; t79 = t78.hero_tag; t80 = ((__INT64_TYPE__)0); t81 = t79 == t80; if (t81) goto hero_bb15; else goto hero_bb16; hero_bb14:
 #line 115
     t55 = h10_f2; t56 = t55.hero_as.hero_err;
-#line 802 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 804 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t56, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 115, 9);
     hero_unreachable();
 hero_bb15:
@@ -807,7 +809,7 @@ hero_bb15:
     t86 = h14_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 119, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t86, &hero_here); t87 = *(h_0opt_e201354 *)__builtin_memset(&t87, 0, sizeof t87); h_0take_e201354(HERO_THREAD_BOX_ANSWER(hero_box), &t87); hero_thread_box_free(hero_box); } t160 = h35_own35; h35_own35 = t87; h_0opt_e201354_release(&t160); t161 = h15_f4; h_0opt_e201354_retain(&t87); h15_f4 = t87; h_0opt_e201354_release(&t161); t88 = h15_f4; t89 = t88.hero_tag; t90 = ((__INT64_TYPE__)0); t91 = t89 == t90; if (t91) goto hero_bb17; else goto hero_bb18; hero_bb16:
 #line 118
     t82 = h13_f3; t83 = t82.hero_as.hero_err;
-#line 811 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 813 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t83, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 118, 9);
     hero_unreachable();
 hero_bb17:
@@ -816,7 +818,7 @@ hero_bb17:
     t96 = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_maybe_of; t97 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 120, 9}; HERO_NODEBUG h_0box_305159eb *hero_box = (h_0box_305159eb *)hero_thread_box_new((int64_t)sizeof(h_0box_305159eb)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_305159eb; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t96; hero_box->hero_fn = t96; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t97); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t98 = (h_0opt_2e0f88f1){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t98 = (h_0opt_2e0f88f1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t162 = h36_own36; h36_own36 = t98; h_0opt_2e0f88f1_release(&t162); t163 = h16_f5; h_0opt_2e0f88f1_retain(&t98); h16_f5 = t98; h_0opt_2e0f88f1_release(&t163); t99 = h16_f5; t100 = t99.hero_tag; t101 = ((__INT64_TYPE__)0); t102 = t100 == t101; if (t102) goto hero_bb19; else goto hero_bb20; hero_bb18:
 #line 119
     t92 = h15_f4; t93 = t92.hero_as.hero_err;
-#line 820 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 822 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t93, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 119, 11);
     hero_unreachable();
 hero_bb19:
@@ -826,7 +828,7 @@ hero_bb19:
     t113 = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_flag_of; t114 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 122, 9}; HERO_NODEBUG h_0box_3d242f50 *hero_box = (h_0box_3d242f50 *)hero_thread_box_new((int64_t)sizeof(h_0box_3d242f50)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_3d242f50; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t113; hero_box->hero_fn = t113; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t114); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t115 = (h_0opt_3df2bbad){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t115 = (h_0opt_3df2bbad){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t166 = h38_own38; h38_own38 = t115; h_0opt_3df2bbad_release(&t166); t167 = h19_f7; h_0opt_3df2bbad_retain(&t115); h19_f7 = t115; h_0opt_3df2bbad_release(&t167); t116 = h19_f7; t117 = t116.hero_tag; t118 = ((__INT64_TYPE__)0); t119 = t117 == t118; if (t119) goto hero_bb21; else goto hero_bb22; hero_bb20:
 #line 120
     t103 = h16_f5; t104 = t103.hero_as.hero_err;
-#line 830 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 832 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t104, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 120, 9);
     hero_unreachable();
 hero_bb21:
@@ -836,7 +838,7 @@ hero_bb21:
     t126 = h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_quiet; t127 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 124, 9}; HERO_NODEBUG h_0box_47d100e5 *hero_box = (h_0box_47d100e5 *)hero_thread_box_new((int64_t)sizeof(h_0box_47d100e5)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_47d100e5; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t126; hero_box->hero_fn = t126; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t127); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t128 = (h_0opt_6ea83cb1){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t128 = (h_0opt_6ea83cb1){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t168 = h39_own39; h39_own39 = t128; h_0opt_6ea83cb1_release(&t168); t169 = h21_f8; h_0opt_6ea83cb1_retain(&t128); h21_f8 = t128; h_0opt_6ea83cb1_release(&t169); t129 = h21_f8; t130 = t129.hero_tag; t131 = ((__INT64_TYPE__)0); t132 = t130 == t131; if (t132) goto hero_bb23; else goto hero_bb24; hero_bb22:
 #line 122
     t120 = h19_f7; t121 = t120.hero_as.hero_err;
-#line 840 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 842 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t121, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 122, 9);
     hero_unreachable();
 hero_bb23:
@@ -844,7 +846,7 @@ hero_bb23:
     t135 = h21_f8; t136 = t135.hero_as.hero_ok; h22_z = t136;
     t137 = h22_z; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 125, 5}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t137, &hero_here); hero_thread_box_free(hero_box); }
     t138 = HERO_STR_LIT(hero_str_4f56a47b); hero_print_str(t138); hero_print_end();
-#line 848 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 850 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     h_0opt_428f1a94_release(hero_slot_escape(&h0_f0));
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_release(hero_slot_escape(&h2_s0));
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Shape_c_circle_release(hero_slot_escape(&h3_c));
@@ -880,7 +882,7 @@ hero_bb23:
 hero_bb24:
 #line 124 "tests/golden/run/threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero"
     t133 = h21_f8; t134 = t133.hero_as.hero_err;
-#line 884 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 886 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
     hero_panic_must_at(t134, "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.hero", "threads-every-answer-a-receive-or-a-wait-gives-is-written-whole.waited", 124, 9);
     hero_unreachable();
 }
@@ -894,7 +896,7 @@ void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_main(void) { HERO_EN
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_small();
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_one_field();
     h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_waited(); return;
-#line 898 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
+#line 900 "threadseveryanswerareceiveorawaitgivesiswrittenwhole.c"
 }
 HERO_TU_LOCAL void h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_0Several_retain(const h_threadseveryanswerareceiveorawaitgivesiswrittenwhole_Several *hero_v) {
     hero_str_incref(hero_v->f_name);

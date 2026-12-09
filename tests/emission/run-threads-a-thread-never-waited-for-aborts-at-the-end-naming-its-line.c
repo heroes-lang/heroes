@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6289e50e, "forgot");
 
-#line 55 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
+#line 57 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -129,7 +131,7 @@ void h_threadsathreadneverwaitedforabortsattheendnamingitsline_main(void);
 #line 14 "tests/golden/run/threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.hero"
 int64_t h_threadsathreadneverwaitedforabortsattheendnamingitsline_idle(HeroMail * h0_inbox) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG int64_t h2_r0, t2, t5, t6, t9, t10, t11; HERO_NODEBUG HeroMail *t1; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_inbox; t2 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.hero", "threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.idle", 15, 12}; t3 = *(h_0opt_e201354 *)__builtin_memset(&t3, 0, sizeof t3); t3.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t1, &t3.hero_as.hero_ok, t2, &hero_here); if (hero_answer != 0) t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t12 = h3_own3; h3_own3 = t3; h_0opt_e201354_release(&t12); t13 = h1_f0; h_0opt_e201354_retain(&t3); h1_f0 = t3; h_0opt_e201354_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h1_f0; t9 = t8.hero_as.hero_ok; h2_r0 = t9; goto hero_bb3; hero_bb2: t10 = ((__INT64_TYPE__)0); h2_r0 = t10; goto hero_bb3; hero_bb3: t11 = h2_r0;
-#line 133 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
+#line 135 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t11;
@@ -141,7 +143,7 @@ void h_threadsathreadneverwaitedforabortsattheendnamingitsline_main(void) { Hero
     t2 = h_threadsathreadneverwaitedforabortsattheendnamingitsline_idle; t3 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.hero", "threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.main", 19, 9}; HERO_NODEBUG h_0box_663c3019 *hero_box = (h_0box_663c3019 *)hero_thread_box_new((int64_t)sizeof(h_0box_663c3019)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_663c3019; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t2; hero_box->hero_fn = t2; hero_cross_put_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t3); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t4 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroMail * hero_left; hero_cross_take_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_mail_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t4 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t17 = h4_own4; h4_own4 = t4; h_0opt_16d320dd_release(&t17); t18 = h1_f0; h_0opt_16d320dd_retain(&t4); h1_f0 = t4; h_0opt_16d320dd_release(&t18); t5 = h1_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h1_f0; t12 = t11.hero_as.hero_ok; h2_t = t12;
 #line 21
     t14 = HERO_STR_LIT(hero_str_6289e50e); hero_print_str(t14); hero_print_end();
-#line 145 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
+#line 147 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     hero_mail_release_at(&h3_own3);
@@ -150,7 +152,7 @@ void h_threadsathreadneverwaitedforabortsattheendnamingitsline_main(void) { Hero
 hero_bb2:
 #line 19 "tests/golden/run/threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.hero"
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 154 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
+#line 156 "threadsathreadneverwaitedforabortsattheendnamingitsline.c"
     hero_panic_must_at(t10, "threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.hero", "threads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line.main", 19, 9);
     hero_unreachable();
 }

@@ -161,12 +161,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_42b26, "main returns without waiting for ");
 HERO_STR_STATIC(hero_str_3f3a1e1d, " thread");
 
-#line 170 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
+#line 172 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -226,9 +228,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 232 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 234 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -260,7 +262,7 @@ void h_fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc_main(void);
 int64_t h_fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc_worker(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.hero", "fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.worker", 14, 5}; (void)te_end_after(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "te_end_after"); }
     t2 = h0_n; return t2;
-#line 264 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
+#line 266 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.hero"
@@ -268,7 +270,7 @@ void h_fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc_main(void) { H
     t1 = h_fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc_worker; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.hero", "fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.main", 18, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t18 = h2_own2; h2_own2 = t3; h_0opt_16d320dd_release(&t18); t19 = h0_f0; h_0opt_16d320dd_retain(&t3); h0_f0 = t3; h_0opt_16d320dd_release(&t19); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; h1_t = t11;
     t12 = ((__INT64_TYPE__)200); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.hero", "fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.main", 19, 5}; (void)te_nap(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "te_nap"); }
     t13 = HERO_STR_LIT(hero_str_42b26); t14 = h1_t; t15 = hero_array_new(&hero_desc_thread, 1); hero_array_push_owned(&t15, &t14); t20 = h3_own3; h3_own3 = t15; hero_array_decref(t20); t16 = ((void)(t15 == ((void *)0) ? ((void)hero_array_len(t15), hero_unreachable()) : (void)0), t15->len); t17 = HERO_STR_LIT(hero_str_3f3a1e1d); hero_print_str(t13); hero_print_int(t16); hero_print_str(t17); hero_print_end();
-#line 272 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
+#line 274 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h2_own2));
     hero_array_release_at(&h3_own3);
@@ -276,7 +278,7 @@ void h_fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc_main(void) { H
 hero_bb2:
 #line 18 "tests/golden/run/fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.hero"
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 280 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
+#line 282 "fixedbugs2754athreadcendsandnobodywaitsforistoldasendedbyc.c"
     hero_panic_must_at(t9, "fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.hero", "fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c.main", 18, 9);
     hero_unreachable();
 }

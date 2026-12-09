@@ -174,9 +174,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 180 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 182 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -248,7 +250,7 @@ void h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_main(void);
 
 #line 14 "tests/golden/run/fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero"
 int64_t h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_WANT_EXTRA(void) {
-#line 252 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 254 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
     _Static_assert(HERO_RET_INT(WANT_EXTRA), "heroes-ffi-return WANT_EXTRA i64");
     _Static_assert(__builtin_constant_p(WANT_EXTRA), "heroes-ffi-const WANT_EXTRA");
 #pragma clang diagnostic push
@@ -260,7 +262,7 @@ int64_t h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_WANT_EXTRA(void)
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 14 "tests/golden/run/fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero"
     return WANT_EXTRA;
-#line 264 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 266 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -278,7 +280,7 @@ int64_t h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_WANT_EXTRA(void)
 
 #line 21 "tests/golden/run/fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero"
 int64_t h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_ALL_PARTS(void) {
-#line 282 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 284 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
     _Static_assert(HERO_RET_INT(ALL_PARTS), "heroes-ffi-return ALL_PARTS i64");
     _Static_assert(__builtin_constant_p(ALL_PARTS), "heroes-ffi-const ALL_PARTS");
 #pragma clang diagnostic push
@@ -290,7 +292,7 @@ int64_t h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_ALL_PARTS(void) 
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero"
     return ALL_PARTS;
-#line 294 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 296 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -310,7 +312,7 @@ int64_t h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_ALL_PARTS(void) 
 void h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_main(void) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero", "fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.main", 27, 11}; t1 = extra(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "extra"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero", "fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.main", 27, 21}; t2 = plain(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "plain"); } if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero", "fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.main", 27, 11); t4 = h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_WANT_EXTRA(); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero", "fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.main", 27, 11); hero_print_int(t5); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero", "fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.main", 28, 11}; t6 = part_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "part_count"); } t7 = h_fixedbugs2429aheaderanearlieroneincludesbindsitsnames_ALL_PARTS(); if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.hero", "fixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names.main", 28, 11); hero_print_int(t8); hero_print_end(); return;
-#line 314 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
+#line 316 "fixedbugs2429aheaderanearlieroneincludesbindsitsnames.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

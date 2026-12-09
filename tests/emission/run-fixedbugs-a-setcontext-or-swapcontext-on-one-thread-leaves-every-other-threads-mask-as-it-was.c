@@ -173,14 +173,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_3fcc3698, "a thread holding SIGUSR1 holds it across 1000 swaps of another: ");
 HERO_STR_STATIC(hero_str_621a4998, "a thread holding SIGUSR1 holds it across 1000 setcontexts of another: ");
 HERO_STR_STATIC(hero_str_20be3457, "four threads, each its own watchdog leaving by setcontext ");
 
-#line 184 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 186 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
@@ -242,9 +244,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 248 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 250 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -381,7 +383,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsasetcontextorswap
 #line 34 "tests/golden/run/fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero"
 int64_t h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_touched(int64_t h0_n) { hero_thread_guard("fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.touched"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.touched", 35, 12}; t2 = hero_ccd_h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_mks_touch(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mks_touch"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.touched", 35, 12); return t4;
-#line 385 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 387 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_touched);
@@ -403,7 +405,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 37 "tests/golden/run/fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero"
 int64_t h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_watching(int64_t h0_want) { hero_thread_guard("fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.watching"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_touched; t2 = h0_want; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.watching", 38, 12}; t3 = hero_ccd_h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_mks_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mks_run"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 407 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 409 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_watching);
@@ -429,7 +431,7 @@ HeroStr h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmas
     t13 = h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_watching; t14 = ((__INT64_TYPE__)500); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 43, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t13; hero_box->hero_fn = t13; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t14); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t15 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t15 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t69 = h9_own9; h9_own9 = t15; h_0opt_16d320dd_release(&t69); t70 = h3_f1; h_0opt_16d320dd_retain(&t15); h3_f1 = t15; h_0opt_16d320dd_release(&t70); t16 = h3_f1; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 42
     t9 = h1_f0; t10 = t9.hero_as.hero_err;
-#line 433 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 435 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
     hero_panic_must_at(t10, "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 42, 9);
     hero_unreachable();
 hero_bb3:
@@ -438,7 +440,7 @@ hero_bb3:
     t24 = h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_watching; t25 = ((__INT64_TYPE__)500); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 44, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t24; hero_box->hero_fn = t24; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t25); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t26 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t26 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t71 = h10_own10; h10_own10 = t26; h_0opt_16d320dd_release(&t71); t72 = h5_f2; h_0opt_16d320dd_retain(&t26); h5_f2 = t26; h_0opt_16d320dd_release(&t72); t27 = h5_f2; t28 = t27.hero_tag; t29 = ((__INT64_TYPE__)0); t30 = t28 == t29; if (t30) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 43
     t20 = h3_f1; t21 = t20.hero_as.hero_err;
-#line 442 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 444 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
     hero_panic_must_at(t21, "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 43, 9);
     hero_unreachable();
 hero_bb5:
@@ -446,7 +448,7 @@ hero_bb5:
     t33 = h5_f2; t34 = t33.hero_as.hero_ok; h6_c = t34;
     t35 = ((__INT64_TYPE__)500); t36 = h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_watching(t35); h7_mine = t36;
     t37 = h7_mine; t38 = hero_int_to_str(t37); t73 = h11_own11; h11_own11 = t38; hero_str_decref(t73); t39 = HERO_STR_LIT(hero_str_20); t40 = hero_str_concat(t38, t39); t74 = h12_own12; h12_own12 = t40; hero_str_decref(t74); t41 = h2_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 46, 34}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t41, &hero_here); t42 = *(int64_t *)__builtin_memset(&t42, 0, sizeof t42); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t42); hero_thread_box_free(hero_box); } t43 = hero_int_to_str(t42); t75 = h13_own13; h13_own13 = t43; hero_str_decref(t75); t44 = hero_str_concat(t40, t43); t76 = h14_own14; h14_own14 = t44; hero_str_decref(t76); t45 = HERO_STR_LIT(hero_str_20); t46 = hero_str_concat(t44, t45); t77 = h15_own15; h15_own15 = t46; hero_str_decref(t77); t47 = h4_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 46, 60}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t47, &hero_here); t48 = *(int64_t *)__builtin_memset(&t48, 0, sizeof t48); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t48); hero_thread_box_free(hero_box); } t49 = hero_int_to_str(t48); t78 = h16_own16; h16_own16 = t49; hero_str_decref(t78); t50 = hero_str_concat(t46, t49); t79 = h17_own17; h17_own17 = t50; hero_str_decref(t79); t51 = HERO_STR_LIT(hero_str_20); t52 = hero_str_concat(t50, t51); t80 = h18_own18; h18_own18 = t52; hero_str_decref(t80); t53 = h6_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 46, 86}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t53, &hero_here); t54 = *(int64_t *)__builtin_memset(&t54, 0, sizeof t54); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t54); hero_thread_box_free(hero_box); } t55 = hero_int_to_str(t54); t81 = h19_own19; h19_own19 = t55; hero_str_decref(t81); t56 = hero_str_concat(t52, t55); t82 = h20_own20; h20_own20 = t56; hero_str_decref(t82); t57 = HERO_STR_LIT(hero_str_20); t58 = hero_str_concat(t56, t57); t83 = h21_own21; h21_own21 = t58; hero_str_decref(t83); t59 = h0_started; t60 = hero_int_to_str(t59); t84 = h22_own22; h22_own22 = t60; hero_str_decref(t84); t61 = hero_str_concat(t58, t60); t85 = h23_own23; h23_own23 = t61; hero_str_decref(t85); t62 = HERO_STR_LIT(hero_str_20); t63 = hero_str_concat(t61, t62); t86 = h24_own24; h24_own24 = t63; hero_str_decref(t86); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 46, 137}; t64 = hero_ccd_h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_mks_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mks_stop"); hero_unwind_returned(__builtin_frame_address(0)); } t65 = hero_int_to_str(t64); t87 = h25_own25; h25_own25 = t65; hero_str_decref(t87); t66 = hero_str_concat(t63, t65); t88 = h26_own26; h26_own26 = t66; hero_str_decref(t88);
-#line 450 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 452 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
     hero_str_incref(t66);
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h3_f1));
@@ -474,7 +476,7 @@ hero_bb5:
 hero_bb6:
 #line 44 "tests/golden/run/fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero"
     t31 = h5_f2; t32 = t31.hero_as.hero_err;
-#line 478 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 480 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
     hero_panic_must_at(t32, "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.round", 44, 9);
     hero_unreachable();
 }
@@ -484,7 +486,7 @@ void h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskas
     t1 = HERO_STR_LIT(hero_str_3fcc3698); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.main", 49, 79}; t4 = hero_ccd_h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_mks_hold_across(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mks_hold_across"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_621a4998); t6 = ((__INT64_TYPE__)1); t7 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.hero", "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.main", 50, 85}; t8 = hero_ccd_h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_mks_hold_across(t6, t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mks_hold_across"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_20be3457); t10 = h_fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas_round(); t11 = h0_own0; h0_own0 = t10; hero_str_decref(t11); hero_print_str(t9); hero_print_str(t10); hero_print_end();
-#line 488 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
+#line 490 "fixedbugsasetcontextorswapcontextononethreadleaveseveryotherthreadsmaskasitwas.c"
     hero_str_release_at(&h0_own0);
     return;
 }

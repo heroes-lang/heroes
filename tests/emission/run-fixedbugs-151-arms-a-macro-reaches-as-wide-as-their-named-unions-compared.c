@@ -192,7 +192,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -246,9 +248,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 252 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 254 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(const ADDR *hero_a, const ADDR *hero_b);
@@ -282,7 +284,7 @@ void h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_main(void) 
     hero_print_bool(t5); hero_print_str(t6); hero_print_bool(t11); hero_print_str(t12); hero_print_int(t17); hero_print_end();
 #line 26
     t18 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 11}; t19 = make_act(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_act"); } t20 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 33}; t21 = make_act(t20); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_act"); } t22 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(&t19, &t21); t23 = HERO_STR_LIT(hero_str_20); t24 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 58}; t25 = make_act(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_act"); } t26 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 80}; t27 = make_act(t26); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_act"); } t28 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(&t25, &t27); hero_print_bool(t22); hero_print_str(t23); hero_print_bool(t28); hero_print_end(); return;
-#line 286 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
+#line 288 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(const ADDR *hero_a, const ADDR *hero_b) {
     if (!((hero_a->addr_bytes[0] == hero_b->addr_bytes[0] && hero_a->addr_bytes[1] == hero_b->addr_bytes[1] && hero_a->addr_bytes[2] == hero_b->addr_bytes[2] && hero_a->addr_bytes[3] == hero_b->addr_bytes[3] && hero_a->addr_bytes[4] == hero_b->addr_bytes[4] && hero_a->addr_bytes[5] == hero_b->addr_bytes[5] && hero_a->addr_bytes[6] == hero_b->addr_bytes[6] && hero_a->addr_bytes[7] == hero_b->addr_bytes[7] && hero_a->addr_bytes[8] == hero_b->addr_bytes[8] && hero_a->addr_bytes[9] == hero_b->addr_bytes[9] && hero_a->addr_bytes[10] == hero_b->addr_bytes[10] && hero_a->addr_bytes[11] == hero_b->addr_bytes[11] && hero_a->addr_bytes[12] == hero_b->addr_bytes[12] && hero_a->addr_bytes[13] == hero_b->addr_bytes[13] && hero_a->addr_bytes[14] == hero_b->addr_bytes[14] && hero_a->addr_bytes[15] == hero_b->addr_bytes[15]))) return false;

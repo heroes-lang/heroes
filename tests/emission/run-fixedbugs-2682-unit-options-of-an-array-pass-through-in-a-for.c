@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_e711c1a, "kept");
 HERO_STR_STATIC(hero_str_35320d8e, "the second");
 
-#line 56 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
+#line 58 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -140,7 +142,7 @@ void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void) { h_0opt_a8
 #line 23
     t24 = h2_out; t25 = ((__INT64_TYPE__)0); t26 = ((void)((t24 == ((void *)0) || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 23, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t24) != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t24 + 1))[t25]); t48 = h6_f0; h_0opt_a8ea2_retain(&t26); h6_f0 = t26; h_0opt_a8ea2_release(&t48); t27 = h6_f0; t28 = t27.hero_tag; t29 = ((__INT64_TYPE__)1); t30 = t28 == t29; hero_print_bool(t30); hero_print_end();
     t31 = h2_out; t32 = ((__INT64_TYPE__)1); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 24, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t31 + 1))[t32]); t49 = h7_f1; h_0opt_a8ea2_retain(&t33); h7_f1 = t33; h_0opt_a8ea2_release(&t49); t34 = h7_f1; t35 = t34.hero_tag; t36 = ((__INT64_TYPE__)1); t37 = t35 == t36; hero_print_bool(t37); hero_print_end();
-#line 144 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
+#line 146 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_x));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_y));
     hero_array_release_at(&h2_out);
@@ -161,7 +163,7 @@ void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void) { h_0opt_a8
     t1 = h0_r; t14 = h1_s0; h_0opt_a8ea2_retain(&t1); h1_s0 = t1; h_0opt_a8ea2_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t15 = h5_own5; h5_own5 = t7; h_0opt_a8ea2_release(&t15); h4_ret0 = t7; goto hero_bb4; hero_bb3:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t16 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t16); t10 = h3_e.hero_code; t11 = h3_e.hero_msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t17 = h6_own6; h6_own6 = t12; h_0opt_a8ea2_release(&t17); h4_ret0 = t12; goto hero_bb4; hero_bb4:
-#line 165 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
+#line 167 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
     t13 = h4_ret0;
     h_0opt_a8ea2_retain(&t13);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_s0));

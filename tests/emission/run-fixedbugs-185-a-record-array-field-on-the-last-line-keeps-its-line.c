@@ -186,7 +186,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -237,9 +239,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 243 "fixedbugs185arecordarrayfieldonthelastlinekeepsitsline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 245 "fixedbugs185arecordarrayfieldonthelastlinekeepsitsline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs185arecordarrayfieldonthelastlinekeepsitsline_0Cell_eq(const Cell *hero_a, const Cell *hero_b);
@@ -278,7 +280,7 @@ void h_fixedbugs185arecordarrayfieldonthelastlinekeepsitsline_main(void) { Holde
     t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)3); t3 = (Cell){.v = t2}; t4 = ((__INT64_TYPE__)4); t5 = (Cell){.v = t4}; t7 = (Holder){.count = t1, .cells = {t3, t5}}; h0_h = t7; hero_pad_fill(&h0_h, sizeof(Holder), 1, hero_pad_g_3, hero_pad_n_3); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_h) + hero_pad_k0 * sizeof(Holder) + __builtin_offsetof(Holder, cells), sizeof(Cell), sizeof(((Holder *)0)->cells) / sizeof(Cell), hero_pad_g_2, hero_pad_n_2); }
     t8 = ((__INT64_TYPE__)0); t9 = h0_h.cells[((uint64_t)(t8) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 10, 11), (int64_t)0) : (t8))].v; t10 = ((__INT64_TYPE__)1); t11 = h0_h.cells[((uint64_t)(t10) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 10, 26), (int64_t)0) : (t10))].v; if (__builtin_add_overflow(t9, t11, &t12)) hero_panic_overflow_at("fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 10, 11); hero_print_int(t12); hero_print_end();
     t13 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 11, 11}; t14 = total(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "total"); } hero_print_int(t14); hero_print_end(); return;
-#line 282 "fixedbugs185arecordarrayfieldonthelastlinekeepsitsline.c"
+#line 284 "fixedbugs185arecordarrayfieldonthelastlinekeepsitsline.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs185arecordarrayfieldonthelastlinekeepsitsline_0Cell_eq(const Cell *hero_a, const Cell *hero_b) {
     if (!(hero_a->v == hero_b->v)) return false;

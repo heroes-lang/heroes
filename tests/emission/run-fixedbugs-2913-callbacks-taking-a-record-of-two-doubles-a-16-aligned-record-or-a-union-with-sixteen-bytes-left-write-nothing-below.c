@@ -214,7 +214,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_60181f24, "room ");
 HERO_STR_STATIC(hero_str_4381a7d4, ": two doubles right: ");
@@ -280,9 +282,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 286 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 288 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_0D2_eq(const struct D2 *hero_a, const struct D2 *hero_b);
@@ -403,7 +405,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913callbackstaki
 #line 30 "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero"
 struct D2 h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_d2(struct D2 h0_r) { hero_thread_guard("fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.twice_d2"); HERO_NODEBUG double t1, t2, t3, t4, t5, t6; HERO_NODEBUG struct D2 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.a; t2 = 0x1p+1; t3 = t1 * t2; t4 = h0_r.b; t5 = 0x1p+0; t6 = t4 + t5; t7 = (struct D2){.a = t3, .b = t6}; return t7;
-#line 407 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
+#line 409 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_d2);
@@ -428,7 +430,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 33 "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero"
 struct A16 h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_a16(struct A16 h0_r) { hero_thread_guard("fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.twice_a16"); HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6; HERO_NODEBUG struct A16 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.a; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.twice_a16", 34, 19); t4 = h0_r.b; t5 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.twice_a16", 34, 31); t7 = (struct A16){.a = t3, .b = t6}; return t7;
-#line 432 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
+#line 434 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_a16);
@@ -453,7 +455,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 36 "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero"
 U8 h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_u8(U8 h0_r) { hero_thread_guard("fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.twice_u8"); HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG U8 t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.twice_u8", 37, 18); t4 = (U8){.n = t3}; return t4;
-#line 457 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
+#line 459 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_u8);
@@ -483,7 +485,7 @@ void h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwi
     t31 = HERO_STR_LIT(hero_str_60181f24); t32 = h2_room; t33 = HERO_STR_LIT(hero_str_3f918f00); t34 = h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_twice_u8; t35 = ((__INT64_TYPE__)21); t36 = h2_room; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.main", 43, 49}; t37 = hero_ccd_h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_at_u8((h_0fn_39ad514)hero_callback_of((void (*)(void))t34), t35, t36); if (hero_c_watched != 0) hero_c_returned(&hero_here, "at_u8"); hero_unwind_returned(__builtin_frame_address(0)); } t38 = HERO_STR_LIT(hero_str_48e8d2a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.main", 43, 102}; t39 = hero_ccd_h_fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow_at_below_r(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "at_below_r"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t31); hero_print_int(t32); hero_print_str(t33); hero_print_int(t37); hero_print_str(t38); hero_print_int(t39); hero_print_end(); goto hero_bb3; hero_bb3:
 #line 40
     t40 = h1_i0; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.main", 40, 9); h1_i0 = t42; goto hero_bb1; hero_bb4:
-#line 487 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
+#line 489 "fixedbugs2913callbackstakingarecordoftwodoublesa16alignedrecordoraunionwithsixteenbytesleftwritenothingbelow.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h3_own3);
     return;

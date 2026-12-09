@@ -177,11 +177,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_25322baa, "result ");
 
-#line 185 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 187 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -236,9 +238,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 242 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 244 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b);
@@ -361,7 +363,7 @@ int64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(in
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 27, 5}; (void)hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hj_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 28, 5}; { hero_handle_alive_at(t5, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "slot_close", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t5, hero_life_0_0) && h1_a == t5) h1_a = hero_handle_dead(); } }
     t6 = h2_v; return t6;
-#line 365 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 367 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
@@ -383,7 +385,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 31 "tests/golden/run/fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero"
 void h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.main", 32, 22}; t3 = hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hj_try"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 387 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 389 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

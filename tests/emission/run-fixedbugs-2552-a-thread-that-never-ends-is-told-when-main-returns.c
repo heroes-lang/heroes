@@ -159,12 +159,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_53a97d9, "main done, worker ");
 HERO_STR_STATIC(hero_str_253df7af, " not joined");
 
-#line 168 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
+#line 170 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -218,9 +220,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 224 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 226 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -289,7 +291,7 @@ int64_t h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(int64_t
     t2 = true; if (t2) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t3 = ((__UINT64_TYPE__)100000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.hero", "fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.forever", 18, 13}; (void)hero_ccd_h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_usleep(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t5 = h1_count; t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.hero", "fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.forever", 19, 17); h1_count = t7; goto hero_bb1; hero_bb3: hero_unreachable();
-#line 293 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
+#line 295 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever);
@@ -312,7 +314,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t5; HERO_NODEBUG HeroStr t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever; t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.hero", "fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_handle = t3;
     t4 = HERO_STR_LIT(hero_str_53a97d9); t5 = h0_handle; t6 = HERO_STR_LIT(hero_str_253df7af); hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_end(); return;
-#line 316 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
+#line 318 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

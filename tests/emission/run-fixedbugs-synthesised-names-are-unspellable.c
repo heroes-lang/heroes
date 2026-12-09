@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1d4477, "odd");
 HERO_STR_STATIC(hero_str_60844662, "not even");
 
-#line 56 "fixedbugssynthesisednamesareunspellable.c"
+#line 58 "fixedbugssynthesisednamesareunspellable.c"
 typedef struct h_fixedbugssynthesisednamesareunspellable_opt0 {
     int64_t f_x;
 } h_fixedbugssynthesisednamesareunspellable_opt0;
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "fixedbugssynthesisednamesareunspellable.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "fixedbugssynthesisednamesareunspellable.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugssynthesisednamesareunspellable_0opt0_eq(const h_fixedbugssynthesisednamesareunspellable_opt0 *hero_a, const h_fixedbugssynthesisednamesareunspellable_opt0 *hero_b);
@@ -127,13 +129,13 @@ void h_fixedbugssynthesisednamesareunspellable_main(void);
 #line 22 "tests/golden/run/fixedbugs-synthesised-names-are-unspellable.hero"
 int64_t h_fixedbugssynthesisednamesareunspellable_bump(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-synthesised-names-are-unspellable.hero", "fixedbugs-synthesised-names-are-unspellable.bump", 23, 12); return t3;
-#line 131 "fixedbugssynthesisednamesareunspellable.c"
+#line 133 "fixedbugssynthesisednamesareunspellable.c"
 }
 
 #line 25 "tests/golden/run/fixedbugs-synthesised-names-are-unspellable.hero"
 int64_t h_fixedbugssynthesisednamesareunspellable_call(h_0fn_48ac9712 h0_f) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = ((__INT64_TYPE__)41); t3 = t1(t2); return t3;
-#line 137 "fixedbugssynthesisednamesareunspellable.c"
+#line 139 "fixedbugssynthesisednamesareunspellable.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-synthesised-names-are-unspellable.hero"
@@ -143,7 +145,7 @@ h_0opt_e201354 h_fixedbugssynthesisednamesareunspellable_half(int64_t h0_n) { HE
     t10 = HERO_STR_LIT(hero_str_1d4477); t11 = HERO_STR_LIT(hero_str_60844662); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 30
     t6 = h0_n; t7 = ((__INT64_TYPE__)2); if (t7 == 0) hero_panic_at("division by zero", "fixedbugs-synthesised-names-are-unspellable.hero", "fixedbugs-synthesised-names-are-unspellable.half", 30, 19); if (t6 == (-__INT64_MAX__ - 1) && t7 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-synthesised-names-are-unspellable.hero", "fixedbugs-synthesised-names-are-unspellable.half", 30, 19); t8 = t6 / t7; t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t8}; t15 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 147 "fixedbugssynthesisednamesareunspellable.c"
+#line 149 "fixedbugssynthesisednamesareunspellable.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -157,7 +159,7 @@ void h_fixedbugssynthesisednamesareunspellable_main(void) { HERO_NODEBUG h_0opt_
     t4 = ((__INT64_TYPE__)8); t5 = (h_fixedbugssynthesisednamesareunspellable_fn0){.f_y = t4}; t6 = t5.f_y; hero_print_int(t6); hero_print_end();
     t7 = h_fixedbugssynthesisednamesareunspellable_bump; t8 = h_fixedbugssynthesisednamesareunspellable_call(t7); hero_print_int(t8); hero_print_end();
     t9 = ((__INT64_TYPE__)10); t10 = h_fixedbugssynthesisednamesareunspellable_half(t9); t19 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t19); t20 = h0_f0; h_0opt_e201354_retain(&t10); h0_f0 = t10; h_0opt_e201354_release(&t20); t11 = h0_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h0_f0; t16 = t15.hero_as.hero_ok; h1_r0 = t16; goto hero_bb3; hero_bb2: t17 = ((__INT64_TYPE__)0); h1_r0 = t17; goto hero_bb3; hero_bb3: t18 = h1_r0; hero_print_int(t18); hero_print_end();
-#line 161 "fixedbugssynthesisednamesareunspellable.c"
+#line 163 "fixedbugssynthesisednamesareunspellable.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return;

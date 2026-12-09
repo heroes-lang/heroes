@@ -160,9 +160,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 166 "main.c"
+#line 168 "main.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -214,9 +216,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 220 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 222 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -272,7 +274,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_fixedbugs_3047_apply(
 
 #line 21 "tests/golden/run/fixedbugs-3047-a-callback-reaching-another-module-beside-a-groups-constant.case/main.hero"
 int64_t h_main_FIXEDBUGS_3047_START(void) {
-#line 276 "main.c"
+#line 278 "main.c"
     _Static_assert(HERO_RET_INT(FIXEDBUGS_3047_START), "heroes-ffi-return FIXEDBUGS_3047_START i64");
     _Static_assert(__builtin_constant_p(FIXEDBUGS_3047_START), "heroes-ffi-const FIXEDBUGS_3047_START");
 #pragma clang diagnostic push
@@ -284,7 +286,7 @@ int64_t h_main_FIXEDBUGS_3047_START(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-3047-a-callback-reaching-another-module-beside-a-groups-constant.case/main.hero"
     return FIXEDBUGS_3047_START;
-#line 288 "main.c"
+#line 290 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -303,7 +305,7 @@ int64_t h_main_FIXEDBUGS_3047_START(void) {
 #line 24 "tests/golden/run/fixedbugs-3047-a-callback-reaching-another-module-beside-a-groups-constant.case/main.hero"
 int64_t h_main_step(int64_t h0_n) { hero_thread_guard("main.step"); HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_steps_twice(t1); t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.step", 25, 12); return t4;
-#line 307 "main.c"
+#line 309 "main.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_main_step);
@@ -325,13 +327,13 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 27 "tests/golden/run/fixedbugs-3047-a-callback-reaching-another-module-beside-a-groups-constant.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_main_step; t2 = h_main_FIXEDBUGS_3047_START(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 28, 11}; t3 = hero_ccd_h_main_fixedbugs_3047_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_3047_apply"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end(); return;
-#line 329 "main.c"
+#line 331 "main.c"
 }
 
 #line 4 "tests/golden/run/fixedbugs-3047-a-callback-reaching-another-module-beside-a-groups-constant.case/steps.hero"
 int64_t h_steps_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("steps.hero", "steps.twice", 5, 12); return t3;
-#line 335 "main.c"
+#line 337 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

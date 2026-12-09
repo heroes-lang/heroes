@@ -190,7 +190,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Wrap {
     int64_t f_tag;
@@ -251,9 +253,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 257 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 259 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_0Padded_eq(const struct fixedbugs_2338_padded *hero_a, const struct fixedbugs_2338_padded *hero_b);
@@ -308,7 +310,7 @@ int64_t h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero
     HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.inspect", 30, 5}; (void)fixedbugs_2338_scribble(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_scribble"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.inspect", 31, 12}; hero_pad_fill(&(*(h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Wrap *)hero_in_h0_w).f_inner, sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t1 = fixedbugs_2338_dirty(&h0_w.f_inner); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_dirty"); } t2 = h0_w.f_tag; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.inspect", 31, 12); return t3;
-#line 312 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
+#line 314 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
 }
 #undef h0_w
 
@@ -320,7 +322,7 @@ int64_t h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero
     HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.deep", 34, 5}; (void)fixedbugs_2338_scribble(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_scribble"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.deep", 35, 12}; hero_pad_fill(&(*(h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Outer *)hero_in_h0_o).f_mid.f_inner, sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t1 = fixedbugs_2338_dirty(&h0_o.f_mid.f_inner); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_dirty"); } t2 = h0_o.f_flag; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.deep", 35, 12); return t3;
-#line 324 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
+#line 326 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
 }
 #undef h0_o
 
@@ -334,7 +336,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2338afieldofarecordtakeninplace
     HERO_NODEBUG h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Wrap *const hero_big_t1 = (h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Wrap *)hero_frame_take(sizeof(h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Wrap)); HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hand_on", 39, 5}; (void)fixedbugs_2338_scribble(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_scribble"); }
     t1 = h0_w; t2 = h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_inspect(&t1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hand_on", 40, 28}; hero_pad_fill(&(*(h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Wrap *)hero_in_h0_w).f_inner, sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t3 = fixedbugs_2338_dirty(&h0_w.f_inner); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_dirty"); } if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hero", "fixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero.hand_on", 40, 12); hero_frame_give(hero_big_t1); return t4;
-#line 338 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
+#line 340 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
 }
 #undef h0_w
 #undef t1
@@ -363,7 +365,7 @@ __attribute__((__noinline__)) void h_fixedbugs2338afieldofarecordtakeninplaceisl
     t9 = ((__INT64_TYPE__)0); t10 = h0_w; t11 = *(h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_Outer *)__builtin_memset(&t11, 0, sizeof t11); t11.f_flag = t9; t11.f_mid = t10; t12 = h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_deep(&t11); hero_print_int(t12); hero_print_end();
     t13 = h0_w; t14 = h_fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero_hand_on(&t13); hero_print_int(t14); hero_print_end();
     t15 = h0_w.f_inner.b; hero_print_int(t15); hero_print_end(); hero_frame_give(hero_big_t13); hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_h0_w); return;
-#line 367 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
+#line 369 "fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero.c"
 }
 #undef h0_w
 #undef t5

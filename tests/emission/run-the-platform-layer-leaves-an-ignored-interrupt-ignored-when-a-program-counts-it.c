@@ -175,7 +175,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5da4a5b6, "the program starts with the interrupt ignored: ");
 HERO_STR_STATIC(hero_str_18ae46b1, "the layer counts it: ");
@@ -183,7 +185,7 @@ HERO_STR_STATIC(hero_str_6e0f8d32, "an interrupt comes: ");
 HERO_STR_STATIC(hero_str_8171bcb, ", survived, counted ");
 HERO_STR_STATIC(hero_str_285ac48d, "the stop refused: ");
 
-#line 187 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 189 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -263,7 +265,7 @@ void h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_main(
 
 #line 12 "tests/golden/run/the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero"
 int32_t h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_HERO_SIGNAL_INTERRUPT(void) {
-#line 267 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 269 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
     _Static_assert(HERO_RET_I32(HERO_SIGNAL_INTERRUPT), "heroes-ffi-return HERO_SIGNAL_INTERRUPT i32");
     _Static_assert(__builtin_constant_p(HERO_SIGNAL_INTERRUPT), "heroes-ffi-const HERO_SIGNAL_INTERRUPT");
 #pragma clang diagnostic push
@@ -275,13 +277,13 @@ int32_t h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_HE
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 12 "tests/golden/run/the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero"
     return HERO_SIGNAL_INTERRUPT;
-#line 279 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 281 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
 #pragma clang diagnostic pop
 }
 
 #line 17 "tests/golden/run/the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero"
 int64_t h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_STOP_INTERRUPT(void) {
-#line 285 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 287 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -293,7 +295,7 @@ int64_t h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_ST
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero"
     return STOP_INTERRUPT;
-#line 297 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 299 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -316,7 +318,7 @@ void h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_main(
     t8 = h0_interrupt; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero", "the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.main", 24, 35}; t9 = hero_net_count_signal(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_count_signal"); } t10 = HERO_STR_LIT(hero_str_18ae46b1); t11 = hero_int_to_str(t9); t30 = h3_own3; h3_own3 = t11; hero_str_decref(t30); t12 = hero_str_concat(t10, t11); t31 = h4_own4; h4_own4 = t12; hero_str_decref(t31); hero_print_str(t12); hero_print_end();
     t13 = h_theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit_STOP_INTERRUPT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero", "the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.main", 25, 34}; t14 = stop_send_now(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_send_now"); } t15 = h0_interrupt; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero", "the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.main", 25, 91}; t16 = hero_signal_take(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } t17 = HERO_STR_LIT(hero_str_6e0f8d32); t18 = hero_int_to_str(t14); t32 = h5_own5; h5_own5 = t18; hero_str_decref(t32); t19 = HERO_STR_LIT(hero_str_8171bcb); t20 = hero_int_to_str(t16); t33 = h6_own6; h6_own6 = t20; hero_str_decref(t33); t21 = hero_str_concat(t17, t18); t34 = h7_own7; h7_own7 = t21; hero_str_decref(t34); t22 = hero_str_concat(t21, t19); t35 = h8_own8; h8_own8 = t22; hero_str_decref(t35); t23 = hero_str_concat(t22, t20); t36 = h9_own9; h9_own9 = t23; hero_str_decref(t36); hero_print_str(t23); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.hero", "the-platform-layer-leaves-an-ignored-interrupt-ignored-when-a-program-counts-it.main", 26, 32}; t24 = hero_net_catch_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_catch_stop"); } t25 = HERO_STR_LIT(hero_str_285ac48d); t26 = hero_int_to_str(t24); t37 = h10_own10; h10_own10 = t26; hero_str_decref(t37); t27 = hero_str_concat(t25, t26); t38 = h11_own11; h11_own11 = t27; hero_str_decref(t38); hero_print_str(t27); hero_print_end();
-#line 320 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
+#line 322 "theplatformlayerleavesanignoredinterruptignoredwhenaprogramcountsit.c"
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);

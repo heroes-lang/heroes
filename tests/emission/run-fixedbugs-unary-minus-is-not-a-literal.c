@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_726a17c3, "literal ");
 HERO_STR_STATIC(hero_str_48404065, "names ");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_2a2e6b28, "checked ");
 HERO_STR_STATIC(hero_str_52436c76, "nested ");
 
-#line 59 "fixedbugsunaryminusisnotaliteral.c"
+#line 61 "fixedbugsunaryminusisnotaliteral.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -91,9 +93,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 97 "fixedbugsunaryminusisnotaliteral.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 99 "fixedbugsunaryminusisnotaliteral.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -116,7 +118,7 @@ void h_fixedbugsunaryminusisnotaliteral_main(void);
 #line 32 "tests/golden/run/fixedbugs-unary-minus-is-not-a-literal.hero"
 h_0opt_e201354 h_fixedbugsunaryminusisnotaliteral_negated(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h1_own1 = {0}, t3, t4; HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; if (__builtin_sub_overflow(((__INT64_TYPE__)0), t1, &t2)) hero_panic_overflow_at("fixedbugs-unary-minus-is-not-a-literal.hero", "fixedbugs-unary-minus-is-not-a-literal.negated", 33, 15); t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t2}; t4 = h1_own1; h1_own1 = t3; h_0opt_e201354_release(&t4);
-#line 120 "fixedbugsunaryminusisnotaliteral.c"
+#line 122 "fixedbugsunaryminusisnotaliteral.c"
     h_0opt_e201354_retain(&t3);
     h_0opt_e201354_release(hero_slot_escape(&h1_own1));
     return t3;
@@ -125,7 +127,7 @@ h_0opt_e201354 h_fixedbugsunaryminusisnotaliteral_negated(int64_t h0_n) { HERO_N
 #line 35 "tests/golden/run/fixedbugs-unary-minus-is-not-a-literal.hero"
 double h_fixedbugsunaryminusisnotaliteral_scaled(double h0_v) { HERO_NODEBUG double t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t2 = -t1; return t2;
-#line 129 "fixedbugsunaryminusisnotaliteral.c"
+#line 131 "fixedbugsunaryminusisnotaliteral.c"
 }
 
 #line 38 "tests/golden/run/fixedbugs-unary-minus-is-not-a-literal.hero"
@@ -143,14 +145,14 @@ void h_fixedbugsunaryminusisnotaliteral_main(void) { int8_t h0_small; int64_t h1
     t14 = HERO_STR_LIT(hero_str_2a2e6b28); t15 = ((__INT64_TYPE__)9); t16 = h_fixedbugsunaryminusisnotaliteral_negated(t15); t37 = h4_own4; h4_own4 = t16; h_0opt_e201354_release(&t37); t38 = h3_f0; h_0opt_e201354_retain(&t16); h3_f0 = t16; h_0opt_e201354_release(&t38); t17 = h3_f0; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb1; else goto hero_bb2; hero_bb1: t23 = h3_f0; t24 = t23.hero_as.hero_ok; t25 = HERO_STR_LIT(hero_str_20); t26 = 0x1p-2; t27 = h_fixedbugsunaryminusisnotaliteral_scaled(t26); hero_print_str(t14); hero_print_int(t24); hero_print_str(t25); hero_print_f64(t27); hero_print_end();
 #line 55
     t28 = HERO_STR_LIT(hero_str_52436c76); t29 = h1_n; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("fixedbugs-unary-minus-is-not-a-literal.hero", "fixedbugs-unary-minus-is-not-a-literal.main", 55, 24); if (__builtin_sub_overflow(((__INT64_TYPE__)0), t31, &t32)) hero_panic_overflow_at("fixedbugs-unary-minus-is-not-a-literal.hero", "fixedbugs-unary-minus-is-not-a-literal.main", 55, 22); t33 = HERO_STR_LIT(hero_str_20); t34 = 0x1p+1; t35 = h_fixedbugsunaryminusisnotaliteral_scaled(t34); t36 = -t35; hero_print_str(t28); hero_print_int(t32); hero_print_str(t33); hero_print_f64(t36); hero_print_end();
-#line 147 "fixedbugsunaryminusisnotaliteral.c"
+#line 149 "fixedbugsunaryminusisnotaliteral.c"
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     h_0opt_e201354_release(hero_slot_escape(&h4_own4));
     return;
 hero_bb2:
 #line 52 "tests/golden/run/fixedbugs-unary-minus-is-not-a-literal.hero"
     t21 = h3_f0; t22 = t21.hero_as.hero_err;
-#line 154 "fixedbugsunaryminusisnotaliteral.c"
+#line 156 "fixedbugsunaryminusisnotaliteral.c"
     hero_panic_must_at(t22, "fixedbugs-unary-minus-is-not-a-literal.hero", "fixedbugs-unary-minus-is-not-a-literal.main", 52, 23);
     hero_unreachable();
 }

@@ -184,11 +184,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_12576dd3, "the callback read after the release: ");
 
-#line 192 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
+#line 194 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_7a996e48)(node *);
 typedef struct h_0opt_f87774a {
@@ -243,9 +245,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 249 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 251 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_0Node_eq(node * const *hero_a, node * const *hero_b);
@@ -379,7 +381,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_limitahandleckeptandhandsa
 #line 24 "tests/golden/run/limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.hero"
 int64_t h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_seen(node * h0_n) { hero_thread_guard("limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.seen"); HERO_NODEBUG node *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.hero", "limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.seen", 25, 12}; hero_handle_alive_at(t1, "the argument `n` of `node_value`", &hero_here); t2 = hero_ccd_h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_node_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_value"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 383 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
+#line 385 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_seen);
@@ -406,7 +408,7 @@ void h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_main(void) {
     t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.hero", "limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.main", 30, 5}; hero_handle_alive_at(t3, "the argument `n` of `store_node`", &hero_here); (void)hero_ccd_h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_store_node(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "store_node"); hero_unwind_returned(__builtin_frame_address(0)); }
     t4 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.hero", "limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.main", 31, 5}; { hero_handle_alive_at(t4, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "node_free", ((void *)0), &hero_here); (void)hero_ccd_h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_node_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t4, hero_life_0_0) && h0_a == t4) h0_a = hero_handle_dead(); } }
     t5 = HERO_STR_LIT(hero_str_12576dd3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.hero", "limit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught.main", 32, 52}; t6 = hero_ccd_h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_call_stored(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_stored"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
-#line 410 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
+#line 412 "limitahandleckeptandhandsacallbackafterthereleaseisnotcaught.c"
 }
 HERO_TU_LOCAL _Bool h_limitahandleckeptandhandsacallbackafterthereleaseisnotcaught_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

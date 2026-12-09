@@ -255,7 +255,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_60181f24, "room ");
 HERO_STR_STATIC(hero_str_4381a7d4, ": two doubles right: ");
@@ -336,9 +338,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 342 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 344 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_0SD2_eq(const struct SD2 *hero_a, const struct SD2 *hero_b);
@@ -561,7 +563,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913callbackstaki
 #line 44 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
 struct SD2 h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_d2(struct SD2 h0_r) { hero_thread_guard("fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.twice_d2"); HERO_NODEBUG double t1, t2, t3, t4, t5, t6; HERO_NODEBUG struct SD2 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.a; t2 = 0x1p+1; t3 = t1 * t2; t4 = h0_r.b; t5 = 0x1p+0; t6 = t4 + t5; t7 = (struct SD2){.a = t3, .b = t6}; return t7;
-#line 565 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 567 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_d2);
@@ -586,7 +588,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 47 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
 struct SDI h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_di(struct SDI h0_r) { hero_thread_guard("fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.twice_di"); HERO_NODEBUG double t1, t2, t3; HERO_NODEBUG int64_t t4, t5, t6; HERO_NODEBUG struct SDI t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.a; t2 = 0x1p+1; t3 = t1 * t2; t4 = h0_r.b; t5 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.twice_di", 48, 33); t7 = (struct SDI){.a = t3, .b = t6}; return t7;
-#line 590 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 592 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_di);
@@ -611,7 +613,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 50 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
 SU8 h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_u8(SU8 h0_r) { hero_thread_guard("fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.twice_u8"); HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG SU8 t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.twice_u8", 51, 19); t4 = (SU8){.n = t3}; return t4;
-#line 615 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 617 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_u8);
@@ -636,7 +638,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) SU8 h_
 #line 53 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
 struct SA16 h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_a16(struct SA16 h0_r) { hero_thread_guard("fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.twice_a16"); HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6; HERO_NODEBUG struct SA16 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.a; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.twice_a16", 54, 20); t4 = h0_r.b; t5 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.twice_a16", 54, 32); t7 = (struct SA16){.a = t3, .b = t6}; return t7;
-#line 640 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 642 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_twice_a16);
@@ -661,7 +663,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 56 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
 struct SD2 h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_late(double h0_d0, double h1_d1, double h2_d2, double h3_d3, double h4_d4, double h5_d5, double h6_d6, double h7_d7, struct SD2 h8_r) { hero_thread_guard("fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.late"); HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18; HERO_NODEBUG struct SD2 t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h8_r.a; t2 = h0_d0; t3 = t1 + t2; t4 = h1_d1; t5 = t3 + t4; t6 = h2_d2; t7 = t5 + t6; t8 = h3_d3; t9 = t7 + t8; t10 = h4_d4; t11 = t9 + t10; t12 = h5_d5; t13 = t11 + t12; t14 = h6_d6; t15 = t13 + t14; t16 = h7_d7; t17 = t15 + t16; t18 = h8_r.b; t19 = (struct SD2){.a = t17, .b = t18}; return t19;
-#line 665 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 667 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_late);
@@ -702,14 +704,14 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 59 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_packed(struct SPK h0_r) { hero_thread_guard("fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.packed"); HERO_NODEBUG h_0opt_e201354 h1_f0 __attribute__((__cleanup__(h_0opt_e201354_unwound))) = {0}, h2_own2 __attribute__((__cleanup__(h_0opt_e201354_unwound))) = {0}, t5, t6, t10, t12, t15, t16; HERO_NODEBUG int64_t t1, t2, t3, t7, t8, t13, t14; HERO_NODEBUG int8_t t4; HERO_NODEBUG _Bool t9; HERO_NODEBUG HeroFailure t11; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.x; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.packed", 60, 12); t4 = h0_r.c; t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t15 = h2_own2; h2_own2 = t5; h_0opt_e201354_release(&t15); t16 = h1_f0; h_0opt_e201354_retain(&t5); h1_f0 = t5; h_0opt_e201354_release(&t16); t6 = h1_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h1_f0; t13 = t12.hero_as.hero_ok; if (__builtin_add_overflow(t3, t13, &t14)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.packed", 60, 12);
-#line 706 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 708 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t14;
 hero_bb2:
 #line 60 "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero"
     t10 = h1_f0; t11 = t10.hero_as.hero_err;
-#line 713 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 715 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
     hero_panic_must_at(t11, "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.packed", 60, 22);
     hero_unreachable();
 }
@@ -775,7 +777,7 @@ void h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowa
     t88 = HERO_STR_LIT(hero_str_4a8dea51); t89 = h5_room; t90 = HERO_STR_LIT(hero_str_ff207e6); t91 = h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_packed; t92 = ((__INT64_TYPE__)21); t93 = h5_room; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.main", 92, 65}; t94 = hero_ccd_h_fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright_sr_pk_unknown((h_0fn_6cc217a5)hero_callback_of((void (*)(void))t91), t92, t93); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sr_pk_unknown"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t88); hero_print_int(t89); hero_print_str(t90); hero_print_int(t94); hero_print_end(); goto hero_bb7; hero_bb7:
 #line 85
     t95 = h4_i1; t96 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t95, t96, &t97)) hero_panic_overflow_at("fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.main", 85, 9); h4_i1 = t97; goto hero_bb5; hero_bb8:
-#line 779 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
+#line 781 "fixedbugs2913callbackstakingrecordsofsixteenbytesorlesswritenothingbelowandarehandedthemright.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h3_xs1);
     hero_array_release_at(&h6_own6);

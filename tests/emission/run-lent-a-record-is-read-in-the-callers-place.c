@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3d, "=");
 HERO_STR_STATIC(hero_str_feb75e6, "via ");
@@ -62,7 +64,7 @@ HERO_STR_STATIC(hero_str_2f372e9c, "hello");
 HERO_STR_STATIC(hero_str_21, "!");
 HERO_STR_STATIC(hero_str_1c7dfb, "lit");
 
-#line 66 "lentarecordisreadinthecallersplace.c"
+#line 68 "lentarecordisreadinthecallersplace.c"
 typedef struct h_lentarecordisreadinthecallersplace_Pt {
     int64_t f_x;
     HeroStr f_name;
@@ -108,9 +110,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 114 "lentarecordisreadinthecallersplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 116 "lentarecordisreadinthecallersplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_lentarecordisreadinthecallersplace_0Pt_retain(const h_lentarecordisreadinthecallersplace_Pt *hero_v);
@@ -167,7 +169,7 @@ HERO_TU_LOCAL h_lentarecordisreadinthecallersplace_Pt h_lentarecordisreadintheca
 #line 20 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 HeroStr h_lentarecordisreadinthecallersplace_label(h_lentarecordisreadinthecallersplace_Pt *ph0_p) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t1, t2, t3, t5, t6, t7, t8, t9; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_p).f_name; t2 = HERO_STR_LIT(hero_str_3d); t3 = hero_str_concat(t1, t2); t7 = h1_own1; h1_own1 = t3; hero_str_decref(t7); t4 = (*ph0_p).f_x; t5 = hero_int_to_str(t4); t8 = h2_own2; h2_own2 = t5; hero_str_decref(t8); t6 = hero_str_concat(t3, t5); t9 = h3_own3; h3_own3 = t6; hero_str_decref(t9);
-#line 171 "lentarecordisreadinthecallersplace.c"
+#line 173 "lentarecordisreadinthecallersplace.c"
     hero_str_incref(t6);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -178,7 +180,7 @@ HeroStr h_lentarecordisreadinthecallersplace_label(h_lentarecordisreadinthecalle
 #line 23 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 HeroStr h_lentarecordisreadinthecallersplace_via(h_lentarecordisreadinthecallersplace_Pt *ph0_p) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_feb75e6); t2 = h_lentarecordisreadinthecallersplace_label(&(*ph0_p)); t4 = h1_own1; h1_own1 = t2; hero_str_decref(t4); t3 = hero_str_concat(t1, t2); t5 = h2_own2; h2_own2 = t3; hero_str_decref(t5);
-#line 182 "lentarecordisreadinthecallersplace.c"
+#line 184 "lentarecordisreadinthecallersplace.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -192,7 +194,7 @@ int64_t h_lentarecordisreadinthecallersplace_depth(h_lentarecordisreadinthecalle
     t5 = h1_k; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("lent-a-record-is-read-in-the-callers-place.hero", "lent-a-record-is-read-in-the-callers-place.depth", 29, 24); t8 = h_lentarecordisreadinthecallersplace_depth(&(*ph0_p), t7); t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("lent-a-record-is-read-in-the-callers-place.hero", "lent-a-record-is-read-in-the-callers-place.depth", 29, 12); h2_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 28
     t4 = (*ph0_p).f_x; h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 196 "lentarecordisreadinthecallersplace.c"
+#line 198 "lentarecordisreadinthecallersplace.c"
     t11 = h2_ret0;
     return t11;
 }
@@ -201,7 +203,7 @@ int64_t h_lentarecordisreadinthecallersplace_depth(h_lentarecordisreadinthecalle
 HeroStr h_lentarecordisreadinthecallersplace_moved(h_lentarecordisreadinthecallersplace_Pt *ph0_p) { HERO_NODEBUG HeroStr h1_own1 = {0}, t4, t5; HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_p).f_x; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("lent-a-record-is-read-in-the-callers-place.hero", "lent-a-record-is-read-in-the-callers-place.moved", 32, 11); (*ph0_p).f_x = t3;
     t4 = h_lentarecordisreadinthecallersplace_label(&(*ph0_p)); t5 = h1_own1; h1_own1 = t4; hero_str_decref(t5);
-#line 205 "lentarecordisreadinthecallersplace.c"
+#line 207 "lentarecordisreadinthecallersplace.c"
     hero_str_incref(t4);
     hero_str_release_at(&h1_own1);
     return t4;
@@ -210,7 +212,7 @@ HeroStr h_lentarecordisreadinthecallersplace_moved(h_lentarecordisreadinthecalle
 #line 35 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 h_lentarecordisreadinthecallersplace_Pt h_lentarecordisreadinthecallersplace_keep(h_lentarecordisreadinthecallersplace_Pt *ph0_p) { HERO_NODEBUG h_lentarecordisreadinthecallersplace_Pt t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_p);
-#line 214 "lentarecordisreadinthecallersplace.c"
+#line 216 "lentarecordisreadinthecallersplace.c"
     h_lentarecordisreadinthecallersplace_0Pt_retain(&t1);
     return t1;
 }
@@ -218,7 +220,7 @@ h_lentarecordisreadinthecallersplace_Pt h_lentarecordisreadinthecallersplace_kee
 #line 38 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 int64_t h_lentarecordisreadinthecallersplace_size(HeroStr *ph0_t) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_t); t2 = hero_str_len(t1); return t2;
-#line 222 "lentarecordisreadinthecallersplace.c"
+#line 224 "lentarecordisreadinthecallersplace.c"
 }
 
 #line 41 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
@@ -231,7 +233,7 @@ int64_t h_lentarecordisreadinthecallersplace_total(HeroArrayHeader * *ph0_xs) { 
     t14 = h3_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("lent-a-record-is-read-in-the-callers-place.hero", "lent-a-record-is-read-in-the-callers-place.total", 44, 9); h3_i0 = t16; goto hero_bb1; hero_bb4:
 #line 47
     t17 = h1_sum;
-#line 235 "lentarecordisreadinthecallersplace.c"
+#line 237 "lentarecordisreadinthecallersplace.c"
     hero_array_release_at(&h2_xs0);
     return t17;
 }
@@ -239,7 +241,7 @@ int64_t h_lentarecordisreadinthecallersplace_total(HeroArrayHeader * *ph0_xs) { 
 #line 52 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 h_lentarecordisreadinthecallersplace_Pt h_lentarecordisreadinthecallersplace_make(int64_t h0_n) { HERO_NODEBUG h_lentarecordisreadinthecallersplace_Pt h1_own1 = {0}, t3, t4; HERO_NODEBUG int64_t t1; HERO_NODEBUG HeroStr t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_eb4a4f9); hero_str_incref(t2); t3 = (h_lentarecordisreadinthecallersplace_Pt){.f_x = t1, .f_name = t2}; t4 = h1_own1; h1_own1 = t3; h_lentarecordisreadinthecallersplace_0Pt_release(&t4);
-#line 243 "lentarecordisreadinthecallersplace.c"
+#line 245 "lentarecordisreadinthecallersplace.c"
     h_lentarecordisreadinthecallersplace_0Pt_retain(&t3);
     h_lentarecordisreadinthecallersplace_0Pt_release(hero_slot_escape(&h1_own1));
     return t3;
@@ -279,7 +281,7 @@ void h_lentarecordisreadinthecallersplace_main(void) { h_lentarecordisreadinthec
     t71 = h_lentarecordisreadinthecallersplace_total(&h14_nums); hero_print_int(t71); hero_print_end();
     t72 = h_lentarecordisreadinthecallersplace_0first_of_1b9a87(&h14_nums); hero_print_int(t72); hero_print_end();
     t73 = h_lentarecordisreadinthecallersplace_0first_of_6c7c2487(&h3_pts); t114 = h40_own40; h40_own40 = t73; h_lentarecordisreadinthecallersplace_0Pt_release(&t114); t74 = t73.f_name; hero_print_str(t74); hero_print_end();
-#line 283 "lentarecordisreadinthecallersplace.c"
+#line 285 "lentarecordisreadinthecallersplace.c"
     h_lentarecordisreadinthecallersplace_0Pair_release(hero_slot_escape(&h0_pair));
     h_lentarecordisreadinthecallersplace_0Pt_release(hero_slot_escape(&h1_fixed));
     h_lentarecordisreadinthecallersplace_0Pt_release(hero_slot_escape(&h2_lent0));
@@ -326,13 +328,13 @@ void h_lentarecordisreadinthecallersplace_main(void) { h_lentarecordisreadinthec
 #line 49 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 /* first_of<i64> */ HERO_TU_LOCAL int64_t h_lentarecordisreadinthecallersplace_0first_of_1b9a87(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_xs); t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "lent-a-record-is-read-in-the-callers-place.hero", "lent-a-record-is-read-in-the-callers-place.first_of", 50, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t2]); return t3;
-#line 330 "lentarecordisreadinthecallersplace.c"
+#line 332 "lentarecordisreadinthecallersplace.c"
 }
 
 #line 49 "tests/golden/run/lent-a-record-is-read-in-the-callers-place.hero"
 /* first_of<Pt> */ HERO_TU_LOCAL h_lentarecordisreadinthecallersplace_Pt h_lentarecordisreadinthecallersplace_0first_of_6c7c2487(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_lentarecordisreadinthecallersplace_Pt t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_xs); t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "lent-a-record-is-read-in-the-callers-place.hero", "lent-a-record-is-read-in-the-callers-place.first_of", 50, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(h_lentarecordisreadinthecallersplace_Pt) ? hero_unreachable() : (void)0), ((h_lentarecordisreadinthecallersplace_Pt const *)(const void *)(t1 + 1))[t2]);
-#line 336 "lentarecordisreadinthecallersplace.c"
+#line 338 "lentarecordisreadinthecallersplace.c"
     h_lentarecordisreadinthecallersplace_0Pt_retain(&t3);
     return t3;
 }

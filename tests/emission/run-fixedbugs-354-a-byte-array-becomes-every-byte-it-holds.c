@@ -157,7 +157,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_0, "");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -171,7 +173,7 @@ HERO_STR_STATIC(hero_str_3561843e, "nothing");
 HERO_STR_STATIC(hero_str_7f62b47e, "a byte that is not text after the zero");
 HERO_STR_STATIC(hero_str_521d74b5, "C reads ");
 
-#line 175 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 177 "fixedbugs354abytearraybecomeseverybyteitholds.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -221,9 +223,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 227 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 229 "fixedbugs354abytearraybecomeseverybyteitholds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -253,7 +255,7 @@ HeroStr h_fixedbugs354abytearraybecomeseverybyteitholds_bytes_of(HeroStr h0_s) {
     t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero", "fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.bytes_of", 20, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 23
     t20 = h1_out;
-#line 257 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 259 "fixedbugs354abytearraybecomeseverybyteitholds.c"
     hero_str_incref(t20);
     hero_str_release_at(&h1_out);
     hero_str_release_at(&h5_own5);
@@ -265,7 +267,7 @@ HeroStr h_fixedbugs354abytearraybecomeseverybyteitholds_bytes_of(HeroStr h0_s) {
 #line 25 "tests/golden/run/fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero"
 void h_fixedbugs354abytearraybecomeseverybyteitholds_read(HeroStr h0_name, HeroArrayHeader * h1_b) { HERO_NODEBUG h_0opt_f87774a h2_s0 = {0}, h5_own5 = {0}, t2, t3, t5, t14, t19, t20; HeroStr h3_s = {0}; HeroFailure h4_e = {0}; HERO_NODEBUG HeroStr h6_own6 = {0}, t6, t7, t8, t9, t11, t12, t13, t16, t17, t18, t21, t22; HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t4, t10; HERO_NODEBUG HeroFailure t15, t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_b; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_array(t1, &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t2 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t2 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t19 = h5_own5; h5_own5 = t2; h_0opt_f87774a_release(&t19); t20 = h2_s0; h_0opt_f87774a_retain(&t2); h2_s0 = t2; h_0opt_f87774a_release(&t20); t3 = h2_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1:
-#line 269 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 271 "fixedbugs354abytearraybecomeseverybyteitholds.c"
     h_0opt_f87774a_release(hero_slot_escape(&h2_s0));
     hero_str_release_at(&h3_s);
     hero_failure_release(&h4_e);
@@ -276,7 +278,7 @@ hero_bb2:
 #line 27 "tests/golden/run/fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero"
     t5 = h2_s0; t6 = t5.hero_as.hero_ok; t21 = h3_s; hero_str_incref(t6); h3_s = t6; hero_str_decref(t21); t7 = h0_name; t8 = HERO_STR_LIT(hero_str_1dce); t9 = h3_s; t10 = hero_str_len(t9); t11 = HERO_STR_LIT(hero_str_3a9a8e69); t12 = h3_s; t13 = h_fixedbugs354abytearraybecomeseverybyteitholds_bytes_of(t12); t22 = h6_own6; h6_own6 = t13; hero_str_decref(t22); hero_print_str(t7); hero_print_str(t8); hero_print_int(t10); hero_print_str(t11); hero_print_str(t13); hero_print_end(); goto hero_bb1; hero_bb3:
     t14 = h2_s0; t15 = t14.hero_as.hero_err; t23 = h4_e; hero_failure_retain(&t15); h4_e = t15; hero_failure_release(&t23); t16 = h0_name; t17 = HERO_STR_LIT(hero_str_1dce); t18 = h4_e.hero_code; hero_print_str(t16); hero_print_str(t17); hero_print_str(t18); hero_print_end(); goto hero_bb1;
-#line 280 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 282 "fixedbugs354abytearraybecomeseverybyteitholds.c"
 }
 
 #line 30 "tests/golden/run/fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero"
@@ -290,7 +292,7 @@ void h_fixedbugs354abytearraybecomeseverybyteitholds_main(void) { HeroArrayHeade
     t24 = ((__UINT64_TYPE__)97); t25 = ((__UINT64_TYPE__)0); t26 = ((__UINT64_TYPE__)98); t27 = hero_array_new(&hero_desc_u8, 3); hero_array_push_owned(&t27, &t24); hero_array_push_owned(&t27, &t25); hero_array_push_owned(&t27, &t26); t48 = h9_own9; h9_own9 = t27; hero_array_decref(t48); t49 = h0_held; hero_array_incref(t27); h0_held = t27; hero_array_decref(t49);
     t28 = h0_held; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_array(t28, &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t29 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t29 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t50 = h10_own10; h10_own10 = t29; h_0opt_f87774a_release(&t50); t51 = h1_f0; h_0opt_f87774a_retain(&t29); h1_f0 = t29; h_0opt_f87774a_release(&t51); t30 = h1_f0; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb1; else goto hero_bb2; hero_bb1: t36 = h1_f0; t37 = t36.hero_as.hero_ok; t52 = h2_s; hero_str_incref(t37); h2_s = t37; hero_str_decref(t52);
     t38 = HERO_STR_LIT(hero_str_521d74b5); t39 = h2_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero", "fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.main", 39, 33}; t40 = hero_str_lend_at(t39, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero", "fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.main", 39, 23}; t41 = strlen(hero_cstr_nonnull_at(t40, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_str(t38); hero_print_uint(t41); hero_print_end();
-#line 294 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 296 "fixedbugs354abytearraybecomeseverybyteitholds.c"
     hero_array_release_at(&h0_held);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_s);
@@ -306,7 +308,7 @@ void h_fixedbugs354abytearraybecomeseverybyteitholds_main(void) { HeroArrayHeade
 hero_bb2:
 #line 38 "tests/golden/run/fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero"
     t34 = h1_f0; t35 = t34.hero_as.hero_err;
-#line 310 "fixedbugs354abytearraybecomeseverybyteitholds.c"
+#line 312 "fixedbugs354abytearraybecomeseverybyteitholds.c"
     hero_panic_must_at(t35, "fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.hero", "fixedbugs-354-a-byte-array-becomes-every-byte-it-holds.main", 38, 9);
     hero_unreachable();
 }

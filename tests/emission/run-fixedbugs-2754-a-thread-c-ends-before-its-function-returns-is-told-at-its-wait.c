@@ -161,14 +161,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_23f33d70, "-held");
 HERO_STR_STATIC(hero_str_2e281c4b, "0123456789");
 HERO_STR_STATIC(hero_str_ef1fe1e, "waiting");
 HERO_STR_STATIC(hero_str_7d3ea296, "answer ");
 
-#line 172 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
+#line 174 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_16d320dd {
     int64_t hero_tag;
@@ -228,9 +230,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 234 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 236 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_16d320dd_retain(const h_0opt_16d320dd *hero_v);
@@ -263,7 +265,7 @@ int64_t h_fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait_worke
     t1 = h0_n; t2 = hero_int_to_str(t1); t12 = h2_own2; h2_own2 = t2; hero_str_decref(t12); t3 = HERO_STR_LIT(hero_str_23f33d70); t4 = hero_str_concat(t2, t3); t13 = h3_own3; h3_own3 = t4; hero_str_decref(t13); t5 = HERO_STR_LIT(hero_str_2e281c4b); t6 = ((__UINT64_TYPE__)100); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.worker", 20, 26}; t7 = hero_str_repeat_at(t5, t6, &hero_here); } t14 = h4_own4; h4_own4 = t7; hero_str_decref(t14); t8 = hero_str_concat(t4, t7); t15 = h5_own5; h5_own5 = t8; hero_str_decref(t15); t16 = h1_word; hero_str_incref(t8); h1_word = t8; hero_str_decref(t16);
     t9 = ((__INT64_TYPE__)100); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.worker", 21, 5}; (void)te_end_after(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "te_end_after"); }
     t10 = h1_word; t11 = hero_str_len(t10);
-#line 267 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
+#line 269 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -277,14 +279,14 @@ void h_fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait_main(voi
     t1 = h_fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait_worker; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.main", 25, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t16 = h2_own2; h2_own2 = t3; h_0opt_16d320dd_release(&t16); t17 = h0_f0; h_0opt_16d320dd_retain(&t3); h0_f0 = t3; h_0opt_16d320dd_release(&t17); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; h1_t = t11;
     t12 = HERO_STR_LIT(hero_str_ef1fe1e); hero_print_str(t12); hero_print_end();
     t13 = HERO_STR_LIT(hero_str_7d3ea296); t14 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.main", 27, 22}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t14, &hero_here); t15 = *(int64_t *)__builtin_memset(&t15, 0, sizeof t15); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t15); hero_thread_box_free(hero_box); } hero_print_str(t13); hero_print_int(t15); hero_print_end();
-#line 281 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
+#line 283 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 25 "tests/golden/run/fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero"
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 288 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
+#line 290 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
     hero_panic_must_at(t9, "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.main", 25, 9);
     hero_unreachable();
 }

@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6b, "k");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 56 "fixedbugs2274theordersurviveseverygrowth.c"
+#line 58 "fixedbugs2274theordersurviveseverygrowth.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs2274theordersurviveseverygrowth.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs2274theordersurviveseverygrowth.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -128,7 +130,7 @@ void h_fixedbugs2274theordersurviveseverygrowth_main(void) { HeroMapHeader * h0_
     t35 = h6_ks; t36 = ((void)(t35 == ((void *)0) ? ((void)hero_array_len(t35), hero_unreachable()) : (void)0), t35->len); t37 = HERO_STR_LIT(hero_str_20); t38 = h6_ks; t39 = h2_written; t40 = hero_array_eq(t38, t39); t41 = HERO_STR_LIT(hero_str_20); t42 = h6_ks; t43 = ((__INT64_TYPE__)0); t44 = ((void)((t42 == ((void *)0) || t43 < 0 || t43 >= t42->len) ? hero_panic_index_at(t42, t43, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 23, 45) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t42) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t42 + 1))[t43]); t45 = HERO_STR_LIT(hero_str_20); t46 = h6_ks; t47 = ((__INT64_TYPE__)1); t48 = ((void)((t46 == ((void *)0) || t47 < 0 || t47 >= t46->len) ? hero_panic_index_at(t46, t47, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 23, 57) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t46) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t46 + 1))[t47]); t49 = HERO_STR_LIT(hero_str_20); t50 = h6_ks; t51 = ((__INT64_TYPE__)2); t52 = ((void)((t50 == ((void *)0) || t51 < 0 || t51 >= t50->len) ? hero_panic_index_at(t50, t51, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 23, 69) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t50) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t50 + 1))[t51]); t53 = HERO_STR_LIT(hero_str_20); t54 = h6_ks; t55 = ((__INT64_TYPE__)999); t56 = ((void)((t54 == ((void *)0) || t55 < 0 || t55 >= t54->len) ? hero_panic_index_at(t54, t55, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 23, 81) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t54) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t54 + 1))[t55]); hero_print_int(t36); hero_print_str(t37); hero_print_bool(t40); hero_print_str(t41); hero_print_int(t44); hero_print_str(t45); hero_print_int(t48); hero_print_str(t49); hero_print_int(t52); hero_print_str(t53); hero_print_int(t56); hero_print_end();
     t57 = h1_words; t58 = hero_map_keys(t57); t95 = h17_own17; h17_own17 = t58; hero_array_decref(t95); t96 = h7_ws; hero_array_incref(t58); h7_ws = t58; hero_array_decref(t96);
     t59 = h7_ws; t60 = ((void)(t59 == ((void *)0) ? ((void)hero_array_len(t59), hero_unreachable()) : (void)0), t59->len); t61 = HERO_STR_LIT(hero_str_20); t62 = h7_ws; t63 = h3_spelled; t64 = hero_array_eq(t62, t63); t65 = HERO_STR_LIT(hero_str_20); t66 = h7_ws; t67 = ((__INT64_TYPE__)0); t68 = ((void)((t66 == ((void *)0) || t67 < 0 || t67 >= t66->len) ? hero_panic_index_at(t66, t67, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 25, 45) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t66) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t66 + 1))[t67]); t69 = HERO_STR_LIT(hero_str_20); t70 = h7_ws; t71 = ((__INT64_TYPE__)1); t72 = ((void)((t70 == ((void *)0) || t71 < 0 || t71 >= t70->len) ? hero_panic_index_at(t70, t71, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 25, 57) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t70) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t70 + 1))[t71]); t73 = HERO_STR_LIT(hero_str_20); t74 = h7_ws; t75 = ((__INT64_TYPE__)500); t76 = ((void)((t74 == ((void *)0) || t75 < 0 || t75 >= t74->len) ? hero_panic_index_at(t74, t75, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 25, 69) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t74) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t74 + 1))[t75]); t77 = HERO_STR_LIT(hero_str_20); t78 = h7_ws; t79 = ((__INT64_TYPE__)999); t80 = ((void)((t78 == ((void *)0) || t79 < 0 || t79 >= t78->len) ? hero_panic_index_at(t78, t79, "fixedbugs-2274-the-order-survives-every-growth.hero", "fixedbugs-2274-the-order-survives-every-growth.main", 25, 83) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t78) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t78 + 1))[t79]); hero_print_int(t60); hero_print_str(t61); hero_print_bool(t64); hero_print_str(t65); hero_print_str(t68); hero_print_str(t69); hero_print_str(t72); hero_print_str(t73); hero_print_str(t76); hero_print_str(t77); hero_print_str(t80); hero_print_end();
-#line 132 "fixedbugs2274theordersurviveseverygrowth.c"
+#line 134 "fixedbugs2274theordersurviveseverygrowth.c"
     hero_map_release_at(&h0_numbers);
     hero_map_release_at(&h1_words);
     hero_array_release_at(&h2_written);

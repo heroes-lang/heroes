@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 HERO_STR_STATIC(hero_str_318606e5, "stardust");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_0, "");
 HERO_STR_STATIC(hero_str_eb4ac31, "mars");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 59 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 61 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 typedef enum h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag {
     h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_dot = 0,
     h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_line = 1,
@@ -107,9 +109,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 113 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 115 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_c_line_eq(const h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_c_line *hero_a, const h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_c_line *hero_b);
@@ -157,14 +159,14 @@ void h_fixedbugs382aconstantreadinaloopkeepsitsvalues_main(void);
 #if HERO_STATIC_CONSTANTS
 #line 23 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_DIGITS_9, int64_t, &hero_desc_int, 8, ((__INT64_TYPE__)3), ((__INT64_TYPE__)1), ((__INT64_TYPE__)4), ((__INT64_TYPE__)1), ((__INT64_TYPE__)5), ((__INT64_TYPE__)9), ((__INT64_TYPE__)2), ((__INT64_TYPE__)6)); HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_DIGITS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_DIGITS_9);
-#line 161 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 163 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 }
 #else
 
 #line 23 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_DIGITS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t9, *t10; HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)4); t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)5); t6 = ((__INT64_TYPE__)9); t7 = ((__INT64_TYPE__)2); t8 = ((__INT64_TYPE__)6); t9 = hero_array_new(&hero_desc_int, 8); hero_array_push_owned(&t9, &t1); hero_array_push_owned(&t9, &t2); hero_array_push_owned(&t9, &t3); hero_array_push_owned(&t9, &t4); hero_array_push_owned(&t9, &t5); hero_array_push_owned(&t9, &t6); hero_array_push_owned(&t9, &t7); hero_array_push_owned(&t9, &t8); t10 = h0_own0; h0_own0 = t9; hero_array_decref(t10);
-#line 168 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 170 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
     hero_array_incref(t9);
     hero_array_release_at(&h0_own0);
     return t9;
@@ -174,14 +176,14 @@ HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_DIGITS(void) 
 #if HERO_STATIC_CONSTANTS
 #line 26 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_WORDS_5, HeroStr, &hero_desc_str, 4, HERO_STR_LIT(hero_str_6bb5e50a), HERO_STR_LIT(hero_str_318606e5), HERO_STR_LIT(hero_str_0), HERO_STR_LIT(hero_str_eb4ac31)); HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_WORDS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_WORDS_5);
-#line 178 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 180 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 }
 #else
 
 #line 26 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_WORDS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t5, *t6; HERO_NODEBUG HeroStr t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6bb5e50a); t2 = HERO_STR_LIT(hero_str_318606e5); t3 = HERO_STR_LIT(hero_str_0); t4 = HERO_STR_LIT(hero_str_eb4ac31); t5 = hero_array_new(&hero_desc_str, 4); hero_array_push_owned(&t5, &t1); hero_array_push_owned(&t5, &t2); hero_array_push_owned(&t5, &t3); hero_array_push_owned(&t5, &t4); t6 = h0_own0; h0_own0 = t5; hero_array_decref(t6);
-#line 185 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 187 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
     hero_array_incref(t5);
     hero_array_release_at(&h0_own0);
     return t5;
@@ -191,14 +193,14 @@ HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_WORDS(void) {
 #if HERO_STATIC_CONSTANTS
 #line 29 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_3, int64_t, &hero_desc_int, 2, ((__INT64_TYPE__)1), ((__INT64_TYPE__)2)); HERO_ARRAY_STATIC_EMPTY(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_4, &hero_desc_int); HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_8, int64_t, &hero_desc_int, 3, ((__INT64_TYPE__)3), ((__INT64_TYPE__)4), ((__INT64_TYPE__)5)); HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_9, HeroArrayHeader *, &hero_desc_array, 3, HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_3), HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_4), HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_8)); HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID_9);
-#line 195 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 197 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 }
 #else
 
 #line 29 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *h1_own1 = {0}, *h2_own2 = {0}, *h3_own3 = {0}, *t3, *t4, *t8, *t9, *t10, *t11, *t12, *t13; HERO_NODEBUG int64_t t1, t2, t5, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t10 = h0_own0; h0_own0 = t3; hero_array_decref(t10); t4 = hero_array_new(&hero_desc_int, 1); t11 = h1_own1; h1_own1 = t4; hero_array_decref(t11); t5 = ((__INT64_TYPE__)3); t6 = ((__INT64_TYPE__)4); t7 = ((__INT64_TYPE__)5); t8 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t8, &t5); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t12 = h2_own2; h2_own2 = t8; hero_array_decref(t12); t9 = hero_array_new(&hero_desc_array, 3); hero_array_push_owned(&t9, &t3); hero_array_push_owned(&t9, &t4); hero_array_push_owned(&t9, &t8); t13 = h3_own3; h3_own3 = t9; hero_array_decref(t13);
-#line 202 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 204 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
     hero_array_incref(t9);
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
@@ -211,14 +213,14 @@ HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID(void) { 
 #if HERO_STATIC_CONSTANTS
 #line 32 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_SHAPES_5, h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape, &h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_desc, 3, (h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape){.hero_tag = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_dot}, (h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape){.hero_tag = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_line, .hero_as.hero_c_line = {.f_n = ((__INT64_TYPE__)7)}}, (h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape){.hero_tag = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_dot}); HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_SHAPES(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_SHAPES_5);
-#line 215 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 217 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 }
 #else
 
 #line 32 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_SHAPES(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t5, *t6; HERO_NODEBUG h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape t1, t3, t4; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape){.hero_tag = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_dot}; t2 = ((__INT64_TYPE__)7); t3 = (h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape){.hero_tag = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_line, .hero_as.hero_c_line = {.f_n = t2}}; t4 = (h_fixedbugs382aconstantreadinaloopkeepsitsvalues_Shape){.hero_tag = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_tag_dot}; t5 = hero_array_new(&h_fixedbugs382aconstantreadinaloopkeepsitsvalues_0Shape_desc, 3); hero_array_push_owned(&t5, &t1); hero_array_push_owned(&t5, &t3); hero_array_push_owned(&t5, &t4); t6 = h0_own0; h0_own0 = t5; hero_array_decref(t6);
-#line 222 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 224 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
     hero_array_incref(t5);
     hero_array_release_at(&h0_own0);
     return t5;
@@ -228,14 +230,14 @@ HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_SHAPES(void) 
 #if HERO_STATIC_CONSTANTS
 #line 35 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HERO_ARRAY_STATIC_EMPTY(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_NONE_1, &hero_desc_int); HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_NONE(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantreadinaloopkeepsitsvalues_NONE_1);
-#line 232 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 234 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 }
 #else
 
 #line 35 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
 HeroArrayHeader * h_fixedbugs382aconstantreadinaloopkeepsitsvalues_NONE(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t1, *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t2 = h0_own0; h0_own0 = t1; hero_array_decref(t2);
-#line 239 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 241 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
     hero_array_incref(t1);
     hero_array_release_at(&h0_own0);
     return t1;
@@ -252,7 +254,7 @@ int64_t h_fixedbugs382aconstantreadinaloopkeepsitsvalues_measure(h_fixedbugs382a
     t5 = h1_s0; t6 = t5.hero_as.hero_c_line; h3_l = t6; t7 = h3_l.f_n;
 #line 39
     h2_r0 = t7; goto hero_bb1;
-#line 256 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 258 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
 }
 
 #line 43 "tests/golden/run/fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero"
@@ -273,7 +275,7 @@ void h_fixedbugs382aconstantreadinaloopkeepsitsvalues_main(void) { int64_t h0_to
 #line 58
     t65 = h0_total; t66 = HERO_STR_LIT(hero_str_20); t67 = h1_letters; t68 = HERO_STR_LIT(hero_str_20); t69 = h2_cells; t70 = HERO_STR_LIT(hero_str_20); t71 = h3_lengths; hero_print_int(t65); hero_print_str(t66); hero_print_int(t67); hero_print_str(t68); hero_print_int(t69); hero_print_str(t70); hero_print_int(t71); hero_print_end();
     t72 = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_WORDS(); t91 = h12_own12; h12_own12 = t72; hero_array_decref(t91); t73 = ((__INT64_TYPE__)1); t74 = ((void)((t72 == ((void *)0) || t73 < 0 || t73 >= t72->len) ? hero_panic_index_at(t72, t73, "fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero", "fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.main", 59, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t72) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t72 + 1))[t73]); t75 = HERO_STR_LIT(hero_str_20); t76 = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_GRID(); t92 = h13_own13; h13_own13 = t76; hero_array_decref(t92); t77 = ((__INT64_TYPE__)2); t78 = ((void)((t76 == ((void *)0) || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero", "fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.main", 59, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t76) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t76 + 1))[t77]); t79 = ((__INT64_TYPE__)2); t80 = ((void)((t78 == ((void *)0) || t79 < 0 || t79 >= t78->len) ? hero_panic_index_at(t78, t79, "fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.hero", "fixedbugs-382-a-constant-read-in-a-loop-keeps-its-values.main", 59, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t78) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t78 + 1))[t79]); t81 = HERO_STR_LIT(hero_str_20); t82 = h_fixedbugs382aconstantreadinaloopkeepsitsvalues_NONE(); t93 = h14_own14; h14_own14 = t82; hero_array_decref(t93); t83 = ((void)(t82 == ((void *)0) ? ((void)hero_array_len(t82), hero_unreachable()) : (void)0), t82->len); hero_print_str(t74); hero_print_str(t75); hero_print_int(t80); hero_print_str(t81); hero_print_int(t83); hero_print_end();
-#line 277 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
+#line 279 "fixedbugs382aconstantreadinaloopkeepsitsvalues.c"
     hero_array_release_at(&h5_here);
     hero_array_release_at(&h6_own6);
     hero_array_release_at(&h7_own7);

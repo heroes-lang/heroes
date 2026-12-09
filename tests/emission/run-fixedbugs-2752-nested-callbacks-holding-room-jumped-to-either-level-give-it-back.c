@@ -161,11 +161,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_25365b27, "nested, sum ");
 
-#line 169 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 171 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E0 {
     int64_t f_x;
@@ -277,9 +279,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 283 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 285 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_0E0_eq(const h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E0 *hero_a, const h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E0 *hero_b);
@@ -377,7 +379,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752nestedcallbacksholdingroomjump
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 381 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 383 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 }
 #undef t38
 
@@ -409,7 +411,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752nestedcallbacksholdingroomjump
     h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_h1_v4 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t2 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t3 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t4 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t5 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t6 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t7 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t8 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t9 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *const hero_big_t10 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E4)); HERO_NODEBUG h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E5 *const hero_big_t11 = (h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 413 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 415 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 }
 #undef h1_v4
 #undef t2
@@ -434,7 +436,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752nestedcallbacksholdingroomj
     t1 = h0_n; h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_e5(&t2, t1); h1_v = t2;
     t3 = h0_n; t4 = ((__INT64_TYPE__)2); if (t4 == 0) hero_panic_at("division by zero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.inner", 91, 18); if (t3 == (-__INT64_MAX__ - 1) && t4 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.inner", 91, 18); t5 = t3 % t4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.inner", 91, 5}; (void)hero_ccd_h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_lv_throw(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t6 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t6;
-#line 438 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 440 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 }
 #undef h1_v
 #undef t2
@@ -466,7 +468,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752nestedcallbacksholdingroomj
     t1 = h0_n; h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_e5(&t2, t1); h1_v = t2;
     t3 = h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner; t4 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.outer", 96, 11}; t5 = hero_ccd_h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3), t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } h2_got = t5;
     t6 = h2_got; t7 = h1_v.f_d.f_d.f_d.f_d.f_d.f_x; if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.outer", 97, 12); t9 = h0_n; if (__builtin_sub_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.outer", 97, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t10;
-#line 470 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 472 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 }
 #undef h1_v
 #undef t2
@@ -497,7 +499,7 @@ void h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_main
     t13 = h2_i0; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.main", 102, 9); h2_i0 = t15; goto hero_bb1; hero_bb4:
 #line 105
     t16 = HERO_STR_LIT(hero_str_25365b27); t17 = h0_total; hero_print_str(t16); hero_print_int(t17); hero_print_end(); return;
-#line 501 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 503 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_0E0_eq(const h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E0 *hero_a, const h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

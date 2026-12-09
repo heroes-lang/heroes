@@ -165,13 +165,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1dc7567f, "the handler ran for signal ");
 HERO_STR_STATIC(hero_str_e7f9532, "installed: ");
 HERO_STR_STATIC(hero_str_3ea721c7, "raised: ");
 
-#line 175 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
+#line 177 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef void (*h_0fn_4d76d653)(int32_t, void *, void *);
 typedef void (*h_0fn_3408e44d)(int32_t, void *, void *);
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -298,7 +300,7 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesfuncti
 
 #line 15 "tests/golden/run/fixedbugs-2494-a-heroes-function-with-siginfo-the-programs-own-sigaction-installs-is-refused.hero"
 int32_t h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_SIGUSR1(void) {
-#line 302 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
+#line 304 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -310,7 +312,7 @@ int32_t h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstalls
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-2494-a-heroes-function-with-siginfo-the-programs-own-sigaction-installs-is-refused.hero"
     return SIGUSR1;
-#line 314 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
+#line 316 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -330,7 +332,7 @@ int32_t h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstalls
 void h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_on_info(int32_t h0_sig, void * h1_info, void * h2_context) { hero_thread_guard("fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.on_info"); HERO_NODEBUG HeroStr t3; HERO_NODEBUG int32_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 20
     t3 = HERO_STR_LIT(hero_str_1dc7567f); t4 = h0_sig; hero_print_str(t3); hero_print_int(t4); hero_print_end(); return;
-#line 334 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
+#line 336 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_on_info);
@@ -354,7 +356,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 void h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG int32_t t2, t4, t6, t7; HERO_NODEBUG h_0fn_3408e44d t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_e7f9532); t2 = h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_SIGUSR1(); t3 = h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_on_info; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-with-siginfo-the-programs-own-sigaction-installs-is-refused.hero", "fixedbugs-2494-a-heroes-function-with-siginfo-the-programs-own-sigaction-installs-is-refused.main", 23, 26}; t4 = hero_ccd_h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_info_install(t2, (h_0fn_4d76d653)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "info_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_3ea721c7); t6 = h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-with-siginfo-the-programs-own-sigaction-installs-is-refused.hero", "fixedbugs-2494-a-heroes-function-with-siginfo-the-programs-own-sigaction-installs-is-refused.main", 24, 23}; t7 = hero_ccd_h_fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused_info_raise(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "info_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t7); hero_print_end(); return;
-#line 358 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
+#line 360 "fixedbugs2494aheroesfunctionwithsiginfotheprogramsownsigactioninstallsisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

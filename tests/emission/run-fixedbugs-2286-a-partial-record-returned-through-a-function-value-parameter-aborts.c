@@ -166,7 +166,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct heroes_held (*h_0fn_46d68573)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -204,9 +206,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 210 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 212 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
@@ -250,7 +252,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286apartialrecordreturnedthrougha
 #line 9
     HERO_NODEBUG int64_t t1; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
-#line 254 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
+#line 256 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
 }
 #undef t2
 __attribute__((__unused__)) struct heroes_held hero_value_h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_make(int64_t h0_n) {
@@ -269,7 +271,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286apartialrecordreturnedthrougha
     struct heroes_held *const hero_big_h1_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG h_0fn_46d68573 t1; HERO_NODEBUG int64_t t2, t4; HERO_NODEBUG struct heroes_held *const hero_big_t3 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = ((__INT64_TYPE__)7); t3 = t1(t2); h1_h = t3; hero_pad_fill(&h1_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
     t4 = h1_h.first; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_h1_h); return;
-#line 273 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
+#line 275 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
 }
 #undef h1_h
 #undef t3
@@ -277,7 +279,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286apartialrecordreturnedthrougha
 #line 16 "tests/golden/run/fixedbugs-2286-a-partial-record-returned-through-a-function-value-parameter-aborts.hero"
 void h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_main(void) { HERO_NODEBUG h_0fn_46d68573 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_make; h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_go(t1); return;
-#line 281 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
+#line 283 "fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts_0Held_eq: a partial record has no structural equality");

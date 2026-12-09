@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "main.c"
+#line 55 "main.c"
 typedef struct h_sb_B {
     HeroArrayHeader * f_items;
 } h_sb_B;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_sb_0B_retain(const h_sb_B *hero_v);
@@ -147,7 +149,7 @@ void h_main_main(void) { h_sa_A h0_inner = {0}; h_sa_A h1_outer = {0}; HERO_NODE
     t1 = hero_array_new(&h_sa_0A_desc, 1); t13 = h2_own2; h2_own2 = t1; hero_array_decref(t13); hero_array_incref(t1); t2 = (h_sb_B){.f_items = t1}; t14 = h3_own3; h3_own3 = t2; h_sb_0B_release(&t14); t3 = ((__INT64_TYPE__)4); h_sb_0B_retain(&t2); t4 = (h_sa_A){.f_b = t2, .f_n = t3}; t15 = h4_own4; h4_own4 = t4; h_sa_0A_release(&t15); t16 = h0_inner; h_sa_0A_retain(&t4); h0_inner = t4; h_sa_0A_release(&t16);
     t5 = h0_inner; t6 = h0_inner; t7 = hero_array_new(&h_sa_0A_desc, 2); hero_array_push_owned(&t7, &t5); hero_array_push_owned(&t7, &t6); t17 = h5_own5; h5_own5 = t7; hero_array_decref(t17); hero_array_incref(t7); t8 = (h_sb_B){.f_items = t7}; t18 = h6_own6; h6_own6 = t8; h_sb_0B_release(&t18); t9 = ((__INT64_TYPE__)1); h_sb_0B_retain(&t8); t10 = (h_sa_A){.f_b = t8, .f_n = t9}; t19 = h7_own7; h7_own7 = t10; h_sa_0A_release(&t19); t20 = h1_outer; h_sa_0A_retain(&t10); h1_outer = t10; h_sa_0A_release(&t20);
     t11 = h1_outer; t12 = h_sa_total(t11); hero_print_int(t12); hero_print_end();
-#line 151 "main.c"
+#line 153 "main.c"
     h_sa_0A_release(hero_slot_escape(&h0_inner));
     h_sa_0A_release(hero_slot_escape(&h1_outer));
     hero_array_release_at(&h2_own2);
@@ -162,7 +164,7 @@ void h_main_main(void) { h_sa_A h0_inner = {0}; h_sa_A h1_outer = {0}; HERO_NODE
 #line 9 "tests/golden/run/a-ring-of-modules-records-held-through-a-list.case/sa.hero"
 int64_t h_sa_total(h_sa_A h0_a) { HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG h_sb_B t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h0_a.f_b; t3 = h_sb_sum(t2); if (__builtin_add_overflow(t1, t3, &t4)) hero_panic_overflow_at("sa.hero", "sa.total", 10, 12); return t4;
-#line 166 "main.c"
+#line 168 "main.c"
 }
 
 #line 8 "tests/golden/run/a-ring-of-modules-records-held-through-a-list.case/sb.hero"
@@ -175,7 +177,7 @@ int64_t h_sb_sum(h_sb_B h0_b) { int64_t h1_t; HERO_NODEBUG HeroArrayHeader *h2_x
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("sb.hero", "sb.sum", 11, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 14
     t18 = h1_t;
-#line 179 "main.c"
+#line 181 "main.c"
     hero_array_release_at(&h2_xs0);
     h_sa_0A_release(hero_slot_escape(&h4_x));
     return t18;

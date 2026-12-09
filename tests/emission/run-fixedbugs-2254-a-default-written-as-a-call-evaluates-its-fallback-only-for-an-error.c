@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_5f58d2c3, "the call's fallback for a");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_5f58d2c4, "the call's fallback for b");
 HERO_STR_STATIC(hero_str_5867114a, "the dot's fallback for a");
 HERO_STR_STATIC(hero_str_5867114b, "the dot's fallback for b");
 
-#line 60 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
+#line 62 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -117,7 +119,7 @@ void h_fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror_mai
 int64_t h_fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror_noisy(HeroStr h0_label, int64_t h1_value) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_label; hero_print_str(t1); hero_print_end();
     t2 = h1_value; return t2;
-#line 121 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
+#line 123 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.hero"
@@ -127,7 +129,7 @@ void h_fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror_mai
     t17 = h0_m; t18 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.hero", "fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.main", 15, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t17, &t18, &hero_here); if (hero_found == ((void *)0)) { t19 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t19 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t19.hero_as.hero_ok, hero_found); } } t60 = h11_own11; h11_own11 = t19; h_0opt_e201354_release(&t60); t61 = h3_f1; h_0opt_e201354_retain(&t19); h3_f1 = t19; h_0opt_e201354_release(&t61); t20 = h3_f1; t21 = t20.hero_tag; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; if (t23) goto hero_bb4; else goto hero_bb5; hero_bb4: t24 = h3_f1; t25 = t24.hero_as.hero_ok; h4_r1 = t25; goto hero_bb6; hero_bb5: t26 = HERO_STR_LIT(hero_str_5f58d2c4); t27 = ((__INT64_TYPE__)9); t28 = h_fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror_noisy(t26, t27); h4_r1 = t28; goto hero_bb6; hero_bb6: t29 = h4_r1; hero_print_int(t29); hero_print_end();
     t30 = h0_m; t31 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.hero", "fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.main", 16, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t30, &t31, &hero_here); if (hero_found == ((void *)0)) { t32 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t32 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t32.hero_as.hero_ok, hero_found); } } t62 = h12_own12; h12_own12 = t32; h_0opt_e201354_release(&t62); t63 = h5_f2; h_0opt_e201354_retain(&t32); h5_f2 = t32; h_0opt_e201354_release(&t63); t33 = h5_f2; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb7; else goto hero_bb8; hero_bb7: t37 = h5_f2; t38 = t37.hero_as.hero_ok; h6_r2 = t38; goto hero_bb9; hero_bb8: t39 = HERO_STR_LIT(hero_str_5867114a); t40 = ((__INT64_TYPE__)9); t41 = h_fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror_noisy(t39, t40); h6_r2 = t41; goto hero_bb9; hero_bb9: t42 = h6_r2; hero_print_int(t42); hero_print_end();
     t43 = h0_m; t44 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.hero", "fixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error.main", 17, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t43, &t44, &hero_here); if (hero_found == ((void *)0)) { t45 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t45 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t45.hero_as.hero_ok, hero_found); } } t64 = h13_own13; h13_own13 = t45; h_0opt_e201354_release(&t64); t65 = h7_f3; h_0opt_e201354_retain(&t45); h7_f3 = t45; h_0opt_e201354_release(&t65); t46 = h7_f3; t47 = t46.hero_tag; t48 = ((__INT64_TYPE__)0); t49 = t47 == t48; if (t49) goto hero_bb10; else goto hero_bb11; hero_bb10: t50 = h7_f3; t51 = t50.hero_as.hero_ok; h8_r3 = t51; goto hero_bb12; hero_bb11: t52 = HERO_STR_LIT(hero_str_5867114b); t53 = ((__INT64_TYPE__)9); t54 = h_fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror_noisy(t52, t53); h8_r3 = t54; goto hero_bb12; hero_bb12: t55 = h8_r3; hero_print_int(t55); hero_print_end();
-#line 131 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
+#line 133 "fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror.c"
     hero_map_release_at(&h0_m);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_f1));

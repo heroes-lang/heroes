@@ -171,7 +171,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
@@ -272,7 +274,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2339thefunctioncallingtheextern
     struct heroes_held *const hero_big_h0_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.hero", "fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.inner", 13, 9}; t2 = heroes_held_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_make"); } h0_h = t2; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = h0_h.first; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_h); return t3;
-#line 276 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
+#line 278 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
 }
 #undef h0_h
 #undef t2
@@ -280,14 +282,14 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2339thefunctioncallingtheextern
 #line 16 "tests/golden/run/fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.hero"
 int64_t h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_outer(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_inner(); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.hero", "fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.outer", 17, 12); return t3;
-#line 284 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
+#line 286 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
 }
 
 #line 19 "tests/golden/run/fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.hero"
 void h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_outer(); hero_print_int(t2); hero_print_end(); return;
-#line 291 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
+#line 293 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller_0Held_eq: a partial record has no structural equality");

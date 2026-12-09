@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2c, ",");
 
-#line 55 "libraryrange.c"
+#line 57 "libraryrange.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "libraryrange.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "libraryrange.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -129,7 +131,7 @@ void h_libraryrange_main(void) { HeroArrayHeader * h0_xs = {0}; int64_t h1_total
     t34 = ((__INT64_TYPE__)0); t35 = ((__INT64_TYPE__)2); if (__builtin_sub_overflow(t34, t35, &t36)) hero_panic_overflow_at("library-range.hero", "library-range.main", 33, 36); t37 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"library-range.hero", "library-range.main", 33, 24}; t38 = h_library_range(t36, t37, &hero_here); } t59 = h8_own8; h8_own8 = t38; hero_array_decref(t59); t39 = h_libraryrange_map_str(t38); t60 = h9_own9; h9_own9 = t39; hero_array_decref(t60); t40 = HERO_STR_LIT(hero_str_2c); t41 = hero_str_join(t39, t40); t61 = h10_own10; h10_own10 = t41; hero_str_decref(t61); hero_print_str(t41); hero_print_end();
 #line 36
     t42 = ((__INT64_TYPE__)0); t43 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"library-range.hero", "library-range.main", 36, 16}; t44 = h_library_range(t42, t43, &hero_here); } t62 = h11_own11; h11_own11 = t44; hero_array_decref(t62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"library-range.hero", "library-range.main", 36, 11}; t45 = hero_array_sort_at(t44, &hero_here); } t63 = h12_own12; h12_own12 = t45; hero_array_decref(t63); t46 = ((__INT64_TYPE__)2); t47 = ((void)((t45 == ((void *)0) || t46 < 0 || t46 >= t45->len) ? hero_panic_index_at(t45, t46, "library-range.hero", "library-range.main", 36, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t45) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t45 + 1))[t46]); t48 = ((__INT64_TYPE__)0); t49 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"library-range.hero", "library-range.main", 36, 53}; t50 = h_library_range(t48, t49, &hero_here); } t64 = h13_own13; h13_own13 = t50; hero_array_decref(t64); t51 = ((__INT64_TYPE__)1); t52 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"library-range.hero", "library-range.main", 36, 47}; t53 = hero_array_slice_at(t50, t51, t52, &hero_here); } t65 = h14_own14; h14_own14 = t53; hero_array_decref(t65); t54 = ((void)(t53 == ((void *)0) ? ((void)hero_array_len(t53), hero_unreachable()) : (void)0), t53->len); hero_print_int(t47); hero_print_int(t54); hero_print_end();
-#line 133 "libraryrange.c"
+#line 135 "libraryrange.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h5_own5);
     hero_array_release_at(&h6_own6);
@@ -154,7 +156,7 @@ HeroArrayHeader * h_libraryrange_map_str(HeroArrayHeader * h0_xs) { HeroArrayHea
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("library-range.hero", "library-range.map_str", 41, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 44
     t18 = h1_out;
-#line 158 "libraryrange.c"
+#line 160 "libraryrange.c"
     hero_array_incref(t18);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -171,7 +173,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 175 "libraryrange.c"
+#line 177 "libraryrange.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

@@ -49,13 +49,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_efca7e2, "one ");
 HERO_STR_STATIC(hero_str_faa8c58, "two ");
 HERO_STR_STATIC(hero_str_78b60899, "the worker answered ");
 
-#line 59 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
+#line 61 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -163,7 +165,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_unwindaprogramhandingonlyt
 int64_t h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(int64_t h0_n) { hero_thread_guard("unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.body"); HeroArrayHeader * h1_words = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t2, t3, t4, t6, t7, t8, t14, t15, t16, t17; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *t9, *t10, *t18, *t19; HERO_NODEBUG int64_t t1, t5, t11, t12, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_efca7e2); t3 = hero_int_to_str(t1); t14 = h2_own2; h2_own2 = t3; hero_str_decref(t14); t4 = hero_str_concat(t2, t3); t15 = h3_own3; h3_own3 = t4; hero_str_decref(t15); t5 = h0_n; t6 = HERO_STR_LIT(hero_str_faa8c58); t7 = hero_int_to_str(t5); t16 = h4_own4; h4_own4 = t7; hero_str_decref(t16); t8 = hero_str_concat(t6, t7); t17 = h5_own5; h5_own5 = t8; hero_str_decref(t17); t9 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t9, &t4); hero_array_push_owned(&t9, &t8); t18 = h6_own6; h6_own6 = t9; hero_array_decref(t18); t19 = h1_words; hero_array_incref(t9); h1_words = t9; hero_array_decref(t19);
     t10 = h1_words; t11 = ((void)(t10 == ((void *)0) ? ((void)hero_array_len(t10), hero_unreachable()) : (void)0), t10->len); t12 = h0_n; if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.hero", "unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.body", 16, 12);
-#line 167 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
+#line 169 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
     hero_array_release_at(&h1_words);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -193,7 +195,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_main(void) { int64_t h0_worker; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t5, t6; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body; t2 = ((__INT64_TYPE__)40); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.hero", "unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.main", 19, 14}; t3 = hero_ccd_h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_worker = t3;
     t4 = HERO_STR_LIT(hero_str_78b60899); t5 = h0_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.hero", "unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.main", 20, 35}; t6 = hero_ccd_h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_hero_thread_join(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); return;
-#line 197 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
+#line 199 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "abortcallsafunctioninlinedintomain.c"
+#line 57 "abortcallsafunctioninlinedintomain.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "abortcallsafunctioninlinedintomain.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "abortcallsafunctioninlinedintomain.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -111,7 +113,7 @@ void h_abortcallsafunctioninlinedintomain_main(void);
 #line 10 "tests/golden/run/abort-calls-a-function-inlined-into-main.hero"
 int64_t h_abortcallsafunctioninlinedintomain_ratio(int64_t h0_total, int64_t h1_parts) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_total; t2 = h1_parts; if (t2 == 0) hero_panic_at("division by zero", "abort-calls-a-function-inlined-into-main.hero", "abort-calls-a-function-inlined-into-main.ratio", 11, 12); if (t1 == (-__INT64_MAX__ - 1) && t2 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("abort-calls-a-function-inlined-into-main.hero", "abort-calls-a-function-inlined-into-main.ratio", 11, 12); t3 = t1 / t2; return t3;
-#line 115 "abortcallsafunctioninlinedintomain.c"
+#line 117 "abortcallsafunctioninlinedintomain.c"
 }
 
 #line 13 "tests/golden/run/abort-calls-a-function-inlined-into-main.hero"
@@ -124,7 +126,7 @@ void h_abortcallsafunctioninlinedintomain_main(void) { int64_t h0_parts; HERO_NO
     t9 = h0_parts; t10 = ((__INT64_TYPE__)3); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("abort-calls-a-function-inlined-into-main.hero", "abort-calls-a-function-inlined-into-main.main", 19, 17); h0_parts = t11; goto hero_bb1; hero_bb3:
 #line 21
     t12 = ((__INT64_TYPE__)12); t13 = h0_parts; t14 = h_abortcallsafunctioninlinedintomain_ratio(t12, t13); hero_print_int(t14); hero_print_end(); return;
-#line 128 "abortcallsafunctioninlinedintomain.c"
+#line 130 "abortcallsafunctioninlinedintomain.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_77, "w");
 HERO_STR_STATIC(hero_str_2d, "-");
@@ -68,7 +70,7 @@ HERO_STR_STATIC(hero_str_7c237ecb, "seen[reply.round].is_err()");
 HERO_STR_STATIC(hero_str_48778a8f, "served ");
 HERO_STR_STATIC(hero_str_195f498f, " checked ");
 
-#line 72 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 74 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
 typedef struct h_threadsrecordsstringsandmapscrosswholethroughmailboxes_Item {
     HeroStr f_name;
     HeroArrayHeader * f_parts;
@@ -174,9 +176,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 180 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 182 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_threadsrecordsstringsandmapscrosswholethroughmailboxes_0Item_retain(const h_threadsrecordsstringsandmapscrosswholethroughmailboxes_Item *hero_v);
@@ -328,7 +330,7 @@ h_threadsrecordsstringsandmapscrosswholethroughmailboxes_Item h_threadsrecordsst
     t34 = h4_k; t35 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.item_of", 41, 13); h4_k = t36; goto hero_bb1; hero_bb3:
 #line 43
     t37 = h0_round; t38 = HERO_STR_LIT(hero_str_42c59bf7); t39 = hero_int_to_str(t37); t58 = h15_own15; h15_own15 = t39; hero_str_decref(t58); t40 = hero_str_concat(t38, t39); t59 = h16_own16; h16_own16 = t40; hero_str_decref(t59); t41 = h1_words; t42 = h2_weights; t43 = h3_rows; hero_str_incref(t40); hero_array_incref(t41); hero_map_incref(t42); hero_array_incref(t43); t44 = (h_threadsrecordsstringsandmapscrosswholethroughmailboxes_Item){.f_name = t40, .f_parts = t41, .f_weights = t42, .f_nested = t43}; t60 = h17_own17; h17_own17 = t44; h_threadsrecordsstringsandmapscrosswholethroughmailboxes_0Item_release(&t60);
-#line 332 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 334 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     h_threadsrecordsstringsandmapscrosswholethroughmailboxes_0Item_retain(&t44);
     hero_array_release_at(&h1_words);
     hero_map_release_at(&h2_weights);
@@ -361,7 +363,7 @@ h_0opt_e201354 h_threadsrecordsstringsandmapscrosswholethroughmailboxes_sum_of(h
     t28 = h1_total; t29 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t28}; t35 = h8_own8; h8_own8 = t29; h_0opt_e201354_release(&t35); h6_ret0 = t29; goto hero_bb7; hero_bb5:
 #line 49
     t22 = h5_f0; t23 = t22.hero_as.hero_ok; if (__builtin_add_overflow(t11, t23, &t24)) hero_panic_overflow_at("threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.sum_of", 49, 17); h1_total = t24; goto hero_bb3; hero_bb6: t19 = h5_f0; t20 = t19.hero_as.hero_err; hero_failure_retain(&t20); t21 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t20}; t36 = h9_own9; h9_own9 = t21; h_0opt_e201354_release(&t36); h6_ret0 = t21; goto hero_bb7; hero_bb7:
-#line 365 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 367 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     t30 = h6_ret0;
     h_0opt_e201354_retain(&t30);
     hero_array_release_at(&h2_xs0);
@@ -382,7 +384,7 @@ int64_t h_threadsrecordsstringsandmapscrosswholethroughmailboxes_serve(h_threads
     t4 = h0_start.f_inbox; t5 = ((__INT64_TYPE__)60000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.serve", 58, 15}; t6 = *(h_0opt_39687e35 *)__builtin_memset(&t6, 0, sizeof t6); t6.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t4, &t6.hero_as.hero_ok, t5, &hero_here); if (hero_answer != 0) t6 = (h_0opt_39687e35){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t56 = h10_own10; h10_own10 = t6; h_0opt_39687e35_release(&t56); t57 = h3_s0; h_0opt_39687e35_retain(&t6); h3_s0 = t6; h_0opt_39687e35_release(&t57); t7 = h3_s0; t8 = t7.hero_tag; switch (t8) { case 0: goto hero_bb5; case 1: goto hero_bb6; default: hero_unreachable(); } hero_bb3:
 #line 72
     t55 = h1_served;
-#line 386 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 388 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     h_0opt_39687e35_release(hero_slot_escape(&h3_s0));
     h_threadsrecordsstringsandmapscrosswholethroughmailboxes_0Msg_release(hero_slot_escape(&h4_msg));
     h_threadsrecordsstringsandmapscrosswholethroughmailboxes_0Msg_release(hero_slot_escape(&h5_s1));
@@ -422,7 +424,7 @@ hero_bb5:
     t44 = h1_served; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.serve", 66, 34); h1_served = t46; goto hero_bb7; hero_bb11:
 #line 65
     t40 = h8_f0; t41 = t40.hero_as.hero_err;
-#line 426 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 428 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t41, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.serve", 65, 25);
     hero_unreachable();
 }
@@ -448,7 +450,7 @@ void h_threadsrecordsstringsandmapscrosswholethroughmailboxes_main(void) { int64
     t29 = h5_who; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 86, 15); h5_who = t31; goto hero_bb1; hero_bb5:
 #line 85
     t24 = h7_f0; t25 = t24.hero_as.hero_err;
-#line 452 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 454 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t25, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 85, 32);
     hero_unreachable();
 hero_bb6:
@@ -464,7 +466,7 @@ hero_bb6:
     t61 = h8_round; t62 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t61, t62, &t63)) hero_panic_overflow_at("threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 98, 17); h8_round = t63; goto hero_bb6; hero_bb10:
 #line 93
     t54 = h10_f1; t55 = t54.hero_as.hero_err;
-#line 468 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 470 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t55, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 93, 9);
     hero_unreachable();
 hero_bb11:
@@ -479,7 +481,7 @@ hero_bb11:
     t82 = HERO_STR_LIT(hero_str_2b50373e); t83 = h14_reply.f_item.f_name; t84 = h15_expected.f_name; t85 = hero_str_eq(t83, t84); t253 = h16_assert0; hero_str_incref(t83); h16_assert0 = t83; hero_str_decref(t253); t254 = h17_assert1; hero_str_incref(t84); h17_assert1 = t84; hero_str_decref(t254); if (t85) goto hero_bb16; else goto hero_bb17; hero_bb15:
 #line 104
     t76 = h13_f2; t77 = t76.hero_as.hero_err;
-#line 483 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 485 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t77, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 104, 17);
     hero_unreachable();
 hero_bb16:
@@ -487,13 +489,13 @@ hero_bb16:
     t88 = HERO_STR_LIT(hero_str_5fb102b6); t89 = h14_reply.f_item.f_parts; t90 = ((void)(t89 == ((void *)0) ? ((void)hero_array_len(t89), hero_unreachable()) : (void)0), t89->len); t91 = ((__INT64_TYPE__)5); t92 = t90 == t91; if (t92) goto hero_bb18; else goto hero_bb19; hero_bb17:
 #line 106
     t86 = h16_assert0; t87 = h17_assert1;
-#line 491 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 493 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t82, hero_show_str, &t86, &t87, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 106, 16);
     hero_unreachable();
 hero_bb18:
 #line 108 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t93 = HERO_STR_LIT(hero_str_7dd08a64); t94 = h14_reply.f_item.f_parts; t95 = ((__INT64_TYPE__)4); t96 = ((void)((t94 == ((void *)0) || t95 < 0 || t95 >= t94->len) ? hero_panic_index_at(t94, t95, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 108, 16) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t94) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t94 + 1))[t95]); t97 = h14_reply.f_who; t98 = HERO_STR_LIT(hero_str_39c71bff); t99 = hero_int_to_str(t97); t255 = h51_own51; h51_own51 = t99; hero_str_decref(t255); t100 = hero_str_concat(t98, t99); t256 = h52_own52; h52_own52 = t100; hero_str_decref(t256); t101 = hero_str_eq(t96, t100); t257 = h18_assert2; hero_str_incref(t96); h18_assert2 = t96; hero_str_decref(t257); t258 = h19_assert3; hero_str_incref(t100); h19_assert3 = t100; hero_str_decref(t258); if (t101) goto hero_bb20; else goto hero_bb21; hero_bb19:
-#line 497 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 499 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t88, hero_show_i64, &t90, &t91, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 107, 16);
     hero_unreachable();
 hero_bb20:
@@ -501,19 +503,19 @@ hero_bb20:
     t104 = HERO_STR_LIT(hero_str_24e0a435); t105 = h14_reply.f_item.f_weights; t106 = h14_reply.f_who; t107 = HERO_STR_LIT(hero_str_19e77d); t108 = hero_int_to_str(t106); t259 = h53_own53; h53_own53 = t108; hero_str_decref(t259); t109 = hero_str_concat(t107, t108); t260 = h54_own54; h54_own54 = t109; hero_str_decref(t260); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 109, 16}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t105, &t109, &hero_here); if (hero_found == ((void *)0)) { t110 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t110 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t110.hero_as.hero_ok, hero_found); } } t261 = h55_own55; h55_own55 = t110; h_0opt_e201354_release(&t261); t262 = h20_f3; h_0opt_e201354_retain(&t110); h20_f3 = t110; h_0opt_e201354_release(&t262); t111 = h20_f3; t112 = t111.hero_tag; t113 = ((__INT64_TYPE__)0); t114 = t112 == t113; if (t114) goto hero_bb22; else goto hero_bb23; hero_bb21:
 #line 108
     t102 = h18_assert2; t103 = h19_assert3;
-#line 505 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 507 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t93, hero_show_str, &t102, &t103, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 108, 16);
     hero_unreachable();
 hero_bb22:
 #line 109 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t117 = h20_f3; t118 = t117.hero_as.hero_ok; t119 = h14_reply.f_who; t120 = t118 == t119; if (t120) goto hero_bb24; else goto hero_bb25; hero_bb23: t115 = h20_f3; t116 = t115.hero_as.hero_err;
-#line 511 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 513 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t116, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 109, 16);
     hero_unreachable();
 hero_bb24:
 #line 110 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t121 = HERO_STR_LIT(hero_str_6c3645d5); t122 = h14_reply.f_item.f_nested; t123 = h15_expected.f_nested; t124 = hero_array_eq(t122, t123); t263 = h21_assert4; hero_array_incref(t122); h21_assert4 = t122; hero_array_decref(t263); t264 = h22_assert5; hero_array_incref(t123); h22_assert5 = t123; hero_array_decref(t264); if (t124) goto hero_bb26; else goto hero_bb27; hero_bb25:
-#line 517 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 519 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t104, hero_show_i64, &t118, &t119, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 109, 16);
     hero_unreachable();
 hero_bb26:
@@ -521,38 +523,38 @@ hero_bb26:
     t127 = HERO_STR_LIT(hero_str_7606537c); t128 = h14_reply.f_sum; t265 = h23_f4; h_0opt_e201354_retain(&t128); h23_f4 = t128; h_0opt_e201354_release(&t265); t129 = h23_f4; t130 = t129.hero_tag; t131 = ((__INT64_TYPE__)0); t132 = t130 == t131; if (t132) goto hero_bb28; else goto hero_bb29; hero_bb27:
 #line 110
     t125 = h21_assert4; t126 = h22_assert5;
-#line 525 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 527 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t121, h_0show_5df176b8, &t125, &t126, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 110, 16);
     hero_unreachable();
 hero_bb28:
 #line 111 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t135 = h23_f4; t136 = t135.hero_as.hero_ok; t137 = h15_expected; t138 = h_threadsrecordsstringsandmapscrosswholethroughmailboxes_sum_of(t137); t266 = h56_own56; h56_own56 = t138; h_0opt_e201354_release(&t266); t267 = h24_f5; h_0opt_e201354_retain(&t138); h24_f5 = t138; h_0opt_e201354_release(&t267); t139 = h24_f5; t140 = t139.hero_tag; t141 = ((__INT64_TYPE__)0); t142 = t140 == t141; if (t142) goto hero_bb30; else goto hero_bb31; hero_bb29: t133 = h23_f4; t134 = t133.hero_as.hero_err;
-#line 531 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 533 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t134, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 111, 16);
     hero_unreachable();
 hero_bb30:
 #line 111 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t145 = h24_f5; t146 = t145.hero_as.hero_ok; t147 = t136 == t146; if (t147) goto hero_bb32; else goto hero_bb33; hero_bb31: t143 = h24_f5; t144 = t143.hero_as.hero_err;
-#line 537 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 539 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t144, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 111, 36);
     hero_unreachable();
 hero_bb32:
 #line 112 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t148 = HERO_STR_LIT(hero_str_1eadeb35); t149 = h14_reply.f_round; t150 = h0_threads; if (t150 == 0) hero_panic_at("division by zero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 112, 16); if (t149 == (-__INT64_MAX__ - 1) && t150 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 112, 16); t151 = t149 % t150; t152 = h14_reply.f_who; t153 = t151 == t152; if (t153) goto hero_bb34; else goto hero_bb35; hero_bb33:
-#line 543 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 545 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t127, hero_show_i64, &t136, &t146, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 111, 16);
     hero_unreachable();
 hero_bb34:
 #line 113 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t154 = HERO_STR_LIT(hero_str_7c237ecb); t155 = h12_seen; t156 = h14_reply.f_round; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 113, 16}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t155, &t156, &hero_here); if (hero_found == ((void *)0)) { t157 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t157 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_bool)(&t157.hero_as.hero_ok, hero_found); } } t268 = h57_own57; h57_own57 = t157; h_0opt_473cb9ae_release(&t268); t269 = h25_f6; h_0opt_473cb9ae_retain(&t157); h25_f6 = t157; h_0opt_473cb9ae_release(&t269); t158 = h25_f6; t159 = t158.hero_tag; t160 = ((__INT64_TYPE__)1); t161 = t159 == t160; if (t161) goto hero_bb36; else goto hero_bb37; hero_bb35:
-#line 549 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 551 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_shown_at(t148, hero_show_i64, &t151, &t152, 1, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 112, 16);
     hero_unreachable();
 hero_bb36:
 #line 114 "tests/golden/run/threads-records-strings-and-maps-cross-whole-through-mailboxes.hero"
     t162 = h14_reply.f_round; t163 = true; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 114, 9}; hero_map_set_at(&(h12_seen), &t162, &t163, &hero_here); }
     t164 = h11_checked; t165 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t164, t165, &t166)) hero_panic_overflow_at("threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 115, 19); h11_checked = t166; goto hero_bb11; hero_bb37:
-#line 556 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 558 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_assert_at(t154, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 113, 16);
     hero_unreachable();
 hero_bb38:
@@ -567,7 +569,7 @@ hero_bb38:
     t191 = h4_started; t274 = h31_xs1; hero_array_incref(t191); h31_xs1 = t191; hero_array_decref(t274); t192 = ((__INT64_TYPE__)0); h32_i1 = t192; goto hero_bb44; hero_bb42:
 #line 118
     goto hero_bb40; hero_bb43: t183 = h29_f7; t184 = t183.hero_as.hero_err;
-#line 571 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 573 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_panic_must_at(t184, "threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 118, 9);
     hero_unreachable();
 hero_bb44:
@@ -584,7 +586,7 @@ hero_bb44:
 #line 128
     t220 = h2_replies; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-records-strings-and-maps-cross-whole-through-mailboxes.hero", "threads-records-strings-and-maps-cross-whole-through-mailboxes.main", 128, 5}; hero_mail_close(t220, &hero_here); }
     t221 = HERO_STR_LIT(hero_str_48778a8f); t222 = h30_served; t223 = HERO_STR_LIT(hero_str_195f498f); t224 = h11_checked; hero_print_str(t221); hero_print_int(t222); hero_print_str(t223); hero_print_int(t224); hero_print_end();
-#line 588 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
+#line 590 "threadsrecordsstringsandmapscrosswholethroughmailboxes.c"
     hero_mail_release_at(&h2_replies);
     hero_array_release_at(&h3_inboxes);
     hero_array_release_at(&h4_started);

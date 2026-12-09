@@ -181,7 +181,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_36efb128, "the program starts with the interrupt at its default: ");
 HERO_STR_STATIC(hero_str_64d754d7, "the stop is caught: ");
@@ -190,7 +192,7 @@ HERO_STR_STATIC(hero_str_19ccb3a1, "a first interrupt comes after the asked stop
 HERO_STR_STATIC(hero_str_1d571a53, "the program went on; a second interrupt comes");
 HERO_STR_STATIC(hero_str_34043d4f, "the second interrupt was survived: ");
 
-#line 194 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 196 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -241,9 +243,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 247 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 249 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -264,7 +266,7 @@ void h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_main(vo
 
 #line 18 "tests/golden/run/the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero"
 int64_t h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP_INTERRUPT(void) {
-#line 268 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 270 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -276,7 +278,7 @@ int64_t h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero"
     return STOP_INTERRUPT;
-#line 280 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 282 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -302,7 +304,7 @@ void h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_main(vo
     t21 = HERO_STR_LIT(hero_str_1d571a53); hero_print_str(t21); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 30, 5}; (void)stop_flush(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_flush"); }
     t22 = h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP_INTERRUPT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 31, 49}; t23 = stop_send_now(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_send_now"); } t24 = HERO_STR_LIT(hero_str_34043d4f); t25 = hero_int_to_str(t23); t35 = h8_own8; h8_own8 = t25; hero_str_decref(t35); t26 = hero_str_concat(t24, t25); t36 = h9_own9; h9_own9 = t26; hero_str_decref(t36); hero_print_str(t26); hero_print_end();
-#line 306 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 308 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

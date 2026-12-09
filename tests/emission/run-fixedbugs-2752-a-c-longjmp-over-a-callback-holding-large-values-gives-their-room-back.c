@@ -161,12 +161,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43c1a33f, "jumped, sum ");
 HERO_STR_STATIC(hero_str_757fdd4b, " main holds ");
 
-#line 170 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 172 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 {
     int64_t f_x;
@@ -277,9 +279,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 283 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 285 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_0E0_eq(const h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 *hero_a, const h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 *hero_b);
@@ -394,7 +396,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752aclongjmpoveracallbackholdi
     t39 = h5_v4; t40 = h5_v4; t41 = h5_v4; t42 = h5_v4; t43 = h5_v4; t44 = h5_v4; t45 = h5_v4; t46 = h5_v4; t47 = *(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E5 *)__builtin_memset(&t47, 0, sizeof t47); t47.f_a = t39; t47.f_b = t40; t47.f_c = t41; t47.f_d = t42; t47.f_e = t43; t47.f_f = t44; t47.f_g = t45; t47.f_h = t46; h6_v5 = t47;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.body", 81, 5}; (void)hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t48 = h6_v5.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h6_v5); hero_frame_give(hero_big_h5_v4); return t48;
-#line 398 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 400 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 }
 #undef h5_v4
 #undef h6_v5
@@ -446,7 +448,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752aclongjmpoveracallbackholdingl
     t49 = h7_i0; t50 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t49, t50, &t51)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 9); h7_i0 = t51; goto hero_bb1; hero_bb4:
 #line 95
     t52 = HERO_STR_LIT(hero_str_43c1a33f); t53 = h5_total; t54 = HERO_STR_LIT(hero_str_757fdd4b); t55 = h4_w4.f_a.f_a.f_a.f_a.f_x; hero_print_str(t52); hero_print_int(t53); hero_print_str(t54); hero_print_int(t55); hero_print_end(); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h4_w4); return;
-#line 450 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 452 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 }
 #undef h4_w4
 #undef t38

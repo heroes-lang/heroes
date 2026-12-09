@@ -178,7 +178,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -231,9 +233,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 237 "fixedbugs151anarmaswideasapackedunioncompared.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 239 "fixedbugs151anarmaswideasapackedunioncompared.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs151anarmaswideasapackedunioncompared_0PK_eq(const PK *hero_a, const PK *hero_b);
@@ -256,7 +258,7 @@ void h_fixedbugs151anarmaswideasapackedunioncompared_main(void);
 #line 13 "tests/golden/run/fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.hero"
 void h_fixedbugs151anarmaswideasapackedunioncompared_main(void) { HERO_NODEBUG uint8_t t1, t3, t7, t9; HERO_NODEBUG PK t2, t4, t8, t10; HERO_NODEBUG _Bool t5, t11; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.hero", "fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.main", 14, 11}; t2 = make_pk(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_pk"); } t3 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.hero", "fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.main", 14, 31}; t4 = make_pk(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_pk"); } t5 = h_fixedbugs151anarmaswideasapackedunioncompared_0PK_eq(&t2, &t4); t6 = HERO_STR_LIT(hero_str_20); t7 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.hero", "fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.main", 14, 54}; t8 = make_pk(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_pk"); } t9 = ((__UINT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.hero", "fixedbugs-151-an-arm-as-wide-as-a-packed-union-compared.main", 14, 74}; t10 = make_pk(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_pk"); } t11 = h_fixedbugs151anarmaswideasapackedunioncompared_0PK_eq(&t8, &t10); hero_print_bool(t5); hero_print_str(t6); hero_print_bool(t11); hero_print_end(); return;
-#line 260 "fixedbugs151anarmaswideasapackedunioncompared.c"
+#line 262 "fixedbugs151anarmaswideasapackedunioncompared.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151anarmaswideasapackedunioncompared_0PK_eq(const PK *hero_a, const PK *hero_b) {
     if (!(hero_a->k == hero_b->k)) return false;

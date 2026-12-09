@@ -180,7 +180,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_0Nested_eq(const struct fixedbugs_2385_nested *hero_a, const struct fixedbugs_2385_nested *hero_b);
@@ -320,7 +322,7 @@ __attribute__((__noinline__)) void h_fixedbugs2385astraddlingbitfieldinanestedre
     h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held *const hero_big_h0_h = (h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held *)hero_frame_take(sizeof(h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held)); HERO_NODEBUG struct fixedbugs_2385_nested *const hero_big_t1 = (struct fixedbugs_2385_nested *)hero_frame_take(sizeof(struct fixedbugs_2385_nested)); HERO_NODEBUG int64_t t2, t4, t6; HERO_NODEBUG h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held *const hero_big_t3 = (h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held *)hero_frame_take(sizeof(h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held)); HERO_NODEBUG HeroStr t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value.hero", "fixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value.main", 17, 26}; t1 = fixedbugs_2385_mk_nested(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2385_mk_nested"); } t2 = ((__INT64_TYPE__)1); t3 = *(h_fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue_Held *)__builtin_memset(&t3, 0, sizeof t3); t3.f_one = t1; t3.f_n = t2; h0_h = t3;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value.hero", "fixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value.main", 18, 11}; hero_pad_fill(&h0_h.f_one, sizeof(struct fixedbugs_2385_nested), 1, hero_pad_g_0, hero_pad_n_0); hero_pad_clear(&h0_h.f_one, sizeof(struct fixedbugs_2385_nested), 1, hero_pad_m_0, hero_pad_mn_0); t4 = fixedbugs_2385_check_nested(&h0_h.f_one); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2385_check_nested"); } t5 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value.hero", "fixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value.main", 18, 53}; hero_pad_fill(&h0_h.f_one, sizeof(struct fixedbugs_2385_nested), 1, hero_pad_g_0, hero_pad_n_0); hero_pad_clear(&h0_h.f_one, sizeof(struct fixedbugs_2385_nested), 1, hero_pad_m_0, hero_pad_mn_0); t6 = fixedbugs_2385_nested_value(&h0_h.f_one); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2385_nested_value"); } hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_h); return;
-#line 324 "fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue.c"
+#line 326 "fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue.c"
 }
 #undef h0_h
 #undef t1

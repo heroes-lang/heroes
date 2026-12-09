@@ -197,7 +197,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -249,9 +251,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 255 "ffiaconstructionnamesonearmofeachunion.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 257 "ffiaconstructionnamesonearmofeachunion.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_ffiaconstructionnamesonearmofeachunion_0SA_eq(const SA *hero_a, const SA *hero_b);
@@ -301,7 +303,7 @@ void h_ffiaconstructionnamesonearmofeachunion_main(void) { SA h0_s; SA h1_t; SA 
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 28, 9}; t11 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h2_a = t11; hero_pad_fill(&h2_a, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 29, 9}; t12 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h3_b = t12; hero_pad_fill(&h3_b, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t13 = h2_a.kind; t14 = h3_b.kind; t15 = t13 == t14; h5_b1 = t15; if (t15) goto hero_bb1; else goto hero_bb2; hero_bb1: t16 = h2_a.i; t17 = h3_b.i; t18 = t16 == t17; h5_b1 = t18; goto hero_bb2; hero_bb2: t19 = h5_b1; h4_b0 = t19; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb3: t20 = h2_a.x; t21 = h3_b.x; t22 = t20 == t21; h4_b0 = t22; goto hero_bb4; hero_bb4: t23 = h4_b0; hero_print_bool(t23); hero_print_end(); return;
-#line 305 "ffiaconstructionnamesonearmofeachunion.c"
+#line 307 "ffiaconstructionnamesonearmofeachunion.c"
 }
 HERO_TU_LOCAL _Bool h_ffiaconstructionnamesonearmofeachunion_0SA_eq(const SA *hero_a, const SA *hero_b) {
     if (!(hero_a->kind == hero_b->kind)) return false;

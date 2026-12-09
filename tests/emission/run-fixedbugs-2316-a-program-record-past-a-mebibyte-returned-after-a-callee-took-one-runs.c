@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
+#line 55 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 typedef struct h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 {
     int64_t f_x;
 } h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0;
@@ -155,9 +157,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 161 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 163 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_b);
@@ -202,7 +204,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2316aprogramrecordpastamebibyte
     h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_h1_e = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_t2 = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_fill(&t2, t1); h1_e = t2;
     t3 = h1_e.f_a.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_e); return t3;
-#line 206 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
+#line 208 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h1_e
 #undef t2
@@ -260,7 +262,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316aprogramrecordpastamebibyteret
     t30 = h4_e3; t31 = h4_e3; t32 = h4_e3; t33 = h4_e3; t34 = h4_e3; t35 = h4_e3; t36 = h4_e3; t37 = h4_e3; t38 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; h5_e4 = t38;
     t39 = h5_e4; t40 = h5_e4; t41 = h5_e4; t42 = h5_e4; t43 = h5_e4; t44 = h5_e4; t45 = h5_e4; t46 = h5_e4; t47 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *)__builtin_memset(&t47, 0, sizeof t47); t47.f_a = t39; t47.f_b = t40; t47.f_c = t41; t47.f_d = t42; t47.f_e = t43; t47.f_f = t44; t47.f_g = t45; t47.f_h = t46; h6_e5 = t47;
     t48 = h6_e5; t49 = h6_e5; t50 = h6_e5; t51 = h6_e5; t52 = h6_e5; t53 = h6_e5; t54 = h6_e5; t55 = h6_e5; t56 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)__builtin_memset(&t56, 0, sizeof t56); t56.f_a = t48; t56.f_b = t49; t56.f_c = t50; t56.f_d = t51; t56.f_e = t52; t56.f_f = t53; t56.f_g = t54; t56.f_h = t55; if (hero_out != ((void *)0)) *hero_out = t56; hero_frame_give(hero_big_t56); hero_frame_give(hero_big_t55); hero_frame_give(hero_big_t54); hero_frame_give(hero_big_t53); hero_frame_give(hero_big_t52); hero_frame_give(hero_big_t51); hero_frame_give(hero_big_t50); hero_frame_give(hero_big_t49); hero_frame_give(hero_big_t48); hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h6_e5); hero_frame_give(hero_big_h5_e4); return;
-#line 264 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
+#line 266 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h5_e4
 #undef h6_e5
@@ -297,7 +299,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316aprogramrecordpastamebibyteret
     t1 = h0_n; h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_fill(&t2, t1); h1_out = t2;
     t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs.hero", "fixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs.make", 87, 21); t6 = h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_helper(t5); hero_print_int(t6); hero_print_end();
     t7 = h1_out; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_out); return;
-#line 301 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
+#line 303 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h1_out
 #undef t2
@@ -313,7 +315,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316aprogramrecordpastamebibyteret
     h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_h0_e = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_t2 = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_make(&t2, t1); h0_e = t2;
     t3 = h0_e.f_h.f_h.f_h.f_h.f_h.f_h.f_x; hero_print_int(t3); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_e); return;
-#line 317 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
+#line 319 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h0_e
 #undef t2

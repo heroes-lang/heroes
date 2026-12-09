@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 55 "main.c"
+#line 57 "main.c"
 typedef struct h_main_Value {
     int64_t f_n;
 } h_main_Value;
@@ -112,9 +114,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 118 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 120 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Value_eq(const h_main_Value *hero_a, const h_main_Value *hero_b);
@@ -153,37 +155,37 @@ HERO_TU_LOCAL h_main_Value h_main_0call_5031d5ba(h_0fn_727a9ce6 h0_f, h_third_Va
 #line 16 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 h_third_Value h_main_abc(h_main_Value h0_a, h_other_Value h1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG h_third_Value t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h1_b.f_n; t3 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.abc", 17, 33); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("main.hero", "main.abc", 17, 27); t6 = (h_third_Value){.f_n = t5}; return t6;
-#line 157 "main.c"
+#line 159 "main.c"
 }
 
 #line 19 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 h_other_Value h_main_acb(h_main_Value h0_a, h_third_Value h1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG h_other_Value t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h1_b.f_n; t3 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.acb", 20, 33); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("main.hero", "main.acb", 20, 27); t6 = (h_other_Value){.f_n = t5}; return t6;
-#line 163 "main.c"
+#line 165 "main.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 h_third_Value h_main_bac(h_other_Value h0_a, h_main_Value h1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG h_third_Value t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h1_b.f_n; t3 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.bac", 23, 33); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("main.hero", "main.bac", 23, 27); t6 = (h_third_Value){.f_n = t5}; return t6;
-#line 169 "main.c"
+#line 171 "main.c"
 }
 
 #line 25 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 h_main_Value h_main_bca(h_other_Value h0_a, h_third_Value h1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG h_main_Value t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h1_b.f_n; t3 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.bca", 26, 27); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("main.hero", "main.bca", 26, 21); t6 = (h_main_Value){.f_n = t5}; return t6;
-#line 175 "main.c"
+#line 177 "main.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 h_other_Value h_main_cab(h_third_Value h0_a, h_main_Value h1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG h_other_Value t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h1_b.f_n; t3 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.cab", 29, 33); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("main.hero", "main.cab", 29, 27); t6 = (h_other_Value){.f_n = t5}; return t6;
-#line 181 "main.c"
+#line 183 "main.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 h_main_Value h_main_cba(h_third_Value h0_a, h_other_Value h1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG h_main_Value t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_n; t2 = h1_b.f_n; t3 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.cba", 32, 27); if (__builtin_add_overflow(t1, t4, &t5)) hero_panic_overflow_at("main.hero", "main.cba", 32, 21); t6 = (h_main_Value){.f_n = t5}; return t6;
-#line 187 "main.c"
+#line 189 "main.c"
 }
 
 #line 37 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
@@ -193,43 +195,43 @@ void h_main_main(void) { h_main_Value h0_m; h_other_Value h1_o; h_third_Value h2
     t5 = ((__INT64_TYPE__)3); t6 = (h_third_Value){.f_n = t5}; h2_t = t6;
     t7 = h_main_abc; t8 = h0_m; t9 = h1_o; t10 = h_main_0call_785b8477(t7, t8, t9); t11 = t10.f_n; t12 = HERO_STR_LIT(hero_str_20); t13 = h_main_acb; t14 = h0_m; t15 = h2_t; t16 = h_main_0call_7204be29(t13, t14, t15); t17 = t16.f_n; t18 = HERO_STR_LIT(hero_str_20); t19 = h_main_bac; t20 = h1_o; t21 = h0_m; t22 = h_main_0call_62fdeccc(t19, t20, t21); t23 = t22.f_n; hero_print_int(t11); hero_print_str(t12); hero_print_int(t17); hero_print_str(t18); hero_print_int(t23); hero_print_end();
     t24 = h_main_bca; t25 = h1_o; t26 = h2_t; t27 = h_main_0call_65fe7a59(t24, t25, t26); t28 = t27.f_n; t29 = HERO_STR_LIT(hero_str_20); t30 = h_main_cab; t31 = h2_t; t32 = h0_m; t33 = h_main_0call_4e8c7bb8(t30, t31, t32); t34 = t33.f_n; t35 = HERO_STR_LIT(hero_str_20); t36 = h_main_cba; t37 = h2_t; t38 = h1_o; t39 = h_main_0call_5031d5ba(t36, t37, t38); t40 = t39.f_n; hero_print_int(t28); hero_print_str(t29); hero_print_int(t34); hero_print_str(t35); hero_print_int(t40); hero_print_end(); return;
-#line 197 "main.c"
+#line 199 "main.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 /* call<Value, Value, Value> */ HERO_TU_LOCAL h_third_Value h_main_0call_785b8477(h_0fn_1aa44ba4 h0_f, h_main_Value h1_x, h_other_Value h2_y) { HERO_NODEBUG h_0fn_1aa44ba4 t1; HERO_NODEBUG h_main_Value t2; HERO_NODEBUG h_other_Value t3; HERO_NODEBUG h_third_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = h2_y; t4 = t1(t2, t3); return t4;
-#line 203 "main.c"
+#line 205 "main.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 /* call<Value, Value, Value> */ HERO_TU_LOCAL h_other_Value h_main_0call_7204be29(h_0fn_144d8556 h0_f, h_main_Value h1_x, h_third_Value h2_y) { HERO_NODEBUG h_0fn_144d8556 t1; HERO_NODEBUG h_main_Value t2; HERO_NODEBUG h_third_Value t3; HERO_NODEBUG h_other_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = h2_y; t4 = t1(t2, t3); return t4;
-#line 209 "main.c"
+#line 211 "main.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 /* call<Value, Value, Value> */ HERO_TU_LOCAL h_third_Value h_main_0call_62fdeccc(h_0fn_546b3f9 h0_f, h_other_Value h1_x, h_main_Value h2_y) { HERO_NODEBUG h_0fn_546b3f9 t1; HERO_NODEBUG h_other_Value t2; HERO_NODEBUG h_main_Value t3; HERO_NODEBUG h_third_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = h2_y; t4 = t1(t2, t3); return t4;
-#line 215 "main.c"
+#line 217 "main.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 /* call<Value, Value, Value> */ HERO_TU_LOCAL h_main_Value h_main_0call_65fe7a59(h_0fn_8474186 h0_f, h_other_Value h1_x, h_third_Value h2_y) { HERO_NODEBUG h_0fn_8474186 t1; HERO_NODEBUG h_other_Value t2; HERO_NODEBUG h_third_Value t3; HERO_NODEBUG h_main_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = h2_y; t4 = t1(t2, t3); return t4;
-#line 221 "main.c"
+#line 223 "main.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 /* call<Value, Value, Value> */ HERO_TU_LOCAL h_other_Value h_main_0call_4e8c7bb8(h_0fn_70d542e4 h0_f, h_third_Value h1_x, h_main_Value h2_y) { HERO_NODEBUG h_0fn_70d542e4 t1; HERO_NODEBUG h_third_Value t2; HERO_NODEBUG h_main_Value t3; HERO_NODEBUG h_other_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = h2_y; t4 = t1(t2, t3); return t4;
-#line 227 "main.c"
+#line 229 "main.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-2650-three-modules-types-of-one-name-in-six-orders.case/main.hero"
 /* call<Value, Value, Value> */ HERO_TU_LOCAL h_main_Value h_main_0call_5031d5ba(h_0fn_727a9ce6 h0_f, h_third_Value h1_x, h_other_Value h2_y) { HERO_NODEBUG h_0fn_727a9ce6 t1; HERO_NODEBUG h_third_Value t2; HERO_NODEBUG h_other_Value t3; HERO_NODEBUG h_main_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_x; t3 = h2_y; t4 = t1(t2, t3); return t4;
-#line 233 "main.c"
+#line 235 "main.c"
 }
 HERO_TU_LOCAL _Bool h_main_0Value_eq(const h_main_Value *hero_a, const h_main_Value *hero_b) {
     if (!(hero_a->f_n == hero_b->f_n)) return false;

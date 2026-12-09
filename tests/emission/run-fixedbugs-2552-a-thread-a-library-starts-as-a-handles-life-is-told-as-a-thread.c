@@ -184,13 +184,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_37b0edc2, "held by a thread ");
 HERO_STR_STATIC(hero_str_33a6a804, "started ");
 HERO_STR_STATIC(hero_str_7b05296c, ", never waited for, still running");
 
-#line 194 "main.c"
+#line 196 "main.c"
 typedef struct h_waited_Thread {
     int64_t f_handle;
     void * f_life;
@@ -250,9 +252,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 256 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 258 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_lives_0Life_eq(void * const *hero_a, void * const *hero_b);
@@ -407,7 +409,7 @@ int64_t h_main_busy(int64_t h0_n) { hero_thread_guard("main.busy"); HeroStr h1_w
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.busy", 27, 9}; (void)hero_ccd_h_main_worker_reached(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "worker_reached"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.busy", 28, 9}; (void)hero_ccd_h_main_hold(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hold"); }
     t7 = h1_word; t8 = hero_str_len(t7);
-#line 411 "main.c"
+#line 413 "main.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -435,14 +437,14 @@ void h_main_main(void) { h_waited_Thread h0_t; HERO_NODEBUG h_0fn_48ac9712 t1; H
     t1 = h_main_busy; t2 = ((__INT64_TYPE__)7); t3 = h_waited_start(t1, t2); h0_t = t3;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 33, 9}; (void)hero_ccd_h_main_wait_reached(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wait_reached"); }
     t5 = HERO_STR_LIT(hero_str_33a6a804); t6 = h0_t.f_handle; t7 = HERO_STR_LIT(hero_str_7b05296c); hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_end(); return;
-#line 439 "main.c"
+#line 441 "main.c"
 }
 
 #line 14 "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/waited.hero"
 h_waited_Thread h_waited_start(h_0fn_48ac9712 h0_body, int64_t h1_arg) { int64_t h2_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_NODEBUG void *t5; HERO_NODEBUG h_waited_Thread t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_body; t2 = h1_arg; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"waited.hero", "waited.start", 15, 14}; t3 = hero_ccd_h_waited_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h2_handle = t3;
     t4 = h2_handle; t5 = h_lives_begin(); t6 = (h_waited_Thread){.f_handle = t4, .f_life = t5}; return t6;
-#line 446 "main.c"
+#line 448 "main.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/waited.hero"
@@ -450,19 +452,19 @@ int64_t h_waited_wait(h_waited_Thread *ph0_thread) { int64_t h1_answer; HERO_NOD
     t1 = (*ph0_thread).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"waited.hero", "waited.wait", 19, 14}; t2 = hero_ccd_h_waited_hero_thread_join(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } h1_answer = t2;
     h_lives_end(&(*ph0_thread).f_life);
     t3 = h1_answer; return t3;
-#line 454 "main.c"
+#line 456 "main.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/lives.hero"
 void * h_lives_begin(void) { HERO_NODEBUG uint64_t t1; HERO_NODEBUG void *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lives.hero", "lives.begin", 13, 12}; t2 = hero_ccd_h_lives_malloc(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "malloc"); hero_handle_acquired_at(t2, "free", &hero_here); } return t2;
-#line 460 "main.c"
+#line 462 "main.c"
 }
 
 #line 16 "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/lives.hero"
 void h_lives_end(void * *ph0_life) { HERO_NODEBUG void *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_life); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lives.hero", "lives.end", 17, 5}; { hero_handle_alive_at(t1, "the argument `p` of `free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "free", ((void *)0), &hero_here); (void)hero_ccd_h_lives_free(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_life) == t1) (*ph0_life) = hero_handle_dead(); } } return;
-#line 466 "main.c"
+#line 468 "main.c"
 }
 HERO_TU_LOCAL _Bool h_lives_0Life_eq(void * const *hero_a, void * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

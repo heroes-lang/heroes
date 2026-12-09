@@ -161,9 +161,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 167 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
+#line 169 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -213,9 +215,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 221 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -239,7 +241,7 @@ void h_fixedbugs2679libpngdecodesatruncatedimagethenagoodone_main(void) { HERO_N
     t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 20, 11}; t3 = png_decode(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_decode"); } hero_print_int(t3); hero_print_end();
     t4 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 21, 11}; t5 = png_decode(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_decode"); } hero_print_int(t5); hero_print_end();
     t6 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 22, 11}; t7 = png_decode(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_decode"); } hero_print_int(t7); hero_print_end(); return;
-#line 243 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
+#line 245 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_53247747, "range(from: 0, to: 20) == range(from: 0, to: 21)");
 
-#line 55 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
+#line 57 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -114,7 +116,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 #line 6 "tests/golden/run/fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.hero"
 void h_fixedbugs016anassertonalongarraywritessixteenandcountstherest_main(void) { HERO_NODEBUG HeroArrayHeader *h0_assert0 = {0}, *h1_assert1 = {0}, *h2_own2 = {0}, *h3_own3 = {0}, *t4, *t7, *t9, *t10, *t11, *t12, *t13, *t14; HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t5, t6; HERO_NODEBUG _Bool t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_53247747); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.hero", "fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.main", 7, 12}; t4 = h_library_range(t2, t3, &hero_here); } t11 = h2_own2; h2_own2 = t4; hero_array_decref(t11); t5 = ((__INT64_TYPE__)0); t6 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.hero", "fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.main", 7, 38}; t7 = h_library_range(t5, t6, &hero_here); } t12 = h3_own3; h3_own3 = t7; hero_array_decref(t12); t8 = hero_array_eq(t4, t7); t13 = h0_assert0; hero_array_incref(t4); h0_assert0 = t4; hero_array_decref(t13); t14 = h1_assert1; hero_array_incref(t7); h1_assert1 = t7; hero_array_decref(t14); if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 118 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
+#line 120 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
     hero_array_release_at(&h0_assert0);
     hero_array_release_at(&h1_assert1);
     hero_array_release_at(&h2_own2);
@@ -123,7 +125,7 @@ void h_fixedbugs016anassertonalongarraywritessixteenandcountstherest_main(void) 
 hero_bb2:
 #line 7 "tests/golden/run/fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.hero"
     t9 = h0_assert0; t10 = h1_assert1;
-#line 127 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
+#line 129 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
     hero_panic_assert_shown_at(t1, h_0show_4b7fe249, &t9, &t10, 1, "fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.hero", "fixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest.main", 7, 12);
     hero_unreachable();
 }
@@ -136,7 +138,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 140 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
+#line 142 "fixedbugs016anassertonalongarraywritessixteenandcountstherest.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

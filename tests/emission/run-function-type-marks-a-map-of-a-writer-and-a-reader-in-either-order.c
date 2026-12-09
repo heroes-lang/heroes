@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_15df8e, "SET");
 HERO_STR_STATIC(hero_str_12bb22, "GET");
 
-#line 56 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 58 "functiontypemarksamapofawriterandareaderineitherorder.c"
 typedef struct h_functiontypemarksamapofawriterandareaderineitherorder_Store {
     int64_t f_n;
 } h_functiontypemarksamapofawriterandareaderineitherorder_Store;
@@ -102,9 +104,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 108 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 110 "functiontypemarksamapofawriterandareaderineitherorder.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_functiontypemarksamapofawriterandareaderineitherorder_0Store_eq(const h_functiontypemarksamapofawriterandareaderineitherorder_Store *hero_a, const h_functiontypemarksamapofawriterandareaderineitherorder_Store *hero_b);
@@ -134,13 +136,13 @@ void h_functiontypemarksamapofawriterandareaderineitherorder_main(void);
 int64_t h_functiontypemarksamapofawriterandareaderineitherorder_set(h_functiontypemarksamapofawriterandareaderineitherorder_Store *ph0_s, int64_t h1_k) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_k; (*ph0_s).f_n = t1;
     t2 = (*ph0_s).f_n; return t2;
-#line 138 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 140 "functiontypemarksamapofawriterandareaderineitherorder.c"
 }
 
 #line 12 "tests/golden/run/function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero"
 int64_t h_functiontypemarksamapofawriterandareaderineitherorder_get(h_functiontypemarksamapofawriterandareaderineitherorder_Store *ph0_s, int64_t h1_k) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_s).f_n; t2 = h1_k; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero", "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.get", 13, 12); return t3;
-#line 144 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 146 "functiontypemarksamapofawriterandareaderineitherorder.c"
 }
 
 #line 15 "tests/golden/run/function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero"
@@ -152,7 +154,7 @@ void h_functiontypemarksamapofawriterandareaderineitherorder_main(void) { h_func
     t26 = h2_readers_first; t27 = HERO_STR_LIT(hero_str_15df8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero", "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.main", 20, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t26, &t27, &hero_here); if (hero_found == ((void *)0)) { t28 = (h_0opt_15d594b3){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t28 = (h_0opt_15d594b3){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_func)(&t28.hero_as.hero_ok, hero_found); } } t59 = h9_own9; h9_own9 = t28; h_0opt_15d594b3_release(&t59); t60 = h4_f1; h_0opt_15d594b3_retain(&t28); h4_f1 = t28; h_0opt_15d594b3_release(&t60); t29 = h4_f1; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 19
     t20 = h3_f0; t21 = t20.hero_as.hero_err;
-#line 156 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 158 "functiontypemarksamapofawriterandareaderineitherorder.c"
     hero_panic_must_at(t21, "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero", "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.main", 19, 11);
     hero_unreachable();
 hero_bb3:
@@ -161,14 +163,14 @@ hero_bb3:
     t39 = h2_readers_first; t40 = HERO_STR_LIT(hero_str_12bb22); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero", "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.main", 21, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t39, &t40, &hero_here); if (hero_found == ((void *)0)) { t41 = (h_0opt_15d594b3){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t41 = (h_0opt_15d594b3){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_func)(&t41.hero_as.hero_ok, hero_found); } } t61 = h10_own10; h10_own10 = t41; h_0opt_15d594b3_release(&t61); t62 = h5_f2; h_0opt_15d594b3_retain(&t41); h5_f2 = t41; h_0opt_15d594b3_release(&t62); t42 = h5_f2; t43 = t42.hero_tag; t44 = ((__INT64_TYPE__)0); t45 = t43 == t44; if (t45) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 20
     t33 = h4_f1; t34 = t33.hero_as.hero_err;
-#line 165 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 167 "functiontypemarksamapofawriterandareaderineitherorder.c"
     hero_panic_must_at(t34, "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero", "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.main", 20, 11);
     hero_unreachable();
 hero_bb5:
 #line 21 "tests/golden/run/function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero"
     t48 = h5_f2; t49 = t48.hero_as.hero_ok; t50 = ((__INT64_TYPE__)2); t51 = t49(&h0_st, t50); hero_print_int(t51); hero_print_end();
     t52 = h0_st.f_n; hero_print_int(t52); hero_print_end();
-#line 172 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 174 "functiontypemarksamapofawriterandareaderineitherorder.c"
     hero_map_release_at(&h1_writers_first);
     hero_map_release_at(&h2_readers_first);
     h_0opt_15d594b3_release(hero_slot_escape(&h3_f0));
@@ -183,7 +185,7 @@ hero_bb5:
 hero_bb6:
 #line 21 "tests/golden/run/function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero"
     t46 = h5_f2; t47 = t46.hero_as.hero_err;
-#line 187 "functiontypemarksamapofawriterandareaderineitherorder.c"
+#line 189 "functiontypemarksamapofawriterandareaderineitherorder.c"
     hero_panic_must_at(t47, "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.hero", "function-type-marks-a-map-of-a-writer-and-a-reader-in-either-order.main", 21, 11);
     hero_unreachable();
 }

@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_21, "!");
 HERO_STR_STATIC(hero_str_1b6fd0, "hey");
 HERO_STR_STATIC(hero_str_78, "x");
 
-#line 57 "adversarialstrcopyout.c"
+#line 59 "adversarialstrcopyout.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "adversarialstrcopyout.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "adversarialstrcopyout.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -119,7 +121,7 @@ void h_adversarialstrcopyout_extend(HeroStr *ph0_s, int64_t h1_times) { int64_t 
     t8 = h2_i; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("adversarial-str-copy-out.hero", "adversarial-str-copy-out.extend", 18, 13); h2_i = t10;
 #line 20
     t11 = h2_i; t12 = ((__INT64_TYPE__)2); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3: goto hero_bb7; hero_bb4: goto hero_bb1; hero_bb5: goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 123 "adversarialstrcopyout.c"
+#line 125 "adversarialstrcopyout.c"
     hero_str_release_at(&h3_own3);
     return;
 }
@@ -134,7 +136,7 @@ void h_adversarialstrcopyout_main(void) { HeroStr h0_a = {0}; HeroStr h1_b = {0}
     t7 = ((__INT64_TYPE__)0); h_adversarialstrcopyout_extend(&h1_b, t7);
     t8 = h1_b; hero_print_str(t8); hero_print_end();
     t9 = h1_b; t10 = hero_str_len(t9); hero_print_int(t10); hero_print_end();
-#line 138 "adversarialstrcopyout.c"
+#line 140 "adversarialstrcopyout.c"
     hero_str_release_at(&h0_a);
     hero_str_release_at(&h1_b);
     return;

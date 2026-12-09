@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5212f4a7, "say \"hi\" \\ there\015");
 HERO_STR_STATIC(hero_str_5cc42b21, "s == \"x\"");
 HERO_STR_STATIC(hero_str_78, "x");
 
-#line 57 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
+#line 59 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -113,7 +115,7 @@ void h_fixedbugs2225astrsideiswritteninthespecificationsescapes_main(void);
 void h_fixedbugs2225astrsideiswritteninthespecificationsescapes_main(void) { HeroStr h0_s = {0}; HERO_NODEBUG HeroStr h1_assert0 = {0}, h2_assert1 = {0}, t1, t2, t3, t4, t6, t7, t8, t9, t10; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5212f4a7); t8 = h0_s; hero_str_incref(t1); h0_s = t1; hero_str_decref(t8);
     t2 = HERO_STR_LIT(hero_str_5cc42b21); t3 = h0_s; t4 = HERO_STR_LIT(hero_str_78); t5 = hero_str_eq(t3, t4); t9 = h1_assert0; hero_str_incref(t3); h1_assert0 = t3; hero_str_decref(t9); t10 = h2_assert1; hero_str_incref(t4); h2_assert1 = t4; hero_str_decref(t10); if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 117 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
+#line 119 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
     hero_str_release_at(&h0_s);
     hero_str_release_at(&h1_assert0);
     hero_str_release_at(&h2_assert1);
@@ -121,7 +123,7 @@ void h_fixedbugs2225astrsideiswritteninthespecificationsescapes_main(void) { Her
 hero_bb2:
 #line 7 "tests/golden/run/fixedbugs-2225-a-str-side-is-written-in-the-specifications-escapes.hero"
     t6 = h1_assert0; t7 = h2_assert1;
-#line 125 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
+#line 127 "fixedbugs2225astrsideiswritteninthespecificationsescapes.c"
     hero_panic_assert_shown_at(t2, hero_show_str, &t6, &t7, 1, "fixedbugs-2225-a-str-side-is-written-in-the-specifications-escapes.hero", "fixedbugs-2225-a-str-side-is-written-in-the-specifications-escapes.main", 7, 12);
     hero_unreachable();
 }

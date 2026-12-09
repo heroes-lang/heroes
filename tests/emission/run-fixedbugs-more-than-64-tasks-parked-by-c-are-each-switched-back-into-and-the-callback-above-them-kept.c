@@ -165,7 +165,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_55ad8127, "body holds ");
 HERO_STR_STATIC(hero_str_3f1a028c, ", started ");
@@ -176,7 +178,7 @@ HERO_STR_STATIC(hero_str_6e0b697, ", again ");
 HERO_STR_STATIC(hero_str_53ab0c9d, " (2000 4000 6000 and 1200 are right)");
 HERO_STR_STATIC(hero_str_19f8cfa1, "tasks carved, stepped: ");
 
-#line 180 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
+#line 182 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E0 {
     int64_t f_x;
@@ -266,9 +268,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 272 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 274 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_0E0_eq(const h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E0 *hero_a, const h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E0 *hero_b);
@@ -373,14 +375,14 @@ h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethe
     t3 = h1_v0; t4 = h1_v0; t5 = h1_v0; t6 = h1_v0; t7 = h1_v0; t8 = h1_v0; t9 = h1_v0; t10 = h1_v0; t11 = (h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h2_v1 = t11;
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; return t29;
-#line 377 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
+#line 379 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
 }
 
 #line 66 "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero"
 int64_t h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_step(int64_t h0_n) { hero_thread_guard("fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.step"); h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E3 h1_v; HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E3 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_e3(t1); h1_v = t2;
     t3 = h1_v.f_d.f_d.f_d.f_x; t4 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero", "fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.step", 68, 12); return t5;
-#line 384 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
+#line 386 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_step);
@@ -423,7 +425,7 @@ int64_t h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallback
     t52 = HERO_STR_LIT(hero_str_55ad8127); t53 = h1_mine.f_a.f_a.f_a.f_x; t54 = HERO_STR_LIT(hero_str_3f1a028c); t55 = h3_started; t56 = HERO_STR_LIT(hero_str_1771986e); hero_print_str(t52); hero_print_int(t53); hero_print_str(t54); hero_print_int(t55); hero_print_str(t56); hero_print_end();
     t57 = HERO_STR_LIT(hero_str_240ceb3); t58 = h7_first; t59 = HERO_STR_LIT(hero_str_20); t60 = h8_middle; t61 = HERO_STR_LIT(hero_str_20); t62 = h9_last; t63 = HERO_STR_LIT(hero_str_6e0b697); t64 = h10_again; t65 = HERO_STR_LIT(hero_str_53ab0c9d); hero_print_str(t57); hero_print_int(t58); hero_print_str(t59); hero_print_int(t60); hero_print_str(t61); hero_print_int(t62); hero_print_str(t63); hero_print_int(t64); hero_print_str(t65); hero_print_end();
     t66 = h1_mine.f_h.f_h.f_h.f_x; return t66;
-#line 427 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
+#line 429 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_body);
@@ -445,7 +447,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 90 "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero"
 void h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_19f8cfa1); t2 = h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero", "fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.main", 91, 38}; t4 = hero_ccd_h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_fm_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 449 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
+#line 451 "fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_0E0_eq(const h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E0 *hero_a, const h_fixedbugsmorethan64tasksparkedbycareeachswitchedbackintoandthecallbackabovethemkept_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

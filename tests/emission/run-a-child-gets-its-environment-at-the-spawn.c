@@ -54,7 +54,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2ac12bc9, "HEROES_SPAWN_HELD");
 HERO_STR_STATIC(hero_str_6e345b46, "HEROES_SPAWN_PLAIN");
@@ -94,7 +96,7 @@ HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8")
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 98 "achildgetsitsenvironmentatthespawn.c"
+#line 100 "achildgetsitsenvironmentatthespawn.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -137,9 +139,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 143 "achildgetsitsenvironmentatthespawn.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 145 "achildgetsitsenvironmentatthespawn.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -164,6 +166,7 @@ void h_achildgetsitsenvironmentatthespawn_show(void);
 void h_achildgetsitsenvironmentatthespawn_middle(void);
 void h_achildgetsitsenvironmentatthespawn_main(void);
 int64_t h_library_HERO_STR_OK(void);
+int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller);
@@ -171,7 +174,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void);
 
 #line 23 "tests/golden/run/a-child-gets-its-environment-at-the-spawn.hero"
 int64_t h_achildgetsitsenvironmentatthespawn_HERO_OS_NOT_FOUND(void) {
-#line 175 "achildgetsitsenvironmentatthespawn.c"
+#line 178 "achildgetsitsenvironmentatthespawn.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
 #pragma clang diagnostic push
@@ -183,14 +186,14 @@ int64_t h_achildgetsitsenvironmentatthespawn_HERO_OS_NOT_FOUND(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 23 "tests/golden/run/a-child-gets-its-environment-at-the-spawn.hero"
     return HERO_OS_NOT_FOUND;
-#line 187 "achildgetsitsenvironmentatthespawn.c"
+#line 190 "achildgetsitsenvironmentatthespawn.c"
 #pragma clang diagnostic pop
 }
 
 #if HERO_STATIC_CONSTANTS
 #line 25 "tests/golden/run/a-child-gets-its-environment-at-the-spawn.hero"
 HERO_ARRAY_STATIC(hero_constant_h_achildgetsitsenvironmentatthespawn_NAMES_7, HeroStr, &hero_desc_str, 6, HERO_STR_LIT(hero_str_2ac12bc9), HERO_STR_LIT(hero_str_6e345b46), HERO_STR_LIT(hero_str_2d43c698), HERO_STR_LIT(hero_str_708bfd42), HERO_STR_LIT(hero_str_2c5cd541), HERO_STR_LIT(hero_str_35e69f61)); HeroArrayHeader * h_achildgetsitsenvironmentatthespawn_NAMES(void) { return HERO_ARRAY_LIT(hero_constant_h_achildgetsitsenvironmentatthespawn_NAMES_7);
-#line 194 "achildgetsitsenvironmentatthespawn.c"
+#line 197 "achildgetsitsenvironmentatthespawn.c"
 }
 #else
 
@@ -205,7 +208,7 @@ HeroArrayHeader * h_achildgetsitsenvironmentatthespawn_NAMES(void) { HERO_NODEBU
     t6 = HERO_STR_LIT(hero_str_35e69f61);
 #line 26
     t7 = hero_array_new(&hero_desc_str, 6); hero_array_push_owned(&t7, &t1); hero_array_push_owned(&t7, &t2); hero_array_push_owned(&t7, &t3); hero_array_push_owned(&t7, &t4); hero_array_push_owned(&t7, &t5); hero_array_push_owned(&t7, &t6); t8 = h0_own0; h0_own0 = t7; hero_array_decref(t8);
-#line 209 "achildgetsitsenvironmentatthespawn.c"
+#line 212 "achildgetsitsenvironmentatthespawn.c"
     hero_array_incref(t7);
     hero_array_release_at(&h0_own0);
     return t7;
@@ -223,7 +226,7 @@ HeroStr h_achildgetsitsenvironmentatthespawn_itself(void) {
     t1 = ((__INT64_TYPE__)0); h0_status = t1;
     t2 = ((__INT64_TYPE__)0); h1_marks = t2;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.itself", 38, 12}; hero_lend_local_name(hero_lend_h0_status, "hero_exe_path_shown", "status"); hero_lend_local_name(hero_lend_h1_marks, "hero_exe_path_shown", "marks"); t3 = hero_exe_path_shown((void *)&h0_status, (void *)&h1_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exe_path_shown"); } t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 227 "achildgetsitsenvironmentatthespawn.c"
+#line 230 "achildgetsitsenvironmentatthespawn.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     hero_lend_local_give(hero_lend_h1_marks);
@@ -250,7 +253,7 @@ HeroStr h_achildgetsitsenvironmentatthespawn_held(HeroStr h0_name) {
     t10 = HERO_STR_LIT(hero_str_5b); t11 = h3_value; t12 = hero_str_concat(t10, t11); t18 = h6_own6; h6_own6 = t12; hero_str_decref(t18); t13 = HERO_STR_LIT(hero_str_5d); t14 = hero_str_concat(t12, t13); t19 = h7_own7; h7_own7 = t14; hero_str_decref(t19); h4_ret0 = t14; goto hero_bb4; hero_bb2:
 #line 47
     t9 = HERO_STR_LIT(hero_str_149ffcdd); h4_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 254 "achildgetsitsenvironmentatthespawn.c"
+#line 257 "achildgetsitsenvironmentatthespawn.c"
     t15 = h4_ret0;
     hero_str_incref(t15);
     hero_str_release_at(&h3_value);
@@ -278,7 +281,7 @@ int64_t h_achildgetsitsenvironmentatthespawn_again(HeroStr h0_word) {
     t6 = h1_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.again", 58, 33}; t7 = hero_str_lend_at(t6, &hero_here); } t8 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.again", 58, 58}; t9 = hero_str_lend_at(t8, &hero_here); } t10 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.again", 58, 79}; t11 = hero_str_lend_at(t10, &hero_here); } t12 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.again", 58, 100}; t13 = hero_str_lend_at(t12, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.again", 58, 12}; hero_lend_local_name(hero_lend_h2_status, "hero_run_go", "status"); t14 = hero_run_go(hero_cstr_nonnull_at(t7, &hero_here), hero_cstr_nonnull_at(t9, &hero_here), hero_cstr_nonnull_at(t11, &hero_here), hero_cstr_nonnull_at(t13, &hero_here), (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_go"); } h3_code = t14;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.again", 59, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
     t15 = h3_code;
-#line 282 "achildgetsitsenvironmentatthespawn.c"
+#line 285 "achildgetsitsenvironmentatthespawn.c"
     hero_str_release_at(&h1_program);
     hero_str_release_at(&h4_own4);
     hero_lend_local_give(hero_lend_h2_status);
@@ -292,7 +295,7 @@ void h_achildgetsitsenvironmentatthespawn_show(void) { HERO_NODEBUG HeroArrayHea
     t10 = HERO_STR_LIT(hero_str_1080); t11 = h2_name; t12 = hero_str_concat(t10, t11); t24 = h4_own4; h4_own4 = t12; hero_str_decref(t24); t13 = HERO_STR_LIT(hero_str_20); t14 = hero_str_concat(t12, t13); t25 = h5_own5; h5_own5 = t14; hero_str_decref(t25); t15 = h2_name; t16 = h_achildgetsitsenvironmentatthespawn_held(t15); t26 = h6_own6; h6_own6 = t16; hero_str_decref(t26); t17 = hero_str_concat(t14, t16); t27 = h7_own7; h7_own7 = t17; hero_str_decref(t27); hero_print_str(t17); hero_print_end(); goto hero_bb3; hero_bb3:
 #line 63
     t18 = h1_i0; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.show", 63, 9); h1_i0 = t20; goto hero_bb1; hero_bb4:
-#line 296 "achildgetsitsenvironmentatthespawn.c"
+#line 299 "achildgetsitsenvironmentatthespawn.c"
     hero_array_release_at(&h0_xs0);
     hero_str_release_at(&h2_name);
     hero_array_release_at(&h3_own3);
@@ -325,7 +328,7 @@ void h_achildgetsitsenvironmentatthespawn_middle(void) { HERO_NODEBUG HeroStr h0
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.middle", 82, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
     t34 = HERO_STR_LIT(hero_str_2c58e97f); hero_print_str(t34); hero_print_end();
     t35 = HERO_STR_LIT(hero_str_3e3ea986); t36 = HERO_STR_LIT(hero_str_f84518d); t37 = h_achildgetsitsenvironmentatthespawn_again(t36); hero_print_str(t35); hero_print_int(t37); hero_print_end();
-#line 329 "achildgetsitsenvironmentatthespawn.c"
+#line 332 "achildgetsitsenvironmentatthespawn.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -351,7 +354,7 @@ void h_achildgetsitsenvironmentatthespawn_main(void) { HERO_NODEBUG _Bool h0_b0,
 #line 91
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.main", 91, 28}; t15 = h_library_args(&hero_here); } t41 = h9_own9; h9_own9 = t15; hero_array_decref(t41); t16 = ((__INT64_TYPE__)0); t17 = ((void)((t15 == ((void *)0) || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "a-child-gets-its-environment-at-the-spawn.hero", "a-child-gets-its-environment-at-the-spawn.main", 91, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t15 + 1))[t16]); t18 = HERO_STR_LIT(hero_str_57f4a69d); t19 = hero_str_eq(t17, t18); h1_b1 = t19; goto hero_bb8; hero_bb8: t20 = h1_b1; if (t20) goto hero_bb9; else goto hero_bb10; hero_bb9:
     h_achildgetsitsenvironmentatthespawn_middle(); goto hero_bb11; hero_bb10: goto hero_bb6; hero_bb11:
-#line 355 "achildgetsitsenvironmentatthespawn.c"
+#line 358 "achildgetsitsenvironmentatthespawn.c"
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);
@@ -363,55 +366,65 @@ void h_achildgetsitsenvironmentatthespawn_main(void) { HERO_NODEBUG _Bool h0_b0,
     return;
 }
 
-#line 122 "<heroes library>"
+#line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 369 "achildgetsitsenvironmentatthespawn.c"
+#line 372 "achildgetsitsenvironmentatthespawn.c"
 }
 
-#line 152 "<heroes library>"
+#line 124 "<heroes library>"
+int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
+#line 377 "achildgetsitsenvironmentatthespawn.c"
+}
+
+#line 154 "<heroes library>"
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
-#line 152
-#define h1_status (*hero_lend_h1_status)
-#line 152
-    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 155
-    t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
-    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
-    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#define h1_cell (*hero_lend_h1_cell)
+#line 154
+#define h2_status (*hero_lend_h2_status)
+#line 154
+    const char * *const hero_lend_h1_cell = (const char * *)hero_lend_local(sizeof(const char *), "library.validated", "cell"); int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h3_text = {0}; HERO_NODEBUG h_0opt_f87774a h4_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t8, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t3, t7, t12, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t2, t4, t5, t9, t10; HERO_NODEBUG _Bool t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; h1_cell = t1;
+    t2 = ((__INT64_TYPE__)0); h2_status = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_cell, "hero_str_try_from_cstr_cell", "cell"); hero_lend_local_name(hero_lend_h2_status, "hero_str_try_from_cstr_cell", "status"); t3 = hero_str_try_from_cstr_cell(&h1_cell, (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr_cell"); } t19 = h5_own5; h5_own5 = t3; hero_str_decref(t19); t20 = h3_text; hero_str_incref(t3); h3_text = t3; hero_str_decref(t20);
+    t4 = h2_status; t5 = h_library_HERO_STR_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 160
+    t9 = h2_status; t10 = h_library_HERO_STR_NULL(); t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 159
-    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
-#line 158
-    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 389 "achildgetsitsenvironmentatthespawn.c"
-    t18 = h3_ret0;
+    t7 = h3_text; hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t21 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t21); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 162
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 161
+    t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 400 "achildgetsitsenvironmentatthespawn.c"
+    t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
-    hero_str_release_at(&h2_text);
-    hero_str_release_at(&h4_own4);
-    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    hero_str_release_at(&h3_text);
+    hero_str_release_at(&h5_own5);
     h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
     h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
-    hero_lend_local_give(hero_lend_h1_status);
+    h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
+    hero_lend_local_give(hero_lend_h2_status);
+    hero_lend_local_give(hero_lend_h1_cell);
     return t18;
 }
-#undef h1_status
+#undef h1_cell
+#undef h2_status
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
 
-#line 196 "<heroes library>"
+#line 199 "<heroes library>"
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader * h0_out = {0}; int64_t h1_i; h_0opt_f87774a h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_f0 = {0}, h5_f1 = {0}, h6_f2 = {0}, h8_own8 = {0}, h12_own12 = {0}, t8, t9, t10, t21, t23, t24, t28, t30, t34, t35, t39, t41, t50, t51, t52, t56, t57, t58, t59; h_0opt_f87774a h4_unread = {0}; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t47, *t48, *t49; HERO_NODEBUG HeroStr h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t14, t15, t17, t18, t19, t20, t31, t42, t53, t54, t55; HERO_NODEBUG int64_t t2, t3, t4, t6, t11, t12, t16, t25, t26, t36, t37, t44, t45, t46; HERO_NODEBUG _Bool t5, t13, t27, t38; HERO_NODEBUG const char *t7; HERO_NODEBUG HeroFailure t29, t40; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_str, 1); t48 = h7_own7; h7_own7 = t1; hero_array_decref(t48); t49 = h0_out; hero_array_incref(t1); h0_out = t1; hero_array_decref(t49);
     t2 = ((__INT64_TYPE__)0); h1_i = t2; goto hero_bb1; hero_bb1:
     t3 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t4 = hero_args_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_count"); } t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t7 = (const char *)hero_args_raw(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t8 = h_library_validated(t7, hero_caller); t50 = h8_own8; h8_own8 = t8; h_0opt_f87774a_release(&t50); t51 = h2_text; h_0opt_f87774a_retain(&t8); h2_text = t8; h_0opt_f87774a_release(&t51);
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
-#line 207
+#line 210
     t47 = h0_out;
-#line 415 "achildgetsitsenvironmentatthespawn.c"
+#line 428 "achildgetsitsenvironmentatthespawn.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -427,27 +440,27 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     h_0opt_f87774a_release(hero_slot_escape(&h12_own12));
     return t47;
 hero_bb4:
-#line 206 "<heroes library>"
+#line 209 "<heroes library>"
     t44 = h1_i; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t46; goto hero_bb1; hero_bb5:
-#line 202
+#line 205
     t14 = HERO_STR_LIT(hero_str_34624695); t15 = HERO_STR_LIT(hero_str_5ffd8fa5); t16 = h1_i; t17 = hero_int_to_str(t16); t53 = h9_own9; h9_own9 = t17; hero_str_decref(t53); t18 = hero_str_concat(t15, t17); t54 = h10_own10; h10_own10 = t18; hero_str_decref(t54); t19 = HERO_STR_LIT(hero_str_14b8f7ca); t20 = hero_str_concat(t18, t19); t55 = h11_own11; h11_own11 = t20; hero_str_decref(t55); hero_str_incref(t14); hero_str_incref(t20); t21 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t20}}; t56 = h12_own12; h12_own12 = t21; h_0opt_f87774a_release(&t56); t57 = h4_unread; h_0opt_f87774a_retain(&t21); h4_unread = t21; h_0opt_f87774a_release(&t57);
     t23 = h4_unread; t58 = h5_f1; h_0opt_f87774a_retain(&t23); h5_f1 = t23; h_0opt_f87774a_release(&t58); t24 = h5_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb7; else goto hero_bb8; hero_bb6:
-#line 205
+#line 208
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
-#line 203
+#line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 440 "achildgetsitsenvironmentatthespawn.c"
+#line 453 "achildgetsitsenvironmentatthespawn.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
-#line 205 "<heroes library>"
+#line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 446 "achildgetsitsenvironmentatthespawn.c"
+#line 459 "achildgetsitsenvironmentatthespawn.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 196, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 199, 1};
     return h_library_args(&hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {

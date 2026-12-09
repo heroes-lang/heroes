@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 HERO_STR_STATIC(hero_str_eb4ac31, "mars");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_78, "x");
 HERO_STR_STATIC(hero_str_79, "y");
 
-#line 60 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 62 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -100,9 +102,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 106 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 108 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -142,7 +144,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_AGES(void) { 
     t3 = HERO_STR_LIT(hero_str_eb4ac31); t4 = ((__INT64_TYPE__)7);
 #line 23
     t5 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.AGES", 23, 5}; hero_map_put_at(t5, &t1, &t2, &hero_here); hero_map_put_at(t5, &t3, &t4, &hero_here); } t6 = h0_own0; h0_own0 = t5; hero_map_decref(t6);
-#line 146 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 148 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t5);
     hero_map_release_at(&h0_own0);
     return t5;
@@ -154,7 +156,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_NESTED(void) 
     t1 = HERO_STR_LIT(hero_str_61); t2 = HERO_STR_LIT(hero_str_62); t3 = ((__INT64_TYPE__)1); t4 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.NESTED", 30, 14}; hero_map_put_at(t4, &t2, &t3, &hero_here); } t6 = h0_own0; h0_own0 = t4; hero_map_decref(t6);
 #line 29
     t5 = hero_map_new(&hero_desc_str, &hero_desc_map, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.NESTED", 29, 5}; hero_map_put_at(t5, &t1, &t4, &hero_here); } t7 = h1_own1; h1_own1 = t5; hero_map_decref(t7);
-#line 158 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 160 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t5);
     hero_map_release_at(&h0_own0);
     hero_map_release_at(&h1_own1);
@@ -164,7 +166,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_NESTED(void) 
 #line 33 "tests/golden/run/fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero"
 HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_EMPTY(void) { HERO_NODEBUG HeroMapHeader *h0_own0 = {0}, *t1, *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_map_new(&hero_desc_str, &hero_desc_int, 0); t2 = h0_own0; h0_own0 = t1; hero_map_decref(t2);
-#line 168 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 170 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t1);
     hero_map_release_at(&h0_own0);
     return t1;
@@ -176,7 +178,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_NOTED(void) {
     t1 = HERO_STR_LIT(hero_str_78); t2 = ((__INT64_TYPE__)3);
 #line 38
     t3 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.NOTED", 38, 5}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t4 = h0_own0; h0_own0 = t3; hero_map_decref(t4);
-#line 180 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 182 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t3);
     hero_map_release_at(&h0_own0);
     return t3;
@@ -188,7 +190,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_FIRST(void) {
     t1 = HERO_STR_LIT(hero_str_79); t2 = ((__INT64_TYPE__)4);
 #line 43
     t3 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.FIRST", 43, 5}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t4 = h0_own0; h0_own0 = t3; hero_map_decref(t4);
-#line 192 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 194 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t3);
     hero_map_release_at(&h0_own0);
     return t3;
@@ -197,7 +199,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_FIRST(void) {
 #line 48 "tests/golden/run/fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero"
 HeroStr h_fixedbugs504amapconstantopenedaloneonitslineruns_K(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6bb5e50a);
-#line 201 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 203 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -209,7 +211,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_BY_NAME(void)
     t3 = HERO_STR_LIT(hero_str_eb4ac31); t4 = ((__INT64_TYPE__)7);
 #line 52
     t5 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.BY_NAME", 52, 5}; hero_map_put_at(t5, &t1, &t2, &hero_here); hero_map_put_at(t5, &t3, &t4, &hero_here); } t7 = h1_own1; h1_own1 = t5; hero_map_decref(t7);
-#line 213 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 215 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t5);
     hero_str_release_at(&h0_own0);
     hero_map_release_at(&h1_own1);
@@ -223,7 +225,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_NEGATIVE(void
     t3 = ((__INT64_TYPE__)2); t4 = ((__INT64_TYPE__)7);
 #line 58
     t5 = hero_map_new(&hero_desc_int, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.NEGATIVE", 58, 5}; hero_map_put_at(t5, &t1, &t2, &hero_here); hero_map_put_at(t5, &t3, &t4, &hero_here); } t6 = h0_own0; h0_own0 = t5; hero_map_decref(t6);
-#line 227 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 229 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t5);
     hero_map_release_at(&h0_own0);
     return t5;
@@ -232,7 +234,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_NEGATIVE(void
 #line 63 "tests/golden/run/fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero"
 HeroStr h_fixedbugs504amapconstantopenedaloneonitslineruns_name(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6bb5e50a);
-#line 236 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 238 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -243,7 +245,7 @@ HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_by_arm(int64_
     t3 = ((__INT64_TYPE__)1);
 #line 67
     t4 = t2 == t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: t17 = h2_r0;
-#line 247 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 249 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t17);
     hero_map_release_at(&h2_r0);
     hero_map_release_at(&h3_own3);
@@ -271,13 +273,13 @@ hero_bb2:
     t14 = HERO_STR_LIT(hero_str_eb4ac31); t15 = ((__INT64_TYPE__)7); t16 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.by_arm", 77, 14}; hero_map_put_at(t16, &t14, &t15, &hero_here); } t22 = h5_own5; h5_own5 = t16; hero_map_decref(t22);
 #line 67
     t23 = h2_r0; hero_map_incref(t16); h2_r0 = t16; hero_map_decref(t23); goto hero_bb1;
-#line 275 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 277 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
 }
 
 #line 79 "tests/golden/run/fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero"
 HeroMapHeader * h_fixedbugs504amapconstantopenedaloneonitslineruns_by_branch(int64_t h0_n) { HERO_NODEBUG HeroMapHeader *h1_r0 = {0}, *h3_own3 = {0}, *h4_own4 = {0}, *t6, *t9, *t10, *t12, *t13, *t14, *t15; HERO_NODEBUG HeroStr h2_own2 = {0}, t4, t7, t11; HERO_NODEBUG int64_t t1, t2, t5, t8; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t10 = h1_r0;
-#line 281 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 283 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     hero_map_incref(t10);
     hero_map_release_at(&h1_r0);
     hero_str_release_at(&h2_own2);
@@ -295,7 +297,7 @@ hero_bb2:
     t7 = HERO_STR_LIT(hero_str_eb4ac31); t8 = ((__INT64_TYPE__)7); t9 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.by_branch", 85, 9}; hero_map_put_at(t9, &t7, &t8, &hero_here); } t14 = h4_own4; h4_own4 = t9; hero_map_decref(t14);
 #line 80
     t15 = h1_r0; hero_map_incref(t9); h1_r0 = t9; hero_map_decref(t15); goto hero_bb1;
-#line 299 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 301 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
 }
 
 #line 87 "tests/golden/run/fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero"
@@ -310,7 +312,7 @@ void h_fixedbugs504amapconstantopenedaloneonitslineruns_main(void) { HERO_NODEBU
     t79 = ((__INT64_TYPE__)1); t80 = h_fixedbugs504amapconstantopenedaloneonitslineruns_by_arm(t79); t139 = h35_own35; h35_own35 = t80; hero_map_decref(t139); t81 = HERO_STR_LIT(hero_str_6bb5e50a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.main", 95, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t80, &t81, &hero_here); if (hero_found == ((void *)0)) { t82 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t82 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t82.hero_as.hero_ok, hero_found); } } t140 = h36_own36; h36_own36 = t82; h_0opt_e201354_release(&t140); t141 = h14_f7; h_0opt_e201354_retain(&t82); h14_f7 = t82; h_0opt_e201354_release(&t141); t83 = h14_f7; t84 = t83.hero_tag; t85 = ((__INT64_TYPE__)0); t86 = t84 == t85; if (t86) goto hero_bb22; else goto hero_bb23; hero_bb22: t87 = h14_f7; t88 = t87.hero_as.hero_ok; h15_r7 = t88; goto hero_bb24; hero_bb23: t89 = ((__INT64_TYPE__)0); h15_r7 = t89; goto hero_bb24; hero_bb24: t90 = h15_r7; hero_print_int(t90); hero_print_end();
     t91 = ((__INT64_TYPE__)2); t92 = h_fixedbugs504amapconstantopenedaloneonitslineruns_by_arm(t91); t142 = h37_own37; h37_own37 = t92; hero_map_decref(t142); t93 = HERO_STR_LIT(hero_str_6bb5e50a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.main", 96, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t92, &t93, &hero_here); if (hero_found == ((void *)0)) { t94 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t94 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t94.hero_as.hero_ok, hero_found); } } t143 = h38_own38; h38_own38 = t94; h_0opt_e201354_release(&t143); t144 = h16_f8; h_0opt_e201354_retain(&t94); h16_f8 = t94; h_0opt_e201354_release(&t144); t95 = h16_f8; t96 = t95.hero_tag; t97 = ((__INT64_TYPE__)0); t98 = t96 == t97; if (t98) goto hero_bb25; else goto hero_bb26; hero_bb25: t99 = h16_f8; t100 = t99.hero_as.hero_ok; h17_r8 = t100; goto hero_bb27; hero_bb26: t101 = ((__INT64_TYPE__)0); h17_r8 = t101; goto hero_bb27; hero_bb27: t102 = h17_r8; hero_print_int(t102); hero_print_end();
     t103 = ((__INT64_TYPE__)1); t104 = h_fixedbugs504amapconstantopenedaloneonitslineruns_by_branch(t103); t145 = h39_own39; h39_own39 = t104; hero_map_decref(t145); t105 = HERO_STR_LIT(hero_str_6bb5e50a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.hero", "fixedbugs-504-a-map-constant-opened-alone-on-its-line-runs.main", 97, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t104, &t105, &hero_here); if (hero_found == ((void *)0)) { t106 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t106 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t106.hero_as.hero_ok, hero_found); } } t146 = h40_own40; h40_own40 = t106; h_0opt_e201354_release(&t146); t147 = h18_f9; h_0opt_e201354_retain(&t106); h18_f9 = t106; h_0opt_e201354_release(&t147); t107 = h18_f9; t108 = t107.hero_tag; t109 = ((__INT64_TYPE__)0); t110 = t108 == t109; if (t110) goto hero_bb28; else goto hero_bb29; hero_bb28: t111 = h18_f9; t112 = t111.hero_as.hero_ok; h19_r9 = t112; goto hero_bb30; hero_bb29: t113 = ((__INT64_TYPE__)0); h19_r9 = t113; goto hero_bb30; hero_bb30: t114 = h19_r9; hero_print_int(t114); hero_print_end();
-#line 314 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
+#line 316 "fixedbugs504amapconstantopenedaloneonitslineruns.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_f0));
     h_0opt_7e3a44cc_release(hero_slot_escape(&h2_f1));
     hero_map_release_at(&h3_r1);

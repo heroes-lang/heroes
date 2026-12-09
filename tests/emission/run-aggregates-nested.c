@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2f, "/");
 HERO_STR_STATIC(hero_str_78, "x");
@@ -55,7 +57,7 @@ HERO_STR_STATIC(hero_str_31, "1");
 HERO_STR_STATIC(hero_str_79, "y");
 HERO_STR_STATIC(hero_str_32, "2");
 
-#line 59 "aggregatesnested.c"
+#line 61 "aggregatesnested.c"
 typedef struct h_aggregatesnested_Name {
     HeroStr f_text;
 } h_aggregatesnested_Name;
@@ -122,9 +124,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 128 "aggregatesnested.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 130 "aggregatesnested.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_aggregatesnested_0Name_retain(const h_aggregatesnested_Name *hero_v);
@@ -167,7 +169,7 @@ void h_aggregatesnested_main(void);
 #line 30 "tests/golden/run/aggregates-nested.hero"
 HeroStr h_aggregatesnested_label_of(h_aggregatesnested_Node h0_n) { HERO_NODEBUG h_aggregatesnested_Node h1_s0 = {0}, t1, t2, t4, t7, t15; HERO_NODEBUG HeroStr h2_r0 = {0}, h5_own5 = {0}, h6_own6 = {0}, t6, t9, t10, t11, t12, t13, t14, t17, t19, t20, t21; h_aggregatesnested_0Node_c_leaf h3_l = {0}; h_aggregatesnested_0Node_c_pair h4_p = {0}; HERO_NODEBUG int64_t t3; HERO_NODEBUG h_aggregatesnested_0Node_c_leaf t5, t16; HERO_NODEBUG h_aggregatesnested_0Node_c_pair t8, t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t15 = h1_s0; h_aggregatesnested_0Node_retain(&t1); h1_s0 = t1; h_aggregatesnested_0Node_release(&t15); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t14 = h2_r0;
-#line 171 "aggregatesnested.c"
+#line 173 "aggregatesnested.c"
     hero_str_incref(t14);
     h_aggregatesnested_0Node_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -185,13 +187,13 @@ hero_bb2:
     t7 = h1_s0; t8 = t7.hero_as.hero_c_pair; t18 = h4_p; h_aggregatesnested_0Node_c_pair_retain(&t8); h4_p = t8; h_aggregatesnested_0Node_c_pair_release(&t18); t9 = h4_p.f_a.f_text; t10 = HERO_STR_LIT(hero_str_2f); t11 = hero_str_concat(t9, t10); t19 = h5_own5; h5_own5 = t11; hero_str_decref(t19); t12 = h4_p.f_b.f_text; t13 = hero_str_concat(t11, t12); t20 = h6_own6; h6_own6 = t13; hero_str_decref(t20);
 #line 31
     t21 = h2_r0; hero_str_incref(t13); h2_r0 = t13; hero_str_decref(t21); goto hero_bb1;
-#line 189 "aggregatesnested.c"
+#line 191 "aggregatesnested.c"
 }
 
 #line 35 "tests/golden/run/aggregates-nested.hero"
 void h_aggregatesnested_bump(h_aggregatesnested_Holder *ph0_h) { HERO_NODEBUG h_aggregatesnested_Holder h1_own1 = {0}, t5, t6, t7; HERO_NODEBUG h_aggregatesnested_Node t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_h).f_node; t2 = (*ph0_h).f_count; t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("aggregates-nested.hero", "aggregates-nested.bump", 36, 37); h_aggregatesnested_0Node_retain(&t1); t5 = (h_aggregatesnested_Holder){.f_node = t1, .f_count = t4}; t6 = h1_own1; h1_own1 = t5; h_aggregatesnested_0Holder_release(&t6); t7 = (*ph0_h); h_aggregatesnested_0Holder_retain(&t5); (*ph0_h) = t5; h_aggregatesnested_0Holder_release(&t7);
-#line 195 "aggregatesnested.c"
+#line 197 "aggregatesnested.c"
     h_aggregatesnested_0Holder_release(hero_slot_escape(&h1_own1));
     return;
 }
@@ -206,7 +208,7 @@ void h_aggregatesnested_main(void) { h_aggregatesnested_Node h0_n = {0}; h_aggre
     t15 = h1_h.f_count; hero_print_int(t15); hero_print_end();
     t16 = h1_h.f_node; t17 = h_aggregatesnested_label_of(t16); t32 = h9_own9; h9_own9 = t17; hero_str_decref(t32); hero_print_str(t17); hero_print_end();
     t18 = h1_h; t19 = h0_n; t20 = ((__INT64_TYPE__)2); h_aggregatesnested_0Node_retain(&t19); t21 = (h_aggregatesnested_Holder){.f_node = t19, .f_count = t20}; t33 = h10_own10; h10_own10 = t21; h_aggregatesnested_0Holder_release(&t33); t22 = h_aggregatesnested_0Holder_eq(&t18, &t21); hero_print_bool(t22); hero_print_end();
-#line 210 "aggregatesnested.c"
+#line 212 "aggregatesnested.c"
     h_aggregatesnested_0Node_release(hero_slot_escape(&h0_n));
     h_aggregatesnested_0Holder_release(hero_slot_escape(&h1_h));
     hero_str_release_at(&h2_own2);

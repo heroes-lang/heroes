@@ -185,7 +185,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -244,9 +246,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 250 "lentarecordisreadbycthroughconst.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 252 "lentarecordisreadbycthroughconst.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_lentarecordisreadbycthroughconst_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b);
@@ -280,7 +282,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 18 "tests/golden/run/lent-a-record-is-read-by-c-through-const.hero"
 int64_t h_lentarecordisreadbycthroughconst_twice(struct pt *ph0_p) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-is-read-by-c-through-const.hero", "lent-a-record-is-read-by-c-through-const.twice", 19, 12}; hero_lend_local_name(ph0_p, "pt_sum", "p"); hero_pad_fill(&(*ph0_p), sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0); t1 = pt_sum(&(*ph0_p)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_sum"); } t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-is-read-by-c-through-const.hero", "lent-a-record-is-read-by-c-through-const.twice", 19, 24}; hero_lend_local_name(ph0_p, "pt_scaled", "p"); hero_pad_fill(&(*ph0_p), sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0); t3 = pt_scaled(&(*ph0_p), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_scaled"); } if (__builtin_add_overflow(t1, t3, &t4)) hero_panic_overflow_at("lent-a-record-is-read-by-c-through-const.hero", "lent-a-record-is-read-by-c-through-const.twice", 19, 12); return t4;
-#line 284 "lentarecordisreadbycthroughconst.c"
+#line 286 "lentarecordisreadbycthroughconst.c"
 }
 
 #line 21 "tests/golden/run/lent-a-record-is-read-by-c-through-const.hero"
@@ -295,7 +297,7 @@ void h_lentarecordisreadbycthroughconst_main(void) {
     t10 = h_lentarecordisreadbycthroughconst_twice(&h0_a); hero_print_int(t10); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-is-read-by-c-through-const.hero", "lent-a-record-is-read-by-c-through-const.main", 26, 11}; hero_pad_fill(&h1_h.f_p, sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0); t11 = pt_sum(&h1_h.f_p); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_sum"); } t12 = HERO_STR_LIT(hero_str_20); t13 = h1_h.f_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-is-read-by-c-through-const.hero", "lent-a-record-is-read-by-c-through-const.main", 26, 29}; hero_pad_fill(&h1_h.f_p, sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0); t14 = pt_scaled(&h1_h.f_p, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_scaled"); } hero_print_int(t11); hero_print_str(t12); hero_print_int(t14); hero_print_end();
     t15 = h0_a.x; t16 = HERO_STR_LIT(hero_str_20); t17 = h1_h.f_p.x; hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_end(); hero_lend_local_give(hero_lend_h0_a); return;
-#line 299 "lentarecordisreadbycthroughconst.c"
+#line 301 "lentarecordisreadbycthroughconst.c"
 }
 #undef h0_a
 HERO_TU_LOCAL _Bool h_lentarecordisreadbycthroughconst_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b) {

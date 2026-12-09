@@ -181,7 +181,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -232,9 +234,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 238 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 240 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs185achararrayfieldbeforeablanklinekeepsitsline_0Label_eq(const struct label *hero_a, const struct label *hero_b);
@@ -269,13 +271,13 @@ void h_fixedbugs185achararrayfieldbeforeablanklinekeepsitsline_main(void) { stru
     t23 = h0_l; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.hero", "fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.main", 20, 11}; t24 = label_id(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "label_id"); } t25 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t24}; t36 = h4_own4; h4_own4 = t25; h_0opt_e201354_release(&t36); t37 = h2_f1; h_0opt_e201354_retain(&t25); h2_f1 = t25; h_0opt_e201354_release(&t37); t26 = h2_f1; t27 = t26.hero_tag; t28 = ((__INT64_TYPE__)0); t29 = t27 == t28; if (t29) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 19
     t19 = h1_f0; t20 = t19.hero_as.hero_err;
-#line 273 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
+#line 275 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
     hero_panic_must_at(t20, "fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.hero", "fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.main", 19, 11);
     hero_unreachable();
 hero_bb3:
 #line 20 "tests/golden/run/fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.hero"
     t32 = h2_f1; t33 = t32.hero_as.hero_ok; hero_print_int(t33); hero_print_end();
-#line 279 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
+#line 281 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_f1));
     h_0opt_f87774a_release(hero_slot_escape(&h3_own3));
@@ -284,7 +286,7 @@ hero_bb3:
 hero_bb4:
 #line 20 "tests/golden/run/fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.hero"
     t30 = h2_f1; t31 = t30.hero_as.hero_err;
-#line 288 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
+#line 290 "fixedbugs185achararrayfieldbeforeablanklinekeepsitsline.c"
     hero_panic_must_at(t31, "fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.hero", "fixedbugs-185-a-char-array-field-before-a-blank-line-keeps-its-line.main", 20, 11);
     hero_unreachable();
 }

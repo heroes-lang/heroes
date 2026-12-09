@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
+#line 57 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
 typedef struct h_fixedbugs2278byvalheld_E0 {
     int64_t f_x;
 } h_fixedbugs2278byvalheld_E0;
@@ -157,9 +159,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 163 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 165 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2278byvalheld_0E0_eq(const h_fixedbugs2278byvalheld_E0 *hero_a, const h_fixedbugs2278byvalheld_E0 *hero_b);
@@ -251,7 +253,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278atwomibrecordpassedbyvaluetoan
     t40 = h4_v4; t41 = h4_v4; t42 = h4_v4; t43 = h4_v4; t44 = h4_v4; t45 = h4_v4; t46 = h4_v4; t47 = h4_v4; t48 = *(h_fixedbugs2278byvalheld_E5 *)__builtin_memset(&t48, 0, sizeof t48); t48.f_a = t40; t48.f_b = t41; t48.f_c = t42; t48.f_d = t43; t48.f_e = t44; t48.f_f = t45; t48.f_g = t46; t48.f_h = t47; h5_v5 = t48;
     t49 = h5_v5; t50 = h5_v5; t51 = h5_v5; t52 = h5_v5; t53 = h5_v5; t54 = h5_v5; t55 = h5_v5; t56 = h5_v5; t57 = *(h_fixedbugs2278byvalheld_E6 *)__builtin_memset(&t57, 0, sizeof t57); t57.f_a = t49; t57.f_b = t50; t57.f_c = t51; t57.f_d = t52; t57.f_e = t53; t57.f_f = t54; t57.f_g = t55; t57.f_h = t56; h6_v6 = t57;
     t58 = h6_v6; t59 = h_fixedbugs2278byvalheld_first(&t58); hero_print_int(t59); hero_print_end(); hero_frame_give(hero_big_t58); hero_frame_give(hero_big_t57); hero_frame_give(hero_big_t56); hero_frame_give(hero_big_t55); hero_frame_give(hero_big_t54); hero_frame_give(hero_big_t53); hero_frame_give(hero_big_t52); hero_frame_give(hero_big_t51); hero_frame_give(hero_big_t50); hero_frame_give(hero_big_t49); hero_frame_give(hero_big_t48); hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_h6_v6); hero_frame_give(hero_big_h5_v5); hero_frame_give(hero_big_h4_v4); return;
-#line 255 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
+#line 257 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
 }
 #undef h4_v4
 #undef h5_v5
@@ -284,7 +286,7 @@ int64_t h_fixedbugs2278byvalheld_first(const h_fixedbugs2278byvalheld_E6 *hero_i
 #line 66
     HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e.f_a.f_a.f_a.f_a.f_a.f_a.f_x; return t1;
-#line 288 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
+#line 290 "fixedbugs2278atwomibrecordpassedbyvaluetoanothermodulerunsateverylevel.c"
 }
 #undef h0_e
 HERO_TU_LOCAL _Bool h_fixedbugs2278byvalheld_0E0_eq(const h_fixedbugs2278byvalheld_E0 *hero_a, const h_fixedbugs2278byvalheld_E0 *hero_b) {

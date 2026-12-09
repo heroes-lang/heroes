@@ -186,7 +186,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2364definespacked_0Pk_eq(const Pk *hero_a, const Pk *hero_b);
@@ -284,19 +286,19 @@ void h_fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown_main(void) 
     t5 = h0_p.w; hero_print_int(t5); hero_print_end();
     t6 = h1_r.c; hero_print_int(t6); hero_print_end();
     t7 = h1_r.b; hero_print_int(t7); hero_print_end(); return;
-#line 288 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
+#line 290 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs2364/defines_packed.hero"
 Pk h_fixedbugs2364definespacked_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pk t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_packed.hero", "defines_packed.make", 10, 12}; t2 = pk_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_make"); } return t2;
-#line 294 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
+#line 296 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs2364/rp.hero"
 Rp h_fixedbugs2364rp_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Rp t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rp.hero", "rp.make", 11, 12}; t2 = rp_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rp_make"); } return t2;
-#line 300 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
+#line 302 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364definespacked_0Pk_eq(const Pk *hero_a, const Pk *hero_b) {
     if (!(hero_a->w == hero_b->w)) return false;

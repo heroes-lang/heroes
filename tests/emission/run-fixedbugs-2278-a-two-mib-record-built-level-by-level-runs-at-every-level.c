@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 57 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 typedef struct h_fixedbugs2278levels_E0 {
     int64_t f_x;
 } h_fixedbugs2278levels_E0;
@@ -157,9 +159,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 163 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 165 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2278levels_0E0_eq(const h_fixedbugs2278levels_E0 *hero_a, const h_fixedbugs2278levels_E0 *hero_b);
@@ -209,7 +211,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278atwomibrecordbuiltlevelbylevel
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); h_fixedbugs2278levels_make6(&t3, t2); h0_v = t3;
     t4 = h0_v.f_a.f_a.f_a.f_a.f_a.f_a.f_x; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_h0_v); return;
-#line 213 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 215 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 #undef h0_v
 #undef t3
@@ -217,7 +219,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278atwomibrecordbuiltlevelbylevel
 #line 66 "tests/golden/run/fixedbugs2278/levels.hero"
 h_fixedbugs2278levels_E0 h_fixedbugs2278levels_make0(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2278levels_E0 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugs2278levels_E0){.f_x = t1}; return t2;
-#line 221 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 223 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 
 #line 69 "tests/golden/run/fixedbugs2278/levels.hero"
@@ -233,7 +235,7 @@ h_fixedbugs2278levels_E1 h_fixedbugs2278levels_make1(int64_t h0_n) { HERO_NODEBU
     t15 = h0_n; t16 = h_fixedbugs2278levels_make0(t15);
 #line 70
     t17 = (h_fixedbugs2278levels_E1){.f_a = t2, .f_b = t4, .f_c = t6, .f_d = t8, .f_e = t10, .f_f = t12, .f_g = t14, .f_h = t16}; return t17;
-#line 237 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 239 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 
 #line 81 "tests/golden/run/fixedbugs2278/levels.hero"
@@ -249,7 +251,7 @@ h_fixedbugs2278levels_E2 h_fixedbugs2278levels_make2(int64_t h0_n) { HERO_NODEBU
     t15 = h0_n; t16 = h_fixedbugs2278levels_make1(t15);
 #line 82
     t17 = (h_fixedbugs2278levels_E2){.f_a = t2, .f_b = t4, .f_c = t6, .f_d = t8, .f_e = t10, .f_f = t12, .f_g = t14, .f_h = t16}; return t17;
-#line 253 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 255 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 
 #line 93 "tests/golden/run/fixedbugs2278/levels.hero"
@@ -265,7 +267,7 @@ h_fixedbugs2278levels_E3 h_fixedbugs2278levels_make3(int64_t h0_n) { HERO_NODEBU
     t15 = h0_n; t16 = h_fixedbugs2278levels_make2(t15);
 #line 94
     t17 = (h_fixedbugs2278levels_E3){.f_a = t2, .f_b = t4, .f_c = t6, .f_d = t8, .f_e = t10, .f_f = t12, .f_g = t14, .f_h = t16}; return t17;
-#line 269 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 271 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 
 #line 105 "tests/golden/run/fixedbugs2278/levels.hero"
@@ -285,7 +287,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278levels_make4(h_fixedbugs2278le
     t15 = h0_n; t16 = h_fixedbugs2278levels_make3(t15);
 #line 106
     t17 = *(h_fixedbugs2278levels_E4 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != ((void *)0)) *hero_out = t17; hero_frame_give(hero_big_t17); return;
-#line 289 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 291 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 #undef t17
 
@@ -322,7 +324,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278levels_make5(h_fixedbugs2278le
     t15 = h0_n; h_fixedbugs2278levels_make4(&t16, t15);
 #line 118
     t17 = *(h_fixedbugs2278levels_E5 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != ((void *)0)) *hero_out = t17; hero_frame_give(hero_big_t17); hero_frame_give(hero_big_t16); hero_frame_give(hero_big_t14); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
-#line 326 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 328 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 #undef t2
 #undef t4
@@ -367,7 +369,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278levels_make6(h_fixedbugs2278le
     t15 = h0_n; h_fixedbugs2278levels_make5(&t16, t15);
 #line 130
     t17 = *(h_fixedbugs2278levels_E6 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != ((void *)0)) *hero_out = t17; hero_frame_give(hero_big_t17); hero_frame_give(hero_big_t16); hero_frame_give(hero_big_t14); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
-#line 371 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
+#line 373 "fixedbugs2278atwomibrecordbuiltlevelbylevelrunsateverylevel.c"
 }
 #undef t2
 #undef t4

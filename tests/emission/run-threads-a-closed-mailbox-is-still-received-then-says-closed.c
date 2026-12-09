@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_dea85c0, "got ");
 HERO_STR_STATIC(hero_str_ca68e36, "first");
 HERO_STR_STATIC(hero_str_76b82743, "second");
 
-#line 57 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 59 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -123,7 +125,7 @@ void h_threadsaclosedmailboxisstillreceivedthensaysclosed_main(void) { HeroMail 
     t25 = h0_m; t26 = HERO_STR_LIT(hero_str_76b82743); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 13, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t25, hero_cross_put_str, ((void *)0), (void *)&t26, &hero_here); t27 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t79 = h14_own14; h14_own14 = t27; h_0opt_a8ea2_release(&t79); t80 = h5_f1; h_0opt_a8ea2_retain(&t27); h5_f1 = t27; h_0opt_a8ea2_release(&t80); t28 = h5_f1; t29 = t28.hero_tag; t30 = ((__INT64_TYPE__)0); t31 = t29 == t30; if (t31) goto hero_bb6; else goto hero_bb7; hero_bb5:
 #line 12
     t21 = h4_f0; t22 = t21.hero_as.hero_err;
-#line 127 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 129 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
     hero_panic_must_at(t22, "threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 12, 5);
     hero_unreachable();
 hero_bb6:
@@ -132,7 +134,7 @@ hero_bb6:
     t37 = h0_m; t38 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 15, 11}; t39 = *(h_0opt_f87774a *)__builtin_memset(&t39, 0, sizeof t39); t39.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t37, &t39.hero_as.hero_ok, t38, &hero_here); if (hero_answer != 0) t39 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t81 = h15_own15; h15_own15 = t39; h_0opt_f87774a_release(&t81); t82 = h6_f2; h_0opt_f87774a_retain(&t39); h6_f2 = t39; h_0opt_f87774a_release(&t82); t40 = h6_f2; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb8; else goto hero_bb9; hero_bb7:
 #line 13
     t32 = h5_f1; t33 = t32.hero_as.hero_err;
-#line 136 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 138 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
     hero_panic_must_at(t33, "threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 13, 5);
     hero_unreachable();
 hero_bb8:
@@ -141,7 +143,7 @@ hero_bb8:
     t48 = h0_m; t49 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 16, 11}; t50 = *(h_0opt_f87774a *)__builtin_memset(&t50, 0, sizeof t50); t50.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t48, &t50.hero_as.hero_ok, t49, &hero_here); if (hero_answer != 0) t50 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t83 = h16_own16; h16_own16 = t50; h_0opt_f87774a_release(&t83); t84 = h7_f3; h_0opt_f87774a_retain(&t50); h7_f3 = t50; h_0opt_f87774a_release(&t84); t51 = h7_f3; t52 = t51.hero_tag; t53 = ((__INT64_TYPE__)0); t54 = t52 == t53; if (t54) goto hero_bb10; else goto hero_bb11; hero_bb9:
 #line 15
     t44 = h6_f2; t45 = t44.hero_as.hero_err;
-#line 145 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 147 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
     hero_panic_must_at(t45, "threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 15, 11);
     hero_unreachable();
 hero_bb10:
@@ -151,7 +153,7 @@ hero_bb10:
     t59 = h0_m; t60 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 18, 11}; t61 = *(h_0opt_f87774a *)__builtin_memset(&t61, 0, sizeof t61); t61.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t59, &t61.hero_as.hero_ok, t60, &hero_here); if (hero_answer != 0) t61 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t85 = h17_own17; h17_own17 = t61; h_0opt_f87774a_release(&t85); t86 = h8_s1; h_0opt_f87774a_retain(&t61); h8_s1 = t61; h_0opt_f87774a_release(&t86); t62 = h8_s1; t63 = t62.hero_tag; switch (t63) { case 0: goto hero_bb13; case 1: goto hero_bb14; default: hero_unreachable(); } hero_bb11:
 #line 16
     t55 = h7_f3; t56 = t55.hero_as.hero_err;
-#line 155 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 157 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
     hero_panic_must_at(t56, "threads-a-closed-mailbox-is-still-received-then-says-closed.hero", "threads-a-closed-mailbox-is-still-received-then-says-closed.main", 16, 11);
     hero_unreachable();
 hero_bb12:
@@ -178,7 +180,7 @@ hero_bb13:
 #line 19 "tests/golden/run/threads-a-closed-mailbox-is-still-received-then-says-closed.hero"
     t64 = h8_s1; t65 = t64.hero_as.hero_ok; t87 = h9_v; hero_str_incref(t65); h9_v = t65; hero_str_decref(t87); t66 = HERO_STR_LIT(hero_str_dea85c0); t67 = h9_v; hero_print_str(t66); hero_print_str(t67); hero_print_end(); goto hero_bb12; hero_bb14:
     t68 = h8_s1; t69 = t68.hero_as.hero_err; t88 = h10_e; hero_failure_retain(&t69); h10_e = t69; hero_failure_release(&t88); t70 = h10_e.hero_code; hero_print_str(t70); hero_print_end(); goto hero_bb12;
-#line 182 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
+#line 184 "threadsaclosedmailboxisstillreceivedthensaysclosed.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

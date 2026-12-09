@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2cf99681, "a\033[2J\342\200\256b\302\205c");
 HERO_STR_STATIC(hero_str_31d87148, "x == \"y\"");
 HERO_STR_STATIC(hero_str_79, "y");
 
-#line 57 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
+#line 59 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -116,7 +118,7 @@ void h_fixedbugs355anassertwritesitssideswholeandbytheircode_main(void) { HeroAr
     t17 = HERO_STR_LIT(hero_str_31d87148); t18 = h2_x; t19 = HERO_STR_LIT(hero_str_79); t20 = hero_str_eq(t18, t19); t29 = h3_assert0; hero_str_incref(t18); h3_assert0 = t18; hero_str_decref(t29); t30 = h4_assert1; hero_str_incref(t19); h4_assert1 = t19; hero_str_decref(t30); if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 13
     t12 = h1_f0; t13 = t12.hero_as.hero_err;
-#line 120 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
+#line 122 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
     hero_panic_must_at(t13, "fixedbugs-355-an-assert-writes-its-sides-whole-and-by-their-code.hero", "fixedbugs-355-an-assert-writes-its-sides-whole-and-by-their-code.main", 13, 40);
     hero_unreachable();
 hero_bb3:
@@ -132,7 +134,7 @@ hero_bb3:
 hero_bb4:
 #line 14 "tests/golden/run/fixedbugs-355-an-assert-writes-its-sides-whole-and-by-their-code.hero"
     t21 = h3_assert0; t22 = h4_assert1;
-#line 136 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
+#line 138 "fixedbugs355anassertwritesitssideswholeandbytheircode.c"
     hero_panic_assert_shown_at(t17, hero_show_str, &t21, &t22, 1, "fixedbugs-355-an-assert-writes-its-sides-whole-and-by-their-code.hero", "fixedbugs-355-an-assert-writes-its-sides-whole-and-by-their-code.main", 14, 12);
     hero_unreachable();
 }

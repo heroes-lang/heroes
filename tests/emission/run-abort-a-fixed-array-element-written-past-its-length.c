@@ -181,7 +181,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_3043d2a7, "after: ");
 HERO_STR_STATIC(hero_str_14e2dda1, " writing ");
@@ -236,9 +238,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 242 "abortafixedarrayelementwrittenpastitslength.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 244 "abortafixedarrayelementwrittenpastitslength.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_abortafixedarrayelementwrittenpastitslength_0Nums_eq(const struct nums *hero_a, const struct nums *hero_b);
@@ -277,7 +279,7 @@ void h_abortafixedarrayelementwrittenpastitslength_main(void) { struct nums h0_n
     t23 = h2_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("abort-a-fixed-array-element-written-past-its-length.hero", "abort-a-fixed-array-element-written-past-its-length.main", 26, 9); h2_i0 = t25; goto hero_bb1; hero_bb4:
 #line 30
     t26 = HERO_STR_LIT(hero_str_19048391); t27 = ((__INT64_TYPE__)3); t28 = h0_n.a[((uint64_t)(t27) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "abort-a-fixed-array-element-written-past-its-length.hero", "abort-a-fixed-array-element-written-past-its-length.main", 30, 26), (int64_t)0) : (t27))]; hero_print_str(t26); hero_print_int(t28); hero_print_end(); return;
-#line 281 "abortafixedarrayelementwrittenpastitslength.c"
+#line 283 "abortafixedarrayelementwrittenpastitslength.c"
 }
 HERO_TU_LOCAL _Bool h_abortafixedarrayelementwrittenpastitslength_0Nums_eq(const struct nums *hero_a, const struct nums *hero_b) {
     if (!((hero_a->a[0] == hero_b->a[0] && hero_a->a[1] == hero_b->a[1] && hero_a->a[2] == hero_b->a[2] && hero_a->a[3] == hero_b->a[3]))) return false;

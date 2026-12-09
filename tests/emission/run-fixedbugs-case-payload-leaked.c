@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_334014a4, "alphabet");
 HERO_STR_STATIC(hero_str_68e7bae0, "betamax");
 HERO_STR_STATIC(hero_str_1d7a5355, "alphabetical");
 
-#line 57 "fixedbugscasepayloadleaked.c"
+#line 59 "fixedbugscasepayloadleaked.c"
 typedef enum h_fixedbugscasepayloadleaked_0Token_tag {
     h_fixedbugscasepayloadleaked_0Token_tag_num = 0,
     h_fixedbugscasepayloadleaked_0Token_tag_name = 1,
@@ -110,9 +112,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 116 "fixedbugscasepayloadleaked.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 118 "fixedbugscasepayloadleaked.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugscasepayloadleaked_0Token_c_num_eq(const h_fixedbugscasepayloadleaked_0Token_c_num *hero_a, const h_fixedbugscasepayloadleaked_0Token_c_num *hero_b);
@@ -162,7 +164,7 @@ void h_fixedbugscasepayloadleaked_main(void);
 #line 34 "tests/golden/run/fixedbugs-case-payload-leaked.hero"
 h_fixedbugscasepayloadleaked_Token h_fixedbugscasepayloadleaked_label(HeroStr h0_text, int64_t h1_from, int64_t h2_to) { HERO_NODEBUG HeroStr h3_own3 = {0}, t1, t4, t6; HERO_NODEBUG h_fixedbugscasepayloadleaked_Token h4_own4 = {0}, t5, t7; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; t2 = h1_from; t3 = h2_to; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-case-payload-leaked.hero", "fixedbugs-case-payload-leaked.label", 35, 21}; t4 = hero_str_slice_at(t1, t2, t3, &hero_here); } t6 = h3_own3; h3_own3 = t4; hero_str_decref(t6); hero_str_incref(t4); t5 = (h_fixedbugscasepayloadleaked_Token){.hero_tag = h_fixedbugscasepayloadleaked_0Token_tag_name, .hero_as.hero_c_name = {.f_s = t4}}; t7 = h4_own4; h4_own4 = t5; h_fixedbugscasepayloadleaked_0Token_release(&t7);
-#line 166 "fixedbugscasepayloadleaked.c"
+#line 168 "fixedbugscasepayloadleaked.c"
     h_fixedbugscasepayloadleaked_0Token_retain(&t5);
     hero_str_release_at(&h3_own3);
     h_fixedbugscasepayloadleaked_0Token_release(hero_slot_escape(&h4_own4));
@@ -183,7 +185,7 @@ void h_fixedbugscasepayloadleaked_main(void) { HeroArrayHeader * h0_out = {0}; H
 #line 52
     t23 = h0_out; t24 = ((__INT64_TYPE__)0); t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "fixedbugs-case-payload-leaked.hero", "fixedbugs-case-payload-leaked.main", 52, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(h_fixedbugscasepayloadleaked_Token) ? hero_unreachable() : (void)0), ((h_fixedbugscasepayloadleaked_Token const *)(const void *)(t23 + 1))[t24]); t26 = HERO_STR_LIT(hero_str_1d7a5355); t27 = ((__INT64_TYPE__)0); t28 = ((__INT64_TYPE__)5); t29 = h_fixedbugscasepayloadleaked_label(t26, t27, t28); t43 = h6_own6; h6_own6 = t29; h_fixedbugscasepayloadleaked_0Token_release(&t43); t30 = h_fixedbugscasepayloadleaked_0Token_eq(&t25, &t29); hero_print_bool(t30); hero_print_end();
     t31 = h0_out; t32 = ((__INT64_TYPE__)0); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "fixedbugs-case-payload-leaked.hero", "fixedbugs-case-payload-leaked.main", 53, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(h_fixedbugscasepayloadleaked_Token) ? hero_unreachable() : (void)0), ((h_fixedbugscasepayloadleaked_Token const *)(const void *)(t31 + 1))[t32]); t34 = ((__INT64_TYPE__)12); t35 = (h_fixedbugscasepayloadleaked_Token){.hero_tag = h_fixedbugscasepayloadleaked_0Token_tag_num, .hero_as.hero_c_num = {.f_v = t34}}; t44 = h7_own7; h7_own7 = t35; h_fixedbugscasepayloadleaked_0Token_release(&t44); t36 = h_fixedbugscasepayloadleaked_0Token_eq(&t33, &t35); hero_print_bool(t36); hero_print_end();
-#line 187 "fixedbugscasepayloadleaked.c"
+#line 189 "fixedbugscasepayloadleaked.c"
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h1_copy);
     hero_array_release_at(&h2_own2);

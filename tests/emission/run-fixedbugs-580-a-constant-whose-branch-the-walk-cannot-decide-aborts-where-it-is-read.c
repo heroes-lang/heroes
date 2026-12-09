@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
+#line 55 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,14 +117,14 @@ uint8_t h_fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread
     t6 = h0_v; t7 = ((__UINT64_TYPE__)100); if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-580-a-constant-whose-branch-the-walk-cannot-decide-aborts-where-it-is-read.hero", "fixedbugs-580-a-constant-whose-branch-the-walk-cannot-decide-aborts-where-it-is-read.V", 13, 5); return t8; hero_bb2:
 #line 11
     t5 = ((__UINT64_TYPE__)200); h0_v = t5; goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 119 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
+#line 121 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
 }
 
 #line 15 "tests/golden/run/fixedbugs-580-a-constant-whose-branch-the-walk-cannot-decide-aborts-where-it-is-read.hero"
 void h_fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread_main(void) { HERO_NODEBUG int64_t t1; HERO_NODEBUG uint8_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); hero_print_int(t1); hero_print_end();
     t2 = h_fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread_V(); hero_print_int(t2); hero_print_end(); return;
-#line 126 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
+#line 128 "fixedbugs580aconstantwhosebranchthewalkcannotdecideabortswhereitisread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

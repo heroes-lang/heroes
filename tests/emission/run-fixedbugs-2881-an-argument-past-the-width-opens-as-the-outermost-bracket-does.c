@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_5c2579f0, "aaaaaaaaaaaaaaaaaaaa");
 HERO_STR_STATIC(hero_str_220a765f, "bbbbbbbbbbbbbbbbbbbbbbbbb");
@@ -58,7 +60,7 @@ HERO_STR_STATIC(hero_str_382f3921, "ffffffffffffffffffffffff");
 HERO_STR_STATIC(hero_str_70b5b91b, "short");
 HERO_STR_STATIC(hero_str_e9606fc, "long");
 
-#line 62 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 64 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -120,7 +122,7 @@ void h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_main(vo
 #line 17 "tests/golden/run/fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero"
 int64_t h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_count(HeroMapHeader * h0_m) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t2, *t4; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = hero_map_keys(t1); t4 = h1_own1; h1_own1 = t2; hero_array_decref(t4); t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len);
-#line 124 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 126 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
     hero_array_release_at(&h1_own1);
     return t3;
 }
@@ -135,7 +137,7 @@ int64_t h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_sum(
     t14 = h4_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero", "fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.sum", 23, 9); h4_i0 = t16; goto hero_bb1; hero_bb4:
 #line 26
     t17 = h2_total;
-#line 139 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 141 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
     hero_array_release_at(&h3_xs0);
     return t17;
 }
@@ -143,7 +145,7 @@ int64_t h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_sum(
 #line 28 "tests/golden/run/fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero"
 int64_t h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_add(HeroArrayHeader * h0_xs) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG HeroArrayHeader *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = h0_xs; t3 = h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_sum(t1, t2); return t3;
-#line 147 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 149 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero"
@@ -200,7 +202,7 @@ void h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_main(vo
     t55 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero", "fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.main", 71, 25}; hero_map_put_at(t55, &t38, &t39, &hero_here); hero_map_put_at(t55, &t40, &t54, &hero_here); } t70 = h5_own5; h5_own5 = t55; hero_map_decref(t70); t71 = h0_table; hero_map_incref(t55); h0_table = t55; hero_map_decref(t71);
 #line 77
     t56 = h0_table; t57 = HERO_STR_LIT(hero_str_e9606fc); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero", "fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.main", 77, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t56, &t57, &hero_here); if (hero_found == ((void *)0)) { t58 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t58 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t58.hero_as.hero_ok, hero_found); } } t72 = h6_own6; h6_own6 = t58; h_0opt_e201354_release(&t72); t73 = h1_f0; h_0opt_e201354_retain(&t58); h1_f0 = t58; h_0opt_e201354_release(&t73); t59 = h1_f0; t60 = t59.hero_tag; t61 = ((__INT64_TYPE__)0); t62 = t60 == t61; if (t62) goto hero_bb1; else goto hero_bb2; hero_bb1: t65 = h1_f0; t66 = t65.hero_as.hero_ok; hero_print_int(t66); hero_print_end();
-#line 204 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 206 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
     hero_map_release_at(&h0_table);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     hero_map_release_at(&h2_own2);
@@ -212,7 +214,7 @@ void h_fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes_main(vo
 hero_bb2:
 #line 77 "tests/golden/run/fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero"
     t63 = h1_f0; t64 = t63.hero_as.hero_err;
-#line 216 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
+#line 218 "fixedbugs2881anargumentpastthewidthopensastheoutermostbracketdoes.c"
     hero_panic_must_at(t64, "fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.hero", "fixedbugs-2881-an-argument-past-the-width-opens-as-the-outermost-bracket-does.main", 77, 11);
     hero_unreachable();
 }

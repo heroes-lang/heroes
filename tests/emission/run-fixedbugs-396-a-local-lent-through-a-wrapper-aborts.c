@@ -157,13 +157,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_750951cb, "before ");
 HERO_STR_STATIC(hero_str_5687795c, "not reached ");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 167 "fixedbugs396alocallentthroughawrapperaborts.c"
+#line 169 "fixedbugs396alocallentthroughawrapperaborts.c"
 typedef struct h_fixedbugs396alocallentthroughawrapperaborts_Pair {
     uint8_t f_a;
     int64_t f_b;
@@ -218,9 +220,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 224 "fixedbugs396alocallentthroughawrapperaborts.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 226 "fixedbugs396alocallentthroughawrapperaborts.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs396alocallentthroughawrapperaborts_0Pair_eq(const h_fixedbugs396alocallentthroughawrapperaborts_Pair *hero_a, const h_fixedbugs396alocallentthroughawrapperaborts_Pair *hero_b);
@@ -245,13 +247,13 @@ void h_fixedbugs396alocallentthroughawrapperaborts_main(void);
 #line 16 "tests/golden/run/fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero"
 int32_t h_fixedbugs396alocallentthroughawrapperaborts_inner(uint8_t *ph0_x) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero", "fixedbugs-396-a-local-lent-through-a-wrapper-aborts.inner", 17, 12}; hero_lend_local_name(ph0_x, "digest32", "md"); t1 = digest32((void *)&(*ph0_x)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "digest32"); } return t1;
-#line 249 "fixedbugs396alocallentthroughawrapperaborts.c"
+#line 251 "fixedbugs396alocallentthroughawrapperaborts.c"
 }
 
 #line 19 "tests/golden/run/fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero"
 int32_t h_fixedbugs396alocallentthroughawrapperaborts_outer(uint8_t *ph0_y) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs396alocallentthroughawrapperaborts_inner(&(*ph0_y)); return t1;
-#line 255 "fixedbugs396alocallentthroughawrapperaborts.c"
+#line 257 "fixedbugs396alocallentthroughawrapperaborts.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero"
@@ -265,7 +267,7 @@ void h_fixedbugs396alocallentthroughawrapperaborts_main(void) {
     t5 = HERO_STR_LIT(hero_str_750951cb); t6 = h0_p.f_b; hero_print_str(t5); hero_print_int(t6); hero_print_end();
     t7 = h_fixedbugs396alocallentthroughawrapperaborts_outer(&h1_m); hero_print_int(t7); hero_print_end();
     t8 = HERO_STR_LIT(hero_str_5687795c); t9 = h1_m; t10 = HERO_STR_LIT(hero_str_20); t11 = h0_p.f_b; hero_print_str(t8); hero_print_int(t9); hero_print_str(t10); hero_print_int(t11); hero_print_end(); hero_lend_local_give(hero_lend_h1_m); return;
-#line 269 "fixedbugs396alocallentthroughawrapperaborts.c"
+#line 271 "fixedbugs396alocallentthroughawrapperaborts.c"
 }
 #undef h1_m
 HERO_TU_LOCAL _Bool h_fixedbugs396alocallentthroughawrapperaborts_0Pair_eq(const h_fixedbugs396alocallentthroughawrapperaborts_Pair *hero_a, const h_fixedbugs396alocallentthroughawrapperaborts_Pair *hero_b) {

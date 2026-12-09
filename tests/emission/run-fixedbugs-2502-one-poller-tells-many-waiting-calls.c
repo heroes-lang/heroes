@@ -161,12 +161,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_18961826, "two hundred waiting recvs each get their own byte: ");
 HERO_STR_STATIC(hero_str_5dfefba3, "a send and a recv waiting on one socket each end when their way is ready: ");
 
-#line 170 "fixedbugs2502onepollertellsmanywaitingcalls.c"
+#line 172 "fixedbugs2502onepollertellsmanywaitingcalls.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -216,9 +218,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs2502onepollertellsmanywaitingcalls.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 224 "fixedbugs2502onepollertellsmanywaitingcalls.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -240,7 +242,7 @@ void h_fixedbugs2502onepollertellsmanywaitingcalls_main(void);
 void h_fixedbugs2502onepollertellsmanywaitingcalls_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t3, t4, t5, t7, t8, t9, t10, t11, t12, t13; HERO_NODEBUG int64_t t1, t2, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)200); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2502-one-poller-tells-many-waiting-calls.hero", "fixedbugs-2502-one-poller-tells-many-waiting-calls.main", 19, 65}; t2 = many_waiters_each_get_their_byte(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "many_waiters_each_get_their_byte"); } t3 = HERO_STR_LIT(hero_str_18961826); t4 = hero_int_to_str(t2); t10 = h0_own0; h0_own0 = t4; hero_str_decref(t10); t5 = hero_str_concat(t3, t4); t11 = h1_own1; h1_own1 = t5; hero_str_decref(t11); hero_print_str(t5); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2502-one-poller-tells-many-waiting-calls.hero", "fixedbugs-2502-one-poller-tells-many-waiting-calls.main", 20, 88}; t6 = both_ways_on_one_socket(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "both_ways_on_one_socket"); } t7 = HERO_STR_LIT(hero_str_5dfefba3); t8 = hero_int_to_str(t6); t12 = h2_own2; h2_own2 = t8; hero_str_decref(t12); t9 = hero_str_concat(t7, t8); t13 = h3_own3; h3_own3 = t9; hero_str_decref(t13); hero_print_str(t9); hero_print_end();
-#line 244 "fixedbugs2502onepollertellsmanywaitingcalls.c"
+#line 246 "fixedbugs2502onepollertellsmanywaitingcalls.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);

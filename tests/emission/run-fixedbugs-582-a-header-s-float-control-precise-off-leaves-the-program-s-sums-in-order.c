@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 165 "fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder.c"
+#line 167 "fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -211,9 +213,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 217 "fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 219 "fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -238,7 +240,7 @@ void h_fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder_ma
     t7 = ((__INT64_TYPE__)-10000000000000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-float-control-precise-off-leaves-the-program-s-sums-in-order.hero", "fixedbugs-582-a-header-s-float-control-precise-off-leaves-the-program-s-sums-in-order.main", 13, 11}; t8 = llabs(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t9 = hero_int_to_f64(t8); h2_big = t9;
     t10 = h0_one; t11 = h1_ten; t12 = t10 / t11; h3_tenth = t12;
     t13 = h3_tenth; t14 = h1_ten; t15 = t13 * t14; t16 = h0_one; t17 = t15 - t16; t18 = HERO_STR_LIT(hero_str_20); t19 = h2_big; t20 = h0_one; t21 = t19 + t20; t22 = h2_big; t23 = t21 - t22; hero_print_f64(t17); hero_print_str(t18); hero_print_f64(t23); hero_print_end(); return;
-#line 242 "fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder.c"
+#line 244 "fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

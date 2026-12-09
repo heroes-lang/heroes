@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_74, "t");
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 56 "main.c"
+#line 58 "main.c"
 typedef struct h_m_Pair {
     int64_t f_a;
     int64_t f_b;
@@ -123,9 +125,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 129 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 131 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_m_0Pair_eq(const h_m_Pair *hero_a, const h_m_Pair *hero_b);
@@ -163,7 +165,7 @@ int64_t h_m_total(h_m_Pair h0_p);
 #line 20 "tests/golden/run/fixedbugs-2651-a-field-read-on-a-record-built-through-its-module.case/main.hero"
 int64_t h_main_twice(h_m_Pair h0_p) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_a; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.twice", 21, 12); return t3;
-#line 167 "main.c"
+#line 169 "main.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-2651-a-field-read-on-a-record-built-through-its-module.case/main.hero"
@@ -176,7 +178,7 @@ int64_t h_main_size(h_m_Shape h0_s) { HERO_NODEBUG h_m_Shape h1_s0, t1, t2, t4, 
     t7 = h1_s0; t8 = t7.hero_as.hero_c_square; h4_q = t8; t9 = h4_q.f_side;
 #line 24
     h2_r0 = t9; goto hero_bb1;
-#line 180 "main.c"
+#line 182 "main.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2651-a-field-read-on-a-record-built-through-its-module.case/main.hero"
@@ -188,7 +190,7 @@ void h_main_main(void) { int64_t h0_n; HERO_NODEBUG h_m_Outer h1_own1 = {0}, t8,
     t25 = h0_n; t26 = ((__INT64_TYPE__)1); t27 = ((__INT64_TYPE__)1); t28 = (h_m_Pair){.f_a = t26, .f_b = t27}; t29 = h_m_total(t28); if (__builtin_add_overflow(t25, t29, &t30)) hero_panic_overflow_at("main.hero", "main.main", 33, 11); hero_print_int(t30); hero_print_end();
     t31 = ((__INT64_TYPE__)8); t32 = ((__INT64_TYPE__)9); t33 = (h_m_Pair){.f_a = t31, .f_b = t32}; t34 = t33.f_b; t35 = hero_int_to_str(t34); t41 = h3_own3; h3_own3 = t35; hero_str_decref(t41); hero_print_str(t35); hero_print_end();
     t36 = ((__INT64_TYPE__)10); t37 = (h_m_Shape){.hero_tag = h_m_0Shape_tag_square, .hero_as.hero_c_square = {.f_side = t36}}; t38 = h_main_size(t37); hero_print_int(t38); hero_print_end();
-#line 192 "main.c"
+#line 194 "main.c"
     h_m_0Outer_release(hero_slot_escape(&h1_own1));
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -198,7 +200,7 @@ void h_main_main(void) { int64_t h0_n; HERO_NODEBUG h_m_Outer h1_own1 = {0}, t8,
 #line 20 "tests/golden/run/fixedbugs-2651-a-field-read-on-a-record-built-through-its-module.case/m.hero"
 int64_t h_m_total(h_m_Pair h0_p) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_a; t2 = h0_p.f_b; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("m.hero", "m.total", 21, 12); return t3;
-#line 202 "main.c"
+#line 204 "main.c"
 }
 HERO_TU_LOCAL _Bool h_m_0Pair_eq(const h_m_Pair *hero_a, const h_m_Pair *hero_b) {
     if (!(hero_a->f_a == hero_b->f_a)) return false;

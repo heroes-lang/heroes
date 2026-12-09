@@ -159,9 +159,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 165 "main.c"
+#line 167 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -209,9 +211,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 215 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 217 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -237,12 +239,12 @@ int64_t h_1pkpk_missing(void);
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_found(); hero_print_int(t1); hero_print_end();
     t2 = h_1pkpk_missing(); hero_print_int(t2); hero_print_end(); return;
-#line 241 "main.c"
+#line 243 "main.c"
 }
 
 #line 5 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
 int64_t h_1pkpk_PK_FOUND(void) {
-#line 246 "main.c"
+#line 248 "main.c"
     _Static_assert(HERO_RET_INT(PK_FOUND), "heroes-ffi-return PK_FOUND i64");
     _Static_assert(__builtin_constant_p(PK_FOUND), "heroes-ffi-const PK_FOUND");
 #pragma clang diagnostic push
@@ -254,7 +256,7 @@ int64_t h_1pkpk_PK_FOUND(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 5 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
     return PK_FOUND;
-#line 258 "main.c"
+#line 260 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -272,7 +274,7 @@ int64_t h_1pkpk_PK_FOUND(void) {
 
 #line 6 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
 int64_t h_1pkpk_PK_MISSING(void) {
-#line 276 "main.c"
+#line 278 "main.c"
     _Static_assert(HERO_RET_INT(PK_MISSING), "heroes-ffi-return PK_MISSING i64");
     _Static_assert(__builtin_constant_p(PK_MISSING), "heroes-ffi-const PK_MISSING");
 #pragma clang diagnostic push
@@ -284,7 +286,7 @@ int64_t h_1pkpk_PK_MISSING(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 6 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
     return PK_MISSING;
-#line 288 "main.c"
+#line 290 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -303,13 +305,13 @@ int64_t h_1pkpk_PK_MISSING(void) {
 #line 8 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
 int64_t h_1pkpk_found(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_FOUND(); return t1;
-#line 307 "main.c"
+#line 309 "main.c"
 }
 
 #line 11 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
 int64_t h_1pkpk_missing(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_MISSING(); return t1;
-#line 313 "main.c"
+#line 315 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

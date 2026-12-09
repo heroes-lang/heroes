@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_63, "c");
 
-#line 57 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
+#line 59 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -116,7 +118,7 @@ HeroStr h_fixedbugs263areleaseafterareleasewritesnodeadline_joined(int64_t h0_n)
     t5 = HERO_STR_LIT(hero_str_62); t6 = h0_n; t7 = hero_int_to_str(t6); t21 = h6_own6; h6_own6 = t7; hero_str_decref(t21); t8 = hero_str_concat(t5, t7); t22 = h7_own7; h7_own7 = t8; hero_str_decref(t22); t23 = h2_b; hero_str_incref(t8); h2_b = t8; hero_str_decref(t23);
     t9 = HERO_STR_LIT(hero_str_63); t10 = h0_n; t11 = hero_int_to_str(t10); t24 = h8_own8; h8_own8 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h9_own9; h9_own9 = t12; hero_str_decref(t25); t26 = h3_c; hero_str_incref(t12); h3_c = t12; hero_str_decref(t26);
     t13 = h1_a; t14 = h2_b; t15 = hero_str_concat(t13, t14); t27 = h10_own10; h10_own10 = t15; hero_str_decref(t27); t16 = h3_c; t17 = hero_str_concat(t15, t16); t28 = h11_own11; h11_own11 = t17; hero_str_decref(t28);
-#line 120 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
+#line 122 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
     hero_str_incref(t17);
     hero_str_release_at(&h1_a);
     hero_str_release_at(&h2_b);
@@ -135,7 +137,7 @@ HeroStr h_fixedbugs263areleaseafterareleasewritesnodeadline_joined(int64_t h0_n)
 #line 17 "tests/golden/run/fixedbugs-263-a-release-after-a-release-writes-no-dead-line.hero"
 void h_fixedbugs263areleaseafterareleasewritesnodeadline_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t2, t3; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = h_fixedbugs263areleaseafterareleasewritesnodeadline_joined(t1); t3 = h0_own0; h0_own0 = t2; hero_str_decref(t3); hero_print_str(t2); hero_print_end();
-#line 139 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
+#line 141 "fixedbugs263areleaseafterareleasewritesnodeadline.c"
     hero_str_release_at(&h0_own0);
     return;
 }

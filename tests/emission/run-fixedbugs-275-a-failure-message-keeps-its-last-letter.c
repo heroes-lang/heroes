@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7aec4445, "read: ");
 HERO_STR_STATIC(hero_str_1dce, ": ");
@@ -58,7 +60,7 @@ HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_222679ce, "found: ");
 
-#line 62 "fixedbugs275afailuremessagekeepsitslastletter.c"
+#line 64 "fixedbugs275afailuremessagekeepsitslastletter.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -102,9 +104,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 108 "fixedbugs275afailuremessagekeepsitslastletter.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 110 "fixedbugs275afailuremessagekeepsitslastletter.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -149,7 +151,7 @@ void h_fixedbugs275afailuremessagekeepsitslastletter_main(void) { HeroArrayHeade
 #line 30
     t62 = true; t63 = hero_bool_to_str(t62); t89 = h17_own17; h17_own17 = t63; hero_str_decref(t89); t64 = HERO_STR_LIT(hero_str_1088); t65 = true; t66 = hero_bool_to_str(t65); t90 = h18_own18; h18_own18 = t66; hero_str_decref(t90); t67 = hero_str_len(t66); t68 = HERO_STR_LIT(hero_str_29); hero_print_str(t63); hero_print_str(t64); hero_print_int(t67); hero_print_str(t68); hero_print_end();
     t69 = false; t70 = hero_bool_to_str(t69); t91 = h19_own19; h19_own19 = t70; hero_str_decref(t91); t71 = HERO_STR_LIT(hero_str_1088); t72 = false; t73 = hero_bool_to_str(t72); t92 = h20_own20; h20_own20 = t73; hero_str_decref(t92); t74 = hero_str_len(t73); t75 = HERO_STR_LIT(hero_str_29); hero_print_str(t70); hero_print_str(t71); hero_print_int(t74); hero_print_str(t75); hero_print_end();
-#line 153 "fixedbugs275afailuremessagekeepsitslastletter.c"
+#line 155 "fixedbugs275afailuremessagekeepsitslastletter.c"
     hero_array_release_at(&h0_b);
     h_0opt_f87774a_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_s);
@@ -173,7 +175,7 @@ hero_bb8:
 #line 27 "tests/golden/run/fixedbugs-275-a-failure-message-keeps-its-last-letter.hero"
     t49 = h9_s2; t50 = t49.hero_as.hero_ok; h10_n = t50; t51 = HERO_STR_LIT(hero_str_222679ce); t52 = h10_n; hero_print_str(t51); hero_print_int(t52); hero_print_end(); goto hero_bb7; hero_bb9:
     t53 = h9_s2; t54 = t53.hero_as.hero_err; t93 = h11_e; hero_failure_retain(&t54); h11_e = t54; hero_failure_release(&t93); t55 = h11_e.hero_code; t56 = HERO_STR_LIT(hero_str_1dce); t57 = h11_e.hero_msg; t58 = HERO_STR_LIT(hero_str_1088); t59 = h11_e.hero_msg; t60 = hero_str_len(t59); t61 = HERO_STR_LIT(hero_str_29); hero_print_str(t55); hero_print_str(t56); hero_print_str(t57); hero_print_str(t58); hero_print_int(t60); hero_print_str(t61); hero_print_end(); goto hero_bb7;
-#line 177 "fixedbugs275afailuremessagekeepsitslastletter.c"
+#line 179 "fixedbugs275afailuremessagekeepsitslastletter.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

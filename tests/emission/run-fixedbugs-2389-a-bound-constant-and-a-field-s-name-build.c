@@ -160,9 +160,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 166 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
+#line 168 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
 typedef struct h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair {
     int64_t f_left;
     int64_t f_right;
@@ -217,9 +219,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 223 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 225 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundconstantandafieldsnamebuild_0Pair_eq(const h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair *hero_a, const h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair *hero_b);
@@ -242,7 +244,7 @@ void h_fixedbugs2389aboundconstantandafieldsnamebuild_main(void);
 
 #line 9 "tests/golden/run/fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero"
 int64_t h_fixedbugs2389aboundconstantandafieldsnamebuild_h0_p(void) {
-#line 246 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
+#line 248 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
     _Static_assert(HERO_RET_INT(h0_p), "heroes-ffi-return h0_p i64");
     _Static_assert(__builtin_constant_p(h0_p), "heroes-ffi-const h0_p");
 #pragma clang diagnostic push
@@ -254,7 +256,7 @@ int64_t h_fixedbugs2389aboundconstantandafieldsnamebuild_h0_p(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 9 "tests/golden/run/fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero"
     return h0_p;
-#line 258 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
+#line 260 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -276,7 +278,7 @@ void h_fixedbugs2389aboundconstantandafieldsnamebuild_main(void) { int64_t h0_p;
     t2 = h0_p; t3 = h_fixedbugs2389aboundconstantandafieldsnamebuild_h0_p(); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 18, 11); hero_print_int(t4); hero_print_end();
     t5 = ((__INT64_TYPE__)1); t6 = ((__INT64_TYPE__)40); t7 = (h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair){.f_left = t5, .f_right = t6}; h1_pair = t7;
     t8 = h1_pair.f_left; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 20, 11}; t9 = f_left(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_left"); } t10 = h1_pair.f_right; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 20, 11); hero_print_int(t11); hero_print_end(); return;
-#line 280 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
+#line 282 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundconstantandafieldsnamebuild_0Pair_eq(const h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair *hero_a, const h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair *hero_b) {
     if (!(hero_a->f_left == hero_b->f_left)) return false;

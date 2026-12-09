@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_e711c1a, "kept");
 HERO_STR_STATIC(hero_str_20b80467, "propagated");
 HERO_STR_STATIC(hero_str_3938, "ok");
 
-#line 57 "fixedbugs2682okofaunitaquestionmarkgave.c"
+#line 59 "fixedbugs2682okofaunitaquestionmarkgave.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs2682okofaunitaquestionmarkgave.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs2682okofaunitaquestionmarkgave.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -117,7 +119,7 @@ void h_fixedbugs2682okofaunitaquestionmarkgave_main(void) { h_0opt_a8ea2 h0_x = 
     t8 = HERO_STR_LIT(hero_str_e711c1a); t9 = HERO_STR_LIT(hero_str_20b80467); hero_str_incref(t8); hero_str_incref(t9); t10 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t9}}; t23 = h7_own7; h7_own7 = t10; h_0opt_a8ea2_release(&t23); t24 = h2_y; h_0opt_a8ea2_retain(&t10); h2_y = t10; h_0opt_a8ea2_release(&t24);
 #line 18
     t11 = h2_y; t12 = h_fixedbugs2682okofaunitaquestionmarkgave_0prop_14a1(t11); t25 = h8_own8; h8_own8 = t12; h_0opt_a8ea2_release(&t25); t26 = h3_s0; h_0opt_a8ea2_retain(&t12); h3_s0 = t12; h_0opt_a8ea2_release(&t26); t13 = h3_s0; t14 = t13.hero_tag; switch (t14) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1:
-#line 121 "fixedbugs2682okofaunitaquestionmarkgave.c"
+#line 123 "fixedbugs2682okofaunitaquestionmarkgave.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_x));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_y));
@@ -132,7 +134,7 @@ hero_bb2:
 #line 19 "tests/golden/run/fixedbugs-2682-ok-of-a-unit-a-question-mark-gave.hero"
     t15 = HERO_STR_LIT(hero_str_3938); hero_print_str(t15); hero_print_end(); goto hero_bb1; hero_bb3:
     t16 = h3_s0; t17 = t16.hero_as.hero_err; t27 = h4_e; hero_failure_retain(&t17); h4_e = t17; hero_failure_release(&t27); t18 = h4_e.hero_code; hero_print_str(t18); hero_print_end(); goto hero_bb1;
-#line 136 "fixedbugs2682okofaunitaquestionmarkgave.c"
+#line 138 "fixedbugs2682okofaunitaquestionmarkgave.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs-2682-ok-of-a-unit-a-question-mark-gave.hero"
@@ -141,7 +143,7 @@ hero_bb2:
     t12 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t15 = h4_own4; h4_own4 = t12; h_0opt_a8ea2_release(&t15); h3_ret0 = t12; goto hero_bb3; hero_bb2:
 #line 10
     t6 = h1_f0; t7 = t6.hero_as.hero_err; hero_failure_retain(&t7); t8 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t7}; t16 = h5_own5; h5_own5 = t8; h_0opt_a8ea2_release(&t16); h3_ret0 = t8; goto hero_bb3; hero_bb3:
-#line 145 "fixedbugs2682okofaunitaquestionmarkgave.c"
+#line 147 "fixedbugs2682okofaunitaquestionmarkgave.c"
     t13 = h3_ret0;
     h_0opt_a8ea2_retain(&t13);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));

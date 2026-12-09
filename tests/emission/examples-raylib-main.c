@@ -258,7 +258,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_106b1639, "raylib answered ");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -320,9 +322,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 326 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 328 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Color_eq(const Color *hero_a, const Color *hero_b);
@@ -391,7 +393,7 @@ void h_main_main(void) { Color h0_red; Vector2 h1_mid; AutomationEvent h2_event;
     t38 = 0x0p+0; t39 = 0x0p+0; t40 = 0x1.4p+3; t41 = 0x1.4p+3; t42 = (Rectangle){.x = t38, .y = t39, .width = t40, .height = t41}; h3_box = t42; hero_pad_fill(&h3_box, sizeof(Rectangle), 1, hero_pad_g_2, hero_pad_n_2);
     t43 = 0x1.4p+2; t44 = 0x1.4p+2; t45 = (Vector2){.x = t43, .y = t44}; t46 = h3_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 124, 11}; t47 = CheckCollisionPointRec(t45, t46); if (hero_c_watched != 0) hero_c_returned(&hero_here, "CheckCollisionPointRec"); } hero_print_bool(t47); hero_print_end();
     t48 = 0x1.9p+5; t49 = 0x1.4p+2; t50 = (Vector2){.x = t48, .y = t49}; t51 = h3_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 125, 11}; t52 = CheckCollisionPointRec(t50, t51); if (hero_c_watched != 0) hero_c_returned(&hero_here, "CheckCollisionPointRec"); } hero_print_bool(t52); hero_print_end(); return;
-#line 395 "main.c"
+#line 397 "main.c"
 }
 HERO_TU_LOCAL _Bool h_main_0Color_eq(const Color *hero_a, const Color *hero_b) {
     if (!(hero_a->r == hero_b->r)) return false;

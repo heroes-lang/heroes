@@ -207,7 +207,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -258,9 +260,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 264 "fixedbugs2238theroutespastarefusedcnamerun.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 266 "fixedbugs2238theroutespastarefusedcnamerun.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2238theroutespastarefusedcnamerun_0kw_match_eq(const kw_match *hero_a, const kw_match *hero_b);
@@ -315,7 +317,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 23 "tests/golden/run/fixedbugs-2238-the-routes-past-a-refused-c-name-run.hero"
 int64_t h_fixedbugs2238theroutespastarefusedcnamerun_c_nil(void) {
-#line 319 "fixedbugs2238theroutespastarefusedcnamerun.c"
+#line 321 "fixedbugs2238theroutespastarefusedcnamerun.c"
     _Static_assert(HERO_RET_INT(c_nil), "heroes-ffi-return c_nil i64");
     _Static_assert(__builtin_constant_p(c_nil), "heroes-ffi-const c_nil");
 #pragma clang diagnostic push
@@ -327,7 +329,7 @@ int64_t h_fixedbugs2238theroutespastarefusedcnamerun_c_nil(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 23 "tests/golden/run/fixedbugs-2238-the-routes-past-a-refused-c-name-run.hero"
     return c_nil;
-#line 331 "fixedbugs2238theroutespastarefusedcnamerun.c"
+#line 333 "fixedbugs2238theroutespastarefusedcnamerun.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -359,7 +361,7 @@ void h_fixedbugs2238theroutespastarefusedcnamerun_main(void) { kw_match h0_m; c_
     t20 = h4_p.c_def; hero_print_int(t20); hero_print_end();
     t21 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2238-the-routes-past-a-refused-c-name-run.hero", "fixedbugs-2238-the-routes-past-a-refused-c-name-run.main", 38, 11}; t22 = c_func(t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "c_func"); } hero_print_int(t22); hero_print_end();
     t23 = h_fixedbugs2238theroutespastarefusedcnamerun_c_nil(); hero_print_int(t23); hero_print_end(); return;
-#line 363 "fixedbugs2238theroutespastarefusedcnamerun.c"
+#line 365 "fixedbugs2238theroutespastarefusedcnamerun.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2238theroutespastarefusedcnamerun_0kw_match_eq(const kw_match *hero_a, const kw_match *hero_b) {
     if (!(hero_a->x == hero_b->x)) return false;

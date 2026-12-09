@@ -47,12 +47,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2633b9f3, "does_not_fit");
 HERO_STR_STATIC(hero_str_1744a71f, "`exit(code:)` takes 0 to 255, the statuses a shell reads, and was given ");
 
-#line 56 "fixedbugs142everyrepairthenotenames.c"
+#line 58 "fixedbugs142everyrepairthenotenames.c"
 typedef enum h_fixedbugs142everyrepairthenotenames_0Color_tag {
     h_fixedbugs142everyrepairthenotenames_0Color_tag_red = 0,
     h_fixedbugs142everyrepairthenotenames_0Color_tag_blue = 1,
@@ -97,9 +99,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 103 "fixedbugs142everyrepairthenotenames.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 105 "fixedbugs142everyrepairthenotenames.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs142everyrepairthenotenames_0Color_eq(const h_fixedbugs142everyrepairthenotenames_Color *hero_a, const h_fixedbugs142everyrepairthenotenames_Color *hero_b);
@@ -136,7 +138,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_sign(int64_t h0_n) { HERO_NODEBUG 
     t5 = ((__INT64_TYPE__)0); h1_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 14
     t4 = ((__INT64_TYPE__)1); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 140 "fixedbugs142everyrepairthenotenames.c"
+#line 142 "fixedbugs142everyrepairthenotenames.c"
     t6 = h1_ret0;
     return t6;
 }
@@ -147,7 +149,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_sign_both(int64_t h0_n) { HERO_NOD
     t4 = ((__INT64_TYPE__)1); h1_ret0 = t4; goto hero_bb4; hero_bb3:
 #line 22
     t5 = ((__INT64_TYPE__)0); h1_ret0 = t5; goto hero_bb4; hero_bb4:
-#line 151 "fixedbugs142everyrepairthenotenames.c"
+#line 153 "fixedbugs142everyrepairthenotenames.c"
     t6 = h1_ret0;
     return t6;
 }
@@ -162,7 +164,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_first_at_least(HeroArrayHeader * h
     t17 = ((__INT64_TYPE__)-1); h5_ret0 = t17; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 29
     t13 = h4_x; h5_ret0 = t13; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 166 "fixedbugs142everyrepairthenotenames.c"
+#line 168 "fixedbugs142everyrepairthenotenames.c"
     t18 = h5_ret0;
     hero_array_release_at(&h2_xs0);
     return t18;
@@ -180,7 +182,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_count_down(int64_t h0_n) { int64_t
     t9 = h1_i; t10 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-142-every-repair-the-note-names.hero", "fixedbugs-142-every-repair-the-note-names.count_down", 39, 13); h1_i = t11; goto hero_bb1; hero_bb5:
 #line 38
     t8 = h1_i; h2_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 184 "fixedbugs142everyrepairthenotenames.c"
+#line 186 "fixedbugs142everyrepairthenotenames.c"
     t13 = h2_ret0;
     return t13;
 }
@@ -197,7 +199,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_until_found(int64_t h0_n) { int64_
     t9 = h1_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-142-every-repair-the-note-names.hero", "fixedbugs-142-every-repair-the-note-names.until_found", 49, 13); h1_i = t11; goto hero_bb1; hero_bb5:
 #line 48
     t8 = h1_i; h2_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 201 "fixedbugs142everyrepairthenotenames.c"
+#line 203 "fixedbugs142everyrepairthenotenames.c"
     t13 = h2_ret0;
     return t13;
 }
@@ -205,7 +207,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_until_found(int64_t h0_n) { int64_
 #line 54 "tests/golden/run/fixedbugs-142-every-repair-the-note-names.hero"
 int64_t h_fixedbugs142everyrepairthenotenames_double(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-142-every-repair-the-note-names.hero", "fixedbugs-142-every-repair-the-note-names.double", 55, 12); return t3;
-#line 209 "fixedbugs142everyrepairthenotenames.c"
+#line 211 "fixedbugs142everyrepairthenotenames.c"
 }
 
 #line 59 "tests/golden/run/fixedbugs-142-every-repair-the-note-names.hero"
@@ -216,7 +218,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_checked(int64_t h0_n) { HERO_NODEB
     t6 = ((__INT64_TYPE__)0); h1_ret0 = t6; goto hero_bb4; hero_bb2:
 #line 61
     t4 = h0_n; h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 220 "fixedbugs142everyrepairthenotenames.c"
+#line 222 "fixedbugs142everyrepairthenotenames.c"
     t7 = h1_ret0;
     return t7;
 }
@@ -226,7 +228,7 @@ int64_t h_fixedbugs142everyrepairthenotenames_shade(h_fixedbugs142everyrepairthe
     t1 = h0_c; h1_s0 = t1; t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t4 = ((__INT64_TYPE__)1); h2_ret0 = t4; goto hero_bb4; hero_bb3:
     t5 = ((__INT64_TYPE__)2); h2_ret0 = t5; goto hero_bb4; hero_bb4:
-#line 230 "fixedbugs142everyrepairthenotenames.c"
+#line 232 "fixedbugs142everyrepairthenotenames.c"
     t6 = h2_ret0;
     return t6;
 }
@@ -245,18 +247,18 @@ void h_fixedbugs142everyrepairthenotenames_main(void) { HERO_NODEBUG HeroArrayHe
     t25 = ((__INT64_TYPE__)21); t26 = h_fixedbugs142everyrepairthenotenames_double(t25); hero_print_int(t26); hero_print_end();
     t27 = ((__INT64_TYPE__)7); t28 = h_fixedbugs142everyrepairthenotenames_checked(t27); hero_print_int(t28); hero_print_end();
     t29 = (h_fixedbugs142everyrepairthenotenames_Color){.hero_tag = h_fixedbugs142everyrepairthenotenames_0Color_tag_blue}; t30 = h_fixedbugs142everyrepairthenotenames_shade(t29); hero_print_int(t30); hero_print_end();
-#line 249 "fixedbugs142everyrepairthenotenames.c"
+#line 251 "fixedbugs142everyrepairthenotenames.c"
     hero_array_release_at(&h0_own0);
     hero_array_release_at(&h1_own1);
     return;
 }
 
-#line 231 "<heroes library>"
+#line 234 "<heroes library>"
 void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7, t18; h_0opt_e201354 h2_status = {0}; HERO_NODEBUG h_0opt_e201354 h3_f0 = {0}, h6_own6 = {0}, t13, t14, t15, t19, t26, t27, t28; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t8, t9, t11, t12, t24, t25; HERO_NODEBUG int64_t t1, t2, t4, t5, t10, t16, t17, t23; HERO_NODEBUG HeroFailure t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
-#line 235
+#line 238
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 260 "fixedbugs142everyrepairthenotenames.c"
+#line 262 "fixedbugs142everyrepairthenotenames.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -264,16 +266,16 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     h_0opt_e201354_release(hero_slot_escape(&h6_own6));
     return;
 hero_bb2:
-#line 232 "<heroes library>"
+#line 235 "<heroes library>"
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 272 "fixedbugs142everyrepairthenotenames.c"
+#line 274 "fixedbugs142everyrepairthenotenames.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
 __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.exit", 231, 1};
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.exit", 234, 1};
     h_library_exit(h0_code, &hero_here);
 }
 HERO_TU_LOCAL _Bool h_fixedbugs142everyrepairthenotenames_0Color_eq(const h_fixedbugs142everyrepairthenotenames_Color *hero_a, const h_fixedbugs142everyrepairthenotenames_Color *hero_b) {

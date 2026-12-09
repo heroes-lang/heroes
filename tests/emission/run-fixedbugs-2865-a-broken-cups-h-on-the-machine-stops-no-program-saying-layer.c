@@ -157,12 +157,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4e35eead, "the clock reads: ");
 HERO_STR_STATIC(hero_str_43c28c8c, "readings that went back: ");
 
-#line 166 "main.c"
+#line 168 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -210,9 +212,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 216 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 218 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -245,7 +247,7 @@ void h_main_main(void) { int64_t h0_first; int64_t h1_last; int64_t h2_back; HER
 #line 27
     t20 = h0_first; t21 = ((__INT64_TYPE__)0); t22 = t20 >= t21; t23 = HERO_STR_LIT(hero_str_4e35eead); t24 = hero_bool_to_str(t22); t30 = h6_own6; h6_own6 = t24; hero_str_decref(t30); t25 = hero_str_concat(t23, t24); t31 = h7_own7; h7_own7 = t25; hero_str_decref(t31); hero_print_str(t25); hero_print_end();
     t26 = h2_back; t27 = HERO_STR_LIT(hero_str_43c28c8c); t28 = hero_int_to_str(t26); t32 = h8_own8; h8_own8 = t28; hero_str_decref(t32); t29 = hero_str_concat(t27, t28); t33 = h9_own9; h9_own9 = t29; hero_str_decref(t33); hero_print_str(t29); hero_print_end();
-#line 249 "main.c"
+#line 251 "main.c"
     hero_str_release_at(&h6_own6);
     hero_str_release_at(&h7_own7);
     hero_str_release_at(&h8_own8);
@@ -256,7 +258,7 @@ hero_bb5:
     t16 = h5_now; h1_last = t16; goto hero_bb3; hero_bb6:
 #line 24
     t13 = h2_back; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("main.hero", "main.main", 24, 20); h2_back = t15; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 260 "main.c"
+#line 262 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -157,13 +157,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_68c6c2a6, "answer ran for ");
 HERO_STR_STATIC(hero_str_207f3f2, "handing the library the function");
 HERO_STR_STATIC(hero_str_25322baa, "result ");
 
-#line 167 "acallbackalibrarysownworkerthreadcallsisrefused.c"
+#line 169 "acallbackalibrarysownworkerthreadcallsisrefused.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -215,9 +217,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "acallbackalibrarysownworkerthreadcallsisrefused.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 223 "acallbackalibrarysownworkerthreadcallsisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -273,7 +275,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_acallbackalibrarysownworke
 int64_t h_acallbackalibrarysownworkerthreadcallsisrefused_answer(int64_t h0_n) { hero_thread_guard("acallbackalibrarysownworkerthreadcallsisrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("a-callback-a-librarys-own-worker-thread-calls-is-refused.hero", "a-callback-a-librarys-own-worker-thread-calls-is-refused.answer", 14, 12); return t5;
-#line 277 "acallbackalibrarysownworkerthreadcallsisrefused.c"
+#line 279 "acallbackalibrarysownworkerthreadcallsisrefused.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_acallbackalibrarysownworkerthreadcallsisrefused_answer);
@@ -296,7 +298,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_acallbackalibrarysownworkerthreadcallsisrefused_main(void) { HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_207f3f2); hero_print_str(t1); hero_print_end();
     t2 = HERO_STR_LIT(hero_str_25322baa); t3 = h_acallbackalibrarysownworkerthreadcallsisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-callback-a-librarys-own-worker-thread-calls-is-refused.hero", "a-callback-a-librarys-own-worker-thread-calls-is-refused.main", 18, 22}; t4 = hero_ccd_h_acallbackalibrarysownworkerthreadcallsisrefused_lib_hand((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_hand"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t2); hero_print_int(t4); hero_print_end(); return;
-#line 300 "acallbackalibrarysownworkerthreadcallsisrefused.c"
+#line 302 "acallbackalibrarysownworkerthreadcallsisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

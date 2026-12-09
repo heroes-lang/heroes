@@ -164,13 +164,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6cf3c36b, "worker ");
 HERO_STR_STATIC(hero_str_4101b761, "refused");
 HERO_STR_STATIC(hero_str_140cc54b, "no number is wanted here");
 
-#line 174 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 176 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
@@ -224,9 +226,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 232 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -330,7 +332,7 @@ int64_t h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_t
     t7 = h1_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.talk", 23, 13); h1_i = t9; goto hero_bb1; hero_bb3:
 #line 25
     t10 = h0_n; return t10;
-#line 334 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 336 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk);
@@ -356,7 +358,7 @@ h_0opt_e201354 h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedpri
     t7 = h0_n; t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t10 = h2_own2; h2_own2 = t8; h_0opt_e201354_release(&t10); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 29
     t4 = HERO_STR_LIT(hero_str_4101b761); t5 = HERO_STR_LIT(hero_str_140cc54b); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t11 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t11); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 360 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 362 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
     t9 = h1_ret0;
     h_0opt_e201354_retain(&t9);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -367,7 +369,7 @@ h_0opt_e201354 h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedpri
 #line 32 "tests/golden/run/fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero"
 void h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_main(void) { int64_t h0_t; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t10, t11, t15, t17, t21, t22; HERO_NODEBUG int64_t t1, t2, t5, t6, t9, t12, t13, t18, t19; HERO_NODEBUG _Bool t3, t14; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_NODEBUG uint32_t t7; HERO_NODEBUG HeroFailure t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 33, 8}; t1 = hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_unread_stdout(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "unread_stdout"); } t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 371 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 373 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return;
@@ -379,7 +381,7 @@ hero_bb2:
     t19 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 37, 13}; (void)hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_hero_thread_join(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } goto hero_bb1; hero_bb5:
 #line 36
     t15 = h1_f0; t16 = t15.hero_as.hero_err;
-#line 383 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 385 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
     hero_panic_must_at(t16, "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 36, 15);
     hero_unreachable();
 }

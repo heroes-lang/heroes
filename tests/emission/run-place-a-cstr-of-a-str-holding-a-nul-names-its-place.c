@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_1998f2, "abc");
 
-#line 165 "placeacstrofastrholdinganulnamesitsplace.c"
+#line 167 "placeacstrofastrholdinganulnamesitsplace.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -211,9 +213,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 217 "placeacstrofastrholdinganulnamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 219 "placeacstrofastrholdinganulnamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -238,7 +240,7 @@ void h_placeacstrofastrholdinganulnamesitsplace_main(void) { HeroStr h0_clean = 
     t5 = ((__UINT64_TYPE__)97); t6 = ((__UINT64_TYPE__)0); t7 = ((__UINT64_TYPE__)98); t8 = hero_array_new(&hero_desc_u8, 3); hero_array_push_owned(&t8, &t5); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t23 = h4_own4; h4_own4 = t8; hero_array_decref(t23); t24 = h1_bytes; hero_array_incref(t8); h1_bytes = t8; hero_array_decref(t24);
     t9 = h1_bytes; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_array(t9, &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t10 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t10 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t25 = h5_own5; h5_own5 = t10; h_0opt_f87774a_release(&t25); t26 = h2_f0; h_0opt_f87774a_retain(&t10); h2_f0 = t10; h_0opt_f87774a_release(&t26); t11 = h2_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb1; else goto hero_bb2; hero_bb1: t17 = h2_f0; t18 = t17.hero_as.hero_ok; t27 = h3_held; hero_str_incref(t18); h3_held = t18; hero_str_decref(t27);
     t19 = h3_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-cstr-of-a-str-holding-a-nul-names-its-place.hero", "place-a-cstr-of-a-str-holding-a-nul-names-its-place.main", 13, 21}; t20 = hero_str_lend_at(t19, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-cstr-of-a-str-holding-a-nul-names-its-place.hero", "place-a-cstr-of-a-str-holding-a-nul-names-its-place.main", 13, 11}; t21 = strlen(hero_cstr_nonnull_at(t20, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t21); hero_print_end();
-#line 242 "placeacstrofastrholdinganulnamesitsplace.c"
+#line 244 "placeacstrofastrholdinganulnamesitsplace.c"
     hero_str_release_at(&h0_clean);
     hero_array_release_at(&h1_bytes);
     h_0opt_f87774a_release(hero_slot_escape(&h2_f0));
@@ -249,7 +251,7 @@ void h_placeacstrofastrholdinganulnamesitsplace_main(void) { HeroStr h0_clean = 
 hero_bb2:
 #line 12 "tests/golden/run/place-a-cstr-of-a-str-holding-a-nul-names-its-place.hero"
     t15 = h2_f0; t16 = t15.hero_as.hero_err;
-#line 253 "placeacstrofastrholdinganulnamesitsplace.c"
+#line 255 "placeacstrofastrholdinganulnamesitsplace.c"
     hero_panic_must_at(t16, "place-a-cstr-of-a-str-holding-a-nul-names-its-place.hero", "place-a-cstr-of-a-str-holding-a-nul-names-its-place.main", 12, 12);
     hero_unreachable();
 }

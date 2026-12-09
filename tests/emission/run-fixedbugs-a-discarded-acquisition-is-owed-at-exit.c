@@ -168,11 +168,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4c173d0e, "acquired and dropped");
 
-#line 176 "fixedbugsadiscardedacquisitionisowedatexit.c"
+#line 178 "fixedbugsadiscardedacquisitionisowedatexit.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -222,9 +224,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 228 "fixedbugsadiscardedacquisitionisowedatexit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 230 "fixedbugsadiscardedacquisitionisowedatexit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsadiscardedacquisitionisowedatexit_0Ob_eq(ob * const *hero_a, ob * const *hero_b);
@@ -248,7 +250,7 @@ void h_fixedbugsadiscardedacquisitionisowedatexit_main(void);
 void h_fixedbugsadiscardedacquisitionisowedatexit_main(void) { HERO_NODEBUG HeroStr t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-discarded-acquisition-is-owed-at-exit.hero", "fixedbugs-a-discarded-acquisition-is-owed-at-exit.main", 10, 9}; { HERO_NODEBUG __typeof__(ob_new()) hero_when = ob_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_new"); hero_handle_acquired_at(hero_when, "ob_put", &hero_here); } }
     t2 = HERO_STR_LIT(hero_str_4c173d0e); hero_print_str(t2); hero_print_end(); return;
-#line 252 "fixedbugsadiscardedacquisitionisowedatexit.c"
+#line 254 "fixedbugsadiscardedacquisitionisowedatexit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsadiscardedacquisitionisowedatexit_0Ob_eq(ob * const *hero_a, ob * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

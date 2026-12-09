@@ -177,13 +177,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_63c4e8c6, "before: ");
 HERO_STR_STATIC(hero_str_2731e935, "null: ");
 HERO_STR_STATIC(hero_str_3043d2a7, "after: ");
 
-#line 187 "limitastalecopyfaultingincnamesthecopytheprogramkept.c"
+#line 189 "limitastalecopyfaultingincnamesthecopytheprogramkept.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -234,9 +236,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "limitastalecopyfaultingincnamesthecopytheprogramkept.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 242 "limitastalecopyfaultingincnamesthecopytheprogramkept.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_limitastalecopyfaultingincnamesthecopytheprogramkept_0Outer_eq(outer * const *hero_a, outer * const *hero_b);
@@ -266,7 +268,7 @@ void h_limitastalecopyfaultingincnamesthecopytheprogramkept_main(void) { outer *
     t8 = HERO_STR_LIT(hero_str_2731e935); t9 = h1_kept; t10 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-stale-copy-faulting-in-c-names-the-copy-the-program-kept.hero", "limit-a-stale-copy-faulting-in-c-names-the-copy-the-program-kept.main", 30, 21}; t11 = hero_handle_eq_at(t9, t10, &hero_here); } hero_print_str(t8); hero_print_bool(t11); hero_print_end();
     t12 = HERO_STR_LIT(hero_str_3043d2a7); t13 = h1_kept; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-stale-copy-faulting-in-c-names-the-copy-the-program-kept.hero", "limit-a-stale-copy-faulting-in-c-names-the-copy-the-program-kept.main", 31, 22}; hero_handle_alive_at(t13, "the argument `o` of `value`", &hero_here); t14 = value(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "value"); } hero_print_str(t12); hero_print_int(t14); hero_print_end();
     t15 = h2_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-stale-copy-faulting-in-c-names-the-copy-the-program-kept.hero", "limit-a-stale-copy-faulting-in-c-names-the-copy-the-program-kept.main", 32, 5}; { hero_handle_alive_at(t15, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t15, "release", ((void *)0), &hero_here); (void)release(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t15, hero_life_0_0) && h2_b == t15) h2_b = hero_handle_dead(); } } return;
-#line 270 "limitastalecopyfaultingincnamesthecopytheprogramkept.c"
+#line 272 "limitastalecopyfaultingincnamesthecopytheprogramkept.c"
 }
 HERO_TU_LOCAL _Bool h_limitastalecopyfaultingincnamesthecopytheprogramkept_0Outer_eq(outer * const *hero_a, outer * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

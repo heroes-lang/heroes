@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_7970826c, "called");
 
-#line 55 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
+#line 57 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
 typedef void (*h_0fn_294870dd)(void);
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
@@ -88,9 +90,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 94 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 96 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -113,13 +115,13 @@ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682okofafunctionvaluesunitanswerhandeddir
 #line 13 "tests/golden/run/fixedbugs-2682-ok-of-a-function-values-unit-answer-handed-directly.hero"
 void h_fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly_say(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7970826c); hero_print_str(t1); hero_print_end(); return;
-#line 117 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
+#line 119 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
 }
 
 #line 16 "tests/golden/run/fixedbugs-2682-ok-of-a-function-values-unit-answer-handed-directly.hero"
 void h_fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly_main(void) { HERO_NODEBUG h_0opt_a8ea2 h0_f0 = {0}, h1_own1 = {0}, t2, t3, t7, t8; HERO_NODEBUG h_0fn_294870dd t1; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG _Bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly_say; t2 = h_fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly_0call_14a1(t1); t7 = h1_own1; h1_own1 = t2; h_0opt_a8ea2_release(&t7); t8 = h0_f0; h_0opt_a8ea2_retain(&t2); h0_f0 = t2; h_0opt_a8ea2_release(&t8); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)1); t6 = t4 == t5; hero_print_bool(t6); hero_print_end();
-#line 123 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
+#line 125 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_own1));
     return;
@@ -128,7 +130,7 @@ void h_fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly_main(void) { HER
 #line 10 "tests/golden/run/fixedbugs-2682-ok-of-a-function-values-unit-answer-handed-directly.hero"
 /* call<()> */ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly_0call_14a1(h_0fn_294870dd h0_f) { HERO_NODEBUG h_0opt_a8ea2 h1_own1 = {0}, t3, t4; HERO_NODEBUG h_0fn_294870dd t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t1(); t3 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t4 = h1_own1; h1_own1 = t3; h_0opt_a8ea2_release(&t4);
-#line 132 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
+#line 134 "fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly.c"
     h_0opt_a8ea2_retain(&t3);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_own1));
     return t3;

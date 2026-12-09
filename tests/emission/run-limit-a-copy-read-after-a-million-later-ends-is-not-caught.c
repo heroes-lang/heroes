@@ -172,12 +172,14 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_11c935bc, "ends after the target: ");
 HERO_STR_STATIC(hero_str_eb0c0ab, "the target reads: ");
 
-#line 181 "limitacopyreadafteramillionlaterendsisnotcaught.c"
+#line 183 "limitacopyreadafteramillionlaterendsisnotcaught.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -228,9 +230,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 234 "limitacopyreadafteramillionlaterendsisnotcaught.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 236 "limitacopyreadafteramillionlaterendsisnotcaught.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_limitacopyreadafteramillionlaterendsisnotcaught_0Big_eq(big * const *hero_a, big * const *hero_b);
@@ -264,7 +266,7 @@ void h_limitacopyreadafteramillionlaterendsisnotcaught_main(void) { big * h0_tar
 #line 30
     t13 = HERO_STR_LIT(hero_str_11c935bc); t14 = h2_i; hero_print_str(t13); hero_print_int(t14); hero_print_end();
     t15 = HERO_STR_LIT(hero_str_eb0c0ab); t16 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 31, 33}; hero_handle_alive_at(t16, "the argument `n` of `big_value`", &hero_here); t17 = big_value(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_value"); } hero_print_str(t15); hero_print_int(t17); hero_print_end(); return;
-#line 268 "limitacopyreadafteramillionlaterendsisnotcaught.c"
+#line 270 "limitacopyreadafteramillionlaterendsisnotcaught.c"
 }
 HERO_TU_LOCAL _Bool h_limitacopyreadafteramillionlaterendsisnotcaught_0Big_eq(big * const *hero_a, big * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

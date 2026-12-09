@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_23, "#");
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
@@ -58,7 +60,7 @@ HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_63, "c");
 
-#line 62 "generics.c"
+#line 64 "generics.c"
 typedef HeroStr (*h_0fn_4a13fb08)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -95,9 +97,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 101 "generics.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 103 "generics.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -125,7 +127,7 @@ HERO_TU_LOCAL HeroArrayHeader * h_generics_0first_4ce7463f(HeroArrayHeader * h0_
 #line 31 "tests/golden/run/generics.hero"
 HeroStr h_generics_label(int64_t h0_n) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, t1, t3, t4, t5, t6; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_23); t2 = h0_n; t3 = hero_int_to_str(t2); t5 = h1_own1; h1_own1 = t3; hero_str_decref(t5); t4 = hero_str_concat(t1, t3); t6 = h2_own2; h2_own2 = t4; hero_str_decref(t6);
-#line 129 "generics.c"
+#line 131 "generics.c"
     hero_str_incref(t4);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -144,7 +146,7 @@ void h_generics_main(void) { HeroArrayHeader * h0_rows = {0}; HERO_NODEBUG HeroA
 #line 47
     t37 = HERO_STR_LIT(hero_str_61); t38 = HERO_STR_LIT(hero_str_62); t39 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t39, &t37); hero_array_push_owned(&t39, &t38); t61 = h12_own12; h12_own12 = t39; hero_array_decref(t61); t40 = HERO_STR_LIT(hero_str_63); t41 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t41, &t40); t62 = h13_own13; h13_own13 = t41; hero_array_decref(t62); t42 = hero_array_new(&hero_desc_array, 2); hero_array_push_owned(&t42, &t39); hero_array_push_owned(&t42, &t41); t63 = h14_own14; h14_own14 = t42; hero_array_decref(t63); t64 = h0_rows; hero_array_incref(t42); h0_rows = t42; hero_array_decref(t64);
     t43 = h0_rows; t44 = h_generics_0first_4ce7463f(t43); t65 = h15_own15; h15_own15 = t44; hero_array_decref(t65); t45 = ((void)(t44 == ((void *)0) ? ((void)hero_array_len(t44), hero_unreachable()) : (void)0), t44->len); t46 = HERO_STR_LIT(hero_str_20); t47 = h0_rows; t48 = h_generics_0first_4ce7463f(t47); t66 = h16_own16; h16_own16 = t48; hero_array_decref(t66); t49 = h_generics_0first_1e58d9(t48); t67 = h17_own17; h17_own17 = t49; hero_str_decref(t67); hero_print_int(t45); hero_print_str(t46); hero_print_str(t49); hero_print_end();
-#line 148 "generics.c"
+#line 150 "generics.c"
     hero_array_release_at(&h0_rows);
     hero_array_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -169,7 +171,7 @@ void h_generics_main(void) { HeroArrayHeader * h0_rows = {0}; HERO_NODEBUG HeroA
 #line 16 "tests/golden/run/generics.hero"
 /* first<str> */ HERO_TU_LOCAL HeroStr h_generics_0first_1e58d9(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG HeroStr t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "generics.hero", "generics.first", 17, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t1 + 1))[t2]);
-#line 173 "generics.c"
+#line 175 "generics.c"
     hero_str_incref(t3);
     return t3;
 }
@@ -177,13 +179,13 @@ void h_generics_main(void) { HeroArrayHeader * h0_rows = {0}; HERO_NODEBUG HeroA
 #line 16 "tests/golden/run/generics.hero"
 /* first<i64> */ HERO_TU_LOCAL int64_t h_generics_0first_1b9a87(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "generics.hero", "generics.first", 17, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t2]); return t3;
-#line 181 "generics.c"
+#line 183 "generics.c"
 }
 
 #line 19 "tests/golden/run/generics.hero"
 /* last<str> */ HERO_TU_LOCAL HeroStr h_generics_0last_1e58d9(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1, *t2; HERO_NODEBUG int64_t t3, t4, t5; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h0_xs; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); t4 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t3, t4, &t5)) hero_panic_overflow_at("generics.hero", "generics.last", 20, 15); t6 = ((void)((t1 == ((void *)0) || t5 < 0 || t5 >= t1->len) ? hero_panic_index_at(t1, t5, "generics.hero", "generics.last", 20, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t1 + 1))[t5]);
-#line 187 "generics.c"
+#line 189 "generics.c"
     hero_str_incref(t6);
     return t6;
 }
@@ -191,7 +193,7 @@ void h_generics_main(void) { HeroArrayHeader * h0_rows = {0}; HERO_NODEBUG HeroA
 #line 19 "tests/golden/run/generics.hero"
 /* last<i64> */ HERO_TU_LOCAL int64_t h_generics_0last_1b9a87(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1, *t2; HERO_NODEBUG int64_t t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h0_xs; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); t4 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t3, t4, &t5)) hero_panic_overflow_at("generics.hero", "generics.last", 20, 15); t6 = ((void)((t1 == ((void *)0) || t5 < 0 || t5 >= t1->len) ? hero_panic_index_at(t1, t5, "generics.hero", "generics.last", 20, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t5]); return t6;
-#line 195 "generics.c"
+#line 197 "generics.c"
 }
 
 #line 23 "tests/golden/run/generics.hero"
@@ -204,7 +206,7 @@ void h_generics_main(void) { HeroArrayHeader * h0_rows = {0}; HERO_NODEBUG HeroA
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("generics.hero", "generics.convert", 26, 9); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 29
     t19 = h2_out;
-#line 208 "generics.c"
+#line 210 "generics.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -216,7 +218,7 @@ void h_generics_main(void) { HeroArrayHeader * h0_rows = {0}; HERO_NODEBUG HeroA
 #line 16 "tests/golden/run/generics.hero"
 /* first<[str]> */ HERO_TU_LOCAL HeroArrayHeader * h_generics_0first_4ce7463f(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1, *t3; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "generics.hero", "generics.first", 17, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t1 + 1))[t2]);
-#line 220 "generics.c"
+#line 222 "generics.c"
     hero_array_incref(t3);
     return t3;
 }

@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "placeanankeyreadnamesitsplace.c"
+#line 55 "placeanankeyreadnamesitsplace.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -85,9 +87,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 91 "placeanankeyreadnamesitsplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 93 "placeanankeyreadnamesitsplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -111,14 +113,14 @@ void h_placeanankeyreadnamesitsplace_main(void) { double h0_zero; HERO_NODEBUG d
     t1 = 0x0p+0; h0_zero = t1;
     t2 = 0x1p+0; t3 = h_placeanankeyreadnamesitsplace_0seen_1ad16c(t2); hero_print_bool(t3); hero_print_end();
     t4 = h0_zero; t5 = h0_zero; t6 = t4 / t5; t7 = h_placeanankeyreadnamesitsplace_0seen_1ad16c(t6); hero_print_bool(t7); hero_print_end(); return;
-#line 115 "placeanankeyreadnamesitsplace.c"
+#line 117 "placeanankeyreadnamesitsplace.c"
 }
 
 #line 6 "tests/golden/run/place-a-nan-key-read-names-its-place.hero"
 /* seen<f64> */ HERO_TU_LOCAL _Bool h_placeanankeyreadnamesitsplace_0seen_1ad16c(double h0_k) { HeroMapHeader * h1_m = {0}; HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h4_own4 = {0}, t4, t5, t12, t13; HERO_NODEBUG HeroMapHeader *h3_own3 = {0}, *t1, *t2, *t10, *t11; HERO_NODEBUG double t3; HERO_NODEBUG int64_t t6, t7; HERO_NODEBUG _Bool t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_map_new(&hero_desc_f64, &hero_desc_int, 0); t10 = h3_own3; h3_own3 = t1; hero_map_decref(t10); t11 = h1_m; hero_map_incref(t1); h1_m = t1; hero_map_decref(t11);
     t2 = h1_m; t3 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-nan-key-read-names-its-place.hero", "place-a-nan-key-read-names-its-place.seen", 8, 13}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t2, &t3, &hero_here); if (hero_found == ((void *)0)) { t4 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t4 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t4.hero_as.hero_ok, hero_found); } } t12 = h4_own4; h4_own4 = t4; h_0opt_e201354_release(&t12); t13 = h2_f0; h_0opt_e201354_retain(&t4); h2_f0 = t4; h_0opt_e201354_release(&t13); t5 = h2_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)1); t8 = t6 == t7; t9 = !t8;
-#line 122 "placeanankeyreadnamesitsplace.c"
+#line 124 "placeanankeyreadnamesitsplace.c"
     hero_map_release_at(&h1_m);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     hero_map_release_at(&h3_own3);

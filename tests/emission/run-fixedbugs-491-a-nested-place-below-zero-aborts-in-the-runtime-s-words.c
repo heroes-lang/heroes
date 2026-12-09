@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs491anestedplacebelowzeroabortsintheruntimeswords.c"
+#line 55 "fixedbugs491anestedplacebelowzeroabortsintheruntimeswords.c"
 typedef struct h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row {
     HeroArrayHeader * f_cells;
 } h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row;
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs491anestedplacebelowzeroabortsintheruntimeswords.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs491anestedplacebelowzeroabortsintheruntimeswords.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_0Row_retain(const h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row *hero_v);
@@ -139,7 +141,7 @@ void h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_main(void) { He
     t16 = h0_rows; t17 = ((__INT64_TYPE__)0); t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.hero", "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.main", 11, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row) ? hero_unreachable() : (void)0), ((h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row const *)(const void *)(t16 + 1))[t17]); t19 = t18.f_cells; t20 = ((__INT64_TYPE__)1); t21 = ((void)((t19 == ((void *)0) || t20 < 0 || t20 >= t19->len) ? hero_panic_index_at(t19, t20, "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.hero", "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.main", 11, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t19) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t19 + 1))[t20]); hero_print_int(t21); hero_print_end();
     t22 = h1_at; t23 = ((__INT64_TYPE__)0); t24 = ((__INT64_TYPE__)1); hero_array_unshare(&(h0_rows)); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*((void)((h0_rows == ((void *)0) || t22 < 0 || t22 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t22, "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.hero", "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.main", 12, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row) ? hero_unreachable() : (void)0), (h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_Row *)(void *)(h0_rows + 1) + t22)).f_cells); if (*hero_slot == ((void *)0) || t23 < 0 || t23 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t23, "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.hero", "fixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words.main", 12, 5); hero_array_set(hero_slot, t23, &t24); }
     t25 = ((__INT64_TYPE__)0); hero_print_int(t25); hero_print_end();
-#line 143 "fixedbugs491anestedplacebelowzeroabortsintheruntimeswords.c"
+#line 145 "fixedbugs491anestedplacebelowzeroabortsintheruntimeswords.c"
     hero_array_release_at(&h0_rows);
     hero_array_release_at(&h2_own2);
     h_fixedbugs491anestedplacebelowzeroabortsintheruntimeswords_0Row_release(hero_slot_escape(&h3_own3));

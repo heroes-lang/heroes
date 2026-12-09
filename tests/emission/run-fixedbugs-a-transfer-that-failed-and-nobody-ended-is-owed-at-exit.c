@@ -172,11 +172,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6023594d, "failed add: ");
 
-#line 180 "fixedbugsatransferthatfailedandnobodyendedisowedatexit.c"
+#line 182 "fixedbugsatransferthatfailedandnobodyendedisowedatexit.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -228,9 +230,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 234 "fixedbugsatransferthatfailedandnobodyendedisowedatexit.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 236 "fixedbugsatransferthatfailedandnobodyendedisowedatexit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsatransferthatfailedandnobodyendedisowedatexit_0Node_eq(node * const *hero_a, node * const *hero_b);
@@ -256,7 +258,7 @@ void h_fixedbugsatransferthatfailedandnobodyendedisowedatexit_main(void) { node 
     t3 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit.hero", "fixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit.main", 13, 13}; t4 = node_new(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t4, "node_put", &hero_here); } h1_child = t4;
     t5 = HERO_STR_LIT(hero_str_6023594d); t6 = h0_parent; t7 = h1_child; t8 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit.hero", "fixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit.main", 14, 27}; { hero_handle_alive_at(t6, "the argument `parent` of `node_add`", &hero_here); hero_handle_alive_at(t7, "the argument `child` of `node_add`", &hero_here); HERO_NODEBUG uint64_t hero_life_1_0 = hero_handle_transferring_at(t7, "node_put", &hero_here); t9 = node_add(t6, t7, t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_add"); if (t9 == 0LL) { if (hero_handle_ended(t7, hero_life_1_0) && h1_child == t7) h1_child = hero_handle_dead(); } else { hero_handle_kept(t7, hero_life_1_0); } } } hero_print_str(t5); hero_print_int(t9); hero_print_end();
     t10 = h0_parent; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit.hero", "fixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit.main", 15, 5}; { hero_handle_alive_at(t10, "the argument `n` of `node_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t10, "node_put", ((void *)0), &hero_here); (void)node_put(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_put"); if (hero_handle_ended(t10, hero_life_0_0) && h0_parent == t10) h0_parent = hero_handle_dead(); } } return;
-#line 260 "fixedbugsatransferthatfailedandnobodyendedisowedatexit.c"
+#line 262 "fixedbugsatransferthatfailedandnobodyendedisowedatexit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsatransferthatfailedandnobodyendedisowedatexit_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

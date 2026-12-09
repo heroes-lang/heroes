@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 55 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
@@ -128,14 +130,14 @@ void h_threadsamailboxnumberisoneforeverycopyandanotherforanother_main(void);
 int64_t h_threadsamailboxnumberisoneforeverycopyandanotherforanother_numbered(HeroMail * h0_m) { HERO_NODEBUG h_0opt_a8ea2 h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t14, t15; HERO_NODEBUG HeroMail *t1, *t12; HERO_NODEBUG int64_t t2, t5, t6, t13; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.numbered", 7, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t1, h_0put_1b9a87, ((void *)0), (void *)&t2, &hero_here); t3 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t14 = h2_own2; h2_own2 = t3; h_0opt_a8ea2_release(&t14); t15 = h1_f0; h_0opt_a8ea2_retain(&t3); h1_f0 = t3; h_0opt_a8ea2_release(&t15); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1:
     t12 = h0_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.numbered", 8, 12}; t13 = hero_mail_number(t12, &hero_here); }
-#line 132 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 134 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
     return t13;
 hero_bb2:
 #line 7 "tests/golden/run/threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 139 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 141 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
     hero_panic_must_at(t9, "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.numbered", 7, 5);
     hero_unreachable();
 }
@@ -155,7 +157,7 @@ void h_threadsamailboxnumberisoneforeverycopyandanotherforanother_main(void) { H
     t36 = h0_m; t37 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.main", 21, 11}; t38 = *(h_0opt_e201354 *)__builtin_memset(&t38, 0, sizeof t38); t38.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t36, &t38.hero_as.hero_ok, t37, &hero_here); if (hero_answer != 0) t38 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t61 = h10_own10; h10_own10 = t38; h_0opt_e201354_release(&t61); t62 = h6_f1; h_0opt_e201354_retain(&t38); h6_f1 = t38; h_0opt_e201354_release(&t62); t39 = h6_f1; t40 = t39.hero_tag; t41 = ((__INT64_TYPE__)0); t42 = t40 == t41; if (t42) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 19
     t28 = h4_f0; t29 = t28.hero_as.hero_err;
-#line 159 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 161 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
     hero_panic_must_at(t29, "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.main", 19, 9);
     hero_unreachable();
 hero_bb3:
@@ -164,7 +166,7 @@ hero_bb3:
     t47 = h2_other; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.main", 22, 9}; (void)hero_mail_number(t47, &hero_here); }
     t49 = h2_other; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.main", 23, 5}; hero_mail_close(t49, &hero_here); }
     t50 = h2_other; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.main", 24, 11}; t51 = hero_mail_number(t50, &hero_here); } t52 = ((__INT64_TYPE__)0); t53 = t51 > t52; hero_print_bool(t53); hero_print_end();
-#line 168 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 170 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
     hero_mail_release_at(&h0_m);
     hero_mail_release_at(&h1_copy);
     hero_mail_release_at(&h2_other);
@@ -178,7 +180,7 @@ hero_bb3:
 hero_bb4:
 #line 21 "tests/golden/run/threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero"
     t43 = h6_f1; t44 = t43.hero_as.hero_err;
-#line 182 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
+#line 184 "threadsamailboxnumberisoneforeverycopyandanotherforanother.c"
     hero_panic_must_at(t44, "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.hero", "threads-a-mailbox-number-is-one-for-every-copy-and-another-for-another.main", 21, 11);
     hero_unreachable();
 }

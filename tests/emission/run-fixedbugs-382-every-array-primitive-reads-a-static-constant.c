@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_64, "d");
 HERO_STR_STATIC(hero_str_59e06249, "not_found");
 HERO_STR_STATIC(hero_str_7bc7477f, "no element satisfies the test");
 
-#line 58 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 60 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 typedef struct h_fixedbugs382everyarrayprimitivereadsastaticconstant_Holder {
     HeroArrayHeader * f_xs;
 } h_fixedbugs382everyarrayprimitivereadsastaticconstant_Holder;
@@ -105,9 +107,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 111 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 113 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_fixedbugs382everyarrayprimitivereadsastaticconstant_0Holder_retain(const h_fixedbugs382everyarrayprimitivereadsastaticconstant_Holder *hero_v);
@@ -156,14 +158,14 @@ HERO_TU_LOCAL __attribute__((__unused__)) _Bool hero_value_h_library_0all_1b9a87
 #if HERO_STATIC_CONSTANTS
 #line 11 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS_9, int64_t, &hero_desc_int, 8, ((__INT64_TYPE__)3), ((__INT64_TYPE__)1), ((__INT64_TYPE__)4), ((__INT64_TYPE__)1), ((__INT64_TYPE__)5), ((__INT64_TYPE__)9), ((__INT64_TYPE__)2), ((__INT64_TYPE__)6)); HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS_9);
-#line 160 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 162 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 #else
 
 #line 11 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t9, *t10; HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)4); t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)5); t6 = ((__INT64_TYPE__)9); t7 = ((__INT64_TYPE__)2); t8 = ((__INT64_TYPE__)6); t9 = hero_array_new(&hero_desc_int, 8); hero_array_push_owned(&t9, &t1); hero_array_push_owned(&t9, &t2); hero_array_push_owned(&t9, &t3); hero_array_push_owned(&t9, &t4); hero_array_push_owned(&t9, &t5); hero_array_push_owned(&t9, &t6); hero_array_push_owned(&t9, &t7); hero_array_push_owned(&t9, &t8); t10 = h0_own0; h0_own0 = t9; hero_array_decref(t10);
-#line 167 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 169 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_incref(t9);
     hero_array_release_at(&h0_own0);
     return t9;
@@ -173,14 +175,14 @@ HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS(v
 #if HERO_STATIC_CONSTANTS
 #line 14 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382everyarrayprimitivereadsastaticconstant_ONE_2, int64_t, &hero_desc_int, 1, ((__INT64_TYPE__)7)); HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_ONE(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382everyarrayprimitivereadsastaticconstant_ONE_2);
-#line 177 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 179 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 #else
 
 #line 14 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_ONE(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t2, *t3; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t2, &t1); t3 = h0_own0; h0_own0 = t2; hero_array_decref(t3);
-#line 184 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 186 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_incref(t2);
     hero_array_release_at(&h0_own0);
     return t2;
@@ -190,37 +192,37 @@ HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_ONE(void
 #line 20 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 int64_t h_fixedbugs382everyarrayprimitivereadsastaticconstant_twice(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.twice", 21, 12); return t3;
-#line 194 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 196 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 _Bool h_fixedbugs382everyarrayprimitivereadsastaticconstant_odd(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)2); if (t2 == 0) hero_panic_at("division by zero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.odd", 24, 12); if (t1 == (-__INT64_MAX__ - 1) && t2 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.odd", 24, 12); t3 = t1 % t2; t4 = ((__INT64_TYPE__)1); t5 = t3 == t4; return t5;
-#line 200 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 202 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 _Bool h_fixedbugs382everyarrayprimitivereadsastaticconstant_big(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)8); t3 = t1 > t2; return t3;
-#line 206 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 208 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 
 #line 29 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 int64_t h_fixedbugs382everyarrayprimitivereadsastaticconstant_add(int64_t h0_acc, int64_t h1_item) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.add", 30, 12); return t3;
-#line 212 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 214 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 void h_fixedbugs382everyarrayprimitivereadsastaticconstant_grow(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t2 = ((__INT64_TYPE__)42); hero_array_push_owned(&(*ph0_xs), &t2); return;
-#line 218 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 220 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 
 #line 35 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
 HeroArrayHeader * h_fixedbugs382everyarrayprimitivereadsastaticconstant_handed(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t1, *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS(); t2 = h0_own0; h0_own0 = t1; hero_array_decref(t2);
-#line 224 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 226 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_incref(t1);
     hero_array_release_at(&h0_own0);
     return t1;
@@ -263,13 +265,13 @@ void h_fixedbugs382everyarrayprimitivereadsastaticconstant_main(void) { int64_t 
     t178 = h9_seen; t179 = ((__INT64_TYPE__)7); t180 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t180, &t179); t271 = h63_own63; h63_own63 = t180; hero_array_decref(t271); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.main", 71, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t178, &t180, &hero_here); if (hero_found == ((void *)0)) { t181 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t181 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t181.hero_as.hero_ok, hero_found); } } t272 = h64_own64; h64_own64 = t181; h_0opt_e201354_release(&t272); t273 = h11_f1; h_0opt_e201354_retain(&t181); h11_f1 = t181; h_0opt_e201354_release(&t273); t182 = h11_f1; t183 = t182.hero_tag; t184 = ((__INT64_TYPE__)0); t185 = t183 == t184; if (t185) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 49
     t99 = h4_f0; t100 = t99.hero_as.hero_err;
-#line 267 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 269 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_panic_must_at(t100, "fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.main", 49, 11);
     hero_unreachable();
 hero_bb7:
 #line 71 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
     t186 = h11_f1; t187 = t186.hero_as.hero_ok; h12_r0 = t187; goto hero_bb9; hero_bb8: t188 = ((__INT64_TYPE__)0); h12_r0 = t188; goto hero_bb9; hero_bb9: t189 = h12_r0; t190 = HERO_STR_LIT(hero_str_20); t191 = h9_seen; t192 = h_fixedbugs382everyarrayprimitivereadsastaticconstant_DIGITS(); t274 = h65_own65; h65_own65 = t192; hero_array_decref(t274); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.main", 71, 38}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t191, &t192, &hero_here); if (hero_found == ((void *)0)) { t193 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t193 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t193.hero_as.hero_ok, hero_found); } } t275 = h66_own66; h66_own66 = t193; h_0opt_e201354_release(&t275); t276 = h13_f2; h_0opt_e201354_retain(&t193); h13_f2 = t193; h_0opt_e201354_release(&t276); t194 = h13_f2; t195 = t194.hero_tag; t196 = ((__INT64_TYPE__)0); t197 = t195 == t196; if (t197) goto hero_bb10; else goto hero_bb11; hero_bb10: t198 = h13_f2; t199 = t198.hero_as.hero_ok; h14_r1 = t199; goto hero_bb12; hero_bb11: t200 = ((__INT64_TYPE__)0); h14_r1 = t200; goto hero_bb12; hero_bb12: t201 = h14_r1; t202 = HERO_STR_LIT(hero_str_20); t203 = h10_named; t204 = HERO_STR_LIT(hero_str_64); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.main", 71, 68}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t203, &t204, &hero_here); if (hero_found == ((void *)0)) { t205 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t205 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_array)(&t205.hero_as.hero_ok, hero_found); } } t277 = h67_own67; h67_own67 = t205; h_0opt_2270cbe7_release(&t277); t278 = h15_f3; h_0opt_2270cbe7_retain(&t205); h15_f3 = t205; h_0opt_2270cbe7_release(&t278); t206 = h15_f3; t207 = t206.hero_tag; t208 = ((__INT64_TYPE__)0); t209 = t207 == t208; if (t209) goto hero_bb13; else goto hero_bb14; hero_bb13: t212 = h15_f3; t213 = t212.hero_as.hero_ok; t214 = ((__INT64_TYPE__)1); t215 = ((void)((t213 == ((void *)0) || t214 < 0 || t214 >= t213->len) ? hero_panic_index_at(t213, t214, "fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.main", 71, 68) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t213) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t213 + 1))[t214]); hero_print_int(t189); hero_print_str(t190); hero_print_int(t201); hero_print_str(t202); hero_print_int(t215); hero_print_end();
-#line 273 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 275 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_release_at(&h1_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h4_f0));
     hero_array_release_at(&h5_xs);
@@ -337,7 +339,7 @@ hero_bb7:
 hero_bb14:
 #line 71 "tests/golden/run/fixedbugs-382-every-array-primitive-reads-a-static-constant.hero"
     t210 = h15_f3; t211 = t210.hero_as.hero_err;
-#line 341 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 343 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_panic_must_at(t211, "fixedbugs-382-every-array-primitive-reads-a-static-constant.hero", "fixedbugs-382-every-array-primitive-reads-a-static-constant.main", 71, 68);
     hero_unreachable();
 }
@@ -351,7 +353,7 @@ hero_bb14:
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 355 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 357 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -372,7 +374,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t17 = h4_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t19; goto hero_bb1; hero_bb4:
 #line 48
     t20 = h2_out;
-#line 376 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 378 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_incref(t20);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -383,7 +385,7 @@ hero_bb5:
 hero_bb6:
 #line 47 "<heroes library>"
     t15 = h5_x; hero_array_push_owned(&h2_out, &t15); goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 387 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 389 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
 }
 HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_0filter_1b9a87(HeroArrayHeader * h0_xs, h_0fn_3d242f50 h1_f) {
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.filter", 43, 1};
@@ -399,7 +401,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 403 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 405 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     hero_array_release_at(&h4_xs0);
     return t18;
 }
@@ -418,7 +420,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) int64_t hero_value_h_library_0fold_37f
     t18 = HERO_STR_LIT(hero_str_59e06249); t19 = HERO_STR_LIT(hero_str_7bc7477f); hero_str_incref(t18); hero_str_incref(t19); t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t18, .hero_msg = t19}}; t23 = h6_own6; h6_own6 = t20; h_0opt_e201354_release(&t23); h5_ret0 = t20; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 69
     t13 = h4_x; t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t24 = h7_own7; h7_own7 = t14; h_0opt_e201354_release(&t24); h5_ret0 = t14; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 422 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 424 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     t21 = h5_ret0;
     h_0opt_e201354_retain(&t21);
     hero_array_release_at(&h2_xs0);
@@ -441,7 +443,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) h_0opt_e201354 hero_value_h_library_0f
     t17 = false; h5_ret0 = t17; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 77
     t13 = true; h5_ret0 = t13; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 445 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 447 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     t18 = h5_ret0;
     hero_array_release_at(&h2_xs0);
     return t18;
@@ -461,7 +463,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) _Bool hero_value_h_library_0any_1b9a87
     t18 = true; h5_ret0 = t18; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 85
     t14 = false; h5_ret0 = t14; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 465 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
+#line 467 "fixedbugs382everyarrayprimitivereadsastaticconstant.c"
     t19 = h5_ret0;
     hero_array_release_at(&h2_xs0);
     return t19;

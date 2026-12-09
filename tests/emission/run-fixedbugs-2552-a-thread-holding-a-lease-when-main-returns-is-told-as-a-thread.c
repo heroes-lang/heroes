@@ -167,13 +167,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_166f80b, "held by a thread");
 HERO_STR_STATIC(hero_str_33a6a804, "started ");
 HERO_STR_STATIC(hero_str_59d4f707, ", never joined, still running");
 
-#line 177 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
+#line 179 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -225,9 +227,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 233 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -328,7 +330,7 @@ int64_t h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(i
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.busy", 27, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_hold(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hold"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.busy", 28, 5}; hero_held_release_at(&h1_x, &hero_here); }
     t5 = h0_n; return t5;
-#line 332 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
+#line 334 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy);
@@ -352,7 +354,7 @@ void h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_main(void
     t1 = h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.main", 32, 14}; t3 = hero_ccd_h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_handle = t3;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.main", 33, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_wait_reached(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wait_reached"); }
     t5 = HERO_STR_LIT(hero_str_33a6a804); t6 = h0_handle; t7 = HERO_STR_LIT(hero_str_59d4f707); hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_end(); return;
-#line 356 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
+#line 358 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

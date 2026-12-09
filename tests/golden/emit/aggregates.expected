@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 HERO_STR_STATIC(hero_str_3205, "ab");
 
-#line 57 "aggregates.c"
+#line 59 "aggregates.c"
 typedef struct h_aggregates_Inner {
     HeroStr f_name;
 } h_aggregates_Inner;
@@ -115,9 +117,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 121 "aggregates.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 123 "aggregates.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_aggregates_0Inner_retain(const h_aggregates_Inner *hero_v);
@@ -155,7 +157,7 @@ void h_aggregates_main(void);
 #line 37 "tests/golden/emit/aggregates.hero"
 int64_t h_aggregates_width(h_aggregates_Shape h0_s) { HERO_NODEBUG h_aggregates_Shape h1_s0 = {0}, t1, t2, t5, t9; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t8; h_aggregates_0Shape_c_line h3_l = {0}; HERO_NODEBUG h_aggregates_0Shape_c_line t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t9 = h1_s0; h_aggregates_0Shape_retain(&t1); h1_s0 = t1; h_aggregates_0Shape_release(&t9); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t8 = h2_r0;
-#line 159 "aggregates.c"
+#line 161 "aggregates.c"
     h_aggregates_0Shape_release(hero_slot_escape(&h1_s0));
     h_aggregates_0Shape_c_line_release(hero_slot_escape(&h3_l));
     return t8;
@@ -168,7 +170,7 @@ hero_bb2:
     t5 = h1_s0; t6 = t5.hero_as.hero_c_line; t10 = h3_l; h_aggregates_0Shape_c_line_retain(&t6); h3_l = t6; h_aggregates_0Shape_c_line_release(&t10); t7 = h3_l.f_len;
 #line 38
     h2_r0 = t7; goto hero_bb1;
-#line 172 "aggregates.c"
+#line 174 "aggregates.c"
 }
 
 #line 42 "tests/golden/emit/aggregates.hero"
@@ -178,7 +180,7 @@ void h_aggregates_main(void) { h_aggregates_Outer h0_o = {0}; HERO_NODEBUG HeroS
     t8 = h0_o; t9 = HERO_STR_LIT(hero_str_3205); hero_str_incref(t9); t10 = (h_aggregates_Inner){.f_name = t9}; t24 = h4_own4; h4_own4 = t10; h_aggregates_0Inner_release(&t24); t11 = ((__INT64_TYPE__)2); h_aggregates_0Inner_retain(&t10); t12 = (h_aggregates_Outer){.f_inner = t10, .f_n = t11}; t25 = h5_own5; h5_own5 = t12; h_aggregates_0Outer_release(&t25); t13 = h_aggregates_0Outer_eq(&t8, &t12); hero_print_bool(t13); hero_print_end();
     t14 = h0_o.f_inner; t15 = ((__INT64_TYPE__)5); h_aggregates_0Inner_retain(&t14); t16 = (h_aggregates_Shape){.hero_tag = h_aggregates_0Shape_tag_line, .hero_as.hero_c_line = {.f_from = t14, .f_len = t15}}; t26 = h6_own6; h6_own6 = t16; h_aggregates_0Shape_release(&t26); t17 = h_aggregates_width(t16); hero_print_int(t17); hero_print_end();
     t18 = (h_aggregates_Shape){.hero_tag = h_aggregates_0Shape_tag_dot}; t27 = h7_own7; h7_own7 = t18; h_aggregates_0Shape_release(&t27); t19 = h_aggregates_width(t18); hero_print_int(t19); hero_print_end();
-#line 182 "aggregates.c"
+#line 184 "aggregates.c"
     h_aggregates_0Outer_release(hero_slot_escape(&h0_o));
     hero_str_release_at(&h1_own1);
     h_aggregates_0Inner_release(hero_slot_escape(&h2_own2));

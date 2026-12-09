@@ -47,9 +47,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 53 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
+#line 55 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
 typedef struct h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point {
     int64_t f_x;
 } h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point;
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_0Point_eq(const h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point *hero_a, const h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point *hero_b);
@@ -133,13 +135,13 @@ void h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_main(void);
 #line 13 "tests/golden/run/fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero"
 int64_t h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point_eq(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero", "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.Point_eq", 14, 12); return t3;
-#line 137 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
+#line 139 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
 }
 
 #line 16 "tests/golden/run/fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero"
 int64_t h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point_desc(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); return t1;
-#line 143 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
+#line 145 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
 }
 
 #line 19 "tests/golden/run/fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero"
@@ -147,7 +149,7 @@ void h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_main(void) {
     t1 = ((__INT64_TYPE__)1); t2 = (h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point){.f_x = t1}; t3 = ((__INT64_TYPE__)2); t4 = (h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point){.f_x = t3}; t5 = hero_array_new(&h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_0Point_desc, 2); hero_array_push_owned(&t5, &t2); hero_array_push_owned(&t5, &t4); t20 = h1_own1; h1_own1 = t5; hero_array_decref(t20); t21 = h0_points; hero_array_incref(t5); h0_points = t5; hero_array_decref(t21);
     t6 = h0_points; t7 = ((__INT64_TYPE__)0); t8 = ((void)((t6 == ((void *)0) || t7 < 0 || t7 >= t6->len) ? hero_panic_index_at(t6, t7, "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero", "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.main", 21, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t6) != sizeof(h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point) ? hero_unreachable() : (void)0), ((h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point const *)(const void *)(t6 + 1))[t7]); t9 = h0_points; t10 = ((__INT64_TYPE__)1); t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero", "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.main", 21, 24) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point) ? hero_unreachable() : (void)0), ((h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point const *)(const void *)(t9 + 1))[t10]); t12 = h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_0Point_eq(&t8, &t11); hero_print_bool(t12); hero_print_end();
     t13 = ((__INT64_TYPE__)1); t14 = h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point_eq(t13); t15 = h_fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds_Point_desc(); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero", "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.main", 22, 11); t17 = h0_points; t18 = ((void)(t17 == ((void *)0) ? ((void)hero_array_len(t17), hero_unreachable()) : (void)0), t17->len); if (__builtin_add_overflow(t16, t18, &t19)) hero_panic_overflow_at("fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.hero", "fixedbugs-2234-a-function-named-as-the-compiler-names-a-type-s-own-builds.main", 22, 11); hero_print_int(t19); hero_print_end();
-#line 151 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
+#line 153 "fixedbugs2234afunctionnamedasthecompilernamesatypesownbuilds.c"
     hero_array_release_at(&h0_points);
     hero_array_release_at(&h1_own1);
     return;

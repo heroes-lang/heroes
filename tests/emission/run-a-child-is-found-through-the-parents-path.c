@@ -53,7 +53,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_ac970fd, "PATH");
 HERO_STR_STATIC(hero_str_3f1e6ba8, "/heroes-no-such-folder");
@@ -64,7 +66,7 @@ HERO_STR_STATIC(hero_str_585fddde, "clang");
 HERO_STR_STATIC(hero_str_7b2e9ab3, "a name nobody has found: ");
 HERO_STR_STATIC(hero_str_4a8e4962, "heroes-no-such-program");
 
-#line 68 "achildisfoundthroughtheparentspath.c"
+#line 70 "achildisfoundthroughtheparentspath.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -106,9 +108,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 112 "achildisfoundthroughtheparentspath.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 114 "achildisfoundthroughtheparentspath.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -130,7 +132,7 @@ void h_achildisfoundthroughtheparentspath_main(void);
 
 #line 19 "tests/golden/run/a-child-is-found-through-the-parents-path.hero"
 int64_t h_achildisfoundthroughtheparentspath_HERO_OS_OK(void) {
-#line 134 "achildisfoundthroughtheparentspath.c"
+#line 136 "achildisfoundthroughtheparentspath.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -142,7 +144,7 @@ int64_t h_achildisfoundthroughtheparentspath_HERO_OS_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/a-child-is-found-through-the-parents-path.hero"
     return HERO_OS_OK;
-#line 146 "achildisfoundthroughtheparentspath.c"
+#line 148 "achildisfoundthroughtheparentspath.c"
 #pragma clang diagnostic pop
 }
 
@@ -169,7 +171,7 @@ _Bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
 #line 38
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 38, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
     t17 = h2_status; t18 = h_achildisfoundthroughtheparentspath_HERO_OS_OK(); t19 = t17 == t18;
-#line 173 "achildisfoundthroughtheparentspath.c"
+#line 175 "achildisfoundthroughtheparentspath.c"
     hero_str_release_at(&h1_discard);
     hero_str_release_at(&h3_own3);
     hero_lend_local_give(hero_lend_h2_status);
@@ -181,7 +183,7 @@ _Bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
 void h_achildisfoundthroughtheparentspath_main(void) { HERO_NODEBUG HeroStr t1, t2, t4, t5; HERO_NODEBUG _Bool t3, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1da37a93); t2 = HERO_STR_LIT(hero_str_585fddde); t3 = h_achildisfoundthroughtheparentspath_found(t2); hero_print_str(t1); hero_print_bool(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_7b2e9ab3); t5 = HERO_STR_LIT(hero_str_4a8e4962); t6 = h_achildisfoundthroughtheparentspath_found(t5); hero_print_str(t4); hero_print_bool(t6); hero_print_end(); return;
-#line 185 "achildisfoundthroughtheparentspath.c"
+#line 187 "achildisfoundthroughtheparentspath.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

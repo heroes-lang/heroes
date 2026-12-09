@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_127e9def, "red dot");
 HERO_STR_STATIC(hero_str_56e1b672, "blue dot");
 HERO_STR_STATIC(hero_str_77dba954, "red line");
 HERO_STR_STATIC(hero_str_769134a3, "blue line");
 
-#line 58 "nestedmatch.c"
+#line 60 "nestedmatch.c"
 typedef enum h_nestedmatch_0Shape_tag {
     h_nestedmatch_0Shape_tag_dot = 0,
     h_nestedmatch_0Shape_tag_line = 1,
@@ -115,9 +117,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 121 "nestedmatch.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 123 "nestedmatch.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_nestedmatch_0Shape_c_line_eq(const h_nestedmatch_0Shape_c_line *hero_a, const h_nestedmatch_0Shape_c_line *hero_b);
@@ -144,7 +146,7 @@ HeroStr h_nestedmatch_describe(h_nestedmatch_Shape h0_s, h_nestedmatch_Colour h1
 #line 21 "tests/golden/ir/nested-match.hero"
 HeroStr h_nestedmatch_describe(h_nestedmatch_Shape h0_s, h_nestedmatch_Colour h1_c) { HERO_NODEBUG h_nestedmatch_Shape h2_s0, t1, t2; HERO_NODEBUG HeroStr h3_r0 = {0}, h5_r1 = {0}, h7_r2 = {0}, t7, t8, t9, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22; HERO_NODEBUG h_nestedmatch_Colour h4_s1, h6_s2, t4, t5, t10, t11; HERO_NODEBUG int64_t t3, t6, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; h2_s0 = t1; t2 = h2_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t16 = h3_r0;
-#line 148 "nestedmatch.c"
+#line 150 "nestedmatch.c"
     hero_str_incref(t16);
     hero_str_release_at(&h3_r0);
     hero_str_release_at(&h5_r1);
@@ -179,7 +181,7 @@ hero_bb2:
     t14 = HERO_STR_LIT(hero_str_769134a3);
 #line 28
     t22 = h7_r2; hero_str_incref(t14); h7_r2 = t14; hero_str_decref(t22); goto hero_bb7;
-#line 183 "nestedmatch.c"
+#line 185 "nestedmatch.c"
 }
 HERO_TU_LOCAL _Bool h_nestedmatch_0Shape_c_line_eq(const h_nestedmatch_0Shape_c_line *hero_a, const h_nestedmatch_0Shape_c_line *hero_b) {
     if (!(hero_a->f_length == hero_b->f_length)) return false;

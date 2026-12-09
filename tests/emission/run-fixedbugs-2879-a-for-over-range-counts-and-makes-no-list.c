@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_4c7c051a, "evaluated ");
 HERO_STR_STATIC(hero_str_f87b7a5, "sum ");
@@ -65,7 +67,7 @@ HERO_STR_STATIC(hero_str_2801a391, "dotted ");
 HERO_STR_STATIC(hero_str_3ec30878, "pairs ");
 HERO_STR_STATIC(hero_str_2f372a35, "held ");
 
-#line 69 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
+#line 71 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -101,9 +103,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 107 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 109 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -128,7 +130,7 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 int64_t h_fixedbugs2879aforoverrangecountsandmakesnolist_told(HeroStr h0_word, int64_t h1_value) { HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4c7c051a); t2 = h0_word; hero_print_str(t1); hero_print_str(t2); hero_print_end();
     t3 = h1_value; return t3;
-#line 132 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
+#line 134 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs-2879-a-for-over-range-counts-and-makes-no-list.hero"
@@ -229,7 +231,7 @@ void h_fixedbugs2879aforoverrangecountsandmakesnolist_main(void) { int64_t h0_to
     t184 = HERO_STR_LIT(hero_str_2f372a35); t185 = h45_x; hero_print_str(t184); hero_print_int(t185); hero_print_end(); goto hero_bb57; hero_bb57:
 #line 84
     t186 = h44_i12; t187 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t186, t187, &t188)) hero_panic_overflow_at("fixedbugs-2879-a-for-over-range-counts-and-makes-no-list.hero", "fixedbugs-2879-a-for-over-range-counts-and-makes-no-list.main", 84, 9); h44_i12 = t188; goto hero_bb55; hero_bb58:
-#line 233 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
+#line 235 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
     hero_array_release_at(&h42_xs);
     hero_array_release_at(&h43_xs0);
     hero_array_release_at(&h46_own46);
@@ -244,7 +246,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 248 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
+#line 250 "fixedbugs2879aforoverrangecountsandmakesnolist.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

@@ -191,7 +191,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -245,9 +247,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 251 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 253 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2364rx_0Rx_eq(const Rx *hero_a, const Rx *hero_b);
@@ -308,7 +310,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364apartialrecordanothermodulesma
     t6 = h1_r.a; hero_print_int(t6); hero_print_end();
     t7 = h1_r.b; hero_print_int(t7); hero_print_end();
     t8 = h1_r; t9 = h_fixedbugs2364rx_sum(&t8); hero_print_int(t9); hero_print_end(); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_r); return;
-#line 312 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 314 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 #undef h1_r
 #undef t4
@@ -321,7 +323,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364rx_make(Rx *hero_out, int32_t 
 #line 10
     HERO_NODEBUG int32_t t1; HERO_NODEBUG Rx *const hero_big_t2 = (Rx *)hero_frame_take(sizeof(Rx)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rx.hero", "rx.make", 11, 12}; t2 = rx_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rx_make"); } if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
-#line 325 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 327 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 #undef t2
 __attribute__((__unused__)) Rx hero_value_h_fixedbugs2364rx_make(int32_t h0_v) {
@@ -342,7 +344,7 @@ __attribute__((__noinline__)) int32_t h_fixedbugs2364rx_sum(const Rx *hero_in_h0
     Rx *const hero_lend_h1_c = (Rx *)hero_lend_local(sizeof(Rx), "fixedbugs2364rx.sum", "c"); HERO_NODEBUG Rx *const hero_big_t1 = (Rx *)hero_frame_take(sizeof(Rx)); HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; h1_c = t1; hero_pad_fill(&h1_c, sizeof(Rx), 1, hero_pad_g_1, hero_pad_n_1);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rx.hero", "rx.sum", 15, 12}; hero_lend_local_name(hero_lend_h1_c, "rx_sum", "r"); hero_pad_fill(&h1_c, sizeof(Rx), 1, hero_pad_g_1, hero_pad_n_1); t2 = rx_sum(&h1_c); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rx_sum"); } hero_lend_local_give(hero_lend_h1_c); hero_frame_give(hero_big_t1); return t2;
-#line 346 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 348 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 #undef h1_c
 #undef h0_r
@@ -354,7 +356,7 @@ __attribute__((__unused__)) int32_t hero_value_h_fixedbugs2364rx_sum(Rx h0_r) {
 #line 9 "tests/golden/run/fixedbugs2364/then_wide.hero"
 Pw h_fixedbugs2364thenwide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/then_wide.hero", "then_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
-#line 358 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 360 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364rx_0Rx_eq(const Rx *hero_a, const Rx *hero_b) {
     hero_panic("h_fixedbugs2364rx_0Rx_eq: a partial record has no structural equality");

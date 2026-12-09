@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_6bb5e50a, "ziggy");
 HERO_STR_STATIC(hero_str_318606e5, "stardust");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_efcabd0, "only");
 
-#line 58 "fixedbugsagenericcallingageneric.c"
+#line 60 "fixedbugsagenericcallingageneric.c"
 typedef struct h_fixedbugsagenericcallingageneric_P {
     int64_t f_x;
 } h_fixedbugsagenericcallingageneric_P;
@@ -94,9 +96,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 100 "fixedbugsagenericcallingageneric.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 102 "fixedbugsagenericcallingageneric.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsagenericcallingageneric_0P_eq(const h_fixedbugsagenericcallingageneric_P *hero_a, const h_fixedbugsagenericcallingageneric_P *hero_b);
@@ -155,7 +157,7 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
     t15 = h0_p.f_x; hero_print_int(t15); hero_print_end();
 #line 56
     t16 = ((__INT64_TYPE__)1); t17 = ((__INT64_TYPE__)2); t18 = ((__INT64_TYPE__)3); t19 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t19, &t16); hero_array_push_owned(&t19, &t17); hero_array_push_owned(&t19, &t18); t29 = h5_own5; h5_own5 = t19; hero_array_decref(t29); t20 = h_fixedbugsagenericcallingageneric_0both_1b9a87(t19); t21 = HERO_STR_LIT(hero_str_20); t22 = HERO_STR_LIT(hero_str_efcabd0); t23 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t23, &t22); t30 = h6_own6; h6_own6 = t23; hero_array_decref(t30); t24 = h_fixedbugsagenericcallingageneric_0both_1e58d9(t23); hero_print_int(t20); hero_print_str(t21); hero_print_int(t24); hero_print_end();
-#line 159 "fixedbugsagenericcallingageneric.c"
+#line 161 "fixedbugsagenericcallingageneric.c"
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -168,13 +170,13 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
 #line 39 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* outer<i64> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0outer_1b9a87(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h_fixedbugsagenericcallingageneric_0middle_1b9a87(t1); return t2;
-#line 172 "fixedbugsagenericcallingageneric.c"
+#line 174 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 39 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* outer<str> */ HERO_TU_LOCAL HeroStr h_fixedbugsagenericcallingageneric_0outer_1e58d9(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t3; HERO_NODEBUG HeroArrayHeader *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h_fixedbugsagenericcallingageneric_0middle_1e58d9(t1); t3 = h1_own1; h1_own1 = t2; hero_str_decref(t3);
-#line 178 "fixedbugsagenericcallingageneric.c"
+#line 180 "fixedbugsagenericcallingageneric.c"
     hero_str_incref(t2);
     hero_str_release_at(&h1_own1);
     return t2;
@@ -183,13 +185,13 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
 #line 39 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* outer<P> */ HERO_TU_LOCAL h_fixedbugsagenericcallingageneric_P h_fixedbugsagenericcallingageneric_0outer_36312915(HeroArrayHeader * h0_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG h_fixedbugsagenericcallingageneric_P t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h_fixedbugsagenericcallingageneric_0middle_36312915(t1); return t2;
-#line 187 "fixedbugsagenericcallingageneric.c"
+#line 189 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 45 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* both<i64> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0both_1b9a87(HeroArrayHeader * h0_es) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t1, *t3, *t5, *t8; HERO_NODEBUG int64_t t2, t4, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_es; t2 = h_fixedbugsagenericcallingageneric_0tally_1b9a87(t1); t3 = h0_es; t4 = h_fixedbugsagenericcallingageneric_0outer_1b9a87(t3); t5 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t5, &t4); t8 = h1_own1; h1_own1 = t5; hero_array_decref(t8); t6 = h_fixedbugsagenericcallingageneric_0tally_1b9a87(t5); if (__builtin_add_overflow(t2, t6, &t7)) hero_panic_overflow_at("fixedbugs-a-generic-calling-a-generic.hero", "fixedbugs-a-generic-calling-a-generic.both", 46, 12);
-#line 193 "fixedbugsagenericcallingageneric.c"
+#line 195 "fixedbugsagenericcallingageneric.c"
     hero_array_release_at(&h1_own1);
     return t7;
 }
@@ -197,7 +199,7 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
 #line 45 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* both<str> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0both_1e58d9(HeroArrayHeader * h0_es) { HERO_NODEBUG HeroStr h1_own1 = {0}, t4, t8; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t5, *t9; HERO_NODEBUG int64_t t2, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_es; t2 = h_fixedbugsagenericcallingageneric_0tally_1e58d9(t1); t3 = h0_es; t4 = h_fixedbugsagenericcallingageneric_0outer_1e58d9(t3); t8 = h1_own1; h1_own1 = t4; hero_str_decref(t8); t5 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t5, &t4); t9 = h2_own2; h2_own2 = t5; hero_array_decref(t9); t6 = h_fixedbugsagenericcallingageneric_0tally_1e58d9(t5); if (__builtin_add_overflow(t2, t6, &t7)) hero_panic_overflow_at("fixedbugs-a-generic-calling-a-generic.hero", "fixedbugs-a-generic-calling-a-generic.both", 46, 12);
-#line 201 "fixedbugsagenericcallingageneric.c"
+#line 203 "fixedbugsagenericcallingageneric.c"
     hero_str_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
     return t7;
@@ -206,13 +208,13 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
 #line 36 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* middle<i64> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0middle_1b9a87(HeroArrayHeader * h0_ys) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_ys; t2 = h_fixedbugsagenericcallingageneric_0innermost_1b9a87(t1); return t2;
-#line 210 "fixedbugsagenericcallingageneric.c"
+#line 212 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 36 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* middle<str> */ HERO_TU_LOCAL HeroStr h_fixedbugsagenericcallingageneric_0middle_1e58d9(HeroArrayHeader * h0_ys) { HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t3; HERO_NODEBUG HeroArrayHeader *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_ys; t2 = h_fixedbugsagenericcallingageneric_0innermost_1e58d9(t1); t3 = h1_own1; h1_own1 = t2; hero_str_decref(t3);
-#line 216 "fixedbugsagenericcallingageneric.c"
+#line 218 "fixedbugsagenericcallingageneric.c"
     hero_str_incref(t2);
     hero_str_release_at(&h1_own1);
     return t2;
@@ -221,31 +223,31 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
 #line 36 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* middle<P> */ HERO_TU_LOCAL h_fixedbugsagenericcallingageneric_P h_fixedbugsagenericcallingageneric_0middle_36312915(HeroArrayHeader * h0_ys) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG h_fixedbugsagenericcallingageneric_P t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_ys; t2 = h_fixedbugsagenericcallingageneric_0innermost_36312915(t1); return t2;
-#line 225 "fixedbugsagenericcallingageneric.c"
+#line 227 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 42 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* tally<i64> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0tally_1b9a87(HeroArrayHeader * h0_ds) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_ds; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); return t2;
-#line 231 "fixedbugsagenericcallingageneric.c"
+#line 233 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 42 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* tally<str> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0tally_1e58d9(HeroArrayHeader * h0_ds) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_ds; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); return t2;
-#line 237 "fixedbugsagenericcallingageneric.c"
+#line 239 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 33 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* innermost<i64> */ HERO_TU_LOCAL int64_t h_fixedbugsagenericcallingageneric_0innermost_1b9a87(HeroArrayHeader * h0_zs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_zs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "fixedbugs-a-generic-calling-a-generic.hero", "fixedbugs-a-generic-calling-a-generic.innermost", 34, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t1 + 1))[t2]); return t3;
-#line 243 "fixedbugsagenericcallingageneric.c"
+#line 245 "fixedbugsagenericcallingageneric.c"
 }
 
 #line 33 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* innermost<str> */ HERO_TU_LOCAL HeroStr h_fixedbugsagenericcallingageneric_0innermost_1e58d9(HeroArrayHeader * h0_zs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG HeroStr t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_zs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "fixedbugs-a-generic-calling-a-generic.hero", "fixedbugs-a-generic-calling-a-generic.innermost", 34, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t1 + 1))[t2]);
-#line 249 "fixedbugsagenericcallingageneric.c"
+#line 251 "fixedbugsagenericcallingageneric.c"
     hero_str_incref(t3);
     return t3;
 }
@@ -253,7 +255,7 @@ void h_fixedbugsagenericcallingageneric_main(void) { h_fixedbugsagenericcallinga
 #line 33 "tests/golden/run/fixedbugs-a-generic-calling-a-generic.hero"
 /* innermost<P> */ HERO_TU_LOCAL h_fixedbugsagenericcallingageneric_P h_fixedbugsagenericcallingageneric_0innermost_36312915(HeroArrayHeader * h0_zs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_fixedbugsagenericcallingageneric_P t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_zs; t2 = ((__INT64_TYPE__)0); t3 = ((void)((t1 == ((void *)0) || t2 < 0 || t2 >= t1->len) ? hero_panic_index_at(t1, t2, "fixedbugs-a-generic-calling-a-generic.hero", "fixedbugs-a-generic-calling-a-generic.innermost", 34, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(h_fixedbugsagenericcallingageneric_P) ? hero_unreachable() : (void)0), ((h_fixedbugsagenericcallingageneric_P const *)(const void *)(t1 + 1))[t2]); return t3;
-#line 257 "fixedbugsagenericcallingageneric.c"
+#line 259 "fixedbugsagenericcallingageneric.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsagenericcallingageneric_0P_eq(const h_fixedbugsagenericcallingageneric_P *hero_a, const h_fixedbugsagenericcallingageneric_P *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

@@ -157,11 +157,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 165 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 167 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
 typedef struct h_fixedbugs582pair_Pair {
     uint8_t f_a;
     int64_t f_b;
@@ -239,9 +241,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 245 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 247 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs582pair_0Pair_eq(const h_fixedbugs582pair_Pair *hero_a, const h_fixedbugs582pair_Pair *hero_b);
@@ -276,25 +278,25 @@ void h_fixedbugs582apackpushinaheaderthegroupsheaderincludes_main(void) { h_fixe
     t1 = ((__INT64_TYPE__)-123456789); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes.hero", "fixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes.main", 13, 19}; t2 = llabs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t3 = h_fixedbugs582pair_make(t2); h0_p = t3;
     t4 = h0_p.f_b; t5 = HERO_STR_LIT(hero_str_20); t6 = h0_p; t7 = h_fixedbugs582pair_second(t6); t8 = HERO_STR_LIT(hero_str_20); t9 = ((__UINT64_TYPE__)2); t10 = ((__INT64_TYPE__)-987654321); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes.hero", "fixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes.main", 14, 73}; t11 = llabs(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t12 = (h_fixedbugs582pair_Pair){.f_a = t9, .f_b = t11}; t13 = h_fixedbugs582pair_second(t12); hero_print_int(t4); hero_print_str(t5); hero_print_int(t7); hero_print_str(t8); hero_print_int(t13); hero_print_end();
     t14 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes.hero", "fixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes.main", 15, 32}; t15 = llabs(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t16 = h_fixedbugs582pair_shape(t15); t17 = h_fixedbugs582pair_area(t16); hero_print_int(t17); hero_print_end(); return;
-#line 280 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 282 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs582/pair.hero"
 h_fixedbugs582pair_Pair h_fixedbugs582pair_make(int64_t h0_n) { HERO_NODEBUG uint8_t t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG h_fixedbugs582pair_Pair t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); t2 = h0_n; t3 = (h_fixedbugs582pair_Pair){.f_a = t1, .f_b = t2}; return t3;
-#line 286 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 288 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
 }
 
 #line 20 "tests/golden/run/fixedbugs582/pair.hero"
 int64_t h_fixedbugs582pair_second(h_fixedbugs582pair_Pair h0_p) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_b; return t1;
-#line 292 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 294 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs582/pair.hero"
 h_fixedbugs582pair_Shape h_fixedbugs582pair_shape(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG h_fixedbugs582pair_Shape t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; t3 = (h_fixedbugs582pair_Shape){.hero_tag = h_fixedbugs582pair_0Shape_tag_rect, .hero_as.hero_c_rect = {.f_w = t1, .f_h = t2}}; return t3;
-#line 298 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 300 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs582/pair.hero"
@@ -305,7 +307,7 @@ int64_t h_fixedbugs582pair_area(h_fixedbugs582pair_Shape h0_s) { HERO_NODEBUG h_
     t17 = h1_s0; t18 = t17.hero_as.hero_c_rect; h4_r = t18; t19 = h4_r.f_w; t20 = h4_r.f_h; if (__builtin_mul_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs582/pair.hero", "pair.area", 30, 27); h5_ret0 = t21; goto hero_bb7; hero_bb5:
 #line 29
     t15 = h3_f0; t16 = t15.hero_as.hero_ok; h5_ret0 = t16; goto hero_bb7; hero_bb6: t13 = h3_f0; t14 = t13.hero_as.hero_err;
-#line 309 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
+#line 311 "fixedbugs582apackpushinaheaderthegroupsheaderincludes.c"
     hero_panic_must_at(t14, "fixedbugs582/pair.hero", "pair.area", 29, 27);
     hero_unreachable();
 hero_bb7:

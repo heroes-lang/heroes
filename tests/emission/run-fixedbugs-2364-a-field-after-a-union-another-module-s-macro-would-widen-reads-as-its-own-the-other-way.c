@@ -195,7 +195,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -248,9 +250,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 254 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 256 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2364rbox_0Un_eq(const Un *hero_a, const Un *hero_b);
@@ -305,7 +307,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364afieldafteraunionanothermodule
     t5 = h0_p.w; hero_print_int(t5); hero_print_end();
     t6 = h1_b.u.i; hero_print_int(t6); hero_print_end();
     t7 = h1_b.t; hero_print_int(t7); hero_print_end(); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_b); return;
-#line 309 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 311 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 #undef h1_b
 #undef t4
@@ -317,7 +319,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364rbox_make(Box *hero_out, int32
 #line 12
     HERO_NODEBUG int32_t t1; HERO_NODEBUG Box *const hero_big_t2 = (Box *)hero_frame_take(sizeof(Box)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rbox.hero", "rbox.make", 13, 12}; t2 = box_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "box_make"); } if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
-#line 321 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 323 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 #undef t2
 __attribute__((__unused__)) Box hero_value_h_fixedbugs2364rbox_make(int32_t h0_v) {
@@ -329,7 +331,7 @@ __attribute__((__unused__)) Box hero_value_h_fixedbugs2364rbox_make(int32_t h0_v
 #line 9 "tests/golden/run/fixedbugs2364/then_wide.hero"
 Pw h_fixedbugs2364thenwide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/then_wide.hero", "then_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
-#line 333 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
+#line 335 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsowntheotherway.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364rbox_0Un_eq(const Un *hero_a, const Un *hero_b) {
     hero_panic("h_fixedbugs2364rbox_0Un_eq: a partial record has no structural equality");

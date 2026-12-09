@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_749648b4, "grid == other");
 
-#line 55 "fixedbugs016anassertonnestedarrayswritesboth.c"
+#line 57 "fixedbugs016anassertonnestedarrayswritesboth.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -87,9 +89,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 93 "fixedbugs016anassertonnestedarrayswritesboth.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 95 "fixedbugs016anassertonnestedarrayswritesboth.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -115,7 +117,7 @@ void h_fixedbugs016anassertonnestedarrayswritesboth_main(void) { HeroArrayHeader
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t20 = h4_own4; h4_own4 = t3; hero_array_decref(t20); t4 = ((__INT64_TYPE__)3); t5 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t5, &t4); t21 = h5_own5; h5_own5 = t5; hero_array_decref(t21); t6 = hero_array_new(&hero_desc_array, 2); hero_array_push_owned(&t6, &t3); hero_array_push_owned(&t6, &t5); t22 = h6_own6; h6_own6 = t6; hero_array_decref(t22); t23 = h0_grid; hero_array_incref(t6); h0_grid = t6; hero_array_decref(t23);
     t7 = ((__INT64_TYPE__)1); t8 = ((__INT64_TYPE__)2); t9 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t9, &t7); hero_array_push_owned(&t9, &t8); t24 = h7_own7; h7_own7 = t9; hero_array_decref(t24); t10 = ((__INT64_TYPE__)3); t11 = hero_array_new(&hero_desc_int, 1); hero_array_push_owned(&t11, &t10); t25 = h8_own8; h8_own8 = t11; hero_array_decref(t25); t12 = hero_array_new(&hero_desc_int, 1); t26 = h9_own9; h9_own9 = t12; hero_array_decref(t26); t13 = hero_array_new(&hero_desc_array, 3); hero_array_push_owned(&t13, &t9); hero_array_push_owned(&t13, &t11); hero_array_push_owned(&t13, &t12); t27 = h10_own10; h10_own10 = t13; hero_array_decref(t27); t28 = h1_other; hero_array_incref(t13); h1_other = t13; hero_array_decref(t28);
     t14 = HERO_STR_LIT(hero_str_749648b4); t15 = h0_grid; t16 = h1_other; t17 = hero_array_eq(t15, t16); t29 = h2_assert0; hero_array_incref(t15); h2_assert0 = t15; hero_array_decref(t29); t30 = h3_assert1; hero_array_incref(t16); h3_assert1 = t16; hero_array_decref(t30); if (t17) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 119 "fixedbugs016anassertonnestedarrayswritesboth.c"
+#line 121 "fixedbugs016anassertonnestedarrayswritesboth.c"
     hero_array_release_at(&h0_grid);
     hero_array_release_at(&h1_other);
     hero_array_release_at(&h2_assert0);
@@ -131,7 +133,7 @@ void h_fixedbugs016anassertonnestedarrayswritesboth_main(void) { HeroArrayHeader
 hero_bb2:
 #line 9 "tests/golden/run/fixedbugs-016-an-assert-on-nested-arrays-writes-both.hero"
     t18 = h2_assert0; t19 = h3_assert1;
-#line 135 "fixedbugs016anassertonnestedarrayswritesboth.c"
+#line 137 "fixedbugs016anassertonnestedarrayswritesboth.c"
     hero_panic_assert_shown_at(t14, h_0show_5df176b8, &t18, &t19, 1, "fixedbugs-016-an-assert-on-nested-arrays-writes-both.hero", "fixedbugs-016-an-assert-on-nested-arrays-writes-both.main", 9, 12);
     hero_unreachable();
 }

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_43560e4d, "before");
 
-#line 55 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 57 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 typedef struct h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0 {
     int64_t f_a;
     int64_t f_b;
@@ -182,9 +184,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 188 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 190 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_0R0_eq(const h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0 *hero_a, const h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0 *hero_b);
@@ -262,55 +264,55 @@ void h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_main(void);
 #line 83 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make0(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0 t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h0_n; t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make0", 84, 24); t5 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0){.f_a = t1, .f_b = t4}; return t5;
-#line 266 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 268 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 86 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R1 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make1(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R0 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R1 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make0(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make1", 87, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make0(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R1){.f_left = t2, .f_right = t6}; return t7;
-#line 272 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 274 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 89 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R2 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make2(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R1 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R2 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make1(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make2", 90, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make1(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R2){.f_left = t2, .f_right = t6}; return t7;
-#line 278 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 280 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 92 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R3 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make3(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R2 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R3 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make2(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make3", 93, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make2(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R3){.f_left = t2, .f_right = t6}; return t7;
-#line 284 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 286 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 95 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R4 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make4(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R3 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R4 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make3(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make4", 96, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make3(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R4){.f_left = t2, .f_right = t6}; return t7;
-#line 290 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 292 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 98 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R5 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make5(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R4 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R5 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make4(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make5", 99, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make4(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R5){.f_left = t2, .f_right = t6}; return t7;
-#line 296 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 298 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 101 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R6 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make6(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R5 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R6 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make5(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make6", 102, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make5(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R6){.f_left = t2, .f_right = t6}; return t7;
-#line 302 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 304 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 104 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R7 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make7(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R6 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R7 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make6(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make7", 105, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make6(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R7){.f_left = t2, .f_right = t6}; return t7;
-#line 308 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 310 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 107 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R8 h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make8(int64_t h0_n) { HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R7 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R8 t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make7(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make8", 108, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make7(t5); t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R8){.f_left = t2, .f_right = t6}; return t7;
-#line 314 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 316 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 
 #line 110 "tests/golden/run/fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero"
@@ -320,7 +322,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 110
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R8 t2, t6; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make8(t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make9", 111, 44); t6 = h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make8(t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); return;
-#line 324 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 326 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t7
 
@@ -335,7 +337,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 113
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R9)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make9(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make10", 114, 45); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make9(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 339 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 341 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -352,7 +354,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 116
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R10)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make10(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make11", 117, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make10(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 356 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 358 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -369,7 +371,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 119
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R11)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make11(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make12", 120, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make11(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 373 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 375 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -386,7 +388,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 122
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R12)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make12(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make13", 123, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make12(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 390 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 392 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -403,7 +405,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 125
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R13)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make13(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make14", 126, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make13(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 407 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 409 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -420,7 +422,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 128
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R14)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make14(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make15", 129, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make14(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 424 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 426 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -437,7 +439,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 131
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R15)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make15(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make16", 132, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make15(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 441 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 443 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -454,7 +456,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 134
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R16)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make16(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make17", 135, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make16(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 458 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 460 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -471,7 +473,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
 #line 137
     HERO_NODEBUG int64_t t1, t3, t4, t5; HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *const hero_big_t2 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *const hero_big_t6 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R17)); HERO_NODEBUG h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R18 *const hero_big_t7 = (h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R18 *)hero_frame_take(sizeof(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R18)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make17(&t2, t1); t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.hero", "fixedbugs-2278-a-record-of-records-four-mib-deep-runs-at-every-level.make18", 138, 47); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make17(&t6, t5); t7 = *(h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_R18 *)__builtin_memset(&t7, 0, sizeof t7); t7.f_left = t2; t7.f_right = t6; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t2); return;
-#line 475 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 477 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef t2
 #undef t6
@@ -488,7 +490,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278arecordofrecordsfourmibdeeprun
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); h_fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel_make18(&t3, t2); h0_r = t3;
     t4 = h0_r.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_left.f_a; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_h0_r); return;
-#line 492 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
+#line 494 "fixedbugs2278arecordofrecordsfourmibdeeprunsateverylevel.c"
 }
 #undef h0_r
 #undef t3

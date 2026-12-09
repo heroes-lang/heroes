@@ -47,13 +47,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_edaa336, "nope");
 HERO_STR_STATIC(hero_str_e6fe597, "no value\there");
 HERO_STR_STATIC(hero_str_713ef5c, "a == b");
 
-#line 57 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
+#line 59 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -89,9 +91,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 95 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 97 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -116,7 +118,7 @@ void h_fixedbugs016anassertonfalliblevalueswritesokandfail_main(void) { h_0opt_e
     t1 = ((__INT64_TYPE__)3); t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t1}; t12 = h4_own4; h4_own4 = t2; h_0opt_e201354_release(&t12); t13 = h0_a; h_0opt_e201354_retain(&t2); h0_a = t2; h_0opt_e201354_release(&t13);
     t3 = HERO_STR_LIT(hero_str_edaa336); t4 = HERO_STR_LIT(hero_str_e6fe597); hero_str_incref(t3); hero_str_incref(t4); t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t3, .hero_msg = t4}}; t14 = h5_own5; h5_own5 = t5; h_0opt_e201354_release(&t14); t15 = h1_b; h_0opt_e201354_retain(&t5); h1_b = t5; h_0opt_e201354_release(&t15);
     t6 = HERO_STR_LIT(hero_str_713ef5c); t7 = h0_a; t8 = h1_b; t9 = h_0opt_e201354_eq(&t7, &t8); t16 = h2_assert0; h_0opt_e201354_retain(&t7); h2_assert0 = t7; h_0opt_e201354_release(&t16); t17 = h3_assert1; h_0opt_e201354_retain(&t8); h3_assert1 = t8; h_0opt_e201354_release(&t17); if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1:
-#line 120 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
+#line 122 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
     h_0opt_e201354_release(hero_slot_escape(&h0_a));
     h_0opt_e201354_release(hero_slot_escape(&h1_b));
     h_0opt_e201354_release(hero_slot_escape(&h2_assert0));
@@ -127,7 +129,7 @@ void h_fixedbugs016anassertonfalliblevalueswritesokandfail_main(void) { h_0opt_e
 hero_bb2:
 #line 9 "tests/golden/run/fixedbugs-016-an-assert-on-fallible-values-writes-ok-and-fail.hero"
     t10 = h2_assert0; t11 = h3_assert1;
-#line 131 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
+#line 133 "fixedbugs016anassertonfalliblevalueswritesokandfail.c"
     hero_panic_assert_shown_at(t6, h_0show_e201354, &t10, &t11, 1, "fixedbugs-016-an-assert-on-fallible-values-writes-ok-and-fail.hero", "fixedbugs-016-an-assert-on-fallible-values-writes-ok-and-fail.main", 9, 12);
     hero_unreachable();
 }

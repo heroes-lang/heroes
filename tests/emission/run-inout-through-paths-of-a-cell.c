@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_f1da595, "pick");
 HERO_STR_STATIC(hero_str_61, "a");
@@ -62,7 +64,7 @@ HERO_STR_STATIC(hero_str_66, "f");
 HERO_STR_STATIC(hero_str_67, "g");
 HERO_STR_STATIC(hero_str_77, "w");
 
-#line 66 "inoutthroughpathsofacell.c"
+#line 68 "inoutthroughpathsofacell.c"
 typedef struct h_inoutthroughpathsofacell_Bag {
     HeroArrayHeader * f_items;
 } h_inoutthroughpathsofacell_Bag;
@@ -102,9 +104,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 108 "inoutthroughpathsofacell.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 110 "inoutthroughpathsofacell.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_inoutthroughpathsofacell_0Bag_retain(const h_inoutthroughpathsofacell_Bag *hero_v);
@@ -151,7 +153,7 @@ void h_inoutthroughpathsofacell_main(void);
 #line 27 "tests/golden/run/inout-through-paths-of-a-cell.hero"
 void h_inoutthroughpathsofacell_add(h_inoutthroughpathsofacell_Bag *ph0_b, HeroStr h1_s) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4, *t5; HERO_NODEBUG HeroStr t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_b).f_items; t2 = h1_s; t3 = hero_array_push(t1, &t2); t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4); t5 = (*ph0_b).f_items; hero_array_incref(t3); (*ph0_b).f_items = t3; hero_array_decref(t5);
-#line 155 "inoutthroughpathsofacell.c"
+#line 157 "inoutthroughpathsofacell.c"
     hero_array_release_at(&h2_own2);
     return;
 }
@@ -159,7 +161,7 @@ void h_inoutthroughpathsofacell_add(h_inoutthroughpathsofacell_Bag *ph0_b, HeroS
 #line 30 "tests/golden/run/inout-through-paths-of-a-cell.hero"
 void h_inoutthroughpathsofacell_add_items(HeroArrayHeader * *ph0_xs, HeroStr h1_s) { HERO_NODEBUG HeroStr t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t2 = h1_s; hero_array_push_owned(&(*ph0_xs), &t2); return;
-#line 163 "inoutthroughpathsofacell.c"
+#line 165 "inoutthroughpathsofacell.c"
 }
 
 #line 33 "tests/golden/run/inout-through-paths-of-a-cell.hero"
@@ -167,7 +169,7 @@ void h_inoutthroughpathsofacell_swap(h_inoutthroughpathsofacell_Bag *ph0_a, h_in
     t1 = (*ph0_a); t4 = h2_held; h_inoutthroughpathsofacell_0Bag_retain(&t1); h2_held = t1; h_inoutthroughpathsofacell_0Bag_release(&t4);
     t2 = (*ph1_b); t5 = (*ph0_a); h_inoutthroughpathsofacell_0Bag_retain(&t2); (*ph0_a) = t2; h_inoutthroughpathsofacell_0Bag_release(&t5);
     t3 = h2_held; t6 = (*ph1_b); h_inoutthroughpathsofacell_0Bag_retain(&t3); (*ph1_b) = t3; h_inoutthroughpathsofacell_0Bag_release(&t6);
-#line 171 "inoutthroughpathsofacell.c"
+#line 173 "inoutthroughpathsofacell.c"
     h_inoutthroughpathsofacell_0Bag_release(hero_slot_escape(&h2_held));
     return;
 }
@@ -176,7 +178,7 @@ void h_inoutthroughpathsofacell_swap(h_inoutthroughpathsofacell_Bag *ph0_a, h_in
 int64_t h_inoutthroughpathsofacell_pick(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_f1da595); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)0); return t2;
-#line 180 "inoutthroughpathsofacell.c"
+#line 182 "inoutthroughpathsofacell.c"
 }
 
 #line 42 "tests/golden/run/inout-through-paths-of-a-cell.hero"
@@ -195,7 +197,7 @@ void h_inoutthroughpathsofacell_main(void) { h_inoutthroughpathsofacell_Bag h0_b
     t43 = h2_cs; t44 = ((__INT64_TYPE__)0); t45 = ((void)((t43 == ((void *)0) || t44 < 0 || t44 >= t43->len) ? hero_panic_index_at(t43, t44, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 54, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t43) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t43 + 1))[t44]); t46 = t45.f_items; t47 = ((void)(t46 == ((void *)0) ? ((void)hero_array_len(t46), hero_unreachable()) : (void)0), t46->len); hero_print_int(t47); hero_print_end();
     t48 = h_inoutthroughpathsofacell_pick(); t49 = HERO_STR_LIT(hero_str_77); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add(&(*((void)((h1_bs == ((void *)0) || t48 < 0 || t48 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t48, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 55, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h1_bs) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t48)), t49);
     t50 = h1_bs; t51 = ((__INT64_TYPE__)0); t52 = ((void)((t50 == ((void *)0) || t51 < 0 || t51 >= t50->len) ? hero_panic_index_at(t50, t51, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 56, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t50) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t50 + 1))[t51]); t53 = t52.f_items; t54 = ((void)(t53 == ((void *)0) ? ((void)hero_array_len(t53), hero_unreachable()) : (void)0), t53->len); hero_print_int(t54); hero_print_end();
-#line 199 "inoutthroughpathsofacell.c"
+#line 201 "inoutthroughpathsofacell.c"
     h_inoutthroughpathsofacell_0Bag_release(hero_slot_escape(&h0_b));
     hero_array_release_at(&h1_bs);
     hero_array_release_at(&h2_cs);

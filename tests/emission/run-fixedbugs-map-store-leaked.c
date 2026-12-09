@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_78, "x");
@@ -56,7 +58,7 @@ HERO_STR_STATIC(hero_str_7a, "z");
 HERO_STR_STATIC(hero_str_77, "w");
 HERO_STR_STATIC(hero_str_3f, "?");
 
-#line 60 "fixedbugsmapstoreleaked.c"
+#line 62 "fixedbugsmapstoreleaked.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -92,9 +94,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 98 "fixedbugsmapstoreleaked.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 100 "fixedbugsmapstoreleaked.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -119,7 +121,7 @@ void h_fixedbugsmapstoreleaked_main(void) { HeroMapHeader * h0_m = {0}; HERO_NOD
     t6 = HERO_STR_LIT(hero_str_61); t7 = HERO_STR_LIT(hero_str_7a); t8 = HERO_STR_LIT(hero_str_77); t9 = hero_str_concat(t7, t8); t26 = h5_own5; h5_own5 = t9; hero_str_decref(t26); hero_str_incref(t9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-map-store-leaked.hero", "fixedbugs-map-store-leaked.main", 21, 5}; hero_map_set_at(&(h0_m), &t6, &t9, &hero_here); }
     t10 = h0_m; t11 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-map-store-leaked.hero", "fixedbugs-map-store-leaked.main", 22, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t10, &t11, &hero_here); if (hero_found == ((void *)0)) { t12 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t12 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t12.hero_as.hero_ok, hero_found); } } t27 = h6_own6; h6_own6 = t12; h_0opt_f87774a_release(&t27); t28 = h1_f0; h_0opt_f87774a_retain(&t12); h1_f0 = t12; h_0opt_f87774a_release(&t28); t13 = h1_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb1; else goto hero_bb2; hero_bb1: t17 = h1_f0; t18 = t17.hero_as.hero_ok; t29 = h2_r0; hero_str_incref(t18); h2_r0 = t18; hero_str_decref(t29); goto hero_bb3; hero_bb2: t19 = HERO_STR_LIT(hero_str_3f); t30 = h2_r0; hero_str_incref(t19); h2_r0 = t19; hero_str_decref(t30); goto hero_bb3; hero_bb3: t20 = h2_r0; hero_print_str(t20); hero_print_end();
     t21 = h0_m; t22 = hero_map_len(t21); hero_print_int(t22); hero_print_end();
-#line 123 "fixedbugsmapstoreleaked.c"
+#line 125 "fixedbugsmapstoreleaked.c"
     hero_map_release_at(&h0_m);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_r0);

@@ -47,11 +47,13 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 55 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
+#line 57 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
 typedef struct h_fixedbugs2427everyunsignedwidthconvertstobothfloats_Meter {
     uint64_t f_reading;
 } h_fixedbugs2427everyunsignedwidthconvertstobothfloats_Meter;
@@ -91,9 +93,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 97 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 99 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2427everyunsignedwidthconvertstobothfloats_0Meter_eq(const h_fixedbugs2427everyunsignedwidthconvertstobothfloats_Meter *hero_a, const h_fixedbugs2427everyunsignedwidthconvertstobothfloats_Meter *hero_b);
@@ -117,7 +119,7 @@ void h_fixedbugs2427everyunsignedwidthconvertstobothfloats_main(void);
 #line 8 "tests/golden/run/fixedbugs-2427-every-unsigned-width-converts-to-both-floats.hero"
 uint64_t h_fixedbugs2427everyunsignedwidthconvertstobothfloats_TOP(void) { HERO_NODEBUG uint64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)18446744073709551615U); return t1;
-#line 121 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
+#line 123 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
 }
 
 #line 14 "tests/golden/run/fixedbugs-2427-every-unsigned-width-converts-to-both-floats.hero"
@@ -138,7 +140,7 @@ void h_fixedbugs2427everyunsignedwidthconvertstobothfloats_main(void) { uint8_t 
     t66 = h7_m.f_reading; (void)((float)t66);
 #line 31
     t68 = h3_d; t69 = ((double)t68); t70 = 0x1p+64; t71 = t69 == t70; t72 = HERO_STR_LIT(hero_str_20); t73 = h3_d; t74 = ((float)t73); t75 = hero_f32_to_f64(t74); t76 = 0x1p+64; t77 = t75 == t76; hero_print_bool(t71); hero_print_str(t72); hero_print_bool(t77); hero_print_end();
-#line 142 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
+#line 144 "fixedbugs2427everyunsignedwidthconvertstobothfloats.c"
     hero_array_release_at(&h6_xs);
     hero_array_release_at(&h8_own8);
     return;

@@ -47,7 +47,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_10ce6de9, "{in a constant}");
 HERO_STR_STATIC(hero_str_7b, "{");
@@ -60,7 +62,7 @@ HERO_STR_STATIC(hero_str_3ed33309, " and ");
 HERO_STR_STATIC(hero_str_206c91, "{k}");
 HERO_STR_STATIC(hero_str_14fec1fb, "{{a}} }} a}b");
 
-#line 64 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
+#line 66 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -96,9 +98,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 102 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 104 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -121,7 +123,7 @@ void h_fixedbugs173aclosingbracewrittentwiceisonebrace_main(void);
 #line 11 "tests/golden/run/fixedbugs-173-a-closing-brace-written-twice-is-one-brace.hero"
 HeroStr h_fixedbugs173aclosingbracewrittentwiceisonebrace_BRACED(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_10ce6de9);
-#line 125 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
+#line 127 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -129,7 +131,7 @@ HeroStr h_fixedbugs173aclosingbracewrittentwiceisonebrace_BRACED(void) { HERO_NO
 #line 14 "tests/golden/run/fixedbugs-173-a-closing-brace-written-twice-is-one-brace.hero"
 HeroStr h_fixedbugs173aclosingbracewrittentwiceisonebrace_wrapped(int64_t h0_n) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t2, t3, t4, t5, t6, t7, t8, t9; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_7b); t3 = hero_int_to_str(t1); t7 = h1_own1; h1_own1 = t3; hero_str_decref(t7); t4 = HERO_STR_LIT(hero_str_7d); t5 = hero_str_concat(t2, t3); t8 = h2_own2; h2_own2 = t5; hero_str_decref(t8); t6 = hero_str_concat(t5, t4); t9 = h3_own3; h3_own3 = t6; hero_str_decref(t9);
-#line 133 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
+#line 135 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
     hero_str_incref(t6);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -155,7 +157,7 @@ void h_fixedbugs173aclosingbracewrittentwiceisonebrace_main(void) { int64_t h0_x
     t39 = HERO_STR_LIT(hero_str_206c91); t40 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-closing-brace-written-twice-is-one-brace.hero", "fixedbugs-173-a-closing-brace-written-twice-is-one-brace.main", 31, 5}; hero_map_set_at(&(h2_m), &t39, &t40, &hero_here); }
     t41 = h2_m; t42 = HERO_STR_LIT(hero_str_206c91); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-closing-brace-written-twice-is-one-brace.hero", "fixedbugs-173-a-closing-brace-written-twice-is-one-brace.main", 32, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t41, &t42, &hero_here); if (hero_found == ((void *)0)) { t43 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t43 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t43.hero_as.hero_ok, hero_found); } } t72 = h21_own21; h21_own21 = t43; h_0opt_e201354_release(&t72); t73 = h3_f0; h_0opt_e201354_retain(&t43); h3_f0 = t43; h_0opt_e201354_release(&t73); t44 = h3_f0; t45 = t44.hero_tag; t46 = ((__INT64_TYPE__)0); t47 = t45 == t46; if (t47) goto hero_bb1; else goto hero_bb2; hero_bb1: t50 = h3_f0; t51 = t50.hero_as.hero_ok; hero_print_int(t51); hero_print_end();
     t52 = HERO_STR_LIT(hero_str_14fec1fb); hero_print_str(t52); hero_print_end();
-#line 159 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
+#line 161 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
     hero_str_release_at(&h1_word);
     hero_map_release_at(&h2_m);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -181,7 +183,7 @@ void h_fixedbugs173aclosingbracewrittentwiceisonebrace_main(void) { int64_t h0_x
 hero_bb2:
 #line 32 "tests/golden/run/fixedbugs-173-a-closing-brace-written-twice-is-one-brace.hero"
     t48 = h3_f0; t49 = t48.hero_as.hero_err;
-#line 185 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
+#line 187 "fixedbugs173aclosingbracewrittentwiceisonebrace.c"
     hero_panic_must_at(t49, "fixedbugs-173-a-closing-brace-written-twice-is-one-brace.hero", "fixedbugs-173-a-closing-brace-written-twice-is-one-brace.main", 32, 11);
     hero_unreachable();
 }

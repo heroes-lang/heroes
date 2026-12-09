@@ -161,13 +161,15 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_104e717, "carved, its coroutine abandoned: ");
 HERO_STR_STATIC(hero_str_778415c1, "a handler's jump back to a save ");
 HERO_STR_STATIC(hero_str_1bbd3957, " bytes over the block, then a callback: ");
 
-#line 171 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
+#line 173 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -219,9 +221,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 227 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -292,7 +294,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsahandlerjumpingba
 #line 21 "tests/golden/run/fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.hero"
 int64_t h_fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun_answer(int64_t h0_n) { hero_thread_guard("fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.answer"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.hero", "fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.answer", 22, 12); return t3;
-#line 296 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
+#line 298 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun_answer);
@@ -325,7 +327,7 @@ void h_fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackr
     hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_int(t21); hero_print_end(); goto hero_bb3; hero_bb3:
 #line 27
     t22 = h1_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.hero", "fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.main", 27, 9); h1_i0 = t24; goto hero_bb1; hero_bb4:
-#line 329 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
+#line 331 "fixedbugsahandlerjumpingbackwhereahelperabandonedacoroutineletsacallbackrun.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h3_own3);
     return;

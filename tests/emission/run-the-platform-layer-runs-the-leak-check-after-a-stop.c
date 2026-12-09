@@ -209,7 +209,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_69fd5e8e, "127.0.0.1");
 HERO_STR_STATIC(hero_str_3d09994f, "the program starts with the request to end at its default: ");
@@ -219,7 +221,7 @@ HERO_STR_STATIC(hero_str_32909e0a, "a request to end is sent from another thread
 HERO_STR_STATIC(hero_str_37366225, "the worker's accept answered stopped: ");
 HERO_STR_STATIC(hero_str_2af20233, "main returns");
 
-#line 223 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 225 "theplatformlayerrunstheleakcheckafterastop.c"
 typedef int64_t (*h_0fn_65e16c85)(int64_t);
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -281,9 +283,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 287 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 289 "theplatformlayerrunstheleakcheckafterastop.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_theplatformlayerrunstheleakcheckafterastop_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
@@ -509,7 +511,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunsthelea
 
 #line 11 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
 int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void) {
-#line 513 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 515 "theplatformlayerrunstheleakcheckafterastop.c"
     _Static_assert(HERO_RET_INT(HERO_NET_STOPPED), "heroes-ffi-return HERO_NET_STOPPED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_STOPPED), "heroes-ffi-const HERO_NET_STOPPED");
 #pragma clang diagnostic push
@@ -521,7 +523,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 11 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
     return HERO_NET_STOPPED;
-#line 525 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 527 "theplatformlayerrunstheleakcheckafterastop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -539,7 +541,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void) {
 
 #line 24 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
 int64_t h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(void) {
-#line 543 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 545 "theplatformlayerrunstheleakcheckafterastop.c"
     _Static_assert(HERO_RET_INT(STOP_REQUEST), "heroes-ffi-return STOP_REQUEST i64");
     _Static_assert(__builtin_constant_p(STOP_REQUEST), "heroes-ffi-const STOP_REQUEST");
 #pragma clang diagnostic push
@@ -551,7 +553,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 24 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
     return STOP_REQUEST;
-#line 555 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 557 "theplatformlayerrunstheleakcheckafterastop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -588,7 +590,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) { he
     t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 44, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
     t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 45, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
     t21 = ((__INT64_TYPE__)-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 592 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 594 "theplatformlayerrunstheleakcheckafterastop.c"
     t25 = h4_ret0;
     return t25;
 }
@@ -620,7 +622,7 @@ void h_theplatformlayerrunstheleakcheckafterastop_main(void) { hero_net_socket *
     t30 = h1_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 57, 12}; t31 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join(t30); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } h2_kind = t31;
     t32 = h2_kind; t33 = h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(); t34 = t32 == t33; t35 = HERO_STR_LIT(hero_str_37366225); t36 = hero_bool_to_str(t34); t47 = h11_own11; h11_own11 = t36; hero_str_decref(t47); t37 = hero_str_concat(t35, t36); t48 = h12_own12; h12_own12 = t37; hero_str_decref(t48); hero_print_str(t37); hero_print_end();
     t38 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t38); hero_print_end();
-#line 624 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 626 "theplatformlayerrunstheleakcheckafterastop.c"
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);

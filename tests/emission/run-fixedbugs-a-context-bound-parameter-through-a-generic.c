@@ -47,14 +47,16 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_fab1332, "type");
 HERO_STR_STATIC(hero_str_5ea59ee0, "an element");
 HERO_STR_STATIC(hero_str_61, "a");
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 58 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 60 "fixedbugsacontextboundparameterthroughageneric.c"
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -90,9 +92,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 96 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 98 "fixedbugsacontextboundparameterthroughageneric.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -120,7 +122,7 @@ void h_fixedbugsacontextboundparameterthroughageneric_main(void) { HERO_NODEBUG 
     t13 = HERO_STR_LIT(hero_str_61); t14 = HERO_STR_LIT(hero_str_62); t15 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t15, &t13); hero_array_push_owned(&t15, &t14); t46 = h10_own10; h10_own10 = t15; hero_array_decref(t46); t16 = h_fixedbugsacontextboundparameterthroughageneric_0first_or_1e58d9(t15); t47 = h11_own11; h11_own11 = t16; h_0opt_f87774a_release(&t47); t48 = h1_f1; h_0opt_f87774a_retain(&t16); h1_f1 = t16; h_0opt_f87774a_release(&t48); t17 = h1_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 17
     t9 = h0_f0; t10 = t9.hero_as.hero_err;
-#line 124 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 126 "fixedbugsacontextboundparameterthroughageneric.c"
     hero_panic_must_at(t10, "fixedbugs-a-context-bound-parameter-through-a-generic.hero", "fixedbugs-a-context-bound-parameter-through-a-generic.main", 17, 11);
     hero_unreachable();
 hero_bb3:
@@ -133,7 +135,7 @@ hero_bb3:
     t33 = h4_words; t34 = h_fixedbugsacontextboundparameterthroughageneric_0first_or_1e58d9(t33); t55 = h15_own15; h15_own15 = t34; h_0opt_f87774a_release(&t55); t56 = h5_s0; h_0opt_f87774a_retain(&t34); h5_s0 = t34; h_0opt_f87774a_release(&t56); t35 = h5_s0; t36 = t35.hero_tag; switch (t36) { case 0: goto hero_bb6; case 1: goto hero_bb7; default: hero_unreachable(); } hero_bb4:
 #line 18
     t21 = h1_f1; t22 = t21.hero_as.hero_err;
-#line 137 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 139 "fixedbugsacontextboundparameterthroughageneric.c"
     hero_panic_must_at(t22, "fixedbugs-a-context-bound-parameter-through-a-generic.hero", "fixedbugs-a-context-bound-parameter-through-a-generic.main", 18, 11);
     hero_unreachable();
 hero_bb5:
@@ -158,7 +160,7 @@ hero_bb6:
 #line 24 "tests/golden/run/fixedbugs-a-context-bound-parameter-through-a-generic.hero"
     t37 = h5_s0; t38 = t37.hero_as.hero_ok; t57 = h6_w; hero_str_incref(t38); h6_w = t38; hero_str_decref(t57); t39 = h6_w; hero_print_str(t39); hero_print_end(); goto hero_bb5; hero_bb7:
     t40 = h5_s0; t41 = t40.hero_as.hero_err; t58 = h7_e; hero_failure_retain(&t41); h7_e = t41; hero_failure_release(&t58); t42 = h7_e.hero_msg; hero_print_str(t42); hero_print_end(); goto hero_bb5;
-#line 162 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 164 "fixedbugsacontextboundparameterthroughageneric.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs-a-context-bound-parameter-through-a-generic.hero"
@@ -168,7 +170,7 @@ hero_bb6:
     t7 = h0_xs; t8 = ((__INT64_TYPE__)0); t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "fixedbugs-a-context-bound-parameter-through-a-generic.hero", "fixedbugs-a-context-bound-parameter-through-a-generic.first_or", 14, 15) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t7 + 1))[t8]); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t9}; t12 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 12
     t5 = HERO_STR_LIT(hero_str_5ea59ee0); t6 = h_fixedbugsacontextboundparameterthroughageneric_0wanted_1b9a87(t5); t13 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t13); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 172 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 174 "fixedbugsacontextboundparameterthroughageneric.c"
     t11 = h1_ret0;
     h_0opt_e201354_retain(&t11);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -183,7 +185,7 @@ hero_bb6:
     t7 = h0_xs; t8 = ((__INT64_TYPE__)0); t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "fixedbugs-a-context-bound-parameter-through-a-generic.hero", "fixedbugs-a-context-bound-parameter-through-a-generic.first_or", 14, 15) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t7 + 1))[t8]); hero_str_incref(t9); t10 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t9}; t12 = h2_own2; h2_own2 = t10; h_0opt_f87774a_release(&t12); h1_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 12
     t5 = HERO_STR_LIT(hero_str_5ea59ee0); t6 = h_fixedbugsacontextboundparameterthroughageneric_0wanted_1e58d9(t5); t13 = h3_own3; h3_own3 = t6; h_0opt_f87774a_release(&t13); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 187 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 189 "fixedbugsacontextboundparameterthroughageneric.c"
     t11 = h1_ret0;
     h_0opt_f87774a_retain(&t11);
     h_0opt_f87774a_release(hero_slot_escape(&h2_own2));
@@ -194,7 +196,7 @@ hero_bb6:
 #line 7 "tests/golden/run/fixedbugs-a-context-bound-parameter-through-a-generic.hero"
 /* wanted<i64> */ HERO_TU_LOCAL h_0opt_e201354 h_fixedbugsacontextboundparameterthroughageneric_0wanted_1b9a87(HeroStr h0_what) { HERO_NODEBUG h_0opt_e201354 h1_own1 = {0}, t3, t4; HERO_NODEBUG HeroStr t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_fab1332); t2 = h0_what; hero_str_incref(t1); hero_str_incref(t2); t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t2}}; t4 = h1_own1; h1_own1 = t3; h_0opt_e201354_release(&t4);
-#line 198 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 200 "fixedbugsacontextboundparameterthroughageneric.c"
     h_0opt_e201354_retain(&t3);
     h_0opt_e201354_release(hero_slot_escape(&h1_own1));
     return t3;
@@ -203,7 +205,7 @@ hero_bb6:
 #line 7 "tests/golden/run/fixedbugs-a-context-bound-parameter-through-a-generic.hero"
 /* wanted<str> */ HERO_TU_LOCAL h_0opt_f87774a h_fixedbugsacontextboundparameterthroughageneric_0wanted_1e58d9(HeroStr h0_what) { HERO_NODEBUG h_0opt_f87774a h1_own1 = {0}, t3, t4; HERO_NODEBUG HeroStr t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_fab1332); t2 = h0_what; hero_str_incref(t1); hero_str_incref(t2); t3 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t2}}; t4 = h1_own1; h1_own1 = t3; h_0opt_f87774a_release(&t4);
-#line 207 "fixedbugsacontextboundparameterthroughageneric.c"
+#line 209 "fixedbugsacontextboundparameterthroughageneric.c"
     h_0opt_f87774a_retain(&t3);
     h_0opt_f87774a_release(hero_slot_escape(&h1_own1));
     return t3;
