@@ -13,7 +13,11 @@
 # Chinese, Japanese and Korean's (defect 3078); a word
 # that changes script or goes from small letters to capitals; the letters of
 # the alphabetic scripts that no single language's alphabet (`alphabets_table`, read by `judge.hero`)
-# accounts for; a Chinese, Japanese or Korean character outside the first
+# accounts for, a letter CLDR 49 names the language's own though its text
+# writes it too seldom to count costing a half, and the letters that language
+# writes, though never where they stand, after a letter, at a word's start or
+# alone (`neighbours.hero`, `letters_table`, defect 3079); a Chinese, Japanese
+# or Korean character outside the first
 # level of its standards, the commonest; kana in Chinese or Korean, Hangul in
 # Chinese or Japanese, Japanese with no kana, Hangul words longer than words
 # are, and Chinese characters spaced as words are. Its plausibility is
@@ -366,6 +370,16 @@ test "ranked: short pointed Hebrew is read in windows-1255, the Thai reading's s
 test "ranked: short unvowelled Arabic is read in windows-1256, the macintosh reading's runs of punctuation charged (defect 3078)"
     arabic = registry.number_of("windows-1256").must()
     assert ranked(encoded(text: "العربية لغة جميلة", n: arabic))[0].number == arabic
+
+# Defect 3079: this Italian in windows-1252 was guessed windows-1250 0.5954,
+# whose reading `Perché sě, ciň č cosě: lunedě e martedě, perň piů tardi` has
+# every letter Czech's, and Italian's `ì` was in no row of `alphabets_table`;
+# the second, macOS's own Italian strings, was guessed windows-1250 0.5835
+# alike. CLDR names ì Italian's, and Czech writes ě after s never, nor ů after
+# i.
+test "ranked: Italian with ì, ò and ù is read in windows-1252, the windows-1250 reading's letters standing where Czech never writes them (defect 3079)"
+    for text in ["Perché sì, ciò è così: lunedì e martedì, però più tardi", "Sì, voglio partecipare\nNo, grazie\nI servizi di Wallet non sono al momento disponibili. Riprova più tardi.\nLa tua offerta Apple Card è scaduta."]
+        assert ranked(encoded(text: text, n: registry.WINDOWS_1252))[0].number == registry.WINDOWS_1252
 
 # `text` written in the encoding numbered `n`; nothing where a character of
 # it has no bytes there, which `ranked` reads as UTF-8 and no case expects.

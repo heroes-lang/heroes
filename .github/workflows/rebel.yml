@@ -309,6 +309,10 @@ jobs:
             https://unicode.org/Public/cldr/49/cldr-common-49.zip
           ./heroes run rebel/generators/i18n_collate/main.hero -- check build/generators/cldr-common-49.zip
 
+      # The core zip the step above fetched.
+      - name: rebel/generators/encodings_letters, CLDR 49's letters of 28 languages and where each writes them, of unicode/encodings
+        run: ./heroes run rebel/generators/encodings_letters/main.hero -- check build/generators/cldr-common-49.zip
+
       # The five files of `rebel/generators/unicode_tables/main.hero`'s `UCD_URL`;
       # the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_tables, Unicode 17.0.0's category, property, case and fold tables of unicode

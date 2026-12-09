@@ -1,13 +1,16 @@
 # How plausible a reading of bytes is as text: the measures `guess.hero`
 # ranks the readings of bytes by, each a mess charged for what text seldom
 # holds, and the scripts, alphabets and levels of Chinese characters they
-# rest on. `guess.hero`'s comment states the method whole.
+# rest on; where a letter stands in its word is `neighbours.hero`'s.
+# `guess.hero`'s comment states the method whole.
 
 use unicode
 use unicode/encodings/internal/alphabets_table
 use unicode/encodings/internal/chinese
 use unicode/encodings/internal/japanese
 use unicode/encodings/internal/korean
+use unicode/encodings/internal/letters_table
+use unicode/encodings/internal/neighbours
 use unicode/encodings/internal/registry
 use unicode/normalize
 
@@ -153,7 +156,10 @@ function plausibility(text: str, n: i64) -> f64
 # into none, costs 1, as a
 # letter no language uses does, and so does a mark past the `MOST_MARKS` one
 # letter carries (defect 3067). Counted as letters of their own, the marks
-# charged Thai in windows-874 so much that GBK read it first.
+# charged Thai in windows-874 so much that GBK read it first. Each letter
+# above ASCII, its marks composed, is counted with its place in its word,
+# for `uncovered` to charge a language that never writes it there
+# (`neighbours`, defect 3079).
 function exponent(text: str, n: i64, own: Own lent) -> f64
     mess: f64 @= 0.0
     above: i64 @= 0
@@ -186,6 +192,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
     carried: i64 @= 0
     thai_vowel: i64 @= 0
     thai_top: i64 @= 0
+    places @= neighbours.empty()
     at: i64 @= 0
 
     while at < text.len()
@@ -198,11 +205,13 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
         lower: bool @= false
         script: i64 @= 0
         stray: bool @= false
+        capital: bool @= false
 
         if b < 0x80
             if b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
                 letter @ true
                 lower @ b >= 'a'
+                capital @ b <= 'Z'
                 script @ LATIN
             else if b < 0x20 && b != 9 && b != 10 && b != 12 && b != 13 || b == 0x7f
                 mess @ mess + 3.0
@@ -228,6 +237,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
                 letter @ true
                 script @ script_of(point)
                 lower @ kind == "Ll"
+                capital @ kind == "Lu" || kind == "Lt"
 
                 if major == "M"
                     mark @ true
@@ -258,6 +268,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
                 mess @ mess + 1.0
 
             if !mark
+                neighbours.begin(places: @places, previous: counted, capital: previous_lower && capital, first: at == 0)
                 cluster_at @ at
                 cluster_script @ script
                 counted @ counted_as(point)
@@ -324,6 +335,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
             loose @ 0
         else
             run @ 0
+            neighbours.end(places: @places, previous: counted)
 
             if loose == 2
                 loose @ 0
@@ -336,7 +348,8 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
         previous_stray @ stray
         at @ at + width
 
-    mess @ mess + uncovered(letters: letters, own: own)
+    neighbours.finish(places: @places, previous: counted)
+    mess @ mess + uncovered(letters: letters, pairs: places.pairs, own: own)
     family = family_of(n)
 
     if family == CHINESE
@@ -503,7 +516,14 @@ function by_chance(letters: i64, own: Own lent) -> f64
 # The mess of the letters counted in `letters`, each a lower-case code point
 # and how often it stands, against the language of `alphabets_table` they fit
 # best, `own` being `own_letters()`: each letter above ASCII that language
-# does not use counts 1; and where 8 letters or more were counted, the share
+# does not use counts 1, and one it names its own in CLDR 49's exemplar
+# characters though its row does not hold it, its text writing it too seldom
+# to count, `SELDOM`, its share 0; each letter of `pairs`, a letter above
+# ASCII's context as `neighbours` counts it, that the language counts its own
+# and never writes where it stands counts 1 (`neighbours.misplaced`): Italian's
+# `sì`, `così`, `però` and `più` read in windows-1250 as `sě`, `cosě`, `perň`
+# and `piů`, every letter Czech's, cost Czech four, and Italian's reading pays
+# a half for each `ì` (defect 3079). And where 8 letters or more were counted, the share
 # of them that differs from the language's own proportions counts a half for
 # each letter above ASCII, so that a reading in one alphabet's letters but not
 # in its proportions is charged, and the letters ASCII shares with every
@@ -524,15 +544,18 @@ function by_chance(letters: i64, own: Own lent) -> f64
 # letters above ASCII alike to nothing, the charge that tells a right reading
 # from a scrambled one with them, and let a Latin misreading match the ASCII
 # instead (defect 3055).
-function uncovered(letters: {i64: i64}, own: Own lent) -> f64
+function uncovered(letters: {i64: i64}, pairs: {i64: i64}, own: Own lent) -> f64
     ascii: i64 @= 0
     above: i64 @= 0
     covered: [i64] @= []
     common: [i64] @= []
+    seldom: [i64] @= []
+    covers: {i64: i64} @= {}
 
     for _ in alphabets_table.LANGUAGES
         covered @ covered.push(0)
         common @ common.push(0)
+        seldom @ seldom.push(0)
 
     for point in keys(letters)
         if point >= 0x80
@@ -562,6 +585,7 @@ function uncovered(letters: {i64: i64}, own: Own lent) -> f64
 
             if point >= 0x80
                 covered[language] @ covered[language] + count
+                covers[point] @ covers[point].default(0) | 1 << language
 
             if mine < share
                 common[language] @ common[language] + mine
@@ -569,6 +593,19 @@ function uncovered(letters: {i64: i64}, own: Own lent) -> f64
                 common[language] @ common[language] + share
             at @ at + 1
 
+        if point >= 0x80
+            named: i64 @= first_exemplar_at(point)
+
+            while named < letters_table.EXEMPLARS.len() && letters_table.EXEMPLARS[named] >> 8 == point
+                language = letters_table.EXEMPLARS[named] & 0xff
+
+                if covers[point].default(0) >> language & 1 == 0
+                    covered[language] @ covered[language] + count
+                    seldom[language] @ seldom[language] + count
+                    covers[point] @ covers[point].default(0) | 1 << language
+                named @ named + 1
+
+    wrong = neighbours.misplaced(pairs: pairs, covers: covers)
     best: f64 @= to_f64(above) * 1.5
     chance: f64 @= 0.0
 
@@ -576,7 +613,7 @@ function uncovered(letters: {i64: i64}, own: Own lent) -> f64
         chance @ by_chance(letters: ascii + above, own: own)
 
     for language in range(from: 0, to: covered.len())
-        mess: f64 @= to_f64(above - covered[language])
+        mess: f64 @= to_f64(above - covered[language] + wrong[language]) + SELDOM * to_f64(seldom[language])
 
         if ascii + above >= 8
             distance = 1.0 - to_f64(common[language]) / 100000.0
@@ -628,6 +665,34 @@ function first_letter_at(point: i64) -> i64
             high @ middle
 
     return low
+
+# The index of the first entry of `letters_table.EXEMPLARS` for `point`, or
+# where one would go.
+function first_exemplar_at(point: i64) -> i64
+    low: i64 @= 0
+    high: i64 @= letters_table.EXEMPLARS.len()
+
+    while low < high
+        middle = (low + high) / 2
+
+        if letters_table.EXEMPLARS[middle] >> 8 < point
+            low @ middle + 1
+        else
+            high @ middle
+
+    return low
+
+# What a letter costs a language that names it its own, in CLDR 49's main
+# exemplar characters, though `alphabets_table` does not hold it for that
+# language, its text writing it fewer than once in 10,000 letters: half what
+# a letter no language uses costs. Free, such a letter let a reading of one
+# stray byte of English in 3,000 characters be read as French's `Œ` rather
+# than Danish's `å`, by a difference of 0.007 between the two languages'
+# proportions of the ASCII letters (defect 3079); charged whole, it is a
+# letter the language does not use, and Italian's `ì` let windows-1250 read
+# Italian as Czech.
+constant SELDOM: f64
+    0.5
 
 # The family of the encoding numbered `n`: Chinese, Japanese, Korean, or none.
 function family_of(n: i64) -> i64
@@ -729,6 +794,10 @@ test "exp_of: 0, -0.5, -1, -6, a value near the floor, and below -60"
     assert exp_of(-59.0) > 0.0 && exp_of(-59.0) * exp_of(-1.0) < exp_of(-59.0)
     assert exp_of(-61.0) == 0.0
 
+# No letter's place: `uncovered` judging the letters alone.
+function nowhere() -> {i64: i64}
+    return {}
+
 # How far apart `a` and `b` are.
 function diff_of(a: f64, b: f64) -> f64
     if a > b
@@ -738,13 +807,13 @@ function diff_of(a: f64, b: f64) -> f64
 test "uncovered and first_letter_at: nothing, a language's own letters, and letters none uses"
     own = own_letters()
     none: {i64: i64} = {}
-    assert uncovered(letters: none, own: own) == 0.0
+    assert uncovered(letters: none, pairs: nowhere(), own: own) == 0.0
     ascii: {i64: i64} = {'a': 3}
-    assert uncovered(letters: ascii, own: own) == 0.0
+    assert uncovered(letters: ascii, pairs: nowhere(), own: own) == 0.0
     czech: {i64: i64} = {0x159: 1, 0x11b: 1}
-    assert uncovered(letters: czech, own: own) == 0.0
+    assert uncovered(letters: czech, pairs: nowhere(), own: own) == 0.0
     mixed: {i64: i64} = {0x159: 1, 0xf8: 1, 0x436: 1}
-    assert uncovered(letters: mixed, own: own) == 2.0
+    assert uncovered(letters: mixed, pairs: nowhere(), own: own) == 2.0
     assert alphabets_table.LETTERS[first_letter_at('a')] >> 32 == 'a'
     assert first_letter_at(0x2e80) == alphabets_table.LETTERS.len()
 
@@ -790,8 +859,8 @@ test "uncovered: Cyrillic letters weigh no less beside ten times the ASCII lette
         'o': 200
     }
     own = own_letters()
-    alone = uncovered(letters: some, own: own)
-    beside = uncovered(letters: more, own: own)
+    alone = uncovered(letters: some, pairs: nowhere(), own: own)
+    beside = uncovered(letters: more, pairs: nowhere(), own: own)
     assert beside >= alone
     assert beside <= alone + 0.5 * 21.0 * by_chance(letters: 91, own: own)
 
@@ -835,13 +904,13 @@ test "uncovered: a short text's letters are charged their share apart less the f
         letters @ letters + thai[point].must()
 
     assert letters == 32
-    charged = uncovered(letters: thai, own: own)
+    charged = uncovered(letters: thai, pairs: nowhere(), own: own)
     assert charged > 3.0 && charged < 3.5
     grave_a: {i64: i64} = {'e': 1, 'a': 1, 'i': 1, 'o': 1, 'n': 1, 't': 1, 'r': 1, 0xe0: 1}
     grave_o: {i64: i64} = {'e': 1, 'a': 1, 'i': 1, 'o': 1, 'n': 1, 't': 1, 'r': 1, 0xf2: 1}
-    assert uncovered(letters: grave_a, own: own) > 0.0 && uncovered(letters: grave_a, own: own) < 0.01
-    assert uncovered(letters: grave_o, own: own) > 0.0 && uncovered(letters: grave_o, own: own) < 0.01
-    assert uncovered(letters: grave_a, own: own) != uncovered(letters: grave_o, own: own)
+    assert uncovered(letters: grave_a, pairs: nowhere(), own: own) > 0.0 && uncovered(letters: grave_a, pairs: nowhere(), own: own) < 0.01
+    assert uncovered(letters: grave_o, pairs: nowhere(), own: own) > 0.0 && uncovered(letters: grave_o, pairs: nowhere(), own: own) < 0.01
+    assert uncovered(letters: grave_a, pairs: nowhere(), own: own) != uncovered(letters: grave_o, pairs: nowhere(), own: own)
 
 # Defect 3067: a combining mark was counted as a letter of its own, which no
 # language's row of `alphabets_table` holds, the table having counted the
@@ -918,3 +987,29 @@ test "plausibility: a clean reading is 1, controls, private use and mixed script
     assert plausibility(text: "a\u{1}b", n: registry.WINDOWS_1252) < 0.0001
     assert plausibility(text: "Pol¹ki", n: registry.WINDOWS_1252) < plausibility(text: "Polski", n: registry.WINDOWS_1252)
     assert plausibility(text: "abжcd", n: registry.WINDOWS_1252) < 0.01
+
+# Defect 3079: `letters_table` is CLDR's and `alphabets_table` macOS's, each
+# with its list of languages, which `uncovered` reads by one index; and a
+# letter's languages are bits of one integer.
+test "letters_table: the languages of alphabets_table, in its order, fewer than an integer's bits"
+    assert letters_table.LANGUAGES == alphabets_table.LANGUAGES
+    assert alphabets_table.LANGUAGES.len() < 63
+
+# Defect 3079: CLDR 49 names œ French's and no row of `alphabets_table` holds
+# it, macOS's French writing it fewer than once in 10,000 letters; ě is
+# Czech's, written after n and never after s.
+test "uncovered: a letter CLDR names its language's costs a half, and a letter where its language never writes it one (defect 3079)"
+    own = own_letters()
+    oe: {i64: i64} = {0x153: 1}
+    assert uncovered(letters: oe, pairs: nowhere(), own: own) == SELDOM
+    e_caron: {i64: i64} = {0x11b: 1}
+    after_n: {i64: i64} = {0x11b << 8 | 'n' - 'a': 1}
+    after_s: {i64: i64} = {0x11b << 8 | 's' - 'a': 1}
+    assert uncovered(letters: e_caron, pairs: after_n, own: own) == 0.0
+    assert uncovered(letters: e_caron, pairs: after_s, own: own) == 1.0
+
+test "plausibility: a letter after one its language writes it after, and after one it never does (defect 3079)"
+    central = registry.number_of("windows-1250").must()
+    assert plausibility(text: "ně", n: central) == 1.0
+    assert plausibility(text: "sě", n: central) < 1.0
+    assert plausibility(text: "ne sě", n: central) < plausibility(text: "ne ně", n: central)

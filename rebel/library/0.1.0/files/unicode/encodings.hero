@@ -459,7 +459,11 @@ record Guess
 # single language's alphabet holds, and letters far from that language's
 # proportions, farther than chance leaves so many letters (defect 3076), both
 # measured on macOS's localized text of 28 languages, a combining mark being
-# part of the letter before it, composed with it as NFC composes them; a mark
+# part of the letter before it, composed with it as NFC composes them; a
+# letter CLDR 49 names the language's own though that text writes it too
+# seldom to count, at half a letter's cost, and a letter the language writes
+# though never where it stands, after a letter, at a word's start or alone as
+# a word, by CLDR 49's own text of the language (defect 3079); a mark
 # no letter carries, or one of another script than its letter's, or a Thai
 # mark past what one Thai letter carries (defect 3077); a Chinese, Japanese or
 # Korean character outside the first level of its standards, the commonest;
