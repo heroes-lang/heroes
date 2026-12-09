@@ -1,0 +1,20 @@
+# fixedbugs, defect 3215, lane c-windows, 2026-12-09.
+#
+# SYMPTOM: on the Windows box, whose clang 23.1.1 links with lld-link, every
+# name a header of the program's own defines was refused, *... and the link
+# finds `door_twice` in `<absolute>` as well*, defect 3178's own-name case
+# among them, where the program is correct.
+#
+# CAUSE: the probe link asks who else supplies each such name with every
+# reference left unresolved (`/FORCE:UNRESOLVED`), and lld-link's map writes
+# a name no file defines at address 0 with `<absolute>` where its file
+# stands; the reader took that word for the file.
+#
+# FIX: a line of the map that names no file supplies nothing, as Apple's
+# `linker synthesized` does not; the header's function and object here are
+# the program's own, and it builds and prints `42` on every platform.
+extern "fixedbugs-3215-a-header-defining-names-no-library-defines-builds-whatever-the-windows-map-writes.h"
+    function fixedbugs_3215_plus(x: i64) -> i64
+
+function main()
+    print(fixedbugs_3215_plus(x: 2))
