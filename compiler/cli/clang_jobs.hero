@@ -67,6 +67,7 @@ constant WORDS: [str]
         "-P"
         "-w"
         "-g0"
+        "-g"
         "-O0"
         "-std=gnu11"
         "-ffunction-sections"
