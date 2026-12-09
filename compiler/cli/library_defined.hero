@@ -1,0 +1,357 @@
+# Which definitions a header list holds that the C library's own headers
+# make, never a header of the program's (design.md §4.19, §1.12; panel 268's
+# R3, ratified by the author's reading of 2026-12-08; defect 3212,
+# 2026-12-09).
+#
+# **A definition the C library's own header makes is no program's.** The
+# Windows SDK's `ucrt/wchar.h` defines `_Avx2WmemEnabledWeakValue` at its
+# line 209, `__declspec(selectany)`, so every unit whose headers reach it
+# holds that definition, the runtime's among them. `cli/replaced.hero` read
+# it as a header of the program's own defining a name the runtime defines,
+# and 21 runs of round 268's CI on Windows x86-64 stopped at
+# `ffi_defined_twice` on correct programs (run 48180538197; the box,
+# 2026-12-09). `cli/defined_twice.hero` reads two modules whose headers
+# reach it as two units defining one name the same way.
+#
+# **Where a definition stands is asked of the value, never of a list of
+# names.** Its file is the one its debug information names, the `DIFile` of
+# the global's or the function's `!dbg` in the list's unit compiled at
+# `-O0` with `-g`: where the definition is written once every macro is
+# expanded, clang's presumed place of the declaration. The C library's
+# headers are the files clang enters as system headers, found where its
+# search finds the system's: the marker entering each, flag `1`, carries the
+# flag `3` in the same unit preprocessed, as `cpp_found.entered_system` asks
+# of one header. A header of the program's own is entered without it, found
+# beside the program or by `-I`, so its definition of a C library name stays
+# refused, and so does one it writes with a macro of the C library's, which
+# stands where the macro is used, and one after its own `#pragma GCC
+# system_header`, whose markers carry `3` only past the pragma (this Mac's
+# clang, 2026-12-09): a program's header cannot opt out of the refusal. A
+# definition whose file cannot be read stays the program's, and so does
+# every definition where clang could not be asked: the refusal stands.
+#
+# Asked on the failure path alone, where a name would be refused, and kept
+# under what the list's headers resolve to, as `replaced.defined` keeps its
+# names; `-femit-all-decls` emits a `static` definition nobody calls, which
+# `cli/hook_taken.hero` asks of too.
+
+use bytes
+use cli/bound_said
+use cli/compiling
+use cli/cpp_found
+use cli/defined_weak
+use cli/digest
+use cli/held_text
+use cli/kept
+use cli/libraries
+use cli/probing
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/response_file
+use cli/stood
+use cli/strings
+use cli/toolchain
+
+# What a unit of these headers alone holds of the C library's headers: the
+# names it defines in one, and the files it enters as one, each path read
+# from the directory clang compiled in, as `held_text` reads a `DIFile`.
+record Facts
+    names: {str: bool}
+    files: {str: bool}
+
+# Each list's names whose definition stands in a header clang enters as a
+# system header; none for a list with no probe.
+function of_lists(t: toolchain.Toolchain, lists: [probing.Probing]) -> [{str: bool}]
+    out: [{str: bool}] @= []
+
+    for one in lists
+        none: {str: bool} = {}
+
+        if one.probe.is_err()
+            out @ out.push(none)
+        else
+            out @ out.push(facts_of(t, probe: one.probe.must()).names)
+
+    return out
+
+# The first of `at`, lists by index, whose definition of `name` stands in no
+# C library header, `library` each list's names as `of_lists` reads them; -1
+# where every one does.
+function first_program(at: [i64], library: [{str: bool}], name: str) -> i64
+    for one in at
+        if one >= library.len() || library[one][name].is_err()
+            return one
+
+    return -1
+
+# Whether every one of `at` defines `name` in a C library header, the lists'
+# facts read on the failure path alone (`cli/defined_twice.hero`).
+function every_library(t: toolchain.Toolchain, lists: [probing.Probing], at: [i64], name: str) -> bool
+    return first_program(at, library: of_lists(t, lists), name: name) < 0
+
+# Every file the lists' units enter as a system header, for
+# `cli/held_twice.hero`: an object of static storage the C library's own
+# header defines is no program's state either, the Windows SDK's
+# `_OptionsStorage` inside `__local_stdio_printf_options`
+# (`corecrt_stdio_config.h` line 91), which every unit calling `printf`
+# holds by the SDK's design (the box, 2026-12-09).
+function files_of_lists(t: toolchain.Toolchain, lists: [probing.Probing]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for one in lists
+        if !one.probe.is_err()
+            facts = facts_of(t, probe: one.probe.must())
+
+            # ORDER: none, a set is built.
+            for file in keys(facts.files)
+                out[file] @ true
+
+    return out
+
+# The facts of a unit of these headers alone, a row each, `name <name>` or
+# `file <path>`, kept as `replaced.defined` keeps its names.
+function facts_of(t: toolchain.Toolchain, probe: compiling.Probe) -> Facts
+    if probe.read.is_err()
+        return facts_in(asked(t, probe))
+    text = compiling.include_lines(probe.headers)
+    key = digest.digest(
+        t.fingerprint + "|library-defined|" + t.compiler_key + "|" + text + "|words:" + libraries.key_text(probe.words) + "|reads:" + probe.read.must()
+    )
+    dir = t.build + "/library-defined-" + key
+    path = dir + "/facts.txt"
+    known = kept.read(path)
+
+    if !known.is_err()
+        return facts_in(known.must())
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
+    said = asked(t, probe)
+
+    if !process.mkdir_all(dir).is_err()
+        # Kept only where the files the key names stood still (defect 3129).
+        _ = stood.kept_if_held(path: path, text: said, by: by).is_err()
+    return facts_in(said)
+
+# The rows `facts_of` keeps, `""` where clang could not be asked either
+# question, so every definition and every object stays the program's.
+function asked(t: toolchain.Toolchain, probe: compiling.Probe) -> str
+    ir = defined_weak.compiled_with(t, probe: probe, words: ["-g", "-femit-all-decls"])
+    marked = preprocessed(t, probe)
+
+    if ir.is_err() || marked.is_err()
+        return ""
+    system = system_files(marked.must())
+    rows: [str] @= []
+
+    for name in standing(ir: ir.must(), system: system)
+        rows @ rows.push(NAME + name)
+
+    for file in system_paths(ir: ir.must(), system: system)
+        rows @ rows.push(FILE + file)
+
+    return rows.join("\n")
+
+# The kept rows' two sets; a row of neither shape is none, the loud way
+# being a definition kept the program's.
+function facts_in(text: str) -> Facts
+    names: {str: bool} @= {}
+    files: {str: bool} @= {}
+
+    for row in held_text.rows_of(text)
+        if strings.starts_with(text: row, prefix: NAME)
+            names[row.slice(from: NAME.len(), to: row.len())] @ true
+        else if strings.starts_with(text: row, prefix: FILE)
+            files[row.slice(from: FILE.len(), to: row.len())] @ true
+
+    return Facts(names: names, files: files)
+
+constant NAME: str
+    "name "
+
+constant FILE: str
+    "file "
+
+# A unit of these headers alone preprocessed under the probe's words, its
+# line markers kept; the unit file the one `defined_weak.compiled` reads.
+function preprocessed(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
+    text = compiling.include_lines(probe.headers)
+    dir = t.build + "/defined"
+    process.mkdir_all(dir)?
+    unit = dir + "/defined-" + digest.digest(text) + ".c"
+    publish.write_whole(path: unit, text: text, keyed: true)?
+    out_at = publish.private_name(dir + "/library.i")
+    line = response_file.carried(
+        line: strings.with_all(list: ["clang", "-fno-color-diagnostics"], more: probe.words),
+        dir: dir
+    )
+    ran = process.run(
+        program: "clang",
+        words: strings.with_all(list: line, more: ["-E", "-w", unit, "-o", out_at]),
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if !ran.started || ran.code != 0
+        publish.discard(out_at)
+        return fail(code: "unread", msg: "clang did not preprocess the headers")
+    said = read_back.words(out_at)
+    publish.discard(out_at)
+    return said
+
+# Every file a line marker of `text` enters, its first flag `1`, with the
+# system flag `3`, as the marker spells it, each `\\` of a Windows path read
+# as one backslash.
+function system_files(text: str) -> [str]
+    out: [str] @= []
+    seen: {str: bool} @= {}
+
+    for line in held_text.rows_of(text)
+        if bound_said.marker(line) && entered_system(cpp_found.marker_flags(line))
+            file = bound_said.marker_file(line)
+
+            if file != "" && seen[file].is_err()
+                seen[file] @ true
+                out @ out.push(file)
+
+    return out
+
+function entered_system(flags: [str]) -> bool
+    if flags.len() == 0 || flags[0] != "1"
+        return false
+
+    for flag in flags
+        if flag == "3"
+            return true
+
+    return false
+
+# The names LLVM's text `ir` defines, a function's `define` row or an
+# object's `@name = ` row, whose debug information names a file of `system`,
+# each path read from the directory clang compiled in, as `held_text` reads
+# a `DIFile`; in the order of the rows.
+function standing(ir: str, system: [str]) -> [str]
+    meta: {str: str} @= {}
+    defining: [str] @= []
+    rows = held_text.rows_of(ir)
+
+    for row in rows
+        if row.len() > 1 && row[0] == '!' && bytes.is_digit(row[1])
+            at = bytes.locate(text: row, needle: " = ", from: 0)
+
+            if !at.is_err()
+                meta[row.slice(from: 0, to: at.must())] @ row.slice(from: at.must() + 3, to: row.len())
+        else if strings.starts_with(text: row, prefix: "define ") || row.len() > 1 && row[0] == '@' && row[1] != '"'
+            defining @ defining.push(row)
+
+    files: {str: bool} @= {}
+
+    for one in system_paths(ir: ir, system: system)
+        files[one] @ true
+
+    out: [str] @= []
+
+    for row in defining
+        name = defined_name(row)
+        file = file_of(meta, id: held_text.dbg_of(row))
+
+        if name != "" && file != "" && !files[file].is_err()
+            out @ out.push(name)
+
+    return out
+
+# The files of `system` as paths read from the directory clang compiled
+# `ir` in, its compile unit's, as a `DIFile` is read.
+function system_paths(ir: str, system: [str]) -> [str]
+    meta: {str: str} @= {}
+
+    for row in held_text.rows_of(ir)
+        if row.len() > 1 && row[0] == '!' && bytes.is_digit(row[1])
+            at = bytes.locate(text: row, needle: " = ", from: 0)
+
+            if !at.is_err()
+                meta[row.slice(from: 0, to: at.must())] @ row.slice(from: at.must() + 3, to: row.len())
+
+    directory = held_text.directory_of(meta)
+    out: [str] @= []
+
+    for one in system
+        out @ out.push(held_text.canonical(path: one, directory: directory))
+
+    return out
+
+# The name a defining row of LLVM's text gives: after the `@` of a `define`
+# row, or at the head of an object's `@name = ` row; `""` for a quoted name
+# or a row that defines none.
+function defined_name(row: str) -> str
+    if strings.starts_with(text: row, prefix: "define ")
+        at = bytes.locate(text: row, needle: " @", from: 0)
+
+        if at.is_err()
+            return ""
+        return held_text.name_at(row, from: at.must() + 2)
+    name = held_text.name_at(row, from: 1)
+
+    if name == "" || !strings.starts_with(text: row.slice(from: 1 + name.len(), to: row.len()), prefix: " = ")
+        return ""
+    return name
+
+# The path of the file the metadata `id` names, through a global's
+# expression where it is one; `""` where it names none.
+function file_of(meta: {str: str}, id: str) -> str
+    node: str @= meta[id].default("")
+
+    if strings.starts_with(text: node, prefix: "!DIGlobalVariableExpression(")
+        node @ meta[held_text.field(node: node, name: "var")].default("")
+    file = meta[held_text.field(node: node, name: "file")].default("")
+
+    if file == ""
+        return ""
+    return held_text.canonical(
+        path: held_text.field(node: file, name: "filename"),
+        directory: held_text.field(node: file, name: "directory")
+    )
+
+## Tests
+
+# The Windows box's words for a unit reading `wchar.h` and a header of the
+# program's own (clang 23.1.1, 2026-12-09), shortened: the SDK's selectany
+# object stands in a system header, the program's macro-made object, plain
+# object and function in its own.
+constant BOX_IR: str
+    "@_Avx2WmemEnabledWeakValue = weak_odr dso_local global i32 0, comdat, align 4, !dbg !0\n@own_made = dso_local global i32 1, align 4, !dbg !5\n@\"quoted\" = global i32 0, !dbg !5\ndefine dso_local i32 @own_fn() #0 !dbg !19 {\n}\n!0 = !DIGlobalVariableExpression(var: !1, expr: !DIExpression())\n!1 = distinct !DIGlobalVariable(name: \"_Avx2WmemEnabledWeakValue\", scope: !2, file: !11, line: 209, type: !8, isLocal: false, isDefinition: true)\n!2 = distinct !DICompileUnit(language: DW_LANG_C11, file: !3, producer: \"clang\")\n!3 = !DIFile(filename: \"u.c\", directory: \"C:\\\\w\\\\probe\")\n!5 = !DIGlobalVariableExpression(var: !6, expr: !DIExpression())\n!6 = distinct !DIGlobalVariable(name: \"own_made\", scope: !2, file: !7, line: 2, type: !8, isLocal: false, isDefinition: true)\n!7 = !DIFile(filename: \".\\\\own.h\", directory: \"C:\\\\w\\\\probe\")\n!11 = !DIFile(filename: \"C:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\Include\\\\10.0.26100.0\\\\ucrt\\\\wchar.h\", directory: \"\")\n!19 = distinct !DISubprogram(name: \"own_fn\", scope: !7, file: !7, line: 4, type: !20, spFlags: DISPFlagDefinition)\n"
+
+constant BOX_MARKERS: str
+    "# 1 \"u.c\"\n# 1 \"<built-in>\" 1 3\n# 1 \"u.c\" 2\n# 1 \"C:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\Include\\\\10.0.26100.0\\\\ucrt\\\\wchar.h\" 1 3\n# 14 \"C:\\\\Program Files (x86)\\\\Windows Kits\\\\10\\\\Include\\\\10.0.26100.0\\\\ucrt\\\\wchar.h\" 3\n# 2 \"u.c\" 2\n# 1 \".\\\\own.h\" 1\n"
+
+# Defect 3212: a definition the C library's header makes is read as one, by
+# the file its debug information names and that file's system flag; the
+# program's own header's definitions, a macro's among them, are not.
+test "a definition standing in a system header is the C library's, never the program's (defect 3212)"
+    system = system_files(BOX_MARKERS)
+    assert system.len() == 2
+    assert system[0] == "<built-in>"
+    assert system[1] == "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt\\wchar.h"
+    assert standing(ir: BOX_IR, system: system) == ["_Avx2WmemEnabledWeakValue"]
+
+    # A header of the program's own past its `#pragma GCC system_header` is
+    # marked `3` and was entered without it, so it is no system header.
+    pragma = system_files("# 1 \"./prag.h\" 1\n# 2 \"./prag.h\" 3\n# 1 \"/usr/include/stdio.h\" 1 3 4\n")
+    assert pragma == ["/usr/include/stdio.h"]
+
+    # The program's own header entered as a system one would be read so
+    # too: the answer is the flag's, never the name's.
+    own: [str] = [".\\own.h"]
+    assert standing(ir: BOX_IR, system: own) == ["own_made", "own_fn"]
+    none: [str] = []
+    assert standing(ir: BOX_IR, system: none).len() == 0
+    assert defined_name("@\"quoted\" = global i32 0") == ""
+    assert defined_name("declare i32 @puts(ptr)") == ""
+    sets: [{str: bool}] = [{"_Avx2WmemEnabledWeakValue": true}, {}]
+    assert first_program([0, 1], library: sets, name: "_Avx2WmemEnabledWeakValue") == 1
+    assert first_program([0], library: sets, name: "_Avx2WmemEnabledWeakValue") == -1
+    assert first_program([1, 0], library: sets, name: "own_made") == 1
+    sdk = "C:/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0/ucrt/wchar.h"
+    assert system_paths(ir: BOX_IR, system: system) == ["C:/w/probe/<built-in>", sdk]
+    kept_rows = facts_in("name _Avx2WmemEnabledWeakValue\nfile " + sdk + "\nother x\n")
+    assert kept_rows.names.len() == 1 && !kept_rows.names["_Avx2WmemEnabledWeakValue"].is_err()
+    assert kept_rows.files.len() == 1 && !kept_rows.files[sdk].is_err()

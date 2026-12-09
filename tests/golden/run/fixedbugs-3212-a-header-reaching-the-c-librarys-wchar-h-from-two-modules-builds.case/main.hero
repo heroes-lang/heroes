@@ -1,0 +1,24 @@
+# fixedbugs, defect 3212, lane c-windows, 2026-12-09.
+#
+# SYMPTOM: on Windows, every program whose group header reaches the C
+# library's `wchar.h` was refused, *`_Avx2WmemEnabledWeakValue` is defined in
+# `.../ucrt/wchar.h` line 209, marked `selectany`, ... and the runtime defines
+# `_Avx2WmemEnabledWeakValue` as well*, 21 reds of round 268's CI, where the
+# program is correct and builds.
+#
+# CAUSE: panel 268's R3 refuses a definition a header of the program's own
+# makes of a name the C library or the runtime defines, and it read every
+# definition of the list's unit as the program's, the C library header's
+# among them; two modules reaching `wchar.h` were two units defining it.
+#
+# FIX: a definition standing in a header clang reads as a system header,
+# where its debug information puts it, is the C library's and is told by
+# neither check. Here two modules each read `wchar.h` through the program's
+# own header, and the program builds and runs on every platform.
+use wd
+
+extern "fixedbugs-3212-wide.h"
+    function fixedbugs_3212_width() -> i32
+
+function main()
+    print(fixedbugs_3212_width() + wd.width())

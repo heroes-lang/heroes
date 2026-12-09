@@ -51,12 +51,12 @@
 # function holding an object of static storage is never told `static inline`
 # (defect 3176).
 #
-# A definition clang gives `weak` linkage is still refused and told as each
-# link reads it, never as one that would find more (`cli/defined_weak.hero`,
-# defect 3192), and so are a `common` and a `selectany` one (defect 3196):
-# two units' `common` definitions, a tentative one on this Mac among them,
-# and two `selectany` ones, were told *the link would find more* where every
-# link keeps one object.
+# A `weak` definition is still refused, told as each link reads it, never as
+# one that would find more (`cli/defined_weak.hero`, defect 3192), and so are
+# a `common` and a `selectany` one (defect 3196), one object on every link;
+# a name every unit defines in a C library header, where clang's debug
+# information puts it, is no program's and is passed over (defect 3212,
+# `cli/library_defined.hero`).
 
 use ast
 use bytes
@@ -65,6 +65,7 @@ use cli/defined_weak
 use cli/digest
 use cli/dump_tops
 use cli/held_text
+use cli/library_defined
 use cli/probing
 use cli/process
 use cli/publish
@@ -117,11 +118,13 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
     for name in sort(keys(defining))
         found = defining[name].must()
         count: i64 @= 0
+        held: [i64] @= []
 
         for one in found
             count @ count + lists[one.list].modules.len()
+            held @ held.push(one.list)
 
-        if count >= 2 && skip[name].is_err()
+        if count >= 2 && skip[name].is_err() && !library_defined.every_library(t, lists, at: held, name: name)
             if linkage.len() == 0
                 linkage @ defined_weak.linkages_of(t, lists)
             out @ out.push(diagnostic(t, lists, name: name, found: found, linkage: linkage, s: s, decls: decls))

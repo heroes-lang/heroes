@@ -229,6 +229,14 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   loader binds at run time, which binds the library's uses to an export
   alone, this Mac's sanitizer dylib; a hidden one beside an archive, ELF's
   sanitizer, is read and builds (`cli/hook_taken.hero`).
+  **And never a definition the C library's own header makes, since defect
+  3212** (2026-12-09): the Windows SDK's `wchar.h` defines
+  `_Avx2WmemEnabledWeakValue` `selectany`, which the runtime's unit holds
+  too, and every program reaching it was refused, alone or from two modules.
+  A definition stands where clang's debug information puts it, and one in a
+  file clang enters as a system header is the C library's, told by neither
+  check (`cli/library_defined.hero`); a header of the program's own stays
+  refused, a macro of the C library's it uses included.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads
