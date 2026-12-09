@@ -12,7 +12,7 @@
  * a handler jumped within (route J, panel 249's R3; panel 251's R1; panel
  * 255's R1 and R3, defects 2679 and 2702; defect 2522; design.md §1.12). On
  * Linux and every POSIX system but Darwin, whose route is `parts/rebind.c`.
- * The route is split by concern over six files, included in this order by
+ * The route is split by concern over seven files, included in this order by
  * `runtime.c`, after `sigentries.c` (the handlers a thread is inside and the
  * rules that drop one) and `siginstall.c`:
  *
@@ -21,6 +21,8 @@
  *   sigjump_decode.c  the key, verified before `main`; the stack pointer a
  *                     jump will install
  *   sigjump_record.c  route A, the record, where the key is not verified
+ *   sigjump_keep.c    the frames a `swapcontext` keeps, held off the stack
+ *                     while it is away
  *   sigjump_save.c    the save points and the jumps themselves
  *   sigjump_make.c    `makecontext`, which learns a context's stack
  *
