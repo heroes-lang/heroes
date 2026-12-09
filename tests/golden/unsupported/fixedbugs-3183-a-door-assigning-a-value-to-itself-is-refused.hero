@@ -11,6 +11,13 @@
 # FIX: four slips of `-Wall` are errors in the groups' headers again, raised
 # by the runtime's guard pair (`emit/region_slips.hero`), so the door is
 # refused at its line with clang's own word for the slip.
+#
+# EVERY PLATFORM'S WORDS (defect 3210, 2026-12-09): clang names `int64_t`
+# by what it stands for, `long long` on Darwin and Windows and `long` on
+# Linux, so this case read red on both Linux legs of the CI with the
+# refusal right. The header now holds the slip as `m = m;` over a
+# `long long`, a type clang names alike everywhere, and the door's
+# signature stays `int64_t`, as `i64` binds.
 
 extern "fixedbugs-3183-self.h"  #~ ffi_header_refused
     function door_self(n: i64) -> i64
