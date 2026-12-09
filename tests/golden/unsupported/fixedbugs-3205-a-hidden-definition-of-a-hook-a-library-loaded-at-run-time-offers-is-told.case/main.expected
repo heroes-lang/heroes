@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `_os_debug_log_redirect_func` is defined in `fixedbugs-3205-door.h` line 4, marked `hidden`, which the unit of `main` compiles, and `libsystem_c.tbd`, a library the loader binds at run time, defines it weak, a hook it offers a program to replace: the loader binds the library's own uses of the name to a definition the program exports, and a `hidden` one is no export, so every use the library makes of it reaches the library's own and never the program's, without a word
+  at tests/golden/unsupported/fixedbugs-3205-a-hidden-definition-of-a-hook-a-library-loaded-at-run-time-offers-is-told.case/main.hero:15:8
+     |
+  15 | extern "fixedbugs-3205-door.h"  #~ ffi_defined_twice
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a hook a library offers is replaced by a definition the program exports, and `hidden` keeps a definition inside the program's own file: where the link takes the library from an archive, as ELF's link takes AddressSanitizer's by default, it reads the program's, and where the library is one the loader binds at run time, as AddressSanitizer's is on Mach-O and a shared library is on ELF, it never does: define the hook without `hidden`, or with `__attribute__((visibility("default")))`

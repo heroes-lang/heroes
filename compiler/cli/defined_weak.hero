@@ -189,6 +189,11 @@ function weak_of(found: {str: Linkage}) -> {str: bool}
 # A unit of these headers alone compiled to LLVM's text under the probe's
 # words, the unit file the one `cli/defined_twice.hero`'s dump reads.
 function compiled(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
+    return compiled_with(t, probe: probe, words: [])
+
+# The same with `words` after the probe's, `-femit-all-decls` for a
+# `static` definition nobody in the unit uses (`cli/hook_taken.hero`).
+function compiled_with(t: toolchain.Toolchain, probe: compiling.Probe, words: [str]) -> str?
     text = compiling.include_lines(probe.headers)
     dir = t.build + "/defined"
     process.mkdir_all(dir)?
@@ -201,7 +206,10 @@ function compiled(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
     )
     ran = process.run(
         program: "clang",
-        words: strings.with_all(list: line, more: ["-O0", "-S", "-emit-llvm", unit, "-o", ir_path]),
+        words: strings.with_all(
+            list: strings.with_all(list: line, more: words),
+            more: ["-O0", "-S", "-emit-llvm", unit, "-o", ir_path]
+        ),
         out: process.discard(),
         err: process.discard()
     )
@@ -223,6 +231,22 @@ function compiled(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
 function linkage_in(ir: str) -> {str: Linkage}
     out: {str: Linkage} @= {}
 
+    for one in rows_in(ir)
+        out @ named(out, word: one.word, linkage: one.linkage)
+
+    return out
+
+# A row of LLVM's text that defines a name: the word spelling its `@name`,
+# and the words before it, its linkage and visibility.
+record Row
+    word: str
+    linkage: [str]
+
+# Every `define` row, its words before the function's `@name`, and every
+# `@name = ...` row, its words before `global` or `constant`.
+function rows_in(ir: str) -> [Row]
+    out: [Row] @= []
+
     for row in held_text.rows_of(ir)
         if bytes.bytes_at(text: row, at: 0, needle: "define ")
             words = ffi_lookup.words(row)
@@ -232,7 +256,7 @@ function linkage_in(ir: str) -> {str: Linkage}
                 at @ at + 1
 
             if at < words.len()
-                out @ named(out, word: words[at], linkage: words.slice(from: 1, to: at))
+                out @ out.push(Row(word: words[at], linkage: words.slice(from: 1, to: at)))
         else if bytes.bytes_at(text: row, at: 0, needle: "@")
             words = ffi_lookup.words(row)
 
@@ -242,7 +266,7 @@ function linkage_in(ir: str) -> {str: Linkage}
                 while at < words.len() && words[at] != "global" && words[at] != "constant"
                     at @ at + 1
 
-                out @ named(out, word: words[0], linkage: words.slice(from: 2, to: at))
+                out @ out.push(Row(word: words[0], linkage: words.slice(from: 2, to: at)))
 
     return out
 

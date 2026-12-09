@@ -123,10 +123,13 @@ function closing(row: str, from: i64) -> i64
 # Each name's declarations as C reads them together: external linkage where
 # the first is not `static`, a function's definition external where it has a
 # body and is no C99 inline definition, an object's where one declaration is
-# not `extern` or has an initialiser.
+# not `extern` or has an initialiser; and `internal`, a name whose first
+# declaration is `static` and that has such a definition (defect 3205, a
+# `static` definition of a hook a library offers), each true for a function.
 record Merged
     external: {str: bool}
     inline_only: {str: bool}
+    internal: {str: bool}
 
 function merged(tops: [Top], comdat_inline: bool) -> Merged
     first_static: {str: bool} @= {}
@@ -167,10 +170,16 @@ function merged(tops: [Top], comdat_inline: bool) -> Merged
 
     out: {str: bool} @= {}
     inline: {str: bool} @= {}
+    internal: {str: bool} @= {}
 
-    # ORDER: none — two sets are built, keyed by name.
+    # ORDER: none — three sets are built, keyed by name.
     for name in keys(seen)
-        if first_static[name].is_err()
+        if !first_static[name].is_err()
+            if !functions[name].is_err() && !function_body[name].is_err()
+                internal[name] @ true
+            else if functions[name].is_err() && !object_defined[name].is_err()
+                internal[name] @ false
+        else if first_static[name].is_err()
             if !functions[name].is_err()
                 if !function_body[name].is_err() && gnu[name].is_err() && !(comdat_inline && !any_inline[name].is_err())
                     if !not_inline[name].is_err()
@@ -180,7 +189,7 @@ function merged(tops: [Top], comdat_inline: bool) -> Merged
             else if !object_defined[name].is_err()
                 out[name] @ false
 
-    return Merged(external: out, inline_only: inline)
+    return Merged(external: out, inline_only: inline, internal: internal)
 
 function holds(words: [str], word: str) -> bool
     for one in words
@@ -305,3 +314,21 @@ test "a dump's external definitions are read at its top level, as C reads the de
     assert !microsoft("arm64-apple-darwin25.0.0")
     assert !microsoft("x86_64-pc-linux-gnu")
     assert !microsoft("")
+
+# The rows this Mac's clang 21 wrote for a `static` definition of a hook, a
+# `static` object, a `static` prototype alone and an external definition.
+test "a dump's static definitions are read beside its external ones, a static prototype alone none (defect 3205)"
+    rows: [str] = [
+        "TranslationUnitDecl 0x1 <<invalid sloc>> <invalid sloc>"
+        "|-FunctionDecl 0x2 </x/door.h:1:1, col:66> col:20 __asan_default_options 'const char *(void)' static"
+        "| `-CompoundStmt 0x3 <col:46, col:66>"
+        "|-VarDecl 0x4 <line:2:1, col:16> col:12 obj 'int' static cinit"
+        "| `-IntegerLiteral 0x5 <col:16> 'int' 3"
+        "|-FunctionDecl 0x6 <line:3:1, col:23> col:12 proto 'int (void)' static"
+        "`-FunctionDecl 0x7 <line:4:1, col:30> col:5 plain 'int (void)'"
+        "  `-CompoundStmt 0x8 <col:18, col:30>"
+    ]
+    got = merged(tops_of(rows.join("\n") + "\n"), comdat_inline: false)
+    assert sort(keys(got.internal)) == ["__asan_default_options", "obj"]
+    assert got.internal["__asan_default_options"].must() && !got.internal["obj"].must()
+    assert keys(got.external) == ["plain"]

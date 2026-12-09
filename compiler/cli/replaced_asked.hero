@@ -1,0 +1,178 @@
+# Which file the link takes each name of the program's own headers from,
+# where the program's units are a probe object referencing each, and whether
+# every file it read offers the name as a hook (design.md §4.19, §1.12;
+# defect 3178's question, `cli/hook_offered.hero` round 268's). Split from
+# `cli/replaced.hero` at defect 3205, past §11's 300 lines, along the seam
+# between asking the link and telling the program what it answered:
+# `replaced` finds the names a header defines and tells them, this module
+# asks.
+
+use cli/compile
+use cli/digest
+use cli/hook_offered
+use cli/kept
+use cli/link
+use cli/link_flags
+use cli/process
+use cli/publish
+use cli/settled
+use cli/strings
+use cli/supplied_names
+use cli/supplied_probe
+use cli/supplied_read
+use cli/toolchain
+use cli/value_run
+
+# What Apple's map names as the file of a name nothing supplied, which
+# `-undefined dynamic_lookup` leaves to the loader.
+constant SYNTHESIZED: str
+    "linker synthesized"
+
+# The probe's own function, which references every name asked.
+constant PROBE: str
+    "hero_replaced_probe"
+
+# What the link said of one name: the file it took it from, "" where none,
+# and whether every file it read defines it weak (`hook_offered.offered`).
+record Supplied
+    file: str
+    offered: bool
+
+# The supplier the link names for each of `names`, where the program's units
+# are a probe object referencing each: the round's own link line, made of the
+# runtime, the platform layer and every other object but the units',
+# without the program's libraries and with unresolved names allowed; and
+# whether each is a hook every file that link read offers. Kept by the names
+# and that line.
+function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, names: [str], units: [value_run.Unit], objects: [str]) -> {str: Supplied}?
+    mine: {str: bool} @= {}
+
+    for one in units
+        mine[one.reads] @ true
+
+    others: [str] @= []
+
+    for object in objects
+        if mine[object].is_err()
+            others @ others.push(object)
+
+    dir = t.build + "/replaced"
+    process.mkdir_all(dir)?
+    source_text = probe_text(names)
+    c_file = dir + "/probe-" + digest.digest(source_text) + ".c"
+    object = dir + "/probe-" + digest.digest(source_text) + ".o"
+    line = link.link_line(
+        objects: others.push(object),
+        level: options.level,
+        sanitize: options.sanitize,
+        target: t.target,
+        search_library: options.library,
+        pkgconfig_flags: site.pkgconfig_flags,
+        link_names: site.link_names,
+        layer: site.layer
+    )
+    kept_path = dir + "/said-" + digest.digest(t.fingerprint + "|" + t.compiler_key + "|" + t.runtime_key + "|" + names.join(" ") + "|" + line.join(" ")) + ".txt"
+    known = kept.read(kept_path)
+
+    if !known.is_err()
+        return ok(suppliers_of(known.must()))
+    publish.write_whole(path: c_file, text: source_text, keyed: true)?
+    made = process.run(
+        program: "clang",
+        words: strings.with_all(
+            list: strings.with_all(list: ["clang", "-c", "-w"], more: link_flags.target_words(t.target)),
+            more: [c_file, "-o", object]
+        ),
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if !made.started || made.code != 0
+        return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
+    heard = supplied_probe.platform_heard(t, line: line, names: names)
+    publish.discard(object)
+
+    if heard.is_err()
+        return fail(code: "failed", msg: "the link that asks who supplies " + names.join(", ") + " was refused")
+    apple = link_flags.apple(t.target)
+    answered = supplied_read.taken(
+        said: heard.must().said,
+        listing: heard.must().listing,
+        apple: apple,
+        msvc: link_flags.msvc(t.target),
+        names: names
+    )
+    files = hook_offered.files_read(printed: heard.must().printed, listing: heard.must().listing, apple: apple)
+    rows: [str] @= []
+
+    for name in names
+        file = answered[name].default("")
+        offered: str @= ""
+
+        if file != "" && file != SYNTHESIZED && hook_offered.offered(t, name: name, supplier: file, files: files)
+            offered @ OFFERED
+        rows @ rows.push(name + "\t" + file + "\t" + offered)
+
+    kept.write(path: kept_path, text: rows.join("\n"))?
+    return ok(suppliers_of(rows.join("\n")))
+
+# The probe's C: each name declared as a function and called, which makes
+# every linker resolve it, an object's name included, and a `main`, the one
+# name a link of a program needs before any.
+function probe_text(names: [str]) -> str
+    lines: [str] @= []
+
+    for name in names
+        lines @ lines.push("extern void " + name + "(void);")
+
+    calls: [str] @= []
+
+    for name in names
+        calls @ calls.push(name + "();")
+
+    lines @ lines.push("void " + PROBE + "(void) { " + calls.join(" ") + " }")
+    lines @ lines.push("int main(void) { return 0; }")
+    return lines.join("\n") + "\n"
+
+# The kept rows, `name`, its supplier and `offered` or "", by a tab.
+function suppliers_of(text: str) -> {str: Supplied}
+    out: {str: Supplied} @= {}
+
+    for row in rows_of(text)
+        cut = supplied_names.split_on(field: row, separator: "\t")
+
+        # A row without its third field is no hook, the loud way.
+        if cut.len() >= 2
+            out[cut[0]] @ Supplied(file: cut[1], offered: cut.len() == 3 && cut[2] == OFFERED)
+
+    return out
+
+# The third field of a kept row whose name is a hook (`hook_offered`).
+constant OFFERED: str
+    "offered"
+
+# A kept text's rows but the empty ones.
+function rows_of(text: str) -> [str]
+    out: [str] @= []
+
+    for row in supplied_names.byte_lines(text: text, needles: [], stops: [])
+        if row != ""
+            out @ out.push(row)
+
+    return out
+
+## Tests
+
+test "the probe references every name asked and gives the link a main"
+    text = probe_text(["putchar", "environ"])
+    assert strings.holds(text: text, needle: "extern void putchar(void);\nextern void environ(void);\n")
+    assert strings.holds(text: text, needle: "void hero_replaced_probe(void) { putchar(); environ(); }")
+    assert strings.ends_with(text: text, suffix: "int main(void) { return 0; }\n")
+    none = Supplied(file: "", offered: false)
+    said = suppliers_of(
+        "putchar\tlibsystem_c.tbd\t\ndoor_one\t\t\n__asan_default_options\tlibclang_rt.asan_osx_dynamic.dylib\toffered"
+    )
+    assert said["putchar"].default(none).file == "libsystem_c.tbd" && !said["putchar"].default(none).offered
+    assert said["door_one"].default(none).file == ""
+    assert said["__asan_default_options"].default(none).offered
+    assert suppliers_of("putchar\tlibsystem_c.tbd")["putchar"].default(none).file == "libsystem_c.tbd"

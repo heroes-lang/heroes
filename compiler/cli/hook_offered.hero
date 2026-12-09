@@ -33,6 +33,12 @@
 # library's one, `_os_debug_log_redirect_func` (`nm -m`). Windows' map names
 # a library by its name and not a file the lister reads, so every name is
 # told there as before; unrun on the box.
+#
+# **An offer a `static` or `hidden` definition does not take** (defect
+# 3205): a hook's definition of internal linkage is never called, nor one the
+# program does not export where the supplier is a library the loader binds
+# at run time (`loaded`), which `cli/hook_taken.hero` asks and
+# `cli/replaced.hero` tells.
 
 use cli/archiver
 use cli/held_text
@@ -75,6 +81,19 @@ function offered(t: toolchain.Toolchain, name: str, supplier: str, files: [str])
                 return false
 
     return true
+
+# **Whether the library is one the loader binds at run time**, where a
+# `hidden` definition of its hook is no replacement (defect 3205,
+# `cli/hook_taken.hero`): a Mach-O library or its `.tbd` stub, an ELF shared
+# file (`supplied_versions.shared`), a Windows DLL; never an archive or an
+# object, which the link puts in the program's own file. Read from the
+# file's name, as the link names it.
+function loaded(file: str) -> bool
+    base = supplied_names.base_of(file)
+
+    if supplied_names.is_regular(file) || strings.ends_with(text: base, suffix: ".a") || strings.ends_with(text: base, suffix: ".lib")
+        return false
+    return strings.ends_with(text: base, suffix: ".dylib") || strings.ends_with(text: base, suffix: ".tbd") || strings.ends_with(text: base, suffix: ".dll") || supplied_versions.shared(base)
 
 # Every file a probe link read, once each, an archive's object as its
 # archive: Apple's map's files but the linker's own, else the lines of a
@@ -232,3 +251,10 @@ test "every file a probe link read is listed once, an archive's object as its ar
     assert files_read(printed: "", listing: linked, apple: true) == ["/b/probe.o", "/x/libclang_rt.asan_osx_dynamic.dylib", "/b/layer-1a.a"]
     t = "/lib/Scrt1.o\n/x/libclang_rt.asan-aarch64.a\n/w/liba.a(pick_a.o): definition of pick\n/lib/libc.so\n/lib/libc.so.6\n/x/libclang_rt.asan-aarch64.a\n"
     assert files_read(printed: t, listing: "", apple: false) == ["/lib/Scrt1.o", "/x/libclang_rt.asan-aarch64.a", "/lib/libc.so", "/lib/libc.so.6"]
+
+# Defect 3205: the sanitizer's dylib, a `.tbd` stub, an ELF shared file and a
+# DLL are loaded at run time; an archive, its member and an object are not.
+test "a library the loader binds at run time is told from one the link puts in the program (defect 3205)"
+    assert loaded("/x/libclang_rt.asan_osx_dynamic.dylib") && loaded("/usr/lib/libSystem.B.tbd")
+    assert loaded("/lib/aarch64-linux-gnu/libc.so.6") && loaded("/x/libclang_rt.asan-aarch64.so") && loaded("C:\\x\\clang_rt.asan_dynamic-x86_64.dll")
+    assert !loaded("/x/libclang_rt.asan-aarch64.a") && !loaded("/b/layer-1a.a(net.o)") && !loaded("/b/probe.o") && !loaded("")

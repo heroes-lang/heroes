@@ -1652,6 +1652,9 @@ constant LIBRARY_FILE_IS_THE_PLATFORMS: str
 constant WEAK_BESIDE_THE_LIBRARY_IS_THE_PLATFORMS: str
     "the refusal names the file the link takes the name from, `libsystem_c.tbd` on this Mac, a stub of the SDK, beside a weak, `selectany` or `common` definition's words for the C library's names and the runtime's, so the case is judged on Darwin, and the words for such a definition of the runtime's own name, which name no file, are held on every platform by `cli/replaced_words.hero`'s tests (defects 3193 and 3195)"
 
+constant HOOK_OF_DARWINS_C_LIBRARY: str
+    "the hook the case defines `hidden` or `static`, `_os_debug_log_redirect_func`, is one `libsystem_c.tbd` defines weak, a stub of this Mac's SDK, and the refusal names that file; glibc and the UCRT define no such name, so the link finds it nowhere there and the program builds, and AddressSanitizer's hook, the defect's own shape, is a dylib's on Darwin and an archive's on ELF, which reads a hidden one and no `static` one (measured in C in the `heroes-linux-arm64` image, 2026-12-09); so the case is judged on Darwin, and the hook's words on every platform by `cli/replaced_words.hero`'s tests (defect 3205)"
+
 constant TENTATIVE_IS_COMMON_ON_APPLES: str
     "Apple's clang 21 makes a tentative definition, `int counter;`, `common` by default (`clang -S -emit-llvm`: `@counter = common global`), and two units' `common` definitions are one object on this Mac's link, where Debian's clang 22.1.8 and the Windows target make it a definition of its own, which two units hold twice, so the words are the platform's compile's and the case is judged on Darwin; an explicit `common` or `selectany` definition two units hold, told alike everywhere, is judged everywhere by defect 3196's two cases, and two definitions of their own by defect 556's others (defect 3196)"
 
@@ -1737,6 +1740,14 @@ function darwin_alone() -> [Skip]
         Skip(
             name: "fixedbugs-3197-a-library-name-is-told-the-runtimes-uses-only-where-its-object-calls-it",
             why: LIBRARY_FILE_IS_THE_PLATFORMS
+        )
+        Skip(
+            name: "fixedbugs-3205-a-hidden-definition-of-a-hook-a-library-loaded-at-run-time-offers-is-told",
+            why: HOOK_OF_DARWINS_C_LIBRARY
+        )
+        Skip(
+            name: "fixedbugs-3205-a-static-definition-of-a-hook-a-library-offers-is-told",
+            why: HOOK_OF_DARWINS_C_LIBRARY
         )
     ]
 
@@ -1988,8 +1999,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # file of the SDK; and since lane blk-weak2 (the same day) defect 3193's
     # one and defect 3195's, for the same reason, and defect 556's tentative
     # one, whose definition Apple's clang alone makes `common` (defect 3196),
-    # and defect 3197's, which names a library file of the SDK.
-    assert darwin_alone().len() == 22
+    # and defect 3197's, which names a library file of the SDK; and since lane
+    # b-ffi2 (2026-12-09) defect 3205's two, a hook of the SDK's C library
+    # defined `hidden` and `static`.
+    assert darwin_alone().len() == 24
 
 # On a machine that is not Windows nothing is skipped by name but the cases
 # whose words are Windows' alone, and on Windows those are judged.

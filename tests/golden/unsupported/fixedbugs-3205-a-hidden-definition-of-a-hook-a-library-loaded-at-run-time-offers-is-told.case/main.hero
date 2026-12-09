@@ -1,0 +1,19 @@
+# fixedbugs, defect 3205, lane b-ffi2, 2026-12-09.
+#
+# The header defines `_os_debug_log_redirect_func`, a hook Darwin's C library
+# offers, `libsystem_c.tbd` defining it weak, and marks it `hidden`. Since
+# round 268's gate a name every file of the link defines weak is a hook and
+# is not refused (`cli/hook_offered.hero`), so this built at exit 0, and a
+# `hidden` definition is no export: the loader binds the library's uses to
+# its own. The same of AddressSanitizer's `__asan_default_options` defined
+# `hidden` and built `--sanitize` on this Mac, which ran with none of the
+# program's options (1 line against 36 without `hidden`); this form builds
+# without `--sanitize`, so the C library's own hook stands for it. Told as
+# never called, the library named; the file is this Mac's, so the words are
+# judged on Darwin, and the hook's words everywhere by
+# `cli/replaced_words.hero`'s tests.
+extern "fixedbugs-3205-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())

@@ -75,6 +75,40 @@ function library_ending(refers: str) -> str
         return said + ", where the runtime's object makes none"
     return said
 
+# **A definition of a hook that takes nothing of it** (defect 3205, measured
+# 2026-12-08 by lane b-fix3 and again 2026-12-09): AddressSanitizer's
+# `__asan_default_options`, defined `hidden` or `static` by a door and built
+# `--sanitize` on this Mac, where the sanitizer is
+# `libclang_rt.asan_osx_dynamic.dylib`, ran with none of the program's
+# options, where the same definition without either gave them (1 line of
+# output against 36). In the `heroes-linux-arm64` image the hidden one is
+# read, the sanitizer an archive the link puts in the program's own file;
+# measured there in C on 2026-12-09 (Debian clang 22.1.8), a shared library
+# calling its own weak `hook` reached the program's hidden one from an
+# archive and never from the `.so`, and `-shared-libasan` read no hidden
+# `__asan_default_options` (1 line against 259). The loader binds a
+# library's use of a name to a definition the program exports, and `hidden`
+# is none; a `static` one has internal linkage, which no link and no loader
+# binds another file's use to. Since round 268's gate a hook every file of
+# the link defines weak is not refused (`cli/hook_offered.hero`), so both
+# built. What such a definition does, after its file and line: the library
+# `file`, the one the link took the name from, and whether it is `static`
+# (`internal`) or `hidden` beside a library loaded at run time.
+function hook_ending(file: str, internal: bool) -> str
+    if internal
+        return "and `" + file + "` defines it weak, a hook it offers a program to replace: a `static` definition has internal linkage, which no link and no loader binds another file's use of the name to, so every use the library makes of it reaches the library's own and never the program's, without a word"
+    return "and `" + file + "`, a library the loader binds at run time, defines it weak, a hook it offers a program to replace: the loader binds the library's own uses of the name to a definition the program exports, and a `hidden` one is no export, so every use the library makes of it reaches the library's own and never the program's, without a word"
+
+# The note under a `hidden` definition of such a hook, which says where it
+# holds: a library loaded at run time, as Mach-O's AddressSanitizer is and a
+# shared library is on ELF, and never one the link takes from an archive.
+constant HOOK_NOTE: str
+    "a hook a library offers is replaced by a definition the program exports, and `hidden` keeps a definition inside the program's own file: where the link takes the library from an archive, as ELF's link takes AddressSanitizer's by default, it reads the program's, and where the library is one the loader binds at run time, as AddressSanitizer's is on Mach-O and a shared library is on ELF, it never does: define the hook without `hidden`, or with `__attribute__((visibility(\"default\")))`"
+
+# The note under a `static` one, which holds on every platform.
+constant STATIC_HOOK_NOTE: str
+    "a hook a library offers is replaced by an external definition the program exports, and `static` gives a definition internal linkage, which no other file's use of the name reaches, the library's from an archive or loaded at run time alike, on every platform: define the hook without `static`"
+
 # The note under such a definition: what its mark makes of it, and the
 # route `cli/replaced.hero`'s note gives.
 function replaced_note(kind: str) -> str
@@ -134,3 +168,18 @@ test "a definition in a library's place claims the runtime's uses only where its
     assert strings.ends_with(text: library_ending("refers"), suffix: "the link resolves, the runtime's among them")
     assert strings.ends_with(text: library_ending("none"), suffix: "where the runtime's object makes none")
     assert !strings.holds(text: library_ending(""), needle: "runtime")
+
+# Defect 3205: a definition of a hook that takes nothing of it is told as
+# never called, the library named, a `static` one by its linkage and a
+# hidden one by the loader, and each note says where it holds.
+test "a static or hidden definition of a hook a library offers is told as never called (defect 3205)"
+    hidden = hook_ending(file: "libclang_rt.asan_osx_dynamic.dylib", internal: false)
+    assert strings.starts_with(
+        text: hidden,
+        prefix: "and `libclang_rt.asan_osx_dynamic.dylib`, a library the loader binds at run time, defines it weak"
+    )
+    assert strings.ends_with(text: hidden, suffix: "reaches the library's own and never the program's, without a word")
+    internal = hook_ending(file: "libclang_rt.asan-aarch64.a", internal: true)
+    assert strings.holds(text: internal, needle: "a `static` definition has internal linkage") && !strings.holds(text: internal, needle: "loader binds at run time, defines")
+    assert strings.holds(text: HOOK_NOTE, needle: "where the link takes the library from an archive") && strings.holds(text: HOOK_NOTE, needle: "visibility(\"default\")")
+    assert strings.ends_with(text: STATIC_HOOK_NOTE, suffix: "define the hook without `static`")

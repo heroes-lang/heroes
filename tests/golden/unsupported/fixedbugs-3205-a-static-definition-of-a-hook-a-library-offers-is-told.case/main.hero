@@ -1,0 +1,19 @@
+# fixedbugs, defect 3205, lane b-ffi2, 2026-12-09 (the shape beside, by the
+# coordinator's reading that day).
+#
+# The header defines `_os_debug_log_redirect_func`, a hook Darwin's C library
+# offers, `libsystem_c.tbd` defining it weak, and declares it `static`. A
+# `static` definition was never asked of the link, which asked a header's
+# external ones alone, so this built at exit 0, and internal linkage is
+# reached by no use of another file's: the library calls its own. The same
+# of AddressSanitizer's `__asan_default_options` declared `static` and built
+# `--sanitize` on this Mac (1 line of output against 36), and beside the
+# sanitizer's archive in the `heroes-linux-arm64` image, in C (1 line against
+# 259). Told as never called, the library named; the file is this Mac's, so
+# the words are judged on Darwin, and the hook's words everywhere by
+# `cli/replaced_words.hero`'s tests.
+extern "fixedbugs-3205-static-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())

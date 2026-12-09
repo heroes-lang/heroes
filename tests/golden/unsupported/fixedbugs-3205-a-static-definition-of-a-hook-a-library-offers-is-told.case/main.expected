@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `_os_debug_log_redirect_func` is defined in `fixedbugs-3205-static-door.h` line 4, declared `static`, which the unit of `main` compiles, and `libsystem_c.tbd` defines it weak, a hook it offers a program to replace: a `static` definition has internal linkage, which no link and no loader binds another file's use of the name to, so every use the library makes of it reaches the library's own and never the program's, without a word
+  at tests/golden/unsupported/fixedbugs-3205-a-static-definition-of-a-hook-a-library-offers-is-told.case/main.hero:15:8
+     |
+  15 | extern "fixedbugs-3205-static-door.h"  #~ ffi_defined_twice
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a hook a library offers is replaced by an external definition the program exports, and `static` gives a definition internal linkage, which no other file's use of the name reaches, the library's from an archive or loaded at run time alike, on every platform: define the hook without `static`
