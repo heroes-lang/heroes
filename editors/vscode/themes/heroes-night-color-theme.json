@@ -80,6 +80,15 @@
       }
     },
     {
+      "name": "The code of an f literal's hole, painted as code and not as the string around it",
+      "scope": [
+        "meta.embedded"
+      ],
+      "settings": {
+        "foreground": "#e8e1d1"
+      }
+    },
+    {
       "name": "An escape inside a literal",
       "scope": [
         "constant.character.escape"
@@ -93,7 +102,8 @@
       "name": "The name a declaration gives",
       "scope": [
         "entity.name.function",
-        "entity.name.type"
+        "entity.name.type",
+        "variable.other.constant.hero"
       ],
       "settings": {
         "foreground": "#fbf4e6",
