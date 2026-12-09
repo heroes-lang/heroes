@@ -43,7 +43,18 @@ record Supplied
 # runtime, the platform layer and every other object but the units',
 # without the program's libraries and with unresolved names allowed; and
 # whether each is a hook every file that link read offers. Kept by the names
-# and that line.
+# and that line, the probe's object named in it by its text's digest.
+#
+# **The probe's C and its object are this build's alone** (defect 3216):
+# both stood at `build/replaced/probe-<digest of the text>`, one path for
+# every build asking these names, and the object was linked and removed, so
+# a build whose link opened it after another build had removed it was told
+# `internal error: the link that asks who supplies ... was refused` at exit
+# 2; four builds of the harness at once over an emptied `build/replaced/`
+# failed 10 of 40 on this Mac. So both take a private name
+# (`publish.private_name`), the suffix kept for clang and the linker, and go
+# once the link has answered; the kept answer is the one file builds share,
+# written whole under the keyed rule and read only whole (`cli/kept.hero`).
 function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, names: [str], units: [value_run.Unit], objects: [str]) -> {str: Supplied}?
     mine: {str: bool} @= {}
 
@@ -59,24 +70,17 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
     dir = t.build + "/replaced"
     process.mkdir_all(dir)?
     source_text = probe_text(names)
-    c_file = dir + "/probe-" + digest.digest(source_text) + ".c"
-    object = dir + "/probe-" + digest.digest(source_text) + ".o"
-    line = link.link_line(
-        objects: others.push(object),
-        level: options.level,
-        sanitize: options.sanitize,
-        target: t.target,
-        search_library: options.library,
-        pkgconfig_flags: site.pkgconfig_flags,
-        link_names: site.link_names,
-        layer: site.layer
-    )
+    named = dir + "/probe-" + digest.digest(source_text)
+    line = probe_line(t, options, site, objects: others.push(named + ".o"))
     kept_path = dir + "/said-" + digest.digest(t.fingerprint + "|" + t.compiler_key + "|" + t.runtime_key + "|" + names.join(" ") + "|" + line.join(" ")) + ".txt"
     known = kept.read(kept_path)
 
     if !known.is_err()
         return ok(suppliers_of(known.must()))
-    publish.write_whole(path: c_file, text: source_text, keyed: true)?
+    own = publish.private_name(named)
+    c_file = own + ".c"
+    object = own + ".o"
+    publish.write_whole(path: c_file, text: source_text, keyed: false)?
     made = process.run(
         program: "clang",
         words: strings.with_all(
@@ -86,10 +90,16 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
         out: process.discard(),
         err: process.discard()
     )
+    publish.discard(c_file)
 
     if !made.started || made.code != 0
+        publish.discard(object)
         return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
-    heard = supplied_probe.platform_heard(t, line: line, names: names)
+    heard = supplied_probe.platform_heard(
+        t,
+        line: probe_line(t, options, site, objects: others.push(object)),
+        names: names
+    )
     publish.discard(object)
 
     if heard.is_err()
@@ -115,6 +125,20 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
 
     kept.write(path: kept_path, text: rows.join("\n"))?
     return ok(suppliers_of(rows.join("\n")))
+
+# The round's own link line with `objects`, its program's libraries left out
+# by the probe (`supplied_probe.platform_heard`).
+function probe_line(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str]) -> [str]
+    return link.link_line(
+        objects: objects,
+        level: options.level,
+        sanitize: options.sanitize,
+        target: t.target,
+        search_library: options.library,
+        pkgconfig_flags: site.pkgconfig_flags,
+        link_names: site.link_names,
+        layer: site.layer
+    )
 
 # The probe's C: each name declared as a function and called, which makes
 # every linker resolve it, an object's name included, and a `main`, the one
@@ -176,3 +200,120 @@ test "the probe references every name asked and gives the link a main"
     assert said["door_one"].default(none).file == ""
     assert said["__asan_default_options"].default(none).offered
     assert suppliers_of("putchar\tlibsystem_c.tbd")["putchar"].default(none).file == "libsystem_c.tbd"
+
+# THE CONCURRENT ASKS' case's body (defect 3216), run on six threads at once
+# by the test below: one build's ask of the link, `asked` as `replaced`
+# calls it, ROUNDS times over the one `build/` every thread shares. Each
+# round keys its kept answer by a fingerprint of its own, so every round
+# compiles and links the probe, and every probe asks the same name, so the
+# six compute one probe's names alike. One `i64` crosses a thread: 1 where
+# every round was answered, else 0 with a note (`ask_failed`).
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+constant TOGETHER: str
+    "build/selftest-replaced-together"
+
+constant ROUNDS: i64
+    8
+
+function asks_beside(index: i64) -> i64
+    found = toolchain.locate_toolchain(hint: "", fingerprint: "port-test")
+
+    if found.is_err()
+        return ask_failed(index: index, round: 0, words: "no toolchain was found")
+    t: toolchain.Toolchain @= found.must()
+    t.build @ TOGETHER + "-" + process.pid().to_str()
+    none: [str] = []
+    no_words: {str: [str]} = {}
+    options = compile.Options(
+        level: "-O0",
+        dump_ir: false,
+        emit_c: false,
+        output: fail(code: "none", msg: "no -o"),
+        sanitize: false,
+        target: .program_build,
+        headers_from: none,
+        library: none,
+        permissive: false
+    )
+    site = settled.Site(
+        object: "",
+        layer: none,
+        output: fail(code: "none", msg: "no -o"),
+        link: true,
+        source_dir: ".",
+        link_names: none,
+        pkgconfig_flags: none,
+        pkgconfig_words: no_words,
+        by_header: no_words,
+        version: "0.0.0-port",
+        sources: "0123456789abcdef"
+    )
+    no_units: [value_run.Unit] = []
+
+    for round in range(from: 0, to: ROUNDS)
+        t.fingerprint @ "port-test-3216-" + index.to_str() + "-" + round.to_str()
+
+        match asked(t, options, site, names: ["putchar"], units: no_units, objects: none)
+            .err e => return ask_failed(index: index, round: round, words: e.msg)
+            .ok said =>
+                if said["putchar"].is_err()
+                    return ask_failed(index: index, round: round, words: "no row for putchar")
+
+    return 1
+
+# A failed thread's round and words, left as a note beside the build for
+# the test to read, and 0.
+function ask_failed(index: i64, round: i64, words: str) -> i64
+    dir = TOGETHER + "-" + process.pid().to_str() + "-notes"
+    _ = process.mkdir_all(dir).is_err()
+    _ = write_file(
+        path: dir + "/failed-" + index.to_str() + ".txt",
+        text: "build " + index.to_str() + ", round " + round.to_str() + ": " + words
+    ).is_err()
+    return 0
+
+# **Six builds asking the link who supplies one name at once over one
+# `build/`** (defect 3216): the probe's object was compiled to one path,
+# `build/replaced/probe-<digest of its text>.o`, for every build asking the
+# same names, linked and removed, and a build whose link opened it after
+# another build removed it was told `internal error: the link that asks who
+# supplies ... was refused` at exit 2. Every round of every build is
+# answered, and the probes' folder keeps the kept answers alone: no C, no
+# object and no private name, each build's own copies gone with its link.
+test "six builds asking the link who supplies one name at once over one build/ are all answered, and leave no object behind (defect 3216)"
+    dir = TOGETHER + "-" + process.pid().to_str()
+    assert !process.remove_tree(dir).is_err()
+    assert !process.remove_tree(dir + "-notes").is_err()
+    handles: [i64] @= []
+
+    for i in range(from: 0, to: 6)
+        handles @ handles.push(hero_thread_spawn(body: asks_beside, arg: i))
+
+    answered: i64 @= 0
+
+    for h in handles
+        answered @ answered + hero_thread_join(handle: h)
+
+    # Every failed build's note, printed first, so a red names its round and
+    # its words.
+    notes = process.files_under(dir + "-notes").default([])
+
+    for path in notes
+        print("defect 3216: " + read_file(path).default(path))
+
+    assert notes.len() == 0
+    assert answered == 6
+    kept_answers: i64 @= 0
+
+    for path in process.files_under(dir + "/replaced").must()
+        assert strings.starts_with(text: path, prefix: dir + "/replaced/said-") && strings.ends_with(text: path, suffix: ".txt")
+        assert !strings.holds(text: path, needle: ".tmp")
+        kept_answers @ kept_answers + 1
+
+    # One kept answer per round of each build, each keyed apart.
+    assert kept_answers == 6 * ROUNDS
+    assert !process.remove_tree(dir).is_err()
+    assert !process.remove_tree(dir + "-notes").is_err()
