@@ -66,8 +66,8 @@
       "name": "keyword.control.hero"
     },
     "use": {
-      "comment": "`as` is a contextual word (`compiler/keywords.hero`'s `contextual()`), read by the parser only after a `use` line's path (spec § 1, `Use`), so it is painted only there: a column-0 `use`, its path, a space, then `as`. The path may open with a package's mark, `<json>/`, every part touching (panel 235's R1), and is painted whole with it. Anywhere else `as` is a name. A `use` line without `as` is painted by #keyword.",
-      "match": "^(use)\\s+((?:<[A-Za-z_][A-Za-z0-9_]*>/)?[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s+(as)\\b",
+      "comment": "A column-0 `use` and its path (spec § 1, `Use`), the path painted whole as a module's name, a package's mark `<json>/` with it, every part touching (panel 235's R1). `as` is a contextual word (`compiler/keywords.hero`'s `contextual()`), read by the parser only after that path, so it is painted only there: the path, a space, then `as`. Anywhere else `as` is a name. Until 2026-12-09 the rule matched only a line with `as`, so a path was painted a module's name on the lines that renamed it and as nothing on the others, one form two ways.",
+      "match": "^(use)\\s+((?:<[A-Za-z_][A-Za-z0-9_]*>/)?[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)(?:\\s+(as)\\b)?",
       "captures": {
         "1": { "name": "keyword.control.use.hero" },
         "2": { "name": "entity.name.namespace.hero" },
@@ -75,7 +75,7 @@
       }
     },
     "extern": {
-      "comment": "An `extern` group (spec § 13, `Extern`): a column-0 `extern` line and the lines below it, up to the first line whose first character is neither a space nor `#`, so a blank line or a column-0 comment does not end it, the same rule `site/src/lib/highlight.ts` follows. `layer` is painted only right after the header's string on the `extern` line, and `link` and `pkgconfig` only after that string or that `layer` (panel 260); the group's other contextual words only on its indented lines (#extern-member).",
+      "comment": "An `extern` group (spec § 13, `Extern`): a column-0 `extern` line and the lines below it, up to the first line whose first character is neither a space nor `#`, so a blank line or a column-0 comment does not end it, the same rule `site/src/lib/highlight.ts` follows. `layer` is painted only right after the header's string on the `extern` line, and `link` and `pkgconfig` only after that string or that `layer` (panel 260); the group's other contextual words only on its indented lines (#extern-member, #extern-function, #extern-mark).",
       "begin": "^(extern)\\b(?:\\s+(\"(?:[^\"\\\\]|\\\\.)*\")(?:\\s+(layer)\\b)?(?:\\s+(link|pkgconfig)\\b)?)?",
       "beginCaptures": {
         "1": { "name": "keyword.control.extern.hero" },
@@ -90,16 +90,32 @@
       ]
     },
     "extern-member": {
-      "comment": "One indented line of an `extern` group, where the parser reads the marks of `Member` and `CParam` (spec § 13): each painted unless the next character that is not a space is `:`, so a parameter or a field named `owned` stays a name. These are the eleven contextual words besides `as`, `layer`, `link` and `pkgconfig`.",
+      "comment": "One indented line of an `extern` group, where the parser reads the marks of `Member` and `CParam` (spec § 13), painted by #extern-mark. A member function's line is #extern-function's, tried before `$self`: until 2026-12-09 `$self` came first on that line, #declaration's function region took it whole, and that region knows `lent` alone, so every `owned`, `consumes`, `acquires`, `borrows`, `transfers`, `retains`, `when` and `counted_by` a group's function wrote was painted as a name: 117 of them that day over `examples/`, `rebel/examples/` and a fifth of `tests/golden/run/`, each a mark by the parser (renamed, its file no longer parses), and the site painted every one.",
       "begin": "^(?=[ ]+\\S)",
       "end": "$",
       "patterns": [
-        {
-          "match": "\\b(tag|partial|owned|counted_by|lent|consumes|acquires|borrows|transfers|retains|when)\\b(?!\\s*:)",
-          "name": "keyword.other.contextual.hero"
-        },
+        { "include": "#extern-function" },
+        { "include": "#extern-mark" },
         { "include": "$self" }
       ]
+    },
+    "extern-function": {
+      "comment": "A function of an `extern` group: the kind and the name painted as #declaration paints them, and the rest of the line, the parameters' and the result's marks, by #extern-mark.",
+      "begin": "^\\s*(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.declaration.hero" },
+        "2": { "name": "entity.name.function.hero" }
+      },
+      "end": "$",
+      "patterns": [
+        { "include": "#extern-mark" },
+        { "include": "$self" }
+      ]
+    },
+    "extern-mark": {
+      "comment": "The eleven contextual words of a group's members besides `as`, `layer`, `link` and `pkgconfig`, each painted unless the next character that is not a space is `:`, so a parameter or a field named `owned` stays a name, or the character before it is a dot or `::`, where it is a member's name, `m.tag`, as `site/src/lib/highlight.ts` reads it.",
+      "match": "(?<!\\.)(?<!::)\\b(tag|partial|owned|counted_by|lent|consumes|acquires|borrows|transfers|retains|when)\\b(?!\\s*:)",
+      "name": "keyword.other.contextual.hero"
     },
     "rest-zero": {
       "comment": "`rest` and `zero` are contextual words (`compiler/keywords.hero`'s `contextual()`), read by the parser together and in one place: a labelled argument whose label is `rest` and whose value is the bare name `zero`, ending a call's list, is the words that end a construction of a group's record (spec § 13, `compiler/parse/rest_words.hero`). So both are painted only there: after a `(` or a `,`, or opening a line of a broken list, and before a `,`, a `)`, a comment or the line's end, which is where an argument whose value is a bare name ends. Anywhere else each is a name, `zero` a binding like any other (defect 401). A field or a parameter named `rest` whose type is called `zero` would be painted too, which a line alone cannot tell apart; no program in the repository has one.",
@@ -141,8 +157,8 @@
       ]
     },
     "builtin-type": {
-      "comment": "spec/heroes-spec.md § Types, the whole table. This read `int|f64|bool|str|ptr|cstr` and so coloured a word the language does not have while leaving every sized integer plain: `i64` is what a program actually writes, and it was the one type never highlighted. `[T]`, `{K: V}` and `T?` are shapes rather than words and are built out of these. Since 2026-10-12 not after `.` or `::`, where the word is a field's name.",
-      "match": "(?<!\\.)(?<!::)\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|cstr)\\b",
+      "comment": "spec/heroes-spec.md § Types, the whole table. This read `int|f64|bool|str|ptr|cstr` and so coloured a word the language does not have while leaving every sized integer plain: `i64` is what a program actually writes, and it was the one type never highlighted. `[T]`, `{K: V}` and `T?` are shapes rather than words and are built out of these. Since 2026-10-12 not after `.` or `::`, where the word is a field's name, and since 2026-12-09 not before `(`, where it is a function's name: no type is ever followed by `(` (spec § 3, `Type`), so `u16(n)` calls a program's own function `u16`, which `rebel/examples/certs/challenges/tsig.hero` declares, and this painted all twelve such calls of the corpus measured that day as types, as `site/src/lib/highlight.ts` did.",
+      "match": "(?<!\\.)(?<!::)\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|cstr)\\b(?!\\()",
       "name": "support.type.hero"
     },
     "thread-type": {
@@ -232,9 +248,9 @@
       "name": "invalid.illegal.backtick.hero"
     },
     "char": {
-      "comment": "one ASCII character or one escape; its value is an int (§4.3). The escape class carried `[nt\\\\']` until 2026-09-13 and so painted `'\\r'` as `invalid.illegal.char-literal.hero` by falling through to the third pattern — the same missing `r` as in the string rule above, in the second of the two places it had to be written by hand. The second pattern took every printable character until 2026-10-12, the quote and the backslash with them, so `'''` and `'\\'`, both refused by the lexer, were painted as characters; it leaves both out now. The third pattern is written as it always was, and the check splits the file on its text.",
+      "comment": "one ASCII character or one escape; its value is an int (§4.3). The escape class carried `[nt\\\\']` until 2026-09-13 and so painted `'\\r'` as `invalid.illegal.char-literal.hero` by falling through to the third pattern — the same missing `r` as in the string rule above, in the second of the two places it had to be written by hand. The second pattern took every printable character until 2026-10-12, the quote and the backslash with them, so `'''` and `'\\'`, both refused by the lexer, were painted as characters; it leaves both out now. The third pattern is written as it always was, and the check splits the file on its text. Since 2026-12-09 the escape of the first is scoped as the escape it is, as a string's is and as the site paints it: until then `'\\n'` was a literal with no escape in it, 239 escapes in the corpus measured that day.",
       "patterns": [
-        { "match": "'\\\\[ntr\\\\']'", "name": "constant.character.hero" },
+        { "match": "'(\\\\[ntr\\\\'])'", "name": "constant.character.hero", "captures": { "1": { "name": "constant.character.escape.hero" } } },
         { "match": "'[\\x20-\\x26\\x28-\\x5b\\x5d-\\x7e]'", "name": "constant.character.hero" },
         { "match": "'[^']*'", "name": "invalid.illegal.char-literal.hero" }
       ]
