@@ -32,6 +32,7 @@
 
 use cli/clang_added
 use cli/clang_floor
+use cli/clang_reach
 use cli/deps
 use cli/environment
 use cli/process
@@ -169,28 +170,44 @@ function said(answer: str?) -> str
 
 # **Every flag a module that hands clang its words writes is one `WORDS`
 # holds**, or a word that is no job's (`NOT_WORDS`, and `SWIFT_WORDS` in the
-# module that runs `swiftc`): a job given a word the
-# line does not hold would be edited unseen, so a new word fails here and is
-# added before it ships. Read from the modules' code under `compiler/cli` and
-# `compiler/emit`, their tests and comments left out.
+# module that runs `swiftc` and the one that holds that list): a job given a
+# word the line does not hold would be edited unseen, so a new word fails
+# here and is added before it ships. Read from the modules' code under
+# `compiler/cli` and `compiler/emit`, their tests and comments left out;
+# which modules hand clang their words is read from what each does, the
+# calls that reach clang, never from their names (`cli/clang_reach.hero`,
+# defect 3204: until then a module was read only where it held `"clang"` or
+# `mode: ["-`, and `cli/static_ask.hero`'s `-Wstatic-in-inline` was read by
+# no test).
 test "every word a module hands clang is on the line the edits are asked of (defect 2355)"
     files: [str] @= process.files_under("compiler/cli").must()
 
     for one in process.files_under("compiler/emit").must()
         files @ files.push(one)
 
-    unlisted: [str] @= []
+    codes: {str: str} @= {}
 
     for path in files
         if strings.ends_with(text: path, suffix: ".hero")
-            code = code_of(read_file(path).must())
+            codes[path] @ code_of(read_file(path).must())
 
-            if strings.holds(text: code, needle: "\"clang\"") || strings.holds(text: code, needle: "mode: [\"-")
-                for word in flag_literals(code)
-                    if !listed(word) && !swift_word(path: path, word: word)
-                        unlisted @ unlisted.push(path + ": " + word)
+    read = clang_reach.reaching(codes)
+    unlisted: [str] @= []
+
+    # ORDER: by path, so a failure lists its words alike on every run.
+    for path in sort(keys(read))
+        code = codes[path].must()
+
+        for word in flag_literals(code)
+            if !listed(word) && !swift_word(path: path, code: code, word: word)
+                unlisted @ unlisted.push(path + ": " + word)
 
     assert unlisted == []
+
+    # Defect 3204's witness: `static_ask` hands its words to
+    # `order_trial.compiled` and holds neither needle, and is read.
+    witness = "compiler/cli/static_ask.hero"
+    assert !clang_reach.runs_clang(codes[witness].must()) && !read[witness].is_err()
 
 # The words a module writes that `written` takes from their writers, and
 # those no job carries: the question itself, a
@@ -215,7 +232,15 @@ test "every word a module hands clang is on the line the edits are asked of (def
 # its probes write in (defect 2485, feature 2295); and `-Wl,` with
 # `--error-limit=0`, the prefix and the flag a lone link and a link run again
 # join into one word (`cli/link_folds.hero`'s `LIFTS`, defect 2501), each word
-# they make listed whole in `WORDS` (defect 2510's lane, 2026-11-13).
+# they make listed whole in `WORDS` (defect 2510's lane, 2026-11-13); and a
+# warning group a module writes into its unit's text, `#pragma clang
+# diagnostic warning`, which no job's line carries and no edit of the line
+# reaches: `cli/static_ask.hero`'s `-Wpre-c2y-compat` and
+# `cli/static_defined.hero`'s `-Wignored-attributes`; and `-notes`, the
+# suffix of the folder `cli/value_ask.hero`'s concurrent probes write their
+# notes in, which its record `value_run.Unit` handing words made defect
+# 3204's walk read: the three words of the modules that walk reads beyond
+# the two needles that no list held (2026-12-09).
 constant NOT_WORDS: [str]
     [
         "-object-file-name="
@@ -261,6 +286,9 @@ constant NOT_WORDS: [str]
         "-dumpmachine"
         "-Wl,"
         "--error-limit=0"
+        "-Wpre-c2y-compat"
+        "-Wignored-attributes"
+        "-notes"
     ]
 
 # `swiftc`'s line and `xcrun`'s `--find`, which `cli/layer_swift.hero` writes
@@ -296,10 +324,12 @@ constant SWIFT_WORDS: [str]
         "-check.c"
     ]
 
-# Whether `word`, written in the module at `path`, is one of `swiftc`'s
-# there.
-function swift_word(path: str, word: str) -> bool
-    if path != SWIFT_MODULE
+# Whether `word`, written in the module at `path` whose code is `code`, is
+# one of `swiftc`'s there: in that module, and in the one whose code holds
+# the list itself, this one, which defect 3204's walk reads since it hands
+# `clang_floor.identity` its words.
+function swift_word(path: str, code: str, word: str) -> bool
+    if path != SWIFT_MODULE && !strings.holds(text: code, needle: "constant SWIFT_WORDS: [str]")
         return false
 
     for one in SWIFT_WORDS
