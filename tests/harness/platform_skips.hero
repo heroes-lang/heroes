@@ -1608,6 +1608,14 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-3189-a-fault-a-library-declines-to-ignoring-is-told.hero",
             why: HANDLER_BEFORE_IS_POSIXS
         )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-that-leaves-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -2255,7 +2263,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # `determinism`, `lines` and `warnings` built them and read their headers
     # refused, at `raise(SIGBUS)` and at `siginfo_t` (the CI's Windows x86-64
     # leg, run 48180538197; the box, 2026-12-09).
-    assert unbuildable_on_windows().len() == 325
+    # Then the 2 of lane c-runtime2 (defect 3214), a handler swapped away on
+    # the thread's own stack and resumed after its runner zeroed the stack
+    # below it: their one header refused at `ucontext.h` not found by `zig cc`
+    # 0.15.2 for `x86_64-windows-gnu`, on 2026-12-09
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 327
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

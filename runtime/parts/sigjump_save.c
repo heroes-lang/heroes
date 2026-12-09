@@ -504,7 +504,12 @@ hero_ctx_set_entered(const ucontext_t *ucp, volatile uintptr_t *slots) {
  * nothing of the context switched to is read once the switch has returned
  * (defect d-lane-d2745-1: the program may have given it back). It carries what the C
  * library's declaration writes after its parameters (`HERO_CTX_SWAP_RETURN`,
- * `sigjump.c`), written before it, where a definition takes attributes. */
+ * `sigjump.c`), written before it, where a definition takes attributes. The
+ * C library's own is called through `hero_ctx_swap_kept`, which keeps this
+ * frame and the entry's off the stack while the swap is away and puts them
+ * back before they are read, where a program writing below the context it
+ * swapped away from would otherwise have written over them (defect 3214,
+ * `sigjump_keep.c`). */
 __attribute__((used, visibility("hidden"), noinline, no_sanitize("address"))) HERO_CTX_SWAP_RETURN int
 hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp, volatile uintptr_t *slots) {
     HeroSignalStack *own = hero_signal_own_now();
@@ -552,10 +557,11 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
         if (field) {
             hero_sig_reenter(own, t);
         } else {
-            /* The C library saves into `oucp` this frame's own stack pointer,
-             * at the call below: `hero_jmp_below` called from here lies under
-             * it. */
-            hero_jmp_note(oucp, HERO_JMP_CONTEXT_BYTES, hero_jmp_below());
+            /* The C library saves into `oucp` the stack pointer of the call
+             * below, `hero_ctx_swap_kept`'s, HERO_CTX_KEPT_FRAME bytes under
+             * this frame's own (`sigjump_keep.c`): `hero_jmp_below` called
+             * from here, less those bytes, lies under it. */
+            hero_jmp_note(oucp, HERO_JMP_CONTEXT_BYTES, hero_jmp_below() - HERO_CTX_KEPT_FRAME);
             if (known) {
                 hero_jmp_landed(own, t, back);
             } else {
@@ -565,7 +571,8 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     }
     if (!hero_ctx_recording()) hero_ctx_watch_end(ucp);
     hero_fiber_jump(toward);
-    int r = atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed)(oucp, ucp);
+    int r = hero_ctx_swap_kept(atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), oucp, ucp,
+                               hero_ctx_keep_top(own, slots));
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     if (n > 0) {

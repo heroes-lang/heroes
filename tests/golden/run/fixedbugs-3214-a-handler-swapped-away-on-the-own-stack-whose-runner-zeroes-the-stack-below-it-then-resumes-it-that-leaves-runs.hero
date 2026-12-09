@@ -1,0 +1,24 @@
+# Fixed 2026-12-09, defect 3214, lane c-runtime2 (round 270): A handler on
+# the thread's own stack swaps to a context its runner took before the
+# signal; the runner zeroes the 64 KiB below itself, the handler's frames
+# inside them, and resumes the handler's swap, and the handler leaves by
+# `siglongjmp` without calling the function, which the program then calls.
+# Symptom: before, on Linux, the runtime's stack guard words (`C's stack
+# protector found a C function's stack overwritten`) where C alone runs.
+# Cause: the runtime's `swapcontext` kept its own frames under the
+# handler's while the swap was away and read them back, where glibc's own
+# keeps nothing on the stack and C alone ran.
+# Fix: the swap keeps those frames off the stack and puts them back before
+# reading them (`runtime/parts/sigjump_keep.c`). On Darwin the runner zeroes
+# nothing (the header says why).
+# A correct program, which the runtime must run.
+extern "fixedbugs-3214-a-runner-zeroing-the-stack-below-a-handler-it-swapped-away-from.h"
+    function zr_run(call: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("zr: ", zr_run(call: 0, cb: answer))
+    print("after: ", answer(n: 4))
