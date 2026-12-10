@@ -484,10 +484,11 @@ escape the lexer does not have, a tab or a character a line cannot show
 outside a comment, `//`, a string in backticks, a lone `}` in an `f` literal.
 No program on the site is one the compiler refuses, so `.x` paints nothing
 today; it is there because a figure that shows a mistake one day must show it
-as the lexer reads it. **Operators, `@` and `@=` stay plain**, a choice: a
-page is read and not edited, and the palette is four colours; the editor
-paints them because its themes do (the coordinator's reading, which the
-author may turn). The shapes of a number and of a character literal are
+as the lexer reads it. **Operators stay plain**, a choice: a page is read and
+not edited, and the palette is four colours; the editor paints them because
+its themes do (the coordinator's reading, which the author may turn). The
+marks of mutation, `@` and `@=`, were plain by the same reading until
+2026-12-10 and are not since (below). The shapes of a number and of a character literal are
 **read from the editor's grammar**, the one place they are written as
 patterns and already held to the lexer by the `spec` suite; what a code escape
 may write is the compiler's own rule (`raw_chars.written_by_code`), stricter
@@ -525,6 +526,24 @@ the site by its own choice, is left to the `spec` suite. Run against the three
 editor errors lane e-colour had repaired the day before, each put back in a
 scratch copy, it reported 21, 9,902 and 239 places in the programs; it
 reports none now.
+
+**And since the same day three things more are painted, in both** (the
+author's *2a 3a 4a*). `.f` is a built-in, one of `compiler/inventory.hero`'s
+names, where it is called by its bare name, `print(` or `ok(`, in the light
+slate's italic: no file may declare a built-in's name, a field's or a case's
+aside (spec § 5), so a bare call is the built-in and nothing else, while
+`x.len()` may call a field of `x` that holds a function and `.ok` names a
+case, so both stay plain; `fail`, a keyword to the lexer, is the built-in
+wherever it stands. `true`, `false` and `nullptr` take `.n`, the numbers'
+class: they are keywords to the lexer and literals to the parser, the
+keywords spec § 7's `Primary` names less `fail` (`tables.ts`'s
+`valueWords`). And `.m`, the sun in bold, is `@` and `@=`, the marks of
+mutation, the one punctuation painted. The fourth question of `lexed.ts` asks
+the built-ins' words too, a fifth table, and a type word or a built-in
+followed by spaces and `(` is called as one followed by `(` alone, as the
+parser reads `u16 (n)`. Run over this colouring, the three reverted errors
+read 21, 9,921 and 239 places in the programs, and the site's build with the
+third put back stopped at 244 places, exit 1.
 
 ## What a machine that is not a browser gets
 
@@ -1099,7 +1118,9 @@ second half is the book's pages.
   home's stanza (the author, 2026-11-30), the half disc on every page's
   horizon, a chapter's numeral and its drop cap, the half discs that lead a
   list, the entry of the bar that is the page you are on, the underline of a
-  link, the rule of a notice, and a hole or a refused token in code. An
+  link, the rule of a notice, and a hole, a refused token or a mark of
+  mutation in code, `@` and `@=` (the author's *4a*, 2026-12-10: the marks a
+  reader must not miss, upright and bold where a hole is the sun's italic). An
   orange anywhere else is decoration, and decoration is what this rule spends
   nothing on.
 - **Two templates.** The home is the night whatever the reader's theme asked
@@ -1127,9 +1148,12 @@ second half is the book's pages.
   order moves up, and each line shows the number it has in its file. A
   terminal or a diagnostic, with no file behind it, sits on `--term-bg`,
   darker still. The colours of the syntax are the prototype's: the light slate
-  for the language's words, lavender for its types, peach for literals, a
-  muted italic for comments, the brightest ink in bold for the name a
-  declaration gives.
+  for the language's words, and in italic for a built-in called by its name,
+  lavender for its types, peach for literals, `true`, `false` and `nullptr`
+  among them, a muted italic for comments, the brightest ink in bold for the
+  name a declaration gives, the sun for a hole, and the sun in bold for the
+  marks of mutation. The editor's theme, Heroes Night, paints them alike, and
+  the build holds the two together (`src/lib/themed.ts`).
 - **Line numbers are drawn, not written.** `numberLines` in
   `site/src/lib/highlight.ts` puts each line of a slice in a span, and a CSS
   counter starting at `--from` draws the number in front of it, so a copy takes
@@ -1575,11 +1599,11 @@ directory, and it is done in one place.
 |---|---|
 | `src/lib/repo.ts` | finds the repository root by walking up from the working directory to the directory holding `examples/README.md`, `spec/heroes-spec.md` and `CLAUDE.md` together, and reads bytes from there. The only module that reads outside `src/`, and it writes down every path it reads for `triggers.ts` |
 | `src/lib/triggers.ts` | holds `.github/workflows/deploy-site.yml`'s `paths:` to the build's reads, at the end of the build: every read under a path the workflow names, every path it names read. Two shapes only, an exact path and `dir/**`; any other is refused rather than guessed |
-| `src/lib/tables.ts` | parses the keyword table out of `compiler/keywords.hero`, the type words out of `spec/heroes-spec.md` § Types, the foreign words out of `compiler/foreign_words.hero`, the bidirectional controls out of `compiler/shown_char.hero`, and the number and character rules out of the editor's grammar, with a floor and a shape assertion on each, so the site holds no copy of the language |
+| `src/lib/tables.ts` | parses the keyword table out of `compiler/keywords.hero`, the type words out of `spec/heroes-spec.md` § Types, the built-ins out of `compiler/inventory.hero`'s `NAMES`, the keywords that are values out of the spec's `Primary` production, the foreign words out of `compiler/foreign_words.hero`, the bidirectional controls out of `compiler/shown_char.hero`, and the number and character rules out of the editor's grammar, with a floor and a shape assertion on each, so the site holds no copy of the language |
 | `src/lib/markdown.ts` | the specification page's colouring, and `assertVerbatim`: take the text back out of the HTML and compare it with what went in, so the one page whose argument is byte fidelity cannot ship a colouring that moved a byte. Four accents, the stylesheet's own: a heading takes the keyword red, a code span or fence the literal gold, a table's pipes and rules the dim, and `**bold**` is bold with its asterisks kept, because the page shows the source a reader pastes |
 | `src/lib/chain.ts` | the chain, read out of `ROADMAP.md` § The chain, with four assertions because a parse that quietly reads nothing renders an empty table: sixty rows at least, forty closed at least, at most one `**OPEN**`, and no gap in the numbering. **The trailing `|` is optional and that is the hole it fell into first**: nine of the seventy rows do not carry one, markdown renders a row either way, and a reader that demanded it read nine milestones fewer in silence |
 | `src/lib/highlight.ts` | the tokenizer, a reading of `compiler/lex/scan.hero`, `number.hero` and `literals.hero`, plus `assertRoundTrip`: strip the spans, decode the three entities, and the source must come back byte for byte |
-| `src/lib/lexed.ts` | holds the tokenizer to `heroes lex` at every build: every program it colours token for token, the `spec` suite's literal forms read out of `literal_forms`, every escape a string can be written with, and every word of the four tables where only a name can stand; refuses the build where the compiler is missing, with the command that makes it |
+| `src/lib/lexed.ts` | holds the tokenizer to `heroes lex` at every build: every program it colours token for token, the `spec` suite's literal forms read out of `literal_forms`, every escape a string can be written with, and every word of the five tables where only a name can stand; refuses the build where the compiler is missing, with the command that makes it |
 | `src/lib/themed.ts` | holds the editor's grammar and its theme, Heroes Night, to the tokenizer at every build: the grammar run through `vscode-textmate` and `vscode-oniguruma` as VS Code runs it, every character's colour, weight and slant compared with the site's, read from `public/style.css`, over what `lexed.ts` holds that the lexer reads |
 | `src/lib/expectation.ts` | the JavaScript twin of `tests/harness/expectation.hero`. The harness's ending marker never reaches a reader: `!exit: 1` renders as an exit status |
 | `src/lib/fingerprint.ts` | sha256 per file, then sha256 of the manifest in `shasum`'s own line format, and the one command that reproduces it |

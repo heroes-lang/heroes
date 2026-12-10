@@ -1296,18 +1296,22 @@ pre.lines .l::before {
 
 /* The syntax, coloured in markup by the build (`site/src/lib/highlight.ts`),
    whose token classes are the lexer's own tables: the cover's light slate for
-   the words the language reserves, lavender for its types, peach for
-   literals, a muted italic for comments, the name a declaration gives bold in
-   the brightest ink, the sun for a hole, and a wavy sun line under what the
-   lexer refuses, never a background, so it copies as it is. A user's own type
-   is not coloured: that would be a guess from a capital letter. Heroes Night,
-   the editor's theme, paints the same tokens the same way, and the build
-   holds the two together (`site/src/lib/themed.ts`). */
+   the words the language reserves, and in italic for a built-in called by its
+   name, lavender for its types, peach for literals, `true`, `false` and
+   `nullptr` among them, a muted italic for comments, the name a declaration
+   gives bold in the brightest ink, the sun for a hole, the sun upright and
+   bold for the marks of mutation, `@` and `@=`, and a wavy sun line under what
+   the lexer refuses, never a background, so it copies as it is. A user's own
+   type is not coloured: that would be a guess from a capital letter. Heroes
+   Night, the editor's theme, paints the same tokens the same way, and the
+   build holds the two together (`site/src/lib/themed.ts`). */
 pre .c { color: var(--code-remark); font-style: italic; }
 pre .k { color: var(--slate-lt); }
+pre .f { color: var(--slate-lt); font-style: italic; }
 pre .t { color: var(--lavender); }
 pre .s, pre .n { color: var(--peach); }
 pre .h { color: var(--sun); font-style: italic; }
+pre .m { color: var(--sun); font-weight: 700; }
 pre .d { font-weight: 700; color: var(--code-bright); }
 pre .e { font-weight: 700; color: var(--peach); }
 pre .x { text-decoration: underline wavy var(--sun); text-decoration-skip-ink: none; text-underline-offset: .2em; }

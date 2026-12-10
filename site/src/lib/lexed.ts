@@ -30,10 +30,18 @@
  *   `e` where the lexer reads it and `x` where it refuses it. This is where the
  *   editor's grammar is looser than the lexer (measured 2026-10-24, `\u{e9}`
  *   painted an escape and refused), and the site is not.
- * - **Every word of the four tables where a name stands**, since 2026-12-09:
- *   each keyword, word of another language, type word and contextual word
- *   written after a dot, after `::` and before `(`, lexed, and painted as the
- *   lexer reads it there, a keyword `k`, a refusal `x` and a name plain.
+ * - **Every word of the five tables where a name stands**, since 2026-12-09:
+ *   each keyword, word of another language, type word, contextual word and,
+ *   since 2026-12-10, built-in, written after a dot, after `::` and before
+ *   `(`, lexed, and painted as the lexer reads it there, a keyword `k`, a
+ *   refusal `x` and a name plain, but a built-in called by its bare name `f`
+ *   and each keyword in its own class wherever it stands (`keywordClass`).
+ *
+ * The lexer reads four keywords as words that are something else to a reader,
+ * and the site paints each as that (the author's *3a* and *2a* of
+ * 2026-12-10): `true`, `false` and `nullptr` as values, `n`, and `fail` as the
+ * built-in it names, `f`. `@` and `@=` are punctuation to the lexer and the
+ * marks of mutation here, `m` (*4a*), each one token as the lexer's is.
  *
  * WHAT IT CANNOT SEE: where a contextual word is a mark and where a name. The
  * lexer reads `lent`, `owned` or `as` as a word in either place and the parser
@@ -53,7 +61,7 @@ import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { absolute, readText, recordRead, repoRoot, walk } from './repo.ts';
 import { tokenize, type Token, type TokenKind } from './highlight.ts';
-import { bidiControls, contextual, foreignWords, keywords, typeWords } from './tables.ts';
+import { bidiControls, builtins, contextual, foreignWords, keywords, typeWords, valueWords } from './tables.ts';
 
 const COMPILER = 'heroes';
 const SPEC_SUITE = 'tests/harness/suite_spec.hero';
@@ -115,11 +123,17 @@ function ask(path: string, words: string[]): Asked {
 
 const CLASSED = (kind: string) =>
   kind === 'comment' || kind.startsWith('kw_') || kind === 'ident' || kind === 'int' || kind === 'float' ||
-  kind === 'str' || kind === 'char' || kind === 'str_piece' || kind === 'hole';
+  kind === 'str' || kind === 'char' || kind === 'str_piece' || kind === 'hole' || kind === 'at' || kind === 'at_eq';
+
+/** The class a keyword is painted in, wherever it stands: a value `n`, a built-in `f`, else `k`. */
+function keywordClass(word: string): TokenKind {
+  return valueWords().has(word) ? 'n' : builtins().has(word) ? 'f' : 'k';
+}
 
 function takes(kind: string, ours: TokenKind, text: string): boolean {
   if (kind === 'comment') return ours === 'c';
-  if (kind.startsWith('kw_')) return ours === 'k';
+  if (kind.startsWith('kw_')) return ours === keywordClass(text);
+  if (kind === 'at' || kind === 'at_eq') return ours === 'm';
   if (kind === 'int' || kind === 'float') return ours === 'n';
   if (kind === 'str' || kind === 'char' || kind === 'str_piece') return ours === 's';
   if (kind === 'hole') return ours === 'h';
@@ -127,6 +141,7 @@ function takes(kind: string, ours: TokenKind, text: string): boolean {
   // painted as one of the parser's, each only for a word of its own table.
   if (ours === 'ident' || ours === 'd') return true;
   if (ours === 't') return typeWords().has(text);
+  if (ours === 'f') return builtins().has(text);
   if (ours === 'k') return contextual().has(text);
   return false;
 }
@@ -367,16 +382,16 @@ export interface Placed {
 }
 
 /**
- * Every word of the four tables written where only a name can stand, as a
+ * Every word of the five tables written where only a name can stand, as a
  * member after a dot and after `::` and as a function's name before `(`,
  * generated rather than listed: the site leaves a member and a callee plain,
- * and that holds only of a word the lexer reads as a name. Until 2026-12-09 it
- * painted `x.match` and `x.null` plain, a keyword and a refusal to the lexer,
- * and `u16(n)` as a type, and no program it colours holds the first two, so
- * nothing could see them.
+ * and that holds only of a word the lexer reads as a name, a built-in called
+ * by its bare name aside. Until 2026-12-09 it painted `x.match` and `x.null`
+ * plain, a keyword and a refusal to the lexer, and `u16(n)` as a type, and no
+ * program it colours holds the first two, so nothing could see them.
  */
 export function placedWords(): Placed[] {
-  const words = new Set([...keywords(), ...foreignWords(), ...typeWords(), ...contextual()]);
+  const words = new Set([...keywords(), ...foreignWords(), ...typeWords(), ...contextual(), ...builtins()]);
   const out: Placed[] = [];
   for (const word of [...words].sort()) for (const place of ['.', '::', '('] as const) out.push({ word, place });
   return out;
@@ -397,7 +412,8 @@ function placedParting(placed: Placed, asked: Asked, program: string, at: number
   const lexed = (JSON.parse(asked.out) as LexToken[]).find((one) => one.line === 2 && one.text === placed.word);
   if (lexed === undefined) return `${what}: the lexer reads no token \`${placed.word}\` there`;
   if (lexed.kind !== 'ident' && !lexed.kind.startsWith('kw_')) return `${what}: the lexer reads ${lexed.kind}, which this check does not know`;
-  const want: TokenKind = lexed.kind === 'ident' ? 'ident' : 'k';
+  const want: TokenKind =
+    lexed.kind !== 'ident' ? keywordClass(placed.word) : placed.place === '(' && builtins().has(placed.word) ? 'f' : 'ident';
   return start === at && token.text === placed.word && token.kind === want ? '' : `${what}: the lexer reads ${lexed.kind}, and the site paints ${said(token)}`;
 }
 

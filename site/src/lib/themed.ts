@@ -32,7 +32,7 @@
  *   `lexed.ts`'s generated list the site paints as an escape (which `lexed.ts`
  *   holds to the lexer in the same build), each in the program `lexed.ts`
  *   lexes it in.
- * - **Every word of the four tables where a name stands**, `lexed.ts`'s
+ * - **Every word of the five tables where a name stands**, `lexed.ts`'s
  *   `placedWords`: each written after a dot, after `::` and called, where a
  *   colourer is likeliest to guess.
  *
