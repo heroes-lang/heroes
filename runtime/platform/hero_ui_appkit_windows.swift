@@ -20,6 +20,14 @@
  * Written from Apple's AppKit documentation; no other library's source.
  */
 
+// The oldest macOS this member compiles for: 14.0
+// Read by `heroes build` (`compiler/cli/swift_floor.hero`) and held to
+// `swiftc` by the net (`tests/harness/swift_floor.hero`), defect 3220. Below
+// 14.0 `swiftc` refuses `NSApplication.activate()`. Not guarded: `hero_ui.c`
+// reaches this member and `hero_ui_appkit.swift` together, which needs 14.0
+// for a call with no earlier form, so a fallback here would be code compiled
+// for a floor no program could be built at, and run by none.
+
 import AppKit
 
 // The kinds of failure, `hero_ui.h`'s numbers.

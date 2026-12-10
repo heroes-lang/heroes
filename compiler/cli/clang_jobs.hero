@@ -313,6 +313,7 @@ constant SWIFT_WORDS: [str]
         "-O"
         "-gline-tables-only"
         "-sanitize=address"
+        "-target"
         "-sdk"
         "-emit-object"
         "-module-name"

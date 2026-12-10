@@ -37,6 +37,7 @@ use cli/process
 use cli/runtime_key
 use cli/strings
 use cli/supplied
+use cli/swift_floor
 use cli/toolchain
 use emit/externs as emit_externs
 use module/reading
@@ -70,6 +71,14 @@ function for_build(t: toolchain.Toolchain, level: str, sanitize: bool, s: source
     if !links || !layer_header.declared(decls)
         return ok(unlinked)
     swift = reached(t, named: headers_of(s, decls))?
+
+    # Told before any member compiles, the build's one error: a member reached
+    # that needs a newer macOS than the build is for, named with the macOS it
+    # needs, never `swiftc`'s refusal told as the machine's (defect 3220).
+    above = swift_floor.above(t, named: swift)?
+
+    if above.len() > 0
+        return fail(code: "failed", msg: swift_floor.told(s, answer: t.asked_answer, rows: above))
     made = layer.archive(t, level: level, sanitize: sanitize, swift: swift)
 
     match made

@@ -62,6 +62,13 @@
 #    program whose groups say `layer` was refused on Windows.
 #    `tests/harness/layer_compiles.hero` carries it.
 #
+# 8. Every member written in Swift compiles for the oldest macOS it says it
+#    needs, says no older one than `swiftc` refuses below, and compiles for
+#    the floor this machine builds at (defect 3220): `heroes build` hands
+#    `swiftc` the floor clang reads for the build and refuses, in words of
+#    its own, a program reaching a member for an older floor than its line
+#    says. `tests/harness/swift_floor.hero` carries it.
+#
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
 # *"the first check is free (WNOHANG, no sleep at all)"* — an English
@@ -75,6 +82,7 @@ use layer_compiles
 use report
 use shell
 use strings
+use swift_floor
 
 constant RUNTIME: str
     "runtime"
@@ -581,6 +589,7 @@ function run_all(scratch: str) -> report.Report?
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
     keep_cups(@r, scratch: scratch)
+    swift_floor.keep_floors(@r, scratch: scratch, files: files, runtime: RUNTIME, layer: LAYER)
     layer_compiles.keep_compiles(
         @r,
         scratch: scratch,

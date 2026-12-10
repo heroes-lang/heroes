@@ -448,7 +448,14 @@ private func ippOrientation(_ pm: PMOrientation) -> Int64 {
     return out
 }
 
-/* The `count` bytes at `bytes` as text, or nil where they are no UTF-8. */
+/* The `count` bytes at `bytes` as text, or nil where they are no UTF-8.
+ * Read with every ill-formed sequence replaced, then held to the bytes:
+ * a replacement is itself well-formed and never the bytes it replaced, so
+ * the two are the same bytes exactly where the bytes are UTF-8. Not
+ * `String(validating:as:)`, which is macOS 15.0's and would make this
+ * member refuse an older floor (defect 3220); measured the same verdict and
+ * the same text on 20,403,904 sequences, every one of up to three bytes
+ * among them (lane tc-swift, 2026-12-10). */
 private func text(_ bytes: UnsafePointer<UInt8>?, _ count: Int64) -> String? {
     guard count > 0 else {
         return ""
@@ -456,7 +463,9 @@ private func text(_ bytes: UnsafePointer<UInt8>?, _ count: Int64) -> String? {
     guard let bytes = bytes else {
         return nil
     }
-    return String(validating: UnsafeBufferPointer(start: bytes, count: Int(count)), as: UTF8.self)
+    let given = UnsafeBufferPointer(start: bytes, count: Int(count))
+    let read = String(decoding: given, as: UTF8.self)
+    return read.utf8.elementsEqual(given) ? read : nil
 }
 
 @c

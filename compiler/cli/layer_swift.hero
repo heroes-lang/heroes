@@ -40,10 +40,17 @@
 # standing concern of panel 253, measured then only in Objective-C because
 # `@_cdecl` printed inside that guard; `@c` prints outside it).
 #
+# **FOR THE MACOS CLANG COMPILES FOR.** `swiftc` reads neither
+# `MACOSX_DEPLOYMENT_TARGET` nor the SDK's version, so it is handed the floor
+# clang's answer names, `-target <arch>-apple-macosx<floor>`
+# (`cli/swift_floor.hero`), and the Swift objects keep the floor the C
+# objects and the link keep; until defect 3220 it was handed none, and they
+# kept the host's.
+#
 # **WHAT THE KEY HOLDS.** The members compiled and their words
-# (`key_text`); the SDK, through clang's answer; and every file the compile
-# read, its dependency listing's rows, which the record vouches for at every
-# warm build (`cli/deps.hero`).
+# (`key_text`), the target among them; the SDK, through clang's answer; and
+# every file the compile read, its dependency listing's rows, which the
+# record vouches for at every warm build (`cli/deps.hero`).
 # Not `swiftc --version`'s answer: asked at every build it would cost 0.2 s
 # (measured), and a toolchain upgraded in place replaces the prebuilt modules
 # its rows name.
@@ -66,6 +73,8 @@ use cli/publish
 use cli/read_back
 use cli/strings
 use cli/supplied_kept
+use cli/swift_floor
+use cli/swift_runtime
 use cli/toolchain
 
 # The Swift members this target's layer compiles: none where the target is
@@ -78,19 +87,21 @@ function members(t: toolchain.Toolchain) -> [str]?
     return frozen.swift_members(overlay: t.frozen, runtime: t.runtime)
 
 # What the Swift members `named` add to the layer's key: their names and
-# words, "" where none is compiled, so an archive of the C members alone keys
-# alike on every target.
-function key_text(named: [str], level: str, sanitize: bool) -> str
+# words, the target clang's `answer` names among them (`swift_floor.target`),
+# "" where none is compiled, so an archive of the C members alone keys alike
+# on every target.
+function key_text(named: [str], level: str, sanitize: bool, answer: str) -> str
     if named.len() == 0
         return ""
-    return "|swift:" + named.join(",") + "|" + words(level: level, sanitize: sanitize).join(" ")
+    return "|swift:" + named.join(",") + "|" + words(level: level, sanitize: sanitize, target: swift_floor.target(answer)).join(" ")
 
 # The words a member compiles with at `level`: unoptimised with its
 # variables' debug information at `-O0`, as `flags.debug_words` gives the C
 # members, optimised with line tables above it, and AddressSanitizer under
 # `--sanitize`, which Swift objects share with the C ones (Swift has no
-# UndefinedBehaviorSanitizer; its own checks trap).
-function words(level: str, sanitize: bool) -> [str]
+# UndefinedBehaviorSanitizer; its own checks trap); and for `target`, the
+# macOS clang compiles for (`swift_floor.target`), none where it is "".
+function words(level: str, sanitize: bool, target: str) -> [str]
     out: [str] @= ["-parse-as-library"]
 
     if level == "-O0"
@@ -100,6 +111,9 @@ function words(level: str, sanitize: bool) -> [str]
 
     if sanitize
         out @ out.push("-sanitize=address")
+
+    if target.len() > 0
+        out @ out.push("-target").push(target)
     return out
 
 # A Swift member's name, its folder and `.swift` left out.
@@ -152,11 +166,13 @@ function json_text(text: str) -> str
 # What the members came to: each object, in the members' order, the rows of
 # every file their compiles read, and what each needs from outside it, as
 # `<member>\t<name>` (`supplied_kept.alone_needs`, defect 2489), so the names
-# a Swift member calls are judged as a C member's are.
+# a Swift member calls are judged as a C member's are; and the words a link
+# of those objects carries beside the archive (`swift_runtime.link_words`).
 record Built
     objects: [str]
     rows: [str]
     needs: [str]
+    search: [str]
 
 # Every Swift member of `named` compiled at `level`, each object at
 # `<stem>-<name>.o` and archived by its second name `<folder>/<name>.o`, its
@@ -164,13 +180,22 @@ record Built
 # nothing where `named` holds none. A member `swiftc` refuses, or whose
 # header disagrees with its Swift, is the member's refusal, told as the
 # machine's (`cli/layer_refused.hero`, panel 266's R2); no `swiftc` on this
-# Mac is the machine's too.
+# Mac is the machine's too. No member is compiled for no floor: where clang's
+# answer names none, the build fails saying so (defect 3220).
 function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, level: str, sanitize: bool, @memo: {str: str}) -> Built?
-    built: Built @= Built(objects: [], rows: [], needs: [])
+    built: Built @= Built(objects: [], rows: [], needs: [], search: [])
 
     if named.len() == 0
         return ok(built)
+    target = swift_floor.target(t.asked_answer)
+
+    if target == ""
+        return fail(
+            code: "failed",
+            msg: "the platform layer's members written in Swift are compiled for the macOS clang compiles for, and clang's answer names none (`" + swift_floor.triple(t.asked_answer) + "`)"
+        )
     located()?
+    built.search @ swift_runtime.link_words(target: target, folder: folder)?
 
     for member in named
         name = name_of(member)
@@ -196,7 +221,7 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
                 more: ["-emit-object", "-module-name", name]
             )
         )
-        line @ strings.with_all(list: line, more: words(level: level, sanitize: sanitize))
+        line @ strings.with_all(list: line, more: words(level: level, sanitize: sanitize, target: target))
         line @ strings.with_all(
             list: line,
             more: [
@@ -298,16 +323,16 @@ function held(t: toolchain.Toolchain, member: str, level: str, sanitize: bool, f
 test "a Swift member's name, its words at each level, and the key of a target that compiles none (panel 253's R3)"
     assert name_of("runtime/platform/hero_crypto_cryptokit.swift") == "hero_crypto_cryptokit"
     assert name_of("x.swift") == "x"
-    assert words(level: "-O0", sanitize: false) == ["-parse-as-library", "-Onone", "-g"]
-    assert words(level: "-O2", sanitize: true) == ["-parse-as-library", "-O", "-gline-tables-only", "-sanitize=address"]
+    assert words(level: "-O0", sanitize: false, target: "") == ["-parse-as-library", "-Onone", "-g"]
+    assert words(level: "-O2", sanitize: true, target: "") == ["-parse-as-library", "-O", "-gline-tables-only", "-sanitize=address"]
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     t.target @ "aarch64-unknown-linux-gnu"
     assert members(t).must().len() == 0
     none: [str] = []
-    assert key_text(none, level: "-O0", sanitize: false) == ""
+    assert key_text(none, level: "-O0", sanitize: false, answer: "\"-triple\" \"arm64-apple-macosx14.0.0\"") == ""
     t.target @ "arm64-apple-darwin27.2.0"
     assert members(t).must().len() >= 1
-    assert key_text(["runtime/platform/a.swift"], level: "-O0", sanitize: false) == "|swift:runtime/platform/a.swift|-parse-as-library -Onone -g"
+    assert key_text(["runtime/platform/a.swift"], level: "-O0", sanitize: false, answer: "") == "|swift:runtime/platform/a.swift|-parse-as-library -Onone -g"
 
 test "the SDK is read from clang's answer, its escapes undone, and none where it names none (panel 253's R3)"
     assert sysroot("\"-cc1\" \"-isysroot\" \"/Applications/X.app/MacOSX.sdk\" \"-v\"") == "/Applications/X.app/MacOSX.sdk"
@@ -318,3 +343,16 @@ test "the SDK is read from clang's answer, its escapes undone, and none where it
 test "a path is written as JSON's string (panel 253's R3)"
     assert json_text("/a/b.swift") == "\"/a/b.swift\""
     assert json_text("a\"b\\c") == "\"a\\\"b\\\\c\""
+
+# Defect 3220: `swiftc` read neither `MACOSX_DEPLOYMENT_TARGET` nor the SDK's
+# version and compiled for the host's macOS, so its words carry the floor
+# clang's answer names, and the key with them: an archive of the members for
+# one floor is never served to a build for another.
+test "a Swift member is compiled for the macOS clang compiles for, and its key names that floor (defect 3220)"
+    answer = "\"-cc1\" \"-triple\" \"arm64-apple-macosx13.0.0\""
+    at13 = swift_floor.target(answer)
+    assert words(level: "-O0", sanitize: false, target: at13) == ["-parse-as-library", "-Onone", "-g", "-target", "arm64-apple-macosx13.0.0"]
+    assert words(level: "-O2", sanitize: true, target: "arm64-apple-macosx14.0") == ["-parse-as-library", "-O", "-gline-tables-only", "-sanitize=address", "-target", "arm64-apple-macosx14.0"]
+    one = ["runtime/platform/a.swift"]
+    assert key_text(one, level: "-O0", sanitize: false, answer: answer) == "|swift:runtime/platform/a.swift|-parse-as-library -Onone -g -target arm64-apple-macosx13.0.0"
+    assert key_text(one, level: "-O0", sanitize: false, answer: answer) != key_text(one, level: "-O0", sanitize: false, answer: "\"-triple\" \"arm64-apple-macosx14.0.0\"")
