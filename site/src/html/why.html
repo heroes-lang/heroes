@@ -17,7 +17,7 @@
     language, even if each program costs more tokens to write.
   </blockquote>
   <p>
-    One part of the thesis has been put to the test: plausible mistakes go into working programs and the ones the compiler catches are counted, then the same programs are checked again with the rules specific to Heroes turned off, and the comparison measures the effect of those checks. The total saving in tokens, the pieces of text a model reads and generates, is still to be measured. <a href="/docs/errors/#measured">The test results&nbsp;&rarr;</a> <a href="/why/measured/">What is measured, what was written down before measuring, and what is not known yet&nbsp;&rarr;</a>
+    The test introduces mistakes into working programs to see which ones get past the compiler. Repeating it with the Heroes-specific checks switched off shows which rules make a difference. The total cost in tokens, the pieces of text a model reads and generates, remains an open question. <a href="/docs/errors/#measured">Which mistakes get caught&nbsp;&rarr;</a> <a href="/why/measured/">The experiment and its results&nbsp;&rarr;</a>
   </p>
 
   <h2>Why avoiding errors can save tokens</h2>
@@ -48,7 +48,7 @@ graphics, audio, terminal  →  SDL, raylib, ncurses</code></pre>
     <figcaption>examples/gallery/08-ffi.hero, lines 12&ndash;15</figcaption>
   </figure>
   <p>
-    A person or model might declare a C function that does not exist. The compiler catches that too, because it checks the library&rsquo;s header:
+    Add an extra <code>t</code> to <code>sqrt</code> and the name no longer matches a function in <code>math.h</code>.
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[ffi_unknown_name]: `math.h` declares no `sqrtt` — clang read the header and could not find it</span>
   at ffi-demo.hero:2:5
@@ -71,7 +71,7 @@ graphics, audio, terminal  →  SDL, raylib, ncurses</code></pre>
 
   <h2>Why the compiler emits C</h2>
   <p>
-    Heroes translates your program into C and leaves clang to produce the executable, so on every build clang checks the C function declarations against the libraries&rsquo; headers. The first plan was to generate machine code directly, and it changed to get these checks. What decided it was checking the libraries, not a speed advantage.
+    Heroes translates your program into C and lets clang produce the executable. The project chose this route because clang can check declarations against the library headers on every build.
   </p>
 
   <h2>Seven words can begin a line</h2>
@@ -102,7 +102,7 @@ record Rect
 
   <h2>Why strings have holes</h2>
   <p>
-    A string can carry values, and an <code>f</code> before the opening quote is what turns <code>{n}</code> into the text of <code>n</code>.
+    An <code>f</code> before the opening quote lets you put a value into a string. Here <code>{n}</code> becomes the value of <code>n</code> as text.
   </p>
   <figure class="example" data-src="examples/gallery/12-interpolation.hero" data-lines="20-21">
 <pre><code>function line(at: i64, of: i64, star: Star) -&gt; str
@@ -110,7 +110,7 @@ record Rect
     <figcaption>examples/gallery/12-interpolation.hero, lines 20&ndash;21</figcaption>
   </figure>
   <p>
-    The <code>f</code> is there because a brace already had a job inside plain strings, and over two hundred of the compiler&rsquo;s own strings carried one: this way a string with holes says so at its first character, and every other string is unchanged. A hole takes any expression because listing the admitted forms cost more specification tokens than admitting them all, and the count decided. What a hole may hold, what <code>{{</code> writes, and what the compiler says to a hole with no text are in the chapter. <a href="/docs/strings/">Strings, holes included&nbsp;&rarr;</a> <a href="/examples/gallery/12-interpolation/">The whole example&nbsp;&rarr;</a>
+    The braces can hold any expression. To print an opening brace in an <code>f</code> string, write <code>{{</code>. <a href="/docs/strings/">The rules for strings&nbsp;&rarr;</a> <a href="/examples/gallery/12-interpolation/">The full example&nbsp;&rarr;</a>
   </p>
 
   <h2>The language rules <span class="nod">&middot; <a href="/about/thanks/#fashion">fashion</a></span></h2>
@@ -136,9 +136,6 @@ record Rect
   </ul>
 
   <h2 id="bad-at">What Heroes is bad at</h2>
-  <p>
-    Each one is a choice, and this is what it costs.
-  </p>
   <ul class="pillars">
     <li><b>Heroes imposes no standard library.</b> The built-ins are one line of the
     specification: printing, length, <code>push</code>, <code>slice</code>,
@@ -206,7 +203,7 @@ record Rect
 
   <h2>Common questions <span class="nod">&middot; <a href="/about/thanks/#quicksand-avoided">quicksand, avoided</a></span></h2>
   <p>
-    Why no null, why named arguments, why every assignment is a copy, how fast it is, what it costs, whether to trust a compiler an AI writes: the questions people ask before trying Heroes have a page of their own, each answered in a few lines. <a href="/why/faq/">Common questions&nbsp;&rarr;</a>
+    The <a href="/why/faq/">FAQ</a> has short answers about named arguments, value copies, speed and how the compiler is tested.
   </p>
 
   <p class="next away">

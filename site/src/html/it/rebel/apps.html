@@ -4,22 +4,22 @@
     <h1 class="page">Le applicazioni scritte con Rebel</h1>
   </div>
   <p class="lede">
-    {{rebelApplications}} programmi che qualcuno userebbe davvero, più di {{rebelApplicationLinesK}}k righe di Heroes scritte con Rebel. Molti fanno lo stesso genere di lavoro di uno strumento noto: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch.
+    {{rebelApplications}} applicazioni scritte con Rebel, per più di {{rebelApplicationLinesK}}k righe di Heroes. Trovi un database ispirato a SQLite, un sistema di controllo di versione sul modello di git e servizi di rete.
   </p>
   <p>
-    Ognuno ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano. I server con cui parla sono sostituti che il programma si porta dietro, quindi niente esce dalla macchina e non si paga niente. Dove una scheda nomina uno strumento noto, il programma fa lo stesso genere di lavoro con codice suo; non dice di essere compatibile con quello strumento. Ognuno è un progetto con il suo catalogo, il file accanto al programma che dice quali pacchetti usa.
+    Ogni scheda rimanda al codice, ai pacchetti usati e a una demo che puoi eseguire sul tuo computer. I test confrontano il risultato con la registrazione ogni volta che cambia Rebel o l&rsquo;applicazione. Le demo usano servizi locali, anche quando il programma normalmente contatterebbe un server esterno. Il nome di uno strumento noto indica a che cosa serve il programma, senza implicare compatibilità.
   </p>
 
 {{applications}}
 
   <p>
-    Accanto a queste, <a href="/it/examples/#rebel-twins">i gemelli</a> sono programmi di <code>examples/</code> riscritti con Rebel, che stampano byte per byte quello che stampa l&rsquo;originale.
+    Nei <a href="/it/examples/#rebel-twins">gemelli</a> puoi confrontare la versione con Rebel e quella in <code>examples/</code>. Entrambe producono lo stesso risultato, byte per byte.
   </p>
 
   <p class="next away">
-    <a href="/it/rebel/packages/">I pacchetti che usano, livello per livello</a>. <a href="/it/rebel/">Che cos&rsquo;è Rebel e come la prende un programma</a>.
+    <a href="/it/rebel/packages/">Sfoglia i pacchetti</a> o scopri <a href="/it/rebel/">come usare Rebel nel tuo progetto</a>.
   </p>
 
   <footer>
-    <p>L&rsquo;elenco viene dalle cartelle di <code>rebel/examples/</code> che tengono la registrazione della propria demo, <code>main.expected</code>, lette quando il sito viene generato. Ogni riga è la prima frase della pagina del programma, e i conti vengono dal suo codice, dal suo catalogo e dalle piattaforme che il suo file <code>main.skips</code> nomina.</p>
+    <p>Il catalogo raccoglie i progetti in <code>rebel/examples/</code> con una demo registrata in <code>main.expected</code>. Le eventuali limitazioni di piattaforma sono in <code>main.skips</code>.</p>
   </footer>

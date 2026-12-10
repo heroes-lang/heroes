@@ -4,7 +4,7 @@
     <h1 class="page">Misurato</h1>
   </div>
   <p class="lede">
-    La tesi del progetto, messa alla prova in pubblico: che cosa è stato misurato, che cosa è stato scritto prima di misurare e che cosa ha trovato il primo giro sui compiti sigillati. Ogni numero di questa pagina è copiato dal file del repository che lo ha misurato, e quel file è nominato accanto.
+    Il primo esperimento ha dato un risultato inconcludente. Qui puoi confrontare la previsione pubblicata prima della prova con i programmi che i modelli sono riusciti a scrivere.
   </p>
 
   <ul class="pillars">
@@ -159,15 +159,12 @@ a4e09e061130af837a1ed66d61cf247fb10afe4a</code></pre>
     <li><b>Senza la specifica, nessun modello ha scritto un programma che girasse giusto.</b> 0 verdi su 270, ogni modello e ogni braccio, con cinque tentativi e ogni volta i messaggi del compilatore; per ogni modello e braccio, trenta tentativi, l&rsquo;intervallo probabile va ancora da 0,0 a 11,4%, perché trenta tentativi senza un successo non dimostrano un tasso pari a zero. Le prime risposte hanno scritto il <code>main</code> di qualche altro linguaggio (Sonnet 5.5 ha scritto <code>def main</code> 26 volte su 30), e cinque delle trenta prime risposte di Opus 5.5 dicevano che il linguaggio era loro sconosciuto. Un programma è arrivato in fondo stampando una risposta sbagliata, solo nel braccio di controllo, e il resoconto lo chiama un aneddoto, non un tasso. Quindi le righe qui sopra misurano quello che la specifica insegna, a partire da niente che i modelli si portassero dietro.</li>
   </ul>
   <p>
-    Letto come lo legge il resoconto: pari è quello che dieci compiti possono dire. Questi compiti non sono stati scritti per invitare a uno sbaglio; è nei compiti sigillati, ognuno una trappola, che una differenza potrebbe vedersi. La preregistrazione dice la stessa cosa di sé, nelle ultime righe citate sopra.
-  </p>
-  <p>
     <b>Il collaudo è stato fatto due volte.</b> <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/049-the-trial-on-the-assistants-ten-tasks-the-strict-arm-pays-at-turn-one-is-level-by-turn-two-and-no-arm-failed-silently.md">Il resoconto del primo</a> dice, nelle correzioni scritte sotto, che ogni prima richiesta era andata a Haiku 5.5, qualunque modello nominasse: un difetto dello strumento, trovato quando una regola che verifica che ogni risposta venga dal modello nominato nella sua richiesta ha fermato un giro successivo. Il collaudo è stato rifatto con ogni modello nominato, e i numeri qui sopra sono quelli del <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/050-the-trial-asked-again-with-every-model-named-level-by-turn-three-through-the-api-and-through-claude-p-and-without-the-specification-no-model-wrote-a-program-that-ran-right.md">secondo</a>.
   </p>
 
   <h2 id="first-run">Il primo giro sui compiti sigillati</h2>
   <p>
-    Con le regole e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi, e ogni programma riuscito in un modo è riuscito anche nell&rsquo;altro. Letto contro la previsione qui sopra, quella che c&rsquo;era prima del giro, questo risultato è non conclusivo: il giro non sa dire se le regole aiutano. Un risultato non conclusivo si pubblica come non conclusivo, e questa pagina lo pubblica così. Sulla misura fissata prima, Claude Sonnet 5.5 con la specifica nel prompt, 116 programmi su 120 erano verdi entro il terzo tentativo in ciascun braccio: +0,0 punti, e l&rsquo;intervallo chiesto dalla preregistrazione va da +0,0 a +0,0, perché nessuna delle 120 coppie è stata in disaccordo.
+    Con la specifica nel prompt, Claude Sonnet 5.5 ha risolto 116 compiti su 120 entro il terzo tentativo. Sono gli stessi 116 con i controlli di Heroes attivi e disattivati. La differenza è di +0,0 punti e anche i due estremi dell&rsquo;intervallo previsto dal protocollo sono +0,0. Secondo il criterio fissato prima della prova, il risultato è inconcludente.
   </p>
   <figure class="example record" data-src="docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md" data-lines="42-44">
 <pre><code>| model | pairs | strict green@3 | control green@3 | difference | bootstrap 95% | discordant |

@@ -4,12 +4,12 @@
     <span class="nod">· <a href="/it/about/thanks/#a-new-career-in-a-new-town">a new career in a new town</a></span>
   </div>
   <p class="lede">
-    Come verificare che il compilatore compili sé stesso, come si valutano le modifiche al linguaggio e quali sono i venti principi stampati da <code>heroes this</code>. <a href="/it/log/">Il diario di costruzione</a>, una voce per ogni fase del progetto, ha una pagina sua.
+    Puoi ricostruire il compilatore sul tuo computer e verificare il risultato. Qui trovi anche i criteri con cui si decide una modifica a Heroes e i principi che stampa <code>heroes this</code>. Il <a href="/it/log/">diario del progetto</a> raccoglie le tappe in ordine cronologico.
   </p>
 
   <h2 id="self-hosted">Come verificare che compili sé stesso</h2>
   <p>
-    Il compilatore di Heroes è scritto in Heroes. Compilarlo richiede dati annidati, tabelle di nomi, ricorsione, gestione degli errori e programmi distribuiti su più file. È una prova concreta di come il linguaggio gestisce un programma complesso.
+    Il compilatore di Heroes è scritto in Heroes. Per tradurre i propri sorgenti deve leggere molti file, associare ogni nome alla sua dichiarazione e gestire gli errori. Puoi metterlo alla prova con lo stesso codice che usi per costruirlo.
   </p>
   <p>
     Il repository, l&rsquo;archivio del progetto, contiene il compilatore anche in un unico file C generato. Puoi compilarlo su un computer dove Heroes non è installato. Poi usi il compilatore ottenuto per tradurre in C i suoi stessi sorgenti e confronti i due file. Fallo su una release, la versione che il progetto ha pubblicato:
@@ -25,10 +25,10 @@ $ cmp out.c seed/heroes.c
 
 <span class="c">  oltre venti megabyte di C, e più di 250.000 righe</span></code></pre>
   <p>
-    Se i file sono identici, <code>cmp</code> non stampa nulla. Il confronto verifica che il compilatore ricostruisca lo stesso C da cui è stato compilato. Il terzo comando richiede meno di due minuti su un MacBook Air. La prova può ripeterla chiunque: il repository è aperto e i quattro comandi sono tutto quello che serve.
+    Se <code>cmp</code> termina senza stampare nulla, il compilatore ha riprodotto esattamente il C di partenza. Su un MacBook Air il terzo comando richiede meno di due minuti.
   </p>
   <p>
-    Tra una release e l&rsquo;altra il file C generato è il compilatore di un giorno precedente. Costruisce quello di oggi dai sorgenti in Heroes, e quello si riproduce identico un passo dopo, cosa che il progetto controlla a ogni modifica. <code>heroes --version</code> dice quale dei due hai: la sua seconda riga è un&rsquo;impronta dei sorgenti da cui è stato costruito.
+    Tra una release e l&rsquo;altra il file C può essere più vecchio dei sorgenti. In quel caso serve un passaggio in più per arrivare a due risultati identici. Il progetto lo verifica a ogni modifica. La seconda riga di <code>heroes --version</code> identifica i sorgenti usati per la tua versione.
   </p>
   <ul class="stats">
     <li><span class="n">{{modules}}+</span><span class="what">moduli di Heroes</span></li>
@@ -36,19 +36,10 @@ $ cmp out.c seed/heroes.c
     <li><span class="n">0</span><span class="what">TODO, FIXME o HACK nel compilatore</span></li>
     <li><span class="n">{{sittings}}+</span><span class="what">sedute di design registrate</span></li>
   </ul>
-  <p>
-    Ogni parte del compilatore è scritta in Heroes: l&rsquo;analisi delle parole e della struttura del codice, l&rsquo;associazione dei nomi alle dichiarazioni, il controllo dei tipi, la rappresentazione intermedia del programma e i suoi controlli, la gestione della memoria, la traduzione in C, le verifiche sulle librerie esterne, i messaggi d&rsquo;errore, il formattatore e i comandi.
-  </p>
 
-  <h3>Gli errori trovati compilando i propri sorgenti</h3>
+  <h3>Perché contava l&rsquo;ordine delle righe</h3>
   <p>
-    Il nuovo compilatore ha inizialmente rifiutato i propri sorgenti: segnalava, per errore, una struttura che conteneva sé stessa. L&rsquo;indagine ha individuato difetti sia nel compilatore nuovo sia in quello precedente. Uno riguardava la sottolineatura dei messaggi d&rsquo;errore, che copriva l&rsquo;annotazione usata dal test per verificarne la posizione.
-  </p>
-  <p>
-    Compilare i sorgenti del compilatore mette alla prova molte forme del linguaggio nello stesso programma. Diversi difetti avevano la stessa causa: un salto di ciclo dentro un ramo di <code>match</code> saltava l&rsquo;istruzione che aggiornava un indice gestito a mano.
-  </p>
-  <p>
-    L&rsquo;ultima differenza tra i due file riguardava l&rsquo;ordine delle righe. Nel compilatore precedente alcune liste erano già ordinate; nel nuovo serviva un ordinamento esplicito, come indicavano le note lasciate nei sorgenti. Le mappe non garantiscono un ordine. Aggiunti gli ordinamenti mancanti, i file sono diventati identici.
+    Una delle ultime differenze era facile da perdere di vista. I due compilatori scrivevano le stesse righe in un ordine diverso, perché le leggevano da una mappa. È bastato ordinarle prima di scriverle per ottenere due file identici.
   </p>
 
   <h2 id="panel">Come si valutano le modifiche al linguaggio <span class="nod">&middot; <a href="/it/about/thanks/#five-years">five years</a></span></h2>
@@ -63,43 +54,43 @@ $ cmp out.c seed/heroes.c
     <li><span class="who">Lo storico</span><span>Deve cercare sul web e citare date e fonti: un precedente senza fonte è inammissibile. Ha letto anche la storia dei linguaggi scritta dall&rsquo;autore, e la usa per sapere dove guardare, non come fonte: un libro dell&rsquo;autore di questo progetto non può fargli da prova. Dà consigli e non ha potere di veto.</span></li>
   </ul>
   <p>
-    Il panel sceglie la soluzione che ritiene più solida e completa e la sottopone all&rsquo;autore per l&rsquo;approvazione. Il lavoro prosegue in attesa della conferma. Se esiste un&rsquo;alternativa più prudente, viene registrata perché l&rsquo;autore possa valutarla. Dopo i cinque verdetti un sesto lettore, il critico di completezza, chiede che cosa nessuno ha elencato, e più di una volta la soluzione adottata è stata una via che nessun seggio aveva proposto.
+    Dopo i cinque pareri, un sesto lettore cerca le possibilità che nessuno ha considerato. Il panel propone la soluzione che ritiene più solida e ne registra le alternative. L&rsquo;autore può approvarla o rimandarla indietro. Nel frattempo il lavoro prosegue.
   </p>
   <p>
-    Ogni seduta è registrata in un file nel repository, con i materiali esaminati, i verdetti e gli eventuali veti. Le sedute sono più di centocinquanta. Ogni modifica al linguaggio richiede questa revisione. Quello che il panel ha rifiutato, e chi ha detto no, ha una pagina sua: <a href="/it/why/not/">i no di Heroes&nbsp;&rarr;</a>
+    Per ogni seduta puoi leggere nel repository la proposta, i pareri e gli eventuali veti. Alcune decisioni sono raccolte nei <a href="/it/why/not/">no di Heroes</a>, con le ragioni di chi ha detto no.
   </p>
 
   <h2 id="zen">Venti righe</h2>
   <p>
-    <code>heroes this</code> stampa questi principi, inclusi nel compilatore. Qui sono riportati in inglese per rispettare il testo originale, comprese le citazioni di una canzone.
+    Con <code>heroes this</code> puoi leggere lo Zen direttamente dal terminale. Qui lo leggi in inglese, come lo stampa il comando, con i suoi richiami a Bowie.
   </p>
   <pre lang="en"><code>The Zen of Heroes
 
  1. This language begins with a tribute to David Bowie.
- 2. It is made for language models; people can read it too.
- 3. A model may have read everything; each page must still explain itself.
- 4. What the eye can see is all there is: sound and vision.
- 5. There is one way to say each thing; every program sings in the same voice.
- 6. That way may not be obvious at first; the Starman already knows it.
- 7. The semantics are familiar; the syntax is new.
- 8. Turn and face the strange: every strange choice here is deliberate.
- 9. Nothing changes behind your back; every change signs its name.
-10. Every plausible mistake must become a compile error before the program runs.
-11. Unless you mark the gap with ???: an honest hole beats a confident guess.
-12. A compile-time error is an answer; a runtime error is an ambush.
-13. An error should tell you how to fix the program. Anything less is a complaint.
-14. Repeating a word is cheap; forgetting one can cost the whole program.
-15. The specification stays small under pressure; every word must earn its place.
-16. Crashes and leaks are bugs. Ashes to ashes: what Heroes takes, it returns.
-17. When pretty code and safe code disagree, safe code wins.
-18. There is no standard library to obey; there is a Rebel to call, or not.
-19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.
+ 2. Code written by a model should be easy for us to read.
+ 3. Any page can be the first. Make it stand on its own.
+ 4. A short spec leaves room in the prompt for the program.
+ 5. The spelling is new. The ideas should feel familiar.
+ 6. Turn and face the strange. Every odd choice needs a reason.
+ 7. Each idea deserves one clear way to write it down.
+ 8. It may take a second look, unless you're the Starman.
+ 9. Sound and vision. What you see on the page is what runs.
+10. If a call changes its argument, the call should say so.
+11. A repeated name is cheaper than two swapped arguments.
+12. Make every plausible model mistake a compile error.
+13. Write ??? for the part you haven't worked out yet.
+14. Let the compiler find the bug before your users do.
+15. An error message should tell you what to change.
+16. Ashes to ashes. Crashes and memory leaks are bugs.
+17. Never crashing in the same car. Assume C may keep a pointer.
+18. When pretty code and safe code disagree, safe code wins.
+19. Rebel is the standard library you can leave on the shelf.
 20. We can be heroes, just for one day.</code></pre>
   <p>
-    La riga 10 esprime la tesi, la 18 il vincolo iniziale, la 19 ciò che quel vincolo costa al confine con il C, e la 17 stabilisce la priorità quando due principi sono in conflitto. <a href="/it/why/">Perché il linguaggio è fatto così&nbsp;&rarr;</a>
+    Alla riga 13, <code>???</code> è codice Heroes. Puoi lasciare un punto in sospeso e chiedere al compilatore che tipo di valore si aspetta. Le <a href="/it/why/">scelte del linguaggio</a> raccontano da dove vengono questi principi.
   </p>
 
-  <h2 id="chain">Cosa è costruito, e cosa viene dopo</h2>
+  <h2 id="chain">A che punto è il progetto</h2>
   {{chain}}
   <p>
     Come ci si è arrivati, una fase alla volta, dalla più recente: <a href="/it/log/">il diario di costruzione&nbsp;&rarr;</a>
@@ -112,6 +103,6 @@ $ cmp out.c seed/heroes.c
 
   <footer>
     <p>
-    Il sistema di integrazione continua, che esegue i controlli automatici, avvia il secondo comando, la build dal file C, su tutte e quattro le piattaforme, Linux su due famiglie di processori diverse, macOS e Windows, ogni volta che vengono inviate modifiche al compilatore. Gli ultimi due comandi vengono eseguiti solo su Linux: verificano che il compilatore riproduca il proprio C, che è uguale su tutte. Decisioni, revisioni e misure sono nel <a href="https://github.com/heroes-lang/heroes">repository</a>, aperto in lettura.
+    A ogni modifica del compilatore, i test eseguono il secondo comando su tutte e quattro le piattaforme del progetto (Linux su due famiglie di processori, macOS e Windows). Gli ultimi due comandi confrontano i file C e vengono eseguiti solo su Linux. Risultati, decisioni e misure sono nel <a href="https://github.com/heroes-lang/heroes">repository</a>.
   </p>
   </footer>

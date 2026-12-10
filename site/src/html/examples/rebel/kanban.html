@@ -1,4 +1,4 @@
-<p class="tagline">A desktop kanban board in Tauri&rsquo;s shape: a web page in the system&rsquo;s own web view for its face, this program and SQLite behind it.</p>
+<p class="tagline">A desktop kanban board inspired by Tauri. The window displays a web page and the program stores the cards in SQLite.</p>
 
 <p>Its interface is a page, HTML, CSS and a script in <code>web/</code>, shown in the system&rsquo;s own web view (WebKit on macOS, WebView2 on Windows, WebKitGTK on Linux), the part of a browser that draws a page, and served from the program&rsquo;s own memory at <code>app://localhost</code>, never from a network port. Its logic is this program, which keeps the boards, their columns and their cards in SQLite. Every act of the person, a card added, dragged to another column, edited, a search or an undo, is a call from the page&rsquo;s script to the program over a bridge, and the program answers and then tells the page the board changed.</p>
 

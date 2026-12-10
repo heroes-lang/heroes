@@ -6,7 +6,7 @@
 
   <div class="notice">
     <p>
-    <b>Heroes è in beta: il linguaggio cambia ancora.</b> I cinque comandi qui sotto funzionano già oggi, e la versione che costruiscono è <code>heroes {{version}}</code>. Fino alla 1.0.0 un cambio del numero di mezzo può cambiare il linguaggio stesso, mentre un cambio dell&rsquo;ultimo numero non lo cambia mai.
+    <b>Heroes è in beta.</b> I cinque comandi qui sotto compilano <code>heroes {{version}}</code>. Fino alla 1.0.0, se cambia il numero di mezzo potresti dover aggiornare il tuo programma. Se cambia solo l&rsquo;ultimo numero, le regole del linguaggio restano le stesse.
   </p>
   </div>
 
@@ -20,19 +20,10 @@ read 42
 failed: not_a_digit (expected 0-9)
 20</code></pre>
   <p>
-    Il terzo comando richiede <b>meno di dodici secondi</b> su un MacBook Air, la
-    macchina da cui viene ogni misura di questo sito. Costruisce un compilatore
-    da un solo file C generato da Heroes, ed è per questo che
-    ti basta clang.
+    Il terzo comando usa clang per compilare il file C generato da Heroes. Richiede <b>meno di dodici secondi</b> su un MacBook Air.
   </p>
   <p>
-    Quel file C si aggiorna a ogni release, la versione che il progetto
-    pubblica, e nel frattempo solo quando serve, quindi spesso è il compilatore
-    di qualche giorno prima. Il quarto comando gli fa costruire il compilatore di
-    oggi a partire dai suoi sorgenti, scritti in Heroes, e sulla stessa
-    macchina ci mette qualche minuto. Da lì in poi ogni comando usa
-    <code>./heroes</code>, il compilatore di oggi, quello che questo sito
-    racconta.
+    Il progetto aggiorna quel file a ogni release e, tra una versione e l&rsquo;altra, solo quando serve. Per avere il compilatore che corrisponde ai sorgenti appena scaricati, esegui il quarto comando. Sullo stesso Mac richiede qualche minuto. Il risultato è <code>./heroes</code>, che userai da qui in avanti.
   </p>
   <p>
     La riga con <code>failed</code> è un risultato previsto dell&rsquo;esempio: il programma segnala un carattere che non riesce a convertire in numero. La compilazione è riuscita.
@@ -40,17 +31,11 @@ failed: not_a_digit (expected 0-9)
 
   <h2>Se non hai clang</h2>
   <p>
-    clang è un compilatore C, cioè il programma che trasforma il C in qualcosa
-    che il tuo computer esegue. A Heroes serve la versione 18 o più recente,
-    perché è la più vecchia su cui è misurato. Chiedi al tuo quale sia:
+    Clang traduce il codice C in un eseguibile. La versione più vecchia con cui il progetto verifica Heroes è la 18. Controlla quale hai installato.
   </p>
   <pre><code>$ clang --version</code></pre>
   <p>
-    Il prefisso del fornitore non conta, quindi vanno bene sia
-    <code>Apple clang version 21</code> sia <code>Debian clang version 22</code>:
-    conta solo il primo numero. Se hai già compilato Heroes,
-    <code>./heroes doctor</code> risponde alla stessa domanda e dice cosa manca
-    quando manca qualcosa.
+    Leggi il primo numero dopo <code>version</code>. Per esempio, vanno bene sia <code>Apple clang version 21</code> sia <code>Debian clang version 22</code>. Se hai già compilato Heroes, puoi controllare anche con <code>./heroes doctor</code>.
   </p>
   <p><b>macOS.</b> I Command Line Tools portano il clang di Apple:</p>
   <pre><code>$ xcode-select --install</code></pre>
@@ -64,11 +49,7 @@ failed: not_a_digit (expected 0-9)
   <pre><code>$ brew install llvm
 $ export PATH="$(brew --prefix llvm)/bin:$PATH"</code></pre>
   <p>
-    Il compilatore chiama clang per nome ogni volta che costruisce qualcosa,
-    quarto comando compreso, quindi risponde il primo clang di quell&rsquo;elenco.
-    Dopo, i cinque comandi funzionano così come sono scritti. La riga con
-    <code>export</code> vale finché resta aperta la finestra del terminale; per
-    tenerla, aggiungila al file che la tua shell legge quando parte.
+    Heroes usa il primo clang che trova nel <code>PATH</code>, anche per il quarto comando della guida. La riga <code>export</code> vale per questa sessione del terminale. Per usarla anche nelle successive, aggiungila al file di avvio della tua shell.
   </p>
   <p><b>Debian e Ubuntu.</b></p>
   <pre><code>$ sudo apt install clang</code></pre>
@@ -80,10 +61,7 @@ $ export PATH="$(brew --prefix llvm)/bin:$PATH"</code></pre>
   <p><b>Windows.</b></p>
   <pre><code>$ winget install LLVM.LLVM</code></pre>
   <p>
-    Su Windows le due righe di compilazione cambiano in due punti: la prima
-    vuole <b>un flag in più</b>, e tutti e due i nomi finiscono in
-    <code>.exe</code>, perché Windows esegue un file solo se il suo nome finisce
-    così, e clang dà al file esattamente il nome che gli chiedi:
+    Su Windows aggiungi <b>un&rsquo;opzione</b> al primo comando di compilazione e dai a entrambi gli eseguibili l&rsquo;estensione <code>.exe</code>.
   </p>
   <pre><code>$ clang -I runtime seed/heroes.c runtime/runtime.c -Wl,/STACK:67108864 -o heroes-seed.exe
 $ ./heroes-seed.exe build compiler/main.hero -o heroes.exe</code></pre>
@@ -128,22 +106,10 @@ we can be heroes</code></pre>
     esecuzione di un file non modificato riusa quello che c&rsquo;è dentro.
   </p>
   <p>
-    <code>./heroes new hello</code> scrive un primo programma in una cartella
-    nuova, <code>hello/main.hero</code>: una <code>main</code>, una funzione
-    con il commento che dice che cosa restituisce, e un test, un blocco che la
-    controlla, che <code>./heroes test hello/main.hero</code> esegue. Con
-    <code>--package</code> scrive invece un pacchetto, codice che altri
-    programmi raggiungono con <code>use</code>, nella forma che descrive
-    <a href="/it/docs/packages/">il capitolo sui pacchetti</a>. Rifiuta un nome
-    dove c&rsquo;è già una cartella o un file, e allora non scrive niente.
+    Per partire da un esempio, <code>./heroes new hello</code> crea <code>hello/main.hero</code> con una <code>main</code>, una funzione documentata e un test. Puoi eseguirlo con <code>./heroes test hello/main.hero</code>. Se vuoi scrivere codice che altri programmi possano usare con <code>use</code>, scegli <code>--package</code>, come nel <a href="/it/docs/packages/">capitolo sui pacchetti</a>. Il comando si ferma se esiste già un file o una cartella con quel nome.
   </p>
   <p>
-    Heroes non impone una libreria standard: oltre alle funzioni
-    predefinite, un programma collega una libreria C o prende un pacchetto.
-    Questo progetto ne scrive uno, <a href="/it/rebel/">Rebel</a>, una
-    libreria ampia di pacchetti per il testo, i file, i numeri, la rete e i
-    formati di dati, che un programma prende o lascia. Il compilatore stesso
-    è scritto senza.
+    Heroes non impone una libreria standard. Se le funzioni predefinite non ti bastano, puoi collegare una libreria C o aggiungere un pacchetto. <a href="/it/rebel/">Rebel</a> offre pacchetti per testo, file, numeri, rete e formati di dati. Anche il compilatore funziona senza Rebel.
   </p>
 
   <h2>Un comando, diciassette verbi</h2>
@@ -160,10 +126,7 @@ we can be heroes</code></pre>
     <code>heroes fmt</code> formatta il codice secondo regole fisse per indentazione, ritorni a capo e ordine. I sorgenti del progetto, compilatore compreso, seguono già queste regole: il formattatore li restituisce identici, byte per byte. Questo riduce le differenze dovute alla formattazione quando confronti due versioni. I file di test che contengono errori intenzionali vengono conservati così come sono.
   </p>
   <p>
-    <code>heroes doc</code> stampa il riferimento di un modulo, letto dai
-    commenti sopra le sue dichiarazioni: la firma di ognuna, che cosa la
-    documenta, la chiamata che un programma scrive e i suoi esempi. Le pagine
-    di riferimento di Rebel su questo sito sono il suo output.
+    <code>heroes doc</code> legge le dichiarazioni di un modulo e i commenti che le precedono. Per ciascuna mostra la firma, la descrizione, come usarla e gli eventuali esempi. Le pagine di riferimento di Rebel sono generate con questo comando.
   </p>
   <p>
     <a href="/it/examples/">Ogni esempio di questo sito</a> è un file in
@@ -173,18 +136,7 @@ we can be heroes</code></pre>
 
   <h2>Nel tuo editor</h2>
   <p>
-    Il repository contiene un&rsquo;estensione per VS Code, in
-    <code>editors/vscode/</code>. Colora i file Heroes e segna come sbagliata,
-    mentre scrivi, una parola presa da un altro linguaggio, come
-    <code>struct</code> o <code>let</code>. Esegue <code>check</code>,
-    <code>build</code>, <code>run</code> e <code>test</code> sul file aperto
-    come task, comandi che l&rsquo;editor lancia per te, con i messaggi del
-    compilatore nel suo pannello Problems; e con F5 ferma un programma dove
-    chiedi, attraverso lldb, il debugger, mostrandone i valori come li scrive
-    Heroes. Trova il compilatore nell&rsquo;impostazione
-    <code>heroes.path</code>, altrimenti alla radice della cartella che apri,
-    dove il clone lo costruisce, altrimenti nel tuo <code>PATH</code>.
-    <code>editors/README.md</code> spiega come impacchettarla e installarla.
+    L&rsquo;estensione in <code>editors/vscode/</code> colora il codice Heroes in VS Code. Se scrivi <code>struct</code> o <code>let</code>, l&rsquo;editor sottolinea subito la parola estranea al linguaggio. Puoi eseguire <code>check</code>, <code>build</code>, <code>run</code> e <code>test</code> sul file aperto e leggere i messaggi nel pannello Problems. Con F5 avvii il debugger lldb per fermarti a una riga e ispezionare i valori nella sintassi di Heroes. L&rsquo;estensione cerca il compilatore prima in <code>heroes.path</code>, poi nella cartella del progetto e infine nel <code>PATH</code>. Le istruzioni per creare e installare il pacchetto sono in <code>editors/README.md</code>.
   </p>
 
   <h2>Se qualcosa va storto</h2>
@@ -200,5 +152,5 @@ we can be heroes</code></pre>
   </p>
 
   <footer>
-    <p>Heroes non ha ancora un installer. Per compilarlo servono un compilatore C e i due comandi qui sopra che lo costruiscono. È prevista un&rsquo;installazione con un solo comando.</p>
+    <p>È prevista un&rsquo;installazione con un solo comando.</p>
   </footer>

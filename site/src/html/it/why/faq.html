@@ -4,19 +4,19 @@
     <h1 class="page">Domande frequenti</h1>
   </div>
   <p class="lede">
-    Le domande che ci si fa prima di provare Heroes, ognuna con una risposta di poche righe e con la pagina che dice di più. Dove una risposta avrebbe bisogno di un numero che questo progetto non ha misurato, la risposta lo dice.
+    Quanto costa scrivere in Heroes? Che cosa cambia se arrivi da Go, Rust o Python? Ogni risposta rimanda alla pagina dove puoi provare un esempio o consultare le misure.
   </p>
 
   <h2 id="why-this">Perché questo linguaggio</h2>
   <dl class="why">
-    <dt>Perché un altro linguaggio, ora che gran parte del codice la scrivono gli agenti AI?</dt>
-    <dd>Perché a scriverlo saranno proprio gli agenti. Quasi tutti i linguaggi sono nati intorno a quello che una persona trova comodo da digitare. Heroes è nato intorno agli sbagli che un modello, l&rsquo;AI che scrive il codice, fa più spesso, perché si fermino al compilatore invece di arrivare a chi usa il programma. E tutto il linguaggio sta in un file che un modello legge prima di cominciare, il prompt, il testo che gli dai. <a href="/it/why/">Perché è progettato così&nbsp;&rarr;</a></dd>
+    <dt>Perché creare un linguaggio per gli agenti AI?</dt>
+    <dd>Heroes nasce da errori che si vedono nel codice scritto dai modelli. Un caso dimenticato o due argomenti scambiati possono dare un risultato sbagliato anche quando il programma sembra funzionare. Le regole di Heroes aiutano il compilatore a riconoscerli. La specifica è abbastanza breve da darla al modello insieme al compito. <a href="/it/why/">Perché è progettato così&nbsp;&rarr;</a></dd>
     <dt>È per le AI o per le persone? Lo posso leggere io?</dt>
-    <dd>Per tutti e due. Si legge come Python con i tipi scritti e gli argomenti nominati, e ogni regola sta in un file di circa sette pagine. Le regole sono tarate per rifiutare le sviste che un modello fa più spesso, e sono sviste che facciamo anche noi. <a href="/it/spec/">La specifica&nbsp;&rarr;</a></dd>
+    <dd>Sì. Se conosci Python, l&rsquo;indentazione ti sarà familiare. In più, puoi leggere i tipi nella dichiarazione di una funzione e i nomi degli argomenti nelle chiamate in cui potresti scambiarli. <a href="/it/spec/">La specifica&nbsp;&rarr;</a></dd>
     <dt>Che cosa risolve che Go, Rust o Python non risolvono?</dt>
-    <dd>I fallimenti silenziosi, il programma che compila, gira e stampa la cosa sbagliata. In Heroes un nome scritto male, due argomenti dello stesso tipo scambiati, un caso dimenticato, un errore ignorato o un valore mai usato sono errori di compilazione, e il messaggio dice che cosa non va e, quando può, come correggerlo. La scommessa è che prenderli prima di eseguire costi meno token, in totale, che correggerli dopo, e la pagina delle misure dice a che punto è quella scommessa. <a href="/it/why/measured/">Cosa è misurato&nbsp;&rarr;</a></dd>
+    <dd>Pensa a una funzione che riceve larghezza e altezza. Sono due numeri dello stesso tipo: se li scambi, il programma può compilare e disegnare la finestra sbagliata. In Heroes devi indicare quale dei due è la larghezza. Altri controlli segnalano i casi dimenticati, gli errori ignorati e i valori mai usati. L&rsquo;esperimento misura quanto costa ottenere un programma funzionante con e senza queste regole. <a href="/it/why/measured/">Cosa è misurato&nbsp;&rarr;</a></dd>
     <dt>Perché una sintassi nuova, se i modelli conoscono già Python e JavaScript?</dt>
-    <dd>Il progetto poggia su un&rsquo;osservazione: un modello inciampa molto più su un significato nuovo che su una grafia nuova. Una grafia nuova, come <code>@</code> per cambiare una variabile, costa una riga della specifica. Gli sbagli vengono dai significati dei linguaggi che un modello conosce già: un refuso che diventa in silenzio una variabile nuova, un caso che nessuno gestisce. La grafia qui è scelta perché quegli sbagli non abbiano dove posarsi. <a href="/it/docs/errors/">Gli errori che prende&nbsp;&rarr;</a></dd>
+    <dd>Il simbolo <code>@</code>, per esempio, dice che stai modificando una variabile già dichiarata. Se ne sbagli il nome, il compilatore se ne accorge. In un linguaggio che permette di creare una variabile con un assegnamento, lo stesso refuso può passare inosservato. <a href="/it/docs/errors/">Gli errori che prende&nbsp;&rarr;</a></dd>
     <dt>Non è solo una versione più piccola di un linguaggio che esiste già?</dt>
     <dd>Heroes usa idee già note: valori indipendenti, niente ereditarietà, errori rappresentati nel tipo. Le scelte rispondono a un vincolo preciso: tutto il linguaggio deve stare in un prompt e lasciare spazio al programma. Quel limite aiuta a decidere quali funzionalità includere. <a href="/it/project/#panel">Come si valutano le modifiche&nbsp;&rarr;</a></dd>
     <dt>Cosa mi costa Heroes?</dt>
@@ -28,7 +28,7 @@
     <dt>Il compilatore lo scrive un&rsquo;AI. Perché dovrei fidarmi?</dt>
     <dd>Controllalo tu. Il compilatore compila il proprio sorgente, e il compilatore che ne esce produce di nuovo lo stesso C, byte per byte; la CI, le macchine che provano ogni modifica mandata al repository, lo costruisce a ogni push su quattro piattaforme, verifica la riproduzione byte per byte sulle sue due macchine Linux e accanto fa girare migliaia di programmi di prova. Ogni modifica al linguaggio l&rsquo;ha rivista un panel di cinque giudici, l&rsquo;ha approvata una persona, ed è messa per iscritto con la sua ragione e con il nome di chi l&rsquo;ha decisa. <a href="/it/project/#self-hosted">Come si compila da solo&nbsp;&rarr;</a></dd>
     <dt>Quali decisioni sono dell&rsquo;autore e quali dell&rsquo;assistente?</dt>
-    <dd>Ognuna ha un verbale che dice chi l&rsquo;ha proposta e chi ha deciso. L&rsquo;autore approva o respinge ogni decisione e legge ogni revisione. L&rsquo;assistente scrive il compilatore, i test e la maggior parte dei documenti, seguendo regole conservate nel repository. Dove un risultato è nato da una domanda dell&rsquo;autore il verbale lo dice, e dove l&rsquo;ha trovato l&rsquo;assistente il verbale dice quello. <a href="/it/about/">Chi l&rsquo;ha scritto&nbsp;&rarr;</a></dd>
+    <dd>L&rsquo;autore legge ogni revisione e decide se approvare la proposta. L&rsquo;assistente scrive il compilatore, i test e gran parte della documentazione. I verbali distinguono chi ha proposto un&rsquo;idea da chi l&rsquo;ha verificata. <a href="/it/about/">Chi l&rsquo;ha scritto&nbsp;&rarr;</a></dd>
     <dt>Anche questo sito lo scrive un&rsquo;AI?</dt>
     <dd>In gran parte lo abbozza l&rsquo;assistente e lo rivede seguendo regole che puoi leggere nel repository. L&rsquo;autore legge l&rsquo;edizione italiana e autorizza ogni pubblicazione.</dd>
   </dl>
@@ -79,7 +79,7 @@
     <dt>Gira su un microcontrollore, nel browser, a 32 bit?</dt>
     <dd>Oggi no. Heroes è provato su Linux, macOS e Windows a 64 bit e compila in C, quindi un programma ha bisogno di un compilatore C e delle librerie C che ha dichiarato sulla macchina che lo esegue. Il browser vuol dire WebAssembly, che non può chiamare le librerie C native, e le librerie C sono quello intorno a cui Heroes è costruito. Una decisione sui microcontrollori è nella roadmap.</dd>
     <dt>Che supporto c&rsquo;è negli editor?</dt>
-    <dd>Un&rsquo;estensione per VS Code colora i file Heroes, esegue check, build, run e test come task, e fa il debug di un programma con lldb, il debugger, mostrando i valori Heroes. Un language server, il programma a cui un editor chiede gli errori mentre scrivi, è nella roadmap.</dd>
+    <dd>L&rsquo;estensione per VS Code colora i file Heroes e permette di controllare, compilare, eseguire e testare il file aperto. Con il debugger lldb puoi fermarti a una riga e ispezionare i valori. Il progetto prevede anche un language server per dare agli editor informazioni sul codice mentre scrivi.</dd>
     <dt>Dove sta andando il progetto?</dt>
     <dd>La roadmap è pubblica, una riga per milestone nell&rsquo;ordine in cui verranno affrontate, e la maggior parte è fatta. Le versioni restano sotto la 1.0.0 finché non viene scritta una promessa di compatibilità, quindi il linguaggio può ancora cambiare tra una versione minore e l&rsquo;altra. Il compilatore, i test, le revisioni e le decisioni sono tutti in chiaro. <a href="/it/log/">Il diario della build&nbsp;&rarr;</a></dd>
   </dl>

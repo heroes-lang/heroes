@@ -4,7 +4,7 @@
     <h1 class="page">Measured</h1>
   </div>
   <p class="lede">
-    The project&rsquo;s claim, held to account in public: what has been measured, what was written down before measuring, and what the first run on the sealed tasks found. Every number on this page is copied from the file in the repository that measured it, and that file is named beside it.
+    The first experiment was inconclusive. You can compare the prediction published before the test with the programs the models actually got working.
   </p>
 
   <ul class="pillars">
@@ -158,15 +158,12 @@ a4e09e061130af837a1ed66d61cf247fb10afe4a</code></pre>
     <li><b>Without the specification, no model wrote a program that ran right.</b> 0 green of 270, every model and every arm, with five attempts and the compiler&rsquo;s messages each time; for each model and arm, thirty tries, the likely range still runs from 0.0 to 11.4%, because thirty tries with no success do not prove a rate of zero. The first answers wrote the <code>main</code> of some other language (Sonnet 5.5 wrote <code>def main</code> 26 times of 30), and five of Opus 5.5&rsquo;s thirty first answers said the language was unknown to them. One program did run to the end and print a wrong answer, in the control arm alone, and the record calls it an anecdote, not a rate. So the rows above measure what the specification teaches, from nothing the models brought with them.</li>
   </ul>
   <p>
-    Read as the record reads it: level is what ten tasks can say. These tasks were not written to tempt a mistake; the sealed tasks, every one of them a trap, are where a difference could show. The pre-registration says the same thing of itself, in the last lines quoted above.
-  </p>
-  <p>
     <b>The practice run ran twice.</b> <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/049-the-trial-on-the-assistants-ten-tasks-the-strict-arm-pays-at-turn-one-is-level-by-turn-two-and-no-arm-failed-silently.md">The record of the first</a> says, in corrections written under it, that every first request had gone to Haiku 5.5 whatever model it named: a defect of the instrument, found when a rule that checks each answer comes from the model its request named stopped a later run. The run was asked again with every model named, and the numbers above are <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/050-the-trial-asked-again-with-every-model-named-level-by-turn-three-through-the-api-and-through-claude-p-and-without-the-specification-no-model-wrote-a-program-that-ran-right.md">the second run&rsquo;s</a>.
   </p>
 
   <h2 id="first-run">The first run on the sealed tasks</h2>
   <p>
-    With the rules and without, the models solved the same tasks within three tries, and every program that worked one way also worked the other. Read against the prediction above, the one that stood before the run, that result is inconclusive: the run cannot tell whether the rules help. An inconclusive result is published as inconclusive, and this page publishes it that way. On the measure fixed in advance, Claude Sonnet 5.5 with the specification in the prompt, 116 of 120 programs were green by the third attempt in each arm: +0.0 points, and the interval the pre-registration asks for runs from +0.0 to +0.0, since not one of the 120 pairs disagreed.
+    With the specification in its prompt, Claude Sonnet 5.5 solved 116 of 120 tasks by the third try. It solved the same 116 with the Heroes-specific checks on and off. The difference was +0.0 points, and both ends of the interval specified in the protocol were also +0.0. By the criterion set before the test, the result was inconclusive.
   </p>
   <figure class="example record" data-src="docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md" data-lines="42-44">
 <pre><code>| model | pairs | strict green@3 | control green@3 | difference | bootstrap 95% | discordant |

@@ -4,15 +4,15 @@
   <p class="tagline">Codice pubblicato da qualcun altro, copiato nel tuo programma e controllato a ogni build.</p>
 
   <p>
-    I moduli del <a href="/it/docs/modules/">capitolo 12</a> sono file del tuo programma. Un <b>pacchetto</b> è codice che pubblicano altri: un albero di moduli con una versione, che il tuo programma scarica nella propria cartella e da lì in poi si porta dietro. In questa pagina ogni parola ha un significato solo: un <i>modulo</i> è un file <code>.hero</code>, un <i>pacchetto</i> è codice che un programma scarica, una <i>libreria</i> è codice C che la build collega, l&rsquo;argomento del <a href="/it/docs/the-c-boundary/">capitolo 15</a>. L&rsquo;autore ha chiesto un nome per ogni cosa, e <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/240-a-package-is-code-others-publish-and-the-mark-that-asks-pkg-config-is-spelled-pkgconfig.md">una seduta del panel di progetto</a>, i giudici davanti a cui passa ogni modifica del linguaggio, ha fissato i tre.
+    Un <a href="/it/docs/modules/">modulo</a> è un file <code>.hero</code>. Un <b>pacchetto</b> riunisce moduli pubblicati insieme con una versione. Il tuo programma ne conserva una copia locale. Se invece vuoi collegare una libreria C, trovi la procedura nel <a href="/it/docs/the-c-boundary/">capitolo 15</a>.
   </p>
   <p>
-    Heroes non impone una libreria standard. Il linguaggio dà a un programma le sue funzioni predefinite e niente di più, e quello che gli serve oltre a quelle lo prende da una libreria C o da un pacchetto. Questo progetto scrive un pacchetto di quel tipo, <a href="/it/rebel/">Rebel</a>, una libreria ampia scritta in Heroes per il testo, i file, i numeri, la rete e i formati di dati più diffusi: un programma la prende o la lascia, e il compilatore stesso è scritto senza. Questo capitolo usa Rebel per mostrare come si prende un pacchetto qualsiasi.
+    Heroes non impone una libreria standard. Qui userai <a href="/it/rebel/">Rebel</a> per provare gli stessi comandi che useresti con qualsiasi altro pacchetto.
   </p>
 
   <h2>Scaricare un pacchetto</h2>
   <p>
-    <mark>Rebel pubblica tutti i suoi pacchetti insieme sotto un nome solo, <code>rebel</code>, e un programma nomina ognuno di quelli che usa.</mark> Questo piccolo programma legge una tabella scritta in CSV, valori separati da virgole, il testo semplice che salva un foglio di calcolo, con il <code>csv</code> di Rebel:
+    <mark>I pacchetti di Rebel sono pubblicati insieme sotto il nome <code>rebel</code>.</mark> Qui ti serve solo <code>csv</code> per leggere una tabella con valori separati da virgole, uno dei formati in cui puoi salvare un foglio di calcolo.
   </p>
 <figure class="example" data-src="rebel/examples/reach/reach_csv.hero" data-lines="5-16">
 <pre><code>use &lt;rebel&gt;/csv
@@ -35,7 +35,7 @@ function main()
 <pre class="diag"><code>$ heroes check --brief reach_csv.hero
 <span class="msg">reach_csv.hero:5:5: error[unknown_entry]: `&lt;rebel&gt;` names no entry: there is no catalogue `heroes.toml` beside `reach_csv.hero`, the file you compile, and a package's module is read only through its entry there — `heroes add rebel` writes one</span></code></pre>
   <p>
-    Il comando che scarica è <code>heroes add</code>, da lanciare nella cartella del programma. Un pacchetto si legge da un <b>indice</b>, un posto che elenca tutte le versioni di tutti i pacchetti che contiene. L&rsquo;indice di Heroes sul web non è ancora costruito, e oggi nessun indice pubblica Rebel: un tuo programma lo prende da un clone di questo repository, dal percorso della sua cartella, la terza fonte <a href="#path">più sotto</a>. Quello che segue mostra come si prende un pacchetto quando un indice lo pubblica: qui un piccolo indice fatto apposta, una cartella accanto al programma, pubblica la versione 0.1.0 di Rebel, e il comando lo nomina. Il primo comando prende la voce; il secondo nomina l&rsquo;unico pacchetto della voce che questo programma usa:
+    Dalla cartella del programma, usa <code>heroes add</code> per scaricare il codice. Questo esempio usa un <b>indice</b> locale, un elenco di pacchetti e versioni, che contiene Rebel 0.1.0. Il primo comando registra Rebel, il secondo seleziona il pacchetto CSV. Per provare Rebel sul tuo computer puoi installarla <a href="#path">direttamente dalla sua cartella</a>, in attesa dell&rsquo;indice pubblico.
   </p>
 <pre><code>$ heroes add rebel --index file://../index
 added rebel 0.1.0
@@ -51,10 +51,10 @@ wrote heroes.toml</code></pre>
 Low
 Heroes</code></pre>
   <p>
-    <code>heroes add</code> ha fatto due cose. Ha scritto un file accanto a <code>reach_csv.hero</code>, il <b>catalogo</b>, e ha messo una copia dei file del pacchetto dentro la cartella del programma: non tutto Rebel, più di milleseicento file e più di trenta megabyte, ma <code>csv</code> e i moduli che <code>csv</code> stesso usa, qualche decina di file e meno di un megabyte. Da quel momento al programma non servono più né l&rsquo;indice né la rete: <code>heroes build</code>, <code>heroes check</code> e <code>heroes run</code> non scaricano mai niente. Vanno in rete solo <code>heroes add</code> e <code>heroes fetch</code>, e un pacchetto che manca, o che non corrisponde, è un errore che nomina <code>heroes fetch</code>. <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/235-dependencies-named-by-an-alias-in-angle-brackets-that-the-programs-catalogue-resolves-gos-modules-copied-whole-a-toml-catalogue-listing-every-package-and-no-fetched-code-run-at-build.md">La seduta che ha progettato il gestore dei pacchetti</a> ne ha fatto una regola: il compilatore può usare la rete solo dove la risposta è stata scritta prima, e per un pacchetto quella risposta è la sua impronta, di cui si parla più avanti. Go, il linguaggio di cui questo sistema copia la gestione dei pacchetti, è stato misurato mentre scaricava durante una build; una build di Heroes non lo fa mai.
+    <code>heroes add</code> ha creato il <b>catalogo</b> accanto a <code>reach_csv.hero</code> e ha copiato nel progetto <code>csv</code> con i moduli da cui dipende. Ora <code>heroes build</code>, <code>heroes check</code> e <code>heroes run</code> funzionano anche senza rete. Se la copia manca o non corrisponde al catalogo, il compilatore ti indica il comando <code>heroes fetch</code>.
   </p>
   <p>
-    Un programma che non usa pacchetti non ha catalogo. Ogni programma dei capitoli precedenti si compila come ha sempre fatto, senza nessun file accanto: il progetto è stato misurato fin dall&rsquo;inizio sui file che un programma deve avere, e per un programma che non dipende da niente la risposta è nessuno.
+    Se il programma non usa pacchetti, puoi compilarlo senza catalogo.
   </p>
 
   <h2>Il catalogo, riga per riga</h2>
@@ -69,7 +69,7 @@ packages = ["csv"]</code></pre>
     <code>index</code> è l&rsquo;indirizzo da cui i due comandi leggono i pacchetti. <code>[dependencies.rebel]</code> apre la voce, e <code>rebel</code> è il nome che il codice scrive tra le parentesi angolari. <code>version</code> è esatta: niente intervalli, niente «questa o una più nuova». <code>sum</code> è l&rsquo;<b>impronta</b> del pacchetto, un numero calcolato da ogni byte dei suoi file, e la build rifiuta una copia i cui byte ne danno un altro. <code>packages</code> elenca i pacchetti della voce che il programma usa, ognuno scritto come il percorso che segue le parentesi: una voce che pubblica molti pacchetti sotto una sola versione, come fa Rebel, mette solo quelli, con tutti i moduli che usano. Una voce senza la riga <code>packages</code> mette la sua versione intera.
   </p>
   <p>
-    Il catalogo non lo scrive nessuno a mano: lo scrive <code>heroes add</code>, e <code>heroes add rebel/json</code> aggiunge un nome alla riga. La <code>sum</code> è fatta di sessantaquattro cifre e lettere dopo il suo <code>sha256-</code>, che nessuno può ricordare, quindi una voce scritta a mano, da una persona o da un modello, non ha una <code>sum</code> da metterci; per questo la seduta ha voluto che la specifica nominasse il comando.
+    Lascia scrivere il catalogo a <code>heroes add</code>. Per aggiungere JSON, per esempio, basta <code>heroes add rebel/json</code>. Il comando aggiorna l&rsquo;elenco e registra l&rsquo;impronta corretta.
   </p>
   <p>
     Un <code>use</code> che nomina un pacchetto che la riga lascia fuori viene rifiutato dove sta, con il comando che lo aggiunge:
@@ -85,7 +85,7 @@ packages = ["csv"]</code></pre>
     Così il catalogo dice, a chiunque lo apra, ogni pacchetto che il programma usa, e un programma che legge il CSV non si porta dietro il server web di Rebel, la sua crittografia e i suoi fusi orari. <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/253-design-md-is-rewritten-for-rebel-heroes-doc-enters-a-test-can-skip-an-umbrella-places-what-it-lists-and-macos-cryptography-and-the-stack-at-an-abort-wait.md">Una seduta successiva</a> ha aggiunto la riga, e ha stabilito che vale anche per una voce <code>path</code>, la terza fonte più avanti.
   </p>
   <p>
-    Il formato è TOML, un piccolo formato per file di impostazioni che usano anche Cargo di Rust e il <code>pyproject.toml</code> di Python, letto qui come un sottoinsieme rigido. Ogni valore è una stringa tra virgolette doppie, o un elenco di stringhe, quindi <code>version = 0.1.0</code> scritto senza virgolette viene rifiutato alla sua riga e mai letto come un numero. Il file si legge tutto o niente: un errore su una riga qualsiasi non nomina nessun pacchetto, nemmeno quelli delle righe sopra. E leggerlo non esegue codice. La seduta dice chiaro che cosa non ha dimostrato: nella sua prova con i modelli linguistici tutti i formati sono andati allo stesso modo, perché i modelli copiavano l&rsquo;esempio che avevano davanti. TOML è stato scelto per i commenti, per le chiavi che danno un nome a ogni valore, per la rigidità e perché chi usa Cargo lo conosce già, non perché i modelli lo scrivano meglio.
+    Il catalogo usa un sottoinsieme del formato TOML. I valori ammessi sono stringhe tra virgolette doppie o elenchi di stringhe. Se scrivi <code>version = 0.1.0</code> senza virgolette, il compilatore segnala la riga e rifiuta l&rsquo;intero catalogo. La lettura del file non esegue codice.
   </p>
 
   <h2>Il mio e lo scaricato: le parentesi angolari</h2>
@@ -119,7 +119,7 @@ rebel@0.1.0-d15253004def87ef</code></pre>
     Nessun <code>use</code> può scrivere il nome di quella cartella, perché una parte di un percorso <code>use</code> non può contenere un punto. Se ci provi, il compilatore risponde che quella è la cartella in cui un fetch ha messo un pacchetto, e che un <code>use</code> non la nomina mai. Così alla copia si arriva solo attraverso la sua voce, e senza la voce la copia non compila niente: ogni <code>use &lt;rebel&gt;/&hellip;</code> viene rifiutato, anche con la cartella ancora al suo posto.
   </p>
   <p>
-    La copia sta dentro il programma e non in una cache, una cartella che tutti i programmi della macchina condividono, come quella che tiene Go. Le ragioni le ha date l&rsquo;ingegnere del compilatore della seduta. Ogni nome che il compilatore stampa di un modulo scaricato è relativo al programma e uguale su ogni macchina, nei messaggi e nei marcatori di riga del C che scrive, dove il debugger, lo strumento che ferma un programma in esecuzione per guardarci dentro, trova i nomi dei file. Non si legge la cartella di cache di nessun utente, quindi nel compilatore non entra nessuna regola su dove la tiene ciascun sistema. E due programmi non condividono mai una copia, così due build non si aspettano mai a vicenda. Il prezzo è una copia per programma, e una cartella che chiunque può modificare: un editor, uno script, una mano distratta. Contro il secondo c&rsquo;è l&rsquo;impronta, controllata a ogni build.
+    Ogni progetto ha una copia dei pacchetti che usa. Due compilazioni possono quindi procedere indipendentemente e i percorsi nei messaggi del compilatore e nel debugger restano gli stessi su macchine diverse. Questo occupa più spazio su disco. Se qualcuno modifica una copia, il controllo dell&rsquo;impronta se ne accorge alla compilazione successiva.
   </p>
 
   <h2>Dentro un pacchetto, un <code>use</code> parte dalla sua radice</h2>
@@ -146,7 +146,7 @@ use io</code></pre>
   5 | use &lt;rebel&gt;/csv/internal/scan
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^</code></pre>
   <p>
-    La regola è di Go, che ce l&rsquo;ha da Go 1.4, e qui vale anche per le tue cartelle: in un programma con <code>geom/shapes.hero</code> e <code>geom/internal/sq.hero</code>, <code>geom/shapes</code> può scrivere <code>use geom/internal/sq</code> e <code>main.hero</code> no.
+    La regola vale anche dentro il tuo progetto. Per esempio, <code>geom/shapes.hero</code> può scrivere <code>use geom/internal/sq</code>. Un <code>main.hero</code> fuori da <code>geom/</code> non può importare quel modulo.
   </p>
   <p>
     Quello che si guadagna è un pacchetto la cui <b>facciata</b>, il modulo che un programma nomina, è tutto ciò da cui un programma può dipendere. Il riferimento di ogni facciata, che <code>heroes doc</code> stampa dalla sola facciata e dai suoi commenti, è tutto quello che un programma ha bisogno di leggere, e <a href="/it/rebel/">la pagina di Rebel</a> porta al riferimento di ognuna. I moduli sotto <code>internal/</code> sono liberi di cambiare da una versione all&rsquo;altra, perché nessun programma può averli nominati.
@@ -190,7 +190,7 @@ $ shasum -a 256 index/rebel/0.1.0/list
 $ heroes fetch
 placed rebel 0.1.0 heroes.packages/rebel@0.1.0-d15253004def87ef, 58 of 1637 files: what its `packages` line names and the modules those use</code></pre>
   <p>
-    La copia si controlla a ogni build, e non solo quando si scarica, perché sta in una cartella che chiunque può modificare, e una copia modificata compilata senza una parola è proprio il guasto silenzioso che questo linguaggio esiste per rifiutare. A controllarla è lo SHA-256 del runtime, la parte di programma che sta sotto ogni programma Heroes, scritto in C, e mai il codice di un pacchetto: con le parole di <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/242-the-compiler-may-depend-on-a-package-and-takes-one-only-to-shrink-git-and-curl-stay-programs-and-a-child-gets-its-environment-at-the-spawn.md">una seduta successiva</a>, chi verifica resta fuori da ciò che verifica, così nessun pacchetto può fare da garante a sé stesso. Conta ogni file, <code>.hero</code> o no, perché anche un header C che un pacchetto si porta dietro, il file che dice al compilatore com&rsquo;è fatta una libreria C, è codice di cui il programma si fida.
+    Il runtime verifica l&rsquo;impronta SHA-256 a ogni compilazione. Il controllo copre tutti i file del pacchetto, inclusi gli header delle librerie C. In questo modo rileva anche una modifica fatta dopo il download.
   </p>
 
   <h2>Una versione pubblicata non cambia mai</h2>
@@ -241,9 +241,6 @@ b sees 1.1.0</code></pre>
     |
   7 |     b: counter.Box = own.boxed(3)
     |                      ^^^^^^^^^^^^</code></pre>
-  <p>
-    Dart registra lo stesso guasto: un file raggiunto con due grafie diverse, che secondo la guida di Dart diventa due librerie senza alcun legame tra loro.
-  </p>
 
   <h2>Altre due fonti: git, e una cartella tua</h2>
   <p>
@@ -302,27 +299,5 @@ note: the package `rebel` is read from the folder `../heroes/rebel/library/0.1.0
   </p>
 
   <footer>
-    <p>Il programma è un file del repository,
-    <code>rebel/examples/reach/reach_csv.hero</code>, il programma di prova del
-    <code>csv</code> di Rebel. Le trascrizioni sono state eseguite su una sua
-    copia, in una cartella accanto a un piccolo indice che pubblica
-    <code>rebel/library/0.1.0/files/</code> del repository come Rebel 0.1.0,
-    fatto apposta come lo pubblicherà l&rsquo;indice di Heroes. Le diagnostiche
-    sono quella copia con una modifica ciascuna: il catalogo non ancora
-    scritto, un <code>use</code> di <code>json</code> aggiunto, un indirizzo
-    scritto nel suo <code>use</code>, la stessa riga puntata su
-    <code>csv/internal/scan</code> sotto una voce senza riga
-    <code>packages</code>, e un byte cambiato nella copia; e un piccolo
-    programma il cui catalogo nomina la sua stessa cartella <code>lib/</code>
-    con una voce <code>path</code>, raggiunta sia come
-    <code>&lt;lib&gt;/counter</code> sia come <code>lib/counter</code>. Anche
-    le altre trascrizioni sono state eseguite su copie: il programma rimesso
-    dall&rsquo;indice letto da un altro percorso, lo stesso indice dopo che ha
-    pubblicato una seconda versione, un repository git locale il cui tag è
-    stato poi spostato su un secondo commit, un piccolo indice in cui
-    <code>a</code> vuole <code>strs</code> 1.0.0 e <code>b</code> la 1.1.0, e il
-    programma con Rebel preso dalla cartella stessa del repository. Le ragioni
-    vengono dai verbali delle sedute che le hanno decise, 235, 238, 240, 242 e
-    253, e dalla guida di Rebel per chi lo scrive,
-    <code>rebel/examples/README.md</code>.</p>
+    <p>Il programma è in <code>rebel/examples/reach/reach_csv.hero</code>. Le trascrizioni usano copie locali per mostrare sia l&rsquo;installazione sia i messaggi che ricevi quando manca un pacchetto o i file non corrispondono più al catalogo.</p>
   </footer>

@@ -1,4 +1,4 @@
-<p class="tagline">A certificate manager in the manner of certbot: it obtains, keeps, renews and revokes the certificates a site needs to serve HTTPS.</p>
+<p class="tagline">Request, store, renew and revoke a site&rsquo;s HTTPS certificates, as you would with certbot.</p>
 
 <p>It keeps an account with a certificate authority that speaks ACME, the protocol Let&rsquo;s Encrypt uses, with its key in the system&rsquo;s keyring, where the operating system keeps secrets, and obtains a certificate for each set of domains its configuration names. It proves each name either with a file served from the web site or with a DNS record it writes, and builds and signs the request itself. Every version is kept in certbot&rsquo;s own layout, a certificate is renewed when the authority&rsquo;s renewal window opens or few days are left, one can be revoked, and the program can serve HTTPS with one.</p>
 

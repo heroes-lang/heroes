@@ -71,9 +71,9 @@ free licences:
   `site/src/html/`. Nothing here is built or deployed. A commit that touches
   this folder still re-runs the deploy workflow, because every path under
   `site/` is in its trigger, and the deploy builds the same site.
-- **Not edited after the fact.** The briefs stand as they were given, and
-  their paths point at the studio as it was that day. Two changes were made in
-  copying:
+- **The original designs.** The variants use the author’s current portrait,
+  including the Dawn screenshot. The briefs keep their original wording and
+  studio paths. Two changes were made when copying the designs:
   - In the SVG path data of `lights-up/` and `midnight-to-dawn/`, the move
     command that opens each path, the letter `M`, now has a space between it
     and its first coordinate. That is the same path, but the records suite

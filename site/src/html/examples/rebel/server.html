@@ -1,4 +1,4 @@
-<p class="tagline">The small web server, written again with Rebel&rsquo;s http, net and threads, each connection still served on a thread of its own.</p>
+<p class="tagline">A small web server gives each connection its own thread, using Rebel&rsquo;s http, net and threads packages.</p>
 
 <p>Rebel&rsquo;s <code>http</code> reads each request by RFC 9112, the standard for HTTP/1.1 messages, within fixed limits, answers 400 to what is not a request and writes each response; its <code>net</code> listens, accepts and connects; its <code>threads</code> starts each thread and waits for it. Together they replace the original&rsquo;s own <code>http.hero</code> and <code>net.hero</code> and its direct calls to the runtime&rsquo;s thread functions.</p>
 

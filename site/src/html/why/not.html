@@ -5,18 +5,18 @@
     <h1 class="page">The refusals</h1>
   </div>
   <p class="lede">
-    The things Heroes evaluated and turned down: what, why in plain words, who said no, and what would prove the no wrong. A language&rsquo;s yeses can be read in its specification; its no&rsquo;s show only if somebody writes them down.
+    Why does Heroes leave out macros and anonymous functions? Here are the proposals it turned down, the reasons and the evidence that could change a decision.
   </p>
 
   <h2 id="who">Who says no</h2>
   <p>
-    Every change to the language goes through a panel of five seats, described on <a href="/project/#panel">the project page</a>: each receives different material, measures rather than opines, and four can veto. A veto closes the proposal, and no price reopens it. But no refusal leaves the sitting as final: it is adopted as provisional, waiting for the author&rsquo;s word. A no becomes a no when the author ratifies it, and every no on this page carries that ratification on the record, with its date. Where the panel left a more cautious alternative beside a no, the author chose the stronger one.
+    Each proposal goes to a <a href="/project/#panel">panel of five seats</a>. The judges see different material and four can veto a change. The author reads their reviews and decides whether to uphold a refusal.
   </p>
   <p>
-    Three rules of the procedure are his. Never a compromise: the panel takes the strongest and most complete solution, never the cheapest and never a middle way, which is why a no here is never halved. Every new no has to name the program or the compiler fact that would prove it wrong, so a reader can check it rather than trust it: the spec warden proposed that rule and the author made it binding. And everything postponed receives a dated verdict: from that decision, in a single day, five things that had waited for weeks became no&rsquo;s. One no fell on a proposal of his own: he had asked for a sitting against the assistant&rsquo;s advice, the panel refused the proposal and found that the mechanism he asked for already existed, and he approved the refusal.
+    For every new refusal the panel must identify a program or a fact that would overturn the decision.
   </p>
   <p>
-    The oldest no&rsquo;s, null, macros and indices that start at one among them, have been in the design document since its first day, in the first commit, the repository&rsquo;s first recorded change, which carries the author&rsquo;s signature and predates any sitting. They were born before the rule about how to disprove them, and this page does not pretend they carry it.
+    Some choices, including the absence of null, macros and one-based indexing, predate that rule.
   </p>
 
   <h2 id="refusals">The no&rsquo;s, largest first</h2>
@@ -92,17 +92,17 @@
     </li>
   </ol>
   <p>
-    The refusals table in the design document also holds the more technical no&rsquo;s, each with its reason and, where it was born after the rule, with what would prove it wrong: a word to hide a declaration from other modules, because what it would add is performance and not a guarantee; a second spelling for building and reading a variant case with the same shape, because nothing in this language is taken apart by pattern and the symmetry would create the thing it claims to remove; a private field or case; type inference at a distance; subtyping; coroutines; syntax outside ASCII. The document and the sitting records are in the repository, open to read.
+    The design document covers more technical decisions too, including the visibility of fields and modules, subtypes, coroutines and which characters the syntax allows.
   </p>
 
   <h2 id="expired">A no can expire</h2>
   <p>
-    A no holds as long as its reason survives a measurement. The borrow checker above saw its reason fall and its no stay. And a sitting convened for something else entirely reread three refusals, reflection and labels among them, and found three false reasons under three right answers: it wrote the true reason under each, with the date. The table is never rewritten: a disproved sentence stays, and the correction goes underneath.
+    The record also tracks changes of mind. On borrow checking, for instance, the panel corrected its reasoning and upheld the refusal.
   </p>
 
   <h2 id="postponed">Postponed is not refused</h2>
   <p>
-    Beside the table of no&rsquo;s is a list of things postponed: they lose only on simplicity, and they wait. By the author&rsquo;s decision every entry received a date and one of three verdicts: it enters, with a piece of work of its own; it is refused for good, and the refusal names what would prove it wrong; or it waits again, with a condition somebody could check. Five entries of that list became no&rsquo;s in a single day, and they stand above. Still waiting, each with its condition: type aliases, tests written in comments, the conversion rules between integers of different widths, concurrency inside the language, and a second way of producing the final program that does not go through C. Two things were deliberately left with no box, neither yes nor no nor later: compile-time computation, because the C the compiler emits already does a piece of it, and inline blocks, because they also lose on readability, which is a veto and not a price.
+    Some proposals remain open, each with a condition for revisiting it. These include type aliases, tests in comments and a way to produce executables without going through C.
   </p>
 
   <p class="next away">
@@ -111,6 +111,6 @@
 
   <footer>
     <p>
-    The no&rsquo;s on this page are the design document&rsquo;s table of permanent refusals, reread by hand when the site is refreshed, and the records of the sittings that decided them. Document and records are in the <a href="https://github.com/heroes-lang/heroes">repository</a>, open to read, where every no carries the date of its ratification.
+    The <a href="https://github.com/heroes-lang/heroes">project repository</a> has the full rationale and the review behind each decision.
   </p>
   </footer>

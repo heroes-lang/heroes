@@ -87,8 +87,8 @@ function countsLead(lang: Lang): string {
   const table = rows();
   const layers = new Set(table.map((row) => row.layer)).size;
   return lang === 'en'
-    ? `Rebel ${rebelVersion()} holds ${number(table.length, lang)} packages in ${counted(layers, lang)} layers. A package may use any package of a layer below its own and none above, so no two packages need each other.`
-    : `Rebel ${rebelVersion()} contiene ${number(table.length, lang)} pacchetti in ${counted(layers, lang)} livelli. Un pacchetto può usare qualsiasi pacchetto di un livello più basso del suo e nessuno di uno più alto, così due pacchetti non hanno mai bisogno l&rsquo;uno dell&rsquo;altro.`;
+    ? `Rebel ${rebelVersion()} holds ${number(table.length, lang)} packages in ${counted(layers, lang)} layers. Packages can depend only on layers below their own. This keeps two packages from depending on each other.`
+    : `Rebel ${rebelVersion()} contiene ${number(table.length, lang)} pacchetti in ${counted(layers, lang)} livelli. Ogni livello può usare i pacchetti dei livelli inferiori. In questo modo due pacchetti non possono dipendere l&rsquo;uno dall&rsquo;altro.`;
 }
 
 /**
@@ -249,8 +249,8 @@ export async function renderReferencePage(face: string, lang: Lang): Promise<Reb
   parts.push(`  <p class="tagline"${lang === 'it' ? ' lang="en"' : ''}>${tagline}</p>`);
   parts.push(
     lang === 'en'
-      ? `  <p>\n    What <code>${command}</code> prints, byte for byte: each declaration of the package&rsquo;s face with its signature, the comment that documents it, the call a program writes and its examples, read from the package&rsquo;s own source. A program names it <code>use &lt;rebel&gt;/${escape(face)}</code>, once its catalogue lists it, as <a href="/docs/packages/">the chapter on packages</a> shows.\n  </p>`
-      : `  <p>\n    Quello che stampa <code>${command}</code>, byte per byte: ogni dichiarazione della facciata del pacchetto con la sua firma, il commento che la documenta, la chiamata che un programma scrive e i suoi esempi, letti dal sorgente del pacchetto stesso. È in inglese, come i commenti da cui viene. Un programma lo nomina <code>use &lt;rebel&gt;/${escape(face)}</code>, una volta che il suo catalogo lo elenca, come mostra <a href="/it/docs/packages/">il capitolo sui pacchetti</a>.\n  </p>`
+      ? `  <p>\n    Once the <a href="/docs/packages/">project catalogue</a> lists this package, import the module with <code>use &lt;rebel&gt;/${escape(face)}</code>. Below are its declarations, signatures and examples from <code>${command}</code>.\n  </p>`
+      : `  <p>\n    Dopo aver aggiunto il pacchetto al <a href="/it/docs/packages/">catalogo del progetto</a>, importa il modulo con <code>use &lt;rebel&gt;/${escape(face)}</code>. Qui sotto trovi le dichiarazioni, le firme e gli esempi che stampa <code>${command}</code>, in inglese come i commenti nel sorgente.\n  </p>`
   );
   parts.push(
     `  <figure class="example spec reference"${lang === 'it' ? ' lang="en"' : ''}>\n<pre><code>${coloured}</code></pre>\n` +
@@ -263,8 +263,8 @@ export async function renderReferencePage(face: string, lang: Lang): Promise<Reb
   );
   parts.push(
     lang === 'en'
-      ? `  <footer>\n    <p>The block above is <code>heroes doc</code>&rsquo;s output for this face of Rebel ${rebelVersion()}, made when the site is built and checked to be the same bytes the command printed, so it cannot drift from the package&rsquo;s source.</p>\n  </footer>`
-      : `  <footer>\n    <p>Il blocco qui sopra è l&rsquo;output di <code>heroes doc</code> per questa facciata di Rebel ${rebelVersion()}, prodotto quando il sito viene generato e verificato byte per byte su quello che il comando ha stampato, quindi non può scostarsi dal sorgente del pacchetto.</p>\n  </footer>`
+      ? `  <footer>\n    <p>The site checks the text in the block against the documentation in Rebel ${rebelVersion()}, byte for byte.</p>\n  </footer>`
+      : `  <footer>\n    <p>Il sito confronta il testo del riquadro con la documentazione di Rebel ${rebelVersion()}, byte per byte.</p>\n  </footer>`
   );
   const plain = withoutTags(tagline, `the reference of ${face}`).replace(/\s+/g, ' ').trim();
   const lead = lang === 'en' ? `The reference of Rebel's ${face}, as heroes doc prints it: ` : `Il riferimento di ${face} di Rebel, come lo stampa heroes doc: `;

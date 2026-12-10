@@ -55,7 +55,7 @@ function report(scores: {str: i64}, name: str) -&gt; str
     <figcaption>examples/gallery/10-maps.hero, lines 14&ndash;20</figcaption>
   </figure>
   <p>
-    <b><code>.must()</code></b> returns the stored value and stops the program if the key is missing. Here the preceding line has already checked that the key exists. Use this form when you have verified that the lookup succeeds.
+    <b><code>.must()</code></b> returns the value and stops the program if the key is missing. It works here because the previous line already checked that the key exists.
   </p>
   <figure class="example" data-src="examples/gallery/10-maps.hero" data-lines="22-26">
 <pre><code># The general way, and the only one that names the error: `match` on `.ok`/`.err`.
@@ -96,7 +96,7 @@ function table() -&gt; {str: i64}
     <figcaption>examples/adventure/world.hero, lines 80&ndash;86</figcaption>
   </figure>
   <p>
-    This test visits rooms and exits in a fixed order, so its output stays the same on each run. The Heroes compiler had a similar problem: some lists followed the order of a map, so two builds of the same program came out different. Adding the missing <code>sort</code> calls fixed it. <a href="/project/#self-hosted">Read the account in the section about the compiler written in Heroes</a>. Map comparison does not depend on order: two maps with the same key-value pairs compare equal with <code>==</code>.
+    In the test, sorting the keys prints the rooms and exits in a predictable order. The <a href="/project/#self-hosted">compiler</a> does the same when it needs to reproduce a file exactly. To compare two maps, use <code>==</code>. It compares the key-value pairs regardless of order.
   </p>
 
   <h2>The whole thing, running</h2>

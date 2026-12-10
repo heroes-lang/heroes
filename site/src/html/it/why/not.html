@@ -5,18 +5,18 @@
     <h1 class="page">I no</h1>
   </div>
   <p class="lede">
-    Le cose che Heroes ha valutato e ha rifiutato: che cosa, perché in parole semplici, chi ha detto no e che cosa dimostrerebbe che il no era sbagliato. I sì di un linguaggio si leggono nella specifica; i no si vedono solo se qualcuno li scrive.
+    Perché in Heroes mancano le macro o le funzioni anonime? Qui trovi le proposte scartate, le ragioni del rifiuto e le prove che potrebbero far cambiare idea.
   </p>
 
   <h2 id="who">Chi dice no</h2>
   <p>
-    Ogni modifica al linguaggio passa da un panel di cinque seggi, descritti nella <a href="/it/project/#panel">pagina del progetto</a>: ognuno riceve materiale diverso, misura invece di dare un parere, e quattro possono porre un veto. Un veto chiude la proposta, e nessun prezzo la riapre. Ma nessun rifiuto esce dalla seduta come definitivo: viene adottato come provvisorio, in attesa della parola dell&rsquo;autore. Un no diventa un no quando l&rsquo;autore lo ratifica, e per ogni no di questa pagina quella ratifica è agli atti, con la sua data. Dove il panel ha lasciato accanto a un no un&rsquo;alternativa più prudente, l&rsquo;autore ha scelto la più solida.
+    Ogni proposta passa da un <a href="/it/project/#panel">panel di cinque seggi</a>. I giudici esaminano materiali diversi e quattro possono porre un veto. L&rsquo;autore legge i pareri e decide se confermare il rifiuto.
   </p>
   <p>
-    Tre regole del procedimento sono sue. Mai un compromesso: il panel prende la soluzione più solida e completa, mai la più economica né una via di mezzo, e per questo un no qui non viene mai dimezzato. Ogni no nuovo deve nominare il programma o il fatto del compilatore che lo smentirebbe, così chi legge può verificarlo invece di fidarsi: la regola l&rsquo;ha proposta il guardiano della specifica e l&rsquo;autore l&rsquo;ha resa vincolante. E ogni cosa rimandata riceve un verdetto con una data: da quella decisione, in un solo giorno, cinque cose che aspettavano da settimane sono diventate no. Un no è toccato anche a una proposta sua: aveva chiesto una seduta contro il parere dell&rsquo;assistente, il panel ha rifiutato la proposta e ha trovato che il meccanismo richiesto esisteva già, e l&rsquo;autore ha approvato il rifiuto.
+    Per ogni nuovo rifiuto il panel deve indicare un programma o un fatto che smentirebbe la decisione.
   </p>
   <p>
-    I no più vecchi, fra cui il null, le macro e gli indici che partono da uno, stanno nel documento di progetto dal primo giorno, nel primo commit, la prima modifica registrata del repository, che porta la firma dell&rsquo;autore ed è anteriore a qualunque seduta. Sono nati prima della regola su come smentirli, e questa pagina non finge che la portino.
+    Alcune scelte, tra cui l&rsquo;assenza di null, delle macro e degli indici a partire da uno, precedono questa regola.
   </p>
 
   <h2 id="refusals">I no, dal più grande</h2>
@@ -92,17 +92,17 @@
     </li>
   </ol>
   <p>
-    La tabella dei rifiuti nel documento di progetto tiene anche i no più tecnici, ognuno con la sua ragione e, dove è nato dopo la regola, con ciò che lo smentirebbe: una parola per nascondere una dichiarazione agli altri moduli, perché quello che aggiungerebbe è una prestazione e non una garanzia; una seconda grafia per costruire e leggere un caso di variante con lo stesso disegno, perché in questo linguaggio niente si smonta per pattern e la simmetria creerebbe la cosa che dice di togliere; un campo o un caso privato; l&rsquo;inferenza dei tipi a distanza; i sottotipi; le coroutine; la sintassi fuori dall&rsquo;ASCII. Il documento e i verbali sono nel repository, aperto in lettura.
+    Il documento di progetto raccoglie anche le scelte più tecniche, tra cui la visibilità di campi e moduli, i sottotipi, le coroutine e i caratteri ammessi nella sintassi.
   </p>
 
   <h2 id="expired">Un no può scadere</h2>
   <p>
-    Un no vale finché la sua ragione resiste a una misura. Il borrow checker qui sopra ha visto cadere la ragione e restare il no. E una seduta convocata per tutt&rsquo;altro ha riletto tre rifiuti, la reflection e le etichette fra questi, e ha trovato tre ragioni false sotto tre risposte giuste: ha scritto sotto ciascuna la ragione vera, con la data. La tabella non si riscrive mai: una frase smentita resta, e la correzione le va sotto.
+    Nel registro puoi seguire anche i ripensamenti. Per il controllo dei prestiti, per esempio, il panel ha corretto la motivazione e confermato il rifiuto.
   </p>
 
   <h2 id="postponed">Rimandato non è rifiutato</h2>
   <p>
-    Accanto alla tabella dei no c&rsquo;è una lista di cose rimandate: perdono solo sulla semplicità e aspettano. Per decisione dell&rsquo;autore ogni voce ha ricevuto una data e uno di tre verdetti: entra, con un suo pezzo di lavoro; è rifiutata per sempre, e il rifiuto nomina ciò che lo smentirebbe; oppure aspetta ancora, con una condizione che qualcuno possa controllare. Cinque voci di quella lista sono diventate no in un solo giorno, e stanno qui sopra. Aspettano ancora, ciascuna con la sua condizione: gli alias di tipo, i test scritti nei commenti, le regole di conversione fra interi di larghezza diversa, la concorrenza dentro il linguaggio, e un secondo modo di produrre il programma finale che non passi dal C. Due cose sono state lasciate di proposito senza casella, né sì né no né dopo: il calcolo a compile-time, perché il C che il compilatore emette ne fa già un pezzo, e i blocchi inline, perché perdono anche sulla leggibilità, che è un veto e non un prezzo.
+    Alcune proposte restano aperte, ciascuna con una condizione per riesaminarla. Tra queste ci sono gli alias di tipo, i test nei commenti e un modo di produrre eseguibili senza passare dal C.
   </p>
 
   <p class="next away">
@@ -111,6 +111,6 @@
 
   <footer>
     <p>
-    I no di questa pagina sono la tabella dei rifiuti permanenti del documento di progetto, riletta a mano quando il sito viene aggiornato, e i verbali delle sedute che li hanno decisi. Documento e verbali sono nel <a href="https://github.com/heroes-lang/heroes">repository</a>, aperto in lettura, dove ogni no porta la data della sua ratifica.
+    Le motivazioni complete e i verbali delle decisioni sono nel <a href="https://github.com/heroes-lang/heroes">repository del progetto</a>.
   </p>
   </footer>

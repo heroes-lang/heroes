@@ -3,31 +3,29 @@
     <span class="nod">· <a href="/it/about/thanks/#rebel-rebel">rebel rebel</a></span>
   </div>
   <p class="lede">
-    La libreria standard non standard di Heroes, scritta da zero in Heroes. Un programma la prende o la lascia.
+    La libreria facoltativa di Heroes. Puoi aggiungere al tuo programma i pacchetti che ti servono.
   </p>
-  <p class="shelves"><a href="/it/rebel/packages/">I pacchetti</a> &middot;
-  <a href="/it/rebel/apps/">Le applicazioni</a> &middot;
-  <a href="#take">Come la prende un programma</a></p>
+  <p class="shelves"><a href="/it/rebel/packages/">I pacchetti</a> &middot; <a href="/it/rebel/apps/">Le applicazioni</a> &middot; <a href="#take">Come usare Rebel</a></p>
 
   <h2 id="what">Che cos&rsquo;è</h2>
   <p>
-    Heroes non impone una libreria standard. Il linguaggio dà a un programma le sue funzioni predefinite, leggere e scrivere un file, la riga di comando e poco altro, e tutto quello che va oltre un programma lo prende da una libreria C o da un pacchetto di codice Heroes che si porta dietro. Rebel è un pacchetto di questo tipo, e ampio: testo e numeri, file e cartelle, il tempo e i fusi orari, la rete e il web, formati di dati dal JSON ai fogli di calcolo, compressione, crittografia e database, scritto da zero in Heroes da questo progetto.
+    Heroes offre alcune operazioni di base, come leggere un file o accedere agli argomenti della riga di comando. Per il resto puoi chiamare una libreria C o usare un pacchetto scritto in Heroes. Rebel raccoglie pacchetti per testo e numeri, file e cartelle, fusi orari, reti, database e formati che vanno dal JSON ai fogli di calcolo. Comprende anche strumenti per la compressione e la crittografia.
   </p>
   <p>
-    È facoltativa, ed è quello che dice il suo nome. Niente di Rebel entra nel compilatore o nel runtime, la parte di programma che sta sotto ogni programma Heroes; il compilatore stesso è scritto senza; e un programma che non la prende non se ne porta dietro niente.
+    Rebel è scritta da zero in Heroes. Sia il compilatore sia il runtime, il codice di supporto incluso negli eseguibili, funzionano senza Rebel.
   </p>
   <p>
-    Le librerie di Go, di Rust e di Python sono la sua ispirazione e il suo metro: un pacchetto di Rebel è completo quando ogni capacità che quelle tre offrono nel suo campo è offerta anche qui, oppure rifiutata per iscritto con la sua ragione. I nomi, l&rsquo;albero e il codice sono suoi.
+    Per stabilire quando un pacchetto è completo, il progetto lo confronta con le librerie di Go, Rust e Python. Per ogni funzione che offrono nello stesso ambito, Rebel deve avere un equivalente o spiegare perché la esclude. I nomi, la struttura e il codice sono propri.
   </p>
 
   <h2 id="apps">Che cosa ci si costruisce</h2>
   <p>
-    Con Rebel questo progetto ha scritto {{rebelApplications}} applicazioni, più di {{rebelApplicationLinesK}}k righe di Heroes in tutto. Molte fanno lo stesso genere di lavoro di un programma noto: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. Sono scritte in Heroes, non costruite attorno all&rsquo;originale. Ognuna ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano. I server con cui parla sono sostituti che il programma si porta dietro, quindi niente esce dalla macchina. <a href="/it/rebel/apps/">Tutte le applicazioni&nbsp;&rarr;</a>
+    Con Rebel sono state scritte {{rebelApplications}} applicazioni, per più di {{rebelApplicationLinesK}}k righe di Heroes. Trovi, per esempio, un database ispirato a SQLite e un server chiave-valore ispirato a Redis. Ogni demo usa servizi locali. Quando cambia il codice, i test la rieseguono e controllano che il risultato coincida con quello registrato. <a href="/it/rebel/apps/">Sfoglia le applicazioni&nbsp;&rarr;</a>
   </p>
 
-  <h2 id="take">Come la prende un programma</h2>
+  <h2 id="take">Come usare Rebel nel tuo programma</h2>
   <p>
-    Un programma nomina ogni pacchetto di Rebel che usa con il nome della voce tra parentesi angolari, come si nomina qualsiasi pacchetto. Queste sono le prime righe di un piccolo jq, uno strumento che filtra il JSON, scritto con Rebel:
+    Scrivi il nome della libreria tra parentesi angolari e aggiungi il percorso del modulo che vuoi usare. Ecco come un piccolo strumento per filtrare documenti JSON importa i moduli di Rebel.
   </p>
   <figure class="example" data-src="rebel/examples/jq/main.hero" data-lines="17-24">
 <pre><code>use &lt;rebel&gt;/errors
@@ -41,10 +39,10 @@ use &lt;rebel&gt;/yaml</code></pre>
     <figcaption>rebel/examples/jq/main.hero, righe 17&ndash;24</figcaption>
   </figure>
   <p>
-    Il suo catalogo, il file <code>heroes.toml</code> accanto al programma, contiene una voce per Rebel e una riga che elenca i pacchetti che il programma usa. <code>heroes add</code> scrive la voce e <code>heroes add rebel/csv</code> aggiunge un pacchetto alla riga. Da lì il programma si porta dietro i pacchetti che elenca e i moduli che quelli usano, e nient&rsquo;altro di Rebel: un programma che legge il CSV in questo modo se ne porta dietro qualche decina di file e meno di un megabyte, dove Rebel intero è più di milleseicento file e più di trenta megabyte. Un <code>use</code> di un pacchetto che la riga lascia fuori viene rifiutato, con il comando che lo aggiunge.
+    Il file <code>heroes.toml</code> elenca i pacchetti usati dal programma. Con <code>heroes add</code> registri la libreria e con <code>heroes add rebel/csv</code> aggiungi il pacchetto per i file CSV. Il compilatore include solo i pacchetti elencati e i moduli da cui dipendono. Se importi con <code>use</code> un pacchetto assente dall&rsquo;elenco, il messaggio d&rsquo;errore ti dà il comando per aggiungerlo.
   </p>
   <p>
-    Nessun indice pubblica ancora Rebel: l&rsquo;indice di Heroes sul web, dove <code>heroes add rebel</code> lo troverebbe per nome, non è stato costruito. Così un programma prende Rebel da un clone di questo repository, dal percorso della cartella che lo contiene. Qui il clone, <code>heroes</code>, sta accanto alla cartella del programma:
+    Per ora Rebel si installa da una copia locale del repository. In questo esempio la cartella <code>heroes</code> si trova accanto a quella del tuo programma.
   </p>
   <pre><code>$ heroes add --path ../heroes/rebel/library/0.1.0/files --as rebel
 added rebel ../heroes/rebel/library/0.1.0/files
@@ -53,24 +51,24 @@ $ heroes add rebel/csv
 added rebel/csv
 wrote heroes.toml</code></pre>
   <p>
-    <a href="/it/docs/packages/">Il capitolo sui pacchetti</a> porta lo stesso programma per tutte e due le strade, l&rsquo;indice e la cartella, con quello che il compilatore dice a ogni passo.
+    Il <a href="/it/docs/packages/">capitolo sui pacchetti</a> mostra anche come cambia la procedura quando la libreria è pubblicata in un indice.
   </p>
   <p>
-    Oppure Rebel non lo prende affatto. Un programma che preferisce collegare da sé una libreria C lo fa, come fanno i programmi di <code>examples/</code>, e le regole che Rebel segue per i propri pacchetti non vincolano nessun programma. <a href="/it/examples/#rebel">I programmi scritti con Rebel</a> stanno anche accanto agli altri nella pagina degli esempi.
+    Per confrontare i due modi di lavorare, negli <a href="/it/examples/#rebel">esempi</a> trovi sia programmi scritti con Rebel sia programmi che chiamano direttamente una libreria C.
   </p>
 
   <h2 id="packages">I pacchetti, livello per livello</h2>
 {{packagesLead}}
 
-  <h2 id="owes">Che cosa deve un programma che la usa</h2>
+  <h2 id="owes">Le note di licenza</h2>
   <p>
-    Un programma che usa Rebel non deve niente per questo, come non deve niente per il runtime: l&rsquo;eccezione della licenza che copre il runtime copre anche Rebel. Rebel ha un&rsquo;eccezione sua: due parti della libreria sono lavoro di altri e tengono le loro note di licenza, la Public Suffix List in <code>http/suffixes</code> e le tabelle prese da tiktoken in <code>tokenizer/tables</code>. Quelle note viaggiano con quei file, quindi un programma il cui catalogo non elenca nessuno dei due pacchetti non se ne porta dietro nessuna.
+    L&rsquo;eccezione di licenza prevista per il runtime vale anche per i programmi che usano Rebel. Due pacchetti contengono materiale di terzi con note proprie: la Public Suffix List in <code>http/suffixes</code> e le tabelle di tiktoken in <code>tokenizer/tables</code>. Le note accompagnano i rispettivi file.
   </p>
 
   <p class="next away">
-    Come è fatta e come si scrive il suo codice, per chi scriverà il prossimo pacchetto: <a href="https://github.com/heroes-lang/heroes/blob/main/rebel/examples/README.md">la guida di Rebel per chi lo scrive</a>, in inglese.
+    Per scrivere un nuovo pacchetto, consulta la <a href="https://github.com/heroes-lang/heroes/blob/main/rebel/examples/README.md">guida di Rebel</a> (in inglese).
   </p>
 
   <footer>
-    <p>I conti dei pacchetti, dei loro registri e delle applicazioni vengono letti dall&rsquo;albero del repository quando il sito viene generato, quindi nessuno è copiato a mano. La trascrizione è il programma <code>rebel/examples/reach/reach_csv.hero</code> in una cartella sua, con Rebel preso dalla cartella del repository, e le dimensioni sono la copia messa per quel programma contro la versione intera, come le mostra il capitolo sui pacchetti.</p>
+    <p>L&rsquo;esempio di installazione usa il programma <code>rebel/examples/reach/reach_csv.hero</code>. Il catalogo dei pacchetti e quello delle applicazioni vengono generati dai file del progetto.</p>
   </footer>

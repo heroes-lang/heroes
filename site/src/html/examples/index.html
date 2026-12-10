@@ -1,44 +1,19 @@
   <div class="page-head">
     <h1 class="page">Examples</h1>
   </div>
-  <p class="lede">Every example program in the repository, with its code, the
-  command that runs it and, where there is one, the output the tests check.</p>
+  <p class="lede">Choose an example to read the code, try it and compare your results with the expected output where available.</p>
   <p>
-    The applications written with Rebel also have a catalogue of their own,
-    with the tool each one is modelled on: <a href="/rebel/apps/">the
-    applications</a>.
+    Looking for something like a tool you already use? Browse the <a href="/rebel/apps/">Rebel application catalogue</a>.
   </p>
 
   <p>
-    The site reads the code from the project&rsquo;s files. The examples in the
-    groups between the first and those written with Rebel are also the test
-    corpus, the programs used to check the compiler: on every commit the tests
-    build and run them in three configurations. Where a program has an expected
-    output, the page shows it below the command and the tests compare it byte
-    for byte with what the program prints. If a C library it needs is missing,
-    the tests skip the example.
+    If you&rsquo;re new to Heroes, read the first group in order. Each page introduces one idea and shows the source. The tests also check formatting and compare each finished program&rsquo;s output with its recording.
   </p>
   <p>
-    Start with the first group, meant to be read in order: each example
-    introduces one idea of the language. These files are checked for
-    compilation errors and formatting, and each finished one is run against
-    the output recorded beside it; their pages show the program alone. The groups after it hold fuller programs, such as a JSON reader, an
-    interpreter for a small language, a ledger in SQLite and calculations with
-    raylib, a graphics library.
+    The other groups in <code>examples/</code> include a JSON reader, an interpreter, a SQLite ledger and calculations with the raylib graphics library. On every commit the tests build and run these programs in three configurations, skipping any that need a missing C library. If there is expected output, you&rsquo;ll find it under the command.
   </p>
   <p>
-    The examples are two sets, kept apart so a name in one cannot be read as a
-    name in the other. Every program above the shelves written with Rebel is in
-    <code>examples/</code> and uses no library: where it needs a function a
-    library would give, it carries its own. The last three shelves,
-    <code>rebel/examples/</code>, hold programs written with
-    <a href="/rebel/">Rebel</a>, the library this project writes, each named
-    under <code>rebel/</code> and each a project with its own catalogue. The
-    tools and the services are programs somebody would use, each recorded
-    running a scripted session that reaches nothing outside the machine. The
-    twins are programs of <code>examples/</code> written again with Rebel,
-    each printing byte for byte what its original prints, and a twin&rsquo;s
-    page and its original&rsquo;s link each other.
+    The last three groups live in <code>rebel/examples/</code>. Each project declares which <a href="/rebel/">Rebel</a> packages it uses. Tools and services come with a demo that runs locally. The twins are pairs of examples, one with Rebel and one without. Follow the links between them to compare how they produce the same output.
   </p>
 
   <p class="shelves">In <code>examples/</code>: <a href="#gallery">Start here</a>&nbsp;&middot;
