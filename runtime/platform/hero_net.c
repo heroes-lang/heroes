@@ -755,8 +755,20 @@ static const hero_reason hero_net_reasons[] = {
     {HERO_NET_WHY_RECEIVE_REFUSED, HERO_NET_AT_RECEIVE, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
      "the system refused to receive on the socket (system error {number})"},
     /* The resolver: getaddrinfo(3) and getnameinfo(3), their own numbers. */
+#if defined(__APPLE__)
+    /* Darwin answers EAI_NONAME for a name that does not exist and for one
+     * that exists and holds no address alike, so its row claims neither
+     * (defect 3221): measured on macOS 27.2.1 on 2026-12-10, a name the DNS
+     * server answers NXDOMAIN and `_dmarc.gmail.com`, which it answers with no
+     * address, both 8. glibc keeps the two apart, EAI_NONAME for the first
+     * and EAI_NODATA for the second (Linux arm64, glibc 2.41, the same day). */
+    {HERO_NET_WHY_NAME_UNKNOWN, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NONAME, HERO_REASON_NONE,
+     "the resolver found no address for the name: it may not exist, or it may hold no address (system error "
+     "{number})"},
+#else
     {HERO_NET_WHY_NAME_UNKNOWN, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NONAME, HERO_REASON_NONE,
      "the resolver knows no such name (system error {number})"},
+#endif
 #if defined(EAI_NODATA) && (!defined(EAI_ADDRFAMILY) || EAI_NODATA != EAI_ADDRFAMILY)
     {HERO_NET_WHY_NAME_NO_ADDRESS, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NODATA, HERO_REASON_NONE,
      "the resolver knows the name, and it holds no address (system error {number})"},

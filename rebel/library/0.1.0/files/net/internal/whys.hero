@@ -783,7 +783,7 @@ function owed_words_darwin(why: i64, number: i64) -> str
         return f"the system refused to receive on the socket (system error {number})"
 
     if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
-        return f"the resolver knows no such name (system error {number})"
+        return f"the resolver found no address for the name: it may not exist, or it may hold no address (system error {number})"
 
     if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
         return f"the resolver knows the name, and it holds no address (system error {number})"
