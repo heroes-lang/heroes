@@ -487,6 +487,14 @@ to do what its own permissions refuse, a refusal binding the work and not only
 the session it was met in. Two sessions that do not speak meet in the shared
 index or on the trunk, which is what CL-041 and CL-070 cost.
 
+**And a session's word before a push names the workflows it starts and the
+run it would cancel** (the author's *C*, 2026-12-10), not only the site's
+commits: `ci.yml`'s `concurrency` group ends the run standing open on `main`
+when a push leaves its `paths-ignore`, and on that morning two sessions'
+pushes cancelled each other's runs, 52 and 42 minutes in, each having told
+the other of its site commits alone. `.claude/hooks/cancels.py` prints what
+to say: the run, its head, its minutes and its jobs done.
+
 ## Working in lanes, since 2026-09-12
 
 A **lane** is one milestone, in one detached worktree, held by one session. The

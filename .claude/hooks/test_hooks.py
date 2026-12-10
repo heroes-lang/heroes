@@ -45,6 +45,7 @@ import marks  # noqa: E402
 import provenance  # noqa: E402
 import runs as what_runs  # noqa: E402
 import sweep  # noqa: E402
+import cancels  # noqa: E402
 import tagged  # noqa: E402
 
 FAKE = r"""#!/bin/sh
@@ -2893,6 +2894,129 @@ class TaggedPush(unittest.TestCase):
             held = re.search(r'^constant TAG_CHECK: str\n    "([^"]+)"$', handle.read(), re.MULTILINE)
         self.assertIsNotNone(held, "suite_records.hero no longer holds `constant TAG_CHECK: str`")
         self.assertEqual(held.group(1), tagged.TAG_CHECK)
+
+
+
+class CancelsPush(unittest.TestCase):
+    """The author's C of 2026-12-10: a push to `main` that starts ci.yml while a
+    run of it stands open on `main` is refused, naming the run, unless its
+    command names that run in `HEROES_CANCELS_RUN`; a push of texts alone, a
+    branch's push and a push to another repository ask GitHub nothing."""
+
+    WORKFLOW = (
+        "on:\n  push:\n    branches: [main]\n    paths-ignore:\n      - 'site/**'\n      - 'docs/**'\n"
+        "      # a comment between the lines\n      - 'CLAUDE.md'\n      - '.claude/rules/**'\n  pull_request:\n"
+    )
+    OPEN = [("48489630650", "57364567a" + "0" * 31, "2026-12-10T06:01:00Z", "12", "58")]
+
+    def setUp(self):
+        self.top = fresh("hooks-cancels-")
+        self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
+        self.base = git(self.tree, "rev-parse", "HEAD").stdout.strip()
+        write(os.path.join(self.tree, ".github", "workflows", "ci.yml"), self.WORKFLOW)
+        self.asked = []
+
+    def commit(self, path):
+        write(os.path.join(self.tree, path), "x\n")
+        git(self.tree, "add", "--", path)
+        git(self.tree, "commit", "-q", "-m", "change", "--", path)
+
+    def said(self, command, runs=OPEN, ours=True):
+        def listed(tree):
+            self.asked.append(tree)
+            return runs
+        with mock.patch.object(cancels, "is_ours", return_value=ours), \
+                mock.patch.object(cancels, "main_tip", return_value=self.base), \
+                mock.patch.object(cancels, "open_runs", side_effect=listed):
+            return guard_bash.verdict(command, self.tree)
+
+    def test_which_pushes_put_a_ref_on_main(self):
+        on = {"": "HEAD", "origin": "HEAD", "origin main": "main", "origin HEAD": "HEAD", "origin HEAD:main": "HEAD",
+              "origin abc123:refs/heads/main": "abc123", "origin +main": "main", "--all origin": "main",
+              "--repo=origin main": "main", "-o ci.skip origin main": "main"}
+        for words, ref in on.items():
+            self.assertEqual(cancels.pushed_to_main(words.split(), "main"), ("origin", ref), words)
+        off = ("origin c-push", "origin main:other", "--dry-run origin main", "-n origin main", "origin :main",
+               "--delete origin main", "origin v1.0.0")
+        for words in off:
+            self.assertIsNone(cancels.pushed_to_main(words.split(), "main"), words)
+        self.assertIsNone(cancels.pushed_to_main([], "c-push"))
+        self.assertIsNone(cancels.pushed_to_main(["origin", "HEAD"], "c-push"))
+        self.assertEqual(cancels.pushed_to_main(["win", "main"], "main"), ("win", "main"))
+
+    def test_the_project_repository_is_read_from_the_remote_url(self):
+        self.assertTrue(cancels.is_ours("git@github.com:heroes-lang/heroes.git", self.tree))
+        self.assertTrue(cancels.is_ours("https://github.com/heroes-lang/heroes", self.tree))
+        self.assertFalse(cancels.is_ours("git@github.com:heroes-lang/heroes-site.git", self.tree))
+        self.assertFalse(cancels.is_ours("ssh://win/heroes.git", self.tree))
+        self.assertFalse(cancels.is_ours("no-such-remote", self.tree))
+
+    def test_paths_ignore_is_read_and_its_shapes_cover(self):
+        patterns = cancels.ignored(self.WORKFLOW)
+        self.assertEqual(patterns, ["site/**", "docs/**", "CLAUDE.md", ".claude/rules/**"])
+        self.assertEqual(cancels.starting(["docs/a.md", "CLAUDE.md", ".claude/rules/x.md", "site/p/q.ts"], patterns), [])
+        self.assertEqual(cancels.starting(["compiler/main.hero", "docs2/a.md", "CLAUDE.mdx", ".claude/hooks/x.py"], patterns),
+                         ["compiler/main.hero", "docs2/a.md", "CLAUDE.mdx", ".claude/hooks/x.py"])
+        self.assertTrue(cancels.covered("docs/a/b.md", "docs/*/b.md"))
+        self.assertFalse(cancels.covered("docs/a/b.md", "docs/**/b.md"), "an unread shape covers nothing, the loud direction")
+        self.assertIsNone(cancels.ignored("on:\n  push:\n    branches: [main]\n"))
+
+    def test_the_tree_s_own_workflow_ignores_the_texts(self):
+        with open(os.path.join(HOOKS, "..", "..", ".github", "workflows", "ci.yml"), encoding="utf-8") as handle:
+            patterns = cancels.ignored(handle.read())
+        self.assertIsNotNone(patterns, "ci.yml no longer holds an `on.push.paths-ignore` this check reads")
+        for text in ("docs/x.md", "CLAUDE.md", ".claude/rules/records.md", ".claude/skills/step/SKILL.md", ".claude/agents/historian.md"):
+            self.assertEqual(cancels.starting([text], patterns), [], text)
+        for code in ("compiler/main.hero", ".claude/hooks/guard_bash.py", ".github/workflows/ci.yml"):
+            self.assertEqual(cancels.starting([code], patterns), [code], code)
+
+    def test_a_push_of_texts_alone_asks_github_nothing(self):
+        self.commit("docs/note.md")
+        self.commit(".claude/rules/x.md")
+        self.assertIsNone(self.said("git push origin main"))
+        self.assertEqual(self.asked, [])
+
+    def test_a_push_of_code_over_an_open_run_is_refused_naming_it(self):
+        self.commit("compiler/x.hero")
+        said = self.said("git push origin main")
+        self.assertIsNotNone(said)
+        self.assertIn("run 48489630650 on 57364567a", said)
+        self.assertIn("jobs done 12 of 58", said)
+        self.assertIn("compiler/x.hero", said)
+        self.assertIn("HEROES_CANCELS_RUN=48489630650 git push", said)
+
+    def test_naming_the_run_pushes_and_naming_another_does_not(self):
+        self.commit("compiler/x.hero")
+        self.assertIsNone(self.said("HEROES_CANCELS_RUN=48489630650 git push origin main"))
+        self.assertIsNotNone(self.said("HEROES_CANCELS_RUN=1 git push origin main"))
+        two = self.OPEN + [("2", "a" * 40, "2026-12-10T07:00:00Z", "0", "58")]
+        self.assertIn("48489630650,2", self.said("git push origin main", runs=two))
+        self.assertIsNone(self.said("HEROES_CANCELS_RUN=48489630650,2 git push origin main", runs=two))
+
+    def test_nothing_open_pushes(self):
+        self.commit("compiler/x.hero")
+        self.assertIsNone(self.said("git push origin main", runs=[]))
+
+    def test_github_unasked_refuses_and_unasked_passes(self):
+        self.commit("compiler/x.hero")
+        said = self.said("git push origin main", runs=None)
+        self.assertIsNotNone(said)
+        self.assertIn("could not be asked", said)
+        self.assertIn("HEROES_CANCELS_RUN=unasked", said)
+        self.assertIsNone(self.said("HEROES_CANCELS_RUN=unasked git push origin main", runs=None))
+
+    def test_a_workflow_it_cannot_read_refuses(self):
+        os.remove(os.path.join(self.tree, ".github", "workflows", "ci.yml"))
+        self.commit("compiler/x.hero")
+        said = self.said("git push origin main")
+        self.assertIsNotNone(said)
+        self.assertIn("could not be read", said)
+
+    def test_another_repository_and_a_branch_are_not_judged(self):
+        self.commit("compiler/x.hero")
+        self.assertIsNone(self.said("git push win main", ours=False))
+        self.assertIsNone(self.said("git push origin main:lane"))
+        self.assertEqual(self.asked, [])
 
 
 # ---------------------------------------------------------------- the sweep

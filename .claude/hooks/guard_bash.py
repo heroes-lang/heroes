@@ -33,7 +33,7 @@ import trees
 
 # The modules only a git command needs, imported by `git_rules` the first time
 # one is read.
-ahead = commits = discards = staged = unseen = runs = tagged = None
+ahead = commits = discards = staged = unseen = runs = tagged = cancels = None
 
 CONTRACT = "CLAUDE.md § Hard stops"
 LAST_JUDGE = "`.claude/rules/verification.md` § A suite is the last judge (CL-079)"
@@ -318,16 +318,17 @@ def what_runs():
 
 
 def git_rules():
-    """Import `ahead`, `commits`, `discards`, `staged`, `unseen`, `runs` and
-    `tagged`, which only the git rules use, `runs` for a `find` too. This guard runs before every
+    """Import `ahead`, `commits`, `discards`, `staged`, `unseen`, `runs`,
+    `tagged` and `cancels`, which only the git rules use, `runs` for a `find` too. This guard runs before every
     Bash call and most are not git: imported at the top, the three of
     2026-10-07 and what they import took an `ls` from 235.6 to 251.8 million
     instructions (measured that day, the guard's own process)."""
-    global ahead, commits, discards, staged, unseen, runs, tagged
+    global ahead, commits, discards, staged, unseen, runs, tagged, cancels
     if commits is None:
         if HOOKS not in sys.path:
             sys.path.insert(0, HOOKS)
         import ahead as ahead_module
+        import cancels as cancels_module
         import commits as commits_module
         import discards as discards_module
         import staged as staged_module
@@ -337,6 +338,7 @@ def git_rules():
 
         commits, discards, staged, unseen = commits_module, discards_module, staged_module, unseen_module
         runs, tagged, ahead = runs_module, tagged_module, ahead_module
+        cancels = cancels_module
 
 
 def git_dir(w, here):
@@ -992,6 +994,14 @@ def judged(raw, w, here, segment, command, cwd, seen=frozenset()):
     # can be moved until it is pushed and never after.
     if rest is not None and tagged.carries_tag(rest):
         said = tagged.verdict(where)
+        if said is not None:
+            return said
+
+    # **A push that would cancel a run of ci.yml says so first** (the author's
+    # C, 2026-12-10, `cancels.py`): its `concurrency` group ends the run that
+    # stands open on `main`, and two sessions push to one trunk.
+    if rest is not None:
+        said = cancels.verdict(rest, where, discards.environment(bare(raw)))
         if said is not None:
             return said
 

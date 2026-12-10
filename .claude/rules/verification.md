@@ -733,6 +733,23 @@ it; the test reads a fixture of its own since, and three literals of the
 compiler's tests that open no path joined `NOT_WALKS`. The paragraph above
 saying *the code without its `test` blocks* is the rule as it stood until then.
 
+**Amended 2026-12-10 by the author's *B* and *C***, on the coordinator's
+reading of GitHub's list that morning: of the 199 runs of ci.yml on `main` by
+push from 2026-10-05, 73 were cancelled by the next push, 5,891 minutes between
+their starts and their cancellations; of the 9 cancelled from 2026-12-02, 2 by
+a push that changed only `.claude/rules/`, 360 minutes into its run on
+2026-12-06 (`33dfa41da`) and 42 that morning (`8c7e3efd3`). The author kept
+`cancel-in-progress`, the newer commit holding the older. **B**:
+`.claude/rules/**`, `.claude/skills/**` and `.claude/agents/**` are texts, in
+ci.yml's `paths-ignore` and texts.yml's `paths:`, `records/texts` taking them
+by `PROJECT_TEXTS` in `tests/harness/text_scope.hero` (`records`, `unseen` and
+`spec` read them; no heavy suite does; `.claude/hooks/**` stays code). **C**: a
+push to `main` that would start ci.yml while a run of it stands open is refused
+by `.claude/hooks/cancels.py`, naming the run, its head, its minutes and its
+jobs done, unless the command names that run, `HEROES_CANCELS_RUN=<run> git
+push ...`; where GitHub cannot be asked it says so, and
+`HEROES_CANCELS_RUN=unasked` pushes without it.
+
 ## The batch: repairs gated by their cases, one gate for sixteen to sixty-four
 
 **Amended 2026-10-03 by author instruction**, meant as: *here you have to
@@ -1205,7 +1222,11 @@ layers, each with an executor, cheapest first:
   local settings allowed `gh api` on the repository whole and no refusal stood
   behind them. What the rule cannot see is a program that spawns `gh` inside,
   so the writes of `tests/harness/issues.hero` are the author's to allow, and
-  since 2026-10-12 they are asked once (CLAUDE.md § Hard stops).
+  since 2026-10-12 they are asked once (CLAUDE.md § Hard stops). **Since
+  2026-12-10** a push to `main` that would start ci.yml while a run of it
+  stands open on `main` is refused, naming the run, unless the command names
+  it (`.claude/hooks/cancels.py`, the author's *C*; § The texts have a
+  workflow of their own), since ci.yml's `concurrency` group would cancel it.
 - **Layer 2, per repair**: the form that holds its cases and the compiler's own
   tests.
 - **Layer 3, per batch**: the seed, the fixpoint, the full net, the census.

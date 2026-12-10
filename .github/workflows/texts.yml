@@ -50,6 +50,9 @@ on:
       - 'CLAUDE.md'
       - 'README.md'
       - 'ROADMAP.md'
+      - '.claude/rules/**'
+      - '.claude/skills/**'
+      - '.claude/agents/**'
       - '.github/workflows/texts.yml'
 
 # One run per ref, and a newer push of texts makes an older one's verdict

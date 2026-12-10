@@ -85,6 +85,19 @@ constant SITE_IGNORED: [str]
         ".github/workflows/release-site.yml"
     ]
 
+# The project's own texts outside `docs/` (the author's B, 2026-12-10, beside
+# `.claude/hooks/cancels.py`): its rules, its skills and its seats, which
+# `records`, `unseen` and `spec` read and no heavy suite does, so a push of them
+# starts texts.yml alone. Of 9 runs of ci.yml cancelled by the next push from
+# 2026-12-02 to that day, 2 were by a push that changed only `.claude/rules/`.
+# `.claude/hooks/` stays out: its tests are code of its own.
+constant PROJECT_TEXTS: [str]
+    [
+        ".claude/rules"
+        ".claude/skills"
+        ".claude/agents"
+    ]
+
 # The two jobs of texts.yml this check reads: the one that reads ci.yml's
 # `paths-ignore`, and the one whose `SUITES:` line must name `LIGHT`.
 constant GUARD_JOB: str
@@ -418,8 +431,8 @@ function held_in(one: str, among: [str]) -> bool
 
 # Why one line of the texts is refused, or the empty text: an exact path or
 # `dir/**`, its parts letters, digits, `.`, `_` and `-` and never `.` or `..`
-# alone, under `docs/`, a `.md` file at the root, texts.yml itself, or a line
-# of `SITE_IGNORED` (defect 2617).
+# alone, under `docs/` or a folder of `PROJECT_TEXTS`, a `.md` file at the
+# root, texts.yml itself, or a line of `SITE_IGNORED` (defect 2617).
 function shape_refusal(line: str) -> str
     body = body_of(line)
 
@@ -439,9 +452,13 @@ function shape_refusal(line: str) -> str
     if body == "docs" || strings.has_prefix(s: body, prefix: "docs/") || line == TEXTS_WORKFLOW || held_in(line, among: SITE_IGNORED)
         return ""
 
+    for folder in PROJECT_TEXTS
+        if body == folder || strings.has_prefix(s: body, prefix: folder + "/")
+            return ""
+
     if body == line && !strings.contains(s: body, substr: "/") && strings.has_suffix(s: body, suffix: ".md")
         return ""
-    return "stands outside `docs/`, the root's `.md` files, texts.yml itself and the site's three lines, where a text may be"
+    return "stands outside `docs/`, `" + PROJECT_TEXTS.join("`, `") + "`, the root's `.md` files, texts.yml itself and the site's three lines, where a text may be"
 
 function path_byte(b: u8) -> bool
     return b >= 97 && b <= 122 || b >= 65 && b <= 90 || b >= 48 && b <= 57 || b == 46 || b == 95 || b == 45
@@ -830,6 +847,12 @@ test "a line of another shape, outside the texts, stood twice or matching nothin
     assert shape_refusal("site/**") == ""
     assert shape_refusal(".github/workflows/deploy-site.yml") == ""
     assert shape_refusal(".github/workflows/release-site.yml") == ""
+    assert shape_refusal(".claude/rules/**") == ""
+    assert shape_refusal(".claude/skills/**") == ""
+    assert shape_refusal(".claude/agents/historian.md") == ""
+    assert shape_refusal(".claude/hooks/**") != ""
+    assert shape_refusal(".claude/**") != ""
+    assert shape_refusal(".claude/rulesx/**") != ""
     assert shape_refusal("docs/*") != ""
     assert shape_refusal("*.md") != ""
     assert shape_refusal("/docs/**") != ""
