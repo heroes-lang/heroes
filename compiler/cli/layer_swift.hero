@@ -43,9 +43,9 @@
 # **FOR THE MACOS CLANG COMPILES FOR.** `swiftc` reads neither
 # `MACOSX_DEPLOYMENT_TARGET` nor the SDK's version, so it is handed the floor
 # clang's answer names, `-target <arch>-apple-macosx<floor>`
-# (`cli/swift_floor.hero`), and the Swift objects keep the floor the C
-# objects and the link keep; until defect 3220 it was handed none, and they
-# kept the host's.
+# (`cli/swift_floor.hero`, the floor `cli/macos_floor.hero`'s), and the Swift
+# objects keep the floor the C objects and the link keep; until defect 3220
+# it was handed none, and they kept the host's.
 #
 # **WHAT THE KEY HOLDS.** The members compiled and their words
 # (`key_text`), the target among them; the SDK, through clang's answer; and
@@ -67,6 +67,7 @@ use cli/flags
 use cli/frozen
 use cli/layer_refused
 use cli/link_flags
+use cli/macos_floor
 use cli/os_reason
 use cli/process
 use cli/publish
@@ -192,7 +193,7 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
     if target == ""
         return fail(
             code: "failed",
-            msg: "the platform layer's members written in Swift are compiled for the macOS clang compiles for, and clang's answer names none (`" + swift_floor.triple(t.asked_answer) + "`)"
+            msg: "the platform layer's members written in Swift are compiled for the macOS clang compiles for, and clang's answer names none (`" + macos_floor.triple(t.asked_answer) + "`)"
         )
     located()?
     built.search @ swift_runtime.link_words(target: target, folder: folder)?
@@ -307,10 +308,7 @@ function held(t: toolchain.Toolchain, member: str, level: str, sanitize: bool, f
     write_file(path: unit, text: "#include \"" + name_of(member) + "-swift.h\"\n#include \"" + own + "\"\n")?
     line = strings.with_all(
         list: strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize)),
-        more: strings.with_all(
-            list: frozen.words(overlay: t.frozen, runtime: t.runtime),
-            more: ["-fsyntax-only", "-I", t.runtime, unit]
-        )
+        more: strings.with_all(list: toolchain.compile_words(t), more: ["-fsyntax-only", "-I", t.runtime, unit])
     )
     return toolchain.run_clang(
         line: line,

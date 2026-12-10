@@ -25,6 +25,7 @@ use cli/flags
 use cli/layer
 use cli/layer_reach
 use cli/link_flags
+use cli/macos_floor
 use cli/os_reason
 use cli/process
 use cli/publish
@@ -212,6 +213,7 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
     driver_c = publish.private_name(dir + "/driver.c")
     line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: false))
     line @ strings.with_all(list: line, more: link_flags.target_words(t.target))
+    line @ strings.with_all(list: line, more: macos_floor.clang_words(t.asked_answer))
     line @ strings.with_all(list: line, more: checks())
     line @ strings.with_all(
         list: line,

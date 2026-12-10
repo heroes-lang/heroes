@@ -1,0 +1,16 @@
+# fixedbugs, defect 3235: a program whose groups say `layer`, built with
+# `MACOSX_DEPLOYMENT_TARGET` at 10.9 on an arm64 Mac. Every C member of the
+# platform layer is compiled for it, and clang checked them against 10.9, the
+# floor its triple read, while every object and the link said 11.0, the first
+# macOS on arm64: a cold build printed 113 availability warnings, every one
+# naming a call of macOS 10.13 to 10.15 that every arm64 Mac has (measured
+# on this Mac on 2026-12-10 at cf164603b, Apple clang 21.0.0). The
+# compiler hands clang the floor its objects keep, the one `swiftc` is handed
+# (defect 3220), so the build warns of nothing and runs. Off Darwin, clang
+# reads no such variable and the case is a plain program saying `layer`.
+# Bulk regression case, a correct program.
+extern "hero_crypto.h" layer
+    function hero_crypto_last_error() -> i64
+
+function main()
+    print(f"crypto: {hero_crypto_last_error()}")

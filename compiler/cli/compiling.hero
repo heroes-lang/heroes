@@ -68,12 +68,12 @@ record Compiling
     search_include: [str]
     pkgconfig_flags: [str]
     runtime: str
-    # The words reading the runtime from its frozen copy (`of_toolchain`).
+    # The words every compile of the build takes beside its level's (`of_toolchain`).
     frozen: [str]
     source_dir: str
 
 # What a unit or a probe of `t`'s build compiles under, its runtime read from
-# the copy the build's key names (`toolchain.frozen_words`, defect 3124), so a
+# the copy the build's key names (`toolchain.compile_words`, defect 3124), so a
 # runtime header edited while a build runs changes nothing kept under its key.
 function of_toolchain(t: toolchain.Toolchain, level: str, sanitize: bool, search_include: [str], pkgconfig_flags: [str], source_dir: str) -> Compiling
     return Compiling(
@@ -82,7 +82,7 @@ function of_toolchain(t: toolchain.Toolchain, level: str, sanitize: bool, search
         search_include: search_include,
         pkgconfig_flags: pkgconfig_flags,
         runtime: t.runtime,
-        frozen: toolchain.frozen_words(t),
+        frozen: toolchain.compile_words(t),
         source_dir: source_dir
     )
 

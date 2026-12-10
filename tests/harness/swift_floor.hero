@@ -41,7 +41,7 @@ constant DECLARED: str
     "// The oldest macOS this member compiles for: "
 
 # Arm64's first macOS: a floor clang reads older than this is written into
-# the objects and the link as this one (`compiler/cli/swift_floor.hero`).
+# the objects and the link as this one (`compiler/cli/macos_floor.hero`).
 constant FIRST: str
     "11.0"
 
