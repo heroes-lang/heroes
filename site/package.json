@@ -18,6 +18,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "typescript": "^5.7.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1",
     "wrangler": "4.149.0"
   },
   "overrides": {

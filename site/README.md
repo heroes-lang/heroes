@@ -511,6 +511,21 @@ highlighter of the day before it found 102 places, 88 words after a dot or
 programs on the site held 11 of the last kind, all in
 `rebel/examples/certs/challenges/tsig.hero`.
 
+**Since 2026-12-10 `src/lib/themed.ts` holds the editor's grammar and its
+theme, Heroes Night, to all of it at every build** (the author's *1a*, on lane
+e-colour's first proposal). It runs the grammar through `vscode-textmate` and
+`vscode-oniguruma`, the tokenizer and the engine VS Code is built on (the
+site's two devDependencies since that day, pinned exactly), resolves each
+token's colour under the theme as VS Code does, and compares every character
+with what the site paints it, its class's colour, weight and slant read from
+`public/style.css`. It holds the programs `lexed.ts` holds, the `spec` suite's
+literal forms and the escapes the lexer reads, and the words where a name
+stands; what the lexer refuses or splits, where the grammar is looser than
+the site by its own choice, is left to the `spec` suite. Run against the three
+editor errors lane e-colour had repaired the day before, each put back in a
+scratch copy, it reported 21, 9,902 and 239 places in the programs; it
+reports none now.
+
 ## What a machine that is not a browser gets
 
 Author instruction 2026-09-07: *all the SEO tags, and push them hard.* Every one
@@ -1564,7 +1579,8 @@ directory, and it is done in one place.
 | `src/lib/markdown.ts` | the specification page's colouring, and `assertVerbatim`: take the text back out of the HTML and compare it with what went in, so the one page whose argument is byte fidelity cannot ship a colouring that moved a byte. Four accents, the stylesheet's own: a heading takes the keyword red, a code span or fence the literal gold, a table's pipes and rules the dim, and `**bold**` is bold with its asterisks kept, because the page shows the source a reader pastes |
 | `src/lib/chain.ts` | the chain, read out of `ROADMAP.md` § The chain, with four assertions because a parse that quietly reads nothing renders an empty table: sixty rows at least, forty closed at least, at most one `**OPEN**`, and no gap in the numbering. **The trailing `|` is optional and that is the hole it fell into first**: nine of the seventy rows do not carry one, markdown renders a row either way, and a reader that demanded it read nine milestones fewer in silence |
 | `src/lib/highlight.ts` | the tokenizer, a reading of `compiler/lex/scan.hero`, `number.hero` and `literals.hero`, plus `assertRoundTrip`: strip the spans, decode the three entities, and the source must come back byte for byte |
-| `src/lib/lexed.ts` | holds the tokenizer to `heroes lex` at every build: every program it colours token for token, the `spec` suite's literal forms read out of `literal_forms`, and every escape a string can be written with; refuses the build where the compiler is missing, with the command that makes it |
+| `src/lib/lexed.ts` | holds the tokenizer to `heroes lex` at every build: every program it colours token for token, the `spec` suite's literal forms read out of `literal_forms`, every escape a string can be written with, and every word of the four tables where only a name can stand; refuses the build where the compiler is missing, with the command that makes it |
+| `src/lib/themed.ts` | holds the editor's grammar and its theme, Heroes Night, to the tokenizer at every build: the grammar run through `vscode-textmate` and `vscode-oniguruma` as VS Code runs it, every character's colour, weight and slant compared with the site's, read from `public/style.css`, over what `lexed.ts` holds that the lexer reads |
 | `src/lib/expectation.ts` | the JavaScript twin of `tests/harness/expectation.hero`. The harness's ending marker never reaches a reader: `!exit: 1` renders as an exit status |
 | `src/lib/fingerprint.ts` | sha256 per file, then sha256 of the manifest in `shasum`'s own line format, and the one command that reproduces it |
 | `src/lib/examples-model.ts` | discovery, the run command, the badges from the program's tokens, the floors |
