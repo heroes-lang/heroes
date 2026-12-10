@@ -29,6 +29,7 @@ use cli/refused_units
 use cli/round_lessons
 use cli/settled
 use cli/tag_spelling
+use cli/told_failure
 use cli/toolchain
 use cli/value_beside
 use cli/value_early
@@ -108,8 +109,10 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
         if !linked.is_err()
             break
 
-        # A refusal already told is the author's and ends the rounds.
-        if whose.failure_code(linked) == "diagnostics"
+        # A refusal already told is the author's and ends the rounds, and so
+        # does a failure told where it was found, the compiler's or the
+        # machine's, which no round after it can change (defect 3236).
+        if whose.failure_code(linked) == "diagnostics" || whose.failure_code(linked) == told_failure.CODE
             return Rounds(verdict: linked, binary: "", struct_tags: struct_tags, asked: asked, kept: kept)
 
         # What a refused round's own words teach the next before a tag is asked

@@ -30,6 +30,7 @@ use cli/strings
 use cli/symbolized
 use cli/table as cli_table
 use cli/test_outcome
+use cli/told_failure
 use cli/toolchain
 use escape
 use library_source
@@ -260,15 +261,20 @@ function title_holds(title: str, text: str) -> bool
 # Windows it does, and `heroes test` exited 1 in total silence: the
 # compiler knew exactly what had happened and said nothing.
 #
-# `diagnostics` is the one code that stays quiet, because those were
-# already printed where they were found, with their source lines.
+# `diagnostics` stays quiet, because those were already printed where they
+# were found, with their source lines; and so does `told_failure.CODE`, a
+# failure at exit 2 whose words were printed where it was found, which this
+# printed a second time until defect 3236 (`error: no platform layer` under
+# the member the layer's refusal had named).
 function exit_of(failed: produce.Produced?) -> cli_table.Exit
     match failed
         .ok => return .ok_exit
         .err e =>
             if e.code == "diagnostics"
                 return .diagnostics_exit
-            io.eprint(text: "error: " + e.msg)
+
+            if e.code != told_failure.CODE
+                io.eprint(text: "error: " + e.msg)
 
             # Under `CCC_OVERRIDE_OPTIONS` a failed clang job may be the edit's,
             # which no line this compiler asks can show where it matches a job's
@@ -391,13 +397,17 @@ test "an object zeroed, cut or replaced is compiled again, never linked, and a r
             assert served.check(object) == .whole
 
     # A seal forged over zeros, so the cache serves them: the link is refused,
-    # and the sentence is the linker's, never that clang refused the C.
+    # and the sentence is the linker's, never that clang refused the C. The
+    # linker's words were printed as the compiler's internal error, so the
+    # failure is told already, and the verb prints no second error (defect
+    # 3236).
     for object in objects
         assert !write_file(path: object, text: nul.repeat(bytes_long(object).to_u64().must())).is_err()
         assert !served.seal(staged: object, object: object).is_err()
 
     made = produce.produce(path: path, s: s, options: options, t: t, version: "0.0.0-port")
-    assert produce.produced_code(made) == "failed"
+    assert produce.produced_code(made) == told_failure.CODE
+    assert exit_of(made) == .failed_exit
     assert produce.produced_failure(made) == "the linker refused the objects clang compiled"
     assert !process.remove_tree(dir).is_err()
 

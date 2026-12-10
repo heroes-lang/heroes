@@ -53,6 +53,7 @@ use cli/probing
 use cli/process
 use cli/settled
 use cli/stood
+use cli/told_failure
 use cli/toolchain
 use cli/two_ways
 use cli/value_run
@@ -67,8 +68,9 @@ function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.A
 
     match found
         .err e =>
+            # Told here, the build's one error (defect 3236).
             io.eprint(text: "internal error: " + e.msg)
-            return fail(code: "failed", msg: "reading what each unit holds is the compiler's own failure")
+            return fail(code: told_failure.CODE, msg: "reading what each unit holds is the compiler's own failure")
         .ok list =>
             if list.len() > 0
                 _ = compile.stage(list, s, permissive: false).is_err()

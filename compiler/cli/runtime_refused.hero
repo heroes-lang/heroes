@@ -23,7 +23,9 @@ use source
 
 # **What the build prints where clang refused the runtime, `note` its
 # words**, and the failure's message: the machine's cause where one is
-# found, the compiler's internal error otherwise.
+# found, the compiler's internal error otherwise. Printed here, the build's
+# one error, so the failure goes up `told_failure.CODE` (defect 3236: the
+# verb printed `error: no runtime object` under it).
 function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source, note: str) -> str
     if options.sanitize && sanitizer_absent(note)
         io.eprint(text: NO_SANITIZER + "\n" + note)

@@ -1,0 +1,186 @@
+# A build that cannot be finished is told once: the refusal's own words, and
+# no line after them naming the same cause again (defect 3236, asked of the
+# compiler by `suite_special.hero`). Each build below printed its refusal and
+# then a second error, `compiler/cli/verbs.hero`'s `exit_of` printing the
+# failure the refusal had gone up as, measured on this Mac on 2026-12-10 with
+# the compiler of `cf164603b`, every one at exit 2:
+#
+# - **a member of the platform layer refused**, by a `<net/if.h>` that
+#   `CPATH` puts ahead of the system's, which `hero_net.c` reads and the
+#   runtime does not: `error: cannot build ...` naming the member, and then
+#   `error: no platform layer`;
+# - **clang below the floor**, a `clang` first on `PATH` answering as clang 3:
+#   `error: clang 18 or newer is required ...` and `error: clang is below the
+#   floor`;
+# - **the runtime refused**, a copy of it `HEROES_RUNTIME` names with an
+#   `#error` planted: `internal error: the runtime did not compile` and
+#   `error: no runtime object`;
+# - **`--sanitize` with no sanitizer header**, a copy including one no clang
+#   has: the sentence naming the missing sanitizer runtime and `error: no
+#   sanitizer runtime`;
+# - **a link only the compiler can be blamed for**, a header's inline body
+#   calling one of the compiler's own names that nothing defines:
+#   `internal error: linking failed:` and `error: the linker refused the
+#   objects clang compiled`.
+#
+# Each is asked here for its exit 2 and one line opening `error` or `internal
+# error`, the refusal's own. The machine's other lines, clang's and the
+# linker's words quoted under a refusal, open otherwise. Windows starts no
+# script, and its members read no `<net/if.h>`, so the check is the other
+# platforms' and is unrun there.
+
+use apply_tree
+use report
+use shell
+use strings
+
+# A program whose groups say `layer`, so every member is compiled for it.
+constant LAYER_PROGRAM: str
+    "extern \"hero_crypto.h\" layer\n    function hero_crypto_last_error() -> i64\n\nfunction main()\n    print(hero_crypto_last_error())\n"
+
+constant PLAIN_PROGRAM: str
+    "function main()\n    print(3236)\n"
+
+# The shape of defect 2381's last build: no reader of a refused link answers
+# a name of the compiler's own forms, so the link is the compiler's.
+constant LINK_PROGRAM: str
+    "extern \"gone3236.h\"\n    function top_gone() -> i32\n\nfunction main()\n    print(top_gone())\n"
+
+constant LINK_HEADER: str
+    "int hero_gone3236(void);\nstatic inline int top_gone(void) { return hero_gone3236() + 1; }\n"
+
+constant PLANTED_ERROR: str
+    "#error \"planted by defect 3236's check\"\n"
+
+constant PLANTED_SANITIZER: str
+    "#include <sanitizer/no_such_header_3236.h>\n"
+
+function a_refusal_is_told_once(@r: report.Report, scratch: str, compiler: str)
+    label = "special/a build that cannot be finished is told once, its refusal and no second error (defect 3236)"
+
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  Windows starts no script for the clang below the floor, and its members read no `<net/if.h>`; the other platforms judge it"
+        )
+        return
+    home = scratch + "/told-once-3236"
+    laid = laid_out(scratch: scratch, home: home)
+
+    if laid.is_err()
+        report.keep_failure(
+            @r,
+            label: label,
+            detail: "  cannot lay the programs out under " + home + ": " + failure_of(laid)
+        )
+        return
+    wrong: [str] @= []
+    path_now = shell.env(name: "PATH").default("")
+
+    # Each build: the variable its compiler alone is given and its value, the
+    # program, a flag, and how its one error opens.
+    builds: [[str]] @= []
+    builds @ builds.push(["CPATH", home + "/cpath", home + "/layer.hero", "", "error: cannot build `"])
+    builds @ builds.push(
+        ["PATH", home + "/bin:" + path_now, home + "/plain.hero", "", "error: clang 18 or newer is required"]
+    )
+    builds @ builds.push(
+        ["HEROES_RUNTIME", home + "/refused", home + "/plain.hero", "", "internal error: the runtime did not compile"]
+    )
+    builds @ builds.push(
+        [
+            "HEROES_RUNTIME"
+            home + "/unsanitized"
+            home + "/plain.hero"
+            "--sanitize"
+            "error: this machine's clang has no sanitizer runtime"
+        ]
+    )
+    builds @ builds.push(["", "", home + "/link.hero", "", "internal error: linking failed"])
+
+    for one in builds
+        words: [str] @= [compiler, "build", one[2], "-o", one[2] + ".out"]
+
+        if one[3].len() > 0
+            words @ words.push(one[3])
+        given: [shell.Variable] @= []
+
+        if one[0].len() > 0
+            given @ given.push(shell.Variable(name: one[0], value: one[1]))
+        said = shell.run_given(scratch: scratch, program: compiler, words: words, given: given)
+        seen = once(said, opening: one[4])
+
+        if seen.len() > 0
+            wrong @ wrong.push(
+                "    `" + words.slice(from: 1, to: words.len()).join(" ") + "`" + named(one) + ": " + seen
+            )
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# The variable a build is given, as its report names it, "" for none: a list
+# of folders by its first, the one this check puts there.
+function named(one: [str]) -> str
+    if one[0].len() == 0
+        return ""
+    cut = strings.index_of(text: one[1], needle: ":")
+
+    if cut.is_err()
+        return " with `" + one[0] + "` naming `" + one[1] + "`"
+    return " with `" + one[1].slice(from: 0, to: cut.must()) + "` first on `" + one[0] + "`"
+
+# What is wrong with `said` as one refusal at exit 2 whose line opens with
+# `opening`: "" where it is that, else what it was.
+function once(said: shell.Run?, opening: str) -> str
+    if said.is_err() || said.must().code != 2
+        return "it ended " + shell.ending(said) + ", where it exits 2"
+    errors: [str] @= []
+
+    for line in strings.split_on(text: said.must().err, byte: 10)
+        if strings.has_prefix(s: line, prefix: "error") || strings.has_prefix(s: line, prefix: "internal error")
+            errors @ errors.push(line)
+
+    if errors.len() == 1 && strings.has_prefix(s: errors[0], prefix: opening)
+        return ""
+    return errors.len().to_str() + " lines open an error, where one opens `" + opening + "`:\n      " + errors.join("\n      ")
+
+# The programs, the folder `CPATH` names, the `clang` below the floor and the
+# two copies of the runtime, under `home`.
+function laid_out(scratch: str, home: str) -> ()?
+    shell.remove_tree(home)?
+    shell.mkdir_all(home + "/cpath/net")?
+    shell.mkdir_all(home + "/bin")?
+    write_file(path: home + "/layer.hero", text: LAYER_PROGRAM)?
+    write_file(path: home + "/plain.hero", text: PLAIN_PROGRAM)?
+    write_file(path: home + "/link.hero", text: LINK_PROGRAM)?
+    write_file(path: home + "/gone3236.h", text: LINK_HEADER)?
+    write_file(path: home + "/cpath/net/if.h", text: PLANTED_ERROR)?
+
+    # The floor is read from the first line clang prints for `-###` over the
+    # runtime, `identity.o` its object (`cli/clang_floor.hero`); every other
+    # job goes to the clang this harness finds.
+    clang = shell.on_path("clang")
+
+    if clang.len() == 0
+        return fail(code: "none", msg: "no clang on this harness's PATH")
+    write_file(path: home + "/bin/clang", text: "#!/bin/sh\nfor a in \"$@\"; do\n  if [ \"$a\" = identity.o ]; then\n    echo 'clang version 3.4.0 (defect 3236 check)' >&2\n    exit 0\n  fi\ndone\nexec '" + clang + "' \"$@\"\n")?
+    made = shell.run(scratch: scratch, program: "chmod", words: ["chmod", "+x", home + "/bin/clang"])?
+
+    if made.code != 0
+        return fail(code: "none", msg: "`chmod` refused the clang below the floor: " + made.err)
+    runtime = shell.runtime_folder()?
+
+    for pair in [["/refused", PLANTED_ERROR], ["/unsanitized", PLANTED_SANITIZER]]
+        apply_tree.copy_tree(scratch: scratch, from: runtime, to: home + pair[0])?
+        text = read_file(home + pair[0] + "/runtime.c")?
+        write_file(path: home + pair[0] + "/runtime.c", text: pair[1] + text)?
+
+    return ok()
+
+function failure_of(failed: ()?) -> str
+    match failed
+        .ok    => return ""
+        .err e => return e.msg

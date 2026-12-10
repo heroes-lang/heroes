@@ -1,0 +1,30 @@
+# How a failure goes up once its words are on stderr: one cause, one error
+# (design.md §4.17; defect 3236, 2026-12-10).
+#
+# `build`, `run` and `test` end a failure in `cli/verbs.hero`'s `exit_of`,
+# which prints `error: ` and the failure's message at exit 2, and prints
+# nothing for `diagnostics`, the code of the author's mistakes told where they
+# were found, at exit 1. **A failure at exit 2 whose words were printed where
+# it was found goes up with `CODE`**, and the verb prints nothing for it
+# either. They are the compiler's internal errors, each beside what it was
+# doing: the verifier's (`compile.broken`); a stage meeting a diagnostic inside
+# the library (`compile.stage`, then `compile.leave`); a group head's name
+# unjudged (`cli/produce.hero`); the platform layer refused where no member
+# carries the refusal (`cli/layer_reach.hero`); a probe or a reading of the
+# units that could not run (`value_ask`, `held_twice`, `replaced`); a refused
+# link or unit that is the compiler's (`whose.tell`). And the runtime clang
+# refused (`runtime_refused.told`). A refusal not printed yet is the failure's
+# own message, code `failed`, which the verb prints once: the clang floor's,
+# and a platform layer member's (`layer_refused.told`).
+#
+# Until defect 3236 each printed failure went up as `failed` with a message
+# of its own, `no platform layer`, `clang is below the floor`, `no runtime
+# object`, `the verifier refused`, `the linker refused the objects clang
+# compiled`, which the verb printed as a second error naming nothing the first
+# did not. Asked of the failure's code alone, never of where it came from: the
+# rounds stop at one (`cli/rounds.hero`), as they stop at `diagnostics`, and a
+# reading of a refusal hands one on as it came (`whose.reading`), never told
+# again as a refusal of nobody's.
+
+constant CODE: str
+    "told"

@@ -88,6 +88,7 @@ use cli/settled
 use cli/stood
 use cli/strings
 use cli/supplied_names
+use cli/told_failure
 use cli/toolchain
 use cli/two_ways
 use cli/value_run
@@ -102,9 +103,10 @@ function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.A
 
     match found
         .err e =>
+            # Told here, the build's one error (defect 3236).
             io.eprint(text: "internal error: " + e.msg)
             return fail(
-                code: "failed",
+                code: told_failure.CODE,
                 msg: "asking the link which names it finds elsewhere is the compiler's own failure"
             )
         .ok list =>
