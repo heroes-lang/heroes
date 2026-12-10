@@ -1,0 +1,203 @@
+# What a link of the platform layer's members written in Swift carries for
+# the macOS they are compiled for: the folder of `swiftc`'s back-deployment
+# libraries, where objects for that macOS ask them (design.md §4.19, §1.12;
+# defect 3220). The floor is `cli/swift_floor.hero`'s; this is its link.
+#
+# **WHAT IT CLOSES, measured on this Mac on 2026-12-10** (Apple Swift 6.4.2,
+# SDK 27.2). A Swift object compiled for a macOS older than 13.0 asks
+# `swiftc`'s back-deployment libraries for what that macOS's Swift runtime
+# lacks, by name: the CryptoKit member's object at 11.0 leaves
+# `_swift_FORCE_LOAD_$_swiftCompatibility56` and
+# `_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency` undefined and autolinks
+# them. They stand in the toolchain, never in the SDK, and `swiftc`'s own link
+# hands them over; the build's clang link did not, so once the floor reached
+# `swiftc` a program sealing by CryptoKit built for 10.9 (floor 11.0) failed
+# at exit 2, *internal error: linking failed*.
+#
+# **ASKED OF `swiftc`, NEVER A TABLE.** `xcrun swiftc -print-target-info
+# -target <target>` names them in `compatibilityLibraries`, and the folder
+# they stand in, its `runtimeResourcePath` and `platform` (`runtime_of`):
+# that day, 11.0 `swiftCompatibilityConcurrency`, `swiftCompatibility56` and
+# `swiftCompatibilityPacks`, 12.0 and 12.3 the last two, 13.0
+# `swiftCompatibilityPacks` alone, 14.0 and 27.2 none. Asked once per cold
+# archive, 0.14 s, and kept beside it (`keep`, `kept`), so a warm build asks
+# nothing.
+#
+# **WHY `-L` AND NOT `-force_load`.** The link words search that folder
+# (`link_words`), so each object's own autolink finds the library it asks,
+# and a library is loaded only into a program that takes an object asking
+# it; `swiftc`'s link force-loads them into every link. Measured that day,
+# the 11.0 object linked both ways: each binary ran and held the same two
+# sections the Swift runtime reads its hooks from, `__swift56_hooks` and
+# `__s_async_hook`, and the same four force-load symbols; the force-loaded
+# one held 29 symbols more, of members no section or symbol reaches.
+
+use bytes
+use cli/deps
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/strings
+use cli/toolchain
+
+# What `swiftc -print-target-info` said, `said`, of its target's link: the
+# folder its back-deployment libraries stand in, "" where it names none of
+# them, and each library's name.
+record Runtime
+    folder: str
+    libraries: [str]
+
+# The words a link of members' objects compiled for `target` carries beside
+# the archive: `-L` and the folder of `swiftc`'s back-deployment libraries
+# where it names any for `target`, none where it names none. Asked with
+# `TMPDIR` the layer's private `folder`, where its answer is written; failing
+# where `swiftc` cannot say, or a library it names is not in its folder.
+function link_words(target: str, folder: str) -> [str]?
+    said_path = folder + "/target-info.json"
+    ran = process.run_given(
+        program: "xcrun",
+        words: ["xcrun", "swiftc", "-print-target-info", "-target", target],
+        out: said_path,
+        err: process.discard(),
+        given: [process.Variable(name: "TMPDIR", value: folder)]
+    )
+    said = read_back.words(said_path)
+    asked = "`xcrun swiftc -print-target-info -target " + target + "`"
+
+    if !ran.started || ran.code != 0 || said.is_err()
+        return fail(
+            code: "failed",
+            msg: asked + " did not answer, so which of swiftc's back-deployment libraries a link of the platform layer's members written in Swift needs is unknown"
+        )
+    runtime = runtime_of(said.must())
+    none: [str] = []
+
+    if runtime.libraries.len() == 0
+        return ok(none)
+
+    if runtime.folder == ""
+        return fail(code: "failed", msg: asked + " names back-deployment libraries and no folder they stand in")
+
+    for library in runtime.libraries
+        if !process.path_exists(runtime.folder + "/lib" + library + ".a")
+            return fail(
+                code: "failed",
+                msg: asked + " names the back-deployment library " + library + ", which a link of the platform layer's members written in Swift needs for that macOS, and " + runtime.folder + "/lib" + library + ".a is not there"
+            )
+
+    return ok(["-L" + runtime.folder])
+
+# `said`, `swiftc -print-target-info`'s JSON, read as `Runtime`: the
+# libraries its `compatibilityLibraries` name, in the folder
+# `<runtimeResourcePath>/<platform>`; no folder where it names none, or no
+# one resource path and platform.
+function runtime_of(said: str) -> Runtime
+    libraries = json_strings(text: said, key: "libraryName")
+    resource = json_strings(text: said, key: "runtimeResourcePath")
+    platform = json_strings(text: said, key: "platform")
+
+    if libraries.len() == 0 || resource.len() != 1 || platform.len() != 1
+        return Runtime(folder: "", libraries: libraries)
+    return Runtime(folder: resource[0] + "/" + platform[0], libraries: libraries)
+
+# Every JSON string `text` gives the member `key`, in order, its escapes
+# undone: `\"`, `\\` and `\/` as the character they stand for, any other
+# escape kept as written.
+function json_strings(text: str, key: str) -> [str]
+    head = "\"" + key + "\": \""
+    out: [str] @= []
+    from: i64 @= 0
+
+    while from < text.len()
+        found = bytes.locate(text: text, needle: head, from: from)
+
+        if found.is_err()
+            break
+        at: i64 @= found.must() + head.len()
+        parts: [str] @= []
+        start: i64 @= at
+
+        while at < text.len() && text[at] != '"'
+            if text[at] == '\\' && at + 1 < text.len()
+                parts @ parts.push(text.slice(from: start, to: at))
+                start @ at + 1
+
+                if text[at + 1] != '"' && text[at + 1] != '\\' && text[at + 1] != '/'
+                    start @ at
+                at @ at + 2
+                continue
+            at @ at + 1
+
+        if at >= text.len()
+            break
+        out @ out.push(parts.push(text.slice(from: start, to: at)).join(""))
+        from @ at + 1
+
+    return out
+
+# Where the link words of the archive at `made` are kept: beside it, one
+# word a line, none where its members ask none.
+function kept_at(made: str) -> str
+    return made + ".search.txt"
+
+# `words` kept beside the archive at `made`, published as its needs are
+# (`publish.write_whole`, keyed where the archive is).
+function keep(made: str, words: [str], keyed: bool) -> ()?
+    return publish.write_whole(path: kept_at(made), text: words.join("\n"), keyed: keyed)
+
+# The link words kept beside the archive at `made`, its empty lines none;
+# failing where none were kept, so an archive standing without them is
+# archived again rather than linked without them.
+function kept(made: str) -> [str]?
+    text = read_back.words(kept_at(made))?
+    out: [str] @= []
+
+    for line in deps.lines(text)
+        if line.len() > 0
+            out @ out.push(line)
+
+    return ok(out)
+
+# The words a link carries for the archive at `made`: the archive, then the
+# link words kept beside it (`kept`).
+function linked(made: str) -> [str]?
+    return ok(strings.with_all(list: [made], more: kept(made)?))
+
+## Tests
+
+test "swiftc's answer for a target names its back-deployment libraries and the folder they stand in, and none at a newer floor (defect 3220)"
+    at11 = "{\n  \"target\": {\n    \"triple\": \"arm64-apple-macosx11.0\",\n    \"platform\": \"macosx\",\n    \"compatibilityLibraries\": [\n      {\n        \"libraryName\": \"swiftCompatibilityConcurrency\",\n        \"filter\": \"all\"\n      },\n      {\n        \"libraryName\": \"swiftCompatibility56\",\n        \"filter\": \"all\"\n      },\n      {\n        \"libraryName\": \"swiftCompatibilityPacks\",\n        \"filter\": \"all\",\n        \"forceLoad\": false\n      }\n    ]\n  },\n  \"paths\": {\n    \"runtimeResourcePath\": \"/X.app/usr/lib/swift\"\n  }\n}\n"
+    runtime = runtime_of(at11)
+    assert runtime.folder == "/X.app/usr/lib/swift/macosx"
+    assert runtime.libraries == ["swiftCompatibilityConcurrency", "swiftCompatibility56", "swiftCompatibilityPacks"]
+    at14 = "{\"target\": {\"platform\": \"macosx\", \"compatibilityLibraries\": []}, \"paths\": {\"runtimeResourcePath\": \"/X.app/usr/lib/swift\"}}"
+    assert runtime_of(at14).folder == ""
+    assert runtime_of(at14).libraries.len() == 0
+    assert runtime_of("").folder == ""
+    assert json_strings(text: "{\"k\": \"a\\\"b\\\\c\\/d\\ne\", \"k\": \"f\"}", key: "k") == ["a\"b\\c/d\\ne", "f"]
+    assert json_strings(text: "{\"k\": \"cut", key: "k").len() == 0
+
+# Asked of this machine's `swiftc` where it is an arm64 Mac's: the folder for
+# arm64's first macOS, none for 14.0; and the words kept beside an archive
+# read back as written, none kept read as none, none at all as a failure.
+test "a link for an older macOS searches swiftc's back-deployment folder, a newer one nothing, kept beside the archive (defect 3220)"
+    folder = "build/selftest-swift-runtime"
+    assert !process.remove_tree(folder).is_err()
+    assert !process.mkdir_all(folder).is_err()
+    made = folder + "/layer-0.a"
+    assert kept(made).is_err()
+    assert !keep(made, words: [], keyed: false).is_err()
+    assert kept(made).must().len() == 0
+    assert !keep(made, words: ["-L/x y/macosx"], keyed: false).is_err()
+    assert kept(made).must() == ["-L/x y/macosx"]
+    assert linked(made).must() == [made, "-L/x y/macosx"]
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+
+    if strings.starts_with(text: t.target, prefix: "arm64-apple-")
+        old = link_words(target: "arm64-apple-macosx11.0", folder: folder).must()
+        assert old.len() == 1
+        assert strings.starts_with(text: old[0], prefix: "-L")
+        assert process.path_exists(old[0].slice(from: 2, to: old[0].len()) + "/libswiftCompatibility56.a")
+        none: [str] = []
+        assert link_words(target: "arm64-apple-macosx14.0", folder: folder).must() == none
+    assert !process.remove_tree(folder).is_err()

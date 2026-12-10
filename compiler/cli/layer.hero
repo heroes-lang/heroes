@@ -65,6 +65,7 @@ use cli/stood
 use cli/strings
 use cli/supplied
 use cli/supplied_kept
+use cli/swift_runtime
 use cli/toolchain
 
 # The words the link line carries for the layer at `level`: the archive of its
@@ -90,15 +91,15 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     process.mkdir_all(t.build)?
     reach = reached_each.of_members(build: t.build, runtime: t.runtime, members: members, words: words, @memo)
     key = digest.digest(
-        t.fingerprint + "|" + t.compiler_key + "|" + toolchain.build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|layer|reaches:" + opening.key_text(reach) + layer_swift.key_text(swift, level: level, sanitize: sanitize)
+        t.fingerprint + "|" + t.compiler_key + "|" + toolchain.build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|layer|reaches:" + opening.key_text(reach) + layer_swift.key_text(swift, level: level, sanitize: sanitize, answer: t.asked_answer)
     )
     stem = t.build + "/layer-" + key
     listed = stem + ".deps.txt"
     suffix = archiver.suffix_of(t.target)
     known = deps.vouched(listed, @memo)
 
-    if !reach.is_err() && !known.is_err() && served.serves(stem + "-" + known.must() + suffix) && process.path_exists(supplied_kept.layer_needs_path(stem + "-" + known.must() + suffix))
-        return ok([stem + "-" + known.must() + suffix])
+    if !reach.is_err() && !known.is_err() && served.serves(stem + "-" + known.must() + suffix) && process.path_exists(supplied_kept.layer_needs_path(stem + "-" + known.must() + suffix)) && !swift_runtime.kept(stem + "-" + known.must() + suffix).is_err()
+        return swift_runtime.linked(stem + "-" + known.must() + suffix)
     folder = publish.private_name(stem)
     made = compiled(
         t,
@@ -120,7 +121,7 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     # where every file named stood still (`cli/stood.hero`, defect 3129).
     if built.held && opening.covers(reach, listed: built.covered)
         publish.write_whole(path: listed, text: built.listing, keyed: true)?
-    return ok([built.path])
+    return swift_runtime.linked(built.path)
 
 # What a cold archive came to: where it was published, the record naming it,
 # and the C members' rows, which the reach covers (`cli/layer_swift.hero`).
@@ -188,8 +189,9 @@ function compiled(t: toolchain.Toolchain, reach: str, members: [str], swift: [st
         path @ stem + "-" + listing.slice(from: 0, to: 16) + suffix
     served.seal(staged: staged, object: path)?
 
-    # The record first: an archive that stands has its members' needs.
+    # The records first: an archive that stands has its members' needs and its link words.
     publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: held)?
+    swift_runtime.keep(path, words: in_swift.search, keyed: held)?
     publish.publish(staged: staged, path: path, keyed: held)?
     return ok(Archived(path: path, listing: listing, covered: covered, held: held))
 
@@ -453,6 +455,56 @@ test "an Apple target's layer seals by its CryptoKit member, which only a progra
         text: read_file(supplied_kept.layer_needs_path(archived)).must(),
         needle: "\nhero_crypto_cryptokit\t"
     )
+    assert !process.remove_tree(dir).is_err()
+
+test "a member written in Swift compiled for macOS 11.0 links with swiftc's back-deployment libraries, warm or cold (defect 3220)"
+    # Its object asks `swiftCompatibility56` and `swiftCompatibilityConcurrency`,
+    # whose folder the archive's link words search, kept beside it and served
+    # with it warm (`cli/swift_runtime.hero`); a program sealing by it links
+    # and runs. The answer's first triple is the one `swift_floor` reads, so
+    # one written before clang's moves the Swift members alone.
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+
+    if !link_flags.apple(t.target) || !strings.starts_with(text: t.target, prefix: "arm64-apple-")
+        return
+    t.asked_answer @ "\"-triple\" \"arm64-apple-macosx11.0.0\"\n" + t.asked_answer
+    swift = layer_reach.reached(t, named: ["hero_crypto.h"]).must()
+    words = archive(t, level: "-O0", sanitize: false, swift: swift).must()
+    assert words.len() == 2
+    assert strings.starts_with(text: words[1], prefix: "-L") && strings.ends_with(text: words[1], suffix: "/macosx")
+    assert process.path_exists(words[1].slice(from: 2, to: words[1].len()) + "/libswiftCompatibility56.a")
+    assert archive(t, level: "-O0", sanitize: false, swift: swift).must() == words
+    dir = "build/selftest-layer-swift-floor"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    source = dir + "/sealing.c"
+    object = dir + "/sealing.o"
+    assert !write_file(path: source, text: "#include \"hero_crypto.h\"\n#include <stddef.h>\nint main(void) {\n    static const unsigned char key[32] = { 1 };\n    static const unsigned char nonce[12] = { 2 };\n    unsigned char sealed[28];\n    unsigned char none[1];\n    hero_crypto_key *k = hero_crypto_from_secret(HERO_CRYPTO_AES_256_GCM, key, 32);\n    return k != NULL && hero_crypto_seal_nonce_for_tests(k, nonce, 12, NULL, 0, NULL, 0, sealed, 28) == 28 && hero_crypto_open(k, sealed, 28, NULL, 0, none, 0) == 0 && hero_crypto_close(k) == 0 ? 0 : 1;\n}\n").is_err()
+    line = strings.with_all(
+        list: strings.with_all(list: ["clang"], more: flags.level_words(level: "-O0", sanitize: false)),
+        more: ["-c", source, "-I", t.runtime, "-o", object]
+    )
+    assert !toolchain.run_clang(line: line, what: "a test's unit", err_path: dir + "/sealing.err.txt").is_err()
+    none: [str] = []
+    no_output: str? = fail(code: "none", msg: "no -o")
+    binary = link.link_objects(
+        t,
+        objects: strings.with_all(
+            list: [toolchain.runtime_object(t, level: "-O0", sanitize: false).must(), object],
+            more: words
+        ),
+        module: "sealing",
+        output: no_output,
+        level: "-O0",
+        sanitize: false,
+        search_library: none,
+        pkgconfig_flags: none,
+        link_names: none,
+        layer: [],
+        judging: supplied.nothing()
+    ).must()
+    ran = process.run(program: binary, words: [binary], out: process.discard(), err: process.discard())
+    assert ran.started && ran.code == 0
     assert !process.remove_tree(dir).is_err()
 
 # **A program deriving a key by PBKDF2 takes that member alone** (defect

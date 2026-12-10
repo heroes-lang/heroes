@@ -53,6 +53,17 @@
  * Written from Apple's AppKit documentation; no other library's source.
  */
 
+// The oldest macOS this member compiles for: 14.0
+// Read by `heroes build` (`compiler/cli/swift_floor.hero`), which refuses a
+// program reaching this member for an older floor, and held to `swiftc` by
+// the net (`tests/harness/swift_floor.hero`), defect 3220. Below 14.0
+// `swiftc` refuses `NSApplication.activate()` and
+// `WKPreferences.inactiveSchedulingPolicy`, the policy having no earlier form
+// the SDK documents (`WKPreferences.h`), so the web view kept running while
+// inactive cannot be promised there; below 13 `TimeZone.gmt`, below 12.0 the
+// media capture delegate that denies the camera and the microphone, below
+// 11.3 `shouldPerformDownload`.
+
 import AppKit
 import WebKit
 

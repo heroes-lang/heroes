@@ -1,0 +1,377 @@
+# Rule 8 of the runtime suite (`suite_runtime.hero`): every member of the
+# platform layer written in Swift compiles for the oldest macOS it says it
+# needs, says no older one than `swiftc` refuses below, and compiles for the
+# floor this machine builds at (defect 3220; panel 270's R6).
+#
+# **WHY IT IS A CHECK.** `heroes build` hands `swiftc` the floor clang reads
+# for the build, as `-target` (`compiler/cli/swift_floor.hero`), so a member
+# that calls what that macOS does not have is refused by `swiftc`. Until
+# defect 3220 it was handed none: a build with `MACOSX_DEPLOYMENT_TARGET` at
+# 13.0 wrote a binary of `minos 13.0` holding Swift objects of `minos 27.2`,
+# measured on this Mac on 2026-12-10, three of the six members calling what
+# macOS 13 lacks. A member that needs more than arm64's first macOS says so
+# in a line of its own, `// The oldest macOS this member compiles for: 14.0`,
+# which the compiler reads to refuse a program reaching it for an older floor
+# in words of its own, naming the member and the macOS it needs (design.md
+# §4.17), before `swiftc` runs. So a member is held to that line from both
+# sides: a call that needs more than its member says would reach `swiftc`'s
+# refusal, told as the machine's, where the program was owed the floor's; and
+# a line that says more than its member needs refuses a program `swiftc`
+# would build. A member that needs nothing newer than 11.0, a call guarded by
+# `#available` or written in a form every macOS has, carries no line.
+#
+# **THE THREE QUESTIONS**, each `swiftc -typecheck` of the member alone, its
+# availability asked for `<arch>-apple-macosx<floor>`: at 11.0, arm64's first
+# macOS, which clang raises any older floor to, a refusal holding only
+# `is only available in macOS <v> or newer` errors names what the member
+# needs, the newest `<v>`, and any other error is red; at the floor its line
+# says, it compiles; and at the floor this machine's clang builds at, read
+# from its `-###` answer as the compiler reads it, it compiles, which also
+# sees a call the SDK obsoletes. On a machine whose clang compiles for no
+# macOS the Swift members are compiled by no build, and this rule says so as
+# a skip.
+
+use floors
+use report
+use shell
+use strings
+
+# The line a member says what it needs on, its version after it.
+constant DECLARED: str
+    "// The oldest macOS this member compiles for: "
+
+# Arm64's first macOS: a floor clang reads older than this is written into
+# the objects and the link as this one (`compiler/cli/swift_floor.hero`).
+constant FIRST: str
+    "11.0"
+
+# What `swiftc` says of a call the floor does not have, before its version.
+constant NEWER_THAN_FLOOR: str
+    "is only available in macOS "
+
+# Floor, measured 2026-12-10: six members written in Swift under
+# `runtime/platform/`, the CryptoKit one and five of AppKit.
+constant LEAST_SWIFT_MEMBERS: i64
+    6
+
+# Every member written in Swift among `files`, the runtime's, held to the
+# three questions; the count held to `LEAST_SWIFT_MEMBERS`.
+function keep_floors(@r: report.Report, scratch: str, files: [str], runtime: str, layer: str)
+    members: [str] @= []
+
+    for path in files
+        if is_member(path: path, layer: layer)
+            members @ members.push(path)
+
+    machine = machine_triple(scratch: scratch, runtime: runtime)
+
+    if machine.is_err()
+        report.keep_failure(@r, label: "runtime/swift-floor", detail: "  " + why(machine))
+        return
+
+    if floor_of(machine.must()) == ""
+        report.keep_skip(
+            @r,
+            label: "runtime/swift-floor",
+            detail: "  this machine's clang compiles for `" + machine.must() + "`, no macOS, so no build here compiles the members written in Swift: they are the Darwin leg's to judge"
+        )
+        return
+    wrong: [str] @= []
+
+    for path in members
+        said = judged(scratch: scratch, path: path, machine: machine.must())
+
+        if said != ""
+            wrong @ wrong.push(said)
+
+    if wrong.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/swift-floor",
+            detail: "  a member written in Swift does not compile for the oldest macOS it says it needs, so `heroes build` would hand `swiftc` a floor the member refuses, its refusal told as the machine's where the program was owed the floor's (defect 3220):\n" + wrong.join("\n")
+        )
+    else
+        report.keep_pass(@r)
+
+    floors.check(
+        @r,
+        label: "runtime/swift-floor",
+        found: members.len(),
+        floor: LEAST_SWIFT_MEMBERS,
+        what: "members of the platform layer written in Swift"
+    )
+
+# What is wrong with the member at `path` for this machine's triple
+# `machine`, "" where nothing is: the three questions in turn.
+function judged(scratch: str, path: str, machine: str) -> str
+    text = read_file(path)
+
+    if text.is_err()
+        return "    " + path + ": cannot be read: " + why(text)
+    line = declared(text.must())
+
+    if line.is_err()
+        return "    " + path + ": " + why(line)
+
+    says = if line.must() == ""
+        FIRST
+    else
+        line.must()
+    first = typechecked(scratch: scratch, path: path, machine: machine, floor: FIRST)
+
+    if first.is_err()
+        return "    " + path + ", at macOS " + FIRST + ": " + why(first)
+    needs = needed(first.must())
+
+    if needs.is_err()
+        return "    " + path + ", at macOS " + FIRST + ", `swiftc` refused it for what no floor gives:\n" + first.must()
+
+    if older(version: needs.must(), than: says)
+        return "    " + path + " says macOS " + says + " and compiles for " + needs.must() + ": a program reaching it for a floor from " + needs.must() + " up to " + says + " would be refused for nothing; write `" + DECLARED + needs.must() + "`, or no line where that is " + FIRST
+
+    if older(version: says, than: needs.must())
+        return "    " + path + " needs macOS " + needs.must() + " and says " + says + ": a build for an older floor reaches `swiftc`'s refusal, told as the machine's; write `" + DECLARED + needs.must() + "` above its imports, or guard each call with a fallback the SDK documents. `swiftc` said, at " + FIRST + ":\n" + first.must()
+
+    if says != FIRST
+        own = typechecked(scratch: scratch, path: path, machine: machine, floor: says)
+
+        if own.is_err()
+            return "    " + path + ", at macOS " + says + ": " + why(own)
+
+        if own.must() != ""
+            return "    " + path + " does not compile for macOS " + says + ", the floor its line says:\n" + own.must()
+    built = floor_of(machine)
+
+    if older(version: built, than: says)
+        return ""
+    here = typechecked(scratch: scratch, path: path, machine: machine, floor: built)
+
+    if here.is_err()
+        return "    " + path + ", at macOS " + built + ": " + why(here)
+
+    if here.must() != ""
+        return "    " + path + " does not compile for macOS " + built + ", the floor this machine builds at:\n" + here.must()
+    return ""
+
+# `swiftc -typecheck` of the member at `path` for `machine`'s architecture
+# at `floor`: "" where it compiles, its words where it is refused; failing
+# where `swiftc` could not be asked.
+function typechecked(scratch: str, path: str, machine: str, floor: str) -> str?
+    ran = shell.attempted_given(
+        scratch: scratch,
+        program: "xcrun",
+        words: [
+            "xcrun"
+            "swiftc"
+            "-typecheck"
+            "-parse-as-library"
+            "-target"
+            target(machine: machine, floor: floor)
+            "-module-cache-path"
+            shell.whole_path(scratch) + "/swift-module-cache"
+            path
+        ],
+        given: [shell.Variable(name: "TMPDIR", value: shell.whole_path(scratch))]
+    )
+
+    if ran.is_err()
+        return fail(
+            code: "unasked",
+            msg: "`xcrun swiftc` could not be asked, and every Mac that builds a program reaching a member written in Swift needs it: " + shell.refusal(ran)
+        )
+
+    if ran.must().code == 0
+        return ok("")
+
+    if !strings.contains(s: ran.must().err, substr: ": error: ")
+        return fail(
+            code: "unasked",
+            msg: "`xcrun swiftc` exited " + ran.must().code.to_str() + " with no error of the member's:\n" + ran.must().err
+        )
+    return ok(ran.must().err)
+
+# What `swiftc`'s words `said` at arm64's first macOS name as the member's
+# need: `FIRST` where it compiled, else the newest macOS an error says a call
+# is only available in; failing where an error says anything else, a refusal
+# no floor lifts.
+function needed(said: str) -> str?
+    if said == ""
+        return ok(FIRST)
+    newest: str @= FIRST
+
+    for line in strings.lines(said)
+        if !strings.contains(s: line, substr: ": error: ")
+            continue
+        at = strings.index_of(text: line, needle: NEWER_THAN_FLOOR)
+
+        if at.is_err()
+            return fail(code: "other", msg: line)
+        rest = line.slice(from: at.must() + NEWER_THAN_FLOOR.len(), to: line.len())
+        end = strings.index_of(text: rest, needle: " or newer")
+
+        if end.is_err() || !is_version(rest.slice(from: 0, to: end.must()))
+            return fail(code: "other", msg: line)
+
+        if older(version: newest, than: rest.slice(from: 0, to: end.must()))
+            newest @ rest.slice(from: 0, to: end.must())
+
+    return ok(newest)
+
+# The version a member's `text` says on its `DECLARED` line, "" where it has
+# none; failing where the line holds no version or stands twice.
+function declared(text: str) -> str?
+    found: str @= ""
+    seen: i64 @= 0
+
+    for line in strings.lines(text)
+        if !strings.has_prefix(s: line, prefix: DECLARED)
+            continue
+        seen @ seen + 1
+        found @ line.slice(from: DECLARED.len(), to: line.len())
+
+    if seen > 1
+        return fail(
+            code: "twice",
+            msg: "it says the oldest macOS it compiles for on " + seen.to_str() + " lines, and a build reads one"
+        )
+
+    if seen == 1 && !is_version(found)
+        return fail(code: "unread", msg: "its line `" + DECLARED + found + "` holds no version, numbers joined by `.`")
+    return ok(found)
+
+# Whether `text` is a version: numbers joined by single `.`s.
+function is_version(text: str) -> bool
+    if text.len() == 0
+        return false
+
+    for piece in strings.split_on(text, '.')
+        if strings.to_number(piece).is_err() || piece[0] == '-'
+            return false
+
+    return true
+
+# Whether `version` is an older macOS than `than`, number by number, a number
+# missing read as 0.
+function older(version: str, than: str) -> bool
+    left = numbers(version)
+    right = numbers(than)
+    at: i64 @= 0
+
+    while at < left.len() || at < right.len()
+        l = if at < left.len()
+            left[at]
+        else
+            0
+
+        r = if at < right.len()
+            right[at]
+        else
+            0
+
+        if l != r
+            return l < r
+        at @ at + 1
+
+    return false
+
+# A version's numbers; none where it is none.
+function numbers(version: str) -> [i64]
+    out: [i64] @= []
+
+    if !is_version(version)
+        return out
+
+    for piece in strings.split_on(version, '.')
+        out @ out.push(strings.to_number(piece).must())
+
+    return out
+
+# The triple this machine's clang compiles the runtime for, read from its
+# `-###` answer as the compiler reads its own (`clang_floor.identity`).
+function machine_triple(scratch: str, runtime: str) -> str?
+    ran = shell.attempted(
+        scratch: scratch,
+        program: "clang",
+        words: ["clang", "-###", "-c", runtime + "/runtime.c", "-o", scratch + "/swift-floor-identity.o"]
+    )
+
+    if ran.is_err()
+        return fail(code: "unasked", msg: "clang could not be asked which macOS it builds for: " + shell.refusal(ran))
+    said = ran.must().err
+    head = "\"-triple\" \""
+    at = strings.index_of(text: said, needle: head)
+
+    if ran.must().code != 0 || at.is_err()
+        return fail(code: "unasked", msg: "clang's `-###` answer names no compile job's triple:\n" + said)
+    rest = said.slice(from: at.must() + head.len(), to: said.len())
+    end = strings.index_of(text: rest, needle: "\"")
+
+    if end.is_err()
+        return fail(code: "unasked", msg: "clang's `-###` answer cuts its triple short:\n" + said)
+    return ok(rest.slice(from: 0, to: end.must()))
+
+# The macOS `triple` is for, raised to `FIRST` on arm64; "" where it is no
+# macOS triple.
+function floor_of(triple: str) -> str
+    at = strings.index_of(text: triple, needle: "-apple-macosx")
+
+    if at.is_err()
+        return ""
+    version = triple.slice(from: at.must() + "-apple-macosx".len(), to: triple.len())
+
+    if !is_version(version)
+        return ""
+
+    if strings.has_prefix(s: triple, prefix: "arm64") && older(version: version, than: FIRST)
+        return FIRST
+    return version
+
+# `swiftc`'s target for `machine`'s architecture at `floor`.
+function target(machine: str, floor: str) -> str
+    cut = strings.index_of(text: machine, needle: "-").default(machine.len())
+    return machine.slice(from: 0, to: cut) + "-apple-macosx" + floor
+
+# What `got` failed with, "" where it holds a value.
+function why(got: str?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
+# Whether `path` is a member written in Swift directly under `layer`.
+function is_member(path: str, layer: str) -> bool
+    if !strings.has_prefix(s: path, prefix: layer)
+        return false
+    name = path.slice(from: layer.len(), to: path.len())
+    return strings.has_suffix(s: name, suffix: ".swift") && strings.has_prefix(s: name, prefix: "hero_") && !strings.contains(s: name, substr: "/")
+
+## Tests
+
+test "a member's line is read whole, missing, unreadable or twice (defect 3220)"
+    assert declared("import AppKit\n").must() == ""
+    assert declared("/* doc */\n\n" + DECLARED + "14.0\n// why\nimport AppKit\n").must() == "14.0"
+    assert declared(DECLARED + "14.x\n").is_err()
+    assert declared(DECLARED + "\n").is_err()
+    assert declared(DECLARED + "14.0\n" + DECLARED + "15.0\n").is_err()
+    assert declared("  " + DECLARED + "14.0\n").must() == ""
+
+test "swiftc's refusal names the newest macOS a call needs, and anything else is no floor's (defect 3220)"
+    assert needed("").must() == FIRST
+    said = "a.swift:1405:27: error: 'activate()' is only available in macOS 14.0 or newer\n 1 | x\na.swift:626:65: error: 'gmt' is only available in macOS 13 or newer\na.swift:2139:55: error: 'shouldPerformDownload' is only available in macOS 11.3 or newer\na.swift:1:1: note: add 'if #available' version check\n"
+    assert needed(said).must() == "14.0"
+    assert needed("a.swift:3:1: error: cannot find 'x' in scope\n").is_err()
+
+test "versions compare number by number, and a floor is read from a macOS triple, raised on arm64 (defect 3220)"
+    assert older(version: "13.0", than: "14.0")
+    assert !older(version: "14", than: "14.0")
+    assert older(version: "11.0", than: "11.3")
+    assert older(version: "15.0", than: "26.5")
+    assert !older(version: "27.2.0", than: "27.2")
+    assert older(version: "10.13", than: "10.15")
+    assert floor_of("arm64-apple-macosx27.2.0") == "27.2.0"
+    assert floor_of("arm64-apple-macosx10.9.0") == FIRST
+    assert floor_of("x86_64-apple-macosx10.13.0") == "10.13.0"
+    assert floor_of("aarch64-unknown-linux-gnu") == ""
+    assert target(machine: "arm64-apple-macosx27.2.0", floor: "14.0") == "arm64-apple-macosx14.0"
+    assert is_member(path: "runtime/platform/hero_ui_appkit.swift", layer: "runtime/platform/")
+    assert !is_member(path: "runtime/platform/hero_ui_appkit.h", layer: "runtime/platform/")
+    assert !is_member(path: "runtime/platform/sub/hero_x.swift", layer: "runtime/platform/")
