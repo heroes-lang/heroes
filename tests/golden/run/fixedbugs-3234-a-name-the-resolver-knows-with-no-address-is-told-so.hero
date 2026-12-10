@@ -1,0 +1,165 @@
+# Defect 3234 (2026-12-10, lane tc-tls, found beside defect 3221): glibc
+# declares two of `getaddrinfo`'s answers for a name it knows and finds no
+# address of, `EAI_NODATA` (-5) and `EAI_ADDRFAMILY` (-9), only under
+# `_GNU_SOURCE`, and `hero_net.c` is compiled with no such switch, which a
+# member cannot define before its own header. So both rows' `#if defined`
+# were false and -5 reached the resolver's last row: in the Linux arm64
+# image, with a DNS server that keeps NODATA apart, `_dmarc.gmail.com` read
+# *the resolver failed (system error -5)*, where the row written for the
+# number says *the resolver knows the name, and it holds no address*.
+#
+# The program asks the C library's own header both numbers with every name
+# it declares (the fixture beside this file, the program's first group,
+# defines `_GNU_SOURCE` on Linux, and is refused where glibc read its
+# switches before it), and asks the member which reason it gives each at the
+# resolver's stage: wherever the library names a number of its own, the row
+# written for it, never the stage's last. Then it dials `_dmarc.gmail.com`,
+# which holds a TXT record and no address, over a socket and over TLS, and
+# holds each failure's words to the truth on every leg; no byte of the
+# resolver's answer is pinned, since it is the platform's and the DNS
+# server's: Darwin gives it the number of a name that does not exist, a
+# server that flattens NODATA answers NXDOMAIN (Docker's own, 2026-12-10),
+# and a machine with no network cannot ask. Before the repair, in the Linux
+# arm64 image run with `--dns 1.1.1.1`, every line read `false`.
+extern "fixedbugs-3234-a-name-the-resolver-knows-with-no-address-is-told-so.h"
+    function no_address() -> i64
+    function no_family() -> i64
+
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    function hero_stream_close(s: Stream consumes) -> i64
+
+extern "hero_tls.h" layer
+    function hero_tls_available() -> i64
+    function hero_tls_connect(host: cstr lent, port: i64, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64) -> Stream acquires hero_stream_close
+    function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
+
+extern "hero_net.h" layer
+    constant HERO_NET_AT_NAME: i64
+    constant HERO_NET_WHY_NAME_NO_ADDRESS: i64
+    constant HERO_NET_WHY_NAME_NO_FAMILY: i64
+    constant HERO_NET_WHY_NAME_REFUSED: i64
+    record Socket tag hero_net_socket
+    function hero_net_close(s: Socket consumes) -> i64
+    function hero_net_connect(address: cstr lent, port: i64) -> Socket acquires hero_net_close
+    function hero_net_last_why() -> i64
+    function hero_net_last_os_error() -> i64
+    function hero_net_why_of(stage: i64, number: i64) -> i64
+    function hero_net_why_words(why: i64, os_number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
+
+# A name that exists and holds no address: its DNS server answers it with a
+# TXT record alone (`dig`, 2026-12-10, on this Mac and in the Linux image).
+constant NAME: str
+    "_dmarc.gmail.com"
+
+# The words of both members' last rows at the resolver, which name no
+# reason: `hero_net.c`'s *system error*, `hero_tls.c`'s *DNS error*.
+constant LAST_ROW: str
+    "the resolver failed ("
+
+# The bytes of words the two members write, far past any of their rows.
+constant ROOM: i64
+    1024
+
+function main()
+    nodata = no_address()
+    nofamily = no_family()
+    nodata_told = nodata == 0 || hero_net_why_of(stage: HERO_NET_AT_NAME, number: nodata) == HERO_NET_WHY_NAME_NO_ADDRESS
+    nofamily_told = nofamily == 0 || hero_net_why_of(stage: HERO_NET_AT_NAME, number: nofamily) == HERO_NET_WHY_NAME_NO_FAMILY
+    print(f"the C library's number for a name with no address is told as one: {nodata_told}")
+    print(f"the C library's number for a name with no address of the family asked is told as one: {nofamily_told}")
+    net = net_answer()
+    net_own = net.connected || net.why != HERO_NET_WHY_NAME_REFUSED
+    net_true = net.connected || nodata == 0 || net.number != nodata || net.why == HERO_NET_WHY_NAME_NO_ADDRESS && holds(text: net.words, part: "holds no address")
+    tls = tls_words()
+    tls_own = hero_tls_available() == 0 || !holds(text: tls, part: LAST_ROW)
+    print(f"over a socket: the resolver's answer is told by a row of its own, never the last: {net_own}")
+    print(f"over a socket: where the resolver said the name holds no address, the words say so: {net_true}")
+    print(f"over TLS: the words, where this machine has a TLS library, are never the resolver's last row's: {tls_own}")
+    told(held: net_own && net_true, route: "socket", words: net.words)
+    told(held: tls_own, route: "TLS", words: tls)
+
+# The words themselves where a line above failed, so a red leg says what its
+# resolver answered; nothing where every line held, so no byte is pinned.
+function told(held: bool, route: str, words: str)
+    if !held
+        print(f"the {route} route's words were: {words}")
+
+# What a socket's connection to `NAME` met: whether it was made, and else
+# its reason, the system's number and the words.
+record Answer
+    connected: bool
+    why: i64
+    number: i64
+    words: str
+
+function net_answer() -> Answer
+    s = hero_net_connect(address: NAME.cstr(), port: 443)
+
+    if s != nullptr
+        _ = hero_net_close(s)
+        return Answer(connected: true, why: 0, number: 0, words: "")
+    why = hero_net_last_why()
+    number = hero_net_last_os_error()
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_net_why_words(why: why, os_number: number, @buffer, n: 1024)
+    return Answer(connected: false, why: why, number: number, words: text_of(buffer, n: n))
+
+# The words of a TLS connection to `NAME`, "" where it was made. Its time is
+# two minutes, far past a resolver's own, as defect 3221's case gives it.
+function tls_words() -> str
+    roots: [u8] @= []
+    s = hero_tls_connect(
+        host: NAME.cstr(),
+        port: 443,
+        ms: 120000,
+        @roots,
+        roots_count: 0,
+        protocols: "".cstr(),
+        checks: 1
+    )
+
+    if s != nullptr
+        _ = hero_stream_close(s)
+        return ""
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_tls_last_message(@buffer, count: 1024)
+    return text_of(buffer, n: n)
+
+# `n` zero bytes.
+function zeros(n: i64) -> [u8]
+    out: [u8] @= []
+
+    while out.len() < n
+        out @ out.push(0)
+
+    return out
+
+# The first `n` bytes of `buffer` as text, "" where `n` is outside it.
+function text_of(buffer: [u8], n: i64) -> str
+    if n <= 0 || n > buffer.len()
+        return ""
+    return buffer.slice(from: 0, to: n).validated_bytes().default("")
+
+# Whether `part` stands anywhere in `text`, its bytes compared, so no
+# character is split.
+function holds(text: str, part: str) -> bool
+    at: i64 @= 0
+
+    while at + part.len() <= text.len()
+        if holds_at(text: text, part: part, at: at)
+            return true
+        at @ at + 1
+
+    return false
+
+# Whether `part`'s bytes stand in `text` from `at`.
+function holds_at(text: str, part: str, at: i64) -> bool
+    i: i64 @= 0
+
+    while i < part.len()
+        if text[at + i] != part[i]
+            return false
+        i @ i + 1
+
+    return true

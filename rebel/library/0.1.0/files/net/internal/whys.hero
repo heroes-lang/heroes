@@ -304,7 +304,11 @@ function walked_all() -> bool
 # (`logs/b41/errno-net/gen-owed.py`) from `hero_net.c` preprocessed for each
 # platform: so a row's words changed in the table and not here, or here and
 # not there, is a failure of the walk. Darwin's 77 rows, Linux's
-# 77, Windows' 70.
+# 79, Windows' 70. Linux's list held neither resolver row of `EAI_NODATA`
+# and `EAI_ADDRFAMILY` until defect 3234 (2026-12-10), as the member then
+# compiled neither, glibc declaring both numbers only under `_GNU_SOURCE`:
+# the walk owed the defect it mirrored. The script is not in the tree, so
+# how it read the member is unread.
 
 function owed_whys_darwin() -> [i64]
     return [
@@ -926,6 +930,8 @@ function owed_whys_linux() -> [i64]
         hero_net.HERO_NET_WHY_SEND_REFUSED
         hero_net.HERO_NET_WHY_RECEIVE_REFUSED
         hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        hero_net.HERO_NET_WHY_NAME_NO_FAMILY
         hero_net.HERO_NET_WHY_NAME_AGAIN
         hero_net.HERO_NET_WHY_NAME_FAILED
         hero_net.HERO_NET_WHY_NAME_MEMORY
@@ -1123,6 +1129,12 @@ function owed_code_linux(why: i64) -> str
         return "failed"
 
     if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_FAMILY
         return "not_found"
 
     if why == hero_net.HERO_NET_WHY_NAME_AGAIN
@@ -1358,6 +1370,12 @@ function owed_words_linux(why: i64, number: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
         return f"the resolver knows no such name (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        return f"the resolver knows the name, and it holds no address (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_FAMILY
+        return f"the resolver knows the name, and it holds no address of the family asked (system error {number})"
 
     if why == hero_net.HERO_NET_WHY_NAME_AGAIN
         return f"the resolver could not answer now: the name's servers did not reply, or the network is down; asking again later may answer (system error {number})"
