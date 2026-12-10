@@ -140,7 +140,7 @@ test "every probe of a build reads the runtime from the copy the build's key nam
     )
     under = compiled_under(t, options, site)
     assert under.frozen.len() == 1
-    assert under.frozen == toolchain.frozen_words(t)
+    assert under.frozen == toolchain.compile_words(t)
     carried: bool @= false
 
     for word in compiling.probe_words(under)

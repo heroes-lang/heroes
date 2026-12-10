@@ -94,7 +94,7 @@ function environment_stopped(t: toolchain.Toolchain, options: compile.Options, a
         t,
         words: strings.with_all(
             list: level,
-            more: strings.with_all(list: ["-I", t.runtime], more: toolchain.frozen_words(t))
+            more: strings.with_all(list: ["-I", t.runtime], more: toolchain.compile_words(t))
         )
     )
     refused = followed(

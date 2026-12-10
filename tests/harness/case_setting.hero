@@ -31,11 +31,14 @@
 # empty where this run had them unset, since the runtime had no unset, and
 # that is why only a variable whose empty value reads as unset was admitted.
 # The case's compiler is found through this process's `PATH`, never the
-# case's, which is its run's alone. **And the three clang reads into every
+# case's, which is its run's alone. **And the clang reads into every
 # compile** (`CLANG_READS`, panel 237's R2, defect 2344): their empty value is
 # no unset, Apple clang searching `.` for an empty `CPATH`, so they are never
 # set in this harness's own process, where every later case's clang would
-# read them. **And the two `pkg-config` reads** (`PKG_CONFIG_READS`, panel
+# read them. `MACOSX_DEPLOYMENT_TARGET` joined them for defect 3235: on
+# Darwin clang reads from it the oldest macOS a build is for, and a case gives
+# it to build for one older than the machine it runs on; its value is one
+# version, never a list of folders. **And the two `pkg-config` reads** (`PKG_CONFIG_READS`, panel
 # 243's R2, defect 2428): the compiler starts `pkg-config` for a `pkgconfig`
 # group, so a case carries a library of its own, a `.pc` naming its folder by
 # `${pcfiledir}` (`prefix=${pcfiledir}/..`) beside the headers it describes,
@@ -73,7 +76,7 @@ constant SETTABLE: [str]
 # The variables clang reads into every compile, which a case's `environment`
 # may set for its compiler alone.
 constant CLANG_READS: [str]
-    ["CPATH", "C_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"]
+    ["CPATH", "C_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS", "MACOSX_DEPLOYMENT_TARGET"]
 
 # The variables `pkg-config` reads where the compiler asks it for a
 # `pkgconfig` group, which a case's `environment` may set for its compiler
@@ -467,15 +470,16 @@ test "a case's own pkg-config folder is given to its run alone, and another pkg-
         .ok _  => "ok"
         .err e => e.msg
 
-    assert said == dir + "/environment sets `PKG_CONFIG_SYSROOT_DIR=/x`, and a case sets only PATH and GIT_CEILING_DIRECTORIES, the variables whose empty value reads as unset, CPATH, C_INCLUDE_PATH, CCC_OVERRIDE_OPTIONS, which clang reads, and PKG_CONFIG_PATH and PKG_CONFIG_LIBDIR, which `pkg-config` reads, as `NAME=VALUE`"
+    assert said == dir + "/environment sets `PKG_CONFIG_SYSROOT_DIR=/x`, and a case sets only PATH and GIT_CEILING_DIRECTORIES, the variables whose empty value reads as unset, CPATH, C_INCLUDE_PATH, CCC_OVERRIDE_OPTIONS, MACOSX_DEPLOYMENT_TARGET, which clang reads, and PKG_CONFIG_PATH and PKG_CONFIG_LIBDIR, which `pkg-config` reads, as `NAME=VALUE`"
     assert !shell.remove_tree(dir).is_err()
 
 # **A list of folders a case writes with `:` is given with the platform's
 # separator** (defect 2477): `;` on Windows, where a folder holds a drive's
 # `:`, so a `<root>` is written after the parting and its own `:` is never a
 # cut; an empty part stays one, an empty value stays empty, and an edit of
-# `CCC_OVERRIDE_OPTIONS` is never parted. Every variable a case may set is a
-# list of folders but that one, so a variable admitted later is classed here.
+# `CCC_OVERRIDE_OPTIONS` is never parted, nor a macOS version in
+# `MACOSX_DEPLOYMENT_TARGET` (defect 3235). Every variable a case may set is a
+# list of folders but those two, so a variable admitted later is classed here.
 test "a list of folders a case writes with `:` is given with `;` on Windows, its root written after the parting (defect 2477)"
     assert given_value(name: "PKG_CONFIG_PATH", value: "a/pa:a/pb", root: "/r", windows: false) == "a/pa:a/pb"
     assert given_value(name: "PKG_CONFIG_LIBDIR", value: "a/pa:a/pb", root: "C:/w", windows: true) == "a/pa;a/pb"
@@ -485,10 +489,11 @@ test "a list of folders a case writes with `:` is given with `;` on Windows, its
     assert given_value(name: "CPATH", value: "", root: "C:/w", windows: true) == ""
     assert given_value(name: "GIT_CEILING_DIRECTORIES", value: "<root>", root: "C:/w", windows: true) == "C:/w"
     assert given_value(name: "CCC_OVERRIDE_OPTIONS", value: "#+-D<root>=a:b", root: "C:/w", windows: true) == "#+-DC:/w=a:b"
+    assert given_value(name: "MACOSX_DEPLOYMENT_TARGET", value: "10.9", root: "C:/w", windows: true) == "10.9"
 
     for names in [SETTABLE, CLANG_READS, PKG_CONFIG_READS]
         for name in names
-            assert folder_list(name) == (name != "CCC_OVERRIDE_OPTIONS")
+            assert folder_list(name) == (name != "CCC_OVERRIDE_OPTIONS" && name != "MACOSX_DEPLOYMENT_TARGET")
 
 # **Every variable reaches the case's run at its spawn, on every platform**
 # (defect 2477): asked of a program clang builds, which prints what it was

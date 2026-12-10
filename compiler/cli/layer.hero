@@ -80,7 +80,7 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
         return ok(none)
     memo: {str: str} @= {}
     words = strings.with_all(
-        list: frozen.words(overlay: t.frozen, runtime: t.runtime),
+        list: toolchain.compile_words(t),
         more: flags.level_words(level: level, sanitize: sanitize)
     )
 

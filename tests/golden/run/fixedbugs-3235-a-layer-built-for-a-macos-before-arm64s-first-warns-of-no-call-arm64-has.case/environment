@@ -1,0 +1,3 @@
+# Older than macOS 11.0, the first an arm64 Mac runs, which clang's objects
+# and its link keep there whatever older floor this names.
+MACOSX_DEPLOYMENT_TARGET=10.9

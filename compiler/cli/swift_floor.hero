@@ -14,16 +14,13 @@
 # Swift objects said 27.2, the linker warning five times, and a member calling
 # macOS 14.0's `NSApplication.activate()` was never asked whether 13.0 has it.
 #
-# **ONE READING.** The floor is the version of the triple clang's answer gives
-# its compile job, `"-triple" "arm64-apple-macosx13.0.0"`, the answer every
-# build already asks once and keys every object by (`clang_floor.identity`,
-# kept whole as `toolchain.Toolchain`'s `asked_answer`), so the C objects, the
-# link and the Swift members follow one number and the key already holds it.
-# **Raised to 11.0 on arm64**: with the variable at 10.9 clang's triple says
-# 10.9.0 while its objects say `minos 11.0` and its link `-platform_version
-# macos 11.0.0`, no arm64 Mac running an older macOS, and `swiftc` handed
-# 10.9 refused CryptoKit's `SymmetricKey`, which is 10.15's. A test below
-# fires where clang's link stops raising it.
+# **ONE READING.** The floor is `cli/macos_floor.hero`'s, the version of the
+# triple clang's own answer gives its compile job, raised to 11.0 on arm64,
+# which clang is handed too where its triple names an older one (defect
+# 3235): `swiftc` is handed the same number as `-target`, so the C objects,
+# the link and the Swift members follow one reading, and the key already
+# holds it. `swiftc` handed 10.9 refused CryptoKit's `SymmetricKey`, which is
+# 10.15's.
 #
 # **WHAT A MEMBER NEEDS** is a line of its own, `// The oldest macOS this
 # member compiles for: 14.0`, and 11.0 where it has none; the net holds every
@@ -39,8 +36,7 @@
 
 use bytes
 use cli/frozen
-use cli/process
-use cli/read_back
+use cli/macos_floor
 use cli/strings
 use cli/toolchain
 use module/reading
@@ -51,71 +47,22 @@ use source
 constant DECLARED: str
     "// The oldest macOS this member compiles for: "
 
-# The oldest macOS an arm64 Mac runs, which clang's objects and link keep
-# whatever older floor its triple names, and what a member with no
-# `DECLARED` line compiles for.
-constant FIRST: str
-    "11.0"
-
-# What a macOS triple holds between its architecture and its version.
-constant MACOS: str
-    "-apple-macosx"
-
-# The triple clang's `answer` gives its compile job, "" where it gives none.
-function triple(answer: str) -> str
-    head = "\"-triple\" \""
-    found = bytes.locate(text: answer, needle: head, from: 0)
-
-    if found.is_err()
-        return ""
-    from = found.must() + head.len()
-    end = bytes.locate(text: answer, needle: "\"", from: from)
-
-    if end.is_err()
-        return ""
-    return answer.slice(from: from, to: end.must())
-
-# The oldest macOS the build clang's `answer` is for: its triple's version,
-# `FIRST` where that is older on arm64; "" where the triple is no macOS one or
-# names no version a build can hand on.
-function floor(answer: str) -> str
-    named = triple(answer)
-    at = bytes.locate(text: named, needle: MACOS, from: 0)
-
-    if at.is_err()
-        return ""
-    version = named.slice(from: at.must() + MACOS.len(), to: named.len())
-
-    if !is_version(version)
-        return ""
-
-    if arm64(named) && older(version: version, than: FIRST)
-        return FIRST
-    return version
-
 # `swiftc`'s `-target` for the build clang's `answer` is for: its triple's
-# architecture and vendor at `floor`'s version; "" where `floor` reads none.
+# architecture and vendor at `macos_floor.floor`'s version; "" where that
+# reads none.
 function target(answer: str) -> str
-    named = triple(answer)
-    at = bytes.locate(text: named, needle: MACOS, from: 0)
-    version = floor(answer)
+    named = macos_floor.triple(answer)
+    at = bytes.locate(text: named, needle: macos_floor.MACOS, from: 0)
+    version = macos_floor.floor(answer)
 
     if at.is_err() || version == ""
         return ""
-    return named.slice(from: 0, to: at.must() + MACOS.len()) + version
-
-# Whether the triple `named` names an arm64 machine, as clang and `swiftc` spell one.
-function arm64(named: str) -> bool
-    for arch in ["arm64-", "arm64e-", "aarch64-"]
-        if strings.starts_with(text: named, prefix: arch)
-            return true
-
-    return false
+    return named.slice(from: 0, to: at.must() + macos_floor.MACOS.len()) + version
 
 # The members of `named` that need a newer macOS than the build clang's
 # answer in `t` is for, each `<member>\t<the macOS it needs>`, in `named`'s
 # order: what each says on its `DECLARED` line in the copy a build compiles
-# (`frozen.read_from`), `FIRST` where it says none. Failing where members are
+# (`frozen.read_from`), `macos_floor.FIRST` where it says none. Failing where members are
 # named and the answer gives no macOS floor, or a member cannot be read or
 # its line holds no version: no member is compiled for a floor nobody read.
 function above(t: toolchain.Toolchain, named: [str]) -> [str]?
@@ -123,12 +70,12 @@ function above(t: toolchain.Toolchain, named: [str]) -> [str]?
 
     if named.len() == 0
         return ok(out)
-    built = floor(t.asked_answer)
+    built = macos_floor.floor(t.asked_answer)
 
     if built == ""
         return fail(
             code: "failed",
-            msg: "the platform layer's members written in Swift are compiled for the macOS clang compiles for, and clang's answer names no macOS triple with a version (its compile job's triple is `" + triple(t.asked_answer) + "`, its target `" + t.target + "`)"
+            msg: "the platform layer's members written in Swift are compiled for the macOS clang compiles for, and clang's answer names no macOS triple with a version (its compile job's triple is `" + macos_floor.triple(t.asked_answer) + "`, its target `" + t.target + "`)"
         )
     from = frozen.read_from(overlay: t.frozen, runtime: t.runtime)
 
@@ -146,11 +93,11 @@ function above(t: toolchain.Toolchain, named: [str]) -> [str]?
             return fail(code: "failed", msg: "the platform layer's member " + member + " " + why(said))
 
         needs = if said.must() == ""
-            FIRST
+            macos_floor.FIRST
         else
             said.must()
 
-        if older(version: built, than: needs)
+        if macos_floor.older(version: built, than: needs)
             out @ out.push(member + "\t" + needs)
 
     return ok(out)
@@ -159,20 +106,20 @@ function above(t: toolchain.Toolchain, named: [str]) -> [str]?
 # one clang's `answer` is for, `rows` naming them as `above` gives them: the
 # message of its one error, which the command prints after `error: `.
 function told(s: source.Source, answer: str, rows: [str]) -> str
-    built = shown(floor(answer))
+    built = macos_floor.shown(macos_floor.floor(answer))
     named: [str] @= []
-    newest: str @= FIRST
+    newest: str @= macos_floor.FIRST
 
     for row in rows
         tab = bytes.locate(text: row, needle: "\t", from: 0).default(row.len())
         member = row.slice(from: 0, to: tab)
         needs = row.slice(from: tab + 1, to: row.len())
-        named @ named.push("`" + name_of(member) + "` (`" + member + "`) macOS " + shown(needs))
+        named @ named.push("`" + name_of(member) + "` (`" + member + "`) macOS " + macos_floor.shown(needs))
 
-        if older(version: newest, than: needs)
+        if macos_floor.older(version: newest, than: needs)
             newest @ needs
 
-    return "cannot build `" + s.name + "` for macOS " + built + ": the platform layer's members it reaches need a newer one, " + named.join(" and ") + ", and a binary that says it runs on macOS " + built + " cannot hold them. macOS " + built + " is the floor clang reads for this build and compiles every object and the link for: `MACOSX_DEPLOYMENT_TARGET` where it is set, the version of the SDK it compiles against where it is not, and " + FIRST + " where either is older on an arm64 Mac. A build for macOS " + shown(newest) + " or newer keeps every member `" + s.name + "` reaches, `MACOSX_DEPLOYMENT_TARGET=" + shown(newest) + "` with an SDK of that macOS or newer; a program whose groups reach none of these members is built for " + built + "."
+    return "cannot build `" + s.name + "` for macOS " + built + ": the platform layer's members it reaches need a newer one, " + named.join(" and ") + ", and a binary that says it runs on macOS " + built + " cannot hold them. macOS " + built + " is the floor clang reads for this build and compiles every object and the link for: `MACOSX_DEPLOYMENT_TARGET` where it is set, the version of the SDK it compiles against where it is not, and " + macos_floor.FIRST + " where either is older on an arm64 Mac. A build for macOS " + macos_floor.shown(newest) + " or newer keeps every member `" + s.name + "` reaches, `MACOSX_DEPLOYMENT_TARGET=" + macos_floor.shown(newest) + "` with an SDK of that macOS or newer; a program whose groups reach none of these members is built for " + built + "."
 
 # The version a member's `text` says on its `DECLARED` line, "" where it has
 # none; failing where the line holds no version or stands twice.
@@ -196,81 +143,12 @@ function declared(text: str) -> str?
             msg: "says the oldest macOS it compiles for on " + seen.to_str() + " lines, and a build reads one"
         )
 
-    if seen == 1 && !is_version(found)
+    if seen == 1 && !macos_floor.is_version(found)
         return fail(
             code: "unread",
             msg: "says `" + DECLARED + found + "`, which holds no version, numbers joined by `.`"
         )
     return ok(found)
-
-# Whether `text` is a version: numbers of one to nine digits joined by
-# single `.`s, so no number of one passes `i64`.
-function is_version(text: str) -> bool
-    digits: i64 @= 0
-
-    for at in range(from: 0, to: text.len())
-        if text[at] == '.'
-            if digits == 0
-                return false
-            digits @ 0
-        else if bytes.is_digit(text[at]) && digits < 9
-            digits @ digits + 1
-        else
-            return false
-
-    return digits > 0
-
-# Whether `version` is an older macOS than `than`, number by number, a
-# number missing read as 0; never where either is no version.
-function older(version: str, than: str) -> bool
-    if !is_version(version) || !is_version(than)
-        return false
-    left = numbers(version)
-    right = numbers(than)
-    at: i64 @= 0
-
-    while at < left.len() || at < right.len()
-        l: i64 @= 0
-        r: i64 @= 0
-
-        if at < left.len()
-            l @ left[at]
-
-        if at < right.len()
-            r @ right[at]
-
-        if l != r
-            return l < r
-        at @ at + 1
-
-    return false
-
-# A version's numbers; none where it is none.
-function numbers(version: str) -> [i64]
-    out: [i64] @= []
-
-    if !is_version(version)
-        return out
-    value: i64 @= 0
-
-    for at in range(from: 0, to: version.len())
-        if version[at] == '.'
-            out @ out.push(value)
-            value @ 0
-        else
-            value @ value * 10 + (version[at] - '0').to_i64().must()
-
-    return out.push(value)
-
-# A version as a person writes it: a trailing `.0` past the second number
-# left out, `13.0.0` as `13.0`.
-function shown(version: str) -> str
-    out: str @= version
-
-    while numbers(out).len() > 2 && strings.ends_with(text: out, suffix: ".0")
-        out @ out.slice(from: 0, to: out.len() - 2)
-
-    return out
 
 # A member's name, its folder and `.swift` left out.
 function name_of(member: str) -> str
@@ -293,40 +171,13 @@ function why(got: str?) -> str
 
 ## Tests
 
-test "the floor is read from clang's answer, raised to 11.0 on arm64, and swiftc's target is its triple at that floor (defect 3220)"
+test "swiftc's target is clang's triple at the floor clang's answer reads, raised to 11.0 on arm64 (defect 3220)"
     at13 = "clang version 21.0.0\n \"-cc1\" \"-triple\" \"arm64-apple-macosx13.0.0\" \"-Wundef-prefix=TARGET_OS_\"\n"
-    assert triple(at13) == "arm64-apple-macosx13.0.0"
-    assert floor(at13) == "13.0.0"
     assert target(at13) == "arm64-apple-macosx13.0.0"
-    at10 = "\"-triple\" \"arm64-apple-macosx10.9.0\""
-    assert floor(at10) == FIRST
-    assert target(at10) == "arm64-apple-macosx11.0"
-    intel = "\"-triple\" \"x86_64-apple-macosx10.13.0\""
-    assert floor(intel) == "10.13.0"
-    assert target(intel) == "x86_64-apple-macosx10.13.0"
-    assert floor("\"-triple\" \"aarch64-unknown-linux-gnu\"") == ""
+    assert target("\"-triple\" \"arm64-apple-macosx10.9.0\"") == "arm64-apple-macosx11.0"
+    assert target("\"-triple\" \"x86_64-apple-macosx10.13.0\"") == "x86_64-apple-macosx10.13.0"
     assert target("\"-triple\" \"aarch64-unknown-linux-gnu\"") == ""
-    assert floor("\"-triple\" \"arm64-apple-macosx\"") == ""
-    assert floor("\"-cc1\" \"-v\"") == ""
-    assert triple("\"-triple\" \"cut") == ""
-
-test "versions compare number by number and are shown as a person writes them (defect 3220)"
-    assert older(version: "13.0.0", than: "14.0")
-    assert !older(version: "14", than: "14.0")
-    assert !older(version: "14.0.0", than: "14.0")
-    assert older(version: "11.0", than: "11.3")
-    assert older(version: "10.13", than: "10.15")
-    assert !older(version: "27.2.0", than: "14.0")
-    assert !older(version: "x", than: "14.0")
-    assert is_version("13") && is_version("13.0.0")
-    assert !is_version("") && !is_version("13.") && !is_version(".13") && !is_version("13..0") && !is_version("13.x")
-    assert !is_version("1234567890.0") && !older(version: "1234567890", than: "14.0")
-    assert numbers("13.0.1") == [13, 0, 1]
-    assert shown("13.0.0") == "13.0"
-    assert shown("14.5.0") == "14.5"
-    assert shown("13.0.1") == "13.0.1"
-    assert shown("11.0") == "11.0"
-    assert shown("13") == "13"
+    assert target("\"-triple\" \"arm64-apple-macosx\"") == ""
 
 test "a member's line is read at its first column, missing, unreadable or twice (defect 3220)"
     assert declared("import AppKit\n").must() == ""
@@ -384,25 +235,3 @@ test "the refusal names the floor, each member and the macOS it needs, and how a
     assert strings.holds(text: raised, needle: "for macOS 11.0: ")
     assert strings.holds(text: raised, needle: "`a` (`runtime/platform/a.swift`) macOS 15.0")
     assert strings.holds(text: raised, needle: "`MACOSX_DEPLOYMENT_TARGET=15.0`")
-
-# The premise the raise rests on, asked of this machine's clang where it is
-# an arm64 Mac's: a floor older than 11.0 in the triple, and 11.0 on the link.
-# Where this fails, `floor`'s raise is to be read again, and with it the
-# harness's (`tests/harness/swift_floor.hero`).
-test "an arm64 Mac's clang links for 11.0 whatever older floor its triple names (defect 3220)"
-    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
-
-    if strings.starts_with(text: t.target, prefix: "arm64-apple-")
-        said_path = "build/swift-floor-premise.txt"
-        ran = process.run_given(
-            program: "clang",
-            words: ["clang", "-###", "-x", "c", "/dev/null", "-o", "build/swift-floor-premise"],
-            out: process.discard(),
-            err: said_path,
-            given: [process.Variable(name: "MACOSX_DEPLOYMENT_TARGET", value: "10.9")]
-        )
-        said = read_back.words(said_path).must()
-        assert ran.started && ran.code == 0
-        assert triple(said) == "arm64-apple-macosx10.9.0"
-        assert strings.holds(text: said, needle: "\"-platform_version\" \"macos\" \"11.0.0\"")
-        assert floor(said) == FIRST

@@ -1,7 +1,7 @@
 # What a link of the platform layer's members written in Swift carries for
 # the macOS they are compiled for: the folder of `swiftc`'s back-deployment
 # libraries, where objects for that macOS ask them (design.md §4.19, §1.12;
-# defect 3220). The floor is `cli/swift_floor.hero`'s; this is its link.
+# defect 3220). The floor is `cli/macos_floor.hero`'s; this is its link.
 #
 # **WHAT IT CLOSES, measured on this Mac on 2026-12-10** (Apple Swift 6.4.2,
 # SDK 27.2). A Swift object compiled for a macOS older than 13.0 asks
