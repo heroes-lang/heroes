@@ -1,0 +1,5 @@
+error[expected_module_name]: expected the module's name after `use`, found `<` — `use geom`, which reads `geom.hero` beside this file
+  at main.hero:30:1
+     |
+  30 | use <rebel>/strings
+     | ^^^

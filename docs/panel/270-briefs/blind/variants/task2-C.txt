@@ -1,0 +1,3 @@
+  `heroes add json` writes that entry, reading an index over HTTPS itself,
+  through the system's TLS and its trusted roots, and running `git` only to
+  read a `git` source; a program that uses no package has no
