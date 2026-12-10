@@ -64,7 +64,9 @@ function of(failed: ()?, member: str, by: str) -> ()?
 
 # What the build prints where a member did not compile here, `carried` the
 # message `of` sent up: the sentence, then the refusing program's words under
-# it.
+# it. The failure's own message, which the verb prints after its `error: `,
+# the build's one error: printed by the build itself until defect 3236, it
+# went up as `no platform layer`, which the verb printed as a second error.
 function told(s: source.Source, carried: str) -> str
     cut = bytes.locate(text: carried, needle: "\n", from: 0).default(carried.len())
     first = carried.slice(from: 0, to: cut)
@@ -80,7 +82,7 @@ function told(s: source.Source, carried: str) -> str
         carried.slice(from: cut + 1, to: carried.len())
     else
         ""
-    return "error: cannot build `" + s.name + "` on this machine: the platform layer's member `" + name_of(member) + "`, `" + member + "`, does not compile here, and " + stopped(note: note, by: by) + ". A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `" + s.name + "` calls or leaves uncalled can change this, and only a program whose groups do not say `layer` is built without them: what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. `" + by + "` said:\n" + note
+    return "cannot build `" + s.name + "` on this machine: the platform layer's member `" + name_of(member) + "`, `" + member + "`, does not compile here, and " + stopped(note: note, by: by) + ". A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `" + s.name + "` calls or leaves uncalled can change this, and only a program whose groups do not say `layer` is built without them: what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. `" + by + "` said:\n" + note
 
 # Where `by` stopped, its first error with a place, and what it said there;
 # that it named none, where its words hold no such line.
@@ -120,8 +122,9 @@ test "a member refused here is told as the machine's, wherever clang stopped (pa
     )
     assert strings.holds(
         text: inside,
-        needle: "error: cannot build `clock.hero` on this machine: the platform layer's member `hero_printing`, `runtime/platform/hero_printing.c`, does not compile here"
+        needle: "cannot build `clock.hero` on this machine: the platform layer's member `hero_printing`, `runtime/platform/hero_printing.c`, does not compile here"
     )
+    assert strings.starts_with(text: inside, prefix: "cannot build `")
     assert strings.holds(text: inside, needle: "clang stopped at `runtime/platform/hero_printing.c:2599`: \"planted\"")
     assert strings.holds(
         text: inside,

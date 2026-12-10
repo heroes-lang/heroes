@@ -40,6 +40,7 @@ use cli/runtime_bound
 use cli/runtime_refused
 use cli/settled
 use cli/shadowed
+use cli/told_failure
 use cli/toolchain
 use cli/whose
 use emit/externs as emit_externs
@@ -60,20 +61,6 @@ record Produced
 # link — and on a link failure, THE ONE DECISION §7 names: emit_ffi
 # explains the stderr, and a verdict about the author's extern exits 1
 # on their line where everything else stays internal error at 2.
-# Whether this failure would otherwise reach the reader as nothing at
-# all. The two codes below carry their own printed output; anything else
-# is a stage failing without naming itself, which cost four rounds of CI
-# to locate on a platform where it happens.
-function silent_code(art: compile.Artifact?) -> bool
-    match art
-        .ok    => return false
-        .err e => return e.code != "diagnostics" && e.code != "unsupported"
-
-function failure_of(art: compile.Artifact?) -> str
-    match art
-        .ok    => return ""
-        .err e => return e.code + " — " + e.msg
-
 function produce(path: str, s: source.Source, options: compile.Options, t: toolchain.Toolchain, version: str) -> Produced?
     # The clang floor, once per build and before anything is emitted
     # (panel 103, author instruction): an older clang is exit 2 with the
@@ -83,9 +70,11 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
     # keys are one clang's word and not two processes'.
     floor = clang_floor.check(t.compiler_banner)
 
+    # The floor's words are the failure's own, the build's one error
+    # (defect 3236): printed here, they went up as `clang is below the floor`,
+    # which the verb printed again.
     if floor.is_err()
-        io.eprint(text: "error: " + whose.failure_message(floor))
-        return fail(code: "failed", msg: "clang is below the floor")
+        return fail(code: "failed", msg: whose.failure_message(floor))
 
     # What the program is compiled from, its modules, its library and its
     # runtime, keyed once here, where the sources and the toolchain meet
@@ -110,10 +99,13 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
     # and their `#~` annotations, and repeating them here would put a
     # second copy in front of the reader — measured: eight golden cases
     # in `unsupported/` compare the whole of stderr, and they caught it.
-    if art.is_err()
-        if silent_code(art)
-            io.eprint(text: "error while emitting " + s.name + ": " + failure_of(art))
-        _ = art?
+    #
+    # **And no line of its own here since defect 3236** (2026-12-10): the
+    # verb prints every failure it is handed that nobody has printed, its
+    # message naming the stage that stopped (`compile.leave`), so a line
+    # here was the same failure twice; and the stages that stop at exit 2
+    # print their internal error where they find it (`cli/told_failure.hero`).
+    _ = art?
 
     if art.must().stopped
         none_t: [str] = []
@@ -124,7 +116,7 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
 
     if unjudged.len() > 0
         io.eprint(text: "internal error: a group head's name was never judged\n  " + unjudged)
-        return fail(code: "failed", msg: "a group head's name reached the tools unjudged")
+        return fail(code: told_failure.CODE, msg: "a group head's name reached the tools unjudged")
 
     # Told before the runtime or a unit compiles: the environment's words and folders first (defects 2344, d-lane-long-folder-1),
     # since a clang searching those folders asks the runtime's names; then a binding of a name the runtime's header declares (2256).
@@ -145,7 +137,8 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
     if object.is_err()
         if path_code(object) == "clang"
             # A clang without its sanitizer runtime, or an SDK the environment names where clang finds no C library, is the machine's, told so and never blamed on the compiler (defects 2108, 2920).
-            return fail(code: "failed", msg: runtime_refused.told(t, options, s, note: failure_note(object)))
+            # Told there, the build's one error (defect 3236).
+            return fail(code: told_failure.CODE, msg: runtime_refused.told(t, options, s, note: failure_note(object)))
         return fail(code: "failed", msg: failure_note(object))
 
     # The platform layer's archive, on every link after the objects, with the Swift members the program reaches (panel 234's R6, defect 2625); none for `--emit-c`, which links nothing.

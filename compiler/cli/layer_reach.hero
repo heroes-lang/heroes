@@ -38,6 +38,7 @@ use cli/runtime_key
 use cli/strings
 use cli/supplied
 use cli/swift_floor
+use cli/told_failure
 use cli/toolchain
 use emit/externs as emit_externs
 use module/reading
@@ -52,7 +53,11 @@ use token
 # told, at exit 2 (`cli/layer_refused.hero`, panel 266's R2; until then
 # *internal error* with clang's words); any other failure is the machine's,
 # said as itself by the caller, and a clang refusal no member carries is the
-# compiler's.
+# compiler's. Each is told once (defect 3236): the member's refusal is the
+# failure's own message, which the verb prints, as the Swift floor's refusal
+# is (defect 3220), and the compiler's internal error is printed here and goes
+# up `told_failure.CODE`. Until then each was printed here and went up as `no
+# platform layer`, which the verb printed as a second error.
 #
 # **None where no group of the program says `layer`** (panel 260; design.md
 # §1.11): the layer is linked into a program that says it needs it, by a group
@@ -85,12 +90,11 @@ function for_build(t: toolchain.Toolchain, level: str, sanitize: bool, s: source
         .ok words => return ok(words)
         .err e =>
             if e.code == layer_refused.CODE
-                io.eprint(text: layer_refused.told(s, carried: e.msg))
-                return fail(code: "failed", msg: "no platform layer")
+                return fail(code: "failed", msg: layer_refused.told(s, carried: e.msg))
 
             if e.code == "clang"
                 io.eprint(text: "internal error: the platform layer did not compile\n" + e.msg)
-                return fail(code: "failed", msg: "no platform layer")
+                return fail(code: told_failure.CODE, msg: "no platform layer")
             return fail(code: "failed", msg: e.msg)
 
 # The Swift members a program reaching none of them compiles.

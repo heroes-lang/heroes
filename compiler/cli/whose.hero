@@ -30,6 +30,7 @@ use cli/root_named
 use cli/supplied_words
 use cli/sysroot_refused
 use cli/system_paths
+use cli/told_failure
 use cli/toolchain
 use diag
 use emit/ffi
@@ -84,13 +85,15 @@ function of_refusal(failed: ()?, art: compile.Artifact, s: source.Source, t: too
     return tell(read, s: s, beside: beside)
 
 # A reading told: what it tells, then what was found beside it, staged once;
-# then the compiler's own words, where the refusal is the compiler's.
+# then the compiler's own words, where the refusal is the compiler's, the
+# build's one error (`cli/told_failure.hero`, defect 3236).
 function tell(read: Reading, s: source.Source, beside: [diag.Diagnostic]) -> ()?
     if read.told.len() > 0
         _ = compile.stage(with_beside(told: read.told, beside: beside), s, permissive: false).is_err()
 
     if read.internal != ""
         io.eprint(text: "internal error: " + read.internal)
+        return fail(code: told_failure.CODE, msg: failure_message(read.verdict))
     return read.verdict
 
 # `of_refusal`'s reading, each class asked in its order; `library` are the
@@ -99,6 +102,9 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
     code = failure_code(failed)
     message = failure_message(failed) + deep_types.note(code, art.decls, art.checked, s)
     none: [diag.Diagnostic] = []
+
+    if code == told_failure.CODE
+        return Reading(told: none, verdict: failed, internal: "")
 
     if code != "clang" && code != link.REFUSED
         return Reading(told: none, verdict: fail(code: "failed", msg: message), internal: "")

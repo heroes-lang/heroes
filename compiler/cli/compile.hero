@@ -23,6 +23,7 @@ use cli/io
 use cli/no_binary
 use cli/no_entry
 use cli/table as cli_table
+use cli/told_failure
 use diag
 use diag_render
 use emit
@@ -330,7 +331,7 @@ function to_unit(s: source.Source, options: Options, version: str, sources: str)
 # stopping on Windows; the name costs one parameter.
 function leave(verdict: cli_table.Exit, stage_name: str) -> Artifact?
     if verdict == .failed_exit
-        return fail(code: "failed", msg: stage_name + " could not run")
+        return fail(code: told_failure.CODE, msg: stage_name + " could not run")
     return fail(code: "diagnostics", msg: stage_name + " reported")
 
 function broken(problems: [str], what: str) -> Artifact?
@@ -339,7 +340,7 @@ function broken(problems: [str], what: str) -> Artifact?
     for problem in problems
         io.eprint(text: "  " + problem)
 
-    return fail(code: "failed", msg: "the verifier refused")
+    return fail(code: told_failure.CODE, msg: "the verifier refused")
 
 ## Tests
 
