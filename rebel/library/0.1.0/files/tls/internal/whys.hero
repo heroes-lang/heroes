@@ -51,7 +51,7 @@ function owed_apple() -> [Owed]
             why: hero_tls.HERO_TLS_WHY_NO_SUCH_RECORD,
             number: -65554,
             code: failure.NOT_FOUND,
-            words: "the resolver knows the name, and it holds no address of the kind asked (DNS error -65554)"
+            words: "the resolver found no address for the name: it may not exist, or it may hold no address (DNS error -65554)"
         )
         Owed(
             why: hero_tls.HERO_TLS_WHY_NAME_TIMED_OUT,

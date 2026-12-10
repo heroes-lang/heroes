@@ -1,0 +1,141 @@
+# Defect 3221 (2026-12-10, panel 270's completeness critic, its second
+# pass): Network.framework answers a name that does not exist with
+# `kDNSServiceErr_NoSuchRecord`, -65554, the number it gives a name that
+# exists and holds no address, and `hero_tls.c` told it *the resolver knows
+# the name*; Darwin's `getaddrinfo` answers both with `EAI_NONAME`, which
+# `hero_net.c` told *knows no such name*. Measured on this Mac that day: names
+# that do not exist (one under a real domain, one `.invalid`, one `.com`) and
+# `_dmarc.gmail.com`, which holds a TXT record alone, were told alike by both
+# routes, though the DNS server behind them tells the two apart. So each row
+# says now what its number can mean.
+#
+# The program dials a name that cannot exist (`.invalid`, RFC 6761) over TLS
+# and over a socket, and holds each failure's words to the truth on every
+# leg: the call fails, its words name the resolver, and they never claim the
+# name exists. No byte of the resolver's answer is pinned: its number is the
+# platform's, and a machine whose resolver cannot answer now is told so, true
+# all the same; nor is the TLS route's resolver asked on a Linux machine with
+# no OpenSSL, which its line allows. On Darwin the TLS route's second line
+# read `true` before the repair.
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    function hero_stream_close(s: Stream consumes) -> i64
+
+extern "hero_tls.h" layer
+    function hero_tls_available() -> i64
+    function hero_tls_connect(host: cstr lent, port: i64, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64) -> Stream acquires hero_stream_close
+    function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
+
+extern "hero_net.h" layer
+    record Socket tag hero_net_socket
+    function hero_net_close(s: Socket consumes) -> i64
+    function hero_net_connect(address: cstr lent, port: i64) -> Socket acquires hero_net_close
+    function hero_net_last_why() -> i64
+    function hero_net_last_os_error() -> i64
+    function hero_net_why_words(why: i64, os_number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
+
+# A name no resolver may give an address: `.invalid` is reserved never to
+# name a host (RFC 6761 § 6.4).
+constant NAME: str
+    "no-such-host-3221.invalid"
+
+# The bytes of words the two members write, far past any of their rows.
+constant ROOM: i64
+    1024
+
+function main()
+    tls = tls_words()
+    net = net_words()
+    without = hero_tls_available() == 0
+    tls_named = without || holds(text: tls, part: "resolver")
+    tls_claims = holds(text: tls, part: "knows the name")
+    net_named = holds(text: net, part: "resolver")
+    net_claims = holds(text: net, part: "knows the name")
+    print(f"over TLS: the words name the resolver, where this machine has a TLS library: {tls_named}")
+    print(f"over TLS: the words claim the name exists: {tls_claims}")
+    print(f"over a socket: the words name the resolver: {net_named}")
+    print(f"over a socket: the words claim the name exists: {net_claims}")
+    told(held: tls_named && !tls_claims, route: "TLS", words: tls)
+    told(held: net_named && !net_claims, route: "socket", words: net)
+
+# The words themselves where a line above failed, so a red leg says what its
+# resolver answered; nothing where both held, so no byte of them is pinned.
+function told(held: bool, route: str, words: str)
+    if !held
+        print(f"the {route} route's words were: {words}")
+
+# The words of a TLS connection to `NAME`, "" where it was made. Its time
+# is two minutes, far past a resolver's own, so a slow resolver is told by
+# its own words and never by this call's deadline: the case's first run
+# through the harness, 2026-12-10, read at `-O2` words that named no
+# resolver, unseen, on a machine that waited most of its eight minutes,
+# and 58 runs of the program by hand, 35 at `-O0` and 23 at `-O2`, named it.
+function tls_words() -> str
+    roots: [u8] @= []
+    s = hero_tls_connect(
+        host: NAME.cstr(),
+        port: 443,
+        ms: 120000,
+        @roots,
+        roots_count: 0,
+        protocols: "".cstr(),
+        checks: 1
+    )
+
+    if s != nullptr
+        _ = hero_stream_close(s)
+        return ""
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_tls_last_message(@buffer, count: 1024)
+    return text_of(buffer, n: n)
+
+# The words of a socket's connection to `NAME`, "" where it was made.
+function net_words() -> str
+    s = hero_net_connect(address: NAME.cstr(), port: 443)
+
+    if s != nullptr
+        _ = hero_net_close(s)
+        return ""
+    why = hero_net_last_why()
+    number = hero_net_last_os_error()
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_net_why_words(why: why, os_number: number, @buffer, n: 1024)
+    return text_of(buffer, n: n)
+
+# `n` zero bytes.
+function zeros(n: i64) -> [u8]
+    out: [u8] @= []
+
+    while out.len() < n
+        out @ out.push(0)
+
+    return out
+
+# The first `n` bytes of `buffer` as text, "" where `n` is outside it.
+function text_of(buffer: [u8], n: i64) -> str
+    if n <= 0 || n > buffer.len()
+        return ""
+    return buffer.slice(from: 0, to: n).validated_bytes().default("")
+
+# Whether `part` stands anywhere in `text`, its bytes compared, so no
+# character is split.
+function holds(text: str, part: str) -> bool
+    at: i64 @= 0
+
+    while at + part.len() <= text.len()
+        if holds_at(text: text, part: part, at: at)
+            return true
+        at @ at + 1
+
+    return false
+
+# Whether `part`'s bytes stand in `text` from `at`.
+function holds_at(text: str, part: str, at: i64) -> bool
+    i: i64 @= 0
+
+    while i < part.len()
+        if text[at + i] != part[i]
+            return false
+        i @ i + 1
+
+    return true

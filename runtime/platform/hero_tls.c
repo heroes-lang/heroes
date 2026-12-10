@@ -188,13 +188,30 @@ int64_t hero_tls_last_os_error(void) {
  * out, found no router or was kept from the name by the local network
  * privacy among them; and its POSIX numbers by `strerror`, beside a switch
  * of its own that copied `hero_net.c`'s kinds. The numbers are `dns_sd.h`'s
- * (macOS 27.2.1 SDK, read 2026-12-04); `HERO_TLS_AT_NAME` alone. */
+ * (macOS 27.2.1 SDK, read 2026-12-04); `HERO_TLS_AT_NAME` alone.
+ *
+ * **A ROW SAYS WHAT ITS NUMBER CAN MEAN, NEVER MORE** (defect 3221,
+ * 2026-12-10). `kDNSServiceErr_NoSuchRecord` was told *the resolver knows the
+ * name*, and Network.framework answers it for a name that does not exist as
+ * for one that exists and holds no address: measured on macOS 27.2.1 that
+ * day, `no-such-host.invalid`, `nohost-tc-tls-91x.com` and a name under
+ * `heroes-lang.org` that the DNS server answers NXDOMAIN, and
+ * `_dmarc.gmail.com`, which it answers with no address (a TXT record alone),
+ * were all -65554, and so were `DNSServiceQueryRecord`'s A and AAAA with
+ * negative answers asked for. So the system's resolver cannot tell the two
+ * apart, and the row claims neither. Libresolv's `res_query` asked of the
+ * server tells them apart (`h_errno` 1 against 4), and was left: a second
+ * resolver that is not the one that answered could claim a name missing that
+ * a scoped resolver knows, and it would link one more library into every TLS
+ * program. */
 #if defined(__APPLE__)
 static const hero_reason hero_tls_reasons[] = {
     {HERO_TLS_WHY_NO_SUCH_NAME, HERO_TLS_AT_NAME, HERO_TLS_NOT_FOUND, true, kDNSServiceErr_NoSuchName, HERO_REASON_NONE,
      "the resolver knows no such name (DNS error {number})"},
     {HERO_TLS_WHY_NO_SUCH_RECORD, HERO_TLS_AT_NAME, HERO_TLS_NOT_FOUND, true, kDNSServiceErr_NoSuchRecord,
-     HERO_REASON_NONE, "the resolver knows the name, and it holds no address of the kind asked (DNS error {number})"},
+     HERO_REASON_NONE,
+     "the resolver found no address for the name: it may not exist, or it may hold no address (DNS error "
+     "{number})"},
     {HERO_TLS_WHY_NAME_TIMED_OUT, HERO_TLS_AT_NAME, HERO_TLS_OTHER, true, kDNSServiceErr_Timeout, HERO_REASON_NONE,
      "the resolver could not answer in its time: the name's servers did not reply, or the network is down; "
      "asking again later may answer (DNS error {number})"},
@@ -4452,6 +4469,44 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
     (void)hero_tls_copy_text(a->words, sizeof a->words, words);
 }
 
+/* The application protocol the handshake chose, ALPN's, into `protocol`
+ * (`size` bytes with its zero), left as it is where none was chosen.
+ *
+ * **ASKED OF THE SYSTEM THE PROGRAM RUNS ON** (defect 3219, 2026-12-10).
+ * macOS 15.5 brought the call that copies it, the caller's to free, and
+ * deprecated the one that lends it, the metadata's to keep
+ * (`SecProtocolMetadata.h`). A program built for an older macOS, which
+ * `MACOSX_DEPLOYMENT_TARGET` reaches clang to ask, imports the newer call
+ * weakly, NULL on a system without it, and until then called it on every
+ * handshake unguarded. So the system is asked first, and below 15.5 the
+ * lending call answers; it is compiled only where the build's oldest macOS
+ * is below 15.5, so no build at or past it reads its deprecation, and there
+ * it is imported weakly too, so a later macOS that drops the deprecated call
+ * still loads the program, which asks it only below 15.5. The net's `runtime`
+ * suite compiles this member at macOS 11.0 with such a call unguarded an
+ * error (`runtime/availability`). */
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
+extern const char *_Nullable sec_protocol_metadata_get_negotiated_protocol(sec_protocol_metadata_t metadata) __attribute__((weak_import));
+#endif
+static void hero_tls_apple_protocol(sec_protocol_metadata_t sec, char *protocol, size_t size) {
+    const char *chosen;
+
+    if (__builtin_available(macOS 15.5, *)) {
+        chosen = sec_protocol_metadata_copy_negotiated_protocol(sec);
+        if (chosen != NULL) {
+            (void)hero_tls_copy_text(protocol, size, chosen);
+            hero_layer_free((void *)(uintptr_t)chosen);
+        }
+        return;
+    }
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
+    chosen = sec_protocol_metadata_get_negotiated_protocol != NULL ? sec_protocol_metadata_get_negotiated_protocol(sec) : NULL;
+    if (chosen != NULL) {
+        (void)hero_tls_copy_text(protocol, size, chosen);
+    }
+#endif
+}
+
 /* Reads what the handshake chose. On the connection's queue, once ready. */
 static void hero_tls_apple_chosen(hero_tls_apple *a) {
     nw_protocol_definition_t definition = nw_protocol_copy_tls_definition();
@@ -4464,13 +4519,9 @@ static void hero_tls_apple_chosen(hero_tls_apple *a) {
 
         if (sec != NULL) {
             tls_protocol_version_t version = sec_protocol_metadata_get_negotiated_tls_protocol_version(sec);
-            const char *chosen = sec_protocol_metadata_copy_negotiated_protocol(sec);
 
             a->version = version == tls_protocol_version_TLSv13 ? 13 : version == tls_protocol_version_TLSv12 ? 12 : -1;
-            if (chosen != NULL) {
-                (void)hero_tls_copy_text(a->protocol, sizeof a->protocol, chosen);
-                hero_layer_free((void *)(uintptr_t)chosen);
-            }
+            hero_tls_apple_protocol(sec, a->protocol, sizeof a->protocol);
             sec_release(sec);
         }
         nw_release(metadata);

@@ -1,0 +1,4 @@
+over TLS: the words name the resolver, where this machine has a TLS library: true
+over TLS: the words claim the name exists: false
+over a socket: the words name the resolver: true
+over a socket: the words claim the name exists: false

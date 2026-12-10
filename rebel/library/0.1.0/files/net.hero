@@ -1979,9 +1979,13 @@ test "connect: a name nobody has fails not_found, and nothing is left open"
         .ok _ => assert false
         .err e =>
             # The resolver's row, its own number after the words (lane
-            # b41-errno-net): EAI_NONAME, 8 on Darwin, -2 on Linux.
+            # b41-errno-net): EAI_NONAME, 8 on Darwin, -2 on Linux. Its words
+            # are the platform's row's, `whys`' owed words: Darwin answers
+            # that number for a name that exists and holds no address too,
+            # so its row claims neither (defect 3221).
             number = hero_net.last_os_error()
-            assert e.code == NOT_FOUND && e.msg == f"connecting to no-such-host.invalid:80: looking up \"no-such-host.invalid\": the resolver knows no such name (system error {number})"
+            words = whys.owed_words(why: hero_net.HERO_NET_WHY_NAME_UNKNOWN, number: number)
+            assert e.code == NOT_FOUND && e.msg == f"connecting to no-such-host.invalid:80: looking up \"no-such-host.invalid\": {words}"
 
 test "connect_timeout: a listener reached within its time, a time below 0, an address that never answers, and a name nobody has"
     l @= listen("127.0.0.1", port: 0).must()
