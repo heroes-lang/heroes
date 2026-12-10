@@ -53,9 +53,11 @@ on:
     # README.md, the repository's front page, whose shared facts it checks, and
     # its two banners, whose title and label it holds to the home's kicker
     # since 2026-12-02 (`claims.ts`, `checkBannerLabel`); the
-    # editor's grammar for the shapes of a number and a character literal; and
-    # the seed and the runtime, which the compiler that judges the colouring is
-    # built from (`site/src/lib/lexed.ts`).
+    # editor's grammar for the shapes of a number and a character literal, and
+    # since 2026-12-10 the grammar whole with its theme, Heroes Night, which the
+    # build runs through VS Code's tokenizer and holds to the site's colouring
+    # (`site/src/lib/themed.ts`); and the seed and the runtime, which the
+    # compiler that judges the colouring is built from (`site/src/lib/lexed.ts`).
     #
     # Until that day this list was kept by hand, and was widened four times,
     # each after a page had gone stale: examples/, the keyword table, the spec,
@@ -88,6 +90,7 @@ on:
       - 'docs/assets/banner-dark.svg'
       - 'docs/assets/banner-light.svg'
       - 'editors/vscode/syntaxes/heroes.tmLanguage.json'
+      - 'editors/vscode/themes/heroes-night-color-theme.json'
       - 'seed/heroes.c'
       - 'runtime/**'
       - '.github/workflows/ci.yml'

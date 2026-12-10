@@ -146,7 +146,12 @@ The list to walk, and each one is owed a test rather than a reading:
   2026-10-24, is its own build (`site/src/lib/lexed.ts`), which holds every
   program it colours to `heroes lex` token for token, with the suite's literal
   forms and every escape, and reads the grammar's literal rules rather than
-  holding a third copy of them.
+  holding a third copy of them. **Since 2026-12-10 the same build holds the
+  grammar and its theme, Heroes Night, to the site** (`site/src/lib/themed.ts`,
+  the author's *1a*): the grammar run through VS Code's own tokenizer, every
+  character's resolved colour compared with the site's, so a new form the
+  grammar or the theme has not learned turns the site's build red, as one the
+  site's highlighter has not learned does.
 
 **And this clause was paid for before it was written.** Measured 2026-09-10, four
 days after `f"…"` landed: the site's highlighter knew the form, read a string

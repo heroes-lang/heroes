@@ -11,6 +11,7 @@ import { assertScriptsHonest } from './src/lib/scripts.ts';
 import { assertCrumbsMatchTheNav } from './src/lib/crumbs.ts';
 import { assertTriggersCoverReads } from './src/lib/triggers.ts';
 import { assertColouringLexed } from './src/lib/lexed.ts';
+import { assertEditorPaintsAsSite } from './src/lib/themed.ts';
 import { assertReferenceWhole } from './src/lib/reference.ts';
 
 const ORIGIN = 'https://heroes-lang.org';
@@ -244,6 +245,23 @@ function lexedAudit() {
   };
 }
 
+// The editor's colouring held to the site's (`src/lib/themed.ts`): VS Code's
+// grammar run through VS Code's own tokenizer under Heroes Night, every
+// character of what the audit above holds to the lexer painted as the site
+// paints it. After that audit, since it holds the site this compares with, and
+// before the triggers' audit, since the grammar, the theme and the stylesheet
+// it reads are reads like any other.
+function themedAudit() {
+  return {
+    name: 'heroes:themed',
+    hooks: {
+      'astro:build:done': async ({ logger }) => {
+        logger.info(await assertEditorPaintsAsSite());
+      },
+    },
+  };
+}
+
 // The deploy publishes the site on a push that touches one of its `paths:`, and
 // this build reads files from all over the repository. `src/lib/triggers.ts`
 // holds the two to each other at the end of every build: a read the list does
@@ -324,6 +342,7 @@ export default defineConfig({
     }),
     lastmodAudit(),
     lexedAudit(),
+    themedAudit(),
     triggersAudit(),
     referenceAudit(),
   ],

@@ -72,7 +72,7 @@ interface LexToken {
   col: number;
 }
 
-interface Form {
+export interface Form {
   rule: string;
   written: string;
   lexed: string;
@@ -215,7 +215,7 @@ interface Line {
  * build by name, since a reader that skipped a line it did not know would read
  * a table with forms missing and report every one of them painted right.
  */
-function literalForms(): Form[] {
+export function literalForms(): Form[] {
   const text = readText(SPEC_SUITE);
   const head = text.indexOf('\nfunction literal_forms() -> [Form]\n');
   if (head < 0) throw new Error(`${SPEC_SUITE}: no \`function literal_forms() -> [Form]\` to read the forms from.`);
@@ -268,7 +268,7 @@ function literalForms(): Form[] {
 }
 
 /** The program the suite writes for a form (`form_program`), and where the form stands in it. */
-function formProgram(form: Form): { program: string; at: number } {
+export function formProgram(form: Form): { program: string; at: number } {
   if (form.rule === 'string' || form.rule === 'interpolated') {
     const head = `function main()\n    print(${form.rule === 'interpolated' ? 'f"' : '"'}a`;
     return { program: `${head}${form.written}z")\n`, at: head.length };
@@ -298,7 +298,7 @@ function refusedAt(token: Token, start: number, at: number): boolean {
 }
 
 /** A form in a sentence, every character a line cannot show written by its code. */
-function shown(text: string): string {
+export function shown(text: string): string {
   return [...text].map((c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? `<U+${c.charCodeAt(0).toString(16).padStart(4, '0')}>` : c)).join('');
 }
 
@@ -320,13 +320,13 @@ function formParting(form: Form, code: number): string {
 
 /* -- The escapes ----------------------------------------------------------- */
 
-interface Escape {
+export interface Escape {
   written: string;
   interpolated: boolean;
 }
 
 /** Every escape asked of the lexer, generated rather than listed. */
-function escapes(): Escape[] {
+export function escapes(): Escape[] {
   const out: Escape[] = [];
   for (let c = 0x20; c < 0x7f; c += 1) out.push({ written: `\\${String.fromCharCode(c)}`, interpolated: false });
   const codes = new Set<number>();
@@ -337,6 +337,12 @@ function escapes(): Escape[] {
   for (const written of ['\\u{1B}', '\\u{01b}', '\\u{}', '\\u{1b', '\\u1b']) out.push({ written, interpolated: false });
   for (const written of ['{{', '}}', '}']) out.push({ written, interpolated: true });
   return out;
+}
+
+/** The program an escape is lexed in, and where the escape stands in it. */
+export function escapeProgram(escape: Escape): { program: string; at: number } {
+  const head = `function main()\n    print(${escape.interpolated ? 'f"' : '"'}a`;
+  return { program: `${head}${escape.written}z")\n`, at: head.length };
 }
 
 function escapeParting(escape: Escape, code: number, program: string, at: number): string {
@@ -354,7 +360,7 @@ function escapeParting(escape: Escape, code: number, program: string, at: number
 
 /* -- The words where a name stands ----------------------------------------- */
 
-interface Placed {
+export interface Placed {
   word: string;
   /** After a dot, after `::`, or called, the word before `(`. */
   place: '.' | '::' | '(';
@@ -369,7 +375,7 @@ interface Placed {
  * and `u16(n)` as a type, and no program it colours holds the first two, so
  * nothing could see them.
  */
-function placedWords(): Placed[] {
+export function placedWords(): Placed[] {
   const words = new Set([...keywords(), ...foreignWords(), ...typeWords(), ...contextual()]);
   const out: Placed[] = [];
   for (const word of [...words].sort()) for (const place of ['.', '::', '('] as const) out.push({ word, place });
@@ -377,7 +383,7 @@ function placedWords(): Placed[] {
 }
 
 /** The program a placed word is lexed in, and where the word stands in it. */
-function placedProgram(placed: Placed): { program: string; at: number } {
+export function placedProgram(placed: Placed): { program: string; at: number } {
   const head = `function main()\n    print(${placed.place === '.' ? 'x.' : placed.place === '::' ? 'P::' : ''}`;
   return { program: `${head}${placed.word}${placed.place === '(' ? '(1)' : ''})\n`, at: head.length };
 }
@@ -397,17 +403,24 @@ function placedParting(placed: Placed, asked: Asked, program: string, at: number
 
 /* -- The check ------------------------------------------------------------- */
 
+/**
+ * The programs the site colours: every `.hero` under `examples/`, and the
+ * programs written with Rebel it shows, every `.hero` of `rebel/examples/`
+ * but a package's driver, which no page colours (`examples-model.ts`).
+ */
+export function colouredPrograms(): string[] {
+  const programs = walk('examples').filter((path) => path.endsWith('.hero'));
+  if (programs.length < PROGRAMS_FLOOR) throw new Error(`examples/: ${programs.length} programs, and the floor is ${PROGRAMS_FLOOR}.`);
+  programs.push(...walk('rebel/examples').filter((path) => path.endsWith('.hero') && !/\/reach_[a-z0-9_]+\.hero$/.test(path)));
+  return programs;
+}
+
 /** Ask all four questions; throws with every disagreement, and says what was held. */
 export function assertColouringLexed(): string {
   const heroes = compiler();
   const problems: string[] = [];
 
-  const programs = walk('examples').filter((path) => path.endsWith('.hero'));
-  if (programs.length < PROGRAMS_FLOOR) throw new Error(`examples/: ${programs.length} programs, and the floor is ${PROGRAMS_FLOOR}.`);
-  // And the programs written with Rebel the site shows: every `.hero` of
-  // `rebel/examples/` but a package's driver, which no page colours
-  // (`examples-model.ts`).
-  programs.push(...walk('rebel/examples').filter((path) => path.endsWith('.hero') && !/\/reach_[a-z0-9_]+\.hero$/.test(path)));
+  const programs = colouredPrograms();
   let tokens = 0;
   for (const path of programs) {
     const asked = ask(heroes, ['lex', path, '--dump-tokens', '--json']);
@@ -432,10 +445,9 @@ export function assertColouringLexed(): string {
       if (parting !== '') problems.push(parting);
     }
     for (const escape of asked) {
-      const head = `function main()\n    print(${escape.interpolated ? 'f"' : '"'}a`;
-      const program = `${head}${escape.written}z")\n`;
+      const { program, at } = escapeProgram(escape);
       writeFileSync(scratch, program);
-      const parting = escapeParting(escape, ask(heroes, ['lex', scratch]).code, program, head.length);
+      const parting = escapeParting(escape, ask(heroes, ['lex', scratch]).code, program, at);
       if (parting !== '') problems.push(parting);
     }
     for (const one of placed) {

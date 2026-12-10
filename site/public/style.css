@@ -1300,7 +1300,9 @@ pre.lines .l::before {
    literals, a muted italic for comments, the name a declaration gives bold in
    the brightest ink, the sun for a hole, and a wavy sun line under what the
    lexer refuses, never a background, so it copies as it is. A user's own type
-   is not coloured: that would be a guess from a capital letter. */
+   is not coloured: that would be a guess from a capital letter. Heroes Night,
+   the editor's theme, paints the same tokens the same way, and the build
+   holds the two together (`site/src/lib/themed.ts`). */
 pre .c { color: var(--code-remark); font-style: italic; }
 pre .k { color: var(--slate-lt); }
 pre .t { color: var(--lavender); }

@@ -71,7 +71,7 @@ export interface Token {
   parts?: Part[];
 }
 
-const CLASS_OF: Record<TokenKind, string | null> = {
+export const CLASS_OF: Record<TokenKind, string | null> = {
   c: 'c',
   k: 'k',
   t: 't',

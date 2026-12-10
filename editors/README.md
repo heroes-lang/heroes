@@ -124,7 +124,11 @@ It paints a program as heroes-lang.org does: the reserved words in the
 cover's light slate, the language's types in lavender, literals in peach,
 the name a declaration gives in bold, a hole in the sun and comments in a
 muted italic, on the site's night. The grammar names the scopes and any
-theme colours them; this one is the site's.
+theme colours them; this one is the site's, and **the site's build holds the
+two to the site's colouring, character for character**
+(`site/src/lib/themed.ts`, since 2026-12-10): it runs the grammar through
+`vscode-textmate`, VS Code's own tokenizer, resolves each token's colour under
+this theme, and fails on any character the site paints otherwise.
 
 **Or use the bundled theme** — ⇧⌘P → *Preferences: File Icon Theme* →
 **Heroes (bolt on .hero)**, or set it directly:
