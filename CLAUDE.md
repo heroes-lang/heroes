@@ -63,7 +63,7 @@ Refusals, not trade-offs; no measurement and no deadline outranks them.
 Before a sentence enters a brief, a measurement, a record, a commit body or a
 message to the author, run the thing. Where it cannot be run the sentence says
 so in its own words, *unrun* or *a question rather than a premise*, and stays a
-question until somebody runs it (CL-061). Four shapes:
+question until somebody runs it (CL-061). Five shapes:
 
 - **A number is measured in the session that writes it** (CL-017), never
   recalled or inferred from a document that asserts it. Match the unit to the
@@ -80,6 +80,11 @@ question until somebody runs it (CL-061). Four shapes:
   nobody listed to exist.
 - **Reading is not measuring** (CL-062). Finish the command. Count what a
   command can count, open the file before naming what is inside it.
+- **A time is read from the clock as it is written, absolutely** (author,
+  2026-12-10, meant as: *put it in an absolute rule*; CL-084). `date` runs
+  before an hour or a minute enters a brief, a report, a record, a commit body
+  or a message, an agent's included; a time not so read is not written, and an
+  hour still to come is a plan and says so.
 
 **A repair is attacked at the shapes next to the one that provoked it**: one
 field, none, padded, nested, tagged, generic, empty. A class is not a class

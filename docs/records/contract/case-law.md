@@ -2166,3 +2166,27 @@ repository setting left to the author. What the repository owes in exchange
 is a check that every number the code cites resolves in the register,
 `records/defects-cited`, M-issue-files' task of 2026-10-11: on that day every
 one of the 560 did, and nothing guaranteed the 561st.
+
+## CL-084 — A time is read from the clock as it is written, absolutely
+2026-12-10 · author instruction · `CLAUDE.md` § RUN IT
+
+Meant as: *what about `date`? maybe put it in an absolute rule*, given
+between 08:04:01 and 08:06:20 by the coordinator's clock, read before and
+after it, on the coordinator's report that a lane agent had dated a line with
+a time the clock had not reached. What it cost, read that day. Panel 270's
+sitting records its own (`docs/panel/270-heroes-fetches-over-its-own-https-trusting-the-systems-roots-first-and-no-package-declares-a-compiler.md`
+§ How it sat, *Times written before they came*): the coordinator's shared
+brief and five seat briefs gave windows later than the moment each was saved,
+*rewritten 23:20-23:40* on a file saved 23:12:44; the llm-ergonomist's brief
+said the blind run was asked *at about 23:45* where it was asked at 23:15;
+four measurement files, the ffi-pragmatist's report and the compiler-engineer's
+section 9 did the same; each was corrected in place on `ls -lT`. The same night
+the coordinator wrote an update's time to the author before reading the
+clock. On 2026-12-10 lane tc-swift's report dated a line *08:40* that stood in
+the file when the coordinator read it at 08:04:01. And minutes later the
+coordinator, telling session ISSUES of this very rule, gave the author's
+instruction a minute, 08:05, that no clock had read. Every one was a number
+written from a sense of the time rather than measured, which § RUN IT's first
+shape already forbade and nobody read as being about the clock; so the rule
+names its instrument, `date`, and binds every writer, an agent's report
+included, since two seats and a lane agent were among them.
