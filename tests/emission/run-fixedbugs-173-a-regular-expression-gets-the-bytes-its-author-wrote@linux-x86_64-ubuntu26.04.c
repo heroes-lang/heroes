@@ -183,7 +183,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_674ef2c2, "regcomp refused: ");
 HERO_STR_STATIC(hero_str_55115239, "C receives ");
@@ -252,9 +254,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 258 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 260 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_eq(const regex_t *hero_a, const regex_t *hero_b);
@@ -336,7 +338,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
 int32_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(void) {
-#line 340 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 342 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
     _Static_assert(HERO_RET_I32(REG_EXTENDED), "heroes-ffi-return REG_EXTENDED i32");
     _Static_assert(__builtin_constant_p(REG_EXTENDED), "heroes-ffi-const REG_EXTENDED");
 #pragma clang diagnostic push
@@ -348,7 +350,7 @@ int32_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
     return REG_EXTENDED;
-#line 352 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 354 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -382,7 +384,7 @@ __attribute__((__noinline__)) _Bool h_fixedbugs173aregularexpressiongetsthebytes
 #line 30
     t9 = HERO_STR_LIT(hero_str_674ef2c2); t10 = h0_pattern; hero_print_str(t9); hero_print_str(t10); hero_print_end();
     t11 = false; h4_ret0 = t11; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 386 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 388 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
     t21 = h4_ret0;
     hero_lend_local_give(hero_lend_h2_re);
     hero_frame_give(hero_big_t2);
@@ -396,7 +398,7 @@ void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(HeroStr h
     t1 = HERO_STR_LIT(hero_str_55115239); t2 = h0_pattern; t3 = HERO_STR_LIT(hero_str_16a4); t4 = h0_pattern; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.report", 37, 48}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.report", 37, 41}; t6 = strlen(hero_cstr_nonnull_at(t5, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } t7 = HERO_STR_LIT(hero_str_391e7e27); hero_print_str(t1); hero_print_str(t2); hero_print_str(t3); hero_print_uint(t6); hero_print_str(t7); hero_print_end();
     t8 = HERO_STR_LIT(hero_str_4522500); t9 = h1_yes; t10 = HERO_STR_LIT(hero_str_4559bcf); t11 = h0_pattern; t12 = h1_yes; t13 = h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(t11, t12); hero_print_str(t8); hero_print_str(t9); hero_print_str(t10); hero_print_bool(t13); hero_print_end();
     t14 = HERO_STR_LIT(hero_str_4522500); t15 = h2_no; t16 = HERO_STR_LIT(hero_str_4559bcf); t17 = h0_pattern; t18 = h2_no; t19 = h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(t17, t18); hero_print_str(t14); hero_print_str(t15); hero_print_str(t16); hero_print_bool(t19); hero_print_end(); return;
-#line 400 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 402 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 }
 
 #line 41 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
@@ -404,7 +406,7 @@ void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_main(void) { int
     t1 = HERO_STR_LIT(hero_str_1415a99b); t2 = HERO_STR_LIT(hero_str_50f0fc0c); t3 = HERO_STR_LIT(hero_str_62826420); h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(t1, t2, t3);
     t4 = ((__INT64_TYPE__)3); h0_digits = t4;
     t5 = h0_digits; t6 = HERO_STR_LIT(hero_str_1248629f); t7 = hero_int_to_str(t5); t13 = h1_own1; h1_own1 = t7; hero_str_decref(t13); t8 = HERO_STR_LIT(hero_str_401b); t9 = hero_str_concat(t6, t7); t14 = h2_own2; h2_own2 = t9; hero_str_decref(t14); t10 = hero_str_concat(t9, t8); t15 = h3_own3; h3_own3 = t10; hero_str_decref(t15); t11 = HERO_STR_LIT(hero_str_dfc31); t12 = HERO_STR_LIT(hero_str_7280d90); h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(t10, t11, t12);
-#line 408 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 410 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);

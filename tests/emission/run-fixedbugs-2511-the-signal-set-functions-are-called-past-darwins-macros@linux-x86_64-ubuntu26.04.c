@@ -188,9 +188,11 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-#line 194 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 196 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -247,9 +249,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 253 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 255 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -271,7 +273,7 @@ void h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
 int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(void) {
-#line 275 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 277 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
     _Static_assert(HERO_RET_I32(SIGINT), "heroes-ffi-return SIGINT i32");
     _Static_assert(__builtin_constant_p(SIGINT), "heroes-ffi-const SIGINT");
 #pragma clang diagnostic push
@@ -283,7 +285,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(vo
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
     return SIGINT;
-#line 287 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 289 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -301,7 +303,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(vo
 
 #line 16 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
 int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(void) {
-#line 305 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 307 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
     _Static_assert(HERO_RET_I32(SIGTERM), "heroes-ffi-return SIGTERM i32");
     _Static_assert(__builtin_constant_p(SIGTERM), "heroes-ffi-const SIGTERM");
 #pragma clang diagnostic push
@@ -313,7 +315,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(v
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
     return SIGTERM;
-#line 317 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 319 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -341,7 +343,7 @@ void h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_main(void) {
     t20 = h0_set; t21 = h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 35, 11}; t22 = sigismember(t20, t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sigismember"); } hero_print_int(t22); hero_print_end();
     t23 = h0_set; t24 = h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 36, 11}; t25 = sigismember(t23, t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sigismember"); } hero_print_int(t25); hero_print_end();
     t26 = h0_set; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 37, 5}; (void)free(t26); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); } return;
-#line 345 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 347 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

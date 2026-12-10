@@ -23,7 +23,11 @@
  * (`site/README.md` § Syntax colouring). A word after a dot stays plain too,
  * because `s.cstr()` calls a method and `cstr` there is not the type: that is a
  * fact about the character before the word rather than a premise about the
- * program. The keyword class also takes the contextual words, `owned` or
+ * program, and it holds only of a word the lexer reads as a name, never of a
+ * keyword or a word of another language. A type word before `(` stays plain
+ * for the same kind of reason: no type is ever followed by `(` (spec § 3,
+ * `Type`), so `u16(n)` calls a program's own function named `u16`, which
+ * `rebel/examples/certs/challenges/tsig.hero` declares. The keyword class also takes the contextual words, `owned` or
  * `link` or `as`, but only in the places the parser reads them as marks
  * (`markAt`), since everywhere else they are ordinary names.
  *
@@ -601,18 +605,25 @@ export function tokenize(source: string): Token[] {
       while (end < source.length && (isAlnum(source[end]) || source[end] === '_')) end += 1;
       const word = source.slice(i, end);
       const declared = previous !== null && previous.kind === 'k' && DECLARING.has(previous.text);
-      const kind: TokenKind =
-      afterDot() || afterColons()
-        ? 'ident'
-        : kw.has(word) || markAt(word, i, end)
-          ? 'k'
-          : foreign.has(word)
-            ? 'x'
-            : declared
-              ? 'd'
-              : types.has(word)
-                ? 't'
-                : 'ident';
+      // A keyword and a word of another language are what the lexer reads
+      // them as wherever they stand, after a dot or `::` too: `x.match` is
+      // `kw_match` to the lexer and `x.null` a refusal (measured 2026-12-09;
+      // until then both were painted plain here, as a member, while the
+      // editor's grammar painted them as the lexer reads them). The dot and
+      // `::` make a member only of a word the lexer reads as a name.
+      const kind: TokenKind = kw.has(word)
+        ? 'k'
+        : foreign.has(word)
+          ? 'x'
+          : afterDot() || afterColons()
+            ? 'ident'
+            : markAt(word, i, end)
+              ? 'k'
+              : declared
+                ? 'd'
+                : types.has(word) && source[end] !== '('
+                  ? 't'
+                  : 'ident';
       push(kind, word);
       i = end;
       continue;
