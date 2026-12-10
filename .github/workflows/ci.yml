@@ -129,6 +129,14 @@ on:
     # where these lines and `texts.yml`'s `paths:` differ. Measured that day:
     # push 6's run, 46813044611, held 55 jobs and stood 2 h 49 min from its
     # start to its end.
+    # **And the project's rules, skills and seats since 2026-12-10** (the
+    # author's B, beside a check in front of every push to `main`,
+    # `.claude/hooks/cancels.py`): `.claude/rules/**`, `.claude/skills/**` and
+    # `.claude/agents/**`, which `records`, `unseen` and `spec` read and no
+    # heavy job does. Of 9 runs of this workflow cancelled by the next push
+    # from 2026-12-02 to that day, 2 were cancelled by a push that changed
+    # only `.claude/rules/`: 360 minutes into its run on 2026-12-06
+    # (33dfa41da), 42 on 2026-12-10 (8c7e3efd3).
     paths-ignore:
       - 'site/**'
       - '.github/workflows/deploy-site.yml'
@@ -137,6 +145,9 @@ on:
       - 'CLAUDE.md'
       - 'README.md'
       - 'ROADMAP.md'
+      - '.claude/rules/**'
+      - '.claude/skills/**'
+      - '.claude/agents/**'
       - '.github/workflows/texts.yml'
   pull_request:
   workflow_dispatch:
