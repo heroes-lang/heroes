@@ -1,0 +1,3 @@
+  `heroes add json` writes that entry, running the program `curl` to read an
+  index and `git` to read a `git` source, which the machine must have; a
+  program that uses no package has no

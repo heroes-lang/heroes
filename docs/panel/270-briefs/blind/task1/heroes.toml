@@ -1,0 +1,4 @@
+[dependencies.rebel]
+version = "0.1.0"
+sum = "sha256-0808effc804ffb117750411a7512dfa2f7cc44fb93212e014329c36f2b1b1f38"
+packages = ["strings"]

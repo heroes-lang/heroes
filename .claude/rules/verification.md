@@ -546,6 +546,20 @@ gate judges with is stage 2, `./heroes build compiler/main.hero -o heroes-next`
 from the compiler clang built, since the seed is refreshed only when that
 two-stage build goes red and at each release (§ The batch).
 
+**Corrected 2026-12-10 by panel 270's coordinator**: *stage 2* holds only while
+`compiler/library_source.hero` is as the seed's last refresh left it. A compiler
+compiles in its own library, so stage 2 carries the seed's, and once that file
+has moved since the refresh stage 2's key is not the tree's: the hook refuses it
+and the gate judges with stage 3, built by stage 2 the same way. Read twice:
+round 270's lane c-harness at `c10eca613`, stage 2 `sources 60b0775c2bd8baa4`
+against the tree's `1d296ed5049b1a14`, which stage 3 gives (defect 3209, the
+first change to the library after the refresh `604f28486` being `0baca4205`);
+and this coordinator's lane at `52c9b9a06`, stage 2 `sources 1b82ab8234c78c79`,
+stage 3 `sources 6f13ec240e42ecc0`, the tree's key by the hook's mirror
+(`provenance.tree_sources`), the library moved by `0baca4205` and `f9241764d`.
+So the compiler a gate judges with is the first stage whose `--version` names
+the tree's key; the sentence above stands as the rule of 2026-10-17.
+
 ## And the order that makes this worth doing
 
 CLAUDE.md § Verification already asks for it and CL-063 is its case: **the named

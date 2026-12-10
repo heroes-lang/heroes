@@ -54,7 +54,47 @@ dated notes. Scheduled, no warrant.
   Rebel as its one exception say what stood before 2026-12-08, and a sitting rewrites them (CLAUDE.md
   § 4).
 
+*Corrected 2026-12-10 by panel 270's coordinator: defect 3164 was repaired on 2026-12-08 by
+`30b1e6595`, `heroes doctor` asking `git` and `curl`, and its issue closed that evening; the
+sentence above says what stood when the page was written.*
+
 **Acceptance** is written at its opening, on what the sitting rules.
+
+**Acceptance, written 2026-12-10 on panel 270's resolution**, provisional while the author has not
+read the sitting (decision 3218); an item the author turns is rewritten here with its date. The
+milestone closes when each holds, read on the CI's four legs and the Windows box where it names a
+platform:
+
+1. **No `curl`**: `heroes add` and `heroes fetch` read an `https://` or `file://` index themselves,
+   over the runtime's TLS (R1), Rebel 0.1.0 placed with the sum today's route writes and no `curl`
+   started, on every leg; `curl`'s bounds kept (`https://` only, five redirects, 30 s to connect, a
+   stall averaged over 60 s, a size cap), one connection per host, a version's files over several at
+   once, each held by a case of the net against a server on `127.0.0.1`.
+2. **Trust and proxies told truly**: the system's store where one exists; carried roots only where none
+   does, said on stderr; `SSL_CERT_FILE` the only roots where set, on every platform; a store lacking
+   the host's root told apart from no store; `HTTPS_PROXY`, `https_proxy`, `ALL_PROXY`, `all_proxy`
+   and `NO_PROXY` honoured by a tunnel, or refused at exit 2 naming the variable, never gone around.
+3. **The boundary held**: OpenSSL's hand-declared signatures and numbers checked by the net; every
+   member compiled at the stated macOS floor; defects 3217, 3219, 3220 and 3221 closed; the frameworks
+   loaded at first use, a launch costing no more than before they were linked (panel 270's
+   `timed.md` § B, its command).
+4. **`git` only for a `git` source**: an index's consumer starts none; a `git` source starts one
+   `cat-file --batch` (R2).
+5. **The index**: Rebel 0.1.0 served as files and fetched by name and version from the address a
+   catalogue with no `index` line reads; the service that publishes refusing other bytes under a
+   published version, a withdrawal a mark, a name its first publisher's (R3); tried in private first,
+   every outward act (a DNS record, a host's project) asked of the author.
+6. **The oldest release told**: the index records, per version, the oldest release that checks it;
+   `heroes add` takes the newest this compiler checks; a refusal inside a placed package's file names
+   both releases; no catalogue field (R5).
+7. **The channels**: a Homebrew tap, a Nix flake, a Docker image and the Claude Code plugin, each built
+   from the seed with the one clang line and pinned to a release tag, installed and `heroes doctor` run
+   in private; an installed `heroes` finding `share/heroes/runtime`; winget and Scoop as the author
+   answers on decision 3218 (R4).
+8. **What a built program needs**: `build`'s default level as the author ratifies (R6: `-O2`
+   adopted); a macOS floor stated and carried by every object of a build, Swift's included.
+9. **The texts** of panel 270's R7, and spec § 1 at most 20 real tokens over 14,553 (the
+   spec-warden's prediction).
 
 **Named for the deliverable** (CLAUDE.md § 14): the toolchain delivered to somebody who has not built it.
 The names refused, `M-standalone-toolchain` and `M-whole-toolchain`, are `docs/roadmap/names.md`'s.
