@@ -35,10 +35,12 @@
  *     connection is made only by `hero_tls_connect` and `hero_tls_accept`,
  *     and `hero_tls_client` and `hero_tls_server`, which run TLS over a
  *     stream the program already holds, answer `HERO_TLS_UNSUPPORTED`.
- *   - Linux: OpenSSL 3, `libssl.so.3`, loaded when a program first asks for
- *     TLS and never named on the link line, so the layer compiles and links
- *     on a machine with no OpenSSL at all, and there every call answers
- *     `HERO_TLS_UNSUPPORTED`.
+ *   - Linux: OpenSSL 3, `libssl.so.3` with `libcrypto.so.3`, or the pair of
+ *     version 4 where that one does not open or lacks a function, loaded
+ *     when a program first asks for TLS and never named on the link line,
+ *     so the layer compiles and links on a machine with no OpenSSL at all,
+ *     and there every call answers `HERO_TLS_UNSUPPORTED`, its words saying
+ *     what the loader met at each pair (`hero_tls_load_words`).
  *
  * TLS 1.2 AT THE LEAST, ON BOTH SIDES, AND NOTHING WEAKER; TLS 1.3 where
  * both ends offer it. No call takes a version, a cipher or an option that
@@ -393,6 +395,20 @@ int64_t hero_tls_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t 
  * greater than `count` saying the buffer was short, which then holds nothing;
  * -1 where this platform holds no row for `why`. */
 int64_t hero_tls_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
+/* WHAT THE LINUX LOADER MEETS (defect 3217, 2026-12-10). The words a call
+ * says where TLS is not ready, had the loader tried `ssl_first` with
+ * `crypto_first` and then `ssl_second` with `crypto_second` in place of
+ * `libssl.so.3` with `libcrypto.so.3` and `libssl.so.4` with
+ * `libcrypto.so.4`: written into `buffer` with no zero after them, the
+ * answer their length in bytes, an answer greater than `count` saying the
+ * buffer was short, which then holds nothing; 0 where a pair holds every
+ * function this member calls. Each file named that opens stays open, as the
+ * loader's do, its initialisers run as `dlopen` runs them and none of its
+ * functions called; the member's own loading is not touched. -1 for a name
+ * not given or empty (`HERO_TLS_INVALID`), and on macOS and Windows, whose
+ * TLS is the system's own and loads no library (`HERO_TLS_UNSUPPORTED`). */
+int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, const char *ssl_second, const char *crypto_second, void *buffer, uint64_t count);
 
 /* The last failure on this thread told in words, the system's own where it
  * gave some (OpenSSL's reason, the Security framework's description, the
