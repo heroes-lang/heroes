@@ -14,8 +14,10 @@
     { "include": "#rest-zero" },
     { "include": "#declaration" },
     { "include": "#keyword" },
+    { "include": "#value" },
     { "include": "#builtin-type" },
     { "include": "#thread-type" },
+    { "include": "#builtin" },
     { "include": "#lent-position" },
     { "include": "#hole" },
     { "include": "#interpolated" },
@@ -61,9 +63,24 @@
       "name": "invalid.illegal.foreign-keyword.hero"
     },
     "keyword": {
-      "comment": "spec/reserved-words.md's closing paragraph, and compiler/keywords.hero::keyword. `true` and `false` were filed under #builtin-type, which is where a value is not: both tables call them keywords.",
-      "match": "\\b(constant|function|record|variant|match|if|else|for|while|in|break|continue|return|test|assert|extern|nullptr|use|true|false|fail)\\b",
+      "comment": "spec/reserved-words.md's closing paragraph, and compiler/keywords.hero::keyword. `true` and `false` were filed under #builtin-type, which is where a value is not: both tables call them keywords. Since 2026-12-10 (the author's 3a and 2a on lane e-colour's proposals) four of the lexer's keywords are painted by what they are rather than here: `true`, `false` and `nullptr` by #value, `fail` by #builtin. The `spec/colouring` check holds the three rules together to the lexer's table, every keyword painted by one of them and no other word.",
+      "match": "\\b(constant|function|record|variant|match|if|else|for|while|in|break|continue|return|test|assert|extern|use)\\b",
       "name": "keyword.control.hero"
+    },
+    "value": {
+      "comment": "`true`, `false` and `nullptr`, keywords to the lexer that the parser reads as a literal, a `bool` and `ptr`'s null (`compiler/grammar_expr.hero`): the keywords spec § 7's `Primary` names, less `fail`, a built-in's name. Painted as values, the scope a theme gives the numbers' colour (the author's 3a of 2026-12-10), wherever the lexer reads them, as `site/src/lib/highlight.ts` paints them (`valueWords`).",
+      "match": "\\b(true|false|nullptr)\\b",
+      "name": "constant.language.hero"
+    },
+    "builtin": {
+      "comment": "The built-ins, `compiler/inventory.hero`'s `NAMES` (the author's 2a of 2026-12-10). No file may declare one, a field's or a case's name aside (spec § 5), so a built-in called by its bare name, spaces then `(`, is the built-in and nothing else; after a dot it may be a field of the value that holds a function (`r.len(3)`, spec § 9) and after `::` a field's name, so it is painted only where nothing but the built-in can stand, as `site/src/lib/highlight.ts` paints it. `fail` is a keyword to the lexer, which reserves it one stage earlier than the rest, and is the built-in wherever it stands. #thread-type comes first: `(mailbox (thread T))` is a type. The `spec/colouring` check holds the words to `inventory.hero`.",
+      "patterns": [
+        { "match": "\\b(fail)\\b", "name": "support.function.builtin.hero" },
+        {
+          "match": "(?<!\\.)(?<!::)\\b(all|args|any|chars|cstr|default|exit|filter|find|fold|keys|is_err|join|len|map|must|ok|print|push|range|read_file|repeat|slice|sort|to_f32|to_f64|to_i16|to_i32|to_i64|to_i8|to_str|to_u16|to_u32|to_u64|to_u8|write_file|lease|end_lease|validated_bytes|ptr|spawn|spawn_sized|mailbox)\\b(?=[ ]*\\()",
+          "name": "support.function.builtin.hero"
+        }
+      ]
     },
     "use": {
       "comment": "A column-0 `use` and its path (spec § 1, `Use`), the path painted whole as a module's name, a package's mark `<json>/` with it, every part touching (panel 235's R1). `as` is a contextual word (`compiler/keywords.hero`'s `contextual()`), read by the parser only after that path, so it is painted only there: the path, a space, then `as`. Anywhere else `as` is a name. Until 2026-12-09 the rule matched only a line with `as`, so a path was painted a module's name on the lines that renamed it and as nothing on the others, one form two ways.",
@@ -157,8 +174,8 @@
       ]
     },
     "builtin-type": {
-      "comment": "spec/heroes-spec.md § Types, the whole table. This read `int|f64|bool|str|ptr|cstr` and so coloured a word the language does not have while leaving every sized integer plain: `i64` is what a program actually writes, and it was the one type never highlighted. `[T]`, `{K: V}` and `T?` are shapes rather than words and are built out of these. Since 2026-10-12 not after `.` or `::`, where the word is a field's name, and since 2026-12-09 not before `(`, where it is a function's name: no type is ever followed by `(` (spec § 3, `Type`), so `u16(n)` calls a program's own function `u16`, which `rebel/examples/certs/challenges/tsig.hero` declares, and this painted all twelve such calls of the corpus measured that day as types, as `site/src/lib/highlight.ts` did.",
-      "match": "(?<!\\.)(?<!::)\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|cstr)\\b(?!\\()",
+      "comment": "spec/heroes-spec.md § Types, the whole table. This read `int|f64|bool|str|ptr|cstr` and so coloured a word the language does not have while leaving every sized integer plain: `i64` is what a program actually writes, and it was the one type never highlighted. `[T]`, `{K: V}` and `T?` are shapes rather than words and are built out of these. Since 2026-10-12 not after `.` or `::`, where the word is a field's name, and since 2026-12-09 not before `(`, where it is a function's name: no type is ever followed by `(` (spec § 3, `Type`), so `u16(n)` calls a program's own function `u16`, which `rebel/examples/certs/challenges/tsig.hero` declares, and this painted all twelve such calls of the corpus measured that day as types, as `site/src/lib/highlight.ts` did. Since 2026-12-10 not before spaces and `(` either: the parser reads `u16 (n)` as the same call, and `ptr (s)` and `cstr (s)` call the built-ins #builtin paints.",
+      "match": "(?<!\\.)(?<!::)\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|cstr)\\b(?![ ]*\\()",
       "name": "support.type.hero"
     },
     "thread-type": {
@@ -277,7 +294,7 @@
       "name": "invalid.illegal.slashes.hero"
     },
     "operator": {
-      "comment": "`compiler/lex/punctuation.hero`'s table, the longest first: its two-byte operators, then the one-byte ones. `<<` `>>` and `&` `^` `~` joined on 2026-10-12, spec § 7's bitwise row.",
+      "comment": "`compiler/lex/punctuation.hero`'s table, the longest first: its two-byte operators, then the one-byte ones. `<<` `>>` and `&` `^` `~` joined on 2026-10-12, spec § 7's bitwise row. `@=` and `@`, the marks of mutation (spec § 5 and § 9), have a scope of their own, which Heroes Night has painted since 2026-12-10 (the author's 4a), as `site/src/lib/highlight.ts` paints them.",
       "patterns": [
         { "match": "->|=>|==|!=|<=|>=|&&|\\|\\||<<|>>|::", "name": "keyword.operator.hero" },
         { "match": "@=", "name": "keyword.operator.mutable.hero" },

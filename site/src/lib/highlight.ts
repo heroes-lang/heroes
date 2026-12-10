@@ -27,9 +27,23 @@
  * keyword or a word of another language. A type word before `(` stays plain
  * for the same kind of reason: no type is ever followed by `(` (spec § 3,
  * `Type`), so `u16(n)` calls a program's own function named `u16`, which
- * `rebel/examples/certs/challenges/tsig.hero` declares. The keyword class also takes the contextual words, `owned` or
+ * `rebel/examples/certs/challenges/tsig.hero` declares, and a space between
+ * the word and its `(` changes nothing, the parser reading `u16 (n)` as the
+ * same call. The keyword class also takes the contextual words, `owned` or
  * `link` or `as`, but only in the places the parser reads them as marks
  * (`markAt`), since everywhere else they are ordinary names.
+ *
+ * SINCE 2026-12-10, THREE THINGS MORE, the author's *2a 3a 4a* on lane
+ * e-colour's proposals, painted alike by the editor's grammar and its theme,
+ * which `themed.ts` holds to these at every build. A built-in (`f`), one of
+ * `compiler/inventory.hero`'s names, where it is called by its bare name:
+ * no file may declare one, a field's or a case's name aside (spec § 5), so
+ * `print(` is the built-in and nothing else, while `x.len()` may call a
+ * field of `x` that holds a function and `.ok` names a case, and both stay
+ * plain; `fail`, which the lexer reserves as a keyword, is the built-in
+ * wherever it stands. `true`, `false` and `nullptr` are painted as values
+ * (`n`), the keywords the parser reads as a literal (`valueWords`). And the
+ * marks of mutation, `@` and `@=` (`m`), the one punctuation painted.
  *
  * WHERE EACH COMES FROM, so the site holds no copy of the language: the words
  * from the compiler's tables (`tables.ts`); the shapes of a number and of a
@@ -48,10 +62,10 @@
  * mechanism is that a reader can check it.
  */
 
-import { bidiControls, contextual, foreignWords, grammarRules, keywords, typeWords } from './tables.ts';
+import { bidiControls, builtins, contextual, foreignWords, grammarRules, keywords, typeWords, valueWords } from './tables.ts';
 
 /** What a token is coloured as. `ident` and `other` carry no class. */
-export type TokenKind = 'c' | 'k' | 't' | 's' | 'n' | 'h' | 'd' | 'x' | 'ident' | 'other';
+export type TokenKind = 'c' | 'k' | 't' | 's' | 'n' | 'h' | 'd' | 'x' | 'f' | 'm' | 'ident' | 'other';
 
 /**
  * A stretch inside a token painted on its own: an escape inside a literal
@@ -80,12 +94,17 @@ export const CLASS_OF: Record<TokenKind, string | null> = {
   h: 'h',
   d: 'd',
   x: 'x',
+  f: 'f',
+  m: 'm',
   ident: null,
   other: null,
 };
 
 /** The words after which an identifier is the name a declaration gives. */
 const DECLARING = new Set(['function', 'record', 'variant', 'constant']);
+
+/** What follows a word that is called: spaces, then the call's `(`. */
+const CALLED = / *\(/y;
 
 /**
  * The letters a backslash takes in a string and in an `f` literal's text, and
@@ -378,6 +397,8 @@ export function tokenize(source: string): Token[] {
   const types = typeWords();
   const marks = contextual();
   const foreign = foreignWords();
+  const named = builtins();
+  const values = valueWords();
   const out: Token[] = [];
   let i = 0;
 
@@ -518,6 +539,12 @@ export function tokenize(source: string): Token[] {
     return inExtern && lineHead === null && !/^ *:/.test(source.slice(end, end + 64));
   };
 
+  /** Whether the word ending at `end` is called: spaces, then `(`. */
+  const called = (end: number) => {
+    CALLED.lastIndex = end;
+    return CALLED.test(source);
+  };
+
   while (i < source.length) {
     const ch = source[i];
     if (i === 0 || source[i - 1] === '\n') atLineStart(i);
@@ -610,9 +637,14 @@ export function tokenize(source: string): Token[] {
       // `kw_match` to the lexer and `x.null` a refusal (measured 2026-12-09;
       // until then both were painted plain here, as a member, while the
       // editor's grammar painted them as the lexer reads them). The dot and
-      // `::` make a member only of a word the lexer reads as a name.
+      // `::` make a member only of a word the lexer reads as a name. A keyword
+      // that is a value is painted as one, and `fail` as the built-in it is.
       const kind: TokenKind = kw.has(word)
-        ? 'k'
+        ? values.has(word)
+          ? 'n'
+          : named.has(word)
+            ? 'f'
+            : 'k'
         : foreign.has(word)
           ? 'x'
           : afterDot() || afterColons()
@@ -621,11 +653,22 @@ export function tokenize(source: string): Token[] {
               ? 'k'
               : declared
                 ? 'd'
-                : types.has(word) && source[end] !== '('
-                  ? 't'
-                  : 'ident';
+                : named.has(word) && called(end)
+                  ? 'f'
+                  : types.has(word) && !called(end)
+                    ? 't'
+                    : 'ident';
       push(kind, word);
       i = end;
+      continue;
+    }
+
+    // A mark of mutation, `@` and `@=` (spec § 5 and § 9), one token each to
+    // the lexer, the longer first (`compiler/lex/punctuation.hero`).
+    if (ch === '@') {
+      const mark = source[i + 1] === '=' ? '@=' : '@';
+      push('m', mark);
+      i += mark.length;
       continue;
     }
 
@@ -660,8 +703,8 @@ export function tokenize(source: string): Token[] {
       continue;
     }
 
-    // Whitespace and punctuation, one character at a time. Nothing is coloured
-    // here, so nothing needs to know the operator table.
+    // Whitespace and the rest of the punctuation, one character at a time.
+    // Nothing is coloured here, so nothing needs to know the operator table.
     push('other', ch);
     i += 1;
   }
@@ -764,10 +807,14 @@ export function assertRoundTrip(source: string, label: string): void {
 export function words(source: string): Set<string> {
   const found = new Set<string>();
   for (const token of tokenize(source)) {
-    if (token.kind === 'ident' || token.kind === 'k' || token.kind === 't' || token.kind === 'd') found.add(token.text);
+    // A word painted as a value, `true`, among the numbers that share its class.
+    if (WORDED.has(token.kind) && /^[A-Za-z_]/.test(token.text)) found.add(token.text);
   }
   return found;
 }
+
+/** The kinds a word may be painted as, a refused one aside. */
+const WORDED = new Set<TokenKind>(['ident', 'k', 't', 'd', 'f', 'n']);
 
 /** The string literals a program holds, with their quotes taken off. */
 export function stringLiterals(source: string): string[] {

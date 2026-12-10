@@ -1,6 +1,6 @@
 /**
- * The two word tables the highlighter colours by, read from the compiler and
- * from the specification at build time.
+ * The word tables the highlighter colours by, read from the compiler and from
+ * the specification at build time.
  *
  * The site has coloured code since it existed, and `site/README.md` § Syntax
  * colouring already promises where the colours come from: the keyword class is
@@ -333,6 +333,86 @@ export function grammarRules(name: 'number' | 'char'): LiteralRule[] {
   if (rules.length < floor) throw new Error(`${GRAMMAR_FILE}: read ${rules.length} \`${name}\` rules, and the floor is ${floor}.`);
   cachedRules.set(name, rules);
   return rules;
+}
+
+const INVENTORY_FILE = 'compiler/inventory.hero';
+
+/** 44 names today. */
+const BUILTIN_FLOOR = 40;
+
+let cachedBuiltins: Set<string> | null = null;
+let cachedValues: Set<string> | null = null;
+
+/**
+ * The built-ins, from `NAMES` in `compiler/inventory.hero`, the list a lookup
+ * of the compiler reads (its own test holds it to `table()` position by
+ * position). Every one is a name no file may declare, a field's or a case's
+ * aside (spec § 5), so a built-in written as a call by its bare name is the
+ * built-in and nothing else, which is what lets the highlighter paint it
+ * there (the author's *2a* of 2026-12-10).
+ */
+export function builtins(): Set<string> {
+  if (cachedBuiltins !== null) return cachedBuiltins;
+
+  const text = readText(INVENTORY_FILE);
+  const head = text.indexOf('constant NAMES: [str]');
+  if (head < 0) throw new Error(`${INVENTORY_FILE}: no \`constant NAMES: [str]\` to read the built-ins from.`);
+  const open = text.indexOf('[', head + 'constant NAMES: [str]'.length);
+  const close = text.indexOf(']', open);
+  const words = new Set<string>();
+  for (const line of text.slice(open + 1, close).split('\n')) {
+    if (line.trim() === '') continue;
+    const row = /^\s+"([a-z_][a-z0-9_]*)"\s*$/.exec(line);
+    if (row === null) throw new Error(`${INVENTORY_FILE}: \`NAMES\` holds a line that is not one quoted name, which this reader cannot read:\n    ${line}`);
+    words.add(row[1]);
+  }
+  if (words.size < BUILTIN_FLOOR) {
+    throw new Error(
+      `${INVENTORY_FILE}: read only ${words.size} built-ins in \`NAMES\`, and the floor is ${BUILTIN_FLOOR}.\n` +
+        `  a parse that falls apart paints none of them, which is why there is a floor instead of trust.`
+    );
+  }
+  cachedBuiltins = words;
+  return words;
+}
+
+/**
+ * The keywords that are values, `true`, `false` and `nullptr`: the words the
+ * specification's `Primary` production names (spec § 7), the keywords the
+ * parser reads as a whole expression, less the one that is a built-in's name,
+ * `fail`, which the lexer reserves one stage earlier than the rest
+ * (`compiler/inventory.hero`). The lexer reads them as keywords, and the
+ * parser makes the first two a `bool` and the third `ptr`'s null
+ * (`compiler/grammar_expr.hero`), so they are painted as values, as numbers
+ * are (the author's *3a* of 2026-12-10).
+ */
+export function valueWords(): Set<string> {
+  if (cachedValues !== null) return cachedValues;
+
+  const text = readText(SPEC_FILE);
+  const head = /^ +Primary +=/m.exec(text);
+  if (head === null) throw new Error(`${SPEC_FILE}: no \`Primary =\` production to read the keywords that are values from.`);
+  const lines: string[] = [];
+  for (const line of text.slice(head.index).split('\n')) {
+    lines.push(line);
+    if (/ \.$/.test(line)) break;
+  }
+  const reserved = keywords();
+  const named = builtins();
+  const words = new Set<string>();
+  for (const quoted of lines.join('\n').matchAll(/"([a-z]+)"/g)) {
+    if (reserved.has(quoted[1]) && !named.has(quoted[1])) words.add(quoted[1]);
+  }
+  for (const expected of ['true', 'false', 'nullptr']) {
+    if (!words.has(expected)) {
+      throw new Error(
+        `${SPEC_FILE}: the keywords \`Primary\` names, built-ins aside, are \`${[...words].join('` `')}\`, and \`${expected}\` is not among them.\n` +
+          `  this parse reads the quoted words of the production from \`Primary =\` to the line ending \` .\`.`
+      );
+    }
+  }
+  cachedValues = words;
+  return words;
 }
 
 /** What the two parses found, for the build's own report and for a test. */

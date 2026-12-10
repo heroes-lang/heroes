@@ -31,6 +31,14 @@ the parser reads them: `as` on a `use` line, `link` and `pkgconfig` after an
 on an `extern` group's indented lines, never before a `:`. Anywhere else each
 is an ordinary name, as it is to the compiler.
 
+A built-in (`print`, `len`, `ok` and the rest of `compiler/inventory.hero`'s
+names) is painted where it is called by its bare name, `print(`, since no file
+may declare one; after a dot it may be a field holding a function, and stays a
+name. `fail` is the built-in wherever it stands. `true`, `false` and `nullptr`
+are painted as values, as numbers are, and `@` and `@=`, the marks of
+mutation, have a scope of their own (all three since 2026-12-10, the author's
+answers on lane e-colour's proposals).
+
 ## Install
 
 **Copying the folder into `~/.vscode/extensions/` does not work** on
@@ -121,14 +129,16 @@ has not been checked here.
 **The site's colours, as a colour theme**: ⇧⌘P → *Preferences: Color Theme* →
 **Heroes Night** (`vscode/themes/heroes-night-color-theme.json`, since 2026-12-01).
 It paints a program as heroes-lang.org does: the reserved words in the
-cover's light slate, the language's types in lavender, literals in peach,
-the name a declaration gives in bold, a hole in the sun and comments in a
-muted italic, on the site's night. The grammar names the scopes and any
-theme colours them; this one is the site's, and **the site's build holds the
-two to the site's colouring, character for character**
-(`site/src/lib/themed.ts`, since 2026-12-10): it runs the grammar through
-`vscode-textmate`, VS Code's own tokenizer, resolves each token's colour under
-this theme, and fails on any character the site paints otherwise.
+cover's light slate and a built-in called by its name in its italic, the
+language's types in lavender, literals in peach, `true`, `false` and
+`nullptr` among them, the name a declaration gives in bold, a hole in the
+sun, `@` and `@=` in the sun's bold and comments in a muted italic, on the
+site's night. The grammar names the scopes and any theme colours them; this
+one is the site's, and **the site's build holds the two to the site's
+colouring, character for character** (`site/src/lib/themed.ts`, since
+2026-12-10): it runs the grammar through `vscode-textmate`, VS Code's own
+tokenizer, resolves each token's colour under this theme, and fails on any
+character the site paints otherwise.
 
 **Or use the bundled theme** — ⇧⌘P → *Preferences: File Icon Theme* →
 **Heroes (bolt on .hero)**, or set it directly:

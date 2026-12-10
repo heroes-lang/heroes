@@ -60,6 +60,16 @@
       }
     },
     {
+      "name": "A built-in, called by its bare name, in the reserved words' light slate and italic",
+      "scope": [
+        "support.function.builtin"
+      ],
+      "settings": {
+        "foreground": "#93b2c3",
+        "fontStyle": "italic"
+      }
+    },
+    {
       "name": "A type the language names",
       "scope": [
         "support.type"
@@ -69,11 +79,12 @@
       }
     },
     {
-      "name": "A literal",
+      "name": "A literal, true, false and nullptr with the numbers",
       "scope": [
         "string",
         "constant.numeric",
-        "constant.character"
+        "constant.character",
+        "constant.language"
       ],
       "settings": {
         "foreground": "#f0a77e"
@@ -107,6 +118,16 @@
       ],
       "settings": {
         "foreground": "#fbf4e6",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "A mark of mutation, @ and @=, in the sun, upright and bold",
+      "scope": [
+        "keyword.operator.mutable"
+      ],
+      "settings": {
+        "foreground": "#e8622c",
         "fontStyle": "bold"
       }
     },

@@ -428,7 +428,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     shape(@r, spec: text.must())
     anchors(@r)
     colouring(@r)
-    words_painted(@r, refused: refused, spec: text.must())
+    words_painted(@r, refused: refused, builtins: reserved, spec: text.must())
     braces(@r, scratch: scratch, compiler: compiler)
     escapes_painted(@r, scratch: scratch, compiler: compiler, spec: text.must())
     literals_painted(@r, scratch: scratch, compiler: compiler)
@@ -1900,18 +1900,119 @@ function colouring(@r: report.Report)
 
     if !floors.sound(@r, label: "spec/colouring", found: reserved.len(), floor: LEAST_KEYWORDS, what: "keyword arms read out of " + KEYWORD_SOURCE)
         return
-    painted = alternatives(text: text.must(), marker: "keyword.control.hero")
-    absent = absent_from(want: reserved, got: painted)
-    extra = absent_from(want: painted, got: reserved)
+    control = textmate.scoped_words(grammar: text.must(), scope: KEYWORD_SCOPE)
+    values = textmate.scoped_words(grammar: text.must(), scope: VALUE_SCOPE)
+    builtin = textmate.scoped_words(grammar: text.must(), scope: BUILTIN_SCOPE)
 
-    if absent.len() == 0 && extra.len() == 0
+    if control.is_err() || values.is_err() || builtin.is_err()
+        report.keep_failure(
+            @r,
+            label: "spec/colouring",
+            detail: "  the words " + GRAMMAR + " paints as a keyword, a value or a built-in cannot be read: " + why_unrun(control) + why_unrun(values) + why_unrun(builtin)
+        )
+        return
+    wrong = keyword_disagreements(
+        reserved: reserved,
+        control: control.must(),
+        values: values.must(),
+        builtin: builtin.must()
+    )
+
+    if wrong.len() == 0
         report.keep_pass(@r)
         return
     report.keep_failure(
         @r,
         label: "spec/colouring",
-        detail: "  the editor's grammar and " + KEYWORD_SOURCE + " disagree about what a keyword is.\n  the compiler reserves and the grammar leaves plain: " + absent.join(" ") + "\n  the grammar paints and the compiler does not reserve: " + extra.join(" ") + "\n  The first kind leaves a real keyword uncoloured. The SECOND is the one that\n  hurts: a word the grammar paints as a keyword and the lexer does not reserve\n  is a legal identifier shown to the author as syntax, so a correct program\n  reads as one that cannot be."
+        detail: "  the editor's grammar and " + KEYWORD_SOURCE + " disagree about what a keyword is.\n  " + wrong.join("\n  ") + "\n  A keyword left plain is a real keyword uncoloured. A word painted as a keyword\n  or a value that the lexer does not reserve is the one that hurts: a legal\n  identifier shown to the author as syntax, so a correct program reads as one\n  that cannot be."
     )
+
+# What keeps the grammar's keywords from being the lexer's: every keyword
+# painted by one of the three scopes a keyword may take, `keyword.control.hero`,
+# `constant.language.hero` for the ones that are values and
+# `support.function.builtin.hero` for the one that names a built-in, by one
+# alone, and no other word painted as a keyword or a value. Until 2026-12-10
+# the first scope held all 21; the author's 3a and 2a of that day moved
+# `true`, `false` and `nullptr` to the second and `fail` to the third, which
+# also paints the built-ins that are no keyword, held to `inventory.hero` by
+# `words_painted`.
+function keyword_disagreements(reserved: [str], control: [str], values: [str], builtin: [str]) -> [str]
+    reserving: {str: bool} @= {}
+
+    for word in reserved
+        reserving[word] @ true
+
+    scopes: {str: i64} @= {}
+
+    for word in control
+        scopes[word] @ scopes[word].default(0) + 1
+
+    for word in values
+        scopes[word] @ scopes[word].default(0) + 1
+
+    for word in builtin
+        if !reserving[word].is_err()
+            scopes[word] @ scopes[word].default(0) + 1
+
+    out: [str] @= []
+    plain = absent_from(want: reserved, got: keys(scopes))
+
+    if plain.len() > 0
+        out @ out.push("the compiler reserves and the grammar leaves plain: " + plain.join(" "))
+    painted: [str] @= []
+
+    for word in control
+        painted @ painted.push(word)
+
+    for word in values
+        painted @ painted.push(word)
+
+    extra = absent_from(want: painted, got: reserved)
+
+    if extra.len() > 0
+        out @ out.push(
+            "the grammar paints as a keyword or a value and the compiler does not reserve: " + extra.join(" ")
+        )
+    twice: [str] @= []
+
+    for word in keys(scopes)
+        if scopes[word].default(0) > 1
+            twice @ twice.push(word)
+
+    if twice.len() > 0
+        out @ out.push(
+            "the grammar paints in two of the three scopes, the earlier rule winning in silence: " + twice.join(" ")
+        )
+    return out
+
+test "every keyword is painted in one scope of three, and no other word as a keyword or a value"
+    reserved = ["if", "true", "nullptr", "fail"]
+    none: [str] = []
+    agreed = keyword_disagreements(
+        reserved: reserved,
+        control: ["if"],
+        values: ["true", "nullptr"],
+        builtin: ["fail", "print"]
+    )
+    assert agreed.len() == 0
+    unpainted = keyword_disagreements(reserved: reserved, control: ["if"], values: ["true"], builtin: ["fail"])
+    assert strings.contains(s: unpainted.join("\n"), substr: "leaves plain: nullptr")
+    invented = keyword_disagreements(
+        reserved: reserved,
+        control: ["if", "print"],
+        values: ["true", "nullptr"],
+        builtin: ["fail"]
+    )
+    assert strings.contains(s: invented.join("\n"), substr: "does not reserve: print")
+    doubled = keyword_disagreements(
+        reserved: reserved,
+        control: ["if", "true"],
+        values: ["true", "nullptr"],
+        builtin: ["fail"]
+    )
+    assert strings.contains(s: doubled.join("\n"), substr: "the earlier rule winning in silence: true")
+    nothing = keyword_disagreements(reserved: reserved, control: none, values: none, builtin: none)
+    assert strings.contains(s: nothing.join("\n"), substr: "leaves plain: if true nullptr fail")
 
 # The braces of an `f` literal, the editor's grammar against the compiler's
 # lexer (panel 184 R1, defect 173, 2026-10-02): the pairs the grammar paints
@@ -2577,7 +2678,8 @@ test "the grammar's rules are read out of their match, in either layout"
     assert !real.is_err()
     assert class_members(text: real.must(), marker: "constant.character.escape.hero") == ["n", "t", "r", "\\", "\""]
     assert class_members(text: real.must(), marker: "constant.character.hero") == ["n", "t", "r", "\\", "'"]
-    assert absent_from(want: ["constant", "function", "record", "variant", "nullptr"], got: alternatives(text: real.must(), marker: "keyword.control.hero")).len() == 0
+    assert absent_from(want: ["constant", "function", "record", "variant"], got: alternatives(text: real.must(), marker: "keyword.control.hero")).len() == 0
+    assert absent_from(want: ["nullptr"], got: alternatives(text: real.must(), marker: "keyword.control.hero")).len() == 1
 
     # THE REGRESSION PANEL 146 PAID FOR, on a class simple enough to read at a
     # glance. Three layouts of one rule: `match` above `name`, the two merged
@@ -3181,7 +3283,21 @@ constant TYPE_SCOPE: str
 constant LEAST_TYPE_WORDS: i64
     14
 
-function words_painted(@r: report.Report, refused: [str], spec: str)
+# The keywords' three scopes (`keyword_disagreements`), and the built-ins'
+# words held to `inventory.hero`'s names: the site paints each built-in called
+# by its bare name (`site/src/lib/highlight.ts`, the author's 2a of
+# 2026-12-10), and a built-in the inventory gains would be painted by the site
+# and left plain by the editor.
+constant KEYWORD_SCOPE: str
+    "keyword.control.hero"
+
+constant VALUE_SCOPE: str
+    "constant.language.hero"
+
+constant BUILTIN_SCOPE: str
+    "support.function.builtin.hero"
+
+function words_painted(@r: report.Report, refused: [str], builtins: [str], spec: str)
     text = read_file(GRAMMAR)
 
     if text.is_err()
@@ -3218,6 +3334,16 @@ function words_painted(@r: report.Report, refused: [str], spec: str)
             scope: TYPE_SCOPE,
             source: "the first column of " + SPEC + "'s § 3 table names",
             lesson: "A type the table names and the grammar leaves plain is painted by the site and\n  not by the editor; one the grammar paints that the table does not name is a\n  name shown as a type."
+        )
+
+    if floors.sound(@r, label: "spec/colouring", found: builtins.len(), floor: LEAST_BUILTINS, what: "built-ins read out of " + BUILTIN_SOURCE)
+        words_agree(
+            @r,
+            want: builtins,
+            got: textmate.scoped_words(grammar: text.must(), scope: BUILTIN_SCOPE),
+            scope: BUILTIN_SCOPE,
+            source: "the `Builtin(name: ` rows of " + BUILTIN_SOURCE + " name",
+            lesson: "A built-in the inventory names and the grammar leaves plain is painted by the site\n  and not by the editor; one the grammar paints that the inventory does not name\n  is a program's own name shown as the language's."
         )
 
 # The words of the first column of spec § 3's table, `i64` and `cstr`, and
