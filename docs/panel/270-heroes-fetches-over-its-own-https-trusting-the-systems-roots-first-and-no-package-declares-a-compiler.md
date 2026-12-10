@@ -429,3 +429,62 @@ each `blocking`.
 
 **Pending.** The decision is issue 3218 (`panel 270`), filed 2026-12-10, open until the author reads
 the sitting.
+
+**Amended by the author's reading, 2026-12-10 at about 07:31**, in conversation: the answers *1a 2b 3a
+4c 5a 6b 7a* to `/decide`'s seven questions on decision 3218, put again at about 07:29 with the
+coordinator's recommendations, which were the same seven. A reading, not by delegation. Three of the
+seven turn what the synthesis adopted, each after a question of the author's own, and the coordinator's
+recommendation moved with all three, each first put as *a*:
+
+- **1a**: R1's route (d) as adopted.
+- **2b, R1's fourth condition turned**: `heroes` carries no roots. The system's store, or `SSL_CERT_FILE`'s
+  file (3a), is all it trusts; where a machine has no store, `heroes add` stops with a message naming
+  `ca-certificates`, told only where that is the cause (F3, R1's fifth condition). The conservative
+  resolution recorded above, taken. The author's question, meant as: *are carried roots not a security
+  hole, when the few machines without a store can install `ca-certificates`?* The coordinator's reading
+  that turned the recommendation: a bundle inside a binary ages with the binary, Go's own package says it
+  *"must be kept up to date for security and compatibility reasons"* (the historian's report,
+  `270-reports/historian.md` § 3, Go), and it would guard the first `heroes add`, where TLS alone protects
+  the sum the index gives; measured, two of the six Linux machines with clang lack a store (Debian slim
+  and Ubuntu 24.04 with `--no-install-recommends`, `270-briefs/measurements/C1.md`), macOS and Windows
+  none.
+- **3a**: `SSL_CERT_FILE`, where set, the only roots trusted on every platform, as adopted; with 2b it is
+  also the route for a machine where `ca-certificates` cannot be installed.
+- **4c, R3 amended**: one address per file stays, and `heroes add` asks the host for `gzip`
+  (`Accept-Encoding`), inflating with Rebel's inflate brought into `compiler/fetch/` as the compiler's
+  own code, since the compiler is written with no library (CLAUDE.md § 13), its `limit` kept. Measured
+  2026-12-10 by the coordinator: the site's host sends the plain bytes unless asked (`heroes-lang.org`'s
+  home 47,616 bytes plain and 13,596 as `gzip`, `spec.md` 38,483 and 15,174, `llms.txt` 9,408 and 3,935,
+  `curl -H 'Accept-Encoding: ...'`); Rebel 0.1.0's 2,139 files weigh 51,881,604 bytes plain, 14,476,119
+  gzipped one by one (Python's `gzip.compress`, level 6) and 13,894,633 as one archive (A), so asking
+  for `gzip` takes 98% of the archive's saving in bytes while a face still fetches its own files. One
+  archive per version stays the recorded alternative, scored against the real host at the index's step
+  with the historian's prediction; with the inflate in, it costs a tar reader. Unrun: which content type
+  the host gives a `.hero`, and whether it compresses it (the site's `_headers` can say).
+- **Corrected, a premise of the sitting**: *an unpacker nobody built* (R2's refusal of (e), R3's
+  alternative, the decision's draft) was true of the compiler and false of the project. Rebel 0.1.0
+  carries DEFLATE and `gzip` written in Heroes from the RFCs, with a `limit` against an input that
+  expands without bound (`rebel/library/0.1.0/files/compress.hero`; its reading side in nine modules of
+  `compress/internal/`, 1,081 lines without comments or tests, counted by the coordinator, some perhaps
+  shared with compression), and a tar reader (`archive/internal/tar_format.hero`, `tar_header.hero`,
+  `tar_read.hero`, 448 lines). No seat read them. R2's refusal of a git client in the compiler stands on
+  its other grounds; the compiler-engineer's prediction, under 1,500 lines added to `compiler/fetch/`, is
+  scored with the inflate counted.
+- **5a**: R6's `-O2` default as adopted.
+- **6b, R4 amended**: a release's CI builds a Windows binary and attaches it to the release, the
+  artefact winget ships; macOS and Linux keep building from the seed. `.claude/rules/records.md`
+  § Release tags is amended in the commit that carries this paragraph. The author's question, meant as:
+  *why not a binary for Mac and Linux too, which might be faster?* The coordinator's reading: from the
+  seed costs one clang run, 11.66 s on this Mac (`docs/measurements/061-the-latency-ledger.md`, the row
+  of 2026-12-03); a binary downloads no less (10.0 to 12.2 MB under `gzip -9` for the three compilers in
+  this lane, against `seed/` and `runtime/`'s 9.76 MB, K2); clang and `runtime/` are needed either way;
+  and a shipped binary carries a floor a build from the seed does not (`minos 27.2` for one built here,
+  glibc 2.34, measurements R1 and R2). Recorded for the author to choose: binaries for all three.
+- **7a, with a budget the author set at 20.00 USD**, meant as: *on the blind run, number 7, I would do
+  20 dollars*. Task 1 once step V has written the real message, task 2 re-keyed once step F has landed;
+  at most 0.80 USD a session. The task is https://github.com/heroes-lang/heroes/issues/3233.
+
+R1 to R7 stand as adopted with these amendments, the provisional mark lifted. The issues whose text the
+amendments turn are corrected the same morning: 3228 (the roots), 3227 and 3224 (`gzip` and the
+inflate), and a comment on 810 (the Windows binary). Decision 3218 closes on the commit that carries
+this paragraph.

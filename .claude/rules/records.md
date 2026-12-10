@@ -186,6 +186,16 @@ R11, ratified 2026-10-29). The CI
 is the instrument, and no binary is uploaded. The reasoning and the six choices
 are CL-067 and the decision issue of 2026-09-07.
 
+**Amended 2026-12-10 by the author's answer *6b*** (decision 3218, panel 270's
+R4 as the author's reading amended it): **a release carries one binary,
+Windows'**, built by the release's CI and attached to its page, since winget
+ships a built artefact only; macOS and Linux keep building from the seed,
+where a binary would save one clang run (11.66 s on this Mac, the latency
+ledger's row of 2026-12-03), would download no less than `seed/` and
+`runtime/`, and would carry a floor a build from the seed does not. Until the
+channels' step lands that job, no binary is uploaded, and `ci.yml`'s comment
+saying so moves with it. The sentence above stands as the rule of 2026-09-07.
+
 **`v0.7.0` was moved once** (the author's answers of 2026-12-03, meant as
 *no 0.7.1; 0.7.0 is made when everything is finished*, and *1a*). Placed on
 `f4b5f93e7` that morning, its run read the Windows x86-64 leg red on defect
