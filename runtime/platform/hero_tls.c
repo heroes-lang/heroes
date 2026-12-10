@@ -4712,7 +4712,7 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
  * it is imported weakly too, so a later macOS that drops the deprecated call
  * still loads the program, which asks it only below 15.5. The net's `runtime`
  * suite compiles this member at macOS 11.0 with such a call unguarded an
- * error (`runtime/availability`). */
+ * error (the `availability` checks of `tests/harness/layer_compiles.hero`). */
 #if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
 extern const char *_Nullable sec_protocol_metadata_get_negotiated_protocol(sec_protocol_metadata_t metadata) __attribute__((weak_import));
 #endif
