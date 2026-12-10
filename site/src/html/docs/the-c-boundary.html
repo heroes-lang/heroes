@@ -224,16 +224,5 @@ the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
   </p>
 
   <footer>
-    <p>Every code block on this page is a slice of
-    <code>examples/gallery/08-ffi.hero</code> in the repository, except the
-    lease&rsquo;s, which is a slice of <code>examples/gallery/13-lease.hero</code>,
-    and the two on handles, which are slices of
-    <code>examples/ledger/db/sqlite.hero</code>. The three diagnostics are the
-    first file with <code>floor</code> misspelled at its declaration and at its
-    one call, and with one result type changed, built as <code>ffi.hero</code>;
-    and a short program that declares the two SQLite functions of the figure and
-    hands the connection it was lent to <code>sqlite3_close</code>, checked as
-    <code>handles.hero</code>. The program stopped at exit,
-    <code>forgetful.hero</code>, opens <code>:memory:</code> with the same
-    declarations and never calls <code>sqlite3_close</code>.</p>
+    <p>To try the examples, open <code>examples/gallery/08-ffi.hero</code> and <code>examples/gallery/13-lease.hero</code>. The SQLite handle code comes from <code>examples/ledger/db/sqlite.hero</code>. The messages show what happens when you change a declaration, close a borrowed connection or forget to close one you opened.</p>
   </footer>

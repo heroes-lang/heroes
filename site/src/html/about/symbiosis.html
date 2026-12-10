@@ -2,7 +2,7 @@
     <h1 class="page">The symbiosis</h1>
   </div>
   <p class="lede">
-    Heroes is written by an AI assistant and directed by one person. This page says who does what, how the machine&rsquo;s work is checked by other machines, and why some of those machines must know nothing about the project.
+    Giuseppe Arici decides how Heroes works. Claude writes the compiler and its tests. When the question is whether a rule makes sense on the page, a model reads it with no prior knowledge of Heroes.
   </p>
 
   <h2 id="division">A division of labour from 1960</h2>
@@ -21,23 +21,23 @@
 
   <h2 id="author">What the author keeps</h2>
   <p>
-    The assistant does more than carry out orders. For each decision it lays out the possible routes, measures what each one costs and says which one it recommends and why, resting the recommendation on a measurement or a checked fact, because a neutral list of options would hand the author work the assistant has already done. <b>The decision stays the author&rsquo;s</b>, and so do the decisions about the language itself, about how it presents itself and about its style.
+    For each decision the assistant compares the options, measures their cost and explains which it would choose. <b>The author makes the decision</b>, whether it concerns the language itself or how to present it.
   </p>
   <p>
-    The heaviest part is the third of Licklider&rsquo;s tasks, setting the criteria. When the judges of one review disagreed about what each solution would cost, the author gave the criterion twice in one evening, and the record keeps the words, meant as: <q>I want the most robust one, and I will not compromise.</q> It is now a rule of the project: <b>the most robust solution wins, never the cheapest and never a compromise.</b>
+    Giuseppe also decides how to weigh a trade-off. When reviewers disagreed over the cost of a change, he asked them to choose the most robust solution. The panel now applies that criterion to every proposal.
   </p>
 
   <h2 id="credit">Whose idea it was</h2>
   <p>
-    The records say when an idea was the author&rsquo;s, so that the project does not read as code a model produced on its own. The rule came from one case. A protection for threads, the parts of a program that run at the same time, was measured at 6.6 per cent of extra cost, and the assistant was treating the number as something to bargain over. The author asked a different question: if the cost is paid only while compiling it hardly matters, and if it is paid while the program runs, look for a compromise. Answering meant finding where a thread started outside the program enters it, and that moved the protection from three wrong places to the right one. The first draft of the measurement had recorded the answer without the author&rsquo;s name.
+    During one review, the assistant reported that a safety check incurred a slowdown. Giuseppe asked when you paid for it. Was it while building the program or while running it? Following that question led to moving the check to the one place it was needed. The review records the question as well as who asked it.
   </p>
   <p>
-    The rule cuts both ways. Crediting the author with something the assistant found would be the same falsehood with the flattering sign, and the hardest one to notice, because nobody would check it. Once the assistant recorded two of the author&rsquo;s approvals as given without reading; the author had read both, and asked for it to be written down that they always read.
+    Credit works both ways. The records distinguish who proposed an idea, who checked it and who made the decision.
   </p>
 
   <h2 id="judges">Judges who see different things</h2>
   <p>
-    A machine that writes almost all of the code still has to be checked, and most of the checking is done by other machines. Every change to the language goes to a panel, a group of five AI judges who each review it on their own. <b>They are told apart by what they receive</b>, as well as by what they are asked to do, and three of them are told in so many words to find the strongest reason the proposal is wrong: approving costs a judge nothing, and the project pays for it.
+    Five AI judges review each language change independently. <b>Each sees a different part of the project.</b> Three are asked explicitly to find the strongest reason to reject the proposal.
   </p>
   <ul>
     <li>The compiler judge reads the real compiler and cites its files: a cost estimate without the file behind it is not admitted.</li>
@@ -47,35 +47,32 @@
     <li>The historian looks for precedents in other languages and must check each one on the web: a precedent without a source is not admitted.</li>
   </ul>
   <p>
-    Four of the five can veto a change, each on its own ground, and a veto is a refusal, not a price to bargain over. Judges who hold different material stumble in different places, and a stumble is information: it shows what the specification leaves out, or what the language makes hard. A sixth role, the critic, gives no verdict. It reads the five reports and looks for what is missing, a route nobody listed or a claim nobody measured, and in each of its first eight reviews it changed the final decision.
+    Four judges can veto a change in their own field. A sixth reader compares their reports and looks for what all five might have missed, such as an option nobody considered or a cost nobody measured.
   </p>
   <p>
-    The panel&rsquo;s decision is provisional until the author reads it: it adopts the most robust and complete solution, the work goes on, and the author can send it back. There have been more than 260 reviews so far. On the first day, one of the reviewers of the project&rsquo;s plan gave the five-judge panel an 85 per cent chance of being abandoned within a month.
+    The panel recommends a solution and work can continue. Giuseppe reads the review and can send the proposal back.
   </p>
 
   <h2 id="coordinator">Who checks the coordinator</h2>
   <p>
-    The session that coordinates the others writes the judges&rsquo; instructions and the final summary, and no judge is there to check it. Once it reported its own mistake: across three reviews, six numbers in its instructions had been copied from documents instead of measured on the code. The judges caught all six. Four of the six would have helped the solution the coordinator already preferred, since the version a writer does not check again is the one that agrees with them. So the remedy is mechanical: every number, path or count in a judge&rsquo;s instructions now comes from a command run while they are written.
+    The coordinator chooses what to ask the judges. Even a wrong number in a question can steer the answers. That happened when figures were copied from old documents. Whoever writes a brief now checks its figures and paths directly against the code.
   </p>
   <p>
-    Every verdict ends with a prediction that can be checked later, and a prediction that turns out wrong stays written down. In one review the judge that sees only the specification predicted that at least 7 of 20 new readers would make a certain mistake. The test ran during the same review, and none of the 10 readers tried made it; the record marks the prediction as refuted.
-  </p>
-  <p>
-    Every milestone also gets five test cases written to be unkind to the feature just built, and they stay marked as unverified until the author has said what each one guards against.
+    Each judge leaves a prediction that can be tested. One reviewer expected a rule to trip up new readers. None of the readers who tried it made the predicted mistake. That result is in the record too.
   </p>
 
   <h2 id="blind">Who must not know</h2>
   <p>
-    A reader who has followed the discussions fills the gaps in the specification from memory; a model meeting Heroes for the first time has only the written words. So the judge that sees only the specification works in a fresh session, outside the repository, in a folder that holds the copy of the specification, its tasks and nothing else. It once ran as a helper inside the coordinator&rsquo;s session, and when asked whether anything of the project had reached it, it said yes: a helper started that way is handed the project&rsquo;s rules and its recent history, whatever its own folder holds.
+    Someone who followed a design discussion can fill gaps in the specification from memory. To find out what the text says on its own, a new reader gets just the specification and a few programming tasks in a separate session.
   </p>
   <p>
-    Later, in one review, 51 blind sessions all answered that nothing had reached them, and four leaks were found anyway. Two brought news of the project in: the list of every session&rsquo;s folder added to the prompt, and the repository&rsquo;s status with five recent commit messages. Two left traces out: the transcripts saved in the user&rsquo;s own folder, and a temporary file one session left behind. <b>A reader cannot report what it does not know it knows.</b> Every blind session now runs in an empty repository of its own, with its own home and temporary folders, after a trial session that must cost nothing; a scan reads every transcript and fails when it finds nothing to read; and the predictions are registered before the run starts.
+    Asking readers whether they have seen the project is insufficient. Even folder names and recent commit messages have given away information in the past. The test now uses an empty repository, isolates temporary files and checks the transcripts.
   </p>
   <p>
-    When the panel has to choose between two texts, the readers get them without labels, the correct answers are fixed beforehand, and two more readers sort the mistakes without seeing the labels or the answers. In one such reading the fifteen readers of the adopted text got none of their 85 answers wrong, and those of the text then in force got 21 wrong.
+    When comparing two drafts, readers see the texts without knowing which is newer. The expected answers are set in advance. Two other readers classify mistakes without seeing either the version labels or the expected answers.
   </p>
   <p>
-    The tasks that measure the project&rsquo;s claim were written by the author; the tasks the assistant writes only test the instrument and never enter a published number. The author&rsquo;s tasks are kept encrypted in the public repository, in three archives with three keys the author keeps in a password manager, because a test a model has read in training measures its memory, not the language: on HumanEval, a set of programming tasks, programs already seen in training scored 42 points more than unseen ones in one measurement. <a href="/why/measured/">What has been measured&nbsp;&rarr;</a>
+    For the main experiment Giuseppe writes the tasks and keeps them encrypted so models won&rsquo;t encounter them in training. Tasks written by the assistant are used to test the procedure. <a href="/why/measured/">The method and the results&nbsp;&rarr;</a>
   </p>
 
   <h2 id="both">Both, or neither</h2>

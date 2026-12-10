@@ -18,7 +18,7 @@
     programma costa più token da scrivere.
   </blockquote>
   <p>
-    Una parte della tesi è stata messa alla prova: si introducono errori plausibili in programmi che funzionano e si contano quelli che il compilatore trova, poi si ricontrollano gli stessi programmi con le regole proprie di Heroes disattivate, e il confronto misura l&rsquo;effetto di quei controlli. Resta da misurare il risparmio totale di token, cioè dei frammenti di testo che un modello legge e genera. <a href="/it/docs/errors/#measured">I risultati delle prove&nbsp;&rarr;</a> <a href="/it/why/measured/">Che cosa è misurato, che cosa è stato scritto prima di misurare e che cosa non si sa ancora&nbsp;&rarr;</a>
+    La prova consiste nell&rsquo;introdurre errori in programmi funzionanti e vedere quali sfuggono al compilatore. Ripeterla con i controlli di Heroes disattivati permette di capire quanto incide ciascuna regola. Resta aperta la domanda sul costo totale in token, i frammenti di testo che un modello legge e genera. <a href="/it/docs/errors/#measured">Gli errori rilevati&nbsp;&rarr;</a> <a href="/it/why/measured/">L&rsquo;esperimento e i risultati&nbsp;&rarr;</a>
   </p>
 
   <h2>Perché evitare errori può far risparmiare token</h2>
@@ -49,7 +49,7 @@ grafica, audio, terminale      →  SDL, raylib, ncurses</code></pre>
     <figcaption>examples/gallery/08-ffi.hero, righe 12&ndash;15</figcaption>
   </figure>
   <p>
-    Una persona o un modello potrebbe dichiarare una funzione C che non esiste. Anche questo errore il compilatore lo segnala, perché controlla l&rsquo;header della libreria:
+    Basta una <code>t</code> in più in <code>sqrt</code> perché il nome non corrisponda più a una funzione di <code>math.h</code>.
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[ffi_unknown_name]: `math.h` declares no `sqrtt` — clang read the header and could not find it</span>
   at ffi-demo.hero:2:5
@@ -72,7 +72,7 @@ grafica, audio, terminale      →  SDL, raylib, ncurses</code></pre>
 
   <h2>Perché il compilatore emette C</h2>
   <p>
-    Heroes traduce il tuo programma in C e lascia a clang il compito di produrre l&rsquo;eseguibile, così a ogni compilazione clang verifica le dichiarazioni delle funzioni C sugli header delle librerie. All&rsquo;inizio il piano era generare direttamente codice macchina, ed è cambiato per avere questi controlli. A decidere è stata la verifica delle librerie, non un vantaggio di velocità.
+    Heroes traduce il programma in C e affida a clang la creazione dell&rsquo;eseguibile. Il progetto ha scelto questa strada perché clang può verificare le dichiarazioni direttamente sugli header delle librerie a ogni compilazione.
   </p>
 
   <h2>Sette parole possono aprire una riga</h2>
@@ -104,7 +104,7 @@ record Rect
 
   <h2>Perché le stringhe hanno dei buchi</h2>
   <p>
-    Una stringa può portare dei valori, e a trasformare <code>{n}</code> nel testo di <code>n</code> è una <code>f</code> prima della virgoletta d&rsquo;apertura.
+    Con una <code>f</code> prima delle virgolette puoi inserire un valore nel testo. Qui <code>{n}</code> diventa il valore di <code>n</code> scritto come stringa.
   </p>
   <figure class="example" data-src="examples/gallery/12-interpolation.hero" data-lines="20-21">
 <pre><code>function line(at: i64, of: i64, star: Star) -&gt; str
@@ -112,7 +112,7 @@ record Rect
     <figcaption>examples/gallery/12-interpolation.hero, righe 20&ndash;21</figcaption>
   </figure>
   <p>
-    La <code>f</code> serve perché dentro le stringhe normali la graffa era già in uso, e oltre duecento stringhe del compilatore stesso ne contengono una: così una stringa con dei buchi lo dice dal primo carattere e tutte le altre restano come prima. Un buco accetta qualsiasi espressione perché elencare le forme ammesse costava più token di specifica che ammetterle tutte, e a decidere è stato il conteggio. Cosa può stare in un buco, cosa scrive <code>{{</code> e cosa dice il compilatore davanti a un buco senza testo stanno nel capitolo. <a href="/it/docs/strings/">Le stringhe, buchi compresi&nbsp;&rarr;</a> <a href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio intero&nbsp;&rarr;</a>
+    Tra le graffe puoi scrivere qualsiasi espressione. Per ottenere una graffa aperta nel testo di una stringa con <code>f</code>, scrivi <code>{{</code>. <a href="/it/docs/strings/">Le regole delle stringhe&nbsp;&rarr;</a> <a href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio completo&nbsp;&rarr;</a>
   </p>
 
   <h2>Le regole del linguaggio <span class="nod">&middot; <a href="/it/about/thanks/#fashion">fashion</a></span></h2>
@@ -140,9 +140,6 @@ record Rect
   </ul>
 
   <h2 id="bad-at">Cosa Heroes fa male</h2>
-  <p>
-    Ognuna è una scelta, e questo è quello che costa.
-  </p>
   <ul class="pillars">
     <li><b>Heroes non impone una libreria standard.</b> Le funzioni predefinite
     sono una riga della specifica: stampare, la lunghezza,
@@ -214,7 +211,7 @@ record Rect
 
   <h2>Domande frequenti <span class="nod">&middot; <a href="/it/about/thanks/#quicksand-avoided">quicksand, avoided</a></span></h2>
   <p>
-    Perché niente null, perché gli argomenti nominati, perché ogni assegnamento è una copia, quanto è veloce, cosa costa, se fidarsi di un compilatore scritto da un&rsquo;AI: le domande che ci si fa prima di provare Heroes hanno una pagina loro, ognuna con una risposta di poche righe. <a href="/it/why/faq/">Domande frequenti&nbsp;&rarr;</a>
+    Nelle <a href="/it/why/faq/">domande frequenti</a> trovi risposte brevi su argomenti con nome, copie dei valori, prestazioni e affidabilità del compilatore.
   </p>
 
   <p class="next away">

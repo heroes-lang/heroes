@@ -4,22 +4,22 @@
     <h1 class="page">The applications written with Rebel</h1>
   </div>
   <p class="lede">
-    {{rebelApplications}} programs somebody would use, more than {{rebelApplicationLinesK}}k lines of Heroes written with Rebel. Many do the same kind of work as a well-known tool: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch.
+    {{rebelApplications}} applications built with Rebel, totalling more than {{rebelApplicationLinesK}}k lines of Heroes. They include a database inspired by SQLite, a version control system modelled on git and a range of network services.
   </p>
   <p>
-    Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes. The servers it talks to are stand-ins the program carries, so nothing leaves the machine and nothing is paid for. Where a card names a known tool, the program does the same kind of work in its own code; it does not claim to be compatible with that tool. Each is a project with its own catalogue, the file beside the program that says which packages it uses.
+    Each entry links to the code, the packages it uses and a demo you can run on your computer. Whenever Rebel or the application changes, the tests compare the result with the recording. The demos use local services, even when the program would normally contact an external server. A familiar tool&rsquo;s name describes the job the application does, without implying compatibility.
   </p>
 
 {{applications}}
 
   <p>
-    Beside these, <a href="/examples/#rebel-twins">the twins</a> are programs of <code>examples/</code> written again with Rebel, each printing byte for byte what its original prints.
+    The <a href="/examples/#rebel-twins">twins</a> let you compare a Rebel version with the one in <code>examples/</code>. Both produce the same output, byte for byte.
   </p>
 
   <p class="next away">
-    <a href="/rebel/packages/">The packages they use, layer by layer</a>. <a href="/rebel/">What Rebel is, and how a program takes it</a>.
+    <a href="/rebel/packages/">Browse the packages</a> or see <a href="/rebel/">how to use Rebel in your project</a>.
   </p>
 
   <footer>
-    <p>The list comes from the folders of <code>rebel/examples/</code> that keep their own demo&rsquo;s recording, <code>main.expected</code>, read when the site is built. Each line is the first sentence of the program&rsquo;s own page, and the counts come from its code, its catalogue and the platforms its <code>main.skips</code> names.</p>
+    <p>The catalogue lists projects in <code>rebel/examples/</code> with a demo recorded in <code>main.expected</code>. Any platform restrictions are in <code>main.skips</code>.</p>
   </footer>

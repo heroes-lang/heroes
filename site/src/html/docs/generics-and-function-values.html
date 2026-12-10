@@ -64,26 +64,7 @@ function label(n: i64) -&gt; str
     The name of a function declared at the file&rsquo;s top level, written without parentheses, is a value you can pass to another function. Heroes has <b>no lambdas, or anonymous functions</b>, and no functions that capture surrounding variables. Every function therefore has a name and a declaration you can read, test and reuse.
   </p>
   <p>
-    Leaving them out is a decision, not a postponement. Anonymous
-    functions were examined and refused, and a measurement settled it:
-    underneath, a function you pass around is a single memory
-    address, a number saying where the code sits, and that is exactly what a C
-    library expects to receive. A function carrying values with it would take up
-    several times as much room. Tried against a real C library, with every one of
-    the compiler&rsquo;s checks turned on, such a function compiled with nothing
-    reported, and the program crashed as soon as it ran.
-  </p>
-  <p>
-    The gain, measured, was small. In the Heroes compiler, which is written in
-    Heroes and runs to more than fifty thousand lines, a function is passed to
-    another one in fewer than five places. The one-line named functions a lambda
-    would have deleted come to fewer than twenty-five, all of them in the example
-    programs, and more than half the files holding them are the very examples
-    whose subject this is, where those small named functions are the thing being
-    shown. Other languages built under the same constraints
-    refuse the same thing, and say so in their own documentation. It is one of
-    the no&rsquo;s on the record, with who said it and what would prove it wrong:
-    <a href="/why/not/#closures">the refusals&nbsp;&rarr;</a>
+    A function passed by name needs only one memory address. That&rsquo;s also the form a C library can call. A function that kept variables from its surroundings would have to carry those values as well. <a href="/why/not/#closures">Why Heroes chose this form&nbsp;&rarr;</a>
   </p>
   <p>
     Write a function type as <code>(function(A) -&gt; B)</code>. The outer parentheses are required: without them, <code>f: function(A) -&gt; B -&gt; [B]</code> would be ambiguous. The compiler reports the error:

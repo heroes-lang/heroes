@@ -4,19 +4,19 @@
     <h1 class="page">Common questions</h1>
   </div>
   <p class="lede">
-    The questions people ask before they try Heroes, each answered in a few lines, with the page that says more. Where an answer would need a number this project has not measured, the answer says so.
+    What does it cost to write in Heroes? What changes if you come from Go, Rust or Python? Follow the links in each answer to try an example or see the measurements.
   </p>
 
   <h2 id="why-this">Why this language</h2>
   <dl class="why">
-    <dt>Why another language, now that AI agents write most of the code?</dt>
-    <dd>Because the agents are the ones who will write it. Most languages were shaped around what a person finds comfortable to type. Heroes is shaped around the mistakes a model, the AI that writes the code, makes most often, so that they stop at the compiler instead of reaching the people who run the program. And the whole language fits in one file a model reads before it starts, the prompt, the text you hand it. <a href="/why/">Why it is designed this way&nbsp;&rarr;</a></dd>
+    <dt>Why design a language for AI agents?</dt>
+    <dd>Heroes grew out of mistakes that show up in code written by models. A missing case or swapped arguments can give a wrong answer even when a program seems to work. The rules help the compiler catch those mistakes. The specification is short enough to give a model alongside its task. <a href="/why/">Why it is designed this way&nbsp;&rarr;</a></dd>
     <dt>Is it for AI, or for people? Can I read it myself?</dt>
-    <dd>Both. It reads like Python with explicit types and named arguments, and every rule is in one file of about seven pages. The rules are tuned to refuse the slips a model makes most often, and those are slips people make as well. <a href="/spec/">The specification&nbsp;&rarr;</a></dd>
+    <dd>Yes. If you know Python, the indentation will look familiar. The function declaration also shows the types, and calls name arguments that would otherwise be easy to swap. <a href="/spec/">The specification&nbsp;&rarr;</a></dd>
     <dt>What does it solve that Go, Rust or Python do not?</dt>
-    <dd>Silent failures, the program that compiles, runs and prints the wrong thing. In Heroes a misspelled name, two arguments of the same type swapped, a case left out, an error dropped or a value never used is a compile error, and the message says what is wrong and, where it can, how to fix it. The bet is that catching these before the run costs fewer tokens in total than fixing them after it, and the measured page says where that bet stands. <a href="/why/measured/">What is measured&nbsp;&rarr;</a></dd>
+    <dd>Take a function that expects a width and a height. Both are numbers of the same type. Swap them and your program might compile and draw the wrong window. Heroes makes you say which is the width. Other checks catch missing cases, ignored errors and unused values. The experiment measures what it takes to get a working program with these rules on or off. <a href="/why/measured/">What is measured&nbsp;&rarr;</a></dd>
     <dt>Why a new syntax, when models already know Python and JavaScript?</dt>
-    <dd>The design rests on one observation: a model stumbles on an unfamiliar meaning far more than on an unfamiliar spelling. A new spelling, like <code>@</code> for changing a variable, costs one line of the specification. The mistakes come from the meanings of the languages a model already knows: a typo that silently becomes a new variable, a case nobody handles. The spelling here was chosen so that those mistakes have nowhere to land. <a href="/docs/errors/">The errors it catches&nbsp;&rarr;</a></dd>
+    <dd>The <code>@</code> symbol, for example, says you are changing an existing variable. Mistype its name and the compiler catches it. In a language where an assignment can create a variable, the same typo can slip by. <a href="/docs/errors/">The errors it catches&nbsp;&rarr;</a></dd>
     <dt>Is it not just a smaller version of an existing language?</dt>
     <dd>Heroes uses familiar ideas: independent values, no inheritance, errors represented in the type. The choices serve one specific constraint: the whole language has to fit in a prompt and leave room for the program. That limit helps decide which features go in. <a href="/project/#panel">How changes are reviewed&nbsp;&rarr;</a></dd>
     <dt>What does Heroes cost me?</dt>
@@ -28,7 +28,7 @@
     <dt>The compiler is written by an AI. Why should I trust it?</dt>
     <dd>Check it yourself. The compiler compiles its own source, and the compiler that comes out of that emits the same C again, byte for byte; the CI, the machines that test every change sent to the repository, builds it on every push on four platforms, checks the byte-for-byte reproduction on its two Linux machines, and runs thousands of test programs beside it. Each change to the language was reviewed by a panel of five, approved by a person, and written down with its reason and the name of whoever decided it. <a href="/project/#self-hosted">How it compiles itself&nbsp;&rarr;</a></dd>
     <dt>Which decisions are the author&rsquo;s, and which the assistant&rsquo;s?</dt>
-    <dd>Every one has a record naming who proposed it and who decided. The author approves or rejects each decision and reads every review. The assistant writes the compiler, the tests and most of the documents, under rules kept in the repository. Where a finding came from the author&rsquo;s question the record says so, and where the assistant found it the record says that instead. <a href="/about/">Who wrote this&nbsp;&rarr;</a></dd>
+    <dd>The author reads each review and decides whether to approve the proposal. The assistant writes the compiler, tests and most of the documentation. The records distinguish who proposed an idea from who checked it. <a href="/about/">Who wrote this&nbsp;&rarr;</a></dd>
     <dt>Is this site written by an AI too?</dt>
     <dd>Most of it is drafted by the assistant and edited under rules you can read in the repository. The author reads the Italian edition and authorises every publication.</dd>
   </dl>
@@ -79,7 +79,7 @@
     <dt>Does it run on a microcontroller, in the browser, on 32 bits?</dt>
     <dd>Not today. Heroes is tested on 64-bit Linux, macOS and Windows and compiles to C, so a program needs a C compiler and the C libraries it declared on the machine that runs it. The browser means WebAssembly, which cannot call native C libraries, and C libraries are what Heroes is built around. A ruling on microcontrollers is on the roadmap.</dd>
     <dt>What editor support is there?</dt>
-    <dd>A VS Code extension highlights Heroes files, runs check, build, run and test as tasks, and debugs a program through lldb, the debugger, showing Heroes values. A language server, the program an editor asks for errors as you type, is on the roadmap.</dd>
+    <dd>The VS Code extension highlights Heroes files and lets you check, build, run and test the open file. Use the lldb debugger to stop at a line and inspect values. The project also plans a language server to give editors information about Heroes code as you type.</dd>
     <dt>Where is the project going?</dt>
     <dd>The roadmap is public, one row per milestone in the order they will be taken, and most of it is done. Versions stay below 1.0.0 until a compatibility promise is written, so the language may still change between minor versions. The compiler, the tests, the reviews and the decisions are all in the open. <a href="/log/">The build log&nbsp;&rarr;</a></dd>
   </dl>

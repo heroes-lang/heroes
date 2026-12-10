@@ -55,14 +55,7 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
     Anche i tab producono un errore, con un messaggio specifico. Un rientro uniforme rende più facile confrontare due versioni dello stesso file. <code>heroes fmt</code> stampa il codice nel formato standard del linguaggio, e un file che è già in quel formato esce identico, byte per byte.
   </p>
   <p>
-    La regola è più vecchia di quanto sembri. Non l&rsquo;ha inventata Python:
-    l&rsquo;ha presa da ABC, un linguaggio didattico nato nello stesso
-    laboratorio, e lo dice Guido van Rossum in persona nella documentazione di
-    Python, dove chiama ABC <i>l&rsquo;origine di molte caratteristiche di
-    Python, compreso l&rsquo;uso dell&rsquo;indentazione per raggruppare le
-    istruzioni</i>. Heroes prende la stessa idea e la rende più rigida, perché
-    una regola con una sola grafia è una regola che un modello non può sbagliare
-    di poco: esattamente quattro spazi, mai un tab.
+    Anche Python usa l&rsquo;indentazione per raggruppare le istruzioni, un&rsquo;idea che viene da ABC. In Heroes la regola è più stretta: per ogni livello usa esattamente quattro spazi. Un tab è un errore.
   </p>
 
   <h2>La documentazione sta nei commenti</h2>

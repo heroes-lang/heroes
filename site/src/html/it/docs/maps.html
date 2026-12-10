@@ -55,7 +55,7 @@ function report(scores: {str: i64}, name: str) -&gt; str
     <figcaption>examples/gallery/10-maps.hero, righe 14&ndash;20</figcaption>
   </figure>
   <p>
-    <b><code>.must()</code></b> restituisce il valore trovato e termina il programma se la chiave manca. Qui la riga precedente ha già verificato che la chiave esiste. Usa questa forma quando hai verificato che la ricerca riesce.
+    <b><code>.must()</code></b> restituisce il valore e termina il programma se la chiave manca. Qui puoi usarla perché la riga precedente ha già verificato che la chiave esiste.
   </p>
   <figure class="example" data-src="examples/gallery/10-maps.hero" data-lines="22-26">
 <pre><code># The general way, and the only one that names the error: `match` on `.ok`/`.err`.
@@ -96,7 +96,7 @@ function table() -&gt; {str: i64}
     <figcaption>examples/adventure/world.hero, righe 80&ndash;86</figcaption>
   </figure>
   <p>
-    Questo test visita le stanze e le uscite in un ordine fisso, così l&rsquo;output resta uguale a ogni esecuzione. Anche il compilatore di Heroes ha avuto un problema simile: alcune liste seguivano l&rsquo;ordine delle mappe, e così due compilazioni dello stesso programma uscivano diverse. La correzione ha aggiunto le chiamate a <code>sort</code> mancanti. <a href="/it/project/#self-hosted">Il resoconto è nella sezione sul compilatore scritto in Heroes</a>. Il confronto tra mappe non dipende invece dall&rsquo;ordine: due mappe con le stesse coppie chiave-valore risultano uguali con <code>==</code>.
+    Nel test, ordinare le chiavi permette di stampare stanze e uscite sempre nello stesso ordine. Il <a href="/it/project/#self-hosted">compilatore</a> fa lo stesso quando deve riprodurre un file identico al precedente. Per confrontare due mappe basta invece <code>==</code>, che confronta le coppie chiave-valore indipendentemente dall&rsquo;ordine.
   </p>
 
   <h2>Tutto quanto, in esecuzione</h2>

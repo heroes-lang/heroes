@@ -64,27 +64,7 @@ function label(n: i64) -&gt; str
     Il nome di una funzione dichiarata al livello principale del file, scritto senza parentesi, è un valore che puoi passare a un&rsquo;altra funzione. Heroes <b>non ha lambda, cioè funzioni anonime</b>, né funzioni che conservano le variabili del contesto in cui sono definite. Ogni funzione ha quindi un nome e una dichiarazione che puoi leggere, testare e riutilizzare.
   </p>
   <p>
-    La loro assenza è una decisione, non un rinvio. Le funzioni anonime sono state
-    esaminate e rifiutate, e a chiudere la questione è stata una misura: sotto,
-    una funzione che si passa in giro è un solo
-    indirizzo di memoria, cioè un numero che dice dove il codice si trova, ed è
-    esattamente quello che una libreria C si aspetta di ricevere. Una funzione
-    che si portasse dietro dei valori occuperebbe diverse volte tanto. Provata
-    contro una libreria C vera, con tutti i controlli del compilatore accesi, una
-    funzione così è stata compilata senza una sola segnalazione e il programma è
-    andato in crash appena eseguito.
-  </p>
-  <p>
-    Il guadagno, misurato, era piccolo. Nel compilatore di Heroes, che è scritto
-    in Heroes e conta più di cinquantamila righe, una funzione viene passata a
-    un&rsquo;altra in meno di cinque punti. Le funzioni di una riga con un nome
-    che una lambda avrebbe cancellato sono meno di venticinque e stanno tutte nei
-    programmi d&rsquo;esempio, e più di metà dei file che le contengono sono
-    gli esempi dedicati proprio a questo, dove quelle piccole funzioni con un
-    nome sono la cosa da mostrare. Altri linguaggi costruiti con gli
-    stessi vincoli rifiutano la stessa cosa e lo scrivono nella loro
-    documentazione. È uno dei no a registro, con chi l&rsquo;ha detto e che
-    cosa lo smentirebbe: <a href="/it/why/not/#closures">i no di Heroes&nbsp;&rarr;</a>
+    Una funzione passata per nome occupa un solo indirizzo di memoria. È anche la forma che una libreria C sa chiamare. Una funzione che conservasse le variabili del contesto avrebbe bisogno di portare con sé anche quei dati. <a href="/it/why/not/#closures">Perché Heroes ha scelto questa forma&nbsp;&rarr;</a>
   </p>
   <p>
     Il tipo di una funzione si scrive <code>(function(A) -&gt; B)</code>. Le parentesi esterne sono obbligatorie: senza di esse, <code>f: function(A) -&gt; B -&gt; [B]</code> sarebbe ambiguo. Il compilatore segnala l&rsquo;errore:

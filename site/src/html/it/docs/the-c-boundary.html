@@ -223,16 +223,5 @@ the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
   </p>
 
   <footer>
-    <p>Ogni blocco di codice di questa pagina è una fetta di
-    <code>examples/gallery/08-ffi.hero</code> nel repository, tranne quello del
-    lease, che viene da <code>examples/gallery/13-lease.hero</code>, e i due
-    degli handle, che vengono da <code>examples/ledger/db/sqlite.hero</code>. Le
-    tre diagnostiche sono il primo file con <code>floor</code> scritto male sia
-    nella dichiarazione sia nella sua unica chiamata, e con un tipo di ritorno
-    cambiato, compilato come <code>ffi.hero</code>; e un programma corto che
-    dichiara le due funzioni SQLite della figura e passa la connessione,
-    ricevuta in prestito, a <code>sqlite3_close</code>, controllato come
-    <code>handles.hero</code>. Il programma fermato in uscita,
-    <code>forgetful.hero</code>, apre <code>:memory:</code> con le stesse
-    dichiarazioni e non chiama mai <code>sqlite3_close</code>.</p>
+    <p>Per provare gli esempi, apri <code>examples/gallery/08-ffi.hero</code> e <code>examples/gallery/13-lease.hero</code>. Il codice che gestisce gli handle di SQLite viene da <code>examples/ledger/db/sqlite.hero</code>. I messaggi mostrano cosa accade se cambi una dichiarazione, chiudi una connessione ricevuta in prestito o dimentichi di chiudere quella che hai aperto.</p>
   </footer>

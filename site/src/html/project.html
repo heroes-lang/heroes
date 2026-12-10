@@ -4,12 +4,12 @@
     <span class="nod">· <a href="/about/thanks/#a-new-career-in-a-new-town">a new career in a new town</a></span>
   </div>
   <p class="lede">
-    How to verify that the compiler compiles itself, how language changes are reviewed and the twenty principles printed by <code>heroes this</code>. <a href="/log/">The build log</a>, one entry for each stage of the project, has a page of its own.
+    You can rebuild the compiler on your computer and check the result. This page also explains who decides a change to Heroes and the principles behind <code>heroes this</code>. The <a href="/log/">build log</a> follows the project one stage at a time.
   </p>
 
   <h2 id="self-hosted">How to verify that it compiles itself</h2>
   <p>
-    The Heroes compiler is written in Heroes. Compiling it requires nested data, name tables, recursion, error handling and programs spread across files. It is a practical test of how the language handles a complex program.
+    The Heroes compiler is written in Heroes. To translate its own source, it has to read many files, match names to declarations and handle errors. You can put it to the test with the very code you use to build it.
   </p>
   <p>
     The repository, the project&rsquo;s archive, also contains the compiler as one generated C file. You can build it on a computer without Heroes installed. Then use the resulting compiler to translate its own source into C and compare the two files. Do it on a release, the version the project has published:
@@ -25,10 +25,10 @@ $ cmp out.c seed/heroes.c
 
 <span class="c">  over twenty megabytes of C, and more than 250,000 lines of it</span></code></pre>
   <p>
-    If the files are identical, <code>cmp</code> prints nothing. The comparison verifies that the compiler reproduces the C it was built from. The third command takes under two minutes on a MacBook Air. Anyone can repeat the test: the repository is open and the four commands are the whole of it.
+    If <code>cmp</code> exits quietly, the compiler has reproduced the C it was built from, byte for byte. The third command takes under two minutes on a MacBook Air.
   </p>
   <p>
-    Between two releases the generated C file is an earlier day&rsquo;s compiler. It builds the current one from the Heroes source, and that one reproduces itself one step later, which the project checks on every change. <code>heroes --version</code> says which one you hold: its second line is a fingerprint of the source it was built from.
+    Between releases the C file can be older than the source. In that case it takes one more build to get two identical results. The project checks this on every change. The second line of <code>heroes --version</code> identifies the source used to build your compiler.
   </p>
   <ul class="stats">
     <li><span class="n">{{modules}}+</span><span class="what">modules of Heroes</span></li>
@@ -36,19 +36,10 @@ $ cmp out.c seed/heroes.c
     <li><span class="n">0</span><span class="what">TODO, FIXME or HACK in the compiler</span></li>
     <li><span class="n">{{sittings}}+</span><span class="what">design sittings on the record</span></li>
   </ul>
-  <p>
-    Every part of the compiler is written in Heroes: reading the words and structure of the code, connecting names to declarations, checking types, creating and checking an intermediate representation of the program, managing memory, generating C, checking external libraries, reporting errors, formatting code and handling commands.
-  </p>
 
-  <h3>Errors found by compiling its own source</h3>
+  <h3>Why the order of the lines mattered</h3>
   <p>
-    The new compiler initially rejected its own source, incorrectly reporting a structure that contained itself. The investigation found defects in both the new compiler and its predecessor. One involved the underline in an error message: it covered the annotation that the test used to check its position.
-  </p>
-  <p>
-    Compiling the compiler&rsquo;s source tests many language forms in one program. Several defects had the same cause: a loop jump inside a <code>match</code> branch skipped the instruction that updated a manually maintained index.
-  </p>
-  <p>
-    The final difference between the two files was the order of the lines. Some lists were already ordered in the previous compiler; the new one needed explicit sorting, as notes in the source had warned. Maps do not guarantee an order. Adding the missing sorts made the files identical.
+    One of the last differences was easy to miss. The two compilers wrote the same lines in a different order because they read them from a map. Sorting the lines before writing them made the two files identical.
   </p>
 
   <h2 id="panel">How language changes are reviewed <span class="nod">&middot; <a href="/about/thanks/#five-years">five years</a></span></h2>
@@ -63,43 +54,43 @@ $ cmp out.c seed/heroes.c
     <li><span class="who">The historian</span><span>Has to search the web and cite dates and sources: unsourced precedent is inadmissible. It has also read the author&rsquo;s history of programming languages, and uses it to know where to look rather than as the source, because a book by this project&rsquo;s author cannot be evidence for this project. Advises without veto power.</span></li>
   </ul>
   <p>
-    The panel chooses the solution it considers strongest and most complete, then submits it to the author for approval. Work continues while confirmation is pending. If there is a more cautious alternative, it is recorded so the author can consider it. After the five verdicts a sixth reader, the completeness critic, asks what nobody listed, and more than once the solution adopted was a route no seat had proposed.
+    After the five reviews, a sixth reader looks for options nobody considered. The panel recommends the solution it considers strongest and records the alternatives. Work continues while the author decides whether to approve it or send it back.
   </p>
   <p>
-    Each review is recorded in a repository file, including the material examined, the verdicts and any vetoes. There are more than a hundred and fifty reviews. Every language change requires this review process. What the panel refused, and who said no, has a page of its own: <a href="/why/not/">what Heroes refused&nbsp;&rarr;</a>
+    Each review in the repository includes the proposal, the verdicts and any vetoes. You can read <a href="/why/not/">what Heroes turned down</a> and why.
   </p>
 
   <h2 id="zen">Twenty lines</h2>
   <p>
-    <code>heroes this</code> prints these principles, which are included in the compiler. They are reproduced here as the command prints them.
+    Run <code>heroes this</code> to read the Zen in your terminal.
   </p>
   <pre><code>The Zen of Heroes
 
  1. This language begins with a tribute to David Bowie.
- 2. It is made for language models; people can read it too.
- 3. A model may have read everything; each page must still explain itself.
+ 2. Design for the model that writes the code and the person who reads it.
+ 3. Each page should make sense to a reader who starts there.
  4. What the eye can see is all there is: sound and vision.
- 5. There is one way to say each thing; every program sings in the same voice.
+ 5. One way to write each thing is enough.
  6. That way may not be obvious at first; the Starman already knows it.
- 7. The semantics are familiar; the syntax is new.
- 8. Turn and face the strange: every strange choice here is deliberate.
- 9. Nothing changes behind your back; every change signs its name.
-10. Every plausible mistake must become a compile error before the program runs.
-11. Unless you mark the gap with ???: an honest hole beats a confident guess.
-12. A compile-time error is an answer; a runtime error is an ambush.
-13. An error should tell you how to fix the program. Anything less is a complaint.
-14. Repeating a word is cheap; forgetting one can cost the whole program.
-15. The specification stays small under pressure; every word must earn its place.
-16. Crashes and leaks are bugs. Ashes to ashes: what Heroes takes, it returns.
+ 7. The spelling is new. The ideas should feel familiar.
+ 8. Turn and face the strange. Every unfamiliar choice needs a reason.
+ 9. You should be able to point to the line that changes a value.
+10. Catch every plausible mistake a model might make before the program runs.
+11. If you know a piece is missing, mark the gap with ???.
+12. A compiler error reaches the writer. A running program can fail in someone else's hands.
+13. An error message should tell you what to change.
+14. Repeat a name when it makes clear which argument is which.
+15. Leave room in the prompt for the program.
+16. Ashes to ashes. Crashes and memory leaks are bugs.
 17. When pretty code and safe code disagree, safe code wins.
-18. There is no standard library to obey; there is a Rebel to call, or not.
+18. Use Rebel when you need a library. Heroes can stand on its own.
 19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.
 20. We can be heroes, just for one day.</code></pre>
   <p>
-    Line 10 states the thesis, line 18 the initial constraint, line 19 what that constraint costs at the border with C, and line 17 the priority when two principles conflict. <a href="/why/">Why the language is built this way&nbsp;&rarr;</a>
+    On line 11, <code>???</code> is Heroes code. You can leave part of a program unfinished and ask the compiler which type belongs there. Read about <a href="/why/">the design choices behind these principles</a>.
   </p>
 
-  <h2 id="chain">What is built, and what is next</h2>
+  <h2 id="chain">What’s ready and what comes next</h2>
   {{chain}}
   <p>
     How it got here, one stage at a time, newest first: <a href="/log/">the build log&nbsp;&rarr;</a>
@@ -112,6 +103,6 @@ $ cmp out.c seed/heroes.c
 
   <footer>
     <p>
-    The continuous integration system, which runs the automated checks, executes the second command, the build from the C file, on all four platforms, Linux on two different processor families, macOS and Windows, whenever compiler changes are submitted. The last two commands run only on Linux: they check that the compiler reproduces its own C, which is the same everywhere. Decisions, reviews and measurements are in the <a href="https://github.com/heroes-lang/heroes">repository</a>, open to read.
+    On every compiler change, the tests run the second command on all four platforms (Linux on two processor families, macOS and Windows). The last two commands compare the C files and run only on Linux. Results, decisions and measurements are in the <a href="https://github.com/heroes-lang/heroes">repository</a>.
   </p>
   </footer>

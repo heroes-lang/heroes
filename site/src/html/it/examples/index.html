@@ -1,47 +1,19 @@
   <div class="page-head">
     <h1 class="page">Esempi</h1>
   </div>
-  <p class="lede">Tutti i programmi di esempio, con il codice, il comando per
-  eseguirli e, quando c&rsquo;è, il risultato che i test verificano.</p>
+  <p class="lede">Scegli un esempio per leggere il codice, provarlo e confrontare il risultato con quello atteso, quando disponibile.</p>
   <p>
-    Le applicazioni scritte con Rebel hanno anche un catalogo loro, con lo
-    strumento a cui somiglia ognuna: <a href="/it/rebel/apps/">le
-    applicazioni</a>.
+    Se cerchi un&rsquo;applicazione simile a uno strumento che usi già, sfoglia il <a href="/it/rebel/apps/">catalogo di Rebel</a>.
   </p>
 
   <p>
-    Il sito legge il codice dai file del progetto. Gli esempi dei gruppi tra il
-    primo e quelli scritti con Rebel sono anche i programmi con cui si verifica
-    il compilatore: a ogni modifica i test li compilano e li eseguono in tre
-    configurazioni. Quando un programma ha un risultato atteso, la pagina lo
-    mostra sotto il comando e i test lo confrontano byte per byte con quello
-    che il programma stampa. Se manca una libreria C necessaria, i test
-    saltano l&rsquo;esempio.
+    Per cominciare, segui in ordine il primo gruppo. Ogni pagina introduce un&rsquo;idea e mostra il sorgente. I test controllano anche la formattazione e, per i programmi completi, confrontano l&rsquo;output con quello registrato.
   </p>
   <p>
-    Comincia dal primo gruppo, da leggere in ordine: ogni esempio spiega un
-    aspetto del linguaggio. Questi file vengono controllati dal compilatore,
-    e quelli finiti i test li eseguono e ne confrontano l&rsquo;output con quello
-    registrato accanto; le loro pagine mostrano solo il programma. Nei gruppi successivi
-    trovi programmi più completi, tra cui un lettore di JSON, un interprete per
-    un piccolo linguaggio, un registro contabile in SQLite e calcoli con
-    raylib, una libreria grafica.
+    Gli altri gruppi in <code>examples/</code> comprendono un lettore JSON, un interprete, un registro contabile in SQLite e calcoli con la libreria grafica raylib. A ogni modifica i test compilano ed eseguono questi programmi in tre configurazioni, saltando quelli per cui manca una libreria C. Se c&rsquo;è un risultato atteso, lo trovi sotto il comando.
   </p>
   <p>
-    Gli esempi formano due insiemi, tenuti separati perché un nome dell&rsquo;uno
-    non si possa scambiare per un nome dell&rsquo;altro. Tutti i programmi prima
-    dei gruppi scritti con Rebel stanno in <code>examples/</code> e non usano
-    nessuna libreria: dove servirebbe una funzione che una libreria darebbe,
-    la scrivono da sé. Gli ultimi tre gruppi,
-    <code>rebel/examples/</code>, contengono programmi scritti con
-    <a href="/it/rebel/">Rebel</a>, la libreria che questo progetto scrive,
-    ognuno con un nome sotto <code>rebel/</code> e ognuno un progetto con il
-    proprio catalogo. Gli strumenti e i servizi sono programmi che qualcuno
-    userebbe davvero, ognuno registrato mentre esegue una sessione
-    prestabilita che non raggiunge niente fuori dalla macchina. I gemelli sono
-    programmi di <code>examples/</code> riscritti con Rebel, che stampano byte
-    per byte quello che stampa il loro originale, e la pagina di un gemello e
-    quella del suo originale portano l&rsquo;una all&rsquo;altra.
+    Gli ultimi tre gruppi sono in <code>rebel/examples/</code>. Ognuno di questi progetti dichiara i pacchetti di <a href="/it/rebel/">Rebel</a> che usa. Strumenti e servizi hanno una demo che puoi eseguire sul tuo computer. I «gemelli» sono due versioni dello stesso esempio, con e senza Rebel. Le pagine rimandano l&rsquo;una all&rsquo;altra, così puoi confrontare il codice a parità di risultato.
   </p>
 
   <p class="shelves">In <code>examples/</code>: <a href="#gallery">Da dove partire</a>&nbsp;&middot;

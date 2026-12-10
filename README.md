@@ -30,20 +30,16 @@
 A language for the age of agents, designed so that **every plausible mistake a
 model makes is a compile error**.
 
-Not a language that tolerates a machine writing it. Its surface is chosen so
-that the wrong program does not compile, and the diagnostic arrives with the
-repair already written. The bet is stated as a cost formula and measured rather
-than asserted; where the measurement is missing, this file says so.
+If a model forgets a case, the compiler points to the missing one. If it
+mistypes a variable name, the error can include a fix ready to apply. The
+experiment asks whether catching mistakes early saves enough rewrites to
+reduce the total number of tokens it takes to get a working program.
 
-**Who writes it.** The author decides and reads every sitting of the panel
-below; the compiler, its tests and most of these records are written by an AI
-assistant, Claude, under the rules in [`CLAUDE.md`](CLAUDE.md), which it reads
-at the start of every session. A language designed around the mistakes models
-make is built here by one, and that is part of the experiment, said on its
-first page rather than left for a reader to find.
-[The symbiosis](https://heroes-lang.org/about/symbiosis/), on the site, says
-who does what, how other machines check the machine's work, and why some of
-them must know nothing about the project.
+**Who writes it.** Giuseppe Arici reads every design review and makes the
+final decision. Claude writes the compiler, its tests and most of the project
+records, following the rules in [CLAUDE.md](CLAUDE.md). For a test of the
+specification, a fresh reader gets just the text and a programming task.
+[How the reviews work](https://heroes-lang.org/about/symbiosis/).
 Heroes tries to follow, as far as it can, the principles of
 [No AI Slop](https://www.slopmanifesto.com/), a manifesto written by the
 speakers and attendees of AIE Code Summit 2026.

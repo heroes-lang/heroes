@@ -2,15 +2,15 @@
     <h1 class="page">La specifica</h1>
   </div>
   <p class="lede">
-    La descrizione completa di Heroes, pronta da inserire nel prompt di un modello. Scarica il file da <a href="/spec.md"><code>heroes-lang.org/spec.md</code></a> oppure usa <code class="cmd">curl -L heroes-lang.org/spec.md</code>. Il pulsante sotto il blocco lo copia per intero; senza script, un clic sul blocco lo seleziona tutto. Il contenuto è identico in ogni caso.
+    Puoi dare a un modello l&rsquo;intera specifica di Heroes. Scaricala da <a href="/spec.md"><code>heroes-lang.org/spec.md</code></a> o usa <code class="cmd">curl -L heroes-lang.org/spec.md</code>. Per copiarla da questa pagina, premi il pulsante sotto il testo. Se gli script sono disattivati, un clic sul testo lo seleziona per intero.
   </p>
 
   <p>
-    La specifica definisce tutto il linguaggio: non esiste una versione più lunga. Se il compilatore si comporta diversamente, è il compilatore ad avere un difetto. Il testo resta sotto il limite di 16K token, e oggi ne misura più di {{realTokensK}}k, contati da {{realModel}}. I token sono i frammenti in cui un modello suddivide il testo. Il conteggio è quello del modello stesso, preso attraverso l&rsquo;API di conteggio dei token di Claude e registrato insieme al modello che lo ha prodotto; un test a ogni commit, cioè a ogni modifica registrata, tiene il conteggio registrato sotto il tetto e rifiuta un testo cambiato senza un nuovo conteggio. Due tokenizer distribuiti con il compilatore, gli strumenti che eseguono questa suddivisione, stampano accanto un secondo conteggio, sotto il quale quello vero non scende mai. Un testo così breve lascia nel prompt spazio per il programma da scrivere.
+    Se il compilatore si comporta diversamente da quanto prevede la specifica, il difetto è nel compilatore. Il testo resta sotto il limite di 16K token per lasciare spazio al tuo codice nel prompt. Un token è un frammento di testo che il modello legge. {{realModel}} ne conta più di {{realTokensK}}k nella specifica. Il progetto registra il nome del modello e la misura ottenuta con l&rsquo;API di Claude. A ogni modifica un test verifica il limite e richiede un nuovo conteggio se il testo è cambiato. Anche i due tokenizer inclusi nel compilatore calcolano una misura di confronto, che resta un limite inferiore per il conteggio del modello.
   </p>
   <p>
-    Quando il sito viene generato, questa pagina legge la specifica dal repository e la mostra senza modificarla. Separazioni delle tabelle, spazi e caratteri restano quelli del file originale, così puoi copiarla nel prompt senza alterarla.
+    Il sito legge il file della specifica direttamente dal repository, spazi e tabelle compresi.
   </p>
   <p>
-    La forma del documento è presa in prestito dal Report, il breve testo di riferimento che chi progetta un linguaggio pubblica, una forma che va dal Report dell&rsquo;Algol ai report di Wirth su Pascal, Modula-2 e Oberon, fino ai report dello Scheme. Quei documenti numerano le sezioni perché una regola si possa citare per numero, e il Report dell&rsquo;Algol tenne ogni numero attraverso la sua revisione. Questo fa lo stesso.
+    Le sezioni sono numerate per permetterti di citare una regola con precisione. La scelta viene dai brevi documenti con cui si presentavano linguaggi come Algol, Pascal, Modula-2, Oberon e Scheme. Il Report dell&rsquo;Algol conservò i numeri anche nella revisione successiva. Heroes segue lo stesso criterio.
   </p>

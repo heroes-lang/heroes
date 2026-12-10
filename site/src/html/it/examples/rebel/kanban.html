@@ -1,4 +1,4 @@
-<p class="tagline">Una bacheca kanban da desktop sul modello di Tauri: una pagina web nella vista web del sistema come interfaccia, questo programma e SQLite dietro.</p>
+<p class="tagline">Una bacheca kanban da desktop, ispirata a Tauri. La finestra mostra una pagina web e il programma salva le schede in SQLite.</p>
 
 <p>La sua interfaccia è una pagina, HTML, CSS e uno script in <code>web/</code>, mostrata nella vista web del sistema (WebKit su macOS, WebView2 su Windows, WebKitGTK su Linux), la parte di un browser che disegna una pagina, e servita dalla memoria del programma stesso a <code>app://localhost</code>, mai da una porta di rete. La sua logica è questo programma, che tiene le bacheche, le loro colonne e le loro schede in SQLite. Ogni gesto di chi la usa, una scheda aggiunta, trascinata in un&rsquo;altra colonna, modificata, una ricerca o un annullamento, è una chiamata dallo script della pagina al programma attraverso un ponte, e il programma risponde e poi avvisa la pagina che la bacheca è cambiata.</p>
 
