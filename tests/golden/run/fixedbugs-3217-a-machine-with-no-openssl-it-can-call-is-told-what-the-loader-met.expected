@@ -1,0 +1,8 @@
+where TLS loads no library, the loader's words are refused as unsupported: true
+no file opens: both libssl files are named as not opened, and none as opened: true
+the first libssl opens and holds no OpenSSL function: it is named as opened with the first function it lacks and how many, the second as not opened: true
+the first libssl does not open and the second opens and lacks a function: each is told as it was met: true
+a libssl opens and its libcrypto does not: the one is named as opened, the other as not, and the function the first lacks: true
+a pair that lacks a function is passed over for the next, where that one holds them all: true
+the loader's own pairs give words exactly where TLS is not ready, and a connection says those words: true
+an empty name is refused and never opened: true

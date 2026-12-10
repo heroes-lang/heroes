@@ -1,0 +1,219 @@
+# Defect 3217 (2026-12-09, M-delivered-toolchain's opening, measurement C3
+# for panel 270): on Linux the TLS member answered `HERO_TLS_UNSUPPORTED`
+# with *this machine has no OpenSSL 3: libssl.so.3 could not be opened*
+# wherever its loader found no OpenSSL it could call, a `libssl.so.3` that
+# opened and held no OpenSSL function among them, and the words never named
+# `libssl.so.4`, which the loader tries too. Measured in `heroes-linux-arm64`
+# on 2026-12-10 with a probe that dials TLS: the same words in five shapes
+# (no libssl, an empty `libssl.so.3` first on `LD_LIBRARY_PATH`, an empty
+# `libssl.so.4` alone, an empty `libssl.so.3` with no `libcrypto.so.3`, and
+# the machine's pair given as version 4 behind an empty `libssl.so.3`, which
+# the loader never reached). The loader now tries each pair in turn, the
+# next where one lacks a function, and its words say what it met at each:
+# which file did not open and the system's words for why, which opened, the
+# first function found in neither file of the pair, and how many were.
+#
+# The program asks the loader's words of pairs it names
+# (`hero_tls_load_words`), so every shape is judged with no library planted
+# on the system's path, and holds each to the truth. Where the member loads
+# no library, macOS and Windows, it holds the answer to say so, and the
+# other lines hold by that. It rests on one premise about the world, said so
+# it can be found: every Linux leg's C library is glibc, whose `libc.so.6`
+# and `libm.so.6` open everywhere and hold no OpenSSL function; on a leg
+# where that is false the lines naming them read false and print the words.
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    function hero_stream_close(s: Stream consumes) -> i64
+
+extern "hero_tls.h" layer
+    constant HERO_TLS_INVALID: i64
+    constant HERO_TLS_UNSUPPORTED: i64
+    function hero_tls_available() -> i64
+    function hero_tls_last_error() -> i64
+    function hero_tls_connect(host: cstr lent, port: i64, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64) -> Stream acquires hero_stream_close
+    function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
+    function hero_tls_load_words(ssl_first: cstr lent, crypto_first: cstr lent, ssl_second: cstr lent, crypto_second: cstr lent, @buffer: [u8] counted_by count lent, count: u64) -> i64
+
+# Names no machine holds a library of.
+constant NO_SSL_3: str
+    "libheroes-none-3217.so.3"
+
+constant NO_SSL_4: str
+    "libheroes-none-3217.so.4"
+
+constant NO_CRYPTO_3: str
+    "libheroes-none-3217-crypto.so.3"
+
+constant NO_CRYPTO_4: str
+    "libheroes-none-3217-crypto.so.4"
+
+# Two libraries every Linux leg opens and that hold no OpenSSL function
+# (the premise above).
+constant OPENS: str
+    "libc.so.6"
+
+constant OPENS_TOO: str
+    "libm.so.6"
+
+# The bytes of words the member writes, past its 639.
+constant ROOM: i64
+    1024
+
+# What the loader would say of two pairs: the answer, the words, and the
+# last error the call left.
+record Said
+    n: i64
+    words: str
+    error: i64
+
+function main()
+    none = said(ssl_first: NO_SSL_3, crypto_first: NO_CRYPTO_3, ssl_second: NO_SSL_4, crypto_second: NO_CRYPTO_4)
+    loads = none.n >= 0
+    line(
+        label: "where TLS loads no library, the loader's words are refused as unsupported",
+        held: loads || none.error == HERO_TLS_UNSUPPORTED,
+        words: none.words
+    )
+    line(
+        label: "no file opens: both libssl files are named as not opened, and none as opened",
+        held: !loads || holds(text: none.words, part: NO_SSL_3 + " could not be opened") && holds(text: none.words, part: NO_SSL_4 + " could not be opened") && !opened(none.words),
+        words: none.words
+    )
+    first = said(ssl_first: OPENS, crypto_first: OPENS_TOO, ssl_second: NO_SSL_4, crypto_second: NO_CRYPTO_4)
+    line(
+        label: "the first libssl opens and holds no OpenSSL function: it is named as opened with the first function it lacks and how many, the second as not opened",
+        held: !loads || holds(text: first.words, part: OPENS + " opened, and neither it nor " + OPENS_TOO + " has TLS_client_method (") && holds(text: first.words, part: " functions this layer calls are missing)") && holds(text: first.words, part: NO_SSL_4 + " could not be opened") && !holds(text: first.words, part: OPENS + " could not"),
+        words: first.words
+    )
+    second = said(ssl_first: NO_SSL_3, crypto_first: NO_CRYPTO_3, ssl_second: OPENS, crypto_second: OPENS_TOO)
+    line(
+        label: "the first libssl does not open and the second opens and lacks a function: each is told as it was met",
+        held: !loads || holds(text: second.words, part: NO_SSL_3 + " could not be opened") && holds(text: second.words, part: OPENS + " opened, and neither it nor " + OPENS_TOO + " has TLS_client_method ("),
+        words: second.words
+    )
+    alone = said(ssl_first: OPENS, crypto_first: NO_CRYPTO_3, ssl_second: NO_SSL_4, crypto_second: NO_CRYPTO_4)
+    line(
+        label: "a libssl opens and its libcrypto does not: the one is named as opened, the other as not, and the function the first lacks",
+        held: !loads || holds(text: alone.words, part: OPENS + " opened and " + NO_CRYPTO_3 + " could not be") && holds(text: alone.words, part: ", and " + OPENS + " has no TLS_client_method ("),
+        words: alone.words
+    )
+    three = said(
+        ssl_first: "libssl.so.3",
+        crypto_first: "libcrypto.so.3",
+        ssl_second: "libssl.so.3",
+        crypto_second: "libcrypto.so.3"
+    )
+    over = said(ssl_first: OPENS, crypto_first: OPENS_TOO, ssl_second: "libssl.so.3", crypto_second: "libcrypto.so.3")
+    line(
+        label: "a pair that lacks a function is passed over for the next, where that one holds them all",
+        held: !loads || three.n != 0 || over.n == 0,
+        words: over.words
+    )
+    own = said(
+        ssl_first: "libssl.so.3",
+        crypto_first: "libcrypto.so.3",
+        ssl_second: "libssl.so.4",
+        crypto_second: "libcrypto.so.4"
+    )
+    ready = hero_tls_available() == 1
+    told: str @= ""
+
+    if !ready
+        told @ connection_words()
+    line(
+        label: "the loader's own pairs give words exactly where TLS is not ready, and a connection says those words",
+        held: !loads || ready && own.n == 0 || !ready && own.n > 0 && told == own.words,
+        words: own.words + " | " + told
+    )
+    empty = said(ssl_first: "", crypto_first: OPENS_TOO, ssl_second: NO_SSL_4, crypto_second: NO_CRYPTO_4)
+    line(
+        label: "an empty name is refused and never opened",
+        held: empty.n == -1 && (!loads || empty.error == HERO_TLS_INVALID),
+        words: empty.words
+    )
+
+# One line: what it holds and whether it held, the words after it where it
+# did not, so a red leg says what its loader met; no byte of them is pinned.
+function line(label: str, held: bool, words: str)
+    print(f"{label}: {held}")
+
+    if !held
+        print(f"  the words were: {words}")
+
+# The loader's words of the two pairs named.
+function said(ssl_first: str, crypto_first: str, ssl_second: str, crypto_second: str) -> Said
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_tls_load_words(
+        ssl_first: ssl_first.cstr(),
+        crypto_first: crypto_first.cstr(),
+        ssl_second: ssl_second.cstr(),
+        crypto_second: crypto_second.cstr(),
+        @buffer,
+        count: 1024
+    )
+    error = hero_tls_last_error()
+
+    return Said(n: n, words: text_of(buffer, n: n), error: error)
+
+# The words of a TLS connection the member refuses before it dials, "" where
+# it was made.
+function connection_words() -> str
+    roots: [u8] @= []
+    s = hero_tls_connect(
+        host: "localhost".cstr(),
+        port: 443,
+        ms: 1000,
+        @roots,
+        roots_count: 0,
+        protocols: "".cstr(),
+        checks: 1
+    )
+
+    if s != nullptr
+        _ = hero_stream_close(s)
+        return ""
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_tls_last_message(@buffer, count: 1024)
+    return text_of(buffer, n: n)
+
+# Whether the words tell some file as opened.
+function opened(words: str) -> bool
+    return holds(text: words, part: " opened,") || holds(text: words, part: " opened and ")
+
+# `n` zero bytes.
+function zeros(n: i64) -> [u8]
+    out: [u8] @= []
+
+    while out.len() < n
+        out @ out.push(0)
+
+    return out
+
+# The first `n` bytes of `buffer` as text, "" where `n` is outside it.
+function text_of(buffer: [u8], n: i64) -> str
+    if n <= 0 || n > buffer.len()
+        return ""
+    return buffer.slice(from: 0, to: n).validated_bytes().default("")
+
+# Whether `part` stands anywhere in `text`, its bytes compared, so no
+# character is split.
+function holds(text: str, part: str) -> bool
+    at: i64 @= 0
+
+    while at + part.len() <= text.len()
+        if holds_at(text: text, part: part, at: at)
+            return true
+        at @ at + 1
+
+    return false
+
+# Whether `part`'s bytes stand in `text` from `at`.
+function holds_at(text: str, part: str, at: i64) -> bool
+    i: i64 @= 0
+
+    while i < part.len()
+        if text[at + i] != part[i]
+            return false
+        i @ i + 1
+
+    return true

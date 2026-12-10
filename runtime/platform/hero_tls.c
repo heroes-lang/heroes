@@ -1702,6 +1702,18 @@ static bool hero_tls_arm_ready(void) {
     return true;
 }
 
+/* No library is loaded here: SChannel is the system's own (defect 3217). */
+int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, const char *ssl_second, const char *crypto_second, void *buffer, uint64_t count) {
+    (void)ssl_first;
+    (void)crypto_first;
+    (void)ssl_second;
+    (void)crypto_second;
+    (void)buffer;
+    (void)count;
+    hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member loads no library on Windows, whose TLS is SChannel, the system's own");
+    return -1;
+}
+
 /* Windows' words for `code`, after `what`, as UTF-8. */
 static void hero_tls_win_said(int64_t kind, DWORD code, const char *what) {
     wchar_t wide[400];
@@ -2695,10 +2707,24 @@ static size_t hero_tls_engine_protocol(hero_tls_engine *e, char *buffer, size_t 
  * kept across 3.x under the one `libssl.so.3`), and the first call that
  * needs TLS opens `libssl.so.3` and `libcrypto.so.3` once, `RTLD_LOCAL` so
  * nothing of theirs takes another library's name, and finds every function
- * by `dlsym`. One missing is the library missing: then every call answers
- * `HERO_TLS_UNSUPPORTED`, and none of the functions is ever called. The
- * library is never closed, so no pointer outlives it. A weak symbol was the
- * other route, and it would have linked the program to `libssl` anyway.
+ * by `dlsym`; where that pair does not open or lacks a function, it tries
+ * `libssl.so.4` with `libcrypto.so.4` the same way. A pair that lacks one is
+ * no library this engine can call: where neither pair holds them all, every
+ * call answers `HERO_TLS_UNSUPPORTED`, and none of the functions is ever
+ * called. A library opened is never closed, so no pointer outlives it. A
+ * weak symbol was the other route, and it would have linked the program to
+ * `libssl` anyway.
+ *
+ * **THE WORDS SAY WHAT THE LOADER MET, PAIR BY PAIR** (defect 3217,
+ * 2026-12-10): which file did not open and the system's words for why,
+ * which opened, and the first function found in neither of a pair's files,
+ * with how many of the functions this engine calls were missing. Until then
+ * every shape was told *this machine has no OpenSSL 3: libssl.so.3 could not
+ * be opened*, a `libssl.so.3` that opened and held no OpenSSL function
+ * among them (the defect's reproducer, `debian:trixie-slim`, 2026-12-09),
+ * and `libssl.so.4` was named in no shape. `hero_tls_load_words` hands the
+ * same loader two pairs of names a program gives, so a case judges the
+ * words of every shape with no library planted on the system's path.
  * ========================================================================== */
 #if !defined(_WIN32) && !defined(__APPLE__)
 
@@ -2787,10 +2813,89 @@ typedef struct hero_tls_openssl {
 } hero_tls_openssl;
 
 /* The functions, found once by `hero_tls_load` under `hero_tls_once`, and
- * read only after it: whether they were all found. */
+ * read only after it: whether they were all found, and where they were not,
+ * the words every call says (defect 3217). */
 static hero_tls_openssl hero_tls_ssl;
 static bool hero_tls_ssl_found;
+static char hero_tls_unready[HERO_TLS_WORDS_MOST];
 static pthread_once_t hero_tls_once = PTHREAD_ONCE_INIT;
+
+/* The pairs of files the loader tries, `libssl.so.N` with `libcrypto.so.N`. */
+#define HERO_TLS_PAIRS ((size_t)2)
+
+/* Every function this engine calls, by name, with its slot in
+ * `hero_tls_openssl`. The order is the order they are looked for, so the
+ * first a pair lacks is the first of this list it lacks. */
+typedef struct hero_tls_function {
+    const char *name;
+    size_t offset;
+    size_t size;
+} hero_tls_function;
+
+#define HERO_TLS_FUNCTION(name) {#name, offsetof(hero_tls_openssl, name), sizeof((hero_tls_openssl *)NULL)->name}
+
+static const hero_tls_function hero_tls_functions[] = {
+    HERO_TLS_FUNCTION(TLS_client_method),
+    HERO_TLS_FUNCTION(TLS_server_method),
+    HERO_TLS_FUNCTION(SSL_CTX_new),
+    HERO_TLS_FUNCTION(SSL_CTX_free),
+    HERO_TLS_FUNCTION(SSL_CTX_ctrl),
+    HERO_TLS_FUNCTION(SSL_CTX_set_default_verify_paths),
+    HERO_TLS_FUNCTION(SSL_CTX_set_verify),
+    HERO_TLS_FUNCTION(SSL_CTX_get_cert_store),
+    HERO_TLS_FUNCTION(SSL_CTX_set_alpn_protos),
+    HERO_TLS_FUNCTION(SSL_CTX_set_alpn_select_cb),
+    HERO_TLS_FUNCTION(SSL_CTX_use_certificate),
+    HERO_TLS_FUNCTION(SSL_CTX_use_PrivateKey),
+    HERO_TLS_FUNCTION(SSL_CTX_check_private_key),
+    HERO_TLS_FUNCTION(SSL_new),
+    HERO_TLS_FUNCTION(SSL_free),
+    HERO_TLS_FUNCTION(SSL_set_connect_state),
+    HERO_TLS_FUNCTION(SSL_set_accept_state),
+    HERO_TLS_FUNCTION(SSL_set_bio),
+    HERO_TLS_FUNCTION(SSL_do_handshake),
+    HERO_TLS_FUNCTION(SSL_read),
+    HERO_TLS_FUNCTION(SSL_write),
+    HERO_TLS_FUNCTION(SSL_shutdown),
+    HERO_TLS_FUNCTION(SSL_get_error),
+    HERO_TLS_FUNCTION(SSL_set1_host),
+    HERO_TLS_FUNCTION(SSL_ctrl),
+    HERO_TLS_FUNCTION(SSL_get_verify_result),
+    HERO_TLS_FUNCTION(SSL_version),
+    HERO_TLS_FUNCTION(SSL_get0_alpn_selected),
+    HERO_TLS_FUNCTION(SSL_get0_param),
+    HERO_TLS_FUNCTION(X509_VERIFY_PARAM_set1_ip_asc),
+    HERO_TLS_FUNCTION(BIO_s_mem),
+    HERO_TLS_FUNCTION(BIO_new),
+    HERO_TLS_FUNCTION(BIO_read),
+    HERO_TLS_FUNCTION(BIO_write),
+    HERO_TLS_FUNCTION(BIO_ctrl),
+    HERO_TLS_FUNCTION(BIO_free),
+    HERO_TLS_FUNCTION(d2i_X509),
+    HERO_TLS_FUNCTION(X509_free),
+    HERO_TLS_FUNCTION(d2i_AutoPrivateKey),
+    HERO_TLS_FUNCTION(EVP_PKEY_free),
+    HERO_TLS_FUNCTION(X509_STORE_add_cert),
+    HERO_TLS_FUNCTION(ERR_get_error),
+    HERO_TLS_FUNCTION(ERR_error_string_n),
+    HERO_TLS_FUNCTION(ERR_clear_error),
+    HERO_TLS_FUNCTION(X509_verify_cert_error_string),
+};
+#define HERO_TLS_FUNCTIONS (sizeof hero_tls_functions / sizeof hero_tls_functions[0])
+
+/* What the loader met at one pair: whether each file opened, the system's
+ * words where one did not, and the first function found in neither, with
+ * how many were. */
+typedef struct hero_tls_tried {
+    const char *ssl;
+    const char *crypto;
+    bool ssl_opened;
+    bool crypto_opened;
+    char ssl_refused[200];
+    char crypto_refused[200];
+    const char *missing;
+    size_t missing_count;
+} hero_tls_tried;
 
 /* One function by name into `*slot`, from `ssl` or `crypto`; false where
  * neither has it. C11 has no conversion between an object pointer and a
@@ -2809,75 +2914,189 @@ static bool hero_tls_find_function(void *ssl, void *crypto, const char *name, vo
     return true;
 }
 
-#define HERO_TLS_FIND(name) ok = ok && hero_tls_find_function(ssl, crypto, #name, &hero_tls_ssl.name, sizeof hero_tls_ssl.name)
+/* `dlerror`'s words for `name`, which did not open, into `into`, cut where
+ * a character ends: the name left out where they open with it and a colon,
+ * as glibc's do, since the words around them name it already. */
+static void hero_tls_refused(char *into, size_t room, const char *name) {
+    const char *said = dlerror();
+    size_t length = strlen(name);
 
-static void hero_tls_load(void) {
-    static const char *const ssl_names[] = { "libssl.so.3", "libssl.so.4" };
-    static const char *const crypto_names[] = { "libcrypto.so.3", "libcrypto.so.4" };
-    bool ok = true;
-    void *ssl = NULL;
-    void *crypto = NULL;
+    if (said == NULL) {
+        said = "";
+    }
+    /* `strncmp` equal means `said` holds `name`'s `length` bytes, none of
+     * them zero, so `said[length]` is read inside it, and `said[length + 1]`
+     * only where `said[length]` is no zero. */
+    if (strncmp(said, name, length) == 0 && said[length] == ':' && said[length + 1] == ' ') {
+        said += length + 2;
+    }
+    (void)hero_tls_copy_text(into, room, said);
+}
 
-    for (size_t i = 0; i < sizeof ssl_names / sizeof ssl_names[0] && ssl == NULL; i += 1) {
-        ssl = dlopen(ssl_names[i], RTLD_NOW | RTLD_LOCAL);
-        if (ssl != NULL) {
-            crypto = dlopen(crypto_names[i], RTLD_NOW | RTLD_LOCAL);
+/* One pair tried: `ssl_name` opened, then `crypto_name`, and every function
+ * looked for in the one and then the other, into `into`; answers whether
+ * all were found, `tried` holding what was met. A file opened stays open. */
+static bool hero_tls_try(const char *ssl_name, const char *crypto_name, hero_tls_openssl *into, hero_tls_tried *tried) {
+    void *ssl;
+    void *crypto;
+
+    memset(tried, 0, sizeof *tried);
+    tried->ssl = ssl_name;
+    tried->crypto = crypto_name;
+    ssl = dlopen(ssl_name, RTLD_NOW | RTLD_LOCAL);
+    if (ssl == NULL) {
+        hero_tls_refused(tried->ssl_refused, sizeof tried->ssl_refused, ssl_name);
+        return false;
+    }
+    tried->ssl_opened = true;
+    crypto = dlopen(crypto_name, RTLD_NOW | RTLD_LOCAL);
+    if (crypto == NULL) {
+        hero_tls_refused(tried->crypto_refused, sizeof tried->crypto_refused, crypto_name);
+    }
+    tried->crypto_opened = crypto != NULL;
+    for (size_t i = 0; i < HERO_TLS_FUNCTIONS; i += 1) {
+        const hero_tls_function *f = &hero_tls_functions[i];
+
+        if (!hero_tls_find_function(ssl, crypto, f->name, (char *)into + f->offset, f->size)) {
+            if (tried->missing == NULL) {
+                tried->missing = f->name;
+            }
+            tried->missing_count += 1;
         }
     }
-    if (ssl == NULL) {
+    return tried->missing == NULL;
+}
+
+/* `text` after the `*at` bytes `into` holds, as many as fit before its
+ * last byte, which stays a zero. */
+static void hero_tls_put(char *into, size_t room, size_t *at, const char *text) {
+    size_t length = strlen(text);
+
+    if (*at + 1 >= room) {
         return;
     }
-    HERO_TLS_FIND(TLS_client_method);
-    HERO_TLS_FIND(TLS_server_method);
-    HERO_TLS_FIND(SSL_CTX_new);
-    HERO_TLS_FIND(SSL_CTX_free);
-    HERO_TLS_FIND(SSL_CTX_ctrl);
-    HERO_TLS_FIND(SSL_CTX_set_default_verify_paths);
-    HERO_TLS_FIND(SSL_CTX_set_verify);
-    HERO_TLS_FIND(SSL_CTX_get_cert_store);
-    HERO_TLS_FIND(SSL_CTX_set_alpn_protos);
-    HERO_TLS_FIND(SSL_CTX_set_alpn_select_cb);
-    HERO_TLS_FIND(SSL_CTX_use_certificate);
-    HERO_TLS_FIND(SSL_CTX_use_PrivateKey);
-    HERO_TLS_FIND(SSL_CTX_check_private_key);
-    HERO_TLS_FIND(SSL_new);
-    HERO_TLS_FIND(SSL_free);
-    HERO_TLS_FIND(SSL_set_connect_state);
-    HERO_TLS_FIND(SSL_set_accept_state);
-    HERO_TLS_FIND(SSL_set_bio);
-    HERO_TLS_FIND(SSL_do_handshake);
-    HERO_TLS_FIND(SSL_read);
-    HERO_TLS_FIND(SSL_write);
-    HERO_TLS_FIND(SSL_shutdown);
-    HERO_TLS_FIND(SSL_get_error);
-    HERO_TLS_FIND(SSL_set1_host);
-    HERO_TLS_FIND(SSL_ctrl);
-    HERO_TLS_FIND(SSL_get_verify_result);
-    HERO_TLS_FIND(SSL_version);
-    HERO_TLS_FIND(SSL_get0_alpn_selected);
-    HERO_TLS_FIND(SSL_get0_param);
-    HERO_TLS_FIND(X509_VERIFY_PARAM_set1_ip_asc);
-    HERO_TLS_FIND(BIO_s_mem);
-    HERO_TLS_FIND(BIO_new);
-    HERO_TLS_FIND(BIO_read);
-    HERO_TLS_FIND(BIO_write);
-    HERO_TLS_FIND(BIO_ctrl);
-    HERO_TLS_FIND(BIO_free);
-    HERO_TLS_FIND(d2i_X509);
-    HERO_TLS_FIND(X509_free);
-    HERO_TLS_FIND(d2i_AutoPrivateKey);
-    HERO_TLS_FIND(EVP_PKEY_free);
-    HERO_TLS_FIND(X509_STORE_add_cert);
-    HERO_TLS_FIND(ERR_get_error);
-    HERO_TLS_FIND(ERR_error_string_n);
-    HERO_TLS_FIND(ERR_clear_error);
-    HERO_TLS_FIND(X509_verify_cert_error_string);
-    hero_tls_ssl_found = ok;
+    if (length > room - 1 - *at) {
+        length = room - 1 - *at;
+    }
+    memcpy(into + *at, text, length);
+    *at += length;
+    into[*at] = '\0';
+}
+
+/* The number `n` in decimal after the `*at` bytes `into` holds. */
+static void hero_tls_put_count(char *into, size_t room, size_t *at, size_t n) {
+    char digits[24];
+
+    (void)snprintf(digits, sizeof digits, "%zu", n);
+    hero_tls_put(into, room, at, digits);
+}
+
+/* What one pair met, after the `*at` bytes `into` holds. */
+static void hero_tls_tried_put(char *into, size_t room, size_t *at, const hero_tls_tried *tried) {
+    hero_tls_put(into, room, at, tried->ssl);
+    if (!tried->ssl_opened) {
+        hero_tls_put(into, room, at, " could not be opened");
+        if (tried->ssl_refused[0] != '\0') {
+            hero_tls_put(into, room, at, ": ");
+            hero_tls_put(into, room, at, tried->ssl_refused);
+        }
+        return;
+    }
+    if (tried->crypto_opened) {
+        hero_tls_put(into, room, at, " opened, and neither it nor ");
+        hero_tls_put(into, room, at, tried->crypto);
+        hero_tls_put(into, room, at, " has ");
+    } else {
+        hero_tls_put(into, room, at, " opened and ");
+        hero_tls_put(into, room, at, tried->crypto);
+        hero_tls_put(into, room, at, " could not be");
+        if (tried->crypto_refused[0] != '\0') {
+            hero_tls_put(into, room, at, " (");
+            hero_tls_put(into, room, at, tried->crypto_refused);
+            hero_tls_put(into, room, at, ")");
+        }
+        hero_tls_put(into, room, at, ", and ");
+        hero_tls_put(into, room, at, tried->ssl);
+        hero_tls_put(into, room, at, " has no ");
+    }
+    hero_tls_put(into, room, at, tried->missing);
+    hero_tls_put(into, room, at, " (");
+    hero_tls_put_count(into, room, at, tried->missing_count);
+    hero_tls_put(into, room, at, " of the ");
+    hero_tls_put_count(into, room, at, HERO_TLS_FUNCTIONS);
+    hero_tls_put(into, room, at, tried->missing_count == 1 ? " functions this layer calls is missing)" : " functions this layer calls are missing)");
+}
+
+/* The pairs tried in order until one holds every function, its functions
+ * into `into`; answers whether one did. Where none did, `words` say what
+ * each pair met, cut where a character ends, and where one did, they are
+ * empty. */
+static bool hero_tls_load_pairs(const char *const ssl[], const char *const crypto[], hero_tls_openssl *into, char *words, size_t room) {
+    hero_tls_tried tried[HERO_TLS_PAIRS];
+    /* Room past the words kept, so a cut made here falls past the one
+     * `hero_tls_copy_text` makes at a character's end. */
+    char said[HERO_TLS_WORDS_MOST * 2];
+    size_t at = 0;
+
+    for (size_t i = 0; i < HERO_TLS_PAIRS; i += 1) {
+        hero_tls_openssl found;
+
+        memset(&found, 0, sizeof found);
+        if (hero_tls_try(ssl[i], crypto[i], &found, &tried[i])) {
+            *into = found;
+            (void)hero_tls_copy_text(words, room, "");
+            return true;
+        }
+    }
+    said[0] = '\0';
+    hero_tls_put(said, sizeof said, &at, "this machine has no OpenSSL this layer can call: ");
+    for (size_t i = 0; i < HERO_TLS_PAIRS; i += 1) {
+        if (i > 0) {
+            hero_tls_put(said, sizeof said, &at, "; ");
+        }
+        hero_tls_tried_put(said, sizeof said, &at, &tried[i]);
+    }
+    (void)hero_tls_copy_text(words, room, said);
+    return false;
+}
+
+static void hero_tls_load(void) {
+    static const char *const ssl_names[HERO_TLS_PAIRS] = {"libssl.so.3", "libssl.so.4"};
+    static const char *const crypto_names[HERO_TLS_PAIRS] = {"libcrypto.so.3", "libcrypto.so.4"};
+
+    hero_tls_ssl_found = hero_tls_load_pairs(ssl_names, crypto_names, &hero_tls_ssl, hero_tls_unready, sizeof hero_tls_unready);
 }
 
 static bool hero_tls_arm_ready(void) {
     (void)pthread_once(&hero_tls_once, hero_tls_load);
     return hero_tls_ssl_found;
+}
+
+/* Where no pair held every function, every call says what each met. */
+static void hero_tls_arm_unready_said(void) {
+    hero_tls_said(HERO_TLS_UNSUPPORTED, 0, hero_tls_unready);
+}
+
+int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, const char *ssl_second, const char *crypto_second, void *buffer, uint64_t count) {
+    const char *const ssl[HERO_TLS_PAIRS] = {ssl_first, ssl_second};
+    const char *const crypto[HERO_TLS_PAIRS] = {crypto_first, crypto_second};
+    hero_tls_openssl found;
+    char words[HERO_TLS_WORDS_MOST];
+    size_t length;
+
+    for (size_t i = 0; i < HERO_TLS_PAIRS; i += 1) {
+        if (ssl[i] == NULL || crypto[i] == NULL || ssl[i][0] == '\0' || crypto[i][0] == '\0') {
+            hero_tls_said(HERO_TLS_INVALID, 0, "a library's name was not given, or is empty");
+            return -1;
+        }
+    }
+    (void)hero_tls_load_pairs(ssl, crypto, &found, words, sizeof words);
+    length = strlen(words);
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, words, length);
+    }
+    return (int64_t)length;
 }
 
 /* OpenSSL's newest reason for the failure on this thread, as words, the
@@ -3729,16 +3948,25 @@ int64_t hero_tls_available(void) {
     return hero_tls_arm_ready() ? 1 : 0;
 }
 
+/* Whether the engine can run a connection, the words of what it lacks said
+ * where it cannot. On Linux they are what the loader met at each pair of
+ * files (defect 3217). On Windows the engine is SChannel, the system's own,
+ * which every Windows this layer runs on holds and the program links
+ * (`secur32` and `crypt32` above), so its arm is ready on every machine: the
+ * words that stood here until 2026-12-10, *SChannel is not ready on this
+ * machine*, were said by no call, and a refusal of SChannel's own is told
+ * where it is met, in Windows' words for its number (*SChannel took no
+ * credentials* among them). */
 static bool hero_tls_ready_or_said(void) {
-    if (!hero_tls_arm_ready()) {
 #if defined(_WIN32)
-        hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "SChannel is not ready on this machine");
+    return true;
 #else
-        hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this machine has no OpenSSL 3: libssl.so.3 could not be opened");
-#endif
+    if (!hero_tls_arm_ready()) {
+        hero_tls_arm_unready_said();
         return false;
     }
     return true;
+#endif
 }
 
 /* A client's settings from the call's arguments, said where refused. */
@@ -5571,6 +5799,19 @@ int64_t hero_tls_remote(hero_stream *s, void *address, uint64_t address_count, i
 
 int64_t hero_tls_available(void) {
     return 1;
+}
+
+/* No library is loaded here: Network.framework is the system's own
+ * (defect 3217). */
+int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, const char *ssl_second, const char *crypto_second, void *buffer, uint64_t count) {
+    (void)ssl_first;
+    (void)crypto_first;
+    (void)ssl_second;
+    (void)crypto_second;
+    (void)buffer;
+    (void)count;
+    hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member loads no library on macOS, whose TLS is Network.framework, the system's own");
+    return -1;
 }
 
 hero_stream *hero_tls_client(hero_stream *inner, const char *host, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {
