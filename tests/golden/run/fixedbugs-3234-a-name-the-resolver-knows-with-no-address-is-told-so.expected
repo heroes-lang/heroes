@@ -1,0 +1,5 @@
+the C library's number for a name with no address is told as one: true
+the C library's number for a name with no address of the family asked is told as one: true
+over a socket: the resolver's answer is told by a row of its own, never the last: true
+over a socket: where the resolver said the name holds no address, the words say so: true
+over TLS: the words, where this machine has a TLS library, are never the resolver's last row's: true

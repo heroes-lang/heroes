@@ -207,6 +207,30 @@ typedef int hero_net_len;
 #if defined(__APPLE__)
 #include <netinet/tcp_fsm.h>
 #endif
+/* The resolver's two answers for a name it knows and finds no address of,
+ * EAI_NODATA, none at all, and EAI_ADDRFAMILY, none of the family asked
+ * (getaddrinfo(3)). glibc's `netdb.h` declares both only under
+ * `_GNU_SOURCE` (`__USE_GNU`), which a member cannot define before its own
+ * header, and which glibc reads once, at that header's `stdint.h`; so the
+ * rows written for them were compiled out on glibc and its -5 read *the
+ * resolver failed* (defect 3234). Their numbers are written here, as that
+ * header writes them, where glibc's header names them not: -5 and -9 (glibc
+ * 2.41 in the Linux arm64 image, 2026-12-10). A premise about the C library,
+ * held where it would die by `run/fixedbugs-3234-*`, which asks glibc's own
+ * header for both under `_GNU_SOURCE` and this member which reason it gives
+ * each. Every other library keeps its own: musl declares both under the
+ * runtime's `-std=gnu11` (Alpine 3.25, the same day), Darwin both with no
+ * switch, as 7 and 1 (macOS 27.2 SDK). */
+#if defined(__GLIBC__) && !defined(EAI_NODATA)
+#define HERO_NET_EAI_NODATA (-5)
+#elif defined(EAI_NODATA)
+#define HERO_NET_EAI_NODATA EAI_NODATA
+#endif
+#if defined(__GLIBC__) && !defined(EAI_ADDRFAMILY)
+#define HERO_NET_EAI_ADDRFAMILY (-9)
+#elif defined(EAI_ADDRFAMILY)
+#define HERO_NET_EAI_ADDRFAMILY EAI_ADDRFAMILY
+#endif
 typedef int hero_net_fd;
 typedef socklen_t hero_net_len;
 #define HERO_NET_NO_FD (-1)
@@ -769,12 +793,14 @@ static const hero_reason hero_net_reasons[] = {
     {HERO_NET_WHY_NAME_UNKNOWN, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NONAME, HERO_REASON_NONE,
      "the resolver knows no such name (system error {number})"},
 #endif
-#if defined(EAI_NODATA) && (!defined(EAI_ADDRFAMILY) || EAI_NODATA != EAI_ADDRFAMILY)
-    {HERO_NET_WHY_NAME_NO_ADDRESS, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NODATA, HERO_REASON_NONE,
+    /* The two numbers glibc declares only under `_GNU_SOURCE`, named above
+     * where its header names them not (defect 3234). */
+#if defined(HERO_NET_EAI_NODATA) && (!defined(HERO_NET_EAI_ADDRFAMILY) || HERO_NET_EAI_NODATA != HERO_NET_EAI_ADDRFAMILY)
+    {HERO_NET_WHY_NAME_NO_ADDRESS, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, HERO_NET_EAI_NODATA, HERO_REASON_NONE,
      "the resolver knows the name, and it holds no address (system error {number})"},
 #endif
-#if defined(EAI_ADDRFAMILY)
-    {HERO_NET_WHY_NAME_NO_FAMILY, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_ADDRFAMILY, HERO_REASON_NONE,
+#if defined(HERO_NET_EAI_ADDRFAMILY)
+    {HERO_NET_WHY_NAME_NO_FAMILY, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, HERO_NET_EAI_ADDRFAMILY, HERO_REASON_NONE,
      "the resolver knows the name, and it holds no address of the family asked (system error {number})"},
 #endif
     {HERO_NET_WHY_NAME_AGAIN, HERO_NET_AT_NAME, HERO_NET_OTHER, true, EAI_AGAIN, HERO_REASON_NONE,
