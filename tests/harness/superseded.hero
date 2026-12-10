@@ -54,9 +54,9 @@ use strings
 constant RETIRED: str
     "**Retired "
 
-# Law 18 of the Zen, decision 9's words.
-constant LAW_18: str
-    "There is no standard library to obey; there is a Rebel to call, or not."
+# The penultimate law names Rebel and makes its use optional.
+constant REBEL_LAW: str
+    "19. Rebel is the standard library you can leave on the shelf."
 
 # CLAUDE.md § 13's line, the author's words (panel 253's spec-warden report).
 constant CONTRACT_13: str
@@ -89,12 +89,12 @@ record Home
 function homes() -> [Home]
     out: [Home] @= []
     out @ out.push(Home(path: "docs/design.md", within: "### 1.11", says: [SENTENCE]))
-    out @ out.push(Home(path: "compiler/cli/doctor.hero", within: "", says: [LAW_18]))
+    out @ out.push(Home(path: "compiler/cli/doctor.hero", within: "", says: [REBEL_LAW]))
     out @ out.push(Home(path: "README.md", within: "", says: [SENTENCE]))
     out @ out.push(Home(path: "CLAUDE.md", within: "## 13.", says: [CONTRACT_13]))
     out @ out.push(Home(path: ".claude/agents/ffi-pragmatist.md", within: "", says: [SENTENCE]))
-    out @ out.push(Home(path: "site/src/html/project.html", within: "", says: [LAW_18]))
-    out @ out.push(Home(path: "site/src/html/it/project.html", within: "", says: [LAW_18]))
+    out @ out.push(Home(path: "site/src/html/project.html", within: "", says: [REBEL_LAW]))
+    out @ out.push(Home(path: "site/src/html/it/project.html", within: "", says: [REBEL_LAW]))
 
     for page in ["start.html", "why.html", "why/not.html", "why/faq.html", "docs/packages.html"]
         out @ out.push(Home(path: "site/src/html/" + page, within: "", says: [SENTENCE]))
@@ -352,7 +352,7 @@ function retired_in(text: str) -> [str]
     return out
 
 # The founding sentence as design.md §1.11 said it before decision 9, folded,
-# and the one way law 18 goes on from it.
+# and the continuation used by the earlier version of law 18.
 constant OLD_SENTENCE: str
     "there is no standard library"
 
@@ -723,8 +723,9 @@ test "part 1 fires on a home that lacks the sentence, and passes one that wraps 
     home = Home(path: "README.md", within: "", says: [SENTENCE])
     assert missing_in(text: "Heroes imposes no\nstandard library, and offers Rebel.", home: home).len() == 0
     assert missing_in(text: "There is no standard library.", home: home).len() == 1
-    law = Home(path: "compiler/cli/doctor.hero", within: "", says: [LAW_18])
-    assert missing_in(text: "18. There is no standard library to obey; there is a Rebel to call, or not.\\n", home: law).len() == 0
+    law = Home(path: "compiler/cli/doctor.hero", within: "", says: [REBEL_LAW])
+    assert missing_in(text: "19. Rebel is the standard library you can leave on the shelf.\\n", home: law).len() == 0
+    assert missing_in(text: "18. Rebel is the standard library you can leave on the shelf.", home: law).len() == 1
     assert missing_in(text: "18. There is no standard library; C is the man who sold the world.\\n", home: law).len() == 1
 
 test "part 1 reads a home's section alone, and tells a section that is not there"
@@ -741,7 +742,7 @@ test "part 2 fires on every retired wording, English and Italian, and not on the
     assert retired_in("18. There is no standard library; C is the man who sold the world.") == ["there is no standard library; c is the man who sold the world"]
     assert retired_in("<dd>Una libreria standard non c&rsquo;è, di proposito") == ["una libreria standard non c'è"]
     assert retired_in("<span class=\"when\">Niente libreria standard</span>") == ["niente libreria standard"]
-    assert retired_in("18. There is no standard library to obey; there is a Rebel to call, or not.").len() == 0
+    assert retired_in("19. Rebel is the standard library you can leave on the shelf.").len() == 0
 
     # The examples' form, as sixteen modules wrote it, on one line and
     # wrapped across two; the sentence at a text's end; and a listed wording

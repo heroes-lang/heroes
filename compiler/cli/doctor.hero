@@ -314,20 +314,15 @@ function pad_to(text: str, width: i64) -> str
         return text
     return text + " ".repeat((width - count).to_u64().must())
 
-# The twenty laws, byte-exact — the test below pins this text verbatim,
-# so a change is deliberate in two places (CLAUDE.md §9's redundancy
-# rule, and law 14's). Python stores its
-# Zen ROT13-encoded; this one is plain text, because law 4 says what
-# the eye can see is all there is.
+# The test below pins the twenty laws byte for byte (CLAUDE.md §9).
+# Python encodes its Zen with ROT13. Heroes keeps its own in plain text.
+# At the author's request the laws stay close in length, with Bowie closing.
 #
-# Law 19 is the author's ruling of 2026-09-20, in the words they asked for:
-# robustness is a principle of the language and belongs here. It is design.md
-# §1.12 at the one place the language's own guarantees stop, the C boundary,
-# and panel 171 is where its rule was priced. The two laws about the hole
-# became one that day so the count stayed twenty, and the laws stay of a
-# length, which was the author's condition on the wording.
+# The rule about C pointers carries the author's ruling of 2026-09-20.
+# Robustness matters at the boundary of the language's guarantees too
+# (design.md §1.12, panel 171).
 function zen() -> str
-    return "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. Design for the model that writes the code and the person who reads it.\n 3. Each page should make sense to a reader who starts there.\n 4. What the eye can see is all there is: sound and vision.\n 5. One way to write each thing is enough.\n 6. That way may not be obvious at first; the Starman already knows it.\n 7. The spelling is new. The ideas should feel familiar.\n 8. Turn and face the strange. Every unfamiliar choice needs a reason.\n 9. You should be able to point to the line that changes a value.\n10. Catch every plausible mistake a model might make before the program runs.\n11. If you know a piece is missing, mark the gap with ???.\n12. A compiler error reaches the writer. A running program can fail in someone else's hands.\n13. An error message should tell you what to change.\n14. Repeat a name when it makes clear which argument is which.\n15. Leave room in the prompt for the program.\n16. Ashes to ashes. Crashes and memory leaks are bugs.\n17. When pretty code and safe code disagree, safe code wins.\n18. Use Rebel when you need a library. Heroes can stand on its own.\n19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.\n20. We can be heroes, just for one day.\n"
+    return "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. Code written by a model should be easy for us to read.\n 3. Any page can be the first. Make it stand on its own.\n 4. A short spec leaves room in the prompt for the program.\n 5. The spelling is new. The ideas should feel familiar.\n 6. Turn and face the strange. Every odd choice needs a reason.\n 7. Each idea deserves one clear way to write it down.\n 8. It may take a second look, unless you're the Starman.\n 9. Sound and vision. What you see on the page is what runs.\n10. If a call changes its argument, the call should say so.\n11. A repeated name is cheaper than two swapped arguments.\n12. Make every plausible model mistake a compile error.\n13. Write ??? for the part you haven't worked out yet.\n14. Let the compiler find the bug before your users do.\n15. An error message should tell you what to change.\n16. Ashes to ashes. Crashes and memory leaks are bugs.\n17. Never crashing in the same car. Assume C may keep a pointer.\n18. When pretty code and safe code disagree, safe code wins.\n19. Rebel is the standard library you can leave on the shelf.\n20. We can be heroes, just for one day.\n"
 
 function run_this() -> cli_table.Exit
     io.print_artifact(text: zen())
@@ -372,7 +367,7 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     assert got[8 + swift].detail == "build/ writable"
 
     # The Zen: twenty laws, pinned byte for byte.
-    expected = "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. Design for the model that writes the code and the person who reads it.\n 3. Each page should make sense to a reader who starts there.\n 4. What the eye can see is all there is: sound and vision.\n 5. One way to write each thing is enough.\n 6. That way may not be obvious at first; the Starman already knows it.\n 7. The spelling is new. The ideas should feel familiar.\n 8. Turn and face the strange. Every unfamiliar choice needs a reason.\n 9. You should be able to point to the line that changes a value.\n10. Catch every plausible mistake a model might make before the program runs.\n11. If you know a piece is missing, mark the gap with ???.\n12. A compiler error reaches the writer. A running program can fail in someone else's hands.\n13. An error message should tell you what to change.\n14. Repeat a name when it makes clear which argument is which.\n15. Leave room in the prompt for the program.\n16. Ashes to ashes. Crashes and memory leaks are bugs.\n17. When pretty code and safe code disagree, safe code wins.\n18. Use Rebel when you need a library. Heroes can stand on its own.\n19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.\n20. We can be heroes, just for one day.\n"
+    expected = "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. Code written by a model should be easy for us to read.\n 3. Any page can be the first. Make it stand on its own.\n 4. A short spec leaves room in the prompt for the program.\n 5. The spelling is new. The ideas should feel familiar.\n 6. Turn and face the strange. Every odd choice needs a reason.\n 7. Each idea deserves one clear way to write it down.\n 8. It may take a second look, unless you're the Starman.\n 9. Sound and vision. What you see on the page is what runs.\n10. If a call changes its argument, the call should say so.\n11. A repeated name is cheaper than two swapped arguments.\n12. Make every plausible model mistake a compile error.\n13. Write ??? for the part you haven't worked out yet.\n14. Let the compiler find the bug before your users do.\n15. An error message should tell you what to change.\n16. Ashes to ashes. Crashes and memory leaks are bugs.\n17. Never crashing in the same car. Assume C may keep a pointer.\n18. When pretty code and safe code disagree, safe code wins.\n19. Rebel is the standard library you can leave on the shelf.\n20. We can be heroes, just for one day.\n"
     assert zen() == expected
     assert run_this() == .ok_exit
 

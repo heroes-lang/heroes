@@ -67,27 +67,27 @@ $ cmp out.c seed/heroes.c
   <pre lang="en"><code>The Zen of Heroes
 
  1. This language begins with a tribute to David Bowie.
- 2. Design for the model that writes the code and the person who reads it.
- 3. Each page should make sense to a reader who starts there.
- 4. What the eye can see is all there is: sound and vision.
- 5. One way to write each thing is enough.
- 6. That way may not be obvious at first; the Starman already knows it.
- 7. The spelling is new. The ideas should feel familiar.
- 8. Turn and face the strange. Every unfamiliar choice needs a reason.
- 9. You should be able to point to the line that changes a value.
-10. Catch every plausible mistake a model might make before the program runs.
-11. If you know a piece is missing, mark the gap with ???.
-12. A compiler error reaches the writer. A running program can fail in someone else's hands.
-13. An error message should tell you what to change.
-14. Repeat a name when it makes clear which argument is which.
-15. Leave room in the prompt for the program.
+ 2. Code written by a model should be easy for us to read.
+ 3. Any page can be the first. Make it stand on its own.
+ 4. A short spec leaves room in the prompt for the program.
+ 5. The spelling is new. The ideas should feel familiar.
+ 6. Turn and face the strange. Every odd choice needs a reason.
+ 7. Each idea deserves one clear way to write it down.
+ 8. It may take a second look, unless you're the Starman.
+ 9. Sound and vision. What you see on the page is what runs.
+10. If a call changes its argument, the call should say so.
+11. A repeated name is cheaper than two swapped arguments.
+12. Make every plausible model mistake a compile error.
+13. Write ??? for the part you haven't worked out yet.
+14. Let the compiler find the bug before your users do.
+15. An error message should tell you what to change.
 16. Ashes to ashes. Crashes and memory leaks are bugs.
-17. When pretty code and safe code disagree, safe code wins.
-18. Use Rebel when you need a library. Heroes can stand on its own.
-19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.
+17. Never crashing in the same car. Assume C may keep a pointer.
+18. When pretty code and safe code disagree, safe code wins.
+19. Rebel is the standard library you can leave on the shelf.
 20. We can be heroes, just for one day.</code></pre>
   <p>
-    Alla riga 11, <code>???</code> è codice Heroes: puoi lasciare un punto in sospeso e chiedere al compilatore che tipo di valore si aspetta. Le <a href="/it/why/">scelte del linguaggio</a> raccontano da dove vengono questi principi.
+    Alla riga 13, <code>???</code> è codice Heroes. Puoi lasciare un punto in sospeso e chiedere al compilatore che tipo di valore si aspetta. Le <a href="/it/why/">scelte del linguaggio</a> raccontano da dove vengono questi principi.
   </p>
 
   <h2 id="chain">A che punto è il progetto</h2>
