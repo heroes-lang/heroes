@@ -21,8 +21,24 @@
 # decide whether a text compiles at all; the warnings a build turns into
 # errors are the layer's own compile's to judge, which the compiler's tests
 # make of every member on every leg (`cli/layer.hero`'s archives).
+#
+# **AND ON DARWIN, EVERY APPLE ARM AT THE OLDEST macOS APPLE SILICON RUNS**
+# (defect 3219, panel 270's R1, seventh condition). A call of a macOS newer
+# than the one a program is built for is a weak import, NULL on a system
+# without it, and clang only warns of it: `hero_tls.c` called macOS 15.5's
+# `sec_protocol_metadata_copy_negotiated_protocol` on every handshake with no
+# guard, so a TLS program built with `MACOSX_DEPLOYMENT_TARGET` below 15.5,
+# which reaches clang through `heroes build`, linked at exit 0 and would call
+# through NULL on macOS 11 to 15.4 (inferred from the import, no older macOS
+# at hand). So each member whose text names `__APPLE__` is compiled again at
+# 11.0, the first macOS on arm64, with every unguarded call of a later one an
+# error, red on any member refused and never a skip on Darwin. It decides no
+# floor, which panel 270 leaves to the platforms' step: 11.0 asks every call
+# a floor could make a weak import. Measured the day it was written: 32
+# members, 31 clean and `hero_tls.c` refused at its one call.
 
 use floors
+use platform_name
 use report
 use shell
 use strings
@@ -33,6 +49,15 @@ constant WORDS: [str]
         "-D_USE_MATH_DEFINES"
         "-D_CRT_SECURE_NO_WARNINGS"
         "-fsyntax-only"
+    ]
+
+# The words that compile an Apple arm for macOS 11.0 with every call of a
+# later macOS that no `__builtin_available` guards refused, after `WORDS`.
+constant AVAILABILITY: [str]
+    [
+        "-mmacosx-version-min=11.0"
+        "-Werror=unguarded-availability-new"
+        "-Werror=unguarded-availability"
     ]
 
 # Every member of the layer under `layer` among `sources`, each compiled
@@ -82,6 +107,93 @@ function keep_compiles(@r: report.Report, scratch: str, sources: [str], runtime:
         what: "members of the platform layer compiled"
     )
 
+# On a machine whose clang compiles for Darwin, every member of the layer under
+# `layer` among `sources` whose text names `__APPLE__` compiled alone at macOS
+# 11.0 with `AVAILABILITY`, a refusal told with the member's path and clang's
+# words; the count held to `floor`. Elsewhere a skip, since no Apple arm is
+# compiled there; never one on Darwin.
+function keep_available(@r: report.Report, scratch: str, sources: [str], runtime: str, layer: str, floor: i64)
+    platform = platform_name.here(scratch)
+
+    if platform.is_err()
+        report.keep_failure(
+            @r,
+            label: "runtime/availability",
+            detail: "  the platform clang compiles for could not be read, so no Apple arm of the layer was asked at macOS 11.0 (defect 3219): " + said(platform)
+        )
+        return
+
+    if !darwin(platform.must())
+        report.keep_skip(
+            @r,
+            label: "runtime/availability",
+            detail: "  clang compiles for " + platform.must() + ", where no member's Apple arm is compiled, so their calls of a later macOS are the Darwin leg's to judge (defect 3219)"
+        )
+        return
+    refused: [str] @= []
+    members: i64 @= 0
+
+    for path in sources
+        if !is_member(path: path, layer: layer)
+            continue
+        text = read_file(path)
+
+        if text.is_err()
+            refused @ refused.push("    " + path + ": the member could not be read: " + said(text))
+            continue
+
+        if !strings.contains(s: text.must(), substr: "__APPLE__")
+            continue
+        members @ members + 1
+        words: [str] @= ["clang"]
+
+        for word in WORDS
+            words @ words.push(word)
+
+        for word in AVAILABILITY
+            words @ words.push(word)
+
+        words @ words.push("-I")
+        words @ words.push(runtime)
+        words @ words.push(path)
+        ran = shell.attempted(scratch: scratch, program: "clang", words: words)
+
+        if ran.is_err()
+            refused @ refused.push("    " + path + ": clang could not be asked: " + shell.refusal(ran))
+            continue
+
+        if ran.must().code != 0
+            refused @ refused.push(
+                "    " + path + ", `clang " + words.slice(from: 1, to: words.len()).join(" ") + "`:\n" + ran.must().err
+            )
+
+    if refused.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/availability",
+            detail: "  a member's Apple arm calls a function of a macOS later than 11.0 with no `__builtin_available` around it: a program built for an older macOS imports it weakly, and on a macOS without it the call goes through NULL (defect 3219). Guard the call, with the older macOS's way beneath it:\n" + refused.join("\n")
+        )
+    else
+        report.keep_pass(@r)
+
+    floors.check(
+        @r,
+        label: "runtime/availability",
+        found: members,
+        floor: floor,
+        what: "members of the platform layer with an Apple arm compiled at macOS 11.0"
+    )
+
+# Whether a platform's name, `platform_name.here`'s, is Darwin's.
+function darwin(platform: str) -> bool
+    return strings.split_text(text: platform, separator: "-")[0] == "darwin"
+
+# The words a refusal carries.
+function said(got: str?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
 # Whether `path` is a member of the layer under `layer`: a `hero_*.c` directly
 # there, Rule 4's selection.
 function is_member(path: str, layer: str) -> bool
@@ -98,3 +210,9 @@ test "a member is a hero_*.c directly under the layer's folder, nothing beneath 
     assert !is_member(path: "runtime/platform/sub/hero_x.c", layer: "runtime/platform/")
     assert !is_member(path: "runtime/parts/alloc.c", layer: "runtime/platform/")
     assert !is_member(path: "runtime/platform/other.c", layer: "runtime/platform/")
+
+test "an Apple arm is asked where clang compiles for Darwin, and on no other platform"
+    assert darwin("darwin-arm64-macosx27.2")
+    assert !darwin("linux-aarch64-debian13")
+    assert !darwin("windows-x86_64")
+    assert !darwin("")

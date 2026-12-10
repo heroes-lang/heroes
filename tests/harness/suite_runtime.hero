@@ -60,7 +60,10 @@
 #    SDK refused `hero_printing.c` at the round of batch 41, whose Windows arm
 #    had been read by `zig cc` against mingw-w64's headers alone, so every
 #    program whose groups say `layer` was refused on Windows.
-#    `tests/harness/layer_compiles.hero` carries it.
+#    `tests/harness/layer_compiles.hero` carries it. And on Darwin each
+#    member with an Apple arm compiled again at macOS 11.0 with every
+#    unguarded call of a later macOS an error (defect 3219), since such a
+#    call is a weak import NULL on an older system.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -588,6 +591,14 @@ function run_all(scratch: str) -> report.Report?
         runtime: RUNTIME,
         layer: LAYER,
         floor: LEAST_LAYER_MEMBERS
+    )
+    layer_compiles.keep_available(
+        @r,
+        scratch: scratch,
+        sources: sources,
+        runtime: RUNTIME,
+        layer: LAYER,
+        floor: LEAST_APPLE_MEMBERS
     )
     return ok(r)
 
@@ -1450,6 +1461,13 @@ constant LAYER: str
 # raised in M-rebel-library's closing commit.
 constant LEAST_LAYER_MEMBERS: i64
     43
+
+# The members whose text names `__APPLE__`, which Rule 7 compiles again at
+# macOS 11.0 on Darwin (defect 3219): **32 on 2026-12-10**, by
+# `grep -l __APPLE__ runtime/platform/hero_*.c` at `57364567a`, the count
+# panel 270's critic asked.
+constant LEAST_APPLE_MEMBERS: i64
+    32
 
 function keep_layer(@r: report.Report, sources: [str])
     wrong: [str] @= []

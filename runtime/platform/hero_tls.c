@@ -4452,6 +4452,44 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
     (void)hero_tls_copy_text(a->words, sizeof a->words, words);
 }
 
+/* The application protocol the handshake chose, ALPN's, into `protocol`
+ * (`size` bytes with its zero), left as it is where none was chosen.
+ *
+ * **ASKED OF THE SYSTEM THE PROGRAM RUNS ON** (defect 3219, 2026-12-10).
+ * macOS 15.5 brought the call that copies it, the caller's to free, and
+ * deprecated the one that lends it, the metadata's to keep
+ * (`SecProtocolMetadata.h`). A program built for an older macOS, which
+ * `MACOSX_DEPLOYMENT_TARGET` reaches clang to ask, imports the newer call
+ * weakly, NULL on a system without it, and until then called it on every
+ * handshake unguarded. So the system is asked first, and below 15.5 the
+ * lending call answers; it is compiled only where the build's oldest macOS
+ * is below 15.5, so no build at or past it reads its deprecation, and there
+ * it is imported weakly too, so a later macOS that drops the deprecated call
+ * still loads the program, which asks it only below 15.5. The net's `runtime`
+ * suite compiles this member at macOS 11.0 with such a call unguarded an
+ * error (`runtime/availability`). */
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
+extern const char *_Nullable sec_protocol_metadata_get_negotiated_protocol(sec_protocol_metadata_t metadata) __attribute__((weak_import));
+#endif
+static void hero_tls_apple_protocol(sec_protocol_metadata_t sec, char *protocol, size_t size) {
+    const char *chosen;
+
+    if (__builtin_available(macOS 15.5, *)) {
+        chosen = sec_protocol_metadata_copy_negotiated_protocol(sec);
+        if (chosen != NULL) {
+            (void)hero_tls_copy_text(protocol, size, chosen);
+            hero_layer_free((void *)(uintptr_t)chosen);
+        }
+        return;
+    }
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
+    chosen = sec_protocol_metadata_get_negotiated_protocol != NULL ? sec_protocol_metadata_get_negotiated_protocol(sec) : NULL;
+    if (chosen != NULL) {
+        (void)hero_tls_copy_text(protocol, size, chosen);
+    }
+#endif
+}
+
 /* Reads what the handshake chose. On the connection's queue, once ready. */
 static void hero_tls_apple_chosen(hero_tls_apple *a) {
     nw_protocol_definition_t definition = nw_protocol_copy_tls_definition();
@@ -4464,13 +4502,9 @@ static void hero_tls_apple_chosen(hero_tls_apple *a) {
 
         if (sec != NULL) {
             tls_protocol_version_t version = sec_protocol_metadata_get_negotiated_tls_protocol_version(sec);
-            const char *chosen = sec_protocol_metadata_copy_negotiated_protocol(sec);
 
             a->version = version == tls_protocol_version_TLSv13 ? 13 : version == tls_protocol_version_TLSv12 ? 12 : -1;
-            if (chosen != NULL) {
-                (void)hero_tls_copy_text(a->protocol, sizeof a->protocol, chosen);
-                hero_layer_free((void *)(uintptr_t)chosen);
-            }
+            hero_tls_apple_protocol(sec, a->protocol, sizeof a->protocol);
             sec_release(sec);
         }
         nw_release(metadata);
