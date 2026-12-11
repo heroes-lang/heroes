@@ -336,35 +336,48 @@ function group_id_of(name: str) -> str?
 
 ## Tests
 
+# Every test that makes a folder takes its answers first, removes the folder,
+# and only then asserts them (task 3128), as the walks of the floors' reasons
+# do since defects 3120 and 3127: a failing assert or `.must()` leaves nothing
+# under `build/`. What needs no folder is made before it, a list that could
+# not be read stands in empty while the folder stands, and a test that skips
+# asks `fixture.kept_or_cleared`, which removes the folder first.
+
 test "read and write: a path that is not there is file_not_found, and a zero byte in a path is invalid"
+    zero: [u8] = ['b', 0, 'x']
+    path_with_zero = zero.validated_bytes().must()
     dir = fixture.folder("absent")
     gone = dir + "/nothing"
+    got = read(gone)
+    written = write(path: gone, acl: Acl(protected: false, entries: []))
+    zero_read = read(path_with_zero)
+    fs.remove_all(dir).must()
 
-    match read(gone)
+    match got
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    match write(path: gone, acl: Acl(protected: false, entries: []))
+    match written
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    zero: [u8] = ['b', 0, 'x']
-
-    match read(zero.validated_bytes().must())
+    match zero_read
         .ok _  => assert false
         .err e => assert e.code == INVALID
-
-    fs.remove_all(dir).must()
 
 test "a file's list written back as it was read reads the same"
     dir = fixture.folder("same")
     file = dir + "/f"
-    fs.write_bytes(file, data: [1]).must()
+    made = fs.write_bytes(file, data: [1])
 
-    if !fixture.kept(file)
-        fs.remove_all(dir).must()
+    if !fixture.kept_or_cleared(dir: dir, path: file)
         skip_test(reason: "this volume keeps no access list: read answers unsupported")
-    before = read(file).must()
+    read_before = read(file)
+    written = write(path: file, acl: fixture.list_of(read_before))
+    after = read(file)
+    fs.remove_all(dir).must()
+    made.must()
+    before = read_before.must()
 
     if os.system() == .linux
         # No list: the three entries its permission bits are.
@@ -373,26 +386,34 @@ test "a file's list written back as it was read reads the same"
 
     if os.system() == .darwin
         assert before.entries.len() == 0 && !before.protected
-    write(path: file, acl: before).must()
-    assert read(file).must() == before
-    fs.remove_all(dir).must()
+    written.must()
+    assert after.must() == before
 
 test "write: this user allowed to read a file's data is read back, the rest of the list kept"
+    entry = fixture.mine(rights: READ_DATA, flags: 0)
     dir = fixture.folder("grant")
     file = dir + "/f"
-    fs.write_bytes(file, data: [1]).must()
+    made = fs.write_bytes(file, data: [1])
 
-    if !fixture.kept(file)
-        fs.remove_all(dir).must()
+    if !fixture.kept_or_cleared(dir: dir, path: file)
         skip_test(reason: "this volume keeps no access list: read answers unsupported")
-    before = read(file).must()
-    entry = fixture.mine(rights: READ_DATA, flags: 0)
-    write(path: file, acl: Acl(protected: false, entries: before.entries.push(entry))).must()
-    after = read(file).must()
-    assert fixture.naming(after, id: entry.id) == [entry]
+    before = read(file)
+    written = write(path: file, acl: Acl(protected: false, entries: fixture.list_of(before).entries.push(entry)))
+    after = read(file)
+
+    # Copied whole to another file.
+    other = dir + "/g"
+    other_made = fs.write_bytes(other, data: [2])
+    copied = copy(from: file, to: other)
+    other_read = read(other)
+    fs.remove_all(dir).must()
+    made.must()
+    assert !before.is_err()
+    written.must()
+    assert fixture.naming(after.must(), id: entry.id) == [entry]
     masks: i64 @= 0
 
-    for e in after.entries
+    for e in after.must().entries
         if e.who == .mask
             masks @ masks + 1
 
@@ -403,22 +424,11 @@ test "write: this user allowed to read a file's data is read back, the rest of t
     else
         assert masks == 0
 
-    # Copied whole to another file.
-    other = dir + "/g"
-    fs.write_bytes(other, data: [2]).must()
-    copy(from: file, to: other).must()
-    assert fixture.naming(read(other).must(), id: entry.id) == [entry]
-    fs.remove_all(dir).must()
+    other_made.must()
+    copied.must()
+    assert fixture.naming(other_read.must(), id: entry.id) == [entry]
 
 test "write: a deny entry and a protected list, which Linux's lists cannot hold"
-    dir = fixture.folder("deny")
-    file = dir + "/f"
-    fs.write_bytes(file, data: [1]).must()
-
-    if !fixture.kept(file)
-        fs.remove_all(dir).must()
-        skip_test(reason: "this volume keeps no access list: read answers unsupported")
-    before = read(file).must()
     denied = Entry(
         who: .user,
         deny: true,
@@ -427,71 +437,103 @@ test "write: a deny entry and a protected list, which Linux's lists cannot hold"
         id: fixture.mine(rights: 0, flags: 0).id,
         name: ""
     )
+    linux = os.system() == .linux
+    dir = fixture.folder("deny")
+    file = dir + "/f"
+    made = fs.write_bytes(file, data: [1])
+
+    if !fixture.kept_or_cleared(dir: dir, path: file)
+        skip_test(reason: "this volume keeps no access list: read answers unsupported")
+    read_before = read(file)
+    before = fixture.list_of(read_before)
     first: [Entry] @= [denied]
 
     for e in before.entries
         first @ first.push(e)
 
     with_deny = Acl(protected: false, entries: first)
-    protected = Acl(protected: true, entries: before.entries)
 
-    if os.system() == .linux
-        match write(path: file, acl: with_deny)
-            .ok _  => assert false
-            .err e => assert e.code == UNSUPPORTED
-
-        match write(path: file, acl: protected)
-            .ok _  => assert false
-            .err e => assert e.code == UNSUPPORTED
-
-        assert read(file).must() == before
+    # Linux refuses the list kept whole and protected; elsewhere the deny
+    # entry alone is protected.
+    protected = if linux
+        Acl(protected: true, entries: before.entries)
     else
-        write(path: file, acl: with_deny).must()
-        assert fixture.naming(read(file).must(), id: denied.id) == [denied]
-        write(path: file, acl: Acl(protected: true, entries: [denied])).must()
-        back = read(file).must()
-        assert back.protected
-        assert fixture.naming(back, id: denied.id) == [denied]
+        Acl(protected: true, entries: [denied])
 
+    deny_written = write(path: file, acl: with_deny)
+    deny_read = read(file)
+    protected_written = write(path: file, acl: protected)
+    back = read(file)
     fs.remove_all(dir).must()
+    made.must()
+    assert !read_before.is_err()
+
+    if linux
+        match deny_written
+            .ok _  => assert false
+            .err e => assert e.code == UNSUPPORTED
+
+        match protected_written
+            .ok _  => assert false
+            .err e => assert e.code == UNSUPPORTED
+
+        assert back.must() == before
+    else
+        deny_written.must()
+        assert fixture.naming(deny_read.must(), id: denied.id) == [denied]
+        protected_written.must()
+        assert back.must().protected
+        assert fixture.naming(back.must(), id: denied.id) == [denied]
 
 test "write: an owner entry on Darwin and Windows, and a default entry on a Linux file, cannot be held"
-    dir = fixture.folder("cannot")
-    file = dir + "/f"
-    fs.write_bytes(file, data: [1]).must()
-
-    if !fixture.kept(file)
-        fs.remove_all(dir).must()
-        skip_test(reason: "this volume keeps no access list: read answers unsupported")
-    before = read(file).must()
     owner = Entry(who: .owner, deny: false, rights: READ_DATA, flags: 0, id: "", name: "")
     inherited = fixture.mine(rights: READ_DATA, flags: LINUX_DEFAULT)
+    linux = os.system() == .linux
+    dir = fixture.folder("cannot")
+    file = dir + "/f"
+    made = fs.write_bytes(file, data: [1])
 
-    if os.system() == .linux
-        match write(path: file, acl: Acl(protected: false, entries: before.entries.push(inherited)))
+    if !fixture.kept_or_cleared(dir: dir, path: file)
+        skip_test(reason: "this volume keeps no access list: read answers unsupported")
+    read_before = read(file)
+    before = fixture.list_of(read_before)
+
+    tried = if linux
+        Acl(protected: false, entries: before.entries.push(inherited))
+    else
+        Acl(protected: false, entries: [owner])
+
+    refused = write(path: file, acl: tried)
+    after = read(file)
+    fs.remove_all(dir).must()
+    made.must()
+    assert !read_before.is_err()
+
+    if linux
+        match refused
             .ok _  => assert false
             .err e => assert e.code == UNSUPPORTED && e.msg == f"writing the access list of \"{file}\": the entry at 4: a folder's default entries stand on what is not a folder"
     else
-        match write(path: file, acl: Acl(protected: false, entries: [owner]))
+        match refused
             .ok _  => assert false
             .err e => assert e.code == UNSUPPORTED && e.msg == f"writing the access list of \"{file}\": the entry at 1: this system's lists name a user or a group alone, no owner, owning group, mask or everyone else"
 
-    assert read(file).must() == before
-    fs.remove_all(dir).must()
+    assert after.must() == before
 
 test "write: a folder's entries handed down to what is made in it"
-    dir = fixture.folder("inherit")
-    inner = dir + "/inner"
-    fs.make_dir(inner).must()
-
-    if !fixture.kept(inner)
-        fs.remove_all(dir).must()
-        skip_test(reason: "this volume keeps no access list: read answers unsupported")
-    before = read(inner).must()
     flags: i64 @= FILE_INHERIT | FOLDER_INHERIT
 
     if os.system() == .linux
         flags @ LINUX_DEFAULT
+    entry = fixture.mine(rights: READ_DATA | EXECUTE, flags: flags)
+    dir = fixture.folder("inherit")
+    inner = dir + "/inner"
+    made = fs.make_dir(inner)
+
+    if !fixture.kept_or_cleared(dir: dir, path: inner)
+        skip_test(reason: "this volume keeps no access list: read answers unsupported")
+    read_before = read(inner)
+    before = fixture.list_of(read_before)
 
     # On Linux a folder's default list holds the owner, owning group and
     # everyone else too, as its access list does.
@@ -503,26 +545,31 @@ test "write: a folder's entries handed down to what is made in it"
                 Entry(who: e.who, deny: false, rights: e.rights, flags: LINUX_DEFAULT, id: e.id, name: "")
             )
 
-    entry = fixture.mine(rights: READ_DATA | EXECUTE, flags: flags)
     given: [Entry] @= before.entries
 
     for e in handed
         given @ given.push(e)
 
-    write(path: inner, acl: Acl(protected: false, entries: given.push(entry))).must()
-    assert fixture.naming(read(inner).must(), id: entry.id) == [entry]
+    written = write(path: inner, acl: Acl(protected: false, entries: given.push(entry)))
+    after = read(inner)
 
     # A file made in the folder takes the entry, its flags those of an entry
     # handed down.
-    fs.write_bytes(inner + "/made", data: []).must()
+    file_made = fs.write_bytes(inner + "/made", data: [])
+    made_read = read(inner + "/made")
+    fs.remove_all(dir).must()
+    made.must()
+    assert !read_before.is_err()
+    written.must()
+    assert fixture.naming(after.must(), id: entry.id) == [entry]
+    file_made.must()
     took: i64 @= 0
 
-    for e in read(inner + "/made").must().entries
+    for e in made_read.must().entries
         if e.id == entry.id && e.rights & READ_DATA != 0
             took @ took + 1
 
     assert took >= 1
-    fs.remove_all(dir).must()
 
 test "user_id_of and group_id_of: this user's id, a group's, and names the system knows none of"
     me = os.user_name().must()
@@ -563,76 +610,90 @@ test "user_id_of and group_id_of: this user's id, a group's, and names the syste
 test "read: the list a backup keeps beside a file"
     dir = fixture.folder("example-read")
     file = dir + "/report.txt"
-    fs.write_bytes(file, data: [1]).must()
-
-    match read(file)
-        .ok list => assert read(file).must() == list
-        .err e   => assert e.code == UNSUPPORTED
-
+    made = fs.write_bytes(file, data: [1])
+    first = read(file)
+    again = read(file)
     fs.remove_all(dir).must()
+    made.must()
+
+    match first
+        .ok list => assert again.must() == list
+        .err e   => assert e.code == UNSUPPORTED
 
 # The list of a link itself, which a backup of a tree that keeps its links
 # reads apart from the list of what each names.
 test "link_read: the list of a link, not of its file"
     dir = fixture.folder("example-link-read")
-    fs.write_bytes(dir + "/report.txt", data: [1]).must()
+    made = fs.write_bytes(dir + "/report.txt", data: [1])
+    linked = fs.symlink(target: "report.txt", name: dir + "/latest")
+    first = link_read(dir + "/latest")
+    again = link_read(dir + "/latest")
+    fs.remove_all(dir).must()
+    made.must()
 
-    match fs.symlink(target: "report.txt", name: dir + "/latest")
+    match linked
         .err e => assert e.code == fs.PERMISSION
         .ok _ =>
-            match link_read(dir + "/latest")
-                .ok list => assert link_read(dir + "/latest").must() == list
+            match first
+                .ok list => assert again.must() == list
                 .err e   => assert e.code == UNSUPPORTED
-
-    fs.remove_all(dir).must()
 
 # A program grants the user it runs as the right to read a file's data, the
 # rest of the list kept.
 test "write: one user allowed to read a file"
+    me = user_id_of(os.user_name().must())
+    entry = Entry(who: .user, deny: false, rights: READ_DATA, flags: 0, id: me.default(""), name: "")
     dir = fixture.folder("example-write")
     file = dir + "/report.txt"
-    fs.write_bytes(file, data: [1]).must()
-
-    match read(file)
-        .err e => assert e.code == UNSUPPORTED
-        .ok before =>
-            me = user_id_of(os.user_name().must()).must()
-            entry = Entry(who: .user, deny: false, rights: READ_DATA, flags: 0, id: me, name: "")
-            write(path: file, acl: Acl(protected: false, entries: before.entries.push(entry))).must()
-            assert fixture.naming(read(file).must(), id: me) == [entry]
-
+    made = fs.write_bytes(file, data: [1])
+    before = read(file)
+    written = write(path: file, acl: Acl(protected: false, entries: fixture.list_of(before).entries.push(entry)))
+    after = read(file)
     fs.remove_all(dir).must()
+    made.must()
+
+    match before
+        .err e => assert e.code == UNSUPPORTED
+        .ok _ =>
+            written.must()
+            assert fixture.naming(after.must(), id: me.must()) == [entry]
 
 # The list of a link itself written back as it was read: Windows keeps one,
 # and Linux and Darwin's APFS answer `unsupported`.
 test "link_write: a link's own list written back"
     dir = fixture.folder("example-link-write")
-    fs.write_bytes(dir + "/report.txt", data: [1]).must()
+    made = fs.write_bytes(dir + "/report.txt", data: [1])
+    linked = fs.symlink(target: "report.txt", name: dir + "/latest")
+    own = link_read(dir + "/latest")
+    written = link_write(path: dir + "/latest", acl: fixture.list_of(own))
+    back = link_read(dir + "/latest")
+    fs.remove_all(dir).must()
+    made.must()
 
-    match fs.symlink(target: "report.txt", name: dir + "/latest")
+    match linked
         .err e => assert e.code == fs.PERMISSION
         .ok _ =>
-            match link_read(dir + "/latest")
+            match own
                 .err e => assert e.code == UNSUPPORTED
-                .ok own =>
-                    match link_write(path: dir + "/latest", acl: own)
-                        .ok _  => assert link_read(dir + "/latest").must() == own
+                .ok list =>
+                    match written
+                        .ok _  => assert back.must() == list
                         .err e => assert e.code == UNSUPPORTED
-
-    fs.remove_all(dir).must()
 
 # A new version of a file written beside the old one takes the old one's
 # list, so who may read it does not change when it replaces the old.
 test "copy: the old file's list on its new version"
     dir = fixture.folder("example-copy")
-    fs.write_bytes(dir + "/report.txt", data: [1]).must()
-    fs.write_bytes(dir + "/report.new", data: [2]).must()
-
-    match copy(from: dir + "/report.txt", to: dir + "/report.new")
-        .ok _  => assert read(dir + "/report.new").must() == read(dir + "/report.txt").must()
-        .err e => assert e.code == UNSUPPORTED
-
+    made = !fs.write_bytes(dir + "/report.txt", data: [1]).is_err() && !fs.write_bytes(dir + "/report.new", data: [2]).is_err()
+    copied = copy(from: dir + "/report.txt", to: dir + "/report.new")
+    new_list = read(dir + "/report.new")
+    old_list = read(dir + "/report.txt")
     fs.remove_all(dir).must()
+    assert made
+
+    match copied
+        .ok _  => assert new_list.must() == old_list.must()
+        .err e => assert e.code == UNSUPPORTED
 
 # The id an entry names the user the program runs as by, found from the name
 # the system gives it.
