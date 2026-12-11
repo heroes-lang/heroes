@@ -1,0 +1,15 @@
+# fixedbugs, defect 3261, lane r-3261, 2026-12-11.
+#
+# A shape beside defect 3261's: the program's own `own.h` writes
+# `#embed "data.bin"` of the file beside it, the program named by the path
+# the `unsupported` form gives every case, relative to the repository's
+# root. Before the repair it was refused `shadowed_header` as the fetched
+# package's was, its note saying `__has_include`; since the repair an
+# `#embed` is a question that finds its own folder's file and refuses
+# nothing, and the refusal is the `#embed` itself, C23's. Its twin is named
+# whole. Needs clang 19 or later.
+extern "own.h"  #~ ffi_header_refused
+    function own_first() -> i64
+
+function main()
+    print(own_first())

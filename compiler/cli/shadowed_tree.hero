@@ -47,10 +47,11 @@
 #   holds, so a program's `money.h` writing `#include <util.h>` for its own
 #   `util.h` is refused, its note naming the quoted form (panel 237's ruling;
 #   CERT C's PRE04-C);
-# - and a file `-M` lists and `-H` does not, found by `__has_include` or
-#   `__has_embed` alone (defect 3251), is judged by the questions that find it
-#   as an include of it is by its includers (`cli/shadowed_asked.hero`, defect
-#   2468; design.md §4.19), told as a file a header only asks after
+# - and a file `-M` lists and `-H` does not, found by `__has_include`,
+#   `__has_embed` (defect 3251) or `#embed` (defect 3261) alone, is judged by
+#   the questions that find it as an include of it is by its includers
+#   (`cli/shadowed_asked.hero`, defect 2468; design.md §4.19), told as a file
+#   a header only asks after
 #   (`asked`, defect 2356); where no question the listing's headers write
 #   finds it, the landed rule refuses it wherever a named folder found it.
 

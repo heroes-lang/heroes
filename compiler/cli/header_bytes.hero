@@ -1,0 +1,80 @@
+# Where a C header's blanks, comments and literals end, read byte by byte: the
+# walk `cli/shadowed_asked.hero` reads a header's questions with (design.md
+# §4.19, §1.12; defect 2468). Moved out of that module when defect 3261's
+# `#embed` reader took it past §11's 300 lines; every cut falls beside an
+# ASCII byte, so no slice splits a character.
+
+use bytes
+
+# The first offset at or after `from` that is no space, tab, line splice or
+# comment, a splice ended by CRLF passed whole.
+function past_blanks(text: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at < text.len()
+        b = text[at]
+
+        if b == ' ' || b == '\t' || b == '\r'
+            at @ at + 1
+        else if b == '\\' && at + 1 < text.len() && (text[at + 1] == '\n' || text[at + 1] == '\r')
+            at @ at + 2
+
+            if text[at - 1] == '\r' && at < text.len() && text[at] == '\n'
+                at @ at + 1
+        else if b == '/' && at + 1 < text.len() && text[at + 1] == '*'
+            at @ past_comment(text, from: at + 2)
+        else
+            return at
+
+    return at
+
+# The offset where the spaces and tabs before `at` begin.
+function before_blanks(text: str, at: i64) -> i64
+    back: i64 @= at
+
+    while back > 0 && (text[back - 1] == ' ' || text[back - 1] == '\t')
+        back @ back - 1
+
+    return back
+
+# The offset past the `*/` that closes a comment opened before `from`.
+function past_comment(text: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at + 1 < text.len()
+        if text[at] == '*' && text[at + 1] == '/'
+            return at + 2
+        at @ at + 1
+
+    return text.len()
+
+# The offset of the line feed that ends the line holding `from`.
+function line_end(text: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at < text.len() && text[at] != '\n'
+        at @ at + 1
+
+    return at
+
+# The offset past a literal opened before `from` by `close`, a `\` escaping
+# the byte after it; a literal left open ends at its line, as an `#error`'s
+# apostrophe does.
+function past_quote(text: str, from: i64, close: u8) -> i64
+    at: i64 @= from
+
+    while at < text.len()
+        if text[at] == '\\'
+            at @ at + 2
+        else if text[at] == close
+            return at + 1
+        else if text[at] == '\n'
+            return at
+        else
+            at @ at + 1
+
+    return text.len()
+
+# Whether `b` can stand in an identifier, a byte above ASCII included.
+function word_byte(b: u8) -> bool
+    return bytes.is_alnum(b) || b == '_' || b >= 128
