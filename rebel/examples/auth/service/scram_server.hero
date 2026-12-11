@@ -69,7 +69,7 @@ function make_verifier(password: str, salt: [u8], iterations: i64) -> Verifier?
     if iterations < MIN_ITERATIONS
         return fail(code: INVALID, msg: f"a verifier needs at least {MIN_ITERATIONS} iterations")
 
-    salted = crypto.pbkdf2(.sha256, password: scram.prepared_password(password), salt: salt, iterations: iterations, length: 32)?
+    salted = crypto.pbkdf2(.sha256, password: scram.prepared_password(password, preparation: .saslprep), salt: salt, iterations: iterations, length: 32)?
     client_key = crypto.hmac_text(.sha256, key: salted, s: "Client Key")
     server_key = crypto.hmac_text(.sha256, key: salted, s: "Server Key")
     return ok(
@@ -218,12 +218,24 @@ test "final: Rebel's client logs in against this server, and a wrong password do
     g @= ids.seeded_generator("scram")
     v = make_verifier(password: "pencil", salt: ids.draw(@g, count: 16), iterations: 4096).must()
     assert parse_verifier(format_verifier(v)).must() == v
-    e @= scram.start(.sha256, user: "sync", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
+    e @= scram.start(
+        .sha256,
+        user: "sync",
+        nonce: "rOprNGfwEbeRWgbNEkqO",
+        least_iterations: 4096,
+        preparation: .saslprep
+    )
     p = first(@g, client_first: scram.client_first(e), verifier: v).must()
     assert p.user == "sync"
     client_final = scram.client_final(@e, password: "pencil", server_first: p.server_first).must()
     scram.verify(e, server_final: final(p, client_final: client_final).must()).must()
-    wrong @= scram.start(.sha256, user: "sync", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
+    wrong @= scram.start(
+        .sha256,
+        user: "sync",
+        nonce: "rOprNGfwEbeRWgbNEkqO",
+        least_iterations: 4096,
+        preparation: .saslprep
+    )
     q = first(@g, client_first: scram.client_first(wrong), verifier: v).must()
     bad = scram.client_final(@wrong, password: "pen", server_first: q.server_first).must()
 

@@ -246,32 +246,21 @@ __attribute__((no_sanitize("address"))) static HeroCbHeld *hero_cb_held_here(voi
 /* The system's own calls, with no frame of their own and nothing the
  * sanitizer intercepts, since a window is where it may not be entered: the
  * calling thread's mask changed by `how`, and a signal sent to the calling
- * thread alone. */
+ * thread alone. AArch64's alone: Darwin is arm64 alone, and
+ * `heroes_runtime.h` refuses Darwin x86-64 by name (feature 3172). */
 __attribute__((always_inline)) static inline void hero_cb_held_mask(int how, const uint32_t *set, uint32_t *old) {
-#if defined(__aarch64__)
     register uintptr_t x0 __asm__("x0") = (uintptr_t)how;
     register const uint32_t *x1 __asm__("x1") = set;
     register uint32_t *x2 __asm__("x2") = old;
     register uintptr_t x16 __asm__("x16") = SYS___pthread_sigmask;
     __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x16) : "memory", "cc");
-#else
-    uintptr_t ax = 0x2000000 + SYS___pthread_sigmask;
-    uintptr_t dx = (uintptr_t)old;
-    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"((uintptr_t)how), "S"(set) : "rcx", "r11", "memory", "cc");
-#endif
 }
 __attribute__((always_inline)) static inline void hero_cb_held_send(int sig) {
     uintptr_t port = (uintptr_t)pthread_mach_thread_np(pthread_self());
-#if defined(__aarch64__)
     register uintptr_t x0 __asm__("x0") = port;
     register uintptr_t x1 __asm__("x1") = (uintptr_t)sig;
     register uintptr_t x16 __asm__("x16") = SYS___pthread_kill;
     __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x16) : "memory", "cc");
-#else
-    uintptr_t ax = 0x2000000 + SYS___pthread_kill;
-    uintptr_t dx = 0;
-    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"(port), "S"((uintptr_t)sig) : "rcx", "r11", "memory", "cc");
-#endif
 }
 
 /* A fault's own signal, which no hold of this runtime holds or defers. */
@@ -514,10 +503,6 @@ __attribute__((always_inline)) static inline void hero_cb_sigs(const uint64_t *s
     register uintptr_t x3 __asm__("x3") = 8;
     register uintptr_t x8 __asm__("x8") = SYS_rt_sigprocmask;
     __asm__ volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3), "r"(x8) : "memory");
-#elif defined(__x86_64__) && defined(__APPLE__)
-    uintptr_t ax = 0x2000000 + SYS___pthread_sigmask;
-    uintptr_t dx = (uintptr_t)old;
-    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"((uintptr_t)SIG_SETMASK), "S"(set) : "rcx", "r11", "memory", "cc");
 #elif defined(__x86_64__)
     uintptr_t ax = SYS_rt_sigprocmask;
     register uintptr_t r10 __asm__("r10") = 8;
@@ -599,37 +584,12 @@ static void hero_cb_let_slot(const uint64_t *slot) {
 #define HERO_CB_LET(at) "mov x0, #" HERO_CB_STR(SIG_SETMASK) "\nmov x1, " at "\nmov x2, #0\n" HERO_CB_SIGS_CALL
 #endif
 #else
-#if defined(__APPLE__)
-#define HERO_CB_SIGS_CALL "movl $(0x2000000 + " HERO_CB_STR(SYS___pthread_sigmask) "), %eax\nsyscall\n"
-#define HERO_CB_EVERY "leaq _hero_cb_every_signal(%rip), %rsi\n"
-#else
+/* x86-64 is Linux's here: Darwin is arm64 alone (feature 3172). */
 #define HERO_CB_SIGS_CALL "movl $8, %r10d\nmovl $" HERO_CB_STR(SYS_rt_sigprocmask) ", %eax\nsyscall\n"
 #define HERO_CB_EVERY "leaq hero_cb_every_signal(%rip), %rsi\n"
-#endif
 /* The same, `at` a memory operand: each takes rax, rcx, rdx, rsi, rdi, r10 and r11. */
-#if defined(__APPLE__)
-/* Darwin's, as AArch64's above: the record into rax, or a branch to `none`; the slot's address kept in r10
- * across the system's call, which writes rax and rdx (and the instruction rcx and r11). */
-#define HERO_CB_RECORD_OF(none)                                                                         \
-    "movq _hero_cb_hkey(%rip), %rax\n"                                                                  \
-    "testq %rax, %rax\n"                                                                                \
-    "jz " none "\n"                                                                                     \
-    "movq %gs:(,%rax,8), %rax\n"                                                                        \
-    "testq %rax, %rax\n"                                                                                \
-    "jz " none "\n"
-#define HERO_CB_HOLD(at)                                                                                \
-    "leaq " at ", %r10\n" HERO_CB_RECORD_OF("61f") "movl $" HERO_CB_STR(SIG_BLOCK) ", %edi\n"             \
-    "leaq _hero_cb_held_by_mask(%rip), %rsi\nmovq %r10, %rdx\n" HERO_CB_SIGS_CALL HERO_CB_RECORD_OF("62f")    \
-    "incq (%rax)\njmp 62f\n"                                                                            \
-    "61:\nmovl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "movq %r10, %rdx\n" HERO_CB_SIGS_CALL    \
-    "62:\n"
-#define HERO_CB_LET(at)                                                                                 \
-    "leaq " at ", %rsi\n" HERO_CB_RECORD_OF("63f") "cmpq $0, (%rax)\nje 63f\ndecq (%rax)\n63:\n"          \
-    "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
-#else
 #define HERO_CB_HOLD(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "leaq " at ", %rdx\n" HERO_CB_SIGS_CALL
 #define HERO_CB_LET(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nleaq " at ", %rsi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
-#endif
 #endif
 #define HERO_CB_HELD(words) words
 /* Where a door's record keeps that mask (`HeroCbDoor.mask`), which its switch reads by this offset. */
@@ -1696,8 +1656,15 @@ static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
  * stack (`hero_cb_left`, a jump's hook on a stack under it), and
  * unmapping it there faulted on the next instruction (lane bpp's first run of
  * the alternation at `-O0`, the guard's handler then faulting in its walk,
- * hung). The next entry unmaps the retired ones from C's stack. */
-static void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
+ * hung). The next entry unmaps the retired ones from C's stack.
+ *
+ * **Inlined in its callers** (task 3004): `hero_cb_left` gives the entry's
+ * stack back at the end of every callback that took one, and clang had made
+ * this a call of its own once its walks were bounded, which a callback paid
+ * at `-O2`: by the records, +18 instructions with `hero_cb_left`'s own -9,
+ * net +9 on Darwin arm64 (panel 263, the author's word on the cost, again,
+ * 2026-12-02). Its four callers are each a callback's end or a jump's. */
+__attribute__((always_inline)) static inline void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
@@ -3580,9 +3547,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * rdx, rcx, r8, r9 and xmm0 to xmm7, and the thunk's outgoing arguments above
  * the return address, from C's stack pointer `c_sp` up to the thunk's frame
  * record. The decision stack's top is read from the thread pointer with no
- * call: in Linux a word of the executable's own thread-local block
- * (`%fs`, local-exec), on Darwin the key's slot of the thread's own array
- * (`%gs`, what `pthread_getspecific` reads). Nothing is written on C's stack
+ * call: a word of the executable's own thread-local block (`%fs`,
+ * local-exec), Linux's, since Darwin is arm64 alone (feature 3172). Nothing is written on C's stack
  * before the decision; the decision stack's frame and the record on the
  * runtime stack both hold the thunk's rbp at their first word, its return
  * address at their second and `c_sp` at their fifth, so one CFI, three DWARF
@@ -3601,31 +3567,16 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * says can be read (`hero_cb_bound_copy`): until then C was handed the thunk
  * there, whose saved rbp and call's return address stood below C's stack
  * where C called it with no room left. */
-#if defined(__APPLE__)
-#define HERO_CB_TAKE                                                                                  \
-    "movq _hero_cb_dkey(%rip), %rax\n"                                                                \
-    "testq %rax, %rax\n"                                                                              \
-    "jz 7f\n"                                                                                         \
-    "movq %gs:(,%rax,8), %r10\n"                                                                      \
-    "testq %r10, %r10\n"                                                                              \
-    "jz 7f\n"                                                                                         \
-    "movq $0, %gs:(,%rax,8)\n"
-/* The decision stack given back from its frame at r10, the key in its slot
- * field; rax and r10 are no argument's. */
-#define HERO_CB_GIVE                                                                                  \
-    "movq 40(%r10), %rax\n"                                                                           \
-    "leaq 272(%r10), %r10\n"                                                                          \
-    "movq %r10, %gs:(,%rax,8)\n"
-#else
 #define HERO_CB_TAKE                                                                                  \
     "movq %fs:hero_cb_dtop@tpoff, %r10\n"                                                             \
     "testq %r10, %r10\n"                                                                              \
     "jz 7f\n"                                                                                         \
     "movq $0, %fs:hero_cb_dtop@tpoff\n"
+/* The decision stack given back from its frame at r10; rax and r10 are no
+ * argument's. */
 #define HERO_CB_GIVE                                                                                  \
     "leaq 272(%r10), %rax\n"                                                                          \
     "movq %rax, %fs:hero_cb_dtop@tpoff\n"
-#endif
 
 /* The record's CFI: the caller's stack pointer is the record's fifth word, its
  * rbp and return address the first two (DW_OP_breg6, rbp, then DW_OP_deref;

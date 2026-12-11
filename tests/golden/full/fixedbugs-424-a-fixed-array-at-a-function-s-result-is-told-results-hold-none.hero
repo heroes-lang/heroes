@@ -2,7 +2,7 @@
 # by the coordinator). Symptom: at a function's result, the
 # `fixed_outside_a_group` note said *no binding, constant or parameter holds
 # a fixed array*, the one place it stood in not among them. Repair: the
-# list names the result (`selfhost/ffi_errors.hero`), at every position, a
+# list names the result (`compiler/ffi_errors.hero`), at every position, a
 # result holding none either. Two results: one the program builds into a
 # group record's field, which names that construction, and one it builds
 # into nothing, which is told both readings.

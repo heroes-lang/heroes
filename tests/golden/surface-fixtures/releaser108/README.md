@@ -2,7 +2,7 @@
 
 Defect 108 (panel 180's completeness critic, 2026-09-27): a comment inside an
 `extern` member's releaser set became part of the next releaser's name.
-The parser hands a set on as one span, and `selfhost/handles.hero`'s
+The parser hands a set on as one span, and `compiler/handles.hero`'s
 `releasers` read that span's text dropping only the blanks, so
 `acquires h_close |  # either one` over `h_close_v2` named
 `#eitheroneh_close_v2`. The checker refused it with `unread_releaser`, and

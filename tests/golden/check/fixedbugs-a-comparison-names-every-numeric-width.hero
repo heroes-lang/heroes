@@ -7,7 +7,7 @@
 # holding a `u8` was told the language compares only `i64` and `f64`, and
 # converted a value that needed no conversion.
 #
-# CAUSE: `selfhost/check/ops.hero` accepts `.int_ty | .float_ty`, which is all
+# CAUSE: `compiler/check/ops.hero` accepts `.int_ty | .float_ty`, which is all
 # eight integer widths and both floats, and then handed the literal string
 # "`i64` or `f64`" to `value_errors.bad_operand` at three sites: the
 # comparison, a `str` under an arithmetic operator, and unary `-`. The

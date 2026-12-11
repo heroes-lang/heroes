@@ -4,7 +4,7 @@
 # later stage: the normal arm stops at the names stage on `n`, bound and never
 # read (`unused_binding`, a thesis rule), so the type error under it waits for
 # another round; the control arm drops the thesis rule and the type stage
-# speaks (`selfhost/cli/check.hero`'s `kept_of`).
+# speaks (`compiler/cli/check.hero`'s `kept_of`).
 
 function main()
     n = 3

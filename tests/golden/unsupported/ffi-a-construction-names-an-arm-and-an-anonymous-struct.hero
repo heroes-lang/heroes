@@ -2,7 +2,7 @@
 # built naming exactly one member of each union, an anonymous struct's fields
 # counting as one, and every field outside them (spec § 13). What a
 # construction leaves out is judged by `build`, from the header's layout, at
-# the construction (`selfhost/emit/layout_sites.hero`).
+# the construction (`compiler/emit/layout_sites.hero`).
 #
 # `i` and the anonymous struct holding `lo` are two members of one union:
 # naming both is naming two, refused at the construction.

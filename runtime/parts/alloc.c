@@ -269,6 +269,10 @@ static void hero_lease_places(HeroPlaces *t) {
 
 int64_t hero_runtime_live(void) { return hero_live_blocks; }
 
+/* The same count through `hero_os.h`'s door, the one a program binds (task
+ * 1072): that header says why it is a door of its own and what it counts. */
+int64_t hero_blocks_live(void) { return hero_live_blocks; }
+
 /* THE STRAY MESSAGE, WRITTEN ONCE AND CALLED FROM TWO PLACES — defect 071,
  * 2026-09-20. It is raised at the moment of detection, inside
  * `hero_handle_held`, and the exit gate keeps its own call as defence in

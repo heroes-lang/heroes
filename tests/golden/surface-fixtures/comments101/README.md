@@ -17,7 +17,7 @@ is the same; a remark under a fourth head with a blank line between them was
 refused by the trunk at exit 2 and printed with that blank line above it by
 the first repair. `fmt` prints the file merged, each doc directly above its
 member: a blank line under a head the merge drops belongs to that head
-(`selfhost/print/page.hero`'s `gap`).
+(`compiler/print/page.hero`'s `gap`).
 
 `remarkdochead.hero` is the same family and older: a remark after a group's
 last member, then such a doc and such a head. Merged, the remark and the doc
@@ -47,7 +47,7 @@ which at a body's end printed it at column 0 above the next declaration. It
 stays in its bracket now, on its element's line: after the last element of a
 list, after a call's last argument, inside a call that is an argument,
 inside an operand, inside a receiver, after a map's entry, above its last
-one, and on the opening and closing lines (`selfhost/print/brackets.hero`).
+one, and on the opening and closing lines (`compiler/print/brackets.hero`).
 The output drops the lists' commas, which §4.9 asks of a list written down
 the page.
 
@@ -70,7 +70,7 @@ sits from its `(` line to its `)` line (`page.comment_inside`), and a
 comment trailing a line two parameters share goes after the second.
 Corrected 2026-09-26: of a list written across lines; one written on one
 line stays on one (`results.hero` below), and the rule's home is
-`selfhost/print/headline.hero`, which took the signature out of
+`compiler/print/headline.hero`, which took the signature out of
 `print/fmt.hero` that day.
 
 `conditions.hero` replaces the first repair's `refused.hero`: a comment
@@ -105,12 +105,12 @@ comment on its line.
 
 A CRLF file is not a fixture here: `.gitattributes` normalises every
 checked-in file to LF, so a CRLF fixture would test LF. The CRLF shapes are
-`selfhost/print/fmt.hero`'s test on this round's four refusals and
-`selfhost/print/page.hero`'s on blank lines, and every probe of the round
+`compiler/print/fmt.hero`'s test on this round's four refusals and
+`compiler/print/page.hero`'s on blank lines, and every probe of the round
 was run again with CRLF line ends.
 
 Beside the printer's own check, the output guard asks the two files where
-each comment sits among the code (`selfhost/print/anchors.hero`), and `fmt`
+each comment sits among the code (`compiler/print/anchors.hero`), and `fmt`
 refuses where they disagree: "`fmt` would move the comment on line N".
 Corrected 2026-09-26: the first form of that check counted the tree's
 positions before each comment, and the skeptic seat over 832478b3 showed
@@ -149,14 +149,14 @@ comment trails what is printed.
 inside index brackets (`r1`, `r4`, `r5`, `r6`, `t4`), which `fmt` prints on
 one line. The line breaks after the token the comment follows now, the rest
 going on four columns in (`brackets.lead`; corrected 2026-09-26: it is
-`selfhost/print/breaks.hero`'s `lead`).
+`compiler/print/breaks.hero`'s `lead`).
 
 `holes.hero`: a `)` or `(` inside an interpolation's hole, inside the
 author's parentheses with a comment (`h4/f1`, `f3`), which the byte scanner
 took for the group's.
 
 The CRLF and no-final-newline forms of every shape of this round are the
-skeptic seat's generators, rerun, and `selfhost/print/owners.hero`'s tests.
+skeptic seat's generators, rerun, and `compiler/print/owners.hero`'s tests.
 
 The files below are the defect's fourth round, 2026-09-26, the second
 skeptic seat's findings over e0e08d18, each refused at exit 2, moved at exit
@@ -182,7 +182,7 @@ in.
 `operands.hero`: a comment just inside the author's parentheses around an
 operand, `x = (  # c` over `a + b) * 2`. The tree's span of the value starts
 at `a`, so the comment was outside it; a value's extent takes the
-parentheses at its edges now (`selfhost/print/groups.hero`'s `extent`), and
+parentheses at its edges now (`compiler/print/groups.hero`'s `extent`), and
 the group is opened.
 
 `innermost.hero`: a comment after the outer of two parentheses around one
@@ -208,7 +208,7 @@ piece between the breaks kept the space before it, a column too far.
 
 `ascending.hero` (`d02`): a run of comments whose columns climb, placed in
 the block of its last comment. A stated canonical form and not an accident:
-`selfhost/print/owners.hero` writes the rule and its reason.
+`compiler/print/owners.hero` writes the rule and its reason.
 
 The files below are the defect's fifth round, 2026-09-26, the third skeptic
 seat's findings over 83ac68c1: no comment moved at exit 0 there, and each
@@ -241,14 +241,14 @@ The place begins and ends at its parentheses now (`groups.whole`).
 comment after the `.` of a type named from another module. The type's text
 was its source's, the comment in it, so `fmt` printed the comment twice and
 `check` looked for a type called by the comment's words. A named type is
-read as its two names and the dot (`selfhost/type_text.hero`'s `named_text`).
+read as its two names and the dot (`compiler/type_text.hero`'s `named_text`).
 
 `continuations.hero` (`m3`, `sh3`): the lines of a block's head `fmt`
 breaks to keep a comment. A continuation at the body's column read as the
 body, and one starting with `)` at the head's own column read as a
 statement the block hung under. Every line of a head after its first goes
 eight columns further in than elsewhere, four past the body
-(`selfhost/print/margins.hero`'s `deepened`): the four-columns-in of
+(`compiler/print/margins.hero`'s `deepened`): the four-columns-in of
 `types.hero`, `results.hero` and the rest above holds outside a head, and a
 signature's parameters, `signature.hero`'s and the defect-095 files', stand
 twelve in, their `)` eight.
@@ -293,7 +293,7 @@ comma keeps its line now, as one after a comment does
 Every output is pinned in `tests/harness/suite_surface.hero`.
 
 **Amended 2026-11-22 by defect 2634.** A comment directly above a group's
-first member inside the block documents it (`selfhost/doc_comments.hero`'s
+first member inside the block documents it (`compiler/doc_comments.hero`'s
 `member_doc`), so the remark under the fourth head of `blankunderhead.hero`
 has a blank line under it as well as above, which keeps it the remark the
 shape is about; its output is the same bytes.

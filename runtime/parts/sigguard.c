@@ -720,8 +720,8 @@ static _Thread_local HeroSignalStack hero_signal_stack;
  * `setitimer` before the first switch); a load the C library makes of a
  * context no wrapper asked for (glibc's of a coroutine's `uc_link` when its
  * function returns) and the load's last steps where its bounds are not known
- * (Darwin x86-64, a Darwin whose `setcontext` reads otherwise than
- * `rebind_decode.c` expects); the first steps of a call on an architecture
+ * (a Darwin whose `setcontext` reads otherwise than `rebind_decode.c`
+ * expects); the first steps of a call on an architecture
  * with no entry of assembly (glibc's others); and a handler installed where
  * no route stands. */
 #define HERO_SIG_SWITCH_WALK 8
@@ -982,18 +982,16 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const H
  * noted frame. A load the C library makes of another context, as glibc's of
  * a coroutine's `uc_link` when its function returns, is no switch noted. The
  * two words of the target are copied by the kernel, and only for a delivery
- * inside such a load. Where no load's bounds are known (Darwin x86-64, a
- * Darwin whose `setcontext` reads otherwise) this reaches nothing, as before. */
+ * inside such a load. Where no load's bounds are known (a Darwin whose
+ * `setcontext` reads otherwise) this reaches nothing, as before. */
 static _Atomic uintptr_t hero_signal_load_lo[2];
 static _Atomic uintptr_t hero_signal_load_hi[2];
 
-#if !defined(__APPLE__) || defined(__aarch64__)
 static void hero_signal_load_is(int k, uintptr_t lo, uintptr_t hi) {
     if (k < 0 || k > 1 || hi <= lo) return;
     atomic_store_explicit(&hero_signal_load_hi[k], hi, memory_order_relaxed);
     atomic_store_explicit(&hero_signal_load_lo[k], lo, memory_order_release);
 }
-#endif
 
 /* Where a context keeps its stack and frame pointers, which the load takes. */
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -1069,9 +1067,6 @@ static void hero_signal_args(void *ctx, uintptr_t *a0, uintptr_t *a1) {
 #if defined(__APPLE__) && defined(__aarch64__)
     *a0 = (uintptr_t)uc->uc_mcontext->__ss.__x[0];
     *a1 = (uintptr_t)uc->uc_mcontext->__ss.__x[1];
-#elif defined(__APPLE__) && defined(__x86_64__)
-    *a0 = (uintptr_t)uc->uc_mcontext->__ss.__rdi;
-    *a1 = (uintptr_t)uc->uc_mcontext->__ss.__rsi;
 #elif defined(__linux__) && defined(__x86_64__)
     *a0 = (uintptr_t)uc->uc_mcontext.gregs[REG_RDI];
     *a1 = (uintptr_t)uc->uc_mcontext.gregs[REG_RSI];
@@ -1079,9 +1074,7 @@ static void hero_signal_args(void *ctx, uintptr_t *a0, uintptr_t *a1) {
     *a0 = (uintptr_t)uc->uc_mcontext.regs[0];
     *a1 = (uintptr_t)uc->uc_mcontext.regs[1];
 #else
-    (void)uc;
-    *a0 = 0;
-    *a1 = 0;
+#error "the Heroes runtime does not build for this machine: parts/sigguard.c reads the interrupted code's first two arguments on Darwin arm64 and on Linux's AArch64 and x86-64 alone (hero_signal_args; feature 3172)"
 #endif
 }
 

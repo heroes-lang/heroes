@@ -1,0 +1,14 @@
+# How many bytes this machine's list of printers takes, and whether the clock
+# went forward while it was asked.
+extern "hero_time.h" layer
+    function hero_time_monotonic_ns() -> i64
+
+extern "hero_printing.h" layer
+    function hero_printing_printers(buffer: ptr, count: u64) -> i64
+
+function main()
+    start = hero_time_monotonic_ns()
+    bytes = hero_printing_printers(buffer: nullptr, count: 0)
+    took = hero_time_monotonic_ns() - start
+    print(f"the list of printers takes {bytes} bytes")
+    print(f"the clock went forward: {took >= 0}")

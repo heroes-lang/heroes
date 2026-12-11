@@ -1,0 +1,126 @@
+# Rule 10 of the runtime suite (`suite_runtime.hero`): the slots a member of
+# the platform layer fills with `dlsym` from a library it opens at run time,
+# held to that library's own header (task 2593, in panel 266's R1 shape, which
+# rule 6 holds for CUPS).
+#
+# **WHY IT IS A CHECK.** A member that opens a library with `dlopen` binds no
+# header: it spells each function's type by hand in a slot, and a slot typed
+# wrong is a wrong value or a memory fault at the call, which no compile of
+# the member can see (panel 253's ffi-pragmatist, its Q1). design.md §1.11's
+# *a wrong type in an `extern` is a compile error* reached the `extern` groups
+# and none of these. So each member's slots are one list in a header of its
+# own, which the member reads with the library's pointers as `void` and a
+# check unit under `tests/runtime/` reads with the library's own types,
+# asserting every slot to `__typeof__(&function)`: the check units below.
+#
+# **WHERE**: each unit is the Linux legs' to judge, the members' arms that
+# open these libraries being compiled there alone (`!_WIN32 &&
+# !__APPLE__`), so a Linux leg without the library's header is red, never a
+# skip, and every other leg a skip saying so. Measured on 2026-12-11: both
+# units compile silent against OpenSSL 3.5.10's headers (this Mac's Homebrew
+# copy and the Linux arm64 image's), and each refuses a slot mistyped by one
+# `const` or one width.
+
+use platform_name
+use report
+use shell
+use strings
+
+# One member's slots: the check unit, the member, and the package that
+# carries the library's header on Debian and Ubuntu.
+record Unit
+    check: str
+    member: str
+    package: str
+
+function units() -> [Unit]
+    return [
+        Unit(
+            check: "tests/runtime/hero_crypto_openssl.c",
+            member: "runtime/platform/hero_crypto.c",
+            package: "libssl-dev"
+        )
+        Unit(
+            check: "tests/runtime/hero_crypto_pbkdf2_openssl.c",
+            member: "runtime/platform/hero_crypto_pbkdf2.c",
+            package: "libssl-dev"
+        )
+    ]
+
+# Every unit of `units()` compiled with `-I runtime` where clang compiles for
+# Linux, a refusal told with the member and clang's words; elsewhere a skip.
+function keep_slots(@r: report.Report, scratch: str, runtime: str)
+    platform = platform_name.here(scratch)
+
+    if platform.is_err()
+        report.keep_failure(
+            @r,
+            label: "runtime/slots",
+            detail: "  the platform clang compiles for could not be read, so no member's slots were held to their library's header (task 2593): " + said(platform)
+        )
+        return
+
+    if !linux(platform.must())
+        report.keep_skip(
+            @r,
+            label: "runtime/slots",
+            detail: "  clang compiles for " + platform.must() + ", where no member opens these libraries with `dlopen`, so their slots are the Linux legs' to judge (task 2593)"
+        )
+        return
+
+    for unit in units()
+        ran = shell.attempted(
+            scratch: scratch,
+            program: "clang",
+            words: ["clang", "-std=gnu11", "-fsyntax-only", "-Wall", "-I", runtime, unit.check]
+        )
+
+        if ran.is_err()
+            report.keep_failure(@r, label: "runtime/slots", detail: "  clang could not be asked: " + shell.refusal(ran))
+            continue
+
+        if ran.must().code == 0
+            report.keep_pass(@r)
+            continue
+        report.keep_failure(@r, label: "runtime/slots", detail: refused(unit, err: ran.must().err))
+
+# What a refused unit says: a leg missing the library's header told as that,
+# with the package that carries it; any other refusal a slot of the member
+# that is not the library's type, clang's words beneath.
+function refused(unit: Unit, err: str) -> str
+    if strings.contains(s: err, substr: "file not found")
+        return "  this machine has no header for " + unit.check + " to read, so `" + unit.member + "`'s slots are judged by nothing here (task 2593: red, never a skip); install it, `" + unit.package + "` on Debian and Ubuntu. Clang said:\n" + err
+    return "  `" + unit.member + "` holds a slot that is not its library's type, and would call the library with it (task 2593). Clang said:\n" + err
+
+# Whether a platform's name, `platform_name.here`'s, is Linux's.
+function linux(platform: str) -> bool
+    return strings.split_text(text: platform, separator: "-")[0] == "linux"
+
+# The words a refusal carries.
+function said(got: str?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
+## Tests
+
+test "the slots are the Linux legs' to judge, and no other leg's"
+    assert linux("linux-aarch64-debian13")
+    assert linux("linux-x86_64-ubuntu26.04")
+    assert !linux("darwin-arm64-macosx27.2")
+    assert !linux("windows-x86_64")
+    assert !linux("")
+
+test "a missing header is told with its package, any other refusal as a slot the library does not have"
+    unit = units()[0]
+    missing = refused(
+        unit,
+        err: "tests/runtime/hero_crypto_openssl.c:16:10: fatal error: 'openssl/err.h' file not found\n"
+    )
+    assert strings.contains(s: missing, substr: "`libssl-dev` on Debian and Ubuntu")
+    wrong = refused(
+        unit,
+        err: "error: static assertion failed due to requirement '...': hero_crypto.c's slot for EVP_PKEY_is_a is not OpenSSL's type\n"
+    )
+    assert strings.contains(s: wrong, substr: "holds a slot that is not its library's type")
+    assert units().len() == 2

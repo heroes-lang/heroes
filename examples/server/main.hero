@@ -7,13 +7,13 @@
 #
 # Run with no words it is the loopback shape the corpus runs: server and client
 # in one process, the client on a thread of its own sending two requests on one
-# connection and printing each answer, then asking the program's stop
-# (`net.ask_stop`), the server taking that connection on a thread of its own
-# until the stop ends its accepts, so it prints the same on every run. Run as
-# `serve <port>` it listens on 127.0.0.1 at that port, 0 for one the system
-# chooses, until Ctrl-C or a request to end (SIGINT, SIGTERM), then lets every
-# connection finish what it holds, says what it served, and returns from
-# `main`, so the leak check at its end runs.
+# connection and printing each answer, then the long run below, then asking the
+# program's stop (`net.ask_stop`), the server taking each connection on a thread
+# of its own until the stop ends its accepts, so it prints the same on every
+# run. Run as `serve <port>` it listens on 127.0.0.1 at that port, 0 for one
+# the system chooses, until Ctrl-C or a request to end (SIGINT, SIGTERM), then
+# lets every connection finish what it holds, says what it served, and returns
+# from `main`, so the leak check at its end runs.
 #
 # A CONNECTION THAT SENDS NOTHING IS ENDED, AND A PROGRAM STOPS ITSELF (panel
 # 248's R4 and R5). `http.serve_conn` gives each request's head 60 seconds to
@@ -23,6 +23,34 @@
 # a new client unanswered for 10 s). And a thread asks the whole program's
 # stop with `net.ask_stop`, as the loopback client does, with no signal; a
 # Ctrl-C after it does not end the server, a second does.
+#
+# THE LONG RUN (task 1072). Every other program of the corpus starts, prints
+# and stops, so what a service meets first is out of its sight: a count of
+# references that drifts by one a request, or memory that grows by one
+# connection at a time, comes to too little in two requests on one connection
+# to read. So after its two printed requests the loopback client opens
+# `LONG_CONNECTIONS` connections more, one after another, sending
+# `LONG_REQUESTS` requests on each and holding every answer to what `answer`
+# gives, printing nothing unless one differs. And `main` reads how many blocks
+# the program's values hold (`hero_blocks_live`, `hero_os.h`) before the client
+# starts and again once every thread is joined, two moments when nothing else
+# of the program runs, so the two readings are equal on every run where no
+# request kept a block; the leak check at the end of `main` then runs after
+# the long run and not after a short one. What it does not see: memory a run
+# holds and gives back before it ends, and the platform layer's own, which no
+# counter of the runtime weighs. Not an endurance suite: it ends, and it
+# prints the same every time. Measured on 2026-12-11 under a runtime made to
+# lose one block in a thousand it gives back: the two requests alone exited 0
+# and printed what they always print, three runs of three; the long run read
+# 381 blocks kept, and the end of `main` stopped the program, exit 134.
+#
+# WHY FEW CONNECTIONS AND MANY REQUESTS ON EACH. A connection the client
+# closes holds its port for twice the system's segment lifetime, 30 s on this
+# Mac (`net.inet.tcp.msl` 15000), out of 16,384 ports, and the corpus runs
+# this program four times a net. Measured on 2026-12-11 with 300 connections a
+# run: of sixty runs back to back, the 55th found no port left to dial from,
+# `limit (system error 49)`, which is `EADDRNOTAVAIL`, a red at random a busy
+# machine could meet. 33 connections a run leave that far out of reach.
 #
 # ONE CONNECTION PER THREAD, AND WHY IT IS WRITTEN HERE. A Heroes thread runs a
 # function of one `i64` and gives back one (spec § 13), so a connection crosses
@@ -41,6 +69,23 @@ extern "hero_os.h"
     function hero_thread_spawn(body: (function(x: i64) -> i64), arg: i64) -> i64
     function hero_thread_join(handle: i64) -> i64
     function hero_thread_limit() -> i64
+    function hero_blocks_live() -> i64
+
+# The long run's size: connections one after another, and requests on each,
+# `LONG_CONNECTIONS` times `LONG_REQUESTS` in all (above, why so few
+# connections).
+constant LONG_CONNECTIONS: i64
+    32
+
+constant LONG_REQUESTS: i64
+    32
+
+# The targets the client asks for, in turn.
+constant TARGETS: [str]
+    [
+        "/hello"
+        "/nowhere"
+    ]
 
 # What the server served, once it stopped accepting: its connections, the
 # requests answered on them, and the connections that failed.
@@ -76,8 +121,9 @@ function main()
         exit(code: 2)
 
 # The loopback shape: a listener on a port the system chooses, the client
-# started on a thread of its own, and the server taking the one connection the
-# client makes.
+# started on a thread of its own, and the server taking every connection the
+# client makes; the blocks the program's values hold read before the client
+# starts and after every thread is joined.
 function loopback()
     match listening(0)
         .err e => print(e.msg)
@@ -87,14 +133,27 @@ function loopback()
             match net.port_of(listener)
                 .err e => print(e.msg)
                 .ok port =>
+                    before = hero_blocks_live()
                     asking = hero_thread_spawn(body: client, arg: port)
                     done = served(listener, room: hero_thread_limit() - 1)
                     failed = hero_thread_join(handle: asking) + done.failed
+                    after = hero_blocks_live()
                     print(
-                        f"served {done.requests} requests on {done.connections} connection, each connection on a thread of its own, {failed} failed"
+                        f"served {done.requests} requests on {done.connections} connections, each connection on a thread of its own, {failed} failed"
                     )
+                    print(kept(before: before, after: after))
 
             net.close_listener(@listener)
+
+# What the run kept, from the blocks the program's values held before it,
+# `before`, and after it, `after`: nothing where the two are equal.
+function kept(before: i64, after: i64) -> str
+    if after > before
+        return f"blocks live after them: {after - before} more than before the first, kept by the run"
+
+    if after < before
+        return f"blocks live after them: {before - after} fewer than before the first"
+    return "blocks live after them: as many as before the first, none kept"
 
 # The server alone, at `written`'s port, until it is asked to stop.
 function serve(written: str)
@@ -193,21 +252,34 @@ function answer(request: http.Request) -> http.Response
         return http.Response(status: 200, header: {"Content-Type": "text/plain; charset=utf-8"}, body: "hello, world\n")
     return http.not_found(request)
 
-# The client's half, on a thread of its own: one connection to the server at
-# `port`, two requests sent on it one after another, each answer printed as it
-# comes, then the connection closed and the program's stop asked, which ends
-# the server's accepts, a dial that failed included. Answers how many failed.
+# The client's half, on a thread of its own: two requests on one connection to
+# the server at `port`, each answer printed, then the long run, then the
+# program's stop asked, which ends the server's accepts, a dial that failed
+# included. Answers how many failed.
 function client(port: i64) -> i64
+    failed: i64 @= greeted(port)
+    run: i64 @= 0
+
+    while failed == 0 && run < LONG_CONNECTIONS
+        failed @ failed + long_connection(port: port, run: run)
+        run @ run + 1
+
+    net.ask_stop()
+    return failed
+
+# One connection to the server at `port`, `TARGETS` asked for on it one after
+# another, each answer printed as it comes, then the connection closed.
+# Answers how many failed.
+function greeted(port: i64) -> i64
     match net.dial(host: "127.0.0.1", port: port)
         .err e =>
             print(e.msg)
-            net.ask_stop()
             return 1
         .ok dialled =>
             conn: net.Conn @= dialled
             failed: i64 @= 0
 
-            for target in ["/hello", "/nowhere"]
+            for target in TARGETS
                 request = http.Request(method: "GET", target: target, header: {"Host": "127.0.0.1"}, body: "")
 
                 match http.round_trip(conn, request: request)
@@ -217,7 +289,42 @@ function client(port: i64) -> i64
                         failed @ failed + 1
 
             net.close(@conn)
-            net.ask_stop()
+            return failed
+
+# One connection of the long run, the `run`th counted from 0, to the server at
+# `port`: `LONG_REQUESTS` requests sent on it one after another, `TARGETS` in
+# turn, each answer held to what `answer` gives for its request, nothing
+# printed unless one differs; then the connection closed. Answers 1 where a
+# request failed, which ends the connection there, else 0.
+function long_connection(port: i64, run: i64) -> i64
+    match net.dial(host: "127.0.0.1", port: port)
+        .err e =>
+            print(f"long run, connection {run + 1}: {e.msg}")
+            return 1
+        .ok dialled =>
+            conn: net.Conn @= dialled
+            failed: i64 @= 0
+            sent: i64 @= 0
+
+            while failed == 0 && sent < LONG_REQUESTS
+                target = TARGETS[sent % TARGETS.len()]
+                request = http.Request(method: "GET", target: target, header: {"Host": "127.0.0.1"}, body: "")
+                want = answer(request)
+
+                match http.round_trip(conn, request: request)
+                    .ok got =>
+                        if got.status != want.status || got.body != want.body
+                            print(
+                                f"long run, connection {run + 1}, GET {target}: {got.status}, {strings.trim_space(got.body)}"
+                            )
+                            failed @ 1
+                    .err e =>
+                        print(f"long run, connection {run + 1}, GET {target}: {e.msg}")
+                        failed @ 1
+
+                sent @ sent + 1
+
+            net.close(@conn)
             return failed
 
 # Why a step failed, as its error says it.
@@ -232,6 +339,11 @@ test "the handler greets at /hello and answers 404 everywhere else"
     assert hello.status == 200 && hello.body == "hello, world\n"
     missing = answer(http.Request(method: "GET", target: "/hello/", header: nothing, body: ""))
     assert missing.status == 404 && missing.body == "404 page not found: /hello/\n"
+
+test "kept says none where the two readings agree, and how many where they do not"
+    assert kept(before: 7, after: 7) == "blocks live after them: as many as before the first, none kept"
+    assert kept(before: 7, after: 10) == "blocks live after them: 3 more than before the first, kept by the run"
+    assert kept(before: 7, after: 5) == "blocks live after them: 2 fewer than before the first"
 
 test "said gives a failure's words, and none for a value"
     assert said(numbers.atoi("x")) == "\"x\" is not a number"

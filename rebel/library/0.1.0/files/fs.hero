@@ -1303,123 +1303,199 @@ function close_mapping(@m: Mapping) -> ()?
 
 ## Tests
 
+# Every test that makes a folder takes its answers first, removes the folder,
+# and only then asserts them (task 3128), as the walks of the floors' reasons
+# do since defects 3120 and 3127: a failing assert or `.must()` leaves nothing
+# under `build/`. A stream, a map or a file that did not open stands in
+# closed, so every later call through it fails `closed`, and the opening's
+# own answer is asserted after the removal.
+
 test "read_bytes, write_bytes and append_bytes: no bytes, bytes that are no text, appended to a file there and to none"
     dir = fixture.folder("face-bytes")
     nothing: [u8] = []
-    assert !write_bytes(dir + "/f", data: nothing).is_err()
-    assert read_bytes(dir + "/f").must() == nothing
-    assert !write_bytes(dir + "/f", data: [0xff, 0, 0x80]).is_err()
-    assert !append_bytes(dir + "/f", data: [1]).is_err()
-    assert read_bytes(dir + "/f").must() == [0xff, 0, 0x80, 1]
-    assert !append_bytes(dir + "/g", data: [2]).is_err()
-    assert read_bytes(dir + "/g").must() == [2]
-
-    match read_bytes(dir)
-        .ok _  => assert false
-        .err e => assert e.code == IS_A_DIRECTORY
-
-    match write_bytes(dir, data: [1])
-        .ok _  => assert false
-        .err e => assert e.code == IS_A_DIRECTORY
-
+    empty = write_bytes(dir + "/f", data: nothing)
+    empty_back = read_bytes(dir + "/f")
+    written = write_bytes(dir + "/f", data: [0xff, 0, 0x80])
+    appended = append_bytes(dir + "/f", data: [1])
+    f_back = read_bytes(dir + "/f")
+    started = append_bytes(dir + "/g", data: [2])
+    g_back = read_bytes(dir + "/g")
+    folder_read = read_bytes(dir)
+    folder_written = write_bytes(dir, data: [1])
     assert fixture.cleared(dir)
+    assert !empty.is_err()
+    assert empty_back.must() == nothing
+    assert !written.is_err()
+    assert !appended.is_err()
+    assert f_back.must() == [0xff, 0, 0x80, 1]
+    assert !started.is_err()
+    assert g_back.must() == [2]
+
+    match folder_read
+        .ok _  => assert false
+        .err e => assert e.code == IS_A_DIRECTORY
+
+    match folder_written
+        .ok _  => assert false
+        .err e => assert e.code == IS_A_DIRECTORY
 
 test "append_text, write_new_text, write_new_bytes and touch: text added, a new file made once, and a touched file kept"
     dir = fixture.folder("face-text")
-    assert !append_text(path: dir + "/log", text: "a\n").is_err()
-    assert !append_text(path: dir + "/log", text: "è\n").is_err()
-    assert read_file(dir + "/log").must() == "a\nè\n"
-    assert !write_new_text(path: dir + "/n", text: "once").is_err()
+    first = append_text(path: dir + "/log", text: "a\n")
+    second = append_text(path: dir + "/log", text: "è\n")
+    log = read_file(dir + "/log")
+    made = write_new_text(path: dir + "/n", text: "once")
+    twice = write_new_text(path: dir + "/n", text: "twice")
+    bytes_twice = write_new_bytes(dir + "/n", data: [1])
+    kept = read_file(dir + "/n")
+    touched = touch(dir + "/n")
+    still = read_file(dir + "/n")
+    touched_new = touch(dir + "/t")
+    empty = read_file(dir + "/t")
+    no_folder = touch(dir + "/no/t")
+    assert fixture.cleared(dir)
+    assert !first.is_err()
+    assert !second.is_err()
+    assert log.must() == "a\nè\n"
+    assert !made.is_err()
 
-    match write_new_text(path: dir + "/n", text: "twice")
+    match twice
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    match write_new_bytes(dir + "/n", data: [1])
+    match bytes_twice
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    assert read_file(dir + "/n").must() == "once"
-    assert !touch(dir + "/n").is_err()
-    assert read_file(dir + "/n").must() == "once"
-    assert !touch(dir + "/t").is_err()
-    assert read_file(dir + "/t").must() == ""
+    assert kept.must() == "once"
+    assert !touched.is_err()
+    assert still.must() == "once"
+    assert !touched_new.is_err()
+    assert empty.must() == ""
 
-    match touch(dir + "/no/t")
+    match no_folder
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "open, create and open_with: nothing to open, each access, a permission out of range, and a stream read back"
     dir = fixture.folder("face-open")
+    nothing_there = open(dir + "/none")
+    made_out = create(dir + "/f")
+    out @= fixture.stream_of(made_out)
+    wrote = io.write_text(out, "hello")
+    out_closed = io.close(@out)
+    opened_both = open_with(dir + "/f", access: .read_write, permission: 0)
+    both @= fixture.stream_of(opened_both)
+    both_text = io.read_all_text(both)
+    both_closed = io.close(@both)
+    opened_tail = open_with(dir + "/f", access: .append, permission: 0o644)
+    tail @= fixture.stream_of(opened_tail)
+    added = io.write_text(tail, "!")
+    tail_closed = io.close(@tail)
+    opened_back = open(dir + "/f")
+    back @= fixture.stream_of(opened_back)
+    back_text = io.read_all_text(back)
+    back_closed = io.close(@back)
+    new_there = open_with(dir + "/f", access: .create_new, permission: 0o644)
+    out_of_range = open_with(dir + "/g", access: .write, permission: 0o1000)
+    opened_emptied = open_with(dir + "/f", access: .write, permission: 0o644)
+    emptied @= fixture.stream_of(opened_emptied)
+    emptied_closed = io.close(@emptied)
+    after = read_file(dir + "/f")
+    opened_reading = open_with(dir + "/f", access: .read, permission: 0)
+    reading @= fixture.stream_of(opened_reading)
+    reading_closed = io.close(@reading)
+    assert fixture.cleared(dir)
 
-    match open(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    out @= create(dir + "/f").must()
-    assert !io.write_text(out, "hello").is_err()
-    assert !io.close(@out).is_err()
-    both @= open_with(dir + "/f", access: .read_write, permission: 0).must()
-    assert io.read_all_text(both).must() == "hello"
-    assert !io.close(@both).is_err()
-    tail @= open_with(dir + "/f", access: .append, permission: 0o644).must()
-    assert !io.write_text(tail, "!").is_err()
-    assert !io.close(@tail).is_err()
-    back @= open(dir + "/f").must()
-    assert io.read_all_text(back).must() == "hello!"
-    assert !io.close(@back).is_err()
+    assert !made_out.is_err()
+    assert !wrote.is_err()
+    assert !out_closed.is_err()
+    assert !opened_both.is_err()
+    assert both_text.must() == "hello"
+    assert !both_closed.is_err()
+    assert !opened_tail.is_err()
+    assert !added.is_err()
+    assert !tail_closed.is_err()
+    assert !opened_back.is_err()
+    assert back_text.must() == "hello!"
+    assert !back_closed.is_err()
 
-    match open_with(dir + "/f", access: .create_new, permission: 0o644)
+    match new_there
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    match open_with(dir + "/g", access: .write, permission: 0o1000)
+    match out_of_range
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    emptied @= open_with(dir + "/f", access: .write, permission: 0o644).must()
-    assert !io.close(@emptied).is_err()
-    assert read_file(dir + "/f").must() == ""
-    reading @= open_with(dir + "/f", access: .read, permission: 0).must()
-    assert !io.close(@reading).is_err()
-    assert fixture.cleared(dir)
+    assert !opened_emptied.is_err()
+    assert !emptied_closed.is_err()
+    assert after.must() == ""
+    assert !opened_reading.is_err()
+    assert !reading_closed.is_err()
 
 test "info and link_info: a file, a folder, a link and what it names, and nothing there"
     dir = fixture.folder("face-info")
-    assert !write_file(path: dir + "/f", text: "hello").is_err()
-    assert !set_times(dir + "/f", written: time.Instant(unix_nanoseconds: 1_600_000_000_000_000_000), read: time.Instant(unix_nanoseconds: 1_600_000_000_000_000_000)).is_err()
-    file = info(dir + "/f").must()
-    assert file.kind == .file && file.size == 5 && file.links == 1
-    assert file.written == time.Instant(unix_nanoseconds: 1_600_000_000_000_000_000)
-    assert info(dir).must().kind == .directory
+    stamp = time.Instant(unix_nanoseconds: 1_600_000_000_000_000_000)
+    written = write_file(path: dir + "/f", text: "hello")
+    dated = set_times(dir + "/f", written: stamp, read: stamp)
+    file = info(dir + "/f")
+    folder_facts = info(dir)
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    through = info(dir + "/l")
+    own = link_info(dir + "/l")
+    nothing_there = info(dir + "/none")
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !dated.is_err()
+    facts_read = file.must()
+    assert facts_read.kind == .file && facts_read.size == 5 && facts_read.links == 1
+    assert facts_read.written == stamp
+    assert folder_facts.must().kind == .directory
 
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert info(dir + "/l").must().kind == .file
-        assert link_info(dir + "/l").must().kind == .link
-        assert link_info(dir + "/l").must().size == fixture.link_size("f")
+    if has_link
+        assert through.must().kind == .file
+        assert own.must().kind == .link
+        assert own.must().size == fixture.link_size("f")
 
-    match info(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND && e.msg == f"reading the facts of \"{dir}/none\": nothing is there, or a link on the path names nothing"
 
-    assert fixture.cleared(dir)
-
 test "exists, is_file, is_dir, is_link and is_same_file: each kind, nothing there, a file on the way, and a link to nothing"
     dir = fixture.folder("face-is")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert exists(dir + "/f").must() && is_file(dir + "/f").must() && !is_dir(dir + "/f").must()
-    assert exists(dir).must() && is_dir(dir).must() && !is_file(dir).must()
-    assert !exists(dir + "/none").must() && !is_file(dir + "/none").must() && !is_link(dir + "/none").must()
-    assert !exists(dir + "/f/below").must()
-    assert !is_link(dir + "/f").must()
-    assert is_same_file(path: dir + "/f", other: dir + "/./f").must()
-
-    if fixture.linked(target: "none", name: dir + "/dangling")
-        assert is_link(dir + "/dangling").must()
-        assert !exists(dir + "/dangling").must()
+    written = write_file(path: dir + "/f", text: "x")
+    f_exists = exists(dir + "/f")
+    f_file = is_file(dir + "/f")
+    f_dir = is_dir(dir + "/f")
+    d_exists = exists(dir)
+    d_dir = is_dir(dir)
+    d_file = is_file(dir)
+    none_exists = exists(dir + "/none")
+    none_file = is_file(dir + "/none")
+    none_link = is_link(dir + "/none")
+    below = exists(dir + "/f/below")
+    f_link = is_link(dir + "/f")
+    same = is_same_file(path: dir + "/f", other: dir + "/./f")
+    dangling = fixture.linked(target: "none", name: dir + "/dangling")
+    dangling_link = is_link(dir + "/dangling")
+    dangling_exists = exists(dir + "/dangling")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert f_exists.must() && f_file.must() && !f_dir.must()
+    assert d_exists.must() && d_dir.must() && !d_file.must()
+    assert !none_exists.must() && !none_file.must() && !none_link.must()
+    assert !below.must()
+    assert !f_link.must()
+    assert same.must()
+
+    if dangling
+        assert dangling_link.must()
+        assert !dangling_exists.must()
 
 test "volumes: every volume has a mount folder and its figures in order, and the root is listed with a size"
     listed = volumes().must()
@@ -1442,128 +1518,157 @@ test "volumes: every volume has a mount folder and its figures in order, and the
 
 test "volumes: the volume a folder stands on is listed with the size space tells, and a second reading lists it again"
     dir = fixture.folder("face-volumes")
-    room = space(dir).must()
-    first = volumes().must()
-    second = volumes().must()
+    room = space(dir)
+    first = volumes()
+    second = volumes()
+    assert fixture.cleared(dir)
+    total = room.must().total
+    listed = first.must()
     sized: i64 @= 0
 
-    for v in first
-        if v.total == room.total
+    for v in listed
+        if v.total == total
             sized @ sized + 1
 
     assert sized >= 1
     again: i64 @= 0
 
-    for v in second
-        for w in first
+    for v in second.must()
+        for w in listed
             if v.mount == w.mount && v.device == w.device && v.kind == w.kind
                 again @ again + 1
                 break
 
     assert again >= 1
-    assert fixture.cleared(dir)
 
 test "space: the bytes available are at most those free, which are at most the volume's size, and nothing there"
     dir = fixture.folder("face-space")
-    room = space(dir).must()
-    assert room.total > 0 && room.available >= 0 && room.available <= room.free && room.free <= room.total
+    room = space(dir)
+    nothing_there = space(dir + "/none")
+    assert fixture.cleared(dir)
+    figures = room.must()
+    assert figures.total > 0 && figures.available >= 0 && figures.available <= figures.free && figures.free <= figures.total
 
-    match space(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "make_dir, make_dir_with, make_dir_all and read_dir: made, there already, deep, over a file, and listed sorted with their kinds"
     dir = fixture.folder("face-dirs")
-    assert !make_dir(dir + "/b").is_err()
+    b = make_dir(dir + "/b")
+    b_again = make_dir(dir + "/b")
+    a = make_dir_with(dir + "/a", permission: 0o700)
+    a_facts = info(dir + "/a")
+    out_of_range = make_dir_with(dir + "/x", permission: -1)
+    deep = make_dir_all(dir + "/c/d/e")
+    deep_again = make_dir_all(dir + "/c/d/e")
+    f = write_file(path: dir + "/f", text: "x")
+    over_file = make_dir_all(dir + "/f/g")
+    listed = read_dir(dir)
+    b_listed = read_dir(dir + "/b")
+    file_listed = read_dir(dir + "/f")
+    assert fixture.cleared(dir)
+    assert !b.is_err()
 
-    match make_dir(dir + "/b")
+    match b_again
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    assert !make_dir_with(dir + "/a", permission: 0o700).is_err()
-    bits = info(dir + "/a").must().permission
+    assert !a.is_err()
+    bits = a_facts.must().permission
     assert bits == 0o700 || bits == 0o777
 
-    match make_dir_with(dir + "/x", permission: -1)
+    match out_of_range
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    assert !make_dir_all(dir + "/c/d/e").is_err()
-    assert !make_dir_all(dir + "/c/d/e").is_err()
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    assert !deep.is_err()
+    assert !deep_again.is_err()
+    assert !f.is_err()
 
-    match make_dir_all(dir + "/f/g")
+    match over_file
         .ok _  => assert false
         .err e => assert e.code == NOT_A_DIRECTORY
 
-    listed = read_dir(dir).must()
-    assert listed == [Entry(name: "a", kind: .directory), Entry(name: "b", kind: .directory), Entry(name: "c", kind: .directory), Entry(name: "f", kind: .file)]
+    assert listed.must() == [Entry(name: "a", kind: .directory), Entry(name: "b", kind: .directory), Entry(name: "c", kind: .directory), Entry(name: "f", kind: .file)]
     nothing: [Entry] = []
-    assert read_dir(dir + "/b").must() == nothing
+    assert b_listed.must() == nothing
 
-    match read_dir(dir + "/f")
+    match file_listed
         .ok _  => assert false
         .err e => assert e.code == NOT_A_DIRECTORY
-
-    assert fixture.cleared(dir)
 
 test "remove, remove_all, rename and move: a file, a folder full and empty, a name not there, and a rename onto a folder"
     dir = fixture.folder("face-remove")
-    assert !make_dir_all(dir + "/t/u").is_err()
-    assert !write_file(path: dir + "/t/u/f", text: "x").is_err()
+    made = !make_dir_all(dir + "/t/u").is_err() && !write_file(path: dir + "/t/u/f", text: "x").is_err()
+    full = remove(dir + "/t")
+    renamed = rename(from: dir + "/t", to: dir + "/r")
+    moved = move(from: dir + "/r", to: dir + "/m")
+    moved_text = read_file(dir + "/m/u/f")
+    onto_folder = rename(from: dir + "/m/u/f", to: dir + "/m")
+    removed = remove_all(dir + "/m")
+    there = exists(dir + "/m")
+    removed_again = remove_all(dir + "/m")
+    removed_none = remove(dir + "/m")
+    assert fixture.cleared(dir)
+    assert made
 
-    match remove(dir + "/t")
+    match full
         .ok _  => assert false
         .err e => assert e.code == NOT_EMPTY
 
-    assert !rename(from: dir + "/t", to: dir + "/r").is_err()
-    assert !move(from: dir + "/r", to: dir + "/m").is_err()
-    assert read_file(dir + "/m/u/f").must() == "x"
+    assert !renamed.is_err()
+    assert !moved.is_err()
+    assert moved_text.must() == "x"
 
-    match rename(from: dir + "/m/u/f", to: dir + "/m")
+    match onto_folder
         .ok _  => assert false
         .err e => assert e.code == IS_A_DIRECTORY
 
-    assert !remove_all(dir + "/m").is_err()
-    assert !exists(dir + "/m").must()
+    assert !removed.is_err()
+    assert !there.must()
 
-    match remove_all(dir + "/m")
+    match removed_again
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    match remove(dir + "/m")
+    match removed_none
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "walk, walk_following_links and glob: the empty folder, entries with their kinds, a link, and a pattern"
     dir = fixture.folder("face-walk")
     nothing: [Entry] = []
-    assert walk(dir).must() == nothing
-    assert !make_dir_all(dir + "/d").is_err()
-    assert !write_file(path: dir + "/d/f.txt", text: "x").is_err()
+    empty = walk(dir)
+    made = !make_dir_all(dir + "/d").is_err() && !write_file(path: dir + "/d/f.txt", text: "x").is_err()
     sep = paths.sep()
-    assert walk(dir).must() == [Entry(name: "d", kind: .directory), Entry(name: "d" + sep + "f.txt", kind: .file)]
+    walked = walk(dir)
+    has_link = fixture.linked(target: "d", name: dir + "/l")
+    with_link = walk(dir)
+    through = walk_following_links(dir)
+    globbed = glob(dir + "/d/*.txt")
+    of_file = walk(dir + "/d/f.txt")
+    bad_pattern = glob(dir + "/[")
+    assert fixture.cleared(dir)
+    assert empty.must() == nothing
+    assert made
+    assert walked.must() == [Entry(name: "d", kind: .directory), Entry(name: "d" + sep + "f.txt", kind: .file)]
 
-    if fixture.linked(target: "d", name: dir + "/l")
-        assert walk(dir).must()[2] == Entry(name: "l", kind: .link)
-        through = walk_following_links(dir).must()
-        assert through.len() == 4 && through[2] == Entry(name: "l", kind: .directory)
-        assert through[3] == Entry(name: "l" + sep + "f.txt", kind: .file)
-    assert glob(dir + "/d/*.txt").must() == [dir + "/d/f.txt"]
+    if has_link
+        listed = with_link.must()
+        assert listed[2] == Entry(name: "l", kind: .link)
+        followed = through.must()
+        assert followed.len() == 4 && followed[2] == Entry(name: "l", kind: .directory)
+        assert followed[3] == Entry(name: "l" + sep + "f.txt", kind: .file)
+    assert globbed.must() == [dir + "/d/f.txt"]
 
-    match walk(dir + "/d/f.txt")
+    match of_file
         .ok _  => assert false
         .err e => assert e.code == NOT_A_DIRECTORY
 
-    match glob(dir + "/[")
+    match bad_pattern
         .ok _  => assert false
         .err e => assert e.code == INVALID
-
-    assert fixture.cleared(dir)
 
 # Defect 3165: the walk of a folder shut at 0 was asserted before the folder
 # was opened again, so a walk that failed left under `build/` a folder at mode
@@ -1605,332 +1710,463 @@ test "walk_to_depth: the root's own entries, two levels, deeper than the tree, a
 
 test "copy_file and copy_tree: bytes and their count, a tree, onto itself, and onto a folder there"
     dir = fixture.folder("face-copy")
-    assert !write_file(path: dir + "/a", text: "caffè").is_err()
-    assert copy_file(from: dir + "/a", to: dir + "/b").must() == 6
-    assert read_file(dir + "/b").must() == "caffè"
+    a = write_file(path: dir + "/a", text: "caffè")
+    copied = copy_file(from: dir + "/a", to: dir + "/b")
+    b_text = read_file(dir + "/b")
+    onto_itself = copy_file(from: dir + "/a", to: dir + "/a")
+    made = !make_dir_all(dir + "/t/u").is_err() && !write_file(path: dir + "/t/u/f", text: "y").is_err()
+    tree_copied = copy_tree(from: dir + "/t", to: dir + "/c")
+    tree_text = read_file(dir + "/c/u/f")
+    onto_there = copy_tree(from: dir + "/t", to: dir + "/c")
+    assert fixture.cleared(dir)
+    assert !a.is_err()
+    assert copied.must() == 6
+    assert b_text.must() == "caffè"
 
-    match copy_file(from: dir + "/a", to: dir + "/a")
+    match onto_itself
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    assert !make_dir_all(dir + "/t/u").is_err()
-    assert !write_file(path: dir + "/t/u/f", text: "y").is_err()
-    assert !copy_tree(from: dir + "/t", to: dir + "/c").is_err()
-    assert read_file(dir + "/c/u/f").must() == "y"
+    assert made
+    assert !tree_copied.is_err()
+    assert tree_text.must() == "y"
 
-    match copy_tree(from: dir + "/t", to: dir + "/c")
+    match onto_there
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    assert fixture.cleared(dir)
-
 test "read_link, resolve and to_abs: a link's target, a path through a link, a relative path, and no link"
     dir = fixture.folder("face-links")
-    assert !make_dir(dir + "/real").is_err()
-    real = resolve(dir + "/real").must()
-    assert real == to_abs(dir + "/real").must()
+    made = make_dir(dir + "/real")
+    real = resolve(dir + "/real")
+    absolute = to_abs(dir + "/real")
+    has_link = fixture.linked(target: "real", name: dir + "/l")
+    target = read_link(dir + "/l")
+    through = resolve(dir + "/l")
+    of_folder = read_link(dir + "/real")
+    nothing_there = resolve(dir + "/none")
+    assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert real.must() == absolute.must()
 
-    if fixture.linked(target: "real", name: dir + "/l")
-        assert read_link(dir + "/l").must() == "real"
-        assert resolve(dir + "/l").must() == real
+    if has_link
+        assert target.must() == "real"
+        assert through.must() == real.must()
 
-    match read_link(dir + "/real")
+    match of_folder
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    match resolve(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
     assert to_abs("").must() == to_abs(".").must()
-    assert fixture.cleared(dir)
 
 test "make_temp_dir and make_temp_file: names by the pattern, a stream to write, a separator refused"
     dir = fixture.folder("face-temp")
-    made = make_temp_dir(dir: dir, pattern: "d-*").must()
-    assert is_dir(made).must()
-    file @= make_temp_file(dir: dir, pattern: "*.log").must()
-    assert !io.write_text(file.stream, "kept").is_err()
-    assert !io.close(@file.stream).is_err()
-    assert read_file(file.path).must() == "kept"
+    made = make_temp_dir(dir: dir, pattern: "d-*")
+    made_is_dir = is_dir(made.default(dir + "/not-made"))
+    temp = make_temp_file(dir: dir, pattern: "*.log")
+    file @= temp.default(
+        TempFile(path: dir + "/not-made", stream: io.of_handle(nullptr, name: "a file that was not made"))
+    )
+    wrote = io.write_text(file.stream, "kept")
+    closed = io.close(@file.stream)
+    kept = read_file(file.path)
+    separator = make_temp_dir(dir: dir, pattern: "a/*")
+    assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert made_is_dir.must()
+    assert !temp.is_err()
+    assert !wrote.is_err()
+    assert !closed.is_err()
+    assert kept.must() == "kept"
 
-    match make_temp_dir(dir: dir, pattern: "a/*")
+    match separator
         .ok _  => assert false
         .err e => assert e.code == INVALID
-
-    assert fixture.cleared(dir)
 
 test "set_times, truncate, set_owner and set_link_owner: times read back, a length cut, an owner left, and nothing there"
     dir = fixture.folder("face-set")
-    assert !write_file(path: dir + "/f", text: "hello").is_err()
     then = time.Instant(unix_nanoseconds: 0)
-    assert !set_times(dir + "/f", written: then, read: then).is_err()
-    assert info(dir + "/f").must().written == then
-    assert !truncate(dir + "/f", length: 2).is_err()
-    assert read_file(dir + "/f").must() == "he"
+    written = write_file(path: dir + "/f", text: "hello")
+    dated = set_times(dir + "/f", written: then, read: then)
+    facts_read = info(dir + "/f")
+    cut = truncate(dir + "/f", length: 2)
+    cut_text = read_file(dir + "/f")
+    negative = truncate(dir + "/f", length: -1)
+    owned = set_owner(dir + "/f", user: -1, group: -1)
+    link_owned = set_link_owner(dir + "/f", user: -1, group: -1)
+    nothing_there = set_times(dir + "/none", written: then, read: then)
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !dated.is_err()
+    assert facts_read.must().written == then
+    assert !cut.is_err()
+    assert cut_text.must() == "he"
 
-    match truncate(dir + "/f", length: -1)
+    match negative
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    match set_owner(dir + "/f", user: -1, group: -1)
+    match owned
         .ok _  => _ = 0
         .err e => assert e.code == UNSUPPORTED
 
-    match set_link_owner(dir + "/f", user: -1, group: -1)
+    match link_owned
         .ok _  => _ = 0
         .err e => assert e.code == UNSUPPORTED
 
-    match set_times(dir + "/none", written: then, read: then)
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    assert fixture.cleared(dir)
-
 test "hard_link and symlink: a second name and a link to it, a name there already, a folder, an empty target, and Windows' refusal"
     dir = fixture.folder("face-links")
-    assert !write_file(path: dir + "/f", text: "hello").is_err()
-    assert !hard_link(existing: dir + "/f", name: dir + "/g").is_err()
-    assert info(dir + "/f").must().links == 2
-    assert is_same_file(path: dir + "/f", other: dir + "/g").must()
+    written = write_file(path: dir + "/f", text: "hello")
+    second_name = hard_link(existing: dir + "/f", name: dir + "/g")
+    facts_read = info(dir + "/f")
+    same = is_same_file(path: dir + "/f", other: dir + "/g")
+    there = hard_link(existing: dir + "/f", name: dir + "/g")
+    of_folder = hard_link(existing: dir, name: dir + "/h")
+    empty_target = symlink(target: "", name: dir + "/e")
+    soft = symlink(target: "f", name: dir + "/l")
+    target = read_link(dir + "/l")
+    through = read_file(dir + "/l")
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !second_name.is_err()
+    assert facts_read.must().links == 2
+    assert same.must()
 
-    match hard_link(existing: dir + "/f", name: dir + "/g")
+    match there
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    match hard_link(existing: dir, name: dir + "/h")
+    match of_folder
         .ok _  => assert false
         .err e => assert e.code == IS_A_DIRECTORY
 
-    match symlink(target: "", name: dir + "/e")
+    match empty_target
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    match symlink(target: "f", name: dir + "/l")
+    match soft
         .ok _ =>
-            assert read_link(dir + "/l").must() == "f"
-            assert read_file(dir + "/l").must() == "hello"
+            assert target.must() == "f"
+            assert through.must() == "hello"
         .err e => assert fixture.windows() && e.code == PERMISSION
-
-    assert fixture.cleared(dir)
 
 # A folder may be walked on every system: on Windows, which keeps no search
 # bit, it reads 0o777, or 0o555 marked read-only, so a folder made with those
 # bits reads them back everywhere (the draft d-lane-ci-windows-5).
 test "permission_of: a folder reads its search bits on every system, 0o777 and 0o555"
     dir = fixture.folder("face-folder-bits")
-    assert !make_dir_all(dir + "/d").is_err()
-    assert !set_permission(dir + "/d", permission: 0o777).is_err()
-    assert permission_of(dir + "/d").must() == 0o777 && info(dir + "/d").must().permission == 0o777
-    assert !set_permission(dir + "/d", permission: 0o555).is_err()
-    assert permission_of(dir + "/d").must() == 0o555
-    assert !set_permission(dir + "/d", permission: 0o777).is_err()
+    made = make_dir_all(dir + "/d")
+    opened = set_permission(dir + "/d", permission: 0o777)
+    opened_bits = permission_of(dir + "/d")
+    opened_facts = info(dir + "/d")
+    shut = set_permission(dir + "/d", permission: 0o555)
+    shut_bits = permission_of(dir + "/d")
+    given_back = set_permission(dir + "/d", permission: 0o777)
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert !opened.is_err()
+    assert opened_bits.must() == 0o777 && opened_facts.must().permission == 0o777
+    assert !shut.is_err()
+    assert shut_bits.must() == 0o555
+    assert !given_back.is_err()
 
 test "permission_of, set_permission and set_link_permission: bits read back, Windows' read-only, a link's own or unsupported, out of range"
     dir = fixture.folder("face-bits")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert !set_permission(dir + "/f", permission: 0o600).is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    private = set_permission(dir + "/f", permission: 0o600)
+    private_bits = permission_of(dir + "/f")
+    read_only = set_permission(dir + "/f", permission: 0o444)
+    read_only_bits = permission_of(dir + "/f")
+    writable = set_permission(dir + "/f", permission: 0o644)
+    negative = set_permission(dir + "/f", permission: -1)
+    nothing_there = permission_of(dir + "/none")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    link_bits = set_link_permission(dir + "/l", permission: 0o444)
+    link_facts = link_info(dir + "/l")
+    through = permission_of(dir + "/l")
+    file_bits = permission_of(dir + "/f")
+    _ = set_link_permission(dir + "/l", permission: 0o644).is_err()
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !private.is_err()
 
     if fixture.windows()
-        assert permission_of(dir + "/f").must() == 0o666
+        assert private_bits.must() == 0o666
     else
-        assert permission_of(dir + "/f").must() == 0o600
-    assert !set_permission(dir + "/f", permission: 0o444).is_err()
-    assert permission_of(dir + "/f").must() == 0o444
-    assert !set_permission(dir + "/f", permission: 0o644).is_err()
+        assert private_bits.must() == 0o600
+    assert !read_only.is_err()
+    assert read_only_bits.must() == 0o444
+    assert !writable.is_err()
 
-    match set_permission(dir + "/f", permission: -1)
+    match negative
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    match permission_of(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    if fixture.linked(target: "f", name: dir + "/l")
-        match set_link_permission(dir + "/l", permission: 0o444)
-            .ok _  => assert link_info(dir + "/l").must().permission == 0o444
+    if has_link
+        match link_bits
+            .ok _  => assert link_facts.must().permission == 0o444
             .err e => assert e.code == UNSUPPORTED
 
-        assert permission_of(dir + "/l").must() == permission_of(dir + "/f").must()
-        _ = set_link_permission(dir + "/l", permission: 0o644).is_err()
-    assert fixture.cleared(dir)
+        assert through.must() == file_bits.must()
 
 test "set_link_times, created, owner and link_owner: a link's own times, the time a file was made, its owner or unsupported"
     dir = fixture.folder("face-made")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
     then = time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000)
     later = time.Instant(unix_nanoseconds: 1_600_000_000_000_000_000)
-    assert !set_times(dir + "/f", written: later, read: later).is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    dated = set_times(dir + "/f", written: later, read: later)
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    link_dated = set_link_times(dir + "/l", written: then, read: then)
+    link_facts = link_info(dir + "/l")
+    file_facts = info(dir + "/f")
+    made_at = created(dir + "/f")
+    owned_by = owner(dir + "/f")
+    link_owned_by = link_owner(dir + "/f")
+    nothing_there = created(dir + "/none")
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !dated.is_err()
 
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert !set_link_times(dir + "/l", written: then, read: then).is_err()
-        assert link_info(dir + "/l").must().written == then
-        assert info(dir + "/f").must().written == later
+    if has_link
+        assert !link_dated.is_err()
+        assert link_facts.must().written == then
+        assert file_facts.must().written == later
 
-    match created(dir + "/f")
+    match made_at
         .ok t  => assert t.unix_nanoseconds > 1_577_836_800_000_000_000
         .err e => assert e.code == UNSUPPORTED
 
-    match owner(dir + "/f")
+    match owned_by
         .ok o =>
             assert o.user >= 0 && o.group >= 0
-            assert link_owner(dir + "/f").must() == o
+            assert link_owned_by.must() == o
         .err e => assert fixture.windows() && e.code == UNSUPPORTED
 
-    match created(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    assert fixture.cleared(dir)
-
 test "other_kind: the device that drops bytes, a file that is no other, and nothing there"
-    dir = fixture.folder("face-other")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
     device: str @= "/dev/null"
 
     if fixture.windows()
         device @ "NUL"
+    dir = fixture.folder("face-other")
+    written = write_file(path: dir + "/f", text: "x")
+    of_file = other_kind(dir + "/f")
+    nothing_there = other_kind(dir + "/none")
+    assert fixture.cleared(dir)
+    assert !written.is_err()
     assert other_kind(device).must() == .character_device
 
-    match other_kind(dir + "/f")
+    match of_file
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    match other_kind(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "copy_permission, copy_facts and copy_file_with_facts: bits and times given, a file there replaced, and one not there"
     dir = fixture.folder("face-copy-facts")
-    assert !write_file(path: dir + "/a", text: "abc").is_err()
-    assert !write_file(path: dir + "/b", text: "z").is_err()
     then = time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000)
-    assert !set_times(dir + "/a", written: then, read: then).is_err()
-    assert !set_permission(dir + "/a", permission: 0o640).is_err()
-    assert !copy_permission(from: dir + "/a", to: dir + "/b").is_err()
-    assert permission_of(dir + "/b").must() == permission_of(dir + "/a").must()
-    assert !copy_facts(from: dir + "/a", to: dir + "/b").is_err()
-    assert info(dir + "/b").must().written == then
-    assert copy_file_with_facts(from: dir + "/a", to: dir + "/c").must() == 3
-    assert read_file(dir + "/c").must() == "abc"
-    assert info(dir + "/c").must().written == then
-    assert permission_of(dir + "/c").must() == permission_of(dir + "/a").must()
+    made = !write_file(path: dir + "/a", text: "abc").is_err() && !write_file(path: dir + "/b", text: "z").is_err()
+    dated = set_times(dir + "/a", written: then, read: then)
+    bits = set_permission(dir + "/a", permission: 0o640)
+    bits_copied = copy_permission(from: dir + "/a", to: dir + "/b")
+    b_bits = permission_of(dir + "/b")
+    a_bits = permission_of(dir + "/a")
+    facts_copied = copy_facts(from: dir + "/a", to: dir + "/b")
+    b_facts = info(dir + "/b")
+    copied = copy_file_with_facts(from: dir + "/a", to: dir + "/c")
+    c_text = read_file(dir + "/c")
+    c_facts = info(dir + "/c")
+    c_bits = permission_of(dir + "/c")
+    from_none = copy_permission(from: dir + "/none", to: dir + "/b")
+    assert fixture.cleared(dir)
+    assert made
+    assert !dated.is_err()
+    assert !bits.is_err()
+    assert !bits_copied.is_err()
+    assert b_bits.must() == a_bits.must()
+    assert !facts_copied.is_err()
+    assert b_facts.must().written == then
+    assert copied.must() == 3
+    assert c_text.must() == "abc"
+    assert c_facts.must().written == then
+    assert c_bits.must() == a_bits.must()
 
-    match copy_permission(from: dir + "/none", to: dir + "/b")
+    match from_none
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
 
-    assert fixture.cleared(dir)
-
 test "lock, try_lock and unlock: shared beside shared, exclusive refused at once, given once let go, and a closed stream"
     dir = fixture.folder("face-lock")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    a @= open(dir + "/f").must()
-    b @= open(dir + "/f").must()
-    assert !lock(a, exclusive: false).is_err()
-    assert try_lock(b, exclusive: false).must()
-    assert !try_lock(b, exclusive: true).must()
-    assert !unlock(a).is_err()
-    assert try_lock(b, exclusive: true).must()
-    assert !try_lock(a, exclusive: false).must()
-    assert !unlock(b).is_err()
-    assert !unlock(b).is_err()
-    assert !io.close(@b).is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    opened_a = open(dir + "/f")
+    opened_b = open(dir + "/f")
+    a @= fixture.stream_of(opened_a)
+    b @= fixture.stream_of(opened_b)
+    a_shared = lock(a, exclusive: false)
+    b_shared = try_lock(b, exclusive: false)
+    b_exclusive = try_lock(b, exclusive: true)
+    a_let_go = unlock(a)
+    b_given = try_lock(b, exclusive: true)
+    a_refused = try_lock(a, exclusive: false)
+    b_let_go = unlock(b)
+    b_let_go_again = unlock(b)
+    b_closed = io.close(@b)
+    after_close = try_lock(b, exclusive: true)
+    a_closed = io.close(@a)
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_a.is_err() && !opened_b.is_err()
+    assert !a_shared.is_err()
+    assert b_shared.must()
+    assert !b_exclusive.must()
+    assert !a_let_go.is_err()
+    assert b_given.must()
+    assert !a_refused.must()
+    assert !b_let_go.is_err()
+    assert !b_let_go_again.is_err()
+    assert !b_closed.is_err()
 
-    match try_lock(b, exclusive: true)
+    match after_close
         .ok _  => assert false
         .err e => assert e.code == CLOSED
 
-    assert !io.close(@a).is_err()
-    assert fixture.cleared(dir)
+    assert !a_closed.is_err()
 
 test "try_lock: streams opened to append are locked as any stream on a file, the holder's write landing at the end (defect 3031)"
     dir = fixture.folder("face-lock-append")
-    a @= open_with(dir + "/log", access: .append, permission: 0o644).must()
-    b @= open_with(dir + "/log", access: .append, permission: 0o644).must()
-    assert try_lock(a, exclusive: true).must()
-    assert !try_lock(b, exclusive: true).must()
-    assert !io.write_text(a, "abc").is_err()
-    assert !unlock(a).is_err()
-    assert try_lock(b, exclusive: true).must()
-    assert !io.write_text(b, "de").is_err()
-    assert !io.close(@a).is_err()
-    assert !io.close(@b).is_err()
-    assert read_file(dir + "/log").must() == "abcde"
+    opened_a = open_with(dir + "/log", access: .append, permission: 0o644)
+    opened_b = open_with(dir + "/log", access: .append, permission: 0o644)
+    a @= fixture.stream_of(opened_a)
+    b @= fixture.stream_of(opened_b)
+    a_locked = try_lock(a, exclusive: true)
+    b_refused = try_lock(b, exclusive: true)
+    a_wrote = io.write_text(a, "abc")
+    a_let_go = unlock(a)
+    b_locked = try_lock(b, exclusive: true)
+    b_wrote = io.write_text(b, "de")
+    a_closed = io.close(@a)
+    b_closed = io.close(@b)
+    log = read_file(dir + "/log")
     assert fixture.cleared(dir)
+    assert !opened_a.is_err() && !opened_b.is_err()
+    assert a_locked.must()
+    assert !b_refused.must()
+    assert !a_wrote.is_err()
+    assert !a_let_go.is_err()
+    assert b_locked.must()
+    assert !b_wrote.is_err()
+    assert !a_closed.is_err()
+    assert !b_closed.is_err()
+    assert log.must() == "abcde"
 
 ## Examples
 
 # A file read whole as bytes, as an image or an archive is.
 test "read_bytes: the bytes a file holds"
     dir = fixture.folder("example-read-bytes")
-    assert !write_bytes(path: dir + "/data.bin", data: [0, 1, 255]).is_err()
-    assert read_bytes(dir + "/data.bin").must() == [0, 1, 255]
+    written = write_bytes(path: dir + "/data.bin", data: [0, 1, 255])
+    back = read_bytes(dir + "/data.bin")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert back.must() == [0, 1, 255]
 
 # A file written whole from bytes, replacing what it held.
 test "write_bytes: a file made, then replaced"
     dir = fixture.folder("example-write-bytes")
-    assert !write_bytes(path: dir + "/data.bin", data: [1, 2, 3]).is_err()
-    assert !write_bytes(path: dir + "/data.bin", data: [9]).is_err()
-    assert read_bytes(dir + "/data.bin").must() == [9]
+    made = write_bytes(path: dir + "/data.bin", data: [1, 2, 3])
+    replaced = write_bytes(path: dir + "/data.bin", data: [9])
+    back = read_bytes(dir + "/data.bin")
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert !replaced.is_err()
+    assert back.must() == [9]
 
 # A line added at the end of a log file.
 test "append_text: two lines added to a log"
     dir = fixture.folder("example-append-text")
-    assert !append_text(path: dir + "/app.log", text: "started\n").is_err()
-    assert !append_text(path: dir + "/app.log", text: "stopped\n").is_err()
-    assert read_file(dir + "/app.log").must() == "started\nstopped\n"
+    started = append_text(path: dir + "/app.log", text: "started\n")
+    stopped = append_text(path: dir + "/app.log", text: "stopped\n")
+    log = read_file(dir + "/app.log")
     assert fixture.cleared(dir)
+    assert !started.is_err()
+    assert !stopped.is_err()
+    assert log.must() == "started\nstopped\n"
 
 # Bytes added at the end of a file.
 test "append_bytes: a record added to a file of records"
     dir = fixture.folder("example-append-bytes")
-    assert !append_bytes(path: dir + "/records", data: [1]).is_err()
-    assert !append_bytes(path: dir + "/records", data: [2]).is_err()
-    assert read_bytes(dir + "/records").must() == [1, 2]
+    first = append_bytes(path: dir + "/records", data: [1])
+    second = append_bytes(path: dir + "/records", data: [2])
+    back = read_bytes(dir + "/records")
     assert fixture.cleared(dir)
+    assert !first.is_err()
+    assert !second.is_err()
+    assert back.must() == [1, 2]
 
 # A file made only where none is there, as a lock file or a claim is.
 test "write_new_text: a second writer is told the file exists"
     dir = fixture.folder("example-write-new-text")
-    assert !write_new_text(path: dir + "/claim", text: "mine").is_err()
+    mine = write_new_text(path: dir + "/claim", text: "mine")
+    theirs = write_new_text(path: dir + "/claim", text: "theirs")
+    kept = read_file(dir + "/claim")
+    assert fixture.cleared(dir)
+    assert !mine.is_err()
 
-    match write_new_text(path: dir + "/claim", text: "theirs")
+    match theirs
         .ok _  => assert false
         .err e => assert e.code == EXISTS
 
-    assert read_file(dir + "/claim").must() == "mine"
-    assert fixture.cleared(dir)
+    assert kept.must() == "mine"
 
 # Bytes written to a file made only where none is there.
 test "write_new_bytes: a new file of bytes"
     dir = fixture.folder("example-write-new-bytes")
-    assert !write_new_bytes(path: dir + "/new.bin", data: [7]).is_err()
-    assert read_bytes(dir + "/new.bin").must() == [7]
+    made = write_new_bytes(path: dir + "/new.bin", data: [7])
+    back = read_bytes(dir + "/new.bin")
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert back.must() == [7]
 
 # An empty file made, as a marker a build leaves.
 test "touch: an empty marker file"
     dir = fixture.folder("example-touch")
-    assert !touch(dir + "/done").is_err()
-    assert info(dir + "/done").must().size == 0
+    touched = touch(dir + "/done")
+    facts_read = info(dir + "/done")
     assert fixture.cleared(dir)
+    assert !touched.is_err()
+    assert facts_read.must().size == 0
 
 # A file opened as a stream and read line by line with `io`.
 test "open: a file read through a stream"
     dir = fixture.folder("example-open")
-    assert !write_file(path: dir + "/lines.txt", text: "one\ntwo\n").is_err()
-    s @= open(dir + "/lines.txt").must()
+    written = write_file(path: dir + "/lines.txt", text: "one\ntwo\n")
+    opened = open(dir + "/lines.txt")
+    s @= fixture.stream_of(opened)
     lines @= io.reader(s)
-    assert io.read_line(@lines).must() == "one"
-    io.close(@s).must()
+    first = io.read_line(@lines)
+    closed = io.close(@s)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened.is_err()
+    assert first.must() == "one"
+    closed.must()
 
 # Defect 3098: a path the system does not take fails `invalid`, the cause
 # named, never `limit` as if the system had run out of descriptors, room or
@@ -1941,115 +2177,155 @@ test "open: a file read through a stream"
 # read from it (`io/hero_stream.why_kind`). POSIX's shapes: Windows' rows are
 # walked by `io`'s test of the table, unrun on the day this was written.
 test "open: a path holding a name too long, or longer than the system takes, or whose links loop, fails invalid with the cause named, never limit or failed (defect 3098)"
+    call: i64 @= 0
+    too_long: i64 @= 0
+    loops: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_stream.why_kind(
+        why: hero_stream.HERO_STREAM_WHY_PATH_LONG,
+        call: @call,
+        number: @too_long,
+        arises: @arises
+    )
+    _ = hero_stream.why_kind(
+        why: hero_stream.HERO_STREAM_WHY_PATH_LOOPS,
+        call: @call,
+        number: @loops,
+        arises: @arises
+    )
+    posix = !fixture.windows()
     dir = fixture.folder("open-path-reasons")
+    deep: str @= dir
 
-    if !fixture.windows()
-        call: i64 @= 0
-        too_long: i64 @= 0
-        loops: i64 @= 0
-        arises: i64 @= 0
-        _ = hero_stream.why_kind(
-            why: hero_stream.HERO_STREAM_WHY_PATH_LONG,
-            call: @call,
-            number: @too_long,
-            arises: @arises
-        )
-        _ = hero_stream.why_kind(
-            why: hero_stream.HERO_STREAM_WHY_PATH_LOOPS,
-            call: @call,
-            number: @loops,
-            arises: @arises
-        )
-        deep: str @= dir
+    for _ in range(from: 0, to: 2100)
+        deep @ deep + "/a"
 
-        for _ in range(from: 0, to: 2100)
-            deep @ deep + "/a"
+    tried = [dir + "/" + repeat("a", 300) + "/x", deep + "/x"]
+    answers: [io.Stream?] @= []
 
-        for path in [dir + "/" + repeat("a", 300) + "/x", deep + "/x"]
-            match open(path)
+    if posix
+        for path in tried
+            answers @ answers.push(open(path))
+
+    first_link = posix && fixture.linked(target: "loop2", name: dir + "/loop1")
+    second_link = posix && fixture.linked(target: "loop1", name: dir + "/loop2")
+    looped = open(dir + "/loop1")
+    assert fixture.cleared(dir)
+
+    if posix
+        for at in range(from: 0, to: tried.len())
+            match answers[at]
                 .ok _  => assert false
-                .err e => assert e.code == INVALID && e.msg == f"opening \"{path}\" to read: the path holds a name longer than this system takes, or is longer than it takes once its links are followed (system error {too_long})"
+                .err e => assert e.code == INVALID && e.msg == f"opening \"{tried[at]}\" to read: the path holds a name longer than this system takes, or is longer than it takes once its links are followed (system error {too_long})"
 
-        assert fixture.linked(target: "loop2", name: dir + "/loop1")
-        assert fixture.linked(target: "loop1", name: dir + "/loop2")
+        assert first_link
+        assert second_link
 
-        match open(dir + "/loop1")
+        match looped
             .ok _  => assert false
             .err e => assert e.code == INVALID && e.msg == f"opening \"{dir}/loop1\" to read: the path runs through links that loop, or through more links than the system follows (system error {loops})"
-
-    assert fixture.cleared(dir)
 
 # A file made and written through a stream.
 test "create: a file written through a stream"
     dir = fixture.folder("example-create")
-    s @= create(dir + "/out.txt").must()
-    io.write_text(s, text: "hello").must()
-    io.close(@s).must()
-    assert read_file(dir + "/out.txt").must() == "hello"
+    made = create(dir + "/out.txt")
+    s @= fixture.stream_of(made)
+    written = io.write_text(s, text: "hello")
+    closed = io.close(@s)
+    back = read_file(dir + "/out.txt")
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    written.must()
+    closed.must()
+    assert back.must() == "hello"
 
 # A file opened to add at its end, made where it is not there.
 test "open_with: a log opened to append"
     dir = fixture.folder("example-open-with")
-    s @= open_with(dir + "/app.log", access: .append, permission: 0o644).must()
-    io.write_text(s, text: "line\n").must()
-    io.close(@s).must()
-    assert read_file(dir + "/app.log").must() == "line\n"
+    opened = open_with(dir + "/app.log", access: .append, permission: 0o644)
+    s @= fixture.stream_of(opened)
+    written = io.write_text(s, text: "line\n")
+    closed = io.close(@s)
+    back = read_file(dir + "/app.log")
     assert fixture.cleared(dir)
+    assert !opened.is_err()
+    written.must()
+    closed.must()
+    assert back.must() == "line\n"
 
 # The facts of a file: its kind and its size.
 test "info: a file of five bytes"
     dir = fixture.folder("example-info")
-    assert !write_file(path: dir + "/f.txt", text: "hello").is_err()
-    found = info(dir + "/f.txt").must()
-    assert found.kind == .file && found.size == 5
+    written = write_file(path: dir + "/f.txt", text: "hello")
+    found = info(dir + "/f.txt")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    facts_read = found.must()
+    assert facts_read.kind == .file && facts_read.size == 5
 
 # The facts of a link itself, not of what it names.
 test "link_info: a link is a link"
     dir = fixture.folder("example-link-info")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert link_info(dir + "/l").must().kind == .link
+    written = write_file(path: dir + "/f", text: "x")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    own = link_info(dir + "/l")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+
+    if has_link
+        assert own.must().kind == .link
 
 # Whether a path names something.
 test "exists: a file there, and a name of nothing"
     dir = fixture.folder("example-exists")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert exists(dir + "/f").must() && !exists(dir + "/none").must()
+    written = write_file(path: dir + "/f", text: "x")
+    there = exists(dir + "/f")
+    nothing_there = exists(dir + "/none")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert there.must() && !nothing_there.must()
 
 # Whether a path names a file.
 test "is_file: a file is, a folder is not"
     dir = fixture.folder("example-is-file")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert is_file(dir + "/f").must() && !is_file(dir).must()
+    written = write_file(path: dir + "/f", text: "x")
+    of_file = is_file(dir + "/f")
+    of_folder = is_file(dir)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert of_file.must() && !of_folder.must()
 
 # Whether a path names a folder.
 test "is_dir: a folder is, a file is not"
     dir = fixture.folder("example-is-dir")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert is_dir(dir).must() && !is_dir(dir + "/f").must()
+    written = write_file(path: dir + "/f", text: "x")
+    of_folder = is_dir(dir)
+    of_file = is_dir(dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert of_folder.must() && !of_file.must()
 
 # Whether a path is a symbolic link.
 test "is_link: a link is, its target is not"
     dir = fixture.folder("example-is-link")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert is_link(dir + "/l").must() && !is_link(dir + "/f").must()
+    written = write_file(path: dir + "/f", text: "x")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    of_link = is_link(dir + "/l")
+    of_target = is_link(dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+
+    if has_link
+        assert of_link.must() && !of_target.must()
 
 # Whether two paths name one file, as a copy onto itself is caught.
 test "is_same_file: a file and a path through its folder"
     dir = fixture.folder("example-is-same-file")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert is_same_file(path: dir + "/f", other: dir + "/./f").must()
+    written = write_file(path: dir + "/f", text: "x")
+    same = is_same_file(path: dir + "/f", other: dir + "/./f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert same.must()
 
 # The room left on the volume a path stands on.
 test "space: the working folder's volume"
@@ -2068,132 +2344,167 @@ test "volumes: the volumes a person browses, and how full each is"
 # A folder made.
 test "make_dir: one folder"
     dir = fixture.folder("example-make-dir")
-    assert !make_dir(dir + "/cache").is_err()
-    assert is_dir(dir + "/cache").must()
+    made = make_dir(dir + "/cache")
+    there = is_dir(dir + "/cache")
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert there.must()
 
 # A folder made for this user alone.
 test "make_dir_with: a private folder"
     dir = fixture.folder("example-make-dir-with")
-    assert !make_dir_with(dir + "/private", permission: 0o700).is_err()
-    assert is_dir(dir + "/private").must()
+    made = make_dir_with(dir + "/private", permission: 0o700)
+    there = is_dir(dir + "/private")
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert there.must()
 
 # A folder made with every folder above it.
 test "make_dir_all: a folder three levels down"
     dir = fixture.folder("example-make-dir-all")
-    assert !make_dir_all(dir + "/a/b/c").is_err()
-    assert is_dir(dir + "/a/b/c").must()
+    made = make_dir_all(dir + "/a/b/c")
+    there = is_dir(dir + "/a/b/c")
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert there.must()
 
 # The entries of a folder, sorted by name.
 test "read_dir: a folder's files and folders"
     dir = fixture.folder("example-read-dir")
-    assert !write_file(path: dir + "/b.txt", text: "").is_err()
-    assert !make_dir(dir + "/a").is_err()
-    assert read_dir(dir).must() == [Entry(name: "a", kind: .directory), Entry(name: "b.txt", kind: .file)]
+    written = write_file(path: dir + "/b.txt", text: "")
+    made = make_dir(dir + "/a")
+    listed = read_dir(dir)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !made.is_err()
+    assert listed.must() == [Entry(name: "a", kind: .directory), Entry(name: "b.txt", kind: .file)]
 
 # A file removed.
 test "remove: a file gone"
     dir = fixture.folder("example-remove")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert !remove(dir + "/f").is_err()
-    assert !exists(dir + "/f").must()
+    written = write_file(path: dir + "/f", text: "x")
+    removed = remove(dir + "/f")
+    there = exists(dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !removed.is_err()
+    assert !there.must()
 
 # A folder removed with everything in it.
 test "remove_all: a tree gone"
     dir = fixture.folder("example-remove-all")
-    assert !make_dir_all(dir + "/t/u").is_err()
-    assert !write_file(path: dir + "/t/u/f", text: "x").is_err()
-    assert !remove_all(dir + "/t").is_err()
-    assert !exists(dir + "/t").must()
+    made = !make_dir_all(dir + "/t/u").is_err() && !write_file(path: dir + "/t/u/f", text: "x").is_err()
+    removed = remove_all(dir + "/t")
+    there = exists(dir + "/t")
     assert fixture.cleared(dir)
+    assert made
+    assert !removed.is_err()
+    assert !there.must()
 
 # A file renamed in its folder.
 test "rename: a draft becomes the final file"
     dir = fixture.folder("example-rename")
-    assert !write_file(path: dir + "/draft.txt", text: "x").is_err()
-    assert !rename(from: dir + "/draft.txt", to: dir + "/final.txt").is_err()
-    assert read_file(dir + "/final.txt").must() == "x" && !exists(dir + "/draft.txt").must()
+    written = write_file(path: dir + "/draft.txt", text: "x")
+    renamed = rename(from: dir + "/draft.txt", to: dir + "/final.txt")
+    final = read_file(dir + "/final.txt")
+    draft = exists(dir + "/draft.txt")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !renamed.is_err()
+    assert final.must() == "x" && !draft.must()
 
 # A file moved into another folder, on this volume or another.
 test "move: a file into an archive folder"
     dir = fixture.folder("example-move")
-    assert !make_dir(dir + "/archive").is_err()
-    assert !write_file(path: dir + "/old.log", text: "x").is_err()
-    assert !move(from: dir + "/old.log", to: dir + "/archive/old.log").is_err()
-    assert read_file(dir + "/archive/old.log").must() == "x"
+    made = !make_dir(dir + "/archive").is_err() && !write_file(path: dir + "/old.log", text: "x").is_err()
+    moved = move(from: dir + "/old.log", to: dir + "/archive/old.log")
+    back = read_file(dir + "/archive/old.log")
     assert fixture.cleared(dir)
+    assert made
+    assert !moved.is_err()
+    assert back.must() == "x"
 
 # Every path of a tree.
 test "walk: a folder and the file in it"
     dir = fixture.folder("example-walk")
-    assert !make_dir(dir + "/d").is_err()
-    assert !write_file(path: dir + "/d/f.txt", text: "x").is_err()
-    assert walk(dir).must() == [Entry(name: "d", kind: .directory), Entry(name: "d" + paths.sep() + "f.txt", kind: .file)]
+    made = !make_dir(dir + "/d").is_err() && !write_file(path: dir + "/d/f.txt", text: "x").is_err()
+    walked = walk(dir)
     assert fixture.cleared(dir)
+    assert made
+    assert walked.must() == [Entry(name: "d", kind: .directory), Entry(name: "d" + paths.sep() + "f.txt", kind: .file)]
 
 # Every path of a tree, a link to a folder entered.
 test "walk_following_links: a link to a folder walked into"
     dir = fixture.folder("example-walk-following")
-    assert !make_dir(dir + "/d").is_err()
-    assert !write_file(path: dir + "/d/f", text: "x").is_err()
-
-    if fixture.linked(target: "d", name: dir + "/l")
-        assert walk_following_links(dir).must()[2] == Entry(name: "l", kind: .directory)
+    made = !make_dir(dir + "/d").is_err() && !write_file(path: dir + "/d/f", text: "x").is_err()
+    has_link = fixture.linked(target: "d", name: dir + "/l")
+    walked = walk_following_links(dir)
     assert fixture.cleared(dir)
+    assert made
+
+    if has_link
+        listed = walked.must()
+        assert listed[2] == Entry(name: "l", kind: .directory)
 
 # A folder's children and grandchildren, nothing deeper read.
 test "walk_to_depth: two levels of a tree"
     dir = fixture.folder("example-walk-to-depth")
-    assert !make_dir_all(dir + "/src/lib/deep").is_err()
-    found = walk_to_depth(dir, depth: 2).must()
-    assert found == [Entry(name: "src", kind: .directory), Entry(name: "src" + paths.sep() + "lib", kind: .directory)]
+    made = make_dir_all(dir + "/src/lib/deep")
+    found = walk_to_depth(dir, depth: 2)
     assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert found.must() == [Entry(name: "src", kind: .directory), Entry(name: "src" + paths.sep() + "lib", kind: .directory)]
 
 # The files a pattern names.
 test "glob: the text files of a folder"
     dir = fixture.folder("example-glob")
-    assert !write_file(path: dir + "/a.txt", text: "").is_err()
-    assert !write_file(path: dir + "/b.md", text: "").is_err()
-    assert glob(dir + "/*.txt").must() == [dir + "/a.txt"]
+    made = !write_file(path: dir + "/a.txt", text: "").is_err() && !write_file(path: dir + "/b.md", text: "").is_err()
+    globbed = glob(dir + "/*.txt")
     assert fixture.cleared(dir)
+    assert made
+    assert globbed.must() == [dir + "/a.txt"]
 
 # A file copied, and how many bytes it held.
 test "copy_file: a backup copy"
     dir = fixture.folder("example-copy-file")
-    assert !write_file(path: dir + "/notes.txt", text: "abc").is_err()
-    assert copy_file(from: dir + "/notes.txt", to: dir + "/notes.bak").must() == 3
-    assert read_file(dir + "/notes.bak").must() == "abc"
+    written = write_file(path: dir + "/notes.txt", text: "abc")
+    copied = copy_file(from: dir + "/notes.txt", to: dir + "/notes.bak")
+    back = read_file(dir + "/notes.bak")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert copied.must() == 3
+    assert back.must() == "abc"
 
 # A folder copied with everything in it.
 test "copy_tree: a project's folder copied"
     dir = fixture.folder("example-copy-tree")
-    assert !make_dir_all(dir + "/src/lib").is_err()
-    assert !write_file(path: dir + "/src/lib/a.hero", text: "x").is_err()
-    assert !copy_tree(from: dir + "/src", to: dir + "/copy").is_err()
-    assert read_file(dir + "/copy/lib/a.hero").must() == "x"
+    made = !make_dir_all(dir + "/src/lib").is_err() && !write_file(path: dir + "/src/lib/a.hero", text: "x").is_err()
+    copied = copy_tree(from: dir + "/src", to: dir + "/copy")
+    back = read_file(dir + "/copy/lib/a.hero")
     assert fixture.cleared(dir)
+    assert made
+    assert !copied.is_err()
+    assert back.must() == "x"
 
 # The target a symbolic link holds.
 test "read_link: the target as the link holds it"
     dir = fixture.folder("example-read-link")
-
-    if fixture.linked(target: "elsewhere.txt", name: dir + "/l")
-        assert read_link(dir + "/l").must() == "elsewhere.txt"
+    has_link = fixture.linked(target: "elsewhere.txt", name: dir + "/l")
+    target = read_link(dir + "/l")
     assert fixture.cleared(dir)
+
+    if has_link
+        assert target.must() == "elsewhere.txt"
 
 # The absolute path a path names, its links followed.
 test "resolve: a path made absolute through its folder"
     dir = fixture.folder("example-resolve")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    full = resolve(dir + "/./f").must()
-    assert paths.is_abs(full) && is_same_file(path: full, other: dir + "/f").must()
+    written = write_file(path: dir + "/f", text: "x")
+    full = resolve(dir + "/./f")
+    same = is_same_file(path: full.default(""), other: dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert paths.is_abs(full.must()) && same.must()
 
 # A relative path made absolute, no link read.
 test "to_abs: a relative path against the working folder"
@@ -2203,162 +2514,210 @@ test "to_abs: a relative path against the working folder"
 # A scratch folder of its own, removed by the program when done.
 test "make_temp_dir: a scratch folder"
     dir = fixture.folder("example-temp-dir")
-    scratch = make_temp_dir(dir: dir, pattern: "work-*").must()
-    assert is_dir(scratch).must() && paths.name(scratch).must().len() == 21
+    scratch = make_temp_dir(dir: dir, pattern: "work-*")
+    there = is_dir(scratch.default(""))
     assert fixture.cleared(dir)
+    made = scratch.must()
+    assert there.must() && paths.name(made).must().len() == 21
 
 # A scratch file and the stream that writes it.
 test "make_temp_file: a scratch file written"
     dir = fixture.folder("example-temp-file")
-    made @= make_temp_file(dir: dir, pattern: "report-*.txt").must()
-    io.write_text(made.stream, text: "draft").must()
-    io.close(@made.stream).must()
-    assert read_file(made.path).must() == "draft"
+    temp = make_temp_file(dir: dir, pattern: "report-*.txt")
+    made @= temp.default(
+        TempFile(path: dir + "/not-made", stream: io.of_handle(nullptr, name: "a file that was not made"))
+    )
+    written = io.write_text(made.stream, text: "draft")
+    closed = io.close(@made.stream)
+    back = read_file(made.path)
     assert fixture.cleared(dir)
+    assert !temp.is_err()
+    written.must()
+    closed.must()
+    assert back.must() == "draft"
 
 # A file's times set, as an archive's extraction keeps them.
 test "set_times: a file dated 2017"
     dir = fixture.folder("example-set-times")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
     then = time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000)
-    assert !set_times(dir + "/f", written: then, read: then).is_err()
-    assert info(dir + "/f").must().written == then
+    written = write_file(path: dir + "/f", text: "x")
+    dated = set_times(dir + "/f", written: then, read: then)
+    facts_read = info(dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !dated.is_err()
+    assert facts_read.must().written == then
 
 # A file cut to a length.
 test "truncate: a file cut to its first two bytes"
     dir = fixture.folder("example-truncate")
-    assert !write_file(path: dir + "/f", text: "hello").is_err()
-    assert !truncate(dir + "/f", length: 2).is_err()
-    assert read_file(dir + "/f").must() == "he"
+    written = write_file(path: dir + "/f", text: "hello")
+    cut = truncate(dir + "/f", length: 2)
+    back = read_file(dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !cut.is_err()
+    assert back.must() == "he"
 
 # A file given to a user and a group, -1 keeping both: what a program that
 # runs as root does to hand a file over.
 test "set_owner: an owner kept as it is"
     dir = fixture.folder("example-set-owner")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    owned = set_owner(dir + "/f", user: -1, group: -1)
+    assert fixture.cleared(dir)
+    assert !written.is_err()
 
-    match set_owner(dir + "/f", user: -1, group: -1)
+    match owned
         .ok _  => assert !fixture.windows()
         .err e => assert e.code == UNSUPPORTED && fixture.windows()
-
-    assert fixture.cleared(dir)
 
 # A link given to a user and a group, the file it names left alone.
 test "set_link_owner: a link's owner kept as it is"
     dir = fixture.folder("example-set-link-owner")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    owned = set_link_owner(dir + "/l", user: -1, group: -1)
+    assert fixture.cleared(dir)
+    assert !written.is_err()
 
-    if fixture.linked(target: "f", name: dir + "/l")
-        match set_link_owner(dir + "/l", user: -1, group: -1)
+    if has_link
+        match owned
             .ok _  => assert !fixture.windows()
             .err e => assert e.code == UNSUPPORTED && fixture.windows()
-    assert fixture.cleared(dir)
 
 # The files of a project git would see, its build output and git's own folder
 # left out.
 test "walk_ignoring: a project's sources, its build left out"
     dir = fixture.folder("example-walk-ignoring")
-    assert !write_file(path: dir + "/.gitignore", text: "build/\n").is_err()
-    assert !write_file(path: dir + "/main.hero", text: "").is_err()
-    assert !make_dir_all(dir + "/build").is_err() && !make_dir_all(dir + "/.git").is_err()
-    assert !write_file(path: dir + "/build/main", text: "").is_err()
-    found = walk_ignoring(root: dir, ignores: paths.parse_ignore(".git/\n"), name: ".gitignore").must()
-    assert found == [Entry(name: ".gitignore", kind: .file), Entry(name: "main.hero", kind: .file)]
+    ignores = write_file(path: dir + "/.gitignore", text: "build/\n")
+    source = write_file(path: dir + "/main.hero", text: "")
+    folders = !make_dir_all(dir + "/build").is_err() && !make_dir_all(dir + "/.git").is_err()
+    output = write_file(path: dir + "/build/main", text: "")
+    found = walk_ignoring(root: dir, ignores: paths.parse_ignore(".git/\n"), name: ".gitignore")
     assert fixture.cleared(dir)
+    assert !ignores.is_err()
+    assert !source.is_err()
+    assert folders
+    assert !output.is_err()
+    assert found.must() == [Entry(name: ".gitignore", kind: .file), Entry(name: "main.hero", kind: .file)]
 
 # A second name for a file: both names read the same bytes.
 test "hard_link: a file under two names"
     dir = fixture.folder("example-hard-link")
-    assert !write_file(path: dir + "/notes.txt", text: "kept").is_err()
-    assert !hard_link(existing: dir + "/notes.txt", name: dir + "/copy.txt").is_err()
-    assert read_file(dir + "/copy.txt").must() == "kept"
+    written = write_file(path: dir + "/notes.txt", text: "kept")
+    second_name = hard_link(existing: dir + "/notes.txt", name: dir + "/copy.txt")
+    back = read_file(dir + "/copy.txt")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !second_name.is_err()
+    assert back.must() == "kept"
 
 # A link to a file beside it, read through and read itself.
 test "symlink: a link to a file in the same folder"
     dir = fixture.folder("example-symlink")
-    assert !write_file(path: dir + "/config.toml", text: "a = 1").is_err()
-
-    match symlink(target: "config.toml", name: dir + "/current.toml")
-        .ok _  => assert read_link(dir + "/current.toml").must() == "config.toml"
-        .err e => assert e.code == PERMISSION
-
+    written = write_file(path: dir + "/config.toml", text: "a = 1")
+    soft = symlink(target: "config.toml", name: dir + "/current.toml")
+    target = read_link(dir + "/current.toml")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+
+    match soft
+        .ok _  => assert target.must() == "config.toml"
+        .err e => assert e.code == PERMISSION
 
 # The bits of a file made read-only.
 test "permission_of: a file made read-only reads 0o444"
     dir = fixture.folder("example-permission")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert !set_permission(dir + "/f", permission: 0o444).is_err()
-    assert permission_of(dir + "/f").must() == 0o444
-    assert !set_permission(dir + "/f", permission: 0o644).is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    read_only = set_permission(dir + "/f", permission: 0o444)
+    bits = permission_of(dir + "/f")
+    writable = set_permission(dir + "/f", permission: 0o644)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !read_only.is_err()
+    assert bits.must() == 0o444
+    assert !writable.is_err()
 
 # A file made read-only and writable again.
 test "set_permission: read-only, then writable again"
     dir = fixture.folder("example-set-permission")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert !set_permission(dir + "/f", permission: 0o444).is_err()
-    assert !set_permission(dir + "/f", permission: 0o644).is_err()
-    assert !write_file(path: dir + "/f", text: "y").is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    read_only = set_permission(dir + "/f", permission: 0o444)
+    writable = set_permission(dir + "/f", permission: 0o644)
+    rewritten = write_file(path: dir + "/f", text: "y")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !read_only.is_err()
+    assert !writable.is_err()
+    assert !rewritten.is_err()
 
 # The bits of a link itself, where the system keeps them.
 test "set_link_permission: a link made read-only, or unsupported on Linux"
     dir = fixture.folder("example-link-permission")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-
-    if fixture.linked(target: "f", name: dir + "/l")
-        match set_link_permission(dir + "/l", permission: 0o444)
-            .ok _  => assert link_info(dir + "/l").must().permission == 0o444
-            .err e => assert e.code == UNSUPPORTED
+    written = write_file(path: dir + "/f", text: "x")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    link_bits = set_link_permission(dir + "/l", permission: 0o444)
+    link_facts = link_info(dir + "/l")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+
+    if has_link
+        match link_bits
+            .ok _  => assert link_facts.must().permission == 0o444
+            .err e => assert e.code == UNSUPPORTED
 
 # A link's own times, its target's left alone.
 test "set_link_times: a link dated 2017"
     dir = fixture.folder("example-link-times")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
     then = time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000)
-
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert !set_link_times(dir + "/l", written: then, read: then).is_err()
-        assert link_info(dir + "/l").must().written == then
+    written = write_file(path: dir + "/f", text: "x")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    dated = set_link_times(dir + "/l", written: then, read: then)
+    facts_read = link_info(dir + "/l")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+
+    if has_link
+        assert !dated.is_err()
+        assert facts_read.must().written == then
 
 # When a file was made, where the system keeps it.
 test "created: a file made now"
     dir = fixture.folder("example-created")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    made_at = created(dir + "/f")
+    assert fixture.cleared(dir)
+    assert !written.is_err()
 
-    match created(dir + "/f")
+    match made_at
         .ok t  => assert t.unix_nanoseconds > 1_577_836_800_000_000_000
         .err e => assert e.code == UNSUPPORTED
-
-    assert fixture.cleared(dir)
 
 # Who owns a file this program made: the user it runs as.
 test "owner: a file this program made"
     dir = fixture.folder("example-owner")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    written = write_file(path: dir + "/f", text: "x")
+    owned_by = owner(dir + "/f")
+    assert fixture.cleared(dir)
+    assert !written.is_err()
 
-    match owner(dir + "/f")
+    match owned_by
         .ok o  => assert o.user >= 0
         .err e => assert e.code == UNSUPPORTED
-
-    assert fixture.cleared(dir)
 
 # A link's own owner, which is a file's own where no link is there.
 test "link_owner: of a file, the file's owner"
     dir = fixture.folder("example-link-owner")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-
-    match link_owner(dir + "/f")
-        .ok o  => assert o == owner(dir + "/f").must()
-        .err e => assert e.code == UNSUPPORTED
-
+    written = write_file(path: dir + "/f", text: "x")
+    own = link_owner(dir + "/f")
+    of_file = owner(dir + "/f")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+
+    match own
+        .ok o  => assert o == of_file.must()
+        .err e => assert e.code == UNSUPPORTED
 
 # The device every system has that drops what it is written.
 test "other_kind: the null device is a character device"
@@ -2371,147 +2730,215 @@ test "other_kind: the null device is a character device"
 # A copy's permission bits made the original's.
 test "copy_permission: a copy made read-only as its original"
     dir = fixture.folder("example-copy-permission")
-    assert !write_file(path: dir + "/a", text: "x").is_err()
-    assert !write_file(path: dir + "/b", text: "x").is_err()
-    assert !set_permission(dir + "/a", permission: 0o444).is_err()
-    assert !copy_permission(from: dir + "/a", to: dir + "/b").is_err()
-    assert permission_of(dir + "/b").must() == 0o444
+    made = !write_file(path: dir + "/a", text: "x").is_err() && !write_file(path: dir + "/b", text: "x").is_err()
+    read_only = set_permission(dir + "/a", permission: 0o444)
+    copied = copy_permission(from: dir + "/a", to: dir + "/b")
+    bits = permission_of(dir + "/b")
     assert fixture.cleared(dir)
+    assert made
+    assert !read_only.is_err()
+    assert !copied.is_err()
+    assert bits.must() == 0o444
 
 # A copy dated as its original.
 test "copy_facts: the times of the original given to another file"
     dir = fixture.folder("example-copy-facts")
-    assert !write_file(path: dir + "/a", text: "x").is_err()
-    assert !write_file(path: dir + "/b", text: "y").is_err()
     then = time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000)
-    assert !set_times(dir + "/a", written: then, read: then).is_err()
-    assert !copy_facts(from: dir + "/a", to: dir + "/b").is_err()
-    assert info(dir + "/b").must().written == then
+    made = !write_file(path: dir + "/a", text: "x").is_err() && !write_file(path: dir + "/b", text: "y").is_err()
+    dated = set_times(dir + "/a", written: then, read: then)
+    copied = copy_facts(from: dir + "/a", to: dir + "/b")
+    facts_read = info(dir + "/b")
     assert fixture.cleared(dir)
+    assert made
+    assert !dated.is_err()
+    assert !copied.is_err()
+    assert facts_read.must().written == then
 
 # A backup that keeps its original's date.
 test "copy_file_with_facts: a backup dated as the original"
     dir = fixture.folder("example-copy-with-facts")
-    assert !write_file(path: dir + "/data", text: "abc").is_err()
     then = time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000)
-    assert !set_times(dir + "/data", written: then, read: then).is_err()
-    assert copy_file_with_facts(from: dir + "/data", to: dir + "/data.bak").must() == 3
-    assert info(dir + "/data.bak").must().written == then
+    written = write_file(path: dir + "/data", text: "abc")
+    dated = set_times(dir + "/data", written: then, read: then)
+    copied = copy_file_with_facts(from: dir + "/data", to: dir + "/data.bak")
+    facts_read = info(dir + "/data.bak")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !dated.is_err()
+    assert copied.must() == 3
+    assert facts_read.must().written == then
 
 # One writer at a time: an exclusive lock held while the file is used.
 test "lock: an exclusive lock held, then let go"
     dir = fixture.folder("example-lock")
-    assert !write_file(path: dir + "/db", text: "x").is_err()
-    s @= open(dir + "/db").must()
-    assert !lock(s, exclusive: true).is_err()
-    assert !unlock(s).is_err()
-    assert !io.close(@s).is_err()
+    written = write_file(path: dir + "/db", text: "x")
+    opened = open(dir + "/db")
+    s @= fixture.stream_of(opened)
+    locked = lock(s, exclusive: true)
+    let_go = unlock(s)
+    closed = io.close(@s)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened.is_err()
+    assert !locked.is_err()
+    assert !let_go.is_err()
+    assert !closed.is_err()
 
 # A settings file written whole: a reader finds the old text or the new.
 test "write_atomic_text: a settings file replaced in one step"
     dir = fixture.folder("example-atomic-text")
-    assert !write_file(path: dir + "/settings.toml", text: "size = 1\n").is_err()
-    assert !write_atomic_text(path: dir + "/settings.toml", text: "size = 2\n").is_err()
-    assert read_file(dir + "/settings.toml").must() == "size = 2\n"
+    written = write_file(path: dir + "/settings.toml", text: "size = 1\n")
+    replaced = write_atomic_text(path: dir + "/settings.toml", text: "size = 2\n")
+    back = read_file(dir + "/settings.toml")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !replaced.is_err()
+    assert back.must() == "size = 2\n"
 
 # Bytes written whole where no file was.
 test "write_atomic_bytes: a new file of bytes"
     dir = fixture.folder("example-atomic-bytes")
-    assert !write_atomic_bytes(dir + "/state.bin", data: [0xca, 0xfe]).is_err()
-    assert read_bytes(dir + "/state.bin").must() == [0xca, 0xfe]
+    written = write_atomic_bytes(dir + "/state.bin", data: [0xca, 0xfe])
+    back = read_bytes(dir + "/state.bin")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert back.must() == [0xca, 0xfe]
 
 # A file mapped to read, and closed.
 test "open_mapping: a file mapped to read"
     dir = fixture.folder("example-open-mapping")
-    assert !write_file(path: dir + "/data", text: "abcdef").is_err()
-    m @= open_mapping(dir + "/data", access: .read).must()
-    assert m.size == 6
-    assert !close_mapping(@m).is_err()
+    written = write_file(path: dir + "/data", text: "abcdef")
+    opened_map = open_mapping(dir + "/data", access: .read)
+    m @= opened_map.default(Mapping(handle: nullptr, path: dir + "/data", access: .read, size: 0))
+    mapped_size = m.size
+    closed = close_mapping(@m)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_map.is_err()
+    assert mapped_size == 6
+    assert !closed.is_err()
 
 # A few bytes in the middle of a mapped file.
 test "read_at: three bytes from the middle"
     dir = fixture.folder("example-read-at")
-    assert !write_file(path: dir + "/data", text: "abcdef").is_err()
-    m @= open_mapping(dir + "/data", access: .read).must()
-    assert read_at(m, offset: 2, count: 3).must() == ['c', 'd', 'e']
-    assert !close_mapping(@m).is_err()
+    written = write_file(path: dir + "/data", text: "abcdef")
+    opened_map = open_mapping(dir + "/data", access: .read)
+    m @= opened_map.default(Mapping(handle: nullptr, path: dir + "/data", access: .read, size: 0))
+    middle = read_at(m, offset: 2, count: 3)
+    closed = close_mapping(@m)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_map.is_err()
+    assert middle.must() == ['c', 'd', 'e']
+    assert !closed.is_err()
 
 # A byte changed in place, which the file then holds.
 test "write_at: a byte changed in the file"
     dir = fixture.folder("example-write-at")
-    assert !write_file(path: dir + "/data", text: "abcdef").is_err()
-    m @= open_mapping(dir + "/data", access: .read_write).must()
-    assert !write_at(m, offset: 0, data: ['A']).is_err()
-    assert !close_mapping(@m).is_err()
-    assert read_file(dir + "/data").must() == "Abcdef"
+    written = write_file(path: dir + "/data", text: "abcdef")
+    opened_map = open_mapping(dir + "/data", access: .read_write)
+    m @= opened_map.default(Mapping(handle: nullptr, path: dir + "/data", access: .read_write, size: 0))
+    changed = write_at(m, offset: 0, data: ['A'])
+    closed = close_mapping(@m)
+    back = read_file(dir + "/data")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_map.is_err()
+    assert !changed.is_err()
+    assert !closed.is_err()
+    assert back.must() == "Abcdef"
 
 # A write put on the storage before the program goes on.
 test "sync_mapping: a write made durable"
     dir = fixture.folder("example-sync-mapping")
-    assert !write_file(path: dir + "/data", text: "abcdef").is_err()
-    m @= open_mapping(dir + "/data", access: .read_write).must()
-    assert !write_at(m, offset: 5, data: ['!']).is_err()
-    assert !sync_mapping(m).is_err()
-    assert read_file(dir + "/data").must() == "abcde!"
-    assert !close_mapping(@m).is_err()
+    written = write_file(path: dir + "/data", text: "abcdef")
+    opened_map = open_mapping(dir + "/data", access: .read_write)
+    m @= opened_map.default(Mapping(handle: nullptr, path: dir + "/data", access: .read_write, size: 0))
+    changed = write_at(m, offset: 5, data: ['!'])
+    synced = sync_mapping(m)
+    back = read_file(dir + "/data")
+    closed = close_mapping(@m)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_map.is_err()
+    assert !changed.is_err()
+    assert !synced.is_err()
+    assert back.must() == "abcde!"
+    assert !closed.is_err()
 
 # A map closed, and closed again.
 test "close_mapping: once, and a second time refused"
     dir = fixture.folder("example-close-mapping")
-    assert !write_file(path: dir + "/data", text: "x").is_err()
-    m @= open_mapping(dir + "/data", access: .copy).must()
-    assert !close_mapping(@m).is_err()
+    written = write_file(path: dir + "/data", text: "x")
+    opened_map = open_mapping(dir + "/data", access: .copy)
+    m @= opened_map.default(Mapping(handle: nullptr, path: dir + "/data", access: .copy, size: 0))
+    first = close_mapping(@m)
+    second = close_mapping(@m)
+    assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_map.is_err()
+    assert !first.is_err()
 
-    match close_mapping(@m)
+    match second
         .ok _  => assert false
         .err e => assert e.code == CLOSED
-
-    assert fixture.cleared(dir)
 
 # A file renamed into place, and its folder made to keep the new name.
 test "sync_dir: a rename made to outlive a crash"
     dir = fixture.folder("example-sync-dir")
-    assert !write_file(path: dir + "/new", text: "x").is_err()
-    assert !rename(from: dir + "/new", to: dir + "/current").is_err()
-
-    match sync_dir(dir)
-        .ok _  => assert read_file(dir + "/current").must() == "x"
-        .err e => assert e.code == UNSUPPORTED
-
+    written = write_file(path: dir + "/new", text: "x")
+    renamed = rename(from: dir + "/new", to: dir + "/current")
+    synced = sync_dir(dir)
+    back = read_file(dir + "/current")
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !renamed.is_err()
+
+    match synced
+        .ok _  => assert back.must() == "x"
+        .err e => assert e.code == UNSUPPORTED
 
 # A second stream on a file asks without waiting, and is told no.
 test "try_lock: refused while another stream holds the file"
     dir = fixture.folder("example-try-lock")
-    assert !write_file(path: dir + "/db", text: "x").is_err()
-    first @= open(dir + "/db").must()
-    second @= open(dir + "/db").must()
-    assert try_lock(first, exclusive: true).must()
-    assert !try_lock(second, exclusive: true).must()
-    assert !io.close(@first).is_err()
-    assert !io.close(@second).is_err()
+    written = write_file(path: dir + "/db", text: "x")
+    opened_first = open(dir + "/db")
+    opened_second = open(dir + "/db")
+    first @= fixture.stream_of(opened_first)
+    second @= fixture.stream_of(opened_second)
+    first_locked = try_lock(first, exclusive: true)
+    second_refused = try_lock(second, exclusive: true)
+    first_closed = io.close(@first)
+    second_closed = io.close(@second)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_first.is_err() && !opened_second.is_err()
+    assert first_locked.must()
+    assert !second_refused.must()
+    assert !first_closed.is_err()
+    assert !second_closed.is_err()
 
 # A lock let go, which another stream then takes.
 test "unlock: the file free for another stream"
     dir = fixture.folder("example-unlock")
-    assert !write_file(path: dir + "/db", text: "x").is_err()
-    first @= open(dir + "/db").must()
-    second @= open(dir + "/db").must()
-    assert try_lock(first, exclusive: true).must()
-    assert !unlock(first).is_err()
-    assert try_lock(second, exclusive: true).must()
-    assert !io.close(@first).is_err()
-    assert !io.close(@second).is_err()
+    written = write_file(path: dir + "/db", text: "x")
+    opened_first = open(dir + "/db")
+    opened_second = open(dir + "/db")
+    first @= fixture.stream_of(opened_first)
+    second @= fixture.stream_of(opened_second)
+    first_locked = try_lock(first, exclusive: true)
+    let_go = unlock(first)
+    second_locked = try_lock(second, exclusive: true)
+    first_closed = io.close(@first)
+    second_closed = io.close(@second)
     assert fixture.cleared(dir)
+    assert !written.is_err()
+    assert !opened_first.is_err() && !opened_second.is_err()
+    assert first_locked.must()
+    assert !let_go.is_err()
+    assert second_locked.must()
+    assert !first_closed.is_err()
+    assert !second_closed.is_err()
 
 # Lane b41-errno-files: every reason a door of `hero_disk.h` fails for is a
 # row of the floor's one table, its kind and its words beside it, and the

@@ -303,9 +303,10 @@ function authenticate(@c: Conn, o: model.Options, data: [u8]) -> [u8]?
     return ok(answer)
 
 # A SCRAM login, its three messages carried by `SaslAuthenticate`; the
-# password prepared by `scram` as the other SCRAM logins of Rebel prepare it,
-# and the server's signature checked, so a server that does not know the
-# password cannot pass for one that does.
+# password salted as written (`scram.Preparation`'s `as_written`), as
+# Kafka's broker salts it, so a password SASLprep would change logs in as it
+# was set; and the server's signature checked, so a server that does not
+# know the password cannot pass for one that does.
 #
 # - `c`: the connection.
 # - `o`: the options.
@@ -317,7 +318,13 @@ function authenticate(@c: Conn, o: model.Options, data: [u8]) -> [u8]?
 # `scram.client_final` fails; `permission` where the server refuses the login
 # or as `scram.verify` fails.
 function scram_login(@c: Conn, o: model.Options, hash: scram.Hash, username: str, password: str) -> ()?
-    exchange @= scram.start(hash, user: username, nonce: scram.new_nonce()?, least_iterations: 1)
+    exchange @= scram.start(
+        hash,
+        user: username,
+        nonce: scram.new_nonce()?,
+        least_iterations: 1,
+        preparation: .as_written
+    )
     server_first = text_of(authenticate(@c, o: o, data: bytes.from_text(scram.client_first(exchange)))?)?
     final = scram.client_final(@exchange, password: password, server_first: server_first)?
     server_final = text_of(authenticate(@c, o: o, data: bytes.from_text(final))?)?

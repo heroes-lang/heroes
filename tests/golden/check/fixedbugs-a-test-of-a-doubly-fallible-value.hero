@@ -13,7 +13,7 @@
 # back in their TYPE — `.must()` and `?` give an `i64?`, `.default(v)` types `v`
 # against the payload — so a wrong depth fails at its next use and the compiler
 # says so there. `.is_err()` returns a bare `bool`. Its arm in
-# `selfhost/check/builtins.hero` did not even bind the payload: it matched
+# `compiler/check/builtins.hero` did not even bind the payload: it matched
 # `.fallible` and answered `bool`. The asymmetry is exactly one reader wide.
 #
 # FIX: `check/nested.hero`, asked from that one arm. Refusing all four was

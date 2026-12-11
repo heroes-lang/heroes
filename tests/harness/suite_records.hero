@@ -229,6 +229,13 @@ constant FOREIGN_DATA: [str]
         # A checksum in base64, `M3eFcAZSQlc=`.
         "rebel/library/0.1.0/files/s3.hero numbered"
         "rebel/library/0.1.0/files/s3/internal/checksums.hero numbered"
+        # SCRAM's proofs and signatures in base64, RFC 5802's `p=` and `v=`,
+        # `M7kA...` among them. **A row added after the list's day,
+        # 2026-12-11** (task 2630): the package's test of the three logins
+        # gained the proofs Python's `hashlib` and `hmac` computed for Kafka's
+        # login with a password SASLprep changes, and `records/numbered`
+        # reported the file at that lane's run (`M7kA`).
+        "rebel/library/0.1.0/files/scram.hero numbered"
         # POSIX TZ rules, `M3.5.0` the last Sunday of March.
         "rebel/library/0.1.0/files/time.hero numbered"
         "rebel/library/0.1.0/files/time/internal/tzif.hero numbered"

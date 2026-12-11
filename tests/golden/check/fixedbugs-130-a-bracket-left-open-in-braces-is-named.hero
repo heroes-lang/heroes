@@ -5,7 +5,7 @@
 # counted. Cause: the lexer took the body's `{` for a bracket, so the `(`
 # inside it was one more bracket open, and the lines below it were inside
 # both. Repair: the lexer lays a body's braces out as the block their fix
-# leaves (`selfhost/brace_layout.hero`), so a bracket left open in it is
+# leaves (`compiler/lex/brace_layout.hero`), so a bracket left open in it is
 # named where the next line at its statement's margin begins, as with no
 # braces around it. A `}` closes the innermost braces open, wherever its
 # margin stands; one alone on its line, and a `,` or `;` after it, is no line

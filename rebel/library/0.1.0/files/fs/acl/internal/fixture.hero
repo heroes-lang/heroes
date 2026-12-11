@@ -1,18 +1,25 @@
 # What the tests of `fs/acl` stand on, and nothing else calls: a folder each
 # test makes under `build/` and removes, the entry that grants this user one
-# right in the system's own form, and the entries of a list that name one id.
+# right in the system's own form, the entries of a list that name one id, and
+# the question every test that writes a list asks first. Its folders are
+# named as `fs`'s own fixture names its tests' folders, so that fixture's
+# sweep removes one a process that has ended left (task 3128).
 
 use fs
 use fs/acl
+use fs/internal/fixture as shared
 use os
 
 # A folder of its own for one test, under `build/` of the folder the tests run
-# from, so nothing is written outside it.
+# from, so nothing is written outside it: named for this process under the
+# shared fixture's prefix, and made once that fixture has swept away what
+# processes that have ended left.
 #
 # - `name`: the test's own word, in the folder's name.
 function folder(name: str) -> str
+    shared.sweep()
     fs.make_dir_all("build").must()
-    return fs.make_temp_dir(dir: "build", pattern: f"rebel-acl-{name}-*").must()
+    return fs.make_temp_dir(dir: "build", pattern: shared.named(f"acl-{name}-*")).must()
 
 # The entry that allows the user this test runs as `rights`, with `flags`.
 #
@@ -39,13 +46,25 @@ function naming(list: acl.Acl, id: str) -> [acl.Entry]
 
     return found
 
-# Whether the volume under `path` keeps a list: false where reading it answers
-# `unsupported`; any other failure fails the test.
+# The list `answered` holds, or an empty one where it holds a failure: a test
+# goes on writing with it while its folder stands, and asserts `answered`
+# itself once the folder is removed (task 3128).
 #
+# - `answered`: what a reading of a list answered.
+function list_of(answered: acl.Acl?) -> acl.Acl
+    return answered.default(acl.Acl(protected: false, entries: []))
+
+# Whether the volume under `path` keeps a list: true where reading it answers
+# one; false where it answers `unsupported`, `dir` removed first so the test
+# skips leaving nothing behind. Any other failure removes `dir` and then fails
+# the test (task 3128).
+#
+# - `dir`: the test's folder, which holds `path`.
 # - `path`: a file or a folder the test made.
-function kept(path: str) -> bool
+function kept_or_cleared(dir: str, path: str) -> bool
     match acl.read(path)
         .ok _ => return true
         .err e =>
+            fs.remove_all(dir).must()
             assert e.code == acl.UNSUPPORTED
             return false

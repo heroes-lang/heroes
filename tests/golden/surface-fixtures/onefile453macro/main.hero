@@ -4,7 +4,7 @@
 # into another program. Until 2026-10-10 it was written at exit 0.
 #
 # Its modules are named for the key the compiler walks `use` lines by (panel
-# 238's R4, `selfhost/use_key.hero`): `narrow` before `then_hundred`, the
+# 238's R4, `compiler/use_key.hero`): `narrow` before `then_hundred`, the
 # order in which the refusal names the binding the macro rewrites.
 use narrow
 use then_hundred

@@ -7,7 +7,7 @@
 # its body. Cause: to spare `and b` a second report, the orphan was dropped
 # whole. Now the one token that goes on with the line above is passed over
 # and the rest is read, the block's own mistakes told, and a lone `else`'s
-# body is the orphan's own, not named again (`selfhost/parse/orphans.hero`).
+# body is the orphan's own, not named again (`compiler/parse/orphans.hero`).
 
 function first_line_junk()
     x = 1

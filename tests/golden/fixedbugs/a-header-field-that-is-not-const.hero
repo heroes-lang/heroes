@@ -15,7 +15,7 @@
 # CAUSE, and it is the part worth reading: **the rule was already settled and
 # the construction did not follow it.** `cstr` emits `const char *`, and a
 # header's member is often plain `char *` — `struct passwd`'s `pw_name`,
-# `pw_dir` and `pw_shell` are named in `selfhost/emit/extern_field.hero`'s own
+# `pw_dir` and `pw_shell` are named in `compiler/emit/extern_field.hero`'s own
 # comment, because panel 089 widened the per-field `_Static_assert` to accept
 # both spellings and wrote down why: *"const on the pointee restricts WRITES,
 # and the language offers none through a `cstr`"*. So the DECLARATION was
@@ -23,7 +23,7 @@
 # `(struct passwd){.pw_name = t2}` was refused by this project's own
 # `-Werror=incompatible-pointer-types-discards-qualifiers`.
 #
-# FIX: `selfhost/emit/aggregate.hero::written_as` casts a `cstr` value to
+# FIX: `compiler/emit/aggregate.hero::written_as` casts a `cstr` value to
 # `__typeof__` of the member, for foreign records only and `cstr` fields only —
 # the same form the assertion above it already uses to ask about that member,
 # so the value is written as exactly the type the header gives and nothing new

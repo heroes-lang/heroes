@@ -8,11 +8,11 @@
 # `x = a -  #~ ...`, refused again. Cause: `open_line` judged each join of
 # one statement alone. The joins of one statement take one certainty now, the
 # weakest, and a break with no join makes the others a `guess`
-# (`selfhost/line_joins.hero`), so nothing here is applied.
+# (`compiler/lex/line_joins.hero`), so nothing here is applied.
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function minus_alone(a: i64) -> i64

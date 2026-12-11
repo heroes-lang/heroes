@@ -177,7 +177,7 @@ function portal_at(s: Session lent, name: str) -> i64
     return -1
 
 test "status_of: idle, in a block, in a failed one"
-    v = scram_server.verifier_of("p", salt: [1], iterations: 1).must()
+    v = scram_server.verifier_of("p", salt: [1], iterations: 1, preparation: .saslprep).must()
     s @= new_session(peer: 1, pid: 7)
     assert status_of(s) == 'I' && v.iterations == 1
     s.block @ .explicit

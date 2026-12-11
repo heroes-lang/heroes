@@ -173,7 +173,10 @@ function transaction(@shared: pg_state.Shared, @s: pg_state.Session, word: str, 
     if word == "begin"
         if explicit
             return ok(
-                Ran(outcome: tagged("BEGIN"), notices: [warning(state: "25001", text: "there is already a transaction in progress")])
+                Ran(
+                    outcome: tagged("BEGIN"),
+                    notices: [warning(state: "25001", text: "there is already a transaction in progress")]
+                )
             )
 
         if s.block == .implicit
@@ -185,7 +188,10 @@ function transaction(@shared: pg_state.Shared, @s: pg_state.Session, word: str, 
     if word == "commit"
         if !explicit
             return ok(
-                Ran(outcome: tagged("COMMIT"), notices: [warning(state: "25P01", text: "there is no transaction in progress")])
+                Ran(
+                    outcome: tagged("COMMIT"),
+                    notices: [warning(state: "25P01", text: "there is no transaction in progress")]
+                )
             )
 
         tag = if s.failed
@@ -199,7 +205,10 @@ function transaction(@shared: pg_state.Shared, @s: pg_state.Session, word: str, 
     if word == "rollback"
         if !explicit
             return ok(
-                Ran(outcome: tagged("ROLLBACK"), notices: [warning(state: "25P01", text: "there is no transaction in progress")])
+                Ran(
+                    outcome: tagged("ROLLBACK"),
+                    notices: [warning(state: "25P01", text: "there is no transaction in progress")]
+                )
             )
         close_block(@shared, s: @s, commit: false)?
         open_block(shared, s: @s, kind: .implicit)
@@ -337,7 +346,10 @@ function simple(@shared: pg_state.Shared, @s: pg_state.Session, text: str) -> [u
                                 if ran.outcome.names.len() > 0
                                     append(
                                         out: @out,
-                                        data: pg_wire.row_description(names: ran.outcome.names, types: ran.outcome.types)
+                                        data: pg_wire.row_description(
+                                            names: ran.outcome.names,
+                                            types: ran.outcome.types
+                                        )
                                     )
 
                                 for row in ran.outcome.rows
@@ -403,7 +415,7 @@ test "lock: a key another session holds is refused, its own taken again"
 # A shared state of an empty database for the tests, its role's password
 # one nobody uses.
 function standin_shared() -> pg_state.Shared
-    verifier = scram_server.verifier_of("unused", salt: [1, 2, 3, 4], iterations: 1).must()
+    verifier = scram_server.verifier_of("unused", salt: [1, 2, 3, 4], iterations: 1, preparation: .saslprep).must()
     return pg_state.Shared(
         db: sql_tree.empty_database(),
         user: "u",

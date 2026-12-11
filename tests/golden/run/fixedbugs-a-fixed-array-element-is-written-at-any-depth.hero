@@ -1,7 +1,7 @@
 # Defect 097's write at every depth a place can reach a fixed array, and with
 # steps after the element as well as before it.
 #
-# The walk is `write_element` in `selfhost/emit/container.hero`. A field and a
+# The walk is `write_element` in `compiler/emit/container.hero`. A field and a
 # fixed-array step are both inline in the record, so neither unshares, and each
 # extends the C lvalue it is given; a `[T]` step is an indirection, so it
 # unshares its level and descends through the runtime. What each row below

@@ -9,8 +9,8 @@
 # A certificate issued carries what a TLS server's certificate of the web
 # carries: the names of the order in its subjectAltName, the first name as
 # its common name, `digitalSignature`, `serverAuth` and `clientAuth`, its
-# key's identifier and its issuer's, and where the issuer's certificate is
-# served (`caIssuers`).
+# key's identifier and its issuer's, where the issuer's certificate is
+# served (`caIssuers`) and where its OCSP responder answers (`OCSP`).
 
 use <rebel>/asn1
 use <rebel>/big
@@ -103,7 +103,15 @@ function certified(root_key: keypairs.PrivateKey, issuer_key: keypairs.PrivateKe
     issuer_profile.extended_key_usage @ server_purposes()
     issuer = x509.create_certificate(x509.CertificateTemplate(serial: serial_of(serials[1]), subject: named(common: ISSUER_NAME, organization: ORGANIZATION)?, not_before: time.to_date_time(start), not_after: time.to_date_time(time.add(start, d: time.days(1826))?), profile: issuer_profile, ocsp_urls: [], issuer_urls: [], crl_urls: []), subject_key: x509.public_key_of(issuer_key)?, issuer: root, signer: root_key, scheme: .ecdsa_sha256)?
     return ok(
-        Authority(root_key: root_key, issuer_key: issuer_key, root_pem: x509.format_certificate(root), issuer_pem: x509.format_certificate(issuer), issuer_der: issuer.der, issuer: issuer, issuer_key_id: signing.key_id(issuer.public_key.der)?)
+        Authority(
+            root_key: root_key,
+            issuer_key: issuer_key,
+            root_pem: x509.format_certificate(root),
+            issuer_pem: x509.format_certificate(issuer),
+            issuer_der: issuer.der,
+            issuer: issuer,
+            issuer_key_id: signing.key_id(issuer.public_key.der)?
+        )
     )
 
 # The name of an authority or a server: its organization, then its common name,
@@ -185,12 +193,14 @@ record Asked
     not_after: time.Instant
     # Where the intermediate's certificate is served.
     issuer_url: str
+    # Where the stand-in's OCSP responder answers for it.
+    ocsp_url: str
 
 # The certificate `asked` describes, signed by the intermediate: its DER.
 #
 # - `a`: the authorities.
-# - `asked`: the request, the names, the serial, the dates and the issuer's
-#   URL.
+# - `asked`: the request, the names, the serial, the dates, the issuer's
+#   URL and the responder's.
 #
 # Fails as `x509.create_certificate` fails.
 function issue(a: Authority, asked: Asked) -> [u8]?
@@ -199,7 +209,7 @@ function issue(a: Authority, asked: Asked) -> [u8]?
     profile.key_usage @ server_usage()
     profile.extended_key_usage @ server_purposes()
     profile.alt_names @ request.general_names(asked.domains)
-    made = x509.create_certificate(x509.CertificateTemplate(serial: serial_of(asked.serial), subject: named(common: request.subject_name(asked.domains), organization: "")?, not_before: time.to_date_time(asked.not_before), not_after: time.to_date_time(asked.not_after), profile: profile, ocsp_urls: [], issuer_urls: [asked.issuer_url], crl_urls: []), subject_key: asked.request.public_key, issuer: a.issuer, signer: a.issuer_key, scheme: .ecdsa_sha256)?
+    made = x509.create_certificate(x509.CertificateTemplate(serial: serial_of(asked.serial), subject: named(common: request.subject_name(asked.domains), organization: "")?, not_before: time.to_date_time(asked.not_before), not_after: time.to_date_time(asked.not_after), profile: profile, ocsp_urls: [asked.ocsp_url], issuer_urls: [asked.issuer_url], crl_urls: []), subject_key: asked.request.public_key, issuer: a.issuer, signer: a.issuer_key, scheme: .ecdsa_sha256)?
     return ok(made.der)
 
 # The chain served for a certificate: it, then the intermediate, PEM.
@@ -290,7 +300,8 @@ test "issue: a certificate for a request, verified up to the root for its names"
         serial: [0x11, 0x22],
         not_before: time.add(at, d: time.hours(-1)).must(),
         not_after: time.add(at, d: time.days(90)).must(),
-        issuer_url: "https://ca.test/issuer"
+        issuer_url: "https://ca.test/issuer",
+        ocsp_url: "https://ca.test/ocsp"
     )
     leaf = x509.decode_certificate(issue(made, asked: asked).must()).must()
     chain = [leaf, x509.parse_certificate(made.issuer_pem).must()]

@@ -30,6 +30,22 @@
 #ifndef HEROES_RUNTIME_H
 #define HEROES_RUNTIME_H
 
+/* **DARWIN IS ARM64 ALONE** (feature 3172; the author's answer *4c* of
+ * 2026-12-07, meant as *we no longer support Intel Macs*;
+ * `.claude/rules/platforms.md`). Every unit reads this header first, the
+ * runtime's own and every one a build emits, so a compile for Darwin x86-64,
+ * an Intel Mac or a clang on an Apple silicon Mac that targets one, is
+ * refused here by name, before any other word, as defect 2849 refused 64-bit
+ * POWER and 32-bit x86. Until then the runtime held 98 lines that Darwin
+ * x86-64 alone compiled and no machine of the project ever ran (its system
+ * calls, its signal context's registers, its assembly entries), counted by
+ * preprocessing the runtime for it and for every other machine it builds
+ * for; the `runtime` suite's rule 9, `tests/harness/darwin_alone.hero`,
+ * holds both facts, this refusal and no line kept for that machine alone. */
+#if defined(__APPLE__) && defined(__x86_64__)
+#error "the Heroes runtime does not build for Darwin x86-64: Darwin is arm64 alone, so an Intel Mac is no platform of Heroes, and a clang on an Apple silicon Mac must target arm64 (`clang -dumpmachine` names arm64-apple-darwin) (feature 3172)"
+#endif
+
 /* **The two macros `heroes build` passes for Windows are the unit's own**
  * (defect 192). Without `_CRT_SECURE_NO_WARNINGS` MSVC's headers deprecate
  * ISO C's `getenv` and `fopen` in favour of Annex K (`runtime/runtime.c`
@@ -209,13 +225,8 @@ typedef struct HeroCbDesc {
  * Windows' rule for a function with no table entry both describe it. */
 #if defined(__x86_64__) && !defined(_WIN32)
 #define HERO_CB_SWITCHED 1
-#if defined(__APPLE__)
-#define HERO_CB_ASM_NAME(x) "_" #x
-#define HERO_CB_ASM_HIDE(x) ".private_extern _" #x "\n"
-#else
 #define HERO_CB_ASM_NAME(x) #x
 #define HERO_CB_ASM_HIDE(x) ".hidden " #x "\n.type " #x ", @function\n"
-#endif
 #define HERO_CB_TRAMPOLINE(t, d)                                                                                  \
     __asm__(".text\n.p2align 4\n.globl " HERO_CB_ASM_NAME(t) "\n" HERO_CB_ASM_HIDE(t) HERO_CB_ASM_NAME(t) ":\n" \
             ".cfi_startproc\nleaq " HERO_CB_ASM_NAME(d) "(%rip), %r11\njmp " HERO_CB_ASM_NAME(hero_cb_enter_s)    \

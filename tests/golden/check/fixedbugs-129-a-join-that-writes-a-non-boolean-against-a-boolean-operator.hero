@@ -3,11 +3,11 @@
 # `bad_operand`; so did `||` at the head of a line before `1`, `&&` before a
 # string, and `!` before an integer. Cause: a join wrote an operator against
 # a literal it takes under no type. `&&`, `||` and `!` take `true` or `false`
-# alone (`selfhost/operand_families.hero`), so these joins are a `guess`.
+# alone (`compiler/lex/operand_families.hero`), so these joins are a `guess`.
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function and_over_an_integer(a: bool) -> bool

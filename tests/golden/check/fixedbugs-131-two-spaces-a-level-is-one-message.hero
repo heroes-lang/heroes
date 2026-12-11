@@ -8,7 +8,7 @@
 # level as half of one. Repair: a line two spaces deeper than the line above,
 # which opens a block, opens a run of the lines deeper than that line, told
 # once at its first line, each laid out at the level its fix writes, two
-# spaces a level (`selfhost/indent_runs.hero`); the fix re-indents every line
+# spaces a level (`compiler/lex/indent_runs.hero`); the fix re-indents every line
 # the run holds and is certain where every depth is even. A slip at six
 # under a head is a run of one line, its message as it was, now with its
 # fix. `check --apply` writes a program that checks clean (`.fixed`).

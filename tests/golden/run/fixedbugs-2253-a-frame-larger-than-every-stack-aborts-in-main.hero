@@ -7,7 +7,7 @@
 # program's `main` was inlined into C's, whose prologue probed the frame
 # before `hero_args_set` installed the guard. The routine is now a witness
 # (`runtime/parts/stack.c`), a Linux target compiles with
-# `-fstack-clash-protection` (`selfhost/cli/flags.hero`), and C's `main` is
+# `-fstack-clash-protection` (`compiler/cli/flags.hero`), and C's `main` is
 # compiled as written (`runtime/heroes_runtime.h`).
 #
 # The frame is `main`'s own, so nothing is printed before it fails. Its record

@@ -6,7 +6,7 @@
 # parameter type disagree with the header. This one agrees on both and still does
 # not bind, because the header qualifies what the pointers point at.
 #
-# SYMPTOM: `selfhost/emit/ctype.hero` promised in writing that "a Heroes function
+# SYMPTOM: `compiler/emit/ctype.hero` promised in writing that "a Heroes function
 # value and a C callback are the same eight bytes, which is what makes qsort and
 # every raylib callback expressible". Measured the day the permission landed, the
 # promise is false: `stdlib.h` declares the comparator

@@ -1,0 +1,188 @@
+# Whether a certificate kept is revoked, asked as an OCSP client asks it
+# (RFC 6960): of the responders its `authorityInfoAccess` names, in their
+# order until one answers, by POST, a request for it by SHA-1 (RFC 5019)
+# with a fresh nonce (RFC 8954), the answer read and checked by
+# `x509/ocsp` against the certificate's issuer, the one that follows it in
+# its chain, at the injected clock's moment, so a run on the demo's day 30
+# is judged as a timer's run that day would judge it. certbot asks the same
+# before each renewal and in its `certificates`: a certificate revoked is
+# renewed at once, whatever days it has left.
+#
+# A certificate that names no responder, as Let's Encrypt's have since
+# 2025, is answered `not_found`, which the callers take for "not asked".
+
+use <rebel>/big
+use <rebel>/http
+use <rebel>/time
+use <rebel>/x509
+use <rebel>/x509/ocsp
+
+## Codes
+
+# The code of a certificate that names no responder, or a chain that holds
+# no issuer to ask about.
+constant NOT_FOUND: str
+    "not_found"
+
+# The code of a responder that answered an HTTP status other than 200.
+constant FAILED: str
+    "failed"
+
+## Asking
+
+# What the responders of `chain`'s certificate say of it at `at`, every
+# check of `x509/ocsp` made: its signer the issuer or one it delegated to,
+# the nonce the one sent, its moments not after `at` nor stale at it.
+#
+# - `chain`: the certificate first, then the one that issued it, as
+#   `store/lineage` reads a chain back.
+# - `client`: how the requests are sent.
+# - `at`: the clock's moment.
+#
+# Fails `not_found` where the chain holds no issuer or the certificate
+# names no responder; else as the last responder asked failed: `failed` for
+# an HTTP status other than 200, and as `http.post`, `ocsp.decode_response`
+# and `ocsp.status_of` fail.
+function asked(chain: [x509.Certificate], client: http.Client, at: time.Instant) -> ocsp.Single?
+    if chain.len() < 2
+        return fail(code: NOT_FOUND, msg: "the chain kept holds no issuer to ask about")
+    certificate = chain[0]
+    issuer = chain[1]
+    targets = responders(certificate)
+
+    if targets.len() == 0
+        return fail(code: NOT_FOUND, msg: "the certificate names no OCSP responder")
+    nonce = ocsp.new_nonce()?
+    request = ocsp.create_request(asked: [ocsp.id_of(certificate: certificate, issuer: issuer, hash: .sha1)?], nonce: nonce)?
+    options = ocsp.default_options(at: at, nonce: nonce)
+    answer: ocsp.Single? @= fail(code: NOT_FOUND, msg: "no responder was asked")
+
+    for target in targets
+        answer @ answered(
+            client,
+            target: target,
+            request: request,
+            certificate: certificate,
+            issuer: issuer,
+            options: options
+        )
+
+        if !answer.is_err()
+            return answer
+
+    return answer
+
+# What the responder at `target` says of `certificate`, asked by `request`.
+#
+# - `client`: how the request is sent.
+# - `target`: the responder's URL.
+# - `request`: the request's DER.
+# - `certificate`: the certificate asked about.
+# - `issuer`: the certificate that issued it.
+# - `options`: the moment and the nonce sent.
+#
+# Fails `failed` for an HTTP status other than 200, and as `http.post`,
+# `ocsp.decode_response` and `ocsp.status_of` fail, the message naming
+# `target`.
+function answered(client: http.Client, target: str, request: [u8], certificate: x509.Certificate, issuer: x509.Certificate, options: ocsp.Options) -> ocsp.Single?
+    reply = match http.post(client, target: target, content_type: "application/ocsp-request", body: request)
+        .ok r  => r
+        .err e => return fail(code: e.code, msg: f"{target}: {e.msg}")
+
+    if reply.status != 200
+        return fail(code: FAILED, msg: f"{target} answered HTTP {reply.status} {reply.reason}")
+
+    response = match ocsp.decode_response(reply.body)
+        .ok r  => r
+        .err e => return fail(code: e.code, msg: f"{target}: {e.msg}")
+
+    return match ocsp.status_of(response: response, certificate: certificate, issuer: issuer, options: options)
+        .ok single => ok(single)
+        .err e     => fail(code: e.code, msg: f"{target}: {e.msg}")
+
+# The OCSP responders `certificate` names, in its order: the URIs of its
+# `authorityInfoAccess` whose method is `x509.OCSP`.
+#
+# - `certificate`: the certificate.
+function responders(certificate: x509.Certificate) -> [str]
+    out: [str] @= []
+
+    match certificate.extensions.authority_info_access
+        .err _ => _ = 0
+        .ok access =>
+            for one in access
+                if one.method.dotted == x509.OCSP
+                    match one.location
+                        .uri u => out @ out.push(u.uri)
+                        .other_name _ | .email _ | .dns _ | .x400_address _ | .directory _ | .edi_party _ | .ip _ | .ip_network _ | .registered_id _ =>
+                            _ = 0
+
+    return out
+
+## Telling
+
+# Whether `single` says the certificate is revoked.
+#
+# - `single`: what a responder said of it.
+function is_revoked(single: ocsp.Single) -> bool
+    return match single.status
+        .revoked _       => true
+        .good | .unknown => false
+
+# What `single` says, as a person is told it: "good", "revoked for its
+# key's compromise", "unknown to its responder".
+#
+# - `single`: what a responder said of a certificate.
+function described(single: ocsp.Single) -> str
+    return match single.status
+        .good    => "good"
+        .unknown => "unknown to its responder"
+        .revoked r =>
+            match r.reason
+                .ok why => "revoked for " + reason_words(why)
+                .err _  => "revoked, no reason given"
+
+# The words of a revocation's reason (RFC 5280 § 5.3.1), after "revoked
+# for".
+#
+# - `reason`: the reason.
+function reason_words(reason: x509.Reason) -> str
+    return match reason
+        .unspecified            => "a reason not specified"
+        .key_compromise         => "its key's compromise"
+        .ca_compromise          => "its authority's compromise"
+        .affiliation_changed    => "a change of affiliation"
+        .superseded             => "being superseded"
+        .cessation_of_operation => "the end of its operation"
+        .certificate_hold       => "a hold"
+        .remove_from_crl        => "its removal from a list"
+        .privilege_withdrawn    => "a privilege withdrawn"
+        .aa_compromise          => "its attribute authority's compromise"
+
+test "described: good, unknown, and revoked with a reason and without one"
+    id = ocsp.CertId(hash: .sha1, issuer_name_hash: [], issuer_key_hash: [], serial: big.from_int(1))
+    moment = time.to_date_time(time.epoch())
+    nothing: time.DateTime? = fail(code: NOT_FOUND, msg: "none")
+    good = ocsp.Single(id: id, status: .good, this_update: moment, next_update: nothing, extensions: [])
+    assert described(good) == "good" && !is_revoked(good)
+    unknown = ocsp.Single(id: id, status: .unknown, this_update: moment, next_update: nothing, extensions: [])
+    assert described(unknown) == "unknown to its responder"
+    keyed = ocsp.Single(
+        id: id,
+        status: .revoked(at: moment, reason: ok(.key_compromise)),
+        this_update: moment,
+        next_update: nothing,
+        extensions: []
+    )
+    assert described(keyed) == "revoked for its key's compromise" && is_revoked(keyed)
+    bare = ocsp.Single(
+        id: id,
+        status: .revoked(at: moment, reason: fail(code: NOT_FOUND, msg: "none")),
+        this_update: moment,
+        next_update: nothing,
+        extensions: []
+    )
+    assert described(bare) == "revoked, no reason given"
+
+test "asked: a chain with no issuer is not asked about"
+    assert asked([], client: http.default_client(), at: time.epoch()).is_err()

@@ -5,7 +5,7 @@
 # `check --apply` wrote `x = a + a + if a > 0` and left `- a` refused. Cause:
 # the chain of one statement's breaks ended at the indent the statement opened.
 # It ends now only at the statement's own terminator, at its own level, or
-# where its block closes on anything but `else` (`selfhost/line_joins.hero`);
+# where its block closes on anything but `else` (`compiler/lex/line_joins.hero`);
 # the `guess` after the block stays, and the break before the block shares it.
 # The same with a `match` for a value, with a block inside the block, and with
 # `else if`.

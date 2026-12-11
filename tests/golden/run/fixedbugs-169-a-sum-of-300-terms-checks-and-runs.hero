@@ -7,7 +7,7 @@
 # pass recurses once per level of the tree it reads, so the depth a source
 # could reach was the shell's stack over the compiler's frames, never a number
 # of the compiler's own. Every command now runs on a thread whose 256 MiB
-# stack the compiler chooses (`selfhost/main.hero`, `hero_thread_spawn_sized`
+# stack the compiler chooses (`compiler/main.hero`, `hero_thread_spawn_sized`
 # in `runtime/parts/spawn.c`).
 # This case: the blind task's own program, built and run; it prints 45150.
 

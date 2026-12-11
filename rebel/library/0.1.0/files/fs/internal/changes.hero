@@ -132,114 +132,151 @@ function same(first: str, second: str) -> bool?
 
 test "made_dir and removed: a folder made, there already, under a parent not there, bits out of range, and removed full and empty"
     dir = fixture.folder("changes")
-    assert !made_dir(dir + "/d", permission: 0o755).is_err()
+    made = made_dir(dir + "/d", permission: 0o755)
+    again = made_dir(dir + "/d", permission: 0o755)
+    no_parent = made_dir(dir + "/no/d", permission: 0o755)
+    out_of_range = made_dir(dir + "/x", permission: 0o10000)
+    wrote = write_file(path: dir + "/d/f", text: "x")
+    full = removed(dir + "/d")
+    file_gone = removed(dir + "/d/f")
+    folder_gone = removed(dir + "/d")
+    twice = removed(dir + "/d")
+    assert fixture.cleared(dir)
+    assert !made.is_err()
 
-    match made_dir(dir + "/d", permission: 0o755)
+    match again
         .ok _  => assert false
         .err e => assert e.code == codes.EXISTS && e.msg == f"making the folder \"{dir}/d\": something is there already"
 
-    match made_dir(dir + "/no/d", permission: 0o755)
+    match no_parent
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
 
-    match made_dir(dir + "/x", permission: 0o10000)
+    match out_of_range
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
 
-    assert !write_file(path: dir + "/d/f", text: "x").is_err()
+    assert !wrote.is_err()
 
-    match removed(dir + "/d")
+    match full
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_EMPTY
 
-    assert !removed(dir + "/d/f").is_err()
-    assert !removed(dir + "/d").is_err()
+    assert !file_gone.is_err()
+    assert !folder_gone.is_err()
 
-    match removed(dir + "/d")
+    match twice
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "renamed: a file moved, over a file, over a folder, a folder over a folder, and a source not there"
     dir = fixture.folder("renamed")
-    assert !write_file(path: dir + "/a", text: "one").is_err()
-    assert !write_file(path: dir + "/b", text: "two").is_err()
-    assert !renamed(from: dir + "/a", to: dir + "/b").is_err()
-    assert read_file(dir + "/b").must() == "one"
-    assert !made_dir(dir + "/d", permission: 0o755).is_err()
-    assert !made_dir(dir + "/e", permission: 0o755).is_err()
+    wrote_a = write_file(path: dir + "/a", text: "one")
+    wrote_b = write_file(path: dir + "/b", text: "two")
+    over_file = renamed(from: dir + "/a", to: dir + "/b")
+    over_back = read_file(dir + "/b")
+    made_d = made_dir(dir + "/d", permission: 0o755)
+    made_e = made_dir(dir + "/e", permission: 0o755)
+    over_folder = renamed(from: dir + "/b", to: dir + "/d")
+    folder_over_folder = renamed(from: dir + "/d", to: dir + "/e")
+    nothing_there = renamed(from: dir + "/none", to: dir + "/c")
+    assert fixture.cleared(dir)
+    assert !wrote_a.is_err()
+    assert !wrote_b.is_err()
+    assert !over_file.is_err()
+    assert over_back.must() == "one"
+    assert !made_d.is_err()
+    assert !made_e.is_err()
 
-    match renamed(from: dir + "/b", to: dir + "/d")
+    match over_folder
         .ok _  => assert false
         .err e => assert e.code == codes.IS_A_DIRECTORY
 
-    match renamed(from: dir + "/d", to: dir + "/e")
+    match folder_over_folder
         .ok _  => assert false
         .err e => assert e.code == codes.EXISTS
 
-    match renamed(from: dir + "/none", to: dir + "/c")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == f"renaming \"{dir}/none\" to \"{dir}/c\": nothing is there, or a link on the path names nothing"
 
-    assert fixture.cleared(dir)
-
 test "timed and truncated: times read back, before 1970, a length shorter and longer, below 0, and a folder"
     dir = fixture.folder("timed")
-    assert !write_file(path: dir + "/f", text: "hello world").is_err()
-    assert !timed(dir + "/f", written: time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000), read: time.Instant(unix_nanoseconds: -1_000_000_000)).is_err()
+    wrote = write_file(path: dir + "/f", text: "hello world")
+    dated = timed(
+        dir + "/f",
+        written: time.Instant(unix_nanoseconds: 1_500_000_000_000_000_000),
+        read: time.Instant(unix_nanoseconds: -1_000_000_000)
+    )
     numbers: [i64] @= []
-    assert hero_disk.facts(dir + "/f", @numbers, n: 6) == hero_disk.HERO_DISK_FACTS
+    read_back = hero_disk.facts(dir + "/f", @numbers, n: 6)
+    shorter = truncated(dir + "/f", length: 5)
+    shorter_back = read_file(dir + "/f")
+    emptied = truncated(dir + "/f", length: 0)
+    emptied_back = read_file(dir + "/f")
+    negative = truncated(dir + "/f", length: -1)
+    of_folder = truncated(dir, length: 0)
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    assert !dated.is_err()
+    assert read_back == hero_disk.HERO_DISK_FACTS
     assert numbers[hero_disk.HERO_DISK_FACT_WRITTEN] == 1_500_000_000_000_000_000
     assert numbers[hero_disk.HERO_DISK_FACT_READ] == -1_000_000_000
-    assert !truncated(dir + "/f", length: 5).is_err()
-    assert read_file(dir + "/f").must() == "hello"
-    assert !truncated(dir + "/f", length: 0).is_err()
-    assert read_file(dir + "/f").must() == ""
+    assert !shorter.is_err()
+    assert shorter_back.must() == "hello"
+    assert !emptied.is_err()
+    assert emptied_back.must() == ""
 
-    match truncated(dir + "/f", length: -1)
+    match negative
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
 
-    match truncated(dir, length: 0)
+    match of_folder
         .ok _  => assert false
         .err e => assert e.code == codes.IS_A_DIRECTORY
 
-    assert fixture.cleared(dir)
-
 test "owned: nothing to change, or unsupported on Windows, and a name not there"
     dir = fixture.folder("owned")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    wrote = write_file(path: dir + "/f", text: "x")
+    through = owned(dir + "/f", user: -1, group: -1, through: true)
+    own = owned(dir + "/f", user: -1, group: -1, through: false)
+    nothing_there = owned(dir + "/none", user: -1, group: -1, through: true)
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
 
-    match owned(dir + "/f", user: -1, group: -1, through: true)
+    match through
         .ok _  => _ = 0
         .err e => assert e.code == codes.UNSUPPORTED
 
-    match owned(dir + "/f", user: -1, group: -1, through: false)
+    match own
         .ok _  => _ = 0
         .err e => assert e.code == codes.UNSUPPORTED
 
-    match owned(dir + "/none", user: -1, group: -1, through: true)
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND || e.code == codes.UNSUPPORTED
 
-    assert fixture.cleared(dir)
-
 test "room and same: a volume's space, one file by two spellings, two files, and one not there"
     dir = fixture.folder("room")
-    assert !write_file(path: dir + "/a", text: "x").is_err()
-    assert !write_file(path: dir + "/b", text: "x").is_err()
-    space = room(dir).must()
-    assert space.total > 0 && space.available >= 0 && space.available <= space.total
-    assert same(first: dir + "/a", second: dir + "/./a").must()
-    assert !same(first: dir + "/a", second: dir + "/b").must()
-
-    match same(first: dir + "/a", second: dir + "/none")
-        .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND
-
-    match room(dir + "/none")
-        .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND
-
+    wrote_a = write_file(path: dir + "/a", text: "x")
+    wrote_b = write_file(path: dir + "/b", text: "x")
+    space = room(dir)
+    one_file = same(first: dir + "/a", second: dir + "/./a")
+    two_files = same(first: dir + "/a", second: dir + "/b")
+    one_missing = same(first: dir + "/a", second: dir + "/none")
+    no_volume = room(dir + "/none")
     assert fixture.cleared(dir)
+    assert !wrote_a.is_err()
+    assert !wrote_b.is_err()
+    found = space.must()
+    assert found.total > 0 && found.available >= 0 && found.available <= found.total
+    assert one_file.must()
+    assert !two_files.must()
+
+    match one_missing
+        .ok _  => assert false
+        .err e => assert e.code == codes.FILE_NOT_FOUND
+
+    match no_volume
+        .ok _  => assert false
+        .err e => assert e.code == codes.FILE_NOT_FOUND

@@ -608,8 +608,18 @@ function walked_all() -> bool
         print("the walk's shapes were not made")
 
     # Whether the volume under the walk keeps a `user.` attribute, which the
-    # rows written need.
-    kept = fixture.kept(at(place: place, name: "file"))
+    # rows written need. A probe that fails for another reason is told and
+    # fails the walk, never asserted while the walk's folder stands (task
+    # 3128).
+    probed = fixture.kept(at(place: place, name: "file"))
+    kept = probed.default(false)
+
+    match probed
+        .ok _ => _ = 0
+        .err e =>
+            print(f"the probe of a user. attribute failed: {e.code}, {e.msg}")
+            every @ false
+
     walked_whys: [i64] @= []
 
     for row in range(from: 0, to: hero_xattr.whys())

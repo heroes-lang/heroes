@@ -6,11 +6,11 @@
 # last, `x = y +` over `z +` over `print(x)`, is in the unit tests, since its
 # second line cannot carry an annotation without a comment in the chain.
 # Cause: each join was judged alone. Every join of one statement takes the
-# weakest certainty among them now (`selfhost/line_joins.hero`).
+# weakest certainty among them now (`compiler/lex/line_joins.hero`).
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function show(n: i64) -> i64

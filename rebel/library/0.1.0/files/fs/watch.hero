@@ -372,95 +372,138 @@ function format_event(e: Event) -> str
 # and the waits go on until the file's creation is told.
 test "open: a folder's file made is told created"
     root = fs.make_temp_dir(dir: "", pattern: "watch-open-*").must()
-    w @= open(root).must()
-    fs.touch(root + "/notes.txt").must()
+    opened = open(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    touched = fs.touch(root + "/notes.txt")
     made = Event(path: paths.join_all([root, "notes.txt"]), change: .created, directory: false)
     seen @= false
+    asked: ()? @= ok()
     deadline = fixture.wait_deadline()
 
     # The system tells a change when it tells it: asked until it has, or the
-    # deadline passes (defect 2926).
-    while !seen && fixture.patient(deadline)
-        for e in wait(w, limit: time.seconds(2)).must()
-            seen @ seen || e == made
+    # deadline passes (defect 2926). A wait that fails ends the asking, and is
+    # asserted once the folder is removed (task 3128).
+    while !seen && !asked.is_err() && fixture.patient(deadline)
+        match wait(w, limit: time.seconds(2))
+            .ok told =>
+                for e in told
+                    seen @ seen || e == made
+            .err e => asked @ fail(code: e.code, msg: e.msg)
 
-    assert seen
-    close(@w).must()
+    closed = close(@w)
     fs.remove_all(root).must()
+    assert !opened.is_err()
+    touched.must()
+    asked.must()
+    assert seen
+    closed.must()
 
 # A tree watched: a file made two folders down is told with its whole path.
 test "open_tree: a file made two folders down"
     root = fs.make_temp_dir(dir: "", pattern: "watch-tree-*").must()
-    fs.make_dir_all(root + "/a/b").must()
-    w @= open_tree(root).must()
-    fs.touch(root + "/a/b/deep.txt").must()
+    made = fs.make_dir_all(root + "/a/b")
+    opened = open_tree(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: true))
+    touched = fs.touch(root + "/a/b/deep.txt")
+    deep = Event(path: paths.join_all([root, "a", "b", "deep.txt"]), change: .created, directory: false)
     seen @= false
+    asked: ()? @= ok()
     deadline = fixture.wait_deadline()
 
     # The folders made just before the watch began may be told first, and the
     # system tells each change when it tells it: asked until the file's has
     # been told, or the deadline passes (defect 2926).
-    while !seen && fixture.patient(deadline)
-        for e in wait(w, limit: time.milliseconds(500)).must()
-            seen @ seen || e == Event(path: paths.join_all([root, "a", "b", "deep.txt"]), change: .created, directory: false)
+    while !seen && !asked.is_err() && fixture.patient(deadline)
+        match wait(w, limit: time.milliseconds(500))
+            .ok told =>
+                for e in told
+                    seen @ seen || e == deep
+            .err e => asked @ fail(code: e.code, msg: e.msg)
 
-    assert seen
-    close(@w).must()
+    closed = close(@w)
     fs.remove_all(root).must()
+    made.must()
+    assert !opened.is_err()
+    touched.must()
+    asked.must()
+    assert seen
+    closed.must()
 
 # A watch with room for two events: ten files made while nothing is taken
 # leave two events and one overflow.
 test "open_with: room for two, and an overflow where the rest were lost"
     root = fs.make_temp_dir(dir: "", pattern: "watch-room-*").must()
-    w @= open_with(root, tree: false, room: 2).must()
+    opened = open_with(root, tree: false, room: 2)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    touched @= true
 
     for i in range(from: 0, to: 10)
-        fs.touch(f"{root}/f{i}").must()
+        touched @ !fs.touch(f"{root}/f{i}").is_err() && touched
 
     # The changes are told when the system tells them: wait until the room and
     # its overflow stand, or the deadline passes (defect 2926).
-    standing @= count(w).must()
+    standing @= count(w)
     deadline = fixture.wait_deadline()
 
-    while standing < 3 && fixture.patient(deadline)
-        standing @ count(w).must()
+    while standing.default(3) < 3 && fixture.patient(deadline)
+        standing @ count(w)
 
-    told = wait(w, limit: time.nanoseconds(0)).must()
-    assert told.len() == 3
-    assert told[2].change == .overflow
-    close(@w).must()
+    told = wait(w, limit: time.nanoseconds(0))
+    closed = close(@w)
     fs.remove_all(root).must()
+    assert !opened.is_err()
+    assert touched
+    assert !standing.is_err()
+    taken = told.must()
+    assert taken.len() == 3
+    assert taken[2].change == .overflow
+    closed.must()
 
 # A watch closed, and a second close told closed.
 test "close: a watch closed, then closed again"
     root = fs.make_temp_dir(dir: "", pattern: "watch-close-*").must()
-    w @= open(root).must()
-    close(@w).must()
-    assert close(@w).is_err()
+    opened = open(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    first = close(@w)
+    second = close(@w)
     fs.remove_all(root).must()
+    assert !opened.is_err()
+    first.must()
+    assert second.is_err()
 
 # A file renamed in the watched folder is told with both its paths. The file
 # was made just before the watch began, so its creation may be told first, in
 # an answer of its own, and the waits go on until the rename is told.
 test "wait: a rename told with the path before"
     root = fs.make_temp_dir(dir: "", pattern: "watch-wait-*").must()
-    fs.touch(root + "/draft.txt").must()
-    w @= open(root).must()
-    fs.rename(from: root + "/draft.txt", to: root + "/final.txt").must()
+    touched = fs.touch(root + "/draft.txt")
+    opened = open(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    moved = fs.rename(from: root + "/draft.txt", to: root + "/final.txt")
     renamed = Event(
         path: paths.join_all([root, "final.txt"]),
         change: .renamed(from: paths.join_all([root, "draft.txt"])),
         directory: false
     )
     told: [Event] @= []
+    asked: ()? @= ok()
     deadline = fixture.wait_deadline()
 
     # Asked until the rename is the last change told, or the deadline passes
     # (defect 2926).
-    while (told.len() == 0 || told[told.len() - 1] != renamed) && fixture.patient(deadline)
-        for e in wait(w, limit: time.seconds(2)).must()
-            told @ told.push(e)
+    while (told.len() == 0 || told[told.len() - 1] != renamed) && !asked.is_err() && fixture.patient(deadline)
+        match wait(w, limit: time.seconds(2))
+            .ok got =>
+                for e in got
+                    told @ told.push(e)
+            .err e => asked @ fail(code: e.code, msg: e.msg)
 
+    closed = close(@w)
+    fs.remove_all(root).must()
+    touched.must()
+    assert !opened.is_err()
+    moved.must()
+    asked.must()
     assert told.len() >= 1
     assert told[told.len() - 1] == renamed
     made: i64 @= 0
@@ -470,8 +513,7 @@ test "wait: a rename told with the path before"
             made @ made + 1
 
     assert made <= 1
-    close(@w).must()
-    fs.remove_all(root).must()
+    closed.must()
 
 # A wait with no limit, ended by the watched file's removal. The file was made
 # just before the watch began, so its creation may be told first, in an answer
@@ -479,17 +521,30 @@ test "wait: a rename told with the path before"
 test "wait_forever: a watched file removed"
     root = fs.make_temp_dir(dir: "", pattern: "watch-forever-*").must()
     watched = paths.join_all([root, "watched.txt"])
-    fs.touch(watched).must()
-    w @= open(watched).must()
-    fs.remove(watched).must()
+    touched = fs.touch(watched)
+    opened = open(watched)
+    w @= opened.default(Watch(handle: nullptr, path: watched, tree: false))
+    gone = fs.remove(watched)
     removed = Event(path: watched, change: .removed, directory: false)
-    told: [Event] @= wait_forever(w).must()
+    first = wait_forever(w)
+    told: [Event] @= first.default([])
+    asked: ()? @= ok()
 
     for _ in range(from: 0, to: 2)
-        if told[told.len() - 1] != removed
-            for e in wait_forever(w).must()
-                told @ told.push(e)
+        if told.len() > 0 && told[told.len() - 1] != removed && !asked.is_err()
+            match wait_forever(w)
+                .ok got =>
+                    for e in got
+                        told @ told.push(e)
+                .err e => asked @ fail(code: e.code, msg: e.msg)
 
+    closed = close(@w)
+    fs.remove_all(root).must()
+    touched.must()
+    assert !opened.is_err()
+    gone.must()
+    assert !first.is_err()
+    asked.must()
     assert told[told.len() - 1] == removed
     made: i64 @= 0
 
@@ -498,45 +553,58 @@ test "wait_forever: a watched file removed"
             made @ made + 1
 
     assert made <= 1
-    close(@w).must()
-    fs.remove_all(root).must()
+    closed.must()
 
 # The events waiting, counted without taking them.
 test "count: one file made, one event waiting"
     root = fs.make_temp_dir(dir: "", pattern: "watch-count-*").must()
-    w @= open(root).must()
-    assert count(w).must() == 0
-    fs.make_dir(root + "/inbox").must()
-    waiting @= count(w).must()
+    opened = open(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    before = count(w)
+    made = fs.make_dir(root + "/inbox")
+    waiting @= count(w)
     deadline = fixture.wait_deadline()
 
     # The system tells the change when it tells it: counted until it stands
     # or the deadline passes, never after a guessed second (defect 2926).
-    while waiting == 0 && fixture.patient(deadline)
-        waiting @ count(w).must()
+    while waiting.default(1) == 0 && fixture.patient(deadline)
+        waiting @ count(w)
 
-    assert waiting == 1
-    assert count(w).must() == 1
-    close(@w).must()
+    again = count(w)
+    closed = close(@w)
     fs.remove_all(root).must()
+    assert !opened.is_err()
+    assert before.must() == 0
+    made.must()
+    assert waiting.must() == 1
+    assert again.must() == 1
+    closed.must()
 
 # A watch in a readiness set beside a timer: the set tells the watch's key
 # once a file is made, and the watch's events are then taken at once.
 test "add_to: a set wakes for the watch"
-    root = fs.make_temp_dir(dir: "", pattern: "watch-poll-*").must()
-    w @= open(root).must()
     set @= poll.make(4).must()
-    key = add_to(set, w: w).must()
-    fs.touch(root + "/ping").must()
-    ready = poll.wait(set, limit: time.seconds(2)).must()
-    assert ready.len() == 1
-    assert ready[0].key == key
-    assert ready[0].readable
-    assert wait(w, limit: time.nanoseconds(0)).must().len() >= 1
-    assert poll.wait(set, limit: time.nanoseconds(0)).must().len() == 0
-    poll.close(@set).must()
-    close(@w).must()
+    root = fs.make_temp_dir(dir: "", pattern: "watch-poll-*").must()
+    opened = open(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    key = add_to(set, w: w)
+    touched = fs.touch(root + "/ping")
+    ready = poll.wait(set, limit: time.seconds(2))
+    taken = wait(w, limit: time.nanoseconds(0))
+    after = poll.wait(set, limit: time.nanoseconds(0))
+    set_closed = poll.close(@set)
+    closed = close(@w)
     fs.remove_all(root).must()
+    assert !opened.is_err()
+    touched.must()
+    woke = ready.must()
+    assert woke.len() == 1
+    assert woke[0].key == key.must()
+    assert woke[0].readable
+    assert taken.must().len() >= 1
+    assert after.must().len() == 0
+    set_closed.must()
+    closed.must()
 
 # An event as a line of a log.
 test "format_event: a rename and a folder made"
@@ -546,74 +614,101 @@ test "format_event: a rename and a folder made"
     assert format_event(made) == "created folder \"src/lib\""
 
 test "open, open_tree and open_with: an empty path, a zero byte, room 0 and past MOST invalid, nothing there file_not_found, a tree of a file not_a_directory"
-    root = fs.make_temp_dir(dir: "", pattern: "watch-edges-*").must()
-    fs.touch(root + "/file.txt").must()
     zero: [u8] = [97, 0, 98]
-    assert open("").is_err()
-    assert open_with(root, tree: false, room: 0).is_err()
-    assert open_with(root, tree: false, room: MOST + 1).is_err()
+    path_with_zero = zero.validated_bytes().must()
+    root = fs.make_temp_dir(dir: "", pattern: "watch-edges-*").must()
+    touched = fs.touch(root + "/file.txt")
+    empty = open("")
+    no_room = open_with(root, tree: false, room: 0)
+    past_most = open_with(root, tree: false, room: MOST + 1)
+    zero_opened = open(path_with_zero)
+    nothing = open(root + "/nothing")
+    not_folder = open_tree(root + "/file.txt")
+    opened_one = open_with(root, tree: false, room: 1)
+    opened_most = open_with(root, tree: true, room: MOST)
+    one @= opened_one.default(Watch(handle: nullptr, path: root, tree: false))
+    most @= opened_most.default(Watch(handle: nullptr, path: root, tree: true))
+    one_closed = close(@one)
+    most_closed = close(@most)
+    fs.remove_all(root).must()
+    touched.must()
+    assert empty.is_err()
+    assert no_room.is_err()
+    assert past_most.is_err()
 
-    match open(zero.validated_bytes().must())
+    match zero_opened
         .ok _  => assert false
         .err e => assert e.code == INVALID
 
-    match open(root + "/nothing")
+    match nothing
         .ok _ => assert false
         .err e =>
             assert e.code == FILE_NOT_FOUND
             assert e.msg == f"watching \"{root}/nothing\": the path names nothing, or a folder on its way is not there"
 
-    match open_tree(root + "/file.txt")
+    match not_folder
         .ok _  => assert false
         .err e => assert e.code == NOT_A_DIRECTORY
 
-    one @= open_with(root, tree: false, room: 1).must()
-    most @= open_with(root, tree: true, room: MOST).must()
-    close(@one).must()
-    close(@most).must()
-    fs.remove_all(root).must()
+    assert !opened_one.is_err() && !opened_most.is_err()
+    one_closed.must()
+    most_closed.must()
 
 test "wait: a limit below zero invalid, a closed watch closed, a folder made told a folder, a file made read-only told attributes or changed"
     root = fs.make_temp_dir(dir: "", pattern: "watch-kinds-*").must()
-    w @= open(root).must()
-
-    match wait(w, limit: time.nanoseconds(-1))
-        .ok _  => assert false
-        .err e => assert e.code == INVALID
-
-    fs.make_dir(root + "/sub").must()
-    made = wait(w, limit: time.seconds(2)).must()
-    assert made[made.len() - 1] == Event(path: paths.join_all([root, "sub"]), change: .created, directory: true)
-    fs.touch(root + "/plain").must()
-    _ = wait(w, limit: time.seconds(2)).must()
+    opened = open(root)
+    w @= opened.default(Watch(handle: nullptr, path: root, tree: false))
+    below = wait(w, limit: time.nanoseconds(-1))
+    sub = fs.make_dir(root + "/sub")
+    sub_told = wait(w, limit: time.seconds(2))
+    plain = fs.touch(root + "/plain")
+    plain_told = wait(w, limit: time.seconds(2))
     time.sleep(time.milliseconds(1200))
 
     # Read-only, a change every platform can see: Windows maps a permission
     # onto its read-only flag alone, so 0o600 on a writable file changed
     # nothing there and nothing was told (the box, 2026-11-18).
-    fs.set_permission(path: root + "/plain", permission: 0o400).must()
-    facts = wait(w, limit: time.seconds(2)).must()
-    assert facts.len() >= 1
-    last = facts[facts.len() - 1]
+    read_only = fs.set_permission(path: root + "/plain", permission: 0o400)
+    facts = wait(w, limit: time.seconds(2))
+    writable = fs.set_permission(path: root + "/plain", permission: 0o600)
+    closed = close(@w)
+    closed_wait = wait(w, limit: time.nanoseconds(0))
+    closed_count = count(w)
+    fs.remove_all(root).must()
+    assert !opened.is_err()
+
+    match below
+        .ok _  => assert false
+        .err e => assert e.code == INVALID
+
+    sub.must()
+    made = sub_told.must()
+    assert made[made.len() - 1] == Event(path: paths.join_all([root, "sub"]), change: .created, directory: true)
+    plain.must()
+    assert !plain_told.is_err()
+    read_only.must()
+    changed = facts.must()
+    assert changed.len() >= 1
+    last = changed[changed.len() - 1]
     assert last.path == paths.join_all([root, "plain"])
     assert last.change == .attributes || last.change == .changed
-    fs.set_permission(path: root + "/plain", permission: 0o600).must()
-    close(@w).must()
+    writable.must()
+    closed.must()
 
-    match wait(w, limit: time.nanoseconds(0))
+    match closed_wait
         .ok _  => assert false
         .err e => assert e.code == CLOSED
 
-    match count(w)
+    match closed_count
         .ok _  => assert false
         .err e => assert e.code == CLOSED
-
-    fs.remove_all(root).must()
 
 test "wait and wait_forever: the watched folder removed is told gone, last, and then file_not_found"
     root = fs.make_temp_dir(dir: "", pattern: "watch-gone-*").must()
-    w @= open(root).must()
-    fs.remove_all(root).must()
+    opened = open(root)
+    gone = fs.remove_all(root)
+    gone.must()
+    w @= opened.must()
     told = wait_forever(w).must()
     assert told[told.len() - 1] == Event(path: root, change: .gone, directory: false)
 
@@ -628,40 +723,59 @@ test "wait and wait_forever: the watched folder removed is told gone, last, and 
 test "a file watched: a sibling's changes not told, the file replaced by a rename over it told created, then written told changed"
     root = fs.make_temp_dir(dir: "", pattern: "watch-file-*").must()
     kept = paths.join_all([root, "kept.txt"])
-    fs.touch(kept).must()
-    w @= open(kept).must()
-    fs.touch(root + "/other.txt").must()
+    touched = fs.touch(kept)
+    opened = open(kept)
+    w @= opened.default(Watch(handle: nullptr, path: kept, tree: false))
+    sibling = fs.touch(root + "/other.txt")
 
     # Nothing of the sibling's; the file made just before the watch began may
     # be told created.
-    for e in wait(w, limit: time.milliseconds(700)).must()
-        assert e == Event(path: kept, change: .created, directory: false)
+    first_told = wait(w, limit: time.milliseconds(700))
 
     # Windows tells a rename over the file as its removal, then its creation,
     # and may answer a wait with the removal alone: measured on the box, 1
     # round in 40 (defect 2927). So each change is asked until it is told, or
     # the deadline passes (defect 2926), the rename's until the file's
-    # creation, the append's until its change.
-    fs.rename(from: root + "/other.txt", to: kept).must()
+    # creation, the append's until its change. A wait that fails ends the
+    # asking, and is asserted once the folder is removed (task 3128).
+    moved = fs.rename(from: root + "/other.txt", to: kept)
     replaced @= false
+    asked: ()? @= ok()
     renamed_by = fixture.wait_deadline()
 
-    while !replaced && fixture.patient(renamed_by)
-        for e in wait(w, limit: time.seconds(2)).must()
-            replaced @ replaced || e == Event(path: kept, change: .created, directory: false)
+    while !replaced && !asked.is_err() && fixture.patient(renamed_by)
+        match wait(w, limit: time.seconds(2))
+            .ok got =>
+                for e in got
+                    replaced @ replaced || e == Event(path: kept, change: .created, directory: false)
+            .err e => asked @ fail(code: e.code, msg: e.msg)
 
-    assert replaced
-    fs.append_text(path: kept, text: "more").must()
+    appended = fs.append_text(path: kept, text: "more")
     written @= false
     written_by = fixture.wait_deadline()
 
-    while !written && fixture.patient(written_by)
-        for e in wait(w, limit: time.seconds(2)).must()
-            written @ written || e == Event(path: kept, change: .changed, directory: false)
+    while !written && !asked.is_err() && fixture.patient(written_by)
+        match wait(w, limit: time.seconds(2))
+            .ok got =>
+                for e in got
+                    written @ written || e == Event(path: kept, change: .changed, directory: false)
+            .err e => asked @ fail(code: e.code, msg: e.msg)
 
-    assert written
-    close(@w).must()
+    closed = close(@w)
     fs.remove_all(root).must()
+    touched.must()
+    assert !opened.is_err()
+    sibling.must()
+
+    for e in first_told.must()
+        assert e == Event(path: kept, change: .created, directory: false)
+
+    moved.must()
+    asked.must()
+    assert replaced
+    appended.must()
+    assert written
+    closed.must()
 
 test "format_event: every change, a folder, and the paths as they stand"
     assert format_event(Event(path: "a", change: .created, directory: false)) == "created \"a\""

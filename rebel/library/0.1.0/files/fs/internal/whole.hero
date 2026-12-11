@@ -104,53 +104,76 @@ function touched(at: str) -> ()?
 
 test "read_all: an empty file, a file of bytes that are no text, nothing there, and a folder"
     dir = fixture.folder("read")
-    assert !write_file(path: dir + "/empty", text: "").is_err()
+    wrote_empty = write_file(path: dir + "/empty", text: "")
     nothing: [u8] = []
-    assert read_all(dir + "/empty").must() == nothing
-    assert !written(at: dir + "/raw", data: [0xff, 0, 0xc3], access: hero_stream.HERO_STREAM_ACCESS_WRITE, asked: "a").is_err()
-    assert read_all(dir + "/raw").must() == [0xff, 0, 0xc3]
+    empty_back = read_all(dir + "/empty")
+    wrote_raw = written(
+        at: dir + "/raw",
+        data: [0xff, 0, 0xc3],
+        access: hero_stream.HERO_STREAM_ACCESS_WRITE,
+        asked: "a"
+    )
+    raw_back = read_all(dir + "/raw")
+    nothing_there = read_all(dir + "/none")
+    of_folder = read_all(dir)
+    assert fixture.cleared(dir)
+    assert !wrote_empty.is_err()
+    assert empty_back.must() == nothing
+    assert !wrote_raw.is_err()
+    assert raw_back.must() == [0xff, 0, 0xc3]
 
-    match read_all(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
 
-    match read_all(dir)
+    match of_folder
         .ok _  => assert false
         .err e => assert e.code == codes.IS_A_DIRECTORY
-
-    assert fixture.cleared(dir)
 
 test "written: made, emptied before a shorter write, appended, made only where absent, and under a folder not there"
     dir = fixture.folder("written")
     write = hero_stream.HERO_STREAM_ACCESS_WRITE
-    assert !written(at: dir + "/f", data: [1, 2, 3], access: write, asked: "a").is_err()
-    assert !written(at: dir + "/f", data: [9], access: write, asked: "a").is_err()
-    assert read_all(dir + "/f").must() == [9]
-    assert !written(at: dir + "/f", data: [8, 7], access: hero_stream.HERO_STREAM_ACCESS_APPEND, asked: "a").is_err()
-    assert read_all(dir + "/f").must() == [9, 8, 7]
-    assert !written(at: dir + "/g", data: [1], access: hero_stream.HERO_STREAM_ACCESS_APPEND, asked: "a").is_err()
-    assert read_all(dir + "/g").must() == [1]
+    made = written(at: dir + "/f", data: [1, 2, 3], access: write, asked: "a")
+    shorter = written(at: dir + "/f", data: [9], access: write, asked: "a")
+    shorter_back = read_all(dir + "/f")
+    appended = written(at: dir + "/f", data: [8, 7], access: hero_stream.HERO_STREAM_ACCESS_APPEND, asked: "a")
+    appended_back = read_all(dir + "/f")
+    absent = written(at: dir + "/g", data: [1], access: hero_stream.HERO_STREAM_ACCESS_APPEND, asked: "a")
+    absent_back = read_all(dir + "/g")
+    there = written(at: dir + "/f", data: [5], access: hero_stream.HERO_STREAM_ACCESS_CREATE, asked: "a")
+    there_back = read_all(dir + "/f")
+    no_folder = written(at: dir + "/no/f", data: [5], access: write, asked: "a")
+    assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert !shorter.is_err()
+    assert shorter_back.must() == [9]
+    assert !appended.is_err()
+    assert appended_back.must() == [9, 8, 7]
+    assert !absent.is_err()
+    assert absent_back.must() == [1]
 
-    match written(at: dir + "/f", data: [5], access: hero_stream.HERO_STREAM_ACCESS_CREATE, asked: "a")
+    match there
         .ok _  => assert false
         .err e => assert e.code == codes.EXISTS
 
-    assert read_all(dir + "/f").must() == [9, 8, 7]
+    assert there_back.must() == [9, 8, 7]
 
-    match written(at: dir + "/no/f", data: [5], access: write, asked: "a")
+    match no_folder
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "written_text: text of more than one byte a character, and the empty text"
     dir = fixture.folder("text")
     write = hero_stream.HERO_STREAM_ACCESS_WRITE
-    assert !written_text(at: dir + "/t", text: "caffè\n", access: write, asked: "a").is_err()
-    assert read_file(dir + "/t").must() == "caffè\n"
-    assert !written_text(at: dir + "/t", text: "", access: write, asked: "a").is_err()
-    assert read_file(dir + "/t").must() == ""
+    wrote = written_text(at: dir + "/t", text: "caffè\n", access: write, asked: "a")
+    wrote_back = read_file(dir + "/t")
+    emptied = written_text(at: dir + "/t", text: "", access: write, asked: "a")
+    emptied_back = read_file(dir + "/t")
     assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    assert wrote_back.must() == "caffè\n"
+    assert !emptied.is_err()
+    assert emptied_back.must() == ""
 
 test "opened: a zero byte in the path is invalid and never reaches C"
     zero: [u8] = ['a', 0, 'b']
@@ -161,20 +184,26 @@ test "opened: a zero byte in the path is invalid and never reaches C"
 
 test "touched: a file made empty, its times moved to now, a folder's times, and a folder not there"
     dir = fixture.folder("touch")
-    assert !touched(dir + "/t").is_err()
-    assert read_file(dir + "/t").must() == ""
-    assert hero_disk.set_times(dir + "/t", written: 0, read: 0) == 0
-    assert !touched(dir + "/t").is_err()
+    made = touched(dir + "/t")
+    made_back = read_file(dir + "/t")
+    dated = hero_disk.set_times(dir + "/t", written: 0, read: 0)
+    moved_on = touched(dir + "/t")
     numbers: [i64] @= []
-    assert hero_disk.facts(dir + "/t", @numbers, n: 6) == hero_disk.HERO_DISK_FACTS
+    read_back = hero_disk.facts(dir + "/t", @numbers, n: 6)
+    of_folder = touched(dir)
+    no_folder = touched(dir + "/no/t")
+    assert fixture.cleared(dir)
+    assert !made.is_err()
+    assert made_back.must() == ""
+    assert dated == 0
+    assert !moved_on.is_err()
+    assert read_back == hero_disk.HERO_DISK_FACTS
     assert numbers[hero_disk.HERO_DISK_FACT_WRITTEN] > 1_577_836_800_000_000_000
-    assert !touched(dir).is_err()
+    assert !of_folder.is_err()
 
-    match touched(dir + "/no/t")
+    match no_folder
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
-
-    assert fixture.cleared(dir)
 
 test "first_of: the work's failure before the close's, the close's alone, and both whole"
     done: i64? = ok(3)

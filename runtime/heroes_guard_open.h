@@ -361,6 +361,7 @@
 #pragma push_macro("hero_array_sort")
 #pragma push_macro("hero_array_sort_at")
 #pragma push_macro("hero_array_unshare")
+#pragma push_macro("hero_blocks_live")
 #pragma push_macro("hero_body")
 #pragma push_macro("hero_bool_to_str")
 #pragma push_macro("hero_c_returned")

@@ -12,7 +12,7 @@
 # WHY THE BODY AND NOT THE CALL, which is what panel 082 R3 had ruled in August.
 # The call-site pass was measured at panel 155 at 284 code lines against an
 # estimate of 90-110, needing a second span-keyed table against the standing rule
-# at `selfhost/check/state.hero:78-85`, and needing its own `depth > 16` give-up
+# at `compiler/check/state.hero:78-85`, and needing its own `depth > 16` give-up
 # with no runtime guard behind it — the defect 035 shape reproduced inside the
 # repair. Against it stood four language communities' recorded experience of that
 # exact mechanism, Stroustrup's own included: *"The requirements of `sort` on its

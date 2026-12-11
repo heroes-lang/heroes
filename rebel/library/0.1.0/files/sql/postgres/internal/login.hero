@@ -60,7 +60,7 @@ function login(@s: session.Session, user: str, database: str, application_name: 
             )
 
     session.send(@s, data: frontend.startup(startup_pairs(user: user, database: database, application_name: application_name)))?
-    exchange @= scram.start(.sha256, user: "", nonce: nonce, least_iterations: 1)
+    exchange @= scram.start(.sha256, user: "", nonce: nonce, least_iterations: 1, preparation: .saslprep)
 
     while true
         m = session.receive(@s)?
