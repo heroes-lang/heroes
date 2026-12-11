@@ -317,16 +317,17 @@ static const char *hero_calls_symbol(uintptr_t addr, uintptr_t *file) {
 
 #endif
 
-/* A Heroes symbol whose component is the compiler's own marker, a digit
- * (`emit/ctype.hero`'s `SYNTHETIC`): a callback's thunk, `h_0cb_<module>_<name>`,
- * which C calls and which calls the function it names, inlined into it at
- * `-O2`. Its frame is told only where it holds that function's code
- * (`hero_calls_choose`): at `-O0` it is a call no line of the program wrote,
- * and told it reads as a second call of the function it enters (the
- * sitting's ffi-pragmatist). */
+/* A Heroes symbol whose component is the compiler's own marker, `0`
+ * (`emit/ctype.hero`'s `SYNTHETIC`, `hero_stack_marked`): a callback's thunk,
+ * `h_0cb_<module>_<name>`, which C calls and which calls the function it
+ * names, inlined into it at `-O2`. Its frame is told only where it holds that
+ * function's code (`hero_calls_choose`): at `-O0` it is a call no line of the
+ * program wrote, and told it reads as a second call of the function it enters
+ * (the sitting's ffi-pragmatist). A component led by `1` is a package's
+ * module, whose every frame is the program's own (defect 3244). */
 static int hero_calls_is_glue(const char *sym) {
     if (sym[0] == '_') sym++;
-    return sym[2] >= '0' && sym[2] <= '9';
+    return hero_stack_marked(sym + 2);
 }
 
 /* A function of the Heroes library, whose stops name its caller's place
@@ -367,8 +368,9 @@ static void hero_calls_spell(HeroCallsName *n, const char *sym, int *invented) {
     }
     const char *rest = sym + 2;
     /* A thunk is told by the function it enters, its marker left out, as the
-     * guard tells it (defect 2277). */
-    if (rest[0] >= '0' && rest[0] <= '9') {
+     * guard tells it (defect 2277); a package's module, led by `1`, is kept
+     * (defect 3244). */
+    if (hero_stack_marked(rest)) {
         const char *marker = strchr(rest, '_');
         if (marker != NULL && marker[1] != '\0') rest = marker + 1;
     }
@@ -386,7 +388,7 @@ static void hero_calls_spell(HeroCallsName *n, const char *sym, int *invented) {
     }
     hero_calls_put(n, ".", 1);
     const char *named = us + 1;
-    if (named[0] >= '0' && named[0] <= '9' && named[1] != '\0') {
+    if (hero_stack_marked(named) && named[1] != '\0') {
         named++;
         *invented = 1;
     }

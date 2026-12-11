@@ -1,0 +1,5 @@
+# The package of defect 3244's case, placed in `heroes.packages/`.
+
+[dependencies.slots]
+version = "1.0.0"
+sum = "sha256-fee67716f68c17ebfb008b0609988478de615851749e803440b193c68ca82f5a"

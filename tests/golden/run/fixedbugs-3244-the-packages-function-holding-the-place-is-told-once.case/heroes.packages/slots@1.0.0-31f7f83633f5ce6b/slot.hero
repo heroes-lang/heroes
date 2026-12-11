@@ -1,0 +1,44 @@
+# The package `slots` of defect 3244's cases, placed in `heroes.packages/`:
+# its module `slot` is `h_1slotsslot_<name>` in C, led by the `1` every
+# package's module takes (`compiler/module/names.hero`'s `component_of`).
+extern "slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+    function slot_through(f: (function(i64) -> i64), x: i64) -> i64
+
+function open(n: i64) -> Slot
+    return slot_open(n: n)
+
+function value(s: Slot) -> i64
+    return slot_value(s: s)
+
+function close(@s: Slot)
+    slot_close(s)
+
+function read_via(s: Slot) -> i64
+    return value(s: s)
+
+function twice(s: Slot) -> i64
+    return value(s: s) + value(s: s)
+
+function go_down(n: i64) -> i64
+    if n == 0
+        return 0
+    return 1 + go_down(n: n + 1)
+
+function pick_at(at: i64) -> i64
+    xs: [i64] = [2, 7, 1]
+    return xs[at]
+
+function through(x: i64) -> i64
+    return slot_through(f: pick_at, x: x)
+
+function go_deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return 1 + go_deep(n: n + 1)
+
+function through_down(x: i64) -> i64
+    return slot_through(f: go_deep, x: x)

@@ -1,0 +1,13 @@
+# fixedbugs, defect 3244, 2026-12-11: an abort in a package's function C
+# calls back, `slot.pick_at`, handed to C by `slot.through`. The callback's
+# thunk, `h_0cb_1slotsslot_pick_at`, is led by the marker `0` and then the
+# package's module, `1slotsslot`: it is told as the function it enters, and
+# not at all where that function is the place (defect 2277). Until the
+# repair the module's `1` read as a second marker: the binary alone told
+# the place again as `pick.at`, the thunk as `slot.pick_at` and `slot.through`
+# by its C name, and `heroes run` read every level of `slot.through` as glue
+# and dropped it at `-O2`. Each frame is the function it holds now.
+use <slots>/slot
+
+function main()
+    print(slot.through(x: 8))

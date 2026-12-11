@@ -38,6 +38,8 @@ use cli/environment
 use cli/io
 use cli/process
 use cli/strings
+use emit/ctype
+use emit/mangle
 use module/listing
 use module/paths
 use module/reading
@@ -293,14 +295,21 @@ function glue_only(levels: [symbolized.Level]) -> bool
 
     return true
 
-# A C name whose component is the compiler's marker, a digit: a thunk.
+# A C name whose component is the compiler's marker, `ctype.SYNTHETIC`: a
+# thunk. **The marker, and not any digit** (defect 3244): a package's module
+# is led by `1` (`module/names.hero`'s `component_of`, panel 235's R17), so a
+# test of any digit read every level of a package's function as glue, and
+# `told` dropped it: a package's frame said by its raw C name and an address,
+# and a package's call inlined at `-O2` not said at all.
 function is_glue(callee: str) -> bool
-    return strings.starts_with(text: callee, prefix: "h_") && callee.len() > 2 && callee[2] >= '0' && callee[2] <= '9'
+    return strings.starts_with(text: callee, prefix: "h_" + ctype.SYNTHETIC)
 
 # A C name as the runtime spells it (`hero_calls_spell`): the program's own
 # spelling of the whole symbol or of its module, `<module>.<name>`, a marker
-# and an invented name's leading digit left out; a name that is not a Heroes
-# function as it is.
+# (`ctype.SYNTHETIC`) and an invented name's lead (`mangle.INVENTED`) left
+# out; a name that is not a Heroes function as it is. A package's module, led
+# by `1`, is a module like any other, spelled by its row (defect 3244, where
+# `h_1slotsslot_read_via` was told `read.via`).
 function spelled(callee: str, spellings: {str: str}) -> str
     whole = spellings[callee]
 
@@ -311,7 +320,7 @@ function spelled(callee: str, spellings: {str: str}) -> str
         return callee
     rest: str @= callee.slice(from: 2, to: callee.len())
 
-    if rest[0] >= '0' && rest[0] <= '9'
+    if strings.starts_with(text: rest, prefix: ctype.SYNTHETIC)
         marker = symbolized.byte_at(text: rest, byte: '_', from: 0)
 
         if marker >= 0 && marker + 1 < rest.len()
@@ -323,8 +332,8 @@ function spelled(callee: str, spellings: {str: str}) -> str
     component = rest.slice(from: 0, to: us)
     named: str @= rest.slice(from: us + 1, to: rest.len())
 
-    if named.len() > 1 && named[0] >= '0' && named[0] <= '9'
-        named @ named.slice(from: 1, to: named.len())
+    if named.len() > mangle.INVENTED.len() && strings.starts_with(text: named, prefix: mangle.INVENTED)
+        named @ named.slice(from: mangle.INVENTED.len(), to: named.len())
     return spellings[component].default(component) + "." + named
 
 ## Tests
@@ -351,6 +360,32 @@ test "a C name is spelled as the runtime spells it"
     assert spelled("h_0cb_main_pick", spellings: spellings) == "main.pick"
     assert spelled("h_deep_0make_one_1a2b", spellings: spellings) == "deep.make_one_1a2b"
     assert spelled("through_c", spellings: spellings) == "through_c"
+
+test "a package's module, led by `1`, is spelled by its row and told, never read as a thunk's marker"
+    spellings: {str: str} = {"1slotsslot": "slot"}
+    assert spelled("h_1slotsslot_read_via", spellings: spellings) == "slot.read_via"
+    assert spelled("h_1slotsslot_twice", spellings: spellings) == "slot.twice"
+    assert spelled("h_1slotsslot_0make_one_1a2b", spellings: spellings) == "slot.make_one_1a2b"
+    assert !is_glue("h_1slotsslot_twice")
+    assert told("h_1slotsslot_twice")
+    t = Told(
+        spellings: spellings,
+        calls: [
+            Call(mark: 0, times: 1, address: "0x8", name: "slot.value")
+            Call(mark: 1, times: 1, address: "0x24", name: "slot.through")
+        ],
+        beyond: 0,
+        cut: false
+    )
+    levels: [[symbolized.Level]] = [[symbolized.Level(callee: "h_1slotsslot_through", place: "<slots>/slot.hero:36")]]
+    assert told_with(t, levels: levels, at: Naming(folder: "", here: "")) == ["  called from <slots>/slot.hero:36, in slot.through"]
+
+test "a thunk over a package's function is glue, told as the function it enters"
+    spellings: {str: str} = {"1slotsslot": "slot"}
+    assert is_glue("h_0cb_1slotsslot_pick_at")
+    assert !told("h_0cb_1slotsslot_pick_at")
+    assert spelled("h_0cb_1slotsslot_pick_at", spellings: spellings) == "slot.pick_at"
+    assert spelled("h_0rcb_1slotsslot_go_deep", spellings: spellings) == "slot.go_deep"
 
 test "a frame holding the place leaves out its calls up to the place, and a thunk or C is never told"
     t = Told(

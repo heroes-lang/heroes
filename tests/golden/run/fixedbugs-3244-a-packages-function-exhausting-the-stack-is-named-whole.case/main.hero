@@ -1,0 +1,10 @@
+# fixedbugs, defect 3244, 2026-12-11: a package's function that recurses
+# without end, `slot.go_down`. The stack guard names the function that ran
+# out (`runtime/parts/stack.c`'s `hero_stack_say_heroes_name`), and it took
+# the `1` that leads a package's module in C, `h_1slotsslot_go_down`, for a
+# callback thunk's marker, which is `0` alone: it skipped to the first `_`
+# and said `stack exhausted in go.down`, a function that exists nowhere.
+use <slots>/slot
+
+function main()
+    print(slot.go_down(n: 1))

@@ -1,0 +1,10 @@
+# fixedbugs, defect 3244, 2026-12-11: a package's function C calls back,
+# `slot.go_deep`, that recurses without end. At `-O2` its first call is
+# inlined into the callback's thunk, `h_0cb_1slotsslot_go_deep`, so the
+# frame that may run out is the thunk's, told by the function it enters
+# (defect 2277): past the marker `0`, the package's module `1slotsslot`,
+# which a test of any digit skipped as a second marker, `go.deep`.
+use <slots>/slot
+
+function main()
+    print(slot.through_down(x: 1))

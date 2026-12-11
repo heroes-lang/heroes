@@ -493,6 +493,21 @@ static const char *hero_stack_spelled(const char *key, size_t n, size_t *len) {
     return NULL;
 }
 
+/* WHETHER `s` IS LED BY THE COMPILER'S OWN MARKER, `0` alone, the one lead no
+ * author's name and no module's component takes. Read at two places of a C
+ * name: right after `h_`, where `emit/ctype.hero`'s `SYNTHETIC` leads every
+ * name the emitter invents outside the program's modules, a callback's thunk
+ * `h_0cb_<module>_<name>` (`emit/callback_thunk.hero`) among them; and right
+ * after `h_<module>_`, where `emit/mangle.hero`'s `INVENTED` leads a name the
+ * compiler invents inside a module's namespace (defect 2234). **Not any
+ * digit**: `1` leads a package's module (`module/names.hero`'s
+ * `component_of`, panel 235's R17), so a package `slots`' function `read_via`
+ * is `h_1slotsslot_read_via`, which a test of any digit read as a thunk's
+ * marker and told `read.via`, a function that exists nowhere, and the walk of
+ * an abort as glue (defect 3244). Every speller of a C name in this runtime
+ * asks here, and `compiler/cli/abort_calls.hero` asks the two constants. */
+static inline int hero_stack_marked(const char *s) { return s[0] == '0'; }
+
 /* `h_<module>_<name>[_<hash>]` → `<module>.<name>[_<hash>]`. The mangler
  * sanitises the module to [A-Za-z0-9], so the first `_` after `h_` ends it
  * (CLAUDE.md §7), and the program's spelling of either half is asked first. A
@@ -507,14 +522,14 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
     }
     if (sym[0] == 'h' && sym[1] == '_' && sym[2] != '\0') {
         const char *rest = sym + 2;
-        /* A component that begins with a digit is the compiler's own marker,
-         * which no source file's component does (`emit/ctype.hero`'s
-         * `SYNTHETIC`): a callback's thunk is `h_0cb_<module>_<name>`
-         * (`emit/callback_thunk.hero`), and at `-O2` the function it calls is
-         * inlined into it, so the frame that runs out is the thunk's. The
-         * marker is told without, as `-O0` tells the function itself
-         * (defect 2277). */
-        if (rest[0] >= '0' && rest[0] <= '9') {
+        /* A component led by `0` is the compiler's own marker, which no
+         * source file's component is (`hero_stack_marked`): a callback's thunk
+         * is `h_0cb_<module>_<name>` (`emit/callback_thunk.hero`), and at
+         * `-O2` the function it calls is inlined into it, so the frame that
+         * runs out is the thunk's. The marker is told without, as `-O0` tells
+         * the function itself (defect 2277). A component led by `1` is a
+         * package's module, kept (defect 3244). */
+        if (hero_stack_marked(rest)) {
             const char *marker = strchr(rest, '_');
             if (marker != NULL && marker[1] != '\0') rest = marker + 1;
         }
@@ -530,11 +545,11 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
             }
             hero_stack_say(".");
             /* A name the compiler invented beside a type, a test or an
-             * instance begins with a digit after the module (defect 2234),
-             * which no author's name does: told without it, as the source
-             * spells what it belongs to. */
+             * instance begins with `0` after the module (defect 2234), which
+             * no author's name does: told without it, as the source spells
+             * what it belongs to. */
             const char *named = us + 1;
-            if (named[0] >= '0' && named[0] <= '9' && named[1] != '\0') named++;
+            if (hero_stack_marked(named) && named[1] != '\0') named++;
             hero_stack_say(named);
             return;
         }

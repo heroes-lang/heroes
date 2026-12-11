@@ -1,0 +1,17 @@
+# fixedbugs, defect 3244, 2026-12-11: an abort in a package's function,
+# `slot.value`, called by another of the package's functions whose name
+# holds `_`, `slot.read_via`. A package's module is led by `1` in C,
+# `h_1slotsslot_read_via` (`compiler/module/names.hero`, panel 235's R17),
+# and every speller of a C name, the runtime's walk, the stack guard's and
+# `heroes run`'s, took any leading digit for a callback thunk's marker,
+# which is `0` alone (`compiler/emit/ctype.hero`'s `SYNTHETIC`): it skipped
+# to the first `_` and told the call `read.via`, a function that exists
+# nowhere, and the place's own function was told again beneath the place.
+# Each asks the marker alone now (`runtime/parts/stack.c`'s
+# `hero_stack_marked`, `compiler/cli/abort_calls.hero`'s `is_glue`).
+use <slots>/slot
+
+function main()
+    a @= slot.open(n: 7)
+    slot.close(@a)
+    print(slot.read_via(s: a))

@@ -1,0 +1,7 @@
+# The package `relay` of defect 3244's case, placed in `heroes.packages/`:
+# its module `relay`, `h_1relayrelay_<name>` in C, calls the package
+# `inner`'s.
+use <inner>/deep
+
+function into_inner(at: i64) -> i64
+    return deep.pick_one(at: at)

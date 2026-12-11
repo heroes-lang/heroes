@@ -1,0 +1,4 @@
+!called: relay.into_inner
+!called: main.main
+!at: <inner>/deep.hero:6:12
+!panic: array index out of range
