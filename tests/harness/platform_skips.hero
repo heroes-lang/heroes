@@ -101,6 +101,9 @@ constant STATIC_3177_ELSEWHERE: str
 constant STATIC_MAIN_ON_WINDOWS: str
     "the Windows target reads a header's `static int main` after the runtime's own declaration of `main` as Microsoft's extension, refused in a header's region in clang's words for it, `redeclaring non-static 'main' as static is a Microsoft extension [-Werror,-Wmicrosoft-redeclare-static]` (the CI's Windows x86-64 leg, run 41045262788, 2026-10-30), where this Mac's clang and Linux's say `static declaration of 'main' follows non-static declaration`; the runtime's `main` is declared before any group's header since defect 2253, and defect 2280's case judges the Windows words there"
 
+constant TERMIOS_IS_POSIXS: str
+    "`termios.h` is POSIX's, and the platform layer's members `hero_serial` and `hero_term` read it on every target but Windows, where they read `windows.h` (`runtime/platform/hero_serial.c`, `hero_term.c`): a folder `CPATH` names holding a `termios.h` reaches no member there, so the case's shape does not exist and the build is not refused; the same refusal of a member's header is judged on the POSIX platforms (defect 3242)"
+
 constant STATIC_MAIN_ELSEWHERE: str
     "its words are the Windows target's, Microsoft's extension refused in a header's region (the CI's Windows x86-64 leg, run 41045262788, 2026-10-30), where this Mac's clang and Linux's say `static declaration of 'main' follows non-static declaration`, which `ffi-a-header-defining-a-static-main-is-told` judges on them; its mark is judged on every platform (defect 2280)"
 
@@ -312,6 +315,14 @@ function windows() -> [Skip]
         Skip(name: "fixedbugs-3187-a-sigsegv-the-program-sends-itself-is-told-as-sent", why: SENT_IS_POSIXS)
         Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: GS_ENDS_UNHEARD)
         Skip(name: "fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules", why: STATIC_3177_ON_WINDOWS)
+        Skip(
+            name: "fixedbugs-3242-a-folder-cpath-names-holds-a-header-a-platform-layer-member-reads",
+            why: TERMIOS_IS_POSIXS
+        )
+        Skip(
+            name: "fixedbugs-3242-a-folder-c-include-path-names-holds-a-header-a-platform-layer-member-reads",
+            why: TERMIOS_IS_POSIXS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1963,7 +1974,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 34
+    assert windows().len() == 36
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2021,6 +2032,11 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # and Linux's, its Windows twin `elsewhere()`'s (defect 3210).
     assert shell.exists("tests/golden/unsupported/" + windows()[33].name + ".hero")
     assert shell.exists("tests/golden/unsupported/" + windows()[33].name + "-on-windows.hero")
+
+    # A folder `CPATH` or `C_INCLUDE_PATH` names holding the `termios.h` two
+    # members of the layer read on the POSIX platforms alone (defect 3242).
+    for one in windows().slice(from: 34, to: 36)
+        assert shell.exists("tests/golden/unsupported/" + one.name + ".case/main.hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).

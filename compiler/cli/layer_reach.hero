@@ -24,6 +24,7 @@
 
 use ast
 use check/layer_header
+use cli/compile
 use cli/flags
 use cli/frozen
 use cli/io
@@ -35,6 +36,7 @@ use cli/link
 use cli/link_flags
 use cli/process
 use cli/runtime_key
+use cli/shadowed_members
 use cli/strings
 use cli/supplied
 use cli/swift_floor
@@ -91,6 +93,14 @@ function for_build(t: toolchain.Toolchain, level: str, sanitize: bool, s: source
         .err e =>
             if e.code == layer_refused.CODE
                 return fail(code: "failed", msg: layer_refused.told(s, carried: e.msg))
+
+            # A member reading the C library's header from a folder the
+            # environment names: refused whole, as the opening is (defect 3242).
+            if e.code == shadowed_members.CODE
+                stop = compile.stage(shadowed_members.told(e.msg), s, permissive: false)
+
+                if !stop.is_err()
+                    _ = compile.leave(stop.must(), stage_name: "the C library's headers")?
 
             if e.code == "clang"
                 io.eprint(text: "internal error: the platform layer did not compile\n" + e.msg)
