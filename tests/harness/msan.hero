@@ -1,8 +1,11 @@
 # THE MemorySanitizer LEG, a root of the harness beside `main.hero` (task
 # 3171: the author's *5b* of 2026-12-07, decision 3166, which keeps panel 182's
 # one deferred route whose condition is met; the author's *3a* of 2026-12-11,
-# which gives it this form, a program of the harness and a job of
-# `.github/workflows/ci.yml`, and no flag of `heroes`):
+# which gives it this form, a program of the harness and a job of the CI, and
+# no flag of `heroes`; and the author's 1B of the same day, which makes that
+# job `.github/workflows/owed-runs.yml`'s task `3171`, dispatched by hand,
+# until a run of it on Linux x86-64 reads green and it moves into
+# `.github/workflows/ci.yml`):
 #
 #     heroes run tests/harness/msan.hero -- <compiler> [<filter> | <i>/<n>]
 #
