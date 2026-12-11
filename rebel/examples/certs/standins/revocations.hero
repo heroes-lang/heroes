@@ -1,0 +1,126 @@
+# The stand-in CA's OCSP responder (RFC 6960), at `PATH` on the CA's own
+# port, which every certificate it issues names in its
+# `authorityInfoAccess`: a POST's request read by `x509/ocsp`, each
+# certificate it asks about looked up among those the CA issued, and a
+# response made and signed by the intermediate that issued them, as RFC
+# 5019's responders sign: the signer named by its key's hash, the
+# request's nonce echoed, `thisUpdate` the stand-in's clock and
+# `nextUpdate` a week after it. A certificate revoked is answered `revoked`
+# with the moment its account revoked it and its reason; one the CA never
+# issued `unknown`; a request about another issuer's certificates
+# `unauthorized` (RFC 5019 § 2.2.3), and bytes that are no request
+# `malformedRequest`. A public CA runs its responder apart from its ACME
+# server, fed from the same records; the stand-in answers on its own port,
+# from its own list, and draws nothing from its generator, so the serials
+# of the demo are the same whether its certificates are asked about or not.
+
+use <rebel>/big
+use <rebel>/http
+use <rebel>/time
+use <rebel>/x509
+use <rebel>/x509/ocsp
+
+use standins/authority
+use standins/objects
+
+## The resource
+
+# Where the responder answers, under the stand-in's URL.
+constant PATH: str
+    "/ocsp"
+
+# How long a response stays good: a week after its `thisUpdate`.
+constant VALID_DAYS: i64
+    7
+
+# The answer to `r`, an OCSP request sent by POST (RFC 6960 appendix A.1),
+# counted: an OCSP response, a successful one or an error, or 405 for
+# another method.
+#
+# - `s`: the state, its count moved.
+# - `a`: the authorities, the intermediate's key signing.
+# - `r`: the request.
+function answer(@s: objects.State, a: authority.Authority, r: http.Request) -> http.Response
+    s.counts.ocsp @ s.counts.ocsp + 1
+
+    if r.method != http.METHOD_POST
+        out @= http.respond_status(405)
+        out.headers @ http.with_header(headers: out.headers, name: "Allow", value: http.METHOD_POST)
+        return out
+
+    der = match made(s, a: a, body: r.body)
+        .ok d  => d
+        .err _ => ocsp.create_error_response(.internal_error).default([])
+
+    return http.respond(200, content_type: "application/ocsp-response", body: der)
+
+# The DER of the response to the request `body` holds.
+#
+# - `s`: the state: its clock and the certificates it issued.
+# - `a`: the authorities.
+# - `body`: the request's bytes.
+#
+# Fails as `ocsp.create_response` and `time.add` fail; a request not read
+# or not this issuer's is answered by an error status, not a failure.
+function made(s: objects.State, a: authority.Authority, body: [u8]) -> [u8]?
+    request = match ocsp.decode_request(body)
+        .ok q  => q
+        .err _ => return ocsp.create_error_response(.malformed_request)
+
+    this_update = time.to_date_time(s.now)
+    next_update = time.to_date_time(time.add(s.now, d: time.days(VALID_DAYS))?)
+    answers: [ocsp.Answer] @= []
+
+    for id in request.ids
+        if !ocsp.is_issued_by(id: id, issuer: a.issuer)
+            return ocsp.create_error_response(.unauthorized)
+        answers @ answers.push(
+            ocsp.Answer(
+                id: id,
+                status: status_of(s, serial: id.serial),
+                this_update: this_update,
+                next_update: ok(next_update)
+            )
+        )
+
+    template = ocsp.ResponseTemplate(
+        answers: answers,
+        produced_at: this_update,
+        nonce: request.nonce,
+        by_key: true,
+        certificates: []
+    )
+    return ocsp.create_response(template, signer: a.issuer, key: a.issuer_key, scheme: .ecdsa_sha256)
+
+# What the stand-in says of the certificate whose serial is `serial`:
+# revoked, with when and why, where its account revoked it; good where it
+# was issued and stands; unknown where the stand-in never issued it.
+#
+# - `s`: the state.
+# - `serial`: the serial a request's CertID names.
+function status_of(s: objects.State, serial: big.Integer) -> ocsp.Status
+    for c in s.issued
+        if big.compare(a: big.from_bytes(c.serial, order: .big_endian), b: serial) == 0
+            if c.revoked
+                return .revoked(at: time.to_date_time(c.revoked_at), reason: reason_of(c.reason))
+            return .good
+
+    return .unknown
+
+# The reason of the CRL code `code` among those a subscriber may give (RFC
+# 8555 § 7.6), as a response writes it; 0, `unspecified`, is left out, as
+# RFC 5280 § 5.3.1 asks.
+#
+# - `code`: the code the account revoked for.
+function reason_of(code: i64) -> x509.Reason?
+    return match code
+        1 => ok(.key_compromise)
+        3 => ok(.affiliation_changed)
+        4 => ok(.superseded)
+        5 => ok(.cessation_of_operation)
+        _ => fail(code: "not_found", msg: f"the code {code} writes no reason")
+
+test "reason_of: a subscriber's codes, and unspecified left out"
+    assert reason_of(1).must() == .key_compromise
+    assert reason_of(5).must() == .cessation_of_operation
+    assert reason_of(0).is_err()

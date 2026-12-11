@@ -1,10 +1,12 @@
 # Whether a certificate is due for renewal, and the reason a person is
-# told, decided at the injected clock's moment by two rules, either one
+# told, decided at the injected clock's moment by three rules, any one
 # enough: the CA's suggested window (ACME Renewal Information, RFC 9773)
 # has opened, which is how a CA asks a certificate it revoked or must
-# replace to be renewed at once; or no more days are left than the
+# replace to be renewed at once; no more days are left than the
 # configuration's `days_before_expiry`, certbot's rule, which holds where
-# the CA offers no window or cannot be asked.
+# the CA offers no window or cannot be asked; or the issuer's OCSP
+# responder answers it revoked (`pki/revocation`), certbot's first rule,
+# which holds whatever the CA's window says.
 
 use <rebel>/acme
 use <rebel>/time
@@ -41,13 +43,36 @@ record Decision
     # days".
     reason: str
 
-# Whether a certificate of `f` is due at `at`.
+# Whether a certificate of `f` is due at `at`: due by its dates and the
+# CA's window as `dated` decides, or revoked, the revocation said after
+# them.
 #
 # - `f`: the certificate's facts.
 # - `at`: the clock's moment.
 # - `days_before`: renewed once this many whole days or fewer are left.
 # - `window`: the CA's window; it fails where none was asked or could be.
-function decide(f: facts.Facts, at: time.Instant, days_before: i64, window: Window?) -> Decision
+# - `revoked`: how a person is told its revocation, "revoked for its key's
+#   compromise", where the issuer's OCSP responder answered it revoked; it
+#   fails where the responder answered otherwise or was not asked.
+function decide(f: facts.Facts, at: time.Instant, days_before: i64, window: Window?, revoked: str?) -> Decision
+    by_dates = dated(f, at: at, days_before: days_before, window: window)
+
+    return match revoked
+        .ok why => Decision(
+            due: true,
+            days_left: by_dates.days_left,
+            reason: f"{by_dates.reason}; {why}, as its issuer's OCSP responder answers"
+        )
+        .err _ => by_dates
+
+# Whether a certificate of `f` is due at `at` by its dates and the CA's
+# window alone.
+#
+# - `f`: the certificate's facts.
+# - `at`: the clock's moment.
+# - `days_before`: renewed once this many whole days or fewer are left.
+# - `window`: the CA's window; it fails where none was asked or could be.
+function dated(f: facts.Facts, at: time.Instant, days_before: i64, window: Window?) -> Decision
     left = facts.days_left(f, at: at)
     leftover = f"{clock.format_days(left)} left"
 
@@ -87,12 +112,18 @@ test "decide: a window not open and days to spare, a window open, no window and 
         end: time.add(start, d: time.days(70)).must()
     )
     day30 = time.add(start, d: time.days(30)).must()
-    early = decide(f, at: day30, days_before: 30, window: ok(w))
+    early = decide(f, at: day30, days_before: 30, window: ok(w), revoked: fail(code: "not_found", msg: "not asked"))
     assert !early.due && early.days_left == 60
     assert early.reason == "60 days left; the CA's renewal window opens in 30 days"
     day61 = time.add(start, d: time.days(61)).must()
-    assert decide(f, at: day61, days_before: 30, window: ok(w)).due
-    bare = decide(f, at: day61, days_before: 30, window: fail(code: "not_found", msg: "none"))
+    assert decide(f, at: day61, days_before: 30, window: ok(w), revoked: fail(code: "not_found", msg: "not asked")).due
+    bare = decide(
+        f,
+        at: day61,
+        days_before: 30,
+        window: fail(code: "not_found", msg: "none"),
+        revoked: fail(code: "not_found", msg: "not asked")
+    )
     assert bare.due && bare.reason == "29 days left, 30 or fewer"
 
 test "decide: expired, whatever the window"
@@ -105,4 +136,23 @@ test "decide: expired, whatever the window"
         not_before: start,
         not_after: time.add(start, d: time.days(1)).must()
     )
-    assert decide(f, at: time.add(start, d: time.days(3)).must(), days_before: 30, window: fail(code: "not_found", msg: "none")).reason == "expired"
+    assert decide(f, at: time.add(start, d: time.days(3)).must(), days_before: 30, window: fail(code: "not_found", msg: "none"), revoked: fail(code: "not_found", msg: "not asked")).reason == "expired"
+
+test "decide: revoked, whatever the dates and the window, the revocation said after them"
+    start = time.date(year: 2026, month: 1, day: 1).must()
+    f = facts.Facts(
+        subject: "",
+        issuer: "",
+        names: [],
+        serial: "",
+        not_before: start,
+        not_after: time.add(start, d: time.days(90)).must()
+    )
+    w = Window(
+        start: time.add(start, d: time.days(60)).must(),
+        end: time.add(start, d: time.days(70)).must()
+    )
+    day30 = time.add(start, d: time.days(30)).must()
+    revoked = decide(f, at: day30, days_before: 30, window: ok(w), revoked: ok("revoked for its key's compromise"))
+    assert revoked.due && revoked.days_left == 60
+    assert revoked.reason == "60 days left; the CA's renewal window opens in 30 days; revoked for its key's compromise, as its issuer's OCSP responder answers"

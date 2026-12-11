@@ -6,8 +6,9 @@
 # with TSIG), the request built and signed here; keeps every version in
 # certbot's `live/` and `archive/` layout, with a renewal record a person
 # may annotate; renews each certificate when the CA's renewal window (RFC
-# 9773) opens or when few days are left; revokes one; and serves HTTPS with
-# one.
+# 9773) opens, when few days are left, or when its issuer's OCSP responder
+# (RFC 6960) answers it revoked; revokes one; exports one with its key as a
+# PKCS #12 file for a load balancer or Windows; and serves HTTPS with one.
 #
 # Run for real, from a timer twice a day for `renew`:
 #
@@ -15,8 +16,9 @@
 #     ./certs check certs.toml             # read the configuration, say what it holds
 #     ./certs issue certs.toml site        # obtain the certificate "site" now
 #     ./certs renew certs.toml             # renew every certificate that is due
-#     ./certs show certs.toml              # what is kept, and the days each has left
+#     ./certs show certs.toml              # what is kept, the days each has left, what OCSP says
 #     ./certs revoke certs.toml site       # revoke "site" for its key's compromise
+#     ./certs export certs.toml site site.p12 < password   # "site" and its key as PKCS #12
 #     ./certs respond certs.toml           # serve the webroot for HTTP-01, until Ctrl-C
 #     ./certs serve certs.toml             # serve HTTPS with [serve]'s certificate, until Ctrl-C
 #     ./certs secret certs.toml tsig < key # keep the TSIG secret, base 64, in the key store
@@ -35,6 +37,11 @@
 #   CA's check of every request's JWS;
 # - `x509`: requests and certificates read back, chains verified, a
 #   request's signature checked by the stand-in CA;
+# - `x509/ocsp`: whether a certificate is revoked, asked of its issuer's
+#   OCSP responder before each renewal and by `show`, the answer checked;
+#   and the stand-in CA's responder, its answers signed;
+# - `x509/pkcs12`: a certificate and its key exported as one `.p12` under a
+#   password, and read back from the disk before it is answered;
 # - `asn1`, `pem`, `crypto/keypairs`, `crypto`, `big`: certificate requests
 #   and the stand-in CA's certificates written in DER and signed, keys made,
 #   TSIG's HMAC;
@@ -56,6 +63,7 @@ use <rebel>/io
 use <rebel>/net
 use <rebel>/os
 use <rebel>/path
+use <rebel>/strings
 
 use challenges/responder
 use challenges/solve
@@ -65,6 +73,7 @@ use demo/script
 use issue/account
 use renew/runner
 use serve/https
+use store/bundle
 use store/lineage as history
 use store/vault
 
@@ -72,7 +81,7 @@ use store/vault
 
 # The usage, printed with a usage error.
 constant USAGE: str
-    "usage: certs demo < certs.toml | certs <check|issue|renew|show|revoke|respond|serve|secret> certs.toml [name]"
+    "usage: certs demo < certs.toml | certs <check|issue|renew|show|revoke|respond|serve|secret> certs.toml [name] | certs export certs.toml name file.p12 < password"
 
 function main()
     words = match checked_args()
@@ -140,6 +149,7 @@ function command(words: [str]) -> i64
         "respond" => responding(s)
         "serve"   => serving(s, store: store)
         "secret"  => secret_kept(s, store: store, name: named)
+        "export"  => exported(s, store: store, words: words)
         _ =>
             print(f"certs: no command {verb}")
             print(USAGE)
@@ -297,6 +307,40 @@ function secret_kept(s: settings.Settings, store: vault.Store, name: str) -> i64
                 .err e =>
                     print("certs: " + e.msg)
                     return 1
+
+# `export`: the certificate `words[2]` and its key written to the file
+# `words[3]` as PKCS #12, under the password read from the standard input,
+# its last line's end left out, and read back.
+#
+# - `s`: the settings.
+# - `store`: the key store.
+# - `words`: the command line: the verb, the file, the name, the `.p12`.
+function exported(s: settings.Settings, store: vault.Store, words: [str]) -> i64
+    if words.len() != 4
+        print("certs: `export` names the certificate and the file: certs export certs.toml site site.p12 < password")
+        return 2
+
+    match settings.lineage_named(s, name: words[2])
+        .err e =>
+            print("certs: " + e.msg)
+            return 2
+        .ok _ => _ = 0
+
+    password = match io.read_all_text(io.stdin())
+        .ok text => strings.trim_suffix(s: strings.trim_suffix(s: text, suffix: "\n"), suffix: "\r")
+        .err e =>
+            print("certs: the password: " + e.msg)
+            return 1
+
+    match bundle.export_to(folder: s.store.folder, store: store, name: words[2], file: words[3], password: password)
+        .err e =>
+            print(f"certs: {words[2]}: not exported: {e.msg}")
+            return 1
+        .ok done =>
+            print(
+                f"{words[2]}: exported to {words[3]}: its key and its chain of {done.certificates} certificates, version {done.version}, serial {done.serial}, sealed under the password given by {done.protection}, named {done.name}; read back from the file"
+            )
+            return 0
 
 # A report's lines printed: its exit code, 1 where one certificate failed.
 #
