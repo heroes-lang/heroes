@@ -1,0 +1,10 @@
+extern "slots/slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+
+function main()
+    a = slot_open(n: 7)
+    slot_close(a)
+    print(slot_value(s: a))

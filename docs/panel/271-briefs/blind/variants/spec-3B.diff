@@ -1,0 +1,5 @@
+--- spec-now.md
++++ spec-3B.md
+@@ -464 +464 @@
+-A group's `constant` has no body: the header holds the value, in a package named by `version` or `git` never a float, a record or one read through an enumerator or object.
++A group's `constant` has no body: the header holds the value.
