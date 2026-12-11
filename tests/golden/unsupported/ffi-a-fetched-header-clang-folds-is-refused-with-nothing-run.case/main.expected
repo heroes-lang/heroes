@@ -1,0 +1,76 @@
+error[ffi_constant_type]: `E_SHIFT` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `E_SHIFT`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:8:5
+    |
+  8 |     constant E_SHIFT: i32  #~ ffi_constant_type
+    |     ^^^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `S_DIV` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `S_DIV`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:9:5
+    |
+  9 |     constant S_DIV: i32  #~ ffi_constant_type
+    |     ^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `R_BRACE` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:10:5
+     |
+  10 |     constant R_BRACE: Pair  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `EB` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `EA`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:11:5
+     |
+  11 |     constant EB: i32  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `TB` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `TB`, which its value reads: overflow in expression; result is -2'147'483'648 with type 'int' [-Werror,-Winteger-overflow]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:12:5
+     |
+  12 |     constant TB: i64  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `IC` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `IA`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:13:5
+     |
+  13 |     constant IC: i32  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `M_OBJ` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `folded_k`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:14:5
+     |
+  14 |     constant M_OBJ: i32  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `M_ROBJ` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `R_OBJ`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:15:5
+     |
+  15 |     constant M_ROBJ: Pair  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `K_QCH` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `EA`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:22:5
+     |
+  22 |     constant K_QCH: i32  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `R_FILL` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:23:5
+     |
+  23 |     constant R_FILL: Holder  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build
+
+error[ffi_constant_type]: `R_AE` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-4738cf6ca89a00c7/pk.hero:24:5
+     |
+  24 |     constant R_AE: Ae  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^
+  note: a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build

@@ -1,0 +1,16 @@
+# Task 2358, panel 271's R3 (ratified, decision 3247),
+# 2026-12-11, lane l-271.
+#
+# Defect 2109's defined header shipped by a fetched package: every value C
+# defines that a program's own module builds through panel 218's C2 builds
+# here too, judged by clang's front end with nothing of the package run, and
+# prints C's value: a chain through a second enumerator and an implicit
+# successor, `sizeof` and `offsetof`, a float converted to an integer in
+# range (`E_FDIV`, which an enumerator alone refuses, judged by its range), a
+# const object read from an enumerator, an unsigned wrap, a negative literal
+# at the minimum, a `double`, an initialiser whose undefined branch
+# `__builtin_constant_p` never takes, and records leaf by leaf.
+use <pk>/pk
+
+function main()
+    pk.report()

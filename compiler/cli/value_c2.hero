@@ -51,9 +51,9 @@ constant CANARY: str
 # nothing is refused. `plain` is the unit preprocessed, shared with panel 216's
 # probe and read here only where neither kept a verdict.
 function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor], level: str, by: stood.Vouched, @plain: str?) -> str?
-    sample = value_init.Question(member: "m", leaf: false, text: "t", cast: "", begin: 0, readers: [])
+    sample = value_init.Question(member: "m", leaf: false, text: "t", cast: "", begin: 0, readers: [], at: -1)
     key = digest.digest(
-        t.fingerprint + "|init|" + t.compiler_key + "|" + one.module + "|" + one.text + "|words:" + libraries.key_text(one.words) + "|" + level + "|" + t.runtime_key + "|" + t.target + "|" + CANARY + "|" + value_init.function_of(sample, index: 0) + "|" + value_run.checks().join(" ") + "|reads:" + one.reads
+        t.fingerprint + "|init|" + t.compiler_key + "|" + one.module + "|" + one.text + "|words:" + libraries.key_text(one.words) + "|" + level + "|" + t.runtime_key + "|" + t.target + "|" + CANARY + "|" + function_of(sample, index: 0) + "|" + value_run.checks().join(" ") + "|reads:" + one.reads
     )
     dir = t.build + "/init-" + key
     known = kept_answers.read(dir + "/verdict.txt")
@@ -90,7 +90,7 @@ function questioned(t: toolchain.Toolchain, dir: str, one: value_run.Unit, acces
     index: i64 @= 0
 
     for q in qs
-        functions @ functions.push(value_init.function_of(q, index: index))
+        functions @ functions.push(function_of(q, index: index))
         cases @ cases.push("return hero_init_" + index.to_str() + "();")
         index @ index + 1
 
@@ -216,3 +216,23 @@ function lines_of(findings: str, qs: [value_init.Question], base: str) -> str?
     if out.len() == 0
         return ok("")
     return ok(out.join("\n") + "\n")
+
+# One question as a function of the probe: its value converted and kept in a
+# `volatile`, and, for a declaration's initialiser, compared with the value
+# clang folded for it, `1` where they differ. Moved here from
+# `cli/value_init.hero`, which asks the questions, at task 2358's landing.
+function function_of(q: value_init.Question, index: i64) -> str
+    name = "hero_init_" + index.to_str()
+
+    if q.leaf
+        return "int " + name + "(void) { volatile " + q.cast + " hero_v = (" + q.cast + ")(" + q.text + "); (void)hero_v; return 0; }"
+    t = "__typeof__(" + q.member + ")"
+    return "int " + name + "(void) { volatile " + t + " hero_v = (" + t + ")(" + q.text + "); " + t + " hero_a = hero_v; " + t + " hero_b = " + q.member + "; return __builtin_memcmp(&hero_a, &hero_b, sizeof hero_a) != 0; }"
+
+## Tests
+
+test "a question is written as a function of the probe, an initialiser compared with clang's fold and a leaf converted"
+    member = value_init.Question(member: "EA", leaf: false, text: "1 << 31", cast: "", begin: 0, readers: [0], at: -1)
+    assert function_of(member, index: 1) == "int hero_init_1(void) { volatile __typeof__(EA) hero_v = (__typeof__(EA))(1 << 31); __typeof__(EA) hero_a = hero_v; __typeof__(EA) hero_b = EA; return __builtin_memcmp(&hero_a, &hero_b, sizeof hero_a) != 0; }"
+    q = value_init.Question(member: "", leaf: true, text: "1e20", cast: "int", begin: 0, readers: [2], at: -1)
+    assert function_of(q, index: 4) == "int hero_init_4(void) { volatile int hero_v = (int)(1e20); (void)hero_v; return 0; }"

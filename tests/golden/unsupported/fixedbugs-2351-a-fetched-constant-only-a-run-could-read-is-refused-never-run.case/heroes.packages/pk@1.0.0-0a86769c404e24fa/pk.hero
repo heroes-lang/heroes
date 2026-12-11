@@ -1,10 +1,10 @@
 # The package `pk` of the case two folders up, as `heroes fetch` places it: a
 # module binding constants of the header it ships (defect 2351).
 extern "pk.h"
-    constant PK_HALF: f64  #~ ffi_constant_type
-    constant PK_GREEN: i64  #~ ffi_constant_type
+    constant PK_HALF: f64
+    constant PK_GREEN: i64
     constant PK_MINDIV: i64  #~ ffi_constant_type
-    constant PK_OBJECT: i32  #~ ffi_constant_type
+    constant PK_OBJECT: i32
     constant PK_FINE: i64
 
 function sum() -> f64
