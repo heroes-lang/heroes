@@ -348,7 +348,7 @@ test "join, sync: a consumer's two joins and its sync, as the Kafka client sends
         9092,
         topics: [kafka_state.Topic(name: "t", partitions: 1)],
         user: "",
-        verifier: scram_server.verifier_of("x", salt: [1], iterations: 1).must()
+        verifier: scram_server.verifier_of("x", salt: [1], iterations: 1, preparation: .as_written).must()
     )
     req: [u8] @= []
     kafka_codec.put_string(@req, s: "g")
