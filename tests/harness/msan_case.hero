@@ -16,7 +16,14 @@
 #   sanitizer's from the first block on;
 # - **a case whose expectation says `!sanitizer:`**, whose program corrupts
 #   memory on purpose so a sanitizer speaks (panel 173): its blocks are its
-#   subject, told on a line and not judged.
+#   subject, told on a line and not judged; with no block, a run otherwise
+#   than its expectation is held to the needle where MemorySanitizer makes
+#   that report, as `run --sanitize` holds AddressSanitizer to it, and told
+#   apart where the needle is AddressSanitizer's alone (`declared`);
+# - **an abort at `-O2` whose `!called:` lines name calls clang inlined**:
+#   those lines are `heroes run`'s, which resolves them from the line tables,
+#   and the binary run alone names the frames that stand; told apart where it
+#   told the declared calls in their order, none added (`calls_inlined`).
 #
 # Skipped by name, as the `run` form skips: a case this platform cannot build
 # or whose words it does not say (`platform_skips.hero`), one that asks its
@@ -202,7 +209,19 @@ function build(s: Setting, level: str, dir: str, c: str, binary: str) -> ()?
             code: "library",
             msg: "its C and the runtime alone leave " + shown_names(names) + " undefined: it links a library or the platform layer, which `--emit-c` writes no word of and MemorySanitizer would not see into"
         )
-    return fail(code: "clang", msg: "clang refused its C under MemorySanitizer at " + level + ":\n" + built.err)
+    return fail(
+        code: "clang",
+        msg: "clang refused its C under MemorySanitizer at " + level + ", " + clang_end(built.code) + ":\n" + built.err
+    )
+
+# How a clang of the leg ended: its exit code, and where it is the bound's, the
+# bound. `shell.run_bounded` answers 124 for a child it stopped at its seconds,
+# with nothing on stderr; the leg read two such ends in Linux arm64 on
+# 2026-12-11 as a refusal with no words.
+function clang_end(code: i64) -> str
+    if code == 124
+        return "exit 124, stopped at the leg's bound of " + msan_build.CLANG_SECONDS.to_str() + " s (`msan_build.CLANG_SECONDS`)"
+    return "exit " + code.to_str()
 
 function words_at(s: Setting, level: str) -> [str]
     if level == "-O2"
@@ -226,6 +245,15 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
 
         if wrong.is_err()
             return Judged(failure: "", told: none)
+
+        if !want.sanitizer.is_err()
+            return declared(needle: want.sanitizer.must(), ran: ran, wrong: wrong.must())
+
+        if level == "-O2"
+            inlined = calls_inlined(held: held, ran: ran)
+
+            if !inlined.is_err()
+                return Judged(failure: "", told: [inlined.must()])
         return Judged(
             failure: "ran otherwise than its expectation under MemorySanitizer, which reported no read of bytes nothing wrote: " + wrong.must(),
             told: none
@@ -274,6 +302,88 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
         .exits _ => _ = 0
 
     return Judged(failure: "", told: abi)
+
+# The reports this leg has read MemorySanitizer write, so a `!sanitizer:` needle
+# among them is one it can be held to: its own, and a fatal signal's, which its
+# handler tells in the words AddressSanitizer's does (`SEGV on unknown address`,
+# `BUS on unknown address`, `stack-overflow on address`; Linux arm64, Debian
+# clang 22.1.8, 2026-12-11). The tree's `!sanitizer:` lines held seven needles
+# that day, and five are AddressSanitizer's alone: `heap-use-after-free`,
+# `bad-free`, `double-free`, `stack-buffer-overflow` and a `.hero` line.
+constant SAID_BY_MSAN: [str]
+    ["use-of-uninitialized-value", "on unknown address", "stack-overflow"]
+
+# A case whose expectation says `!sanitizer: <needle>` (panel 173), run with no
+# read of unwritten bytes and otherwise than its expectation, `wrong` saying
+# how: held to the needle where MemorySanitizer said it, as `run --sanitize`
+# holds AddressSanitizer to it (`suite_run.sanitised_failed`); told apart where
+# the needle is a report MemorySanitizer does not make, since the program
+# corrupts memory on purpose and the plain and sanitised runs of `run` judge
+# it; a failure where the needle is one MemorySanitizer makes and did not.
+function declared(needle: str, ran: shell.Run, wrong: str) -> Judged
+    none: [str] = []
+
+    if strings.contains(s: ran.err, substr: "MemorySanitizer") && strings.contains(s: ran.err, substr: needle)
+        return Judged(failure: "", told: none)
+
+    for said in SAID_BY_MSAN
+        if strings.contains(s: needle, substr: said)
+            return Judged(
+                failure: "ran otherwise than its expectation, and MemorySanitizer, which makes the report its `!sanitizer: " + needle + "` line asks, did not say it: " + wrong,
+                told: none
+            )
+
+    return Judged(
+        failure: "",
+        told: [
+            "its own: its expectation's `!sanitizer: " + needle + "` names a report of AddressSanitizer's, which MemorySanitizer does not make, of a program that corrupts memory on purpose (panel 173), and it ran otherwise: " + gen_cjudge.first_line(wrong)
+        ]
+    )
+
+# An abort at `-O2` whose `!called:` lines this binary, run alone, could not
+# all tell: those lines are what `heroes run` resolves from the line tables,
+# every call clang inlined told with its own line (`compiler/cli/abort_calls.hero`),
+# where a binary alone names the frames that stand (`runtime/parts/calls.c`).
+# Told apart, the case otherwise held whole, where what it told is those calls
+# in their order with none added and the outermost the same; on this Mac at
+# `-O2` with no sanitizer, `run/abort-calls-three-deep` alone told `outer`,
+# `main`, and under `heroes run` `middle`, `outer`, `main` (2026-12-11).
+function calls_inlined(held: expectation.Expectation, ran: shell.Run) -> str?
+    if held.calls.len() == 0
+        return fail(code: "none", msg: "no calls declared")
+    none: [str] = []
+    without = expectation.Expectation(
+        stdout: held.stdout,
+        ending: held.ending,
+        sanitizer: held.sanitizer,
+        place: held.place,
+        calls: none,
+        optimised: held.optimised
+    )
+
+    if !expectation.unmet(without, out: ran.out, err: ran.err, code: ran.code).is_err()
+        return fail(code: "other", msg: "the run is otherwise than its expectation beyond its calls")
+    told = expectation.told_calls(ran.err)
+
+    if told.len() == 0 || told[told.len() - 1] != held.calls[held.calls.len() - 1] || !in_order(part: told, whole: held.calls)
+        return fail(code: "calls", msg: "the calls told are not the declared ones in their order")
+    return ok(
+        "its `!called:` lines are `heroes run`'s, which tells every call clang inlined (`compiler/cli/abort_calls.hero`); this binary, run alone at -O2, told " + told.join(" · ") + " of " + held.calls.join(" · ") + ", in their order"
+    )
+
+# Whether every item of `part` is in `whole`, in the same order.
+function in_order(part: [str], whole: [str]) -> bool
+    at: i64 @= 0
+
+    for item in part
+        while at < whole.len() && whole[at] != item
+            at @ at + 1
+
+        if at == whole.len()
+            return false
+        at @ at + 1
+
+    return true
 
 function min(a: i64, b: i64) -> i64
     if a < b
@@ -363,3 +473,68 @@ test "judged: a block in the runtime's own frame is a failure, and one in a case
     )
     assert own.failure == ""
     assert strings.has_prefix(s: own.told[0], prefix: "its own: ")
+
+test "judged: a `!sanitizer:` case is held to a needle MemorySanitizer makes, and told apart on one it does not"
+    s = Setting(compiler: "", scratch: "", runtime: "/rt", words_o0: [], words_o2: [], object_o0: "", object_o2: "")
+    fault = expectation.split(
+        "before\n!sanitizer: on unknown address\n!panic: an access to memory was refused at address 0x\n"
+    ).must()
+    said = shell.Run(
+        code: 1,
+        out: "before\n",
+        err: "MemorySanitizer:DEADLYSIGNAL\n==21006==ERROR: MemorySanitizer: SEGV on unknown address 0xffffa17dd000 (pc 0xaaaac5f01778 bp 0xffffdaa65050 sp 0xffffdaa64fa0 T21006)\n",
+        started: true,
+        why: 0
+    )
+    held = judged(s: s, want: fault, level: "-O0", ran: said, dir: "/d", c: "/d/x.c")
+    assert held.failure == "" && held.told.len() == 0
+    silent = shell.Run(code: 0, out: "before\n", err: "", started: true, why: 0)
+    unsaid = judged(s: s, want: fault, level: "-O0", ran: silent, dir: "/d", c: "/d/x.c")
+    assert strings.has_prefix(s: unsaid.failure, prefix: "ran otherwise than its expectation, and MemorySanitizer")
+    given_back = expectation.split(
+        "1\n!sanitizer: bad-free\n!panic: the process died with 1 lease(s) still live\n"
+    ).must()
+    freed = judged(
+        s: s,
+        want: given_back,
+        level: "-O0",
+        ran: shell.Run(code: 0, out: "1\n", err: "", started: true, why: 0),
+        dir: "/d",
+        c: "/d/x.c"
+    )
+    assert freed.failure == ""
+    assert strings.has_prefix(
+        s: freed.told[0],
+        prefix: "its own: its expectation's `!sanitizer: bad-free` names a report of AddressSanitizer's"
+    )
+
+test "judged: calls clang inlined at -O2 are told apart where the binary told the rest in order, and held at -O0"
+    s = Setting(compiler: "", scratch: "", runtime: "/rt", words_o0: [], words_o2: [], object_o0: "", object_o2: "")
+    want = expectation.split(
+        "before\n!called: m.middle\n!called: m.outer\n!called: m.main\n!at: m.hero:11:12\n!panic: array index out of range\n"
+    ).must()
+    alone = "panic: array index out of range\n  at m.hero:11:12, in m.pick\n  called from 0xe4373, in m.outer\n  called from 0xe4407, in m.main\n"
+    ran = shell.Run(code: 134, out: "before\n", err: alone, started: true, why: 0)
+    o2 = judged(s: s, want: want, level: "-O2", ran: ran, dir: "/d", c: "/d/x.c")
+    assert o2.failure == ""
+    assert strings.has_prefix(s: o2.told[0], prefix: "its `!called:` lines are `heroes run`'s")
+    assert strings.has_prefix(
+        s: judged(s: s, want: want, level: "-O0", ran: ran, dir: "/d", c: "/d/x.c").failure,
+        prefix: "ran otherwise"
+    )
+    turned = "panic: array index out of range\n  at m.hero:11:12, in m.pick\n  called from 0xe4407, in m.main\n  called from 0xe4373, in m.outer\n"
+    wrong = shell.Run(code: 134, out: "before\n", err: turned, started: true, why: 0)
+    assert strings.has_prefix(
+        s: judged(s: s, want: want, level: "-O2", ran: wrong, dir: "/d", c: "/d/x.c").failure,
+        prefix: "ran otherwise"
+    )
+
+test "in_order: a part in the whole's order, none added"
+    assert in_order(part: ["b", "c"], whole: ["a", "b", "c"])
+    assert in_order(part: [], whole: ["a"])
+    assert !in_order(part: ["c", "b"], whole: ["a", "b", "c"])
+    assert !in_order(part: ["d"], whole: ["a", "b", "c"])
+
+test "clang_end: the bound's own code names the bound"
+    assert clang_end(1) == "exit 1"
+    assert strings.contains(s: clang_end(124), substr: "the leg's bound of 300 s")

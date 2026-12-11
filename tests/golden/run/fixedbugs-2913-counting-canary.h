@@ -45,6 +45,7 @@
  * reading them is what the two exist for, so they read unchecked. */
 #if __has_feature(memory_sanitizer)
 #define CANARY_UNCHECKED __attribute__((no_sanitize("memory")))
+#define CANARY_MSAN 1
 #endif
 #endif
 #if !defined(CANARY_UNCHECKED)
@@ -261,7 +262,20 @@ static inline int64_t canary_below_reach(void) {
 #define CANARY_ROOM 519
 #endif
 #else
-#if defined(CANARY_SANITIZED) && defined(__OPTIMIZE__)
+/* Under MemorySanitizer the base cannot run at all, its runtime stopping in the sanitizer's start before `main`
+ * (task 3171's `HERO_DL_EARLY`, `runtime/parts/siglookup.c`), so these are today's: the deepest alternation and the
+ * smallest room the runtime at 98107a71c ran right with nothing written below, in Linux arm64 (Debian clang 22.1.8,
+ * the leg's own route, `tests/harness/msan.hero`, 2026-12-11), the room the larger of the two runs' (one callback
+ * alone, 384 at `-O0` and 1 at `-O2`; one calling C, 816 and 96). One past the deepest, `-O0` stops in the words
+ * *C called back ... below the lowest byte of the stack C was running on*, `-O2` in *stack exhausted*. Linux x86-64
+ * unmeasured: the CI's leg is the first to run them there. */
+#if defined(CANARY_MSAN) && defined(__OPTIMIZE__)
+#define CANARY_DEEP 2694
+#define CANARY_ROOM 96
+#elif defined(CANARY_MSAN)
+#define CANARY_DEEP 605
+#define CANARY_ROOM 816
+#elif defined(CANARY_SANITIZED) && defined(__OPTIMIZE__)
 #define CANARY_DEEP 2337
 #define CANARY_ROOM 1175
 #elif defined(CANARY_SANITIZED)
@@ -280,3 +294,20 @@ static inline int64_t canary_below_reach(void) {
 static inline int64_t canary_d_n(void) { return CANARY_D_N; }
 static inline int64_t canary_deep(void) { return CANARY_DEEP; }
 static inline int64_t canary_room(void) { return CANARY_ROOM; }
+
+/* The recursion's depth within the coroutine's stack, and what its `deep` answers there
+ * (`run/fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below`):
+ * 300 levels at every build, answering 509971, but one. Under MemorySanitizer at `-O0` a level of `deep` takes 896
+ * bytes (`-fstack-usage`) and the 256 KiB held 290 levels, the 291st stopping in *stack exhausted* (Linux arm64, the
+ * leg's own route, 2026-12-11), so the depth there is 256, answering 524153: 34 levels, 30,464 bytes, below the
+ * deepest, for an entry whose frames grow and for Linux x86-64, unmeasured. Under the sanitizer at `-O2` it ran 5,000
+ * levels and more, and keeps 300. */
+#if defined(CANARY_MSAN) && !defined(__OPTIMIZE__)
+#define CANARY_REC_N 256
+#define CANARY_REC_ANSWER 524153
+#else
+#define CANARY_REC_N 300
+#define CANARY_REC_ANSWER 509971
+#endif
+static inline int64_t canary_rec_n(void) { return CANARY_REC_N; }
+static inline int64_t canary_rec_answer(void) { return CANARY_REC_ANSWER; }
