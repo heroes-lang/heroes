@@ -227,7 +227,7 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
         if wrong.is_err()
             return Judged(failure: "", told: none)
         return Judged(
-            failure: "ran otherwise than its expectation under MemorySanitizer, which reported nothing: " + wrong.must(),
+            failure: "ran otherwise than its expectation under MemorySanitizer, which reported no read of bytes nothing wrote: " + wrong.must(),
             told: none
         )
 
