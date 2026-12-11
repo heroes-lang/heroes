@@ -1,0 +1,122 @@
+# The arch row of `heroes doctor`: which architecture this compiler was
+# built for, and whether the machine it builds for is a platform of Heroes
+# (design.md §3.5; defect 3086, feature 3172). Out of `cli/doctor_asks.hero`
+# on 2026-12-11, along a seam: that module runs the programs a row asks and
+# reads their words, this one says what the arch row makes of them, and
+# feature 3172's refusal took that module past §11's ceiling.
+
+use cli/doctor_asks
+use cli/strings
+
+# **The arch row's words** (defect 3086, 2026-12-04): the architecture this
+# compiler was built for, the runtime's answer, never a program on the
+# PATH's. It was `uname -m`'s, `ok` of any answer until defect 3086's first
+# repair and `FAIL` of none after it, so a Windows prompt with no `uname` read
+# `FAIL` and `heroes doctor` exited 2. `uname`, the program asked, is a note
+# beside it only where it answers and names another architecture; the row
+# fails where the runtime names none, `uname`'s answer beside the failure
+# where it gave one.
+#
+# **And where the machine is Darwin x86-64** (feature 3172; the author's
+# *4c* of 2026-12-07 and *2a* of 2026-12-11): Darwin is arm64 alone, and the
+# runtime refuses that machine by name (`runtime/heroes_runtime.h`). A
+# compiler built for it, which this tree's runtime cannot be, would have said
+# `ok x86_64`.
+function architecture(scratch: str?, uname: str) -> str?
+    return architecture_told(
+        built: doctor_asks.built_for(),
+        apple: doctor_asks.apple_system(),
+        said: doctor_asks.capture(program: uname, words: [uname, "-m"], scratch: scratch)
+    )
+
+# The arch row's words of `built`, the runtime's name for the architecture ("" for
+# none), on an Apple system where `apple` holds, and `said`, what `uname -m`
+# answered or why it gave no answer.
+function architecture_told(built: str, apple: bool, said: str?) -> str?
+    other: str @= ""
+
+    if !said.is_err() && !same_architecture(built: built, said: said.must())
+        other @ "; `uname -m` answers " + said.must()
+
+    if built == ""
+        return fail(
+            code: "unnamed",
+            msg: "the runtime this compiler was built with names no architecture it was compiled for" + other
+        )
+
+    if apple && same_architecture(built: built, said: "x86_64")
+        return fail(
+            code: "refused",
+            msg: built + " on an Apple system, Darwin x86-64, which is no platform of Heroes: " + DARWIN_ALONE + other
+        )
+
+    if other == ""
+        return ok(built)
+    return ok(built + ", the architecture this compiler was built for" + other)
+
+# Why Darwin x86-64 is refused, in the runtime's words (`heroes_runtime.h`).
+constant DARWIN_ALONE: str
+    "Darwin is arm64 alone, so an Intel Mac is no platform of Heroes (feature 3172)"
+
+# Whether `said`, what `uname -m` answers, names the architecture the runtime
+# names `built`: the same word, or another a system gives it, Linux's
+# `aarch64` for Apple's `arm64`, the BSDs' `amd64` for `x86_64`, `i486` to
+# `i686` for `i386`, and a 32-bit ARM's version (`armv7l`) for `arm`. Its
+# falsifier is `doctor.hero`'s test of the arch row, on every machine whose
+# `uname` answers.
+function same_architecture(built: str, said: str) -> bool
+    if built == said
+        return true
+
+    for family in [["arm64", "aarch64"], ["x86_64", "amd64"], ["i386", "i486", "i586", "i686"]]
+        named: i64 @= 0
+
+        for word in family
+            if word == built || word == said
+                named @ named + 1
+
+        if named == 2
+            return true
+
+    return built == "arm" && strings.starts_with(text: said, prefix: "armv")
+
+## Tests
+
+# Defect 3086: the arch row's words are the runtime's name, whatever `uname -m`
+# says or could not say; its answer is a note only where it names another
+# architecture, the names systems give one architecture read as one; and the
+# row fails only where the runtime names none, `uname`'s answer beside it.
+test "the arch row's words are the runtime's, `uname -m` a note only where it names another architecture (defect 3086)"
+    none: str? = fail(code: "none", msg: "uname is not on this machine")
+    no_folder: str? = fail(code: "unasked", msg: "not asked: no folder")
+    assert architecture_told(built: "arm64", apple: true, said: none).must() == "arm64"
+    assert architecture_told(built: "arm64", apple: true, said: no_folder).must() == "arm64"
+    assert architecture_told(built: "arm64", apple: true, said: ok("arm64")).must() == "arm64"
+    assert architecture_told(built: "aarch64", apple: false, said: ok("arm64")).must() == "aarch64"
+    assert architecture_told(built: "x86_64", apple: false, said: ok("arm64")).must() == "x86_64, the architecture this compiler was built for; `uname -m` answers arm64"
+    unnamed = "the runtime this compiler was built with names no architecture it was compiled for"
+
+    match architecture_told(built: "", apple: false, said: ok("riscv32"))
+        .ok _  => assert false
+        .err e => assert e.code == "unnamed" && e.msg == unnamed + "; `uname -m` answers riscv32"
+
+    match architecture_told(built: "", apple: false, said: none)
+        .ok _  => assert false
+        .err e => assert e.msg == unnamed
+
+    for pair in [["arm64", "aarch64"], ["aarch64", "arm64"], ["x86_64", "amd64"], ["i386", "i686"], ["arm", "armv7l"], ["ppc64le", "ppc64le"]]
+        assert same_architecture(built: pair[0], said: pair[1])
+
+    for pair in [["arm", "arm64"], ["x86_64", "arm64"], ["i386", "x86_64"], ["", "arm64"], ["ppc64le", "ppc64"]]
+        assert !same_architecture(built: pair[0], said: pair[1])
+
+# Feature 3172: Darwin is arm64 alone, so a compiler built for x86-64 on an
+# Apple system fails the row naming the machine and the reason; x86-64
+# elsewhere and Darwin on arm64 do not.
+test "the arch row refuses a compiler built for Darwin x86-64, and x86-64 elsewhere or Darwin on arm64 it does not (feature 3172)"
+    match architecture_told(built: "x86_64", apple: true, said: ok("x86_64"))
+        .ok _  => assert false
+        .err e => assert e.code == "refused" && e.msg == "x86_64 on an Apple system, Darwin x86-64, which is no platform of Heroes: " + DARWIN_ALONE
+
+    assert architecture_told(built: "x86_64", apple: false, said: ok("x86_64")).must() == "x86_64"
+    assert architecture_told(built: "arm64", apple: true, said: ok("arm64")).must() == "arm64"

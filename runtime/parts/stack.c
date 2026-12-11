@@ -601,8 +601,8 @@ static void hero_stack_measure(uintptr_t *lo, uintptr_t *hi) {
  * Linux arm64 would have failed the same way. The datum that closes it is x30,
  * live at the fault and nowhere on the stack.
  *
- * Zero on both x86-64 arms and on the fallback, where the chain walk already
- * has what it needs and a stale register would be a second answer. */
+ * Zero on Linux x86-64's arm and on the fallback, where the chain walk
+ * already has what it needs and a stale register would be a second answer. */
 static void hero_stack_regs(void *ctx, uintptr_t *pc, uintptr_t *fp, uintptr_t *sp, uintptr_t *lr) {
     ucontext_t *uc = (ucontext_t *)ctx;
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -610,11 +610,6 @@ static void hero_stack_regs(void *ctx, uintptr_t *pc, uintptr_t *fp, uintptr_t *
     *fp = (uintptr_t)uc->uc_mcontext->__ss.__fp;
     *sp = (uintptr_t)uc->uc_mcontext->__ss.__sp;
     *lr = (uintptr_t)uc->uc_mcontext->__ss.__lr;
-#elif defined(__APPLE__) && defined(__x86_64__)
-    *pc = (uintptr_t)uc->uc_mcontext->__ss.__rip;
-    *fp = (uintptr_t)uc->uc_mcontext->__ss.__rbp;
-    *sp = (uintptr_t)uc->uc_mcontext->__ss.__rsp;
-    *lr = 0;
 #elif defined(__linux__) && defined(__x86_64__)
     *pc = (uintptr_t)uc->uc_mcontext.gregs[REG_RIP];
     *fp = (uintptr_t)uc->uc_mcontext.gregs[REG_RBP];
@@ -647,7 +642,7 @@ static void hero_stack_regs(void *ctx, uintptr_t *pc, uintptr_t *fp, uintptr_t *
  * compiled; `parts/os.c`'s lease handler, which stays there, reads it the same
  * way for a trap a library recovers (defect 2571). */
 typedef struct HeroStackRegfile {
-#if defined(__APPLE__) && (defined(__aarch64__) || defined(__x86_64__))
+#if defined(__APPLE__) && defined(__aarch64__)
     __typeof__(((ucontext_t *)0)->uc_mcontext->__ss) ss;
 #elif defined(__linux__) && defined(__aarch64__)
     __typeof__(((ucontext_t *)0)->uc_mcontext.regs) regs;
@@ -667,7 +662,7 @@ __attribute__((unused)) static int hero_stack_regfile(void *ctx, HeroStackRegfil
      * whatever bytes padding held (memset, memcpy and memcmp are
      * async-signal-safe since POSIX.1-2016). */
     memset(out, 0, sizeof *out);
-#if defined(__APPLE__) && (defined(__aarch64__) || defined(__x86_64__))
+#if defined(__APPLE__) && defined(__aarch64__)
     memcpy(&out->ss, &uc->uc_mcontext->__ss, sizeof out->ss);
     return 1;
 #elif defined(__linux__) && defined(__aarch64__)
@@ -881,10 +876,10 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx);
  * WnR, is set for a write (this Mac: a read and a write at address 8 read
  * class 0x24 both, WnR 0 and 1). Linux arm64: the same syndrome, in the
  * `esr_context` record the kernel writes among the context's records
- * (`ESR_MAGIC`, 0x45535201), walked by each record's size. x86-64, Linux and
- * Darwin: the page fault's error code (`REG_ERR`, `__es.__err` under trap
- * 14), whose bit 1 is set for a write and bit 4 for an instruction fetch;
- * unrun on both, the CI's Linux x86-64 leg judging the case. Anything else,
+ * (`ESR_MAGIC`, 0x45535201), walked by each record's size. Linux x86-64: the
+ * page fault's error code (`REG_ERR`), whose bit 1 is set for a write and
+ * bit 4 for an instruction fetch; unrun here, the CI's Linux x86-64 leg
+ * judging the case. Anything else,
  * or a syndrome that is no data abort (a fetch from a low address), is a use. */
 static int hero_null_access(void *ctx) {
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -893,12 +888,6 @@ static int hero_null_access(void *ctx) {
     uint32_t ec = (esr >> 26) & 0x3f;
     if (ec != 0x24 && ec != 0x25) return HERO_NULL_USED;
     return ((esr >> 6) & 1) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
-#elif defined(__APPLE__) && defined(__x86_64__)
-    ucontext_t *uc = (ucontext_t *)ctx;
-    if (uc->uc_mcontext->__es.__trapno != 14) return HERO_NULL_USED;
-    unsigned err = (unsigned)uc->uc_mcontext->__es.__err;
-    if ((err & 0x10) != 0) return HERO_NULL_USED;
-    return (err & 2) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
 #elif defined(__linux__) && defined(__x86_64__)
     ucontext_t *uc = (ucontext_t *)ctx;
     unsigned long long err = (unsigned long long)uc->uc_mcontext.gregs[REG_ERR];
@@ -1126,10 +1115,7 @@ static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
  * address of the page just mapped and the store that touched it, which is a
  * refused access's state to every question a handler can ask of it (3 runs of
  * 3 under a loop of page faults); the line beneath says so, and it is the
- * fall-through's alone, since nothing maps under the null window.
- *
- * Darwin on x86-64 keeps the answer it had, ACCESS: no Intel Mac or Rosetta
- * was at hand to measure its `__trapno`, and the CI has no such leg. */
+ * fall-through's alone, since nothing maps under the null window. */
 enum { HERO_RAISED_ACCESS, HERO_RAISED_SENT, HERO_RAISED_UNTOLD };
 
 static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
@@ -1156,11 +1142,6 @@ static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
         }
     }
     return HERO_RAISED_ACCESS;
-#elif defined(__APPLE__)
-    (void)si;
-    (void)ctx;
-    (void)pc;
-    return HERO_RAISED_ACCESS;
 #elif defined(__linux__)
     (void)ctx;
     (void)pc;
@@ -1170,10 +1151,7 @@ static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
 #endif
     return HERO_RAISED_ACCESS;
 #else
-    (void)ctx;
-    (void)pc;
-    if (si->si_code == SI_USER || si->si_code == SI_QUEUE) return HERO_RAISED_SENT;
-    return HERO_RAISED_ACCESS;
+#error "the Heroes runtime does not build for this machine: parts/stack.c tells a sent signal from a refused access on Darwin arm64 and on Linux alone (hero_stack_raised; feature 3172)"
 #endif
 }
 
@@ -1379,8 +1357,7 @@ static void hero_stack_say_recursion(uintptr_t pc, uintptr_t fp, uintptr_t lr, u
  * day the routine is renamed. The name is compared past its leading
  * underscores, the C name's and Mach-O's alike. Where the routine's caller
  * saved no frame record yet, `lr` names it (`hero_stack_blame`), which is
- * AArch64's; on x86-64 Darwin the walk would name its caller instead, unrun,
- * no leg and no machine of this project being one. */
+ * AArch64's, and Darwin is arm64 alone (feature 3172). */
 static int hero_stack_pc_is_probe(uintptr_t pc) {
     const char *name = hero_stack_symbol(pc);
     if (name == NULL) return 0;

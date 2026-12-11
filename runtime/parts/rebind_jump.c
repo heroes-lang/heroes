@@ -116,12 +116,12 @@ static uintptr_t hero_rebind_ctx_sp(const void *uc) {
  * never sees, saving into another context, was judged ended while alive. */
 __attribute__((used, visibility("hidden"))) void hero_rebind_ctx_ended(uintptr_t sp, const void *uc);
 
-#if defined(__aarch64__)
 /* The coroutine of the range holding `sp` returned from its function, seen by
  * `hero_rebind_ctx_tramp` on that range's stack (defect 2868): the range holds
- * no frames of it any more. Here, beside its one caller, and only where that
- * caller is: where the end is not seen (x86-64) nothing calls it, and clang's
- * `-Wall` said so on every build there (`-Wunused-function`, 2026-11-28). */
+ * no frames of it any more. Here, beside its one caller. Darwin is arm64
+ * alone (feature 3172), so the end is seen on every Darwin this file builds
+ * for; until then Darwin x86-64 saw no end, and an `#else` gave it a watch
+ * that did nothing. */
 static void hero_rebind_range_ended(uintptr_t sp) {
     uintptr_t lo = 0, hi = 0;
     int i = hero_rebind_range_slot(sp, &lo, &hi);
@@ -151,9 +151,7 @@ static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)he
  * (`hero_rebind_range_entered`): the end's watch acts on that context alone,
  * any other there saved by code running in memory a range outlives
  * (`parts/sigjump_make.c`'s watch, defect d-lane-closeprep3-7, where Linux
- * x86-64's read a word of a frame alive now). Here, beside the watch, on
- * AArch64, where it is (clang's `-Wall` called its forerunner unused on Darwin
- * x86-64, lane h2916). */
+ * x86-64's read a word of a frame alive now). Here, beside the watch. */
 static bool hero_rebind_made_for_range(uintptr_t at, const void *uc) {
     uintptr_t lo = 0, hi = 0;
     int i = hero_rebind_range_slot(at, &lo, &hi);
@@ -186,17 +184,6 @@ void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     hero_rebind_range_entered(hero_rebind_ctx_sp(link), link);
     hero_fiber_jump(hero_rebind_ctx_sp(link));
 }
-#else
-static bool hero_rebind_base_return(uintptr_t ret) {
-    (void)ret;
-    return false;
-}
-static void hero_rebind_watch_end(const void *uc) { (void)uc; }
-void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
-    (void)sp;
-    (void)uc;
-}
-#endif
 
 /* Whether `setcontext` would jump to `uc`: it refuses a context whose size
  * word is 0, and returns, and nothing must be judged left by a jump that does
@@ -591,8 +578,8 @@ static bool hero_unwind_peek(uintptr_t at, void *into, size_t size) {
  * own `_longjmp`, which touches no mask: the C library's `longjmp` in that
  * order, with the one call that reached every thread made the calling
  * thread's. Only where the words were read before `main`
- * (`hero_rebind_mask_read`, `rebind_decode.c`); elsewhere, and on Darwin
- * x86-64, the C library's own jump, as before this defect. */
+ * (`hero_rebind_mask_read`, `rebind_decode.c`); elsewhere the C library's
+ * own jump, as before this defect. */
 #define HERO_REBIND_SET_ALT_STACK 0x40000000
 #define HERO_REBIND_RESET_ALT_STACK ((int)0x80000000u)
 
@@ -671,9 +658,8 @@ static hero_fiber_real_fn hero_rebind_jump_of(int kind, const void *env) {
  * words were read before `main` (`hero_rebind_mask_read`). Not reached,
  * said: a jump onto a stack of unknown extent or with less room below its
  * landing, a thread nothing claimed, a Darwin whose words did not read so,
- * Darwin x86-64 (its jumps the C library's own, its buffer laid out
- * otherwise; unrun), and a `setcontext`, whose context the C library loads
- * the same way (its flag, its mask, then its stack pointer; unrun). */
+ * and a `setcontext`, whose context the C library loads the same way (its
+ * flag, its mask, then its stack pointer; unrun). */
 #if defined(__aarch64__) && !defined(HERO_REBIND_ASAN)
 #define HERO_REBIND_LEAVE_GAP ((uintptr_t)256)
 #define HERO_REBIND_LEAVE_ROOM ((uintptr_t)8 << 10)
@@ -873,7 +859,7 @@ hero_rebind_set_entered(const void *context, volatile uintptr_t *slots) {
  * which keep both contexts in a frame of their own before any call, then
  * call the wrappers above with where they lie; each wrapper clears them once
  * its note is published. */
-#if defined(HERO_SIG_ENTRY_ASM) && defined(__aarch64__)
+#if defined(HERO_SIG_ENTRY_ASM)
 __asm__(".text\n.p2align 2\n"
         ".globl _hero_sig_entry_swap\n.private_extern _hero_sig_entry_swap\n"
         ".globl _hero_sig_entry_swap_back\n.private_extern _hero_sig_entry_swap_back\n"
@@ -911,37 +897,6 @@ __asm__(".text\n.p2align 2\n"
         "  bl _hero_rebind_set_entered\n"
         "_hero_sig_entry_set_back:\n"
         "  ldp x29, x30, [sp], #32\n"
-        "  ret\n");
-#define HERO_REBIND_SWAP_ENTRY ((void *)hero_sig_entry_swap)
-#define HERO_REBIND_SET_ENTRY ((void *)hero_sig_entry_set)
-#elif defined(HERO_SIG_ENTRY_ASM) && defined(__x86_64__)
-__asm__(".text\n.p2align 4\n"
-        ".globl _hero_sig_entry_swap\n.private_extern _hero_sig_entry_swap\n"
-        ".globl _hero_sig_entry_swap_back\n.private_extern _hero_sig_entry_swap_back\n"
-        "_hero_sig_entry_swap:\n"
-        "  lock incl _hero_sig_entries_open(%rip)\n"
-        "  push %rbp\n"
-        "  mov %rsp, %rbp\n"
-        "  push %rsi\n"
-        "  push %rdi\n"
-        "  mov %rsp, %rdx\n"
-        "  call _hero_rebind_swap_entered\n"
-        "_hero_sig_entry_swap_back:\n"
-        "  leave\n"
-        "  ret\n"
-        ".p2align 4\n"
-        ".globl _hero_sig_entry_set\n.private_extern _hero_sig_entry_set\n"
-        ".globl _hero_sig_entry_set_back\n.private_extern _hero_sig_entry_set_back\n"
-        "_hero_sig_entry_set:\n"
-        "  lock incl _hero_sig_entries_open(%rip)\n"
-        "  push %rbp\n"
-        "  mov %rsp, %rbp\n"
-        "  push %rdi\n"
-        "  push $0\n"
-        "  mov %rsp, %rsi\n"
-        "  call _hero_rebind_set_entered\n"
-        "_hero_sig_entry_set_back:\n"
-        "  leave\n"
         "  ret\n");
 #define HERO_REBIND_SWAP_ENTRY ((void *)hero_sig_entry_swap)
 #define HERO_REBIND_SET_ENTRY ((void *)hero_sig_entry_set)
@@ -1025,17 +980,6 @@ __attribute__((naked)) static void hero_rebind_makecontext(void *context, void (
                      "ldr x16, [x16, _hero_rebind_real_makecontext@GOTPAGEOFF]\n\t"
                      "ldr x16, [x16]\n\t"
                      "br x16");
-}
-#elif defined(__x86_64__)
-__attribute__((naked)) static void hero_rebind_makecontext(void *context, void (*start)(void), int count, ...) {
-    __asm__ volatile("push %rbp\n\tmov %rsp, %rbp\n\t"
-                     "push %rdi\n\tpush %rsi\n\tpush %rdx\n\tpush %rcx\n\tpush %r8\n\tpush %r9\n\tpush %rax\n\t"
-                     "sub $8, %rsp\n\t"
-                     "call _hero_rebind_made_context\n\t"
-                     "add $8, %rsp\n\t"
-                     "pop %rax\n\tpop %r9\n\tpop %r8\n\tpop %rcx\n\tpop %rdx\n\tpop %rsi\n\tpop %rdi\n\tpop %rbp\n\t"
-                     "mov _hero_rebind_real_makecontext@GOTPCREL(%rip), %r11\n\t"
-                     "jmp *(%r11)");
 }
 #else
 #error parts/rebind.c names no makecontext wrapper for this machine
