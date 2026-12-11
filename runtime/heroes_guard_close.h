@@ -354,6 +354,7 @@
 #pragma pop_macro("hero_array_sort")
 #pragma pop_macro("hero_array_sort_at")
 #pragma pop_macro("hero_array_unshare")
+#pragma pop_macro("hero_blocks_live")
 #pragma pop_macro("hero_body")
 #pragma pop_macro("hero_bool_to_str")
 #pragma pop_macro("hero_c_returned")
