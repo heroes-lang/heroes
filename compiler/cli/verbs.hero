@@ -221,7 +221,8 @@ function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchai
         )
         abort_calls.tell(file: calls, binary: made.must().binary, s: s)
         outcome = test_outcome.of(ended_at_zero: one.started && one.code == 0, told: file_reading.text_of(told))
-        print(test_outcome.line(outcome, title: title))
+        ending = test_outcome.how_ended(started: one.started, code: one.code, signal: one.signal)
+        print(test_outcome.line(outcome, title: title, ending: ending))
 
         match outcome
             .passed    => _ = 0

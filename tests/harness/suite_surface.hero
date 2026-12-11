@@ -1048,6 +1048,9 @@ function verb_probes() -> [probe.Probe]
         row(name: "a failing title is printed as its source spells it, so a character a line cannot show reaches the output by its code, never as itself (defect 355)", argv: "test tests/golden/surface-fixtures/title355/title.hero", code: 1).out_has("FAIL \"a title holding \\u{1b}[2J and \\u{202e} here\"").out_lacks("\u{1b}").out_lacks(
             "\u{202e}"
         )
+        row(name: "a failed test's line says how it ended after its title, a fault and a chosen status, and an abort's says nothing more (defect 3256)", argv: "test tests/golden/surface-fixtures/death3256/death.hero", code: 1).out_has("FAIL \"faults\": died of ").out_has("FAIL \"exits 77\": exited 77\n").out_has("FAIL \"aborts\"\n").out_has(
+            "3 tests, 3 failed\n"
+        )
         row(name: "measure counts it", argv: "measure tests/golden/surface-fixtures/empty109/empty.hero", code: 0).out_starts(
             "tests/golden/surface-fixtures/empty109/empty.hero\n"
         ).err_empty()
