@@ -1,0 +1,2 @@
+from a loop on the thread's own stack 10000
+from a loop on a coroutine's stack 10000
