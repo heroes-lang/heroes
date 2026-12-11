@@ -20,8 +20,10 @@ use control/protocol
 use control/server
 use dash/view
 use engine/monitor
+use journal/system_log
 use services/stopping
 use services/supervisor
+use system/manager
 use telemetry/registry
 
 # Serves the requests waiting on the control socket, each waited for at
@@ -162,16 +164,14 @@ function plural(n: i64) -> str
     return "s"
 
 # What `monitor ctl status` prints: the monitor's clock and alerts, then a
-# table of the services, then the sensor and the watched paths.
+# table of the services, then the sensor and the watched paths, then what
+# went wrong with the chimes and the system's log where something did, and
+# the service manager the monitor tells.
 #
 # - `m`: the monitor.
 # - `at`: when.
 function status_lines(m: monitor.Monitor lent, at: time.Instant) -> [str]
-    firing = engine.count_in(m.alerts, phase: .firing)
-    pending = engine.count_in(m.alerts, phase: .pending)
-    lines: [str] @= [
-        f"monitor {m.config.name} at {view.clock_of(at.unix_nanoseconds)}: {m.sup.services.len()} services, {firing} alerts firing, {pending} pending"
-    ]
+    lines: [str] @= [f"monitor {m.config.name} at {view.clock_of(at.unix_nanoseconds)}: {monitor.summary(m)}"]
     rows: [[str]] @= []
 
     for s in m.sup.services
@@ -205,6 +205,16 @@ function status_lines(m: monitor.Monitor lent, at: time.Instant) -> [str]
             w.trouble
         lines @ lines.push(f"watch {w.spec.name}: {state}")
 
+    if m.sound.trouble != ""
+        lines @ lines.push(f"sound: no device \"{m.sound.spec.device}\": {m.sound.trouble}")
+
+    if m.sound.failed > 0
+        lines @ lines.push(f"sound: {m.sound.failed} chimes not played, the last: {m.sound.last_failure}")
+    trouble = system_log.trouble_line(m.system_log)
+
+    if trouble != ""
+        lines @ lines.push(trouble)
+    lines @ lines.push(manager.status_line(m.manager))
     return lines
 
 # What `monitor ctl alerts` prints: one line for each alert that is not
@@ -258,7 +268,8 @@ test "carry_out: a rule fired by a collection, listed, acknowledged, silenced, a
     assert carry_out(@m, request: protocol.Request(command: "restart", args: ["db"]), at: t0).code == "not_found"
     status = carry_out(@m, request: protocol.Request(command: "status", args: []), at: t0).lines
     assert status[0] == "monitor test at 09:00:00: 0 services, 1 alerts firing, 0 pending"
-    assert status[status.len() - 1] == "watch spool: 10 bytes, 0 changes"
+    assert status[status.len() - 2] == "watch spool: 10 bytes, 0 changes"
+    assert status[status.len() - 1] == "service manager: none to tell, as when run by hand or by launchd"
     assert carry_out(@m, request: protocol.Request(command: "quit", args: []), at: t0).lines == ["stopping"] && m.stop_asked
     _ = monitor.stop(@m, at: t0)
 

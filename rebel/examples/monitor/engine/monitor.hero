@@ -3,8 +3,11 @@
 # interval and by the demo at every scripted moment: the supervisor's step
 # (ended services reaped, waiting ones started), each collector's samples
 # into the store and the registry, the rules judged, each transition
-# journaled, counted and notified, and every export interval the
-# telemetry sent. Each collection is a span, each collector a child of it.
+# journaled, counted, notified, chimed and filed in the system's log, and
+# every export interval the telemetry sent. Each collection is a span, each
+# collector a child of it. The service manager that started the monitor, if
+# any, is told it is ready once it has started and that it stops as it
+# stops.
 #
 # Time comes from the caller: `at` is the monitor's clock, the time every
 # line, sample and alert carries; only the spans and the processor shares
@@ -26,10 +29,13 @@ use collect/sensor
 use conf/settings
 use control/server
 use engine/notify
+use engine/sound
 use journal/events
+use journal/system_log
 use series/store
 use services/stopping
 use services/supervisor
+use system/manager
 use telemetry/export
 use telemetry/registry
 
@@ -88,23 +94,33 @@ record Monitor
     notified: i64
     # Notifications that failed.
     notify_failures: i64
+    # The chimes.
+    sound: sound.Chimes
+    # The system's log the alerts are filed in.
+    system_log: system_log.SystemLog
+    # The service manager that started the monitor.
+    manager: manager.Manager
     # Whether a control request asked the monitor to stop.
     stop_asked: bool
     # The events told since `take_told` was last asked, one line each.
     told: [str]
 
 # A monitor of `c`, started at `at`: the journal opened, the watches opened,
-# the control socket listening, nothing started yet (the first `collect`
-# starts the services).
+# the control socket listening, the chimes written and read, the system's log
+# opened, nothing started yet (the first `collect` starts the services); and
+# where the Service Control Manager started the program, the program made its
+# service and reported running.
 #
 # - `c`: the configuration, read and checked.
 # - `at`: the moment, on the monitor's clock.
 # - `handed`: whether the sensor's values are handed in rather than read
 #   from its port.
 #
-# Fails as the journal, the control socket and the tracer fail to open.
+# Fails as the journal, the control socket, the tracer, the chimes and the
+# service fail to open.
 function start(c: settings.Config, at: time.Instant, handed: bool) -> Monitor?
     set = poll.make(SET_ROOM)?
+    attached = manager.attach(c.name, set: set)?
     journal = events.open(c.logs, keep_recent: RECENT_EVENTS)?
 
     control = if c.control == ""
@@ -132,6 +148,9 @@ function start(c: settings.Config, at: time.Instant, handed: bool) -> Monitor?
         collections: 0,
         notified: 0,
         notify_failures: 0,
+        sound: sound.open(c.sound)?,
+        system_log: system_log.open(c.system_log),
+        manager: attached,
         stop_asked: false,
         told: []
     )
@@ -147,7 +166,25 @@ function start(c: settings.Config, at: time.Instant, handed: bool) -> Monitor?
         if w.trouble != ""
             note(@m, at: at, level: .warn, source: f"watch {w.spec.name}", text: "not watched yet")
 
+    if c.sound.chimes != ""
+        note(@m, at: at, level: .info, source: "sound", text: sound.started_line(m.sound))
+
+        if m.sound.trouble != ""
+            note(@m, at: at, level: .warn, source: "sound", text: "no device: " + m.sound.trouble)
+
+    if m.system_log.trouble != ""
+        note(@m, at: at, level: .warn, source: "system log", text: "not open: " + m.system_log.trouble)
+    manager.ready(@m.manager, status: summary(m))
     return ok(m)
+
+# The monitor's state in one line, as its service manager is told it:
+# `4 services, 1 alerts firing, 0 pending`.
+#
+# - `m`: the monitor.
+function summary(m: Monitor lent) -> str
+    firing = engine.count_in(m.alerts, phase: .firing)
+    pending = engine.count_in(m.alerts, phase: .pending)
+    return f"{m.sup.services.len()} services, {firing} alerts firing, {pending} pending"
 
 # Writes an event to the journal and keeps its line for `take_told`.
 #
@@ -270,6 +307,7 @@ function collect(@m: Monitor, at: time.Instant)
     store.add_all(@m.series, samples: samples, at: at)
     registry.record_samples(@m.registry, samples: samples)
     judge(@m, at: at, parent: parent)
+    sound.tidy(@m.sound)
     registry.count(@m.registry, name: registry.TICKS, labels: [])
     m.collections @ m.collections + 1
 
@@ -373,6 +411,9 @@ function judge(@m: Monitor, at: time.Instant, parent: tracing.SpanContext)
                 m.notify_failures @ m.notify_failures + 1
                 note(@m, at: at, level: .error, source: "notify", text: f"{t.name} {notify.state_word(t)}: {outcome}")
 
+        sound.chime(@m.sound, t: t)
+        system_log.file(@m.system_log, t: t)
+
     _ = metrics.set(
         @m.registry,
         name: registry.ALERTS,
@@ -408,12 +449,14 @@ function send_telemetry(@m: Monitor, at: time.Instant) -> export.Sent
     return sent
 
 # Stops every service, sends the telemetry a last time, and closes every
-# part: what the monitor does on its way out. Answers what the last export
-# sent.
+# part, the chimes still playing waited for: what the monitor does on its
+# way out, its service manager told it stops first and that it stopped last.
+# Answers what the last export sent.
 #
 # - `m`: the monitor.
 # - `at`: when, on its clock.
 function stop(@m: Monitor, at: time.Instant) -> export.Sent
+    manager.stopping(m.manager)
     note_services(@m, at: at, happened: stopping.stop_all(@m.sup, at: at))
     note(@m, at: at, level: .info, source: "monitor", text: "stopped")
     sent = send_telemetry(@m, at: at)
@@ -421,6 +464,8 @@ function stop(@m: Monitor, at: time.Instant) -> export.Sent
     files.close_all(@m.files)
     sensor.close(@m.sensor)
     server.close(@m.control)
+    sound.close(@m.sound)
     errors.ignore(events.close(@m.journal))
     errors.ignore(poll.close(@m.set))
+    manager.end(@m.manager, code: 0)
     return sent

@@ -1,6 +1,7 @@
 # The configuration file read: TOML, its tables `[logs]`, `[export]`,
-# `[dashboard]` and `[sensor]` and its arrays of tables `[[service]]`,
-# `[[watch]]` and `[[rule]]`, into `settings.Config`. Everything is checked
+# `[dashboard]`, `[sensor]` and `[sound]` and its arrays of tables
+# `[[service]]`, `[[watch]]` and `[[rule]]`, into `settings.Config`, with
+# `system_log` the name the alerts are filed under. Everything is checked
 # here, once, so a monitor never starts on a file it would misread later: a
 # key the file does not know (a typo is refused, never ignored), a value of
 # the wrong kind, a duration or a size that does not read, a name used
@@ -11,6 +12,11 @@
 #     name = "edge-01"
 #     interval = "15s"
 #     control = "/run/monitor/control.sock"
+#     system_log = "monitor-edge"
+#
+#     [sound]
+#     chimes = "/var/lib/monitor/chimes"
+#     severities = ["critical", "warning"]
 #
 #     [[service]]
 #     name = "db"
@@ -25,6 +31,7 @@
 #     severity = "critical"
 
 use <rebel>/numbers
+use <rebel>/syslog
 use <rebel>/time
 use <rebel>/toml
 
@@ -42,6 +49,8 @@ constant TOP_KEYS: [str]
         "host"
         "exact_figures"
         "notify"
+        "system_log"
+        "sound"
         "logs"
         "export"
         "dashboard"
@@ -66,6 +75,14 @@ constant DASHBOARD_KEYS: [str]
 # The keys of `[sensor]`.
 constant SENSOR_KEYS: [str]
     ["name", "port", "baud", "query", "unit", "timeout", "low", "high"]
+
+# The keys of `[sound]`.
+constant SOUND_KEYS: [str]
+    ["chimes", "device", "severities", "volume"]
+
+# The severities a rule takes, each a chime of its own.
+constant SEVERITIES: [str]
+    ["critical", "warning", "info"]
 
 # The keys of a `[[service]]`.
 constant SERVICE_KEYS: [str]
@@ -137,12 +154,36 @@ function parse(text: str) -> settings.Config?
     host = bool_at(top, key: "host", absent: true)?
     exact = bool_at(top, key: "exact_figures", absent: true)?
     notify = texts_at(top, key: "notify")?
+    system_log = text_at(top, key: "system_log", absent: "")?
+
+    if system_log != "" && !syslog.is_name(system_log)
+        return fail(
+            code: "invalid",
+            msg: f"the file: `system_log` is 1 to {syslog.NAME_MOST} ASCII letters, digits, ., _ and -, the name the system's log files the alerts under"
+        )
+    sound = sound_of(top)?
     logs = logs_of(top)?
     export = export_of(top)?
     dashboard = dashboard_of(top)?
     sensor = sensor_of(top)?
     return ok(
-        settings.Config(name: name, interval: interval, control: control, host: host, exact_figures: exact, logs: logs, export: export, dashboard: dashboard, notify: notify, services: services, watches: watches, sensor: sensor, rules: rule_specs)
+        settings.Config(
+            name: name,
+            interval: interval,
+            control: control,
+            host: host,
+            exact_figures: exact,
+            logs: logs,
+            export: export,
+            dashboard: dashboard,
+            notify: notify,
+            sound: sound,
+            system_log: system_log,
+            services: services,
+            watches: watches,
+            sensor: sensor,
+            rules: rule_specs
+        )
     )
 
 # `v` as a table standing at `where`. Fails `invalid` where it is another
@@ -365,7 +406,19 @@ function services_of(top: Table) -> [settings.ServiceSpec]?
         if stop_line != "" && input == .none
             return fail(code: "invalid", msg: f"{t.where}: a `stop_line` is written to a pipe, so its `input` is pipe")
         specs @ specs.push(
-            settings.ServiceSpec(name: text_at(t, key: "name", absent: "")?, command: command, depends_on: texts_at(t, key: "depends_on")?, restart: restart, backoff: span_at(t, key: "backoff", absent: "1s")?, backoff_most: span_at(t, key: "backoff_most", absent: "5m")?, max_failures: int_at(t, key: "max_failures", absent: 0)?, memory_limit: size_at(t, key: "memory_limit", absent: 0)?, input: input, stop_line: stop_line, stop_grace: span_at(t, key: "stop_grace", absent: "10s")?)
+            settings.ServiceSpec(
+                name: text_at(t, key: "name", absent: "")?,
+                command: command,
+                depends_on: texts_at(t, key: "depends_on")?,
+                restart: restart,
+                backoff: span_at(t, key: "backoff", absent: "1s")?,
+                backoff_most: span_at(t, key: "backoff_most", absent: "5m")?,
+                max_failures: int_at(t, key: "max_failures", absent: 0)?,
+                memory_limit: size_at(t, key: "memory_limit", absent: 0)?,
+                input: input,
+                stop_line: stop_line,
+                stop_grace: span_at(t, key: "stop_grace", absent: "10s")?
+            )
         )
 
     return ok(specs)
@@ -383,7 +436,11 @@ function watches_of(top: Table) -> [settings.WatchSpec]?
         if path == ""
             return fail(code: "invalid", msg: f"{t.where}: `path` names the file or the folder")
         specs @ specs.push(
-            settings.WatchSpec(name: text_at(t, key: "name", absent: "")?, path: path, tree: bool_at(t, key: "tree", absent: false)?)
+            settings.WatchSpec(
+                name: text_at(t, key: "name", absent: "")?,
+                path: path,
+                tree: bool_at(t, key: "tree", absent: false)?
+            )
         )
 
     return ok(specs)
@@ -397,7 +454,13 @@ function rules_of(top: Table) -> [settings.RuleSpec]?
     for t in tables_at(top, key: "rule", what: "rule")?
         known(t, allowed: RULE_KEYS)?
         specs @ specs.push(
-            settings.RuleSpec(name: text_at(t, key: "name", absent: "")?, when: text_at(t, key: "when", absent: "")?, hold: span_at(t, key: "for", absent: "0s")?, severity: text_at(t, key: "severity", absent: "warning")?, summary: text_at(t, key: "summary", absent: "")?)
+            settings.RuleSpec(
+                name: text_at(t, key: "name", absent: "")?,
+                when: text_at(t, key: "when", absent: "")?,
+                hold: span_at(t, key: "for", absent: "0s")?,
+                severity: text_at(t, key: "severity", absent: "warning")?,
+                summary: text_at(t, key: "summary", absent: "")?
+            )
         )
 
     return ok(specs)
@@ -409,7 +472,13 @@ function logs_of(top: Table) -> settings.Logs?
     t = sub_table(top, key: "logs")?
     known(t, allowed: LOGS_KEYS)?
     return ok(
-        settings.Logs(dir: text_at(t, key: "dir", absent: "logs")?, max_bytes: size_at(t, key: "max_bytes", absent: 1_048_576)?, keep: int_at(t, key: "keep", absent: 5)?, daily: bool_at(t, key: "daily", absent: true)?, compress: bool_at(t, key: "compress", absent: true)?)
+        settings.Logs(
+            dir: text_at(t, key: "dir", absent: "logs")?,
+            max_bytes: size_at(t, key: "max_bytes", absent: 1_048_576)?,
+            keep: int_at(t, key: "keep", absent: 5)?,
+            daily: bool_at(t, key: "daily", absent: true)?,
+            compress: bool_at(t, key: "compress", absent: true)?
+        )
     )
 
 # The `[export]` table.
@@ -423,7 +492,11 @@ function export_of(top: Table) -> settings.Export?
     if every.nanoseconds <= 0
         return fail(code: "invalid", msg: "[export]: `every` is longer than zero")
     return ok(
-        settings.Export(otlp: text_at(t, key: "otlp", absent: "")?, every: every, gzip: bool_at(t, key: "gzip", absent: false)?)
+        settings.Export(
+            otlp: text_at(t, key: "otlp", absent: "")?,
+            every: every,
+            gzip: bool_at(t, key: "gzip", absent: false)?
+        )
     )
 
 # The `[dashboard]` table.
@@ -437,6 +510,54 @@ function dashboard_of(top: Table) -> settings.Dashboard?
     if history < 1
         return fail(code: "invalid", msg: "[dashboard]: `history` is 1 or more")
     return ok(settings.Dashboard(history: history))
+
+# The `[sound]` table; `settings.no_sound()` where there is none.
+#
+# - `top`: the file's table.
+function sound_of(top: Table) -> settings.Sound?
+    t = sub_table(top, key: "sound")?
+
+    if t.members.len() == 0
+        return ok(settings.no_sound())
+    known(t, allowed: SOUND_KEYS)?
+    plain = settings.no_sound()
+    chimes = text_at(t, key: "chimes", absent: "")?
+    device = text_at(t, key: "device", absent: plain.device)?
+
+    if chimes == "" || device == ""
+        return fail(
+            code: "invalid",
+            msg: "[sound]: it has `chimes`, the folder of the chime files, and a `device` that is not empty"
+        )
+
+    severities = if t.members["severities"].is_err()
+        plain.severities
+    else
+        texts_at(t, key: "severities")?
+
+    for s in severities
+        if !is_one_of(s, among: SEVERITIES)
+            return fail(
+                code: "invalid",
+                msg: f"[sound]: `severities` holds \"{s}\", where {SEVERITIES.join(", ")} are taken"
+            )
+
+    volume = float_at(t, key: "volume", absent: plain.volume)?
+
+    if !(volume >= 0.0 && volume <= 1.0)
+        return fail(code: "invalid", msg: "[sound]: `volume` is 0 to 1")
+    return ok(settings.Sound(chimes: chimes, device: device, severities: severities, volume: volume))
+
+# Whether `word` is one of `among`.
+#
+# - `word`: the word.
+# - `among`: the words taken.
+function is_one_of(word: str, among: [str]) -> bool
+    for a in among
+        if a == word
+            return true
+
+    return false
 
 # The `[sensor]` table; `settings.no_sensor()` where there is none.
 #
@@ -458,7 +579,16 @@ function sensor_of(top: Table) -> settings.SensorSpec?
     if !(low < high)
         return fail(code: "invalid", msg: "[sensor]: `low` is below `high`")
     return ok(
-        settings.SensorSpec(name: name, port: port, baud: int_at(t, key: "baud", absent: 9600)?, query: text_at(t, key: "query", absent: "")?, unit: text_at(t, key: "unit", absent: "")?, timeout: span_at(t, key: "timeout", absent: "500ms")?, low: low, high: high)
+        settings.SensorSpec(
+            name: name,
+            port: port,
+            baud: int_at(t, key: "baud", absent: 9600)?,
+            query: text_at(t, key: "query", absent: "")?,
+            unit: text_at(t, key: "unit", absent: "")?,
+            timeout: span_at(t, key: "timeout", absent: "500ms")?,
+            low: low,
+            high: high
+        )
     )
 
 # A small file every test reads, changed by each to show one refusal.
@@ -487,6 +617,15 @@ test "parse: a dependency on nothing, a rule that does not read, a stop line wit
     assert parse("name = \"a\"\n[[service]]\nname = \"x\"\ncommand = [\"x\"]\ndepends_on = [\"y\"]\n").is_err()
     assert parse("name = \"a\"\n[[rule]]\nname = \"r\"\nwhen = \"avg(t) > 1\"\n").is_err()
     assert parse("name = \"a\"\n[[service]]\nname = \"x\"\ncommand = [\"x\"]\nstop_line = \"stop\"\n").is_err()
+
+test "parse: the chimes and the system's log, their defaults, and a severity no rule takes"
+    c = parse("name = \"a\"\nsystem_log = \"monitor-a\"\n[sound]\nchimes = \"/var/lib/chimes\"\nvolume = 0.25\n").must()
+    assert c.system_log == "monitor-a" && c.sound.chimes == "/var/lib/chimes" && c.sound.device == "default"
+    assert c.sound.severities == ["critical"] && c.sound.volume == 0.25
+    assert parse("name = \"a\"\n").must().sound.chimes == ""
+    assert parse("name = \"a\"\n[sound]\nchimes = \"c\"\nseverities = [\"loud\"]\n").is_err()
+    assert parse("name = \"a\"\n[sound]\nchimes = \"c\"\nvolume = 2\n").is_err()
+    assert parse("name = \"a\"\nsystem_log = \"my log\"\n").is_err()
 
 test "parse: a sensor, and one whose span of values is empty"
     c = parse("name = \"a\"\n[sensor]\nname = \"t\"\nport = \"/dev/ttyUSB0\"\nquery = \"T?\"\nhigh = 60\n").must()
