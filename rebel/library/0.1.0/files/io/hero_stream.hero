@@ -367,14 +367,27 @@ function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
 
 ## Tests
 
+# Every test that makes a folder takes its answers first, removes the folder,
+# and only then asserts them (task 3128): a failing assert leaves nothing
+# under `build/`. A stream that did not open is `nullptr`, which every call of
+# the layer refuses with `HERO_STREAM_NOT_OPEN` (the first test below), so the
+# calls through it are made all the same and the opening is asserted after
+# the removal.
+
 # The folder a test works in, made new under `build/` of the folder the tests
-# run from. Its name holds this process's number and the test's own word, so
-# no two tests and no two runs share one.
+# run from: `build/rebel-fs-<number>-hero_stream-<name>`, the number this
+# process's, so no two tests and no two runs share one. It takes the form
+# `fs/internal/fixture.hero`'s `named` writes and its `sweep` reads,
+# `rebel-fs-`, the process's number and `-`, so a folder a process that has
+# ended left, stopped by an abort or a signal before its removal, is removed
+# by that sweep at the next run of a test of `fs`, `fs/acl` or `fs/xattr` in
+# the same folder (task 3128). A floor of `io` may not use `fs`, so the form
+# is written here and no sweep is.
 #
 # - `name`: the test's own word, which names the folder with this process's
-#   id.
+#   number.
 function scratch(name: str) -> str
-    folder = f"build/rebel-hero_stream-{hero_os_pid()}-{name}"
+    folder = f"build/rebel-fs-{hero_os_pid()}-hero_stream-{name}"
     _ = hero_fs_mkdir_all(folder.cstr())
     return folder
 
@@ -411,73 +424,112 @@ test "an empty buffer: a read of no bytes is refused, since its 0 would read as 
     folder = scratch("empty")
     path = folder + "/empty.bin"
     out @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
-    assert out != nullptr
+    out_opened = out != nullptr
     nothing: [u8] @= []
-    assert write(out, @nothing, n: 0) == 0
-    assert last_error() == HERO_STREAM_OK
-    assert close(@out) == 0
+    wrote = write(out, @nothing, n: 0)
+    wrote_error = last_error()
+    out_closed = close(@out)
     back @= open(path, access: HERO_STREAM_ACCESS_READ, perm: 0)
-    assert back != nullptr
-    assert read(back, @nothing, n: 0) == -1
-    assert last_error() == HERO_STREAM_INVALID
-    assert last_os_error() == 0
-    assert close(@back) == 0
+    back_opened = back != nullptr
+    refused = read(back, @nothing, n: 0)
+    refused_error = last_error()
+    refused_os = last_os_error()
+    back_closed = close(@back)
     assert cleared(folder)
+    assert out_opened
+    assert wrote == 0
+    assert wrote_error == HERO_STREAM_OK
+    assert out_closed == 0
+    assert back_opened
+    assert refused == -1
+    assert refused_error == HERO_STREAM_INVALID
+    assert refused_os == 0
+    assert back_closed == 0
 
 test "a path that is not there: nullptr with HERO_STREAM_NOT_FOUND and the system's own number"
     folder = scratch("absent")
     missing = open(folder + "/nobody.txt", access: HERO_STREAM_ACCESS_READ, perm: 0)
-    assert missing == nullptr
-    assert last_error() == HERO_STREAM_NOT_FOUND
-    assert last_os_error() != 0
+    missing_error = last_error()
+    missing_os = last_os_error()
     both = open(folder + "/nobody.txt", access: HERO_STREAM_ACCESS_READ_WRITE, perm: 0)
-    assert both == nullptr
-    assert last_error() == HERO_STREAM_NOT_FOUND
+    both_error = last_error()
     deeper = open(folder + "/no-folder/new.txt", access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
-    assert deeper == nullptr
-    assert last_error() == HERO_STREAM_NOT_FOUND
+    deeper_error = last_error()
     assert cleared(folder)
+    assert missing == nullptr
+    assert missing_error == HERO_STREAM_NOT_FOUND
+    assert missing_os != 0
+    assert both == nullptr
+    assert both_error == HERO_STREAM_NOT_FOUND
+    assert deeper == nullptr
+    assert deeper_error == HERO_STREAM_NOT_FOUND
 
 test "create-only on a file that exists: HERO_STREAM_EXISTS, and the file is left as it was"
     folder = scratch("exists")
     path = folder + "/once.txt"
     first @= open(path, access: HERO_STREAM_ACCESS_CREATE, perm: 0o644)
-    assert first != nullptr
+    first_opened = first != nullptr
     kept: [u8] @= [107, 101, 112, 116]
-    assert write(first, @kept, n: 4) == 4
-    assert close(@first) == 0
+    wrote = write(first, @kept, n: 4)
+    first_closed = close(@first)
     second = open(path, access: HERO_STREAM_ACCESS_CREATE, perm: 0o644)
-    assert second == nullptr
-    assert last_error() == HERO_STREAM_EXISTS
-    assert read_file(path).must() == "kept"
+    second_error = last_error()
+    back = read_file(path)
     assert cleared(folder)
+    assert first_opened
+    assert wrote == 4
+    assert first_closed == 0
+    assert second == nullptr
+    assert second_error == HERO_STREAM_EXISTS
+    assert back.must() == "kept"
 
 test "what the layer refuses before any call: an access, a permission, a standard stream and a place to seek from that are none"
     folder = scratch("refused")
     path = folder + "/refused.txt"
-    assert open(path, access: 0, perm: 0o644) == nullptr
-    assert last_error() == HERO_STREAM_INVALID
-    assert open(path, access: 6, perm: 0o644) == nullptr
-    assert last_error() == HERO_STREAM_INVALID
-    assert open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o1000) == nullptr
-    assert last_error() == HERO_STREAM_INVALID
-    assert open(path, access: HERO_STREAM_ACCESS_WRITE, perm: -1) == nullptr
-    assert last_error() == HERO_STREAM_INVALID
-    assert last_os_error() == 0
-    assert std(3) == nullptr
-    assert last_error() == HERO_STREAM_INVALID
-    assert std(-1) == nullptr
-    assert last_error() == HERO_STREAM_INVALID
+    no_access = open(path, access: 0, perm: 0o644)
+    no_access_error = last_error()
+    past_accesses = open(path, access: 6, perm: 0o644)
+    past_accesses_error = last_error()
+    wide = open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o1000)
+    wide_error = last_error()
+    negative = open(path, access: HERO_STREAM_ACCESS_WRITE, perm: -1)
+    negative_error = last_error()
+    negative_os = last_os_error()
+    fourth = std(3)
+    fourth_error = last_error()
+    below = std(-1)
+    below_error = last_error()
     file @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
-    assert file != nullptr
-    assert seek(file, offset: 0, from: 3) == -1
-    assert last_error() == HERO_STREAM_INVALID
-    assert seek(file, offset: -1, from: HERO_STREAM_FROM_START) == -1
-    assert last_error() == HERO_STREAM_INVALID
-    assert truncate(file, to: -1) == -1
-    assert last_error() == HERO_STREAM_INVALID
-    assert close(@file) == 0
+    file_opened = file != nullptr
+    from_none = seek(file, offset: 0, from: 3)
+    from_none_error = last_error()
+    before_start = seek(file, offset: -1, from: HERO_STREAM_FROM_START)
+    before_start_error = last_error()
+    cut = truncate(file, to: -1)
+    cut_error = last_error()
+    file_closed = close(@file)
     assert cleared(folder)
+    assert no_access == nullptr
+    assert no_access_error == HERO_STREAM_INVALID
+    assert past_accesses == nullptr
+    assert past_accesses_error == HERO_STREAM_INVALID
+    assert wide == nullptr
+    assert wide_error == HERO_STREAM_INVALID
+    assert negative == nullptr
+    assert negative_error == HERO_STREAM_INVALID
+    assert negative_os == 0
+    assert fourth == nullptr
+    assert fourth_error == HERO_STREAM_INVALID
+    assert below == nullptr
+    assert below_error == HERO_STREAM_INVALID
+    assert file_opened
+    assert from_none == -1
+    assert from_none_error == HERO_STREAM_INVALID
+    assert before_start == -1
+    assert before_start_error == HERO_STREAM_INVALID
+    assert cut == -1
+    assert cut_error == HERO_STREAM_INVALID
+    assert file_closed == 0
 
 test "seek on a pipe: HERO_STREAM_NOT_SEEKABLE, as its size and its cutting are, and its sync HERO_STREAM_UNSUPPORTED"
     reader: Stream @= nullptr
@@ -503,45 +555,69 @@ test "a round trip through a file: written, closed, read back whole, then the en
     folder = scratch("round")
     path = folder + "/round.bin"
     out @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
-    assert out != nullptr
-    assert kind(out) == HERO_STREAM_KIND_FILE
-    assert is_terminal(out) == 0
+    out_opened = out != nullptr
+    out_kind = kind(out)
+    out_terminal = is_terminal(out)
     hello: [u8] @= [104, 101, 108, 108, 111]
-    assert write(out, @hello, n: 5) == 5
-    assert hello == [104, 101, 108, 108, 111]
-    assert sync(out) == 0
-    assert size(out) == 5
-    assert close(@out) == 0
+    wrote = write(out, @hello, n: 5)
+    synced = sync(out)
+    sized = size(out)
+    out_closed = close(@out)
     back @= open(path, access: HERO_STREAM_ACCESS_READ, perm: 0)
-    assert back != nullptr
+    back_opened = back != nullptr
     heard: [u8] @= []
-    assert read(back, @heard, n: 16) == 5
-    assert heard.len() == 16
-    assert heard.slice(from: 0, to: 5) == [104, 101, 108, 108, 111]
-    assert read(back, @heard, n: 16) == 0
-    assert last_error() == HERO_STREAM_OK
-    assert read(back, @heard, n: 16) == 0
-    assert close(@back) == 0
+    got = read(back, @heard, n: 16)
+    first_heard = heard
+    at_end = read(back, @heard, n: 16)
+    at_end_error = last_error()
+    again = read(back, @heard, n: 16)
+    back_closed = close(@back)
     assert cleared(folder)
+    assert out_opened
+    assert out_kind == HERO_STREAM_KIND_FILE
+    assert out_terminal == 0
+    assert wrote == 5
+    assert hello == [104, 101, 108, 108, 111]
+    assert synced == 0
+    assert sized == 5
+    assert out_closed == 0
+    assert back_opened
+    assert got == 5
+    assert first_heard.len() == 16
+    assert first_heard.slice(from: 0, to: 5) == [104, 101, 108, 108, 111]
+    assert at_end == 0
+    assert at_end_error == HERO_STREAM_OK
+    assert again == 0
+    assert back_closed == 0
 
 test "a short buffer: a read answers no more than it was given room for, and the next begins where it stopped"
     folder = scratch("short")
     path = folder + "/short.bin"
     out @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
     seven: [u8] @= [1, 2, 3, 4, 5, 6, 7]
-    assert write(out, @seven, n: 7) == 7
-    assert close(@out) == 0
+    wrote = write(out, @seven, n: 7)
+    out_closed = close(@out)
     back @= open(path, access: HERO_STREAM_ACCESS_READ, perm: 0)
     part: [u8] @= []
-    assert read(back, @part, n: 3) == 3
-    assert part == [1, 2, 3]
-    assert read(back, @part, n: 3) == 3
-    assert part == [4, 5, 6]
-    assert read(back, @part, n: 3) == 1
-    assert part[0] == 7
-    assert read(back, @part, n: 3) == 0
-    assert close(@back) == 0
+    first = read(back, @part, n: 3)
+    first_part = part
+    second = read(back, @part, n: 3)
+    second_part = part
+    third = read(back, @part, n: 3)
+    third_part = part
+    at_end = read(back, @part, n: 3)
+    back_closed = close(@back)
     assert cleared(folder)
+    assert wrote == 7
+    assert out_closed == 0
+    assert first == 3
+    assert first_part == [1, 2, 3]
+    assert second == 3
+    assert second_part == [4, 5, 6]
+    assert third == 1
+    assert third_part[0] == 7
+    assert at_end == 0
+    assert back_closed == 0
 
 test "a pipe written and read: the bytes in order, 0 once the writer is closed and they are read"
     reader: Stream @= nullptr
@@ -592,100 +668,155 @@ test "a file opened one way refuses the other: HERO_STREAM_DENIED for a read, a 
     path = folder + "/oneway.bin"
     out @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
     bytes: [u8] @= [1, 2, 3]
-    assert write(out, @bytes, n: 3) == 3
-    assert read(out, @bytes, n: 3) == -1
-    assert last_error() == HERO_STREAM_DENIED
-    assert close(@out) == 0
+    wrote = write(out, @bytes, n: 3)
+    read_out = read(out, @bytes, n: 3)
+    read_out_error = last_error()
+    out_closed = close(@out)
     back @= open(path, access: HERO_STREAM_ACCESS_READ, perm: 0)
-    assert write(back, @bytes, n: 3) == -1
-    assert last_error() == HERO_STREAM_DENIED
-    assert sync(back) == -1
-    assert last_error() == HERO_STREAM_DENIED
-    assert truncate(back, to: 0) == -1
-    assert last_error() == HERO_STREAM_DENIED
-    assert size(back) == 3
-    assert close(@back) == 0
+    wrote_back = write(back, @bytes, n: 3)
+    wrote_back_error = last_error()
+    synced = sync(back)
+    synced_error = last_error()
+    cut = truncate(back, to: 0)
+    cut_error = last_error()
+    sized = size(back)
+    back_closed = close(@back)
     assert cleared(folder)
+    assert wrote == 3
+    assert read_out == -1
+    assert read_out_error == HERO_STREAM_DENIED
+    assert out_closed == 0
+    assert wrote_back == -1
+    assert wrote_back_error == HERO_STREAM_DENIED
+    assert synced == -1
+    assert synced_error == HERO_STREAM_DENIED
+    assert cut == -1
+    assert cut_error == HERO_STREAM_DENIED
+    assert sized == 3
+    assert back_closed == 0
 
 test "positions: seek answers where the stream stands, a read begins there, and truncate cuts and grows without moving it"
     folder = scratch("seek")
     path = folder + "/seek.bin"
     out @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
     ten: [u8] @= [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-    assert write(out, @ten, n: 10) == 10
-    assert close(@out) == 0
+    wrote = write(out, @ten, n: 10)
+    out_closed = close(@out)
     both @= open(path, access: HERO_STREAM_ACCESS_READ_WRITE, perm: 0)
-    assert both != nullptr
-    assert size(both) == 10
-    assert seek(both, offset: 4, from: HERO_STREAM_FROM_START) == 4
+    both_opened = both != nullptr
+    sized = size(both)
+    to_four = seek(both, offset: 4, from: HERO_STREAM_FROM_START)
     two: [u8] @= []
-    assert read(both, @two, n: 2) == 2
-    assert two == [4, 5]
-    assert seek(both, offset: 0, from: HERO_STREAM_FROM_CURRENT) == 6
-    assert seek(both, offset: -1, from: HERO_STREAM_FROM_END) == 9
-    assert read(both, @two, n: 2) == 1
-    assert two[0] == 9
-    assert seek(both, offset: 6, from: HERO_STREAM_FROM_START) == 6
-    assert truncate(both, to: 3) == 0
-    assert size(both) == 3
-    assert seek(both, offset: 0, from: HERO_STREAM_FROM_CURRENT) == 6
-    assert truncate(both, to: 8) == 0
-    assert size(both) == 8
-    assert seek(both, offset: 20, from: HERO_STREAM_FROM_START) == 20
-    assert read(both, @two, n: 2) == 0
-    assert close(@both) == 0
+    read_two = read(both, @two, n: 2)
+    first_two = two
+    at_six = seek(both, offset: 0, from: HERO_STREAM_FROM_CURRENT)
+    to_nine = seek(both, offset: -1, from: HERO_STREAM_FROM_END)
+    read_last = read(both, @two, n: 2)
+    last_two = two
+    back_to_six = seek(both, offset: 6, from: HERO_STREAM_FROM_START)
+    cut = truncate(both, to: 3)
+    cut_size = size(both)
+    still_six = seek(both, offset: 0, from: HERO_STREAM_FROM_CURRENT)
+    grown = truncate(both, to: 8)
+    grown_size = size(both)
+    past = seek(both, offset: 20, from: HERO_STREAM_FROM_START)
+    read_past = read(both, @two, n: 2)
+    both_closed = close(@both)
     assert cleared(folder)
+    assert wrote == 10
+    assert out_closed == 0
+    assert both_opened
+    assert sized == 10
+    assert to_four == 4
+    assert read_two == 2
+    assert first_two == [4, 5]
+    assert at_six == 6
+    assert to_nine == 9
+    assert read_last == 1
+    assert last_two[0] == 9
+    assert back_to_six == 6
+    assert cut == 0
+    assert cut_size == 3
+    assert still_six == 6
+    assert grown == 0
+    assert grown_size == 8
+    assert past == 20
+    assert read_past == 0
+    assert both_closed == 0
 
 test "append writes at the end wherever a seek left the position, keeps what was there, and refuses to be cut"
     folder = scratch("append")
     path = folder + "/log.txt"
     first @= open(path, access: HERO_STREAM_ACCESS_APPEND, perm: 0o644)
-    assert first != nullptr
+    first_opened = first != nullptr
     one: [u8] @= [111, 110, 101]
-    assert write(first, @one, n: 3) == 3
-    assert close(@first) == 0
+    wrote_one = write(first, @one, n: 3)
+    first_closed = close(@first)
     again @= open(path, access: HERO_STREAM_ACCESS_APPEND, perm: 0o644)
-    assert seek(again, offset: 0, from: HERO_STREAM_FROM_START) == 0
+    to_start = seek(again, offset: 0, from: HERO_STREAM_FROM_START)
     two: [u8] @= [116, 119, 111]
-    assert write(again, @two, n: 3) == 3
-    assert truncate(again, to: 0) == -1
-    assert last_error() == HERO_STREAM_DENIED
-    assert close(@again) == 0
-    assert read_file(path).must() == "onetwo"
+    wrote_two = write(again, @two, n: 3)
+    cut = truncate(again, to: 0)
+    cut_error = last_error()
+    again_closed = close(@again)
+    text = read_file(path)
     assert cleared(folder)
+    assert first_opened
+    assert wrote_one == 3
+    assert first_closed == 0
+    assert to_start == 0
+    assert wrote_two == 3
+    assert cut == -1
+    assert cut_error == HERO_STREAM_DENIED
+    assert again_closed == 0
+    assert text.must() == "onetwo"
 
 test "write empties a file that was there, and read-write leaves it whole"
     folder = scratch("empties")
     path = folder + "/full.txt"
-    assert !write_file(path: path, text: "a long line that was there").is_err()
+    written = write_file(path: path, text: "a long line that was there")
     both @= open(path, access: HERO_STREAM_ACCESS_READ_WRITE, perm: 0)
-    assert size(both) == 26
-    assert close(@both) == 0
+    whole = size(both)
+    both_closed = close(@both)
     out @= open(path, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
-    assert size(out) == 0
+    emptied = size(out)
     new: [u8] @= [110, 101, 119]
-    assert write(out, @new, n: 3) == 3
-    assert close(@out) == 0
-    assert read_file(path).must() == "new"
+    wrote = write(out, @new, n: 3)
+    out_closed = close(@out)
+    text = read_file(path)
     assert cleared(folder)
+    assert !written.is_err()
+    assert whole == 26
+    assert both_closed == 0
+    assert emptied == 0
+    assert wrote == 3
+    assert out_closed == 0
+    assert text.must() == "new"
 
 test "a folder is no stream: HERO_STREAM_IS_A_DIRECTORY to read it and to write it"
     folder = scratch("folder")
-    assert open(folder, access: HERO_STREAM_ACCESS_READ, perm: 0) == nullptr
-    assert last_error() == HERO_STREAM_IS_A_DIRECTORY
-    assert open(folder, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644) == nullptr
-    assert last_error() == HERO_STREAM_IS_A_DIRECTORY
+    to_read = open(folder, access: HERO_STREAM_ACCESS_READ, perm: 0)
+    to_read_error = last_error()
+    to_write = open(folder, access: HERO_STREAM_ACCESS_WRITE, perm: 0o644)
+    to_write_error = last_error()
     assert cleared(folder)
+    assert to_read == nullptr
+    assert to_read_error == HERO_STREAM_IS_A_DIRECTORY
+    assert to_write == nullptr
+    assert to_write_error == HERO_STREAM_IS_A_DIRECTORY
 
 # POSIX says a file stands where a folder must; Windows says only that the
 # path leads nowhere, so either kind is the answer here.
 test "a file on the path's way: nullptr, HERO_STREAM_NOT_A_DIRECTORY or, on Windows, HERO_STREAM_NOT_FOUND"
     folder = scratch("way")
     path = folder + "/plain.txt"
-    assert !write_file(path: path, text: "plain").is_err()
-    assert open(path + "/below.txt", access: HERO_STREAM_ACCESS_READ, perm: 0) == nullptr
-    assert last_error() == HERO_STREAM_NOT_A_DIRECTORY || last_error() == HERO_STREAM_NOT_FOUND
+    written = write_file(path: path, text: "plain")
+    below = open(path + "/below.txt", access: HERO_STREAM_ACCESS_READ, perm: 0)
+    below_error = last_error()
     assert cleared(folder)
+    assert !written.is_err()
+    assert below == nullptr
+    assert below_error == HERO_STREAM_NOT_A_DIRECTORY || below_error == HERO_STREAM_NOT_FOUND
 
 test "the process's own streams: the same borrowed handle at every call, each of a kind, and a write of nothing answers 0"
     out = std(HERO_STREAM_STD_OUT)
@@ -705,11 +836,14 @@ test "the process's own streams: the same borrowed handle at every call, each of
 test "a read asked for far more than there is answers what there is"
     folder = scratch("large")
     path = folder + "/small.bin"
-    assert !write_file(path: path, text: "abc").is_err()
+    written = write_file(path: path, text: "abc")
     back @= open(path, access: HERO_STREAM_ACCESS_READ, perm: 0)
     wide: [u8] @= []
-    assert read(back, @wide, n: 1_000_000) == 3
+    got = read(back, @wide, n: 1_000_000)
+    back_closed = close(@back)
+    assert cleared(folder)
+    assert !written.is_err()
+    assert got == 3
     assert wide.len() == 1_000_000
     assert wide[0] == 97 && wide[2] == 99 && wide[3] == 0
-    assert close(@back) == 0
-    assert cleared(folder)
+    assert back_closed == 0

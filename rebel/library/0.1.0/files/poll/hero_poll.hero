@@ -707,23 +707,39 @@ test "a pipe's reading end is told READ once a byte is written, and its writing 
     assert hero_stream.close(@reader) == 0
     assert hero_stream.close(@writer) == 0
 
+# The file's answers are taken while its folder stands and asserted once the
+# folder is removed (task 3128). A file that did not open is `nullptr`, and a
+# set that was not made is too: each call through either answers -1 without
+# reaching it. The wait with no limit is asked only where the file is in the
+# set, since on a set holding nothing it would wait for ever.
 test "a regular file is ready at every wait, for what it was added with, and no stream is not open"
     folder = hero_stream.scratch("poll-file")
     file @= hero_stream.open(path: folder + "/f", access: hero_stream.HERO_STREAM_ACCESS_CREATE, perm: 420)
-    assert file != nullptr
+    file_opened = file != nullptr
     set @= make(4)
     key = add_stream(set, s: file, interest: HERO_POLL_READ | HERO_POLL_WRITE)
-    assert key > 0
     events: [i64] @= [0, 0, 0]
-    assert wait(set, limit_ns: 0, @events, n: 3) == 1
-    assert events[0] == key
-    assert events[1] == HERO_POLL_READ | HERO_POLL_WRITE
-    assert wait(set, limit_ns: -1, @events, n: 3) == 1
-    assert hero_stream.close(@file) == 0
-    assert add_stream(set, s: nullptr, interest: HERO_POLL_READ) == -1
-    assert last_error() == HERO_POLL_NOT_OPEN
-    assert close(@set) == 0
+    ready = wait(set, limit_ns: 0, @events, n: 3)
+    told = events
+    again: i64 @= -1
+
+    if key > 0
+        again @ wait(set, limit_ns: -1, @events, n: 3)
+    file_closed = hero_stream.close(@file)
+    no_stream = add_stream(set, s: nullptr, interest: HERO_POLL_READ)
+    no_stream_error = last_error()
+    set_closed = close(@set)
     assert hero_stream.cleared(folder)
+    assert file_opened
+    assert key > 0
+    assert ready == 1
+    assert told[0] == key
+    assert told[1] == HERO_POLL_READ | HERO_POLL_WRITE
+    assert again == 1
+    assert file_closed == 0
+    assert no_stream == -1
+    assert no_stream_error == HERO_POLL_NOT_OPEN
+    assert set_closed == 0
 
 test "a connection's stream is waited on as its socket, and a stream closed in the set is told READ and HANGUP-or-READ, its descriptor kept"
     set @= make(4)

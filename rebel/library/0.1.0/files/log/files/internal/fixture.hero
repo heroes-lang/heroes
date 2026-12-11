@@ -1,7 +1,13 @@
 # What the tests of `log/files` share: a folder of their own, a time from
-# its text, and a clock that reads one time.
+# its text, a stream closed already, and a clock that reads one time.
+#
+# A test takes its answers while its folder stands, removes the folder, and
+# only then asserts them (task 3128), so a failing assert leaves nothing
+# under `build/`. A time is read from its text before the folder is made,
+# since `at` aborts on a text that is no time.
 
 use fs
+use io
 use time
 
 # A new folder for one test under `build/`, which the tests run beside; the
@@ -14,6 +20,13 @@ function folder() -> str
 # - `s`: a time the test writes; one that is not RFC 3339 aborts the test.
 function at(s: str) -> time.Instant
     return time.parse(s, .rfc3339).must()
+
+# A stream closed already, through which every call answers `closed`: the
+# stream of the log a test stands in where an opening failed, so every line
+# written to it fails and nothing aborts while the folder stands; the test
+# asserts the opening itself after the removal.
+function shut() -> io.Stream
+    return io.of_handle(nullptr, name: "a log that did not open")
 
 # A clock that reads 2026-11-17T10:00:00Z at every call.
 function ten_o_clock() -> time.Instant?

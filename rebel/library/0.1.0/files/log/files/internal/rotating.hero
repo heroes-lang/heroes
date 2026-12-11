@@ -183,14 +183,29 @@ function old_paths(at: str) -> [str]?
 
 ## Tests
 
-# The names of the files in `dir`, sorted.
-function listed(dir: str) -> [str]
+# Every test that makes a folder takes its answers first, removes the folder,
+# and only then asserts them (task 3128): a failing assert or `.must()`
+# leaves nothing under `build/`. Its times are read before the folder is
+# made, since `fixture.at` aborts on a text that is no time.
+
+# The names of the files in `dir`, sorted. Fails as `fs.read_dir` fails,
+# asserted by the test once its folder is removed.
+function listed(dir: str) -> [str]?
     out: [str] @= []
 
-    for entry in fs.read_dir(dir).must()
+    for entry in fs.read_dir(dir)?
         out @ out.push(entry.name)
 
-    return out
+    return ok(out)
+
+# The file `found` holds, or, where it holds a failure, one whose stream is
+# `fixture.shut()`'s, closed already, so every write to it fails `closed`
+# and nothing aborts while the folder stands; the test asserts `found`
+# itself after the removal.
+#
+# - `found`: what `opened` answered.
+function opened_or_shut(found: Opened?) -> Opened
+    return found.default(Opened(stream: fixture.shut(), size: -1, written: time.Instant(unix_nanoseconds: 0)))
 
 test "parts_of: a folder, none, no extension, and a path ending in no name"
     assert parts_of("logs/app.log").must() == Parts(dir: "logs", stem: "app", ext: ".log")
@@ -204,66 +219,98 @@ test "parts_of: a folder, none, no extension, and a path ending in no name"
 test "opened: a file made with its folders, and one there kept and appended to"
     dir = fixture.folder()
     log_at = paths.join_all([dir, "a", "b", "app.log"])
-    first @= opened(log_at).must()
-    assert first.size == 0
-    assert !io.write_text(first.stream, "one\n").is_err()
-    assert !io.close(@first.stream).is_err()
-    second @= opened(log_at).must()
-    assert second.size == 4
-    assert !io.write_text(second.stream, "two\n").is_err()
-    assert !io.close(@second.stream).is_err()
-    assert read_file(log_at).must() == "one\ntwo\n"
+    found_first = opened(log_at)
+    first @= opened_or_shut(found_first)
+    wrote_first = io.write_text(first.stream, "one\n")
+    closed_first = io.close(@first.stream)
+    found_second = opened(log_at)
+    second @= opened_or_shut(found_second)
+    wrote_second = io.write_text(second.stream, "two\n")
+    closed_second = io.close(@second.stream)
+    back = read_file(log_at)
     assert !fs.remove_all(dir).is_err()
+    assert !found_first.is_err()
+    assert first.size == 0
+    assert !wrote_first.is_err()
+    assert !closed_first.is_err()
+    assert !found_second.is_err()
+    assert second.size == 4
+    assert !wrote_second.is_err()
+    assert !closed_second.is_err()
+    assert back.must() == "one\ntwo\n"
 
 test "set_aside: the stamp of the last line, a count past a name taken plain or compressed, and nothing there"
+    last = fixture.at("2026-11-17T10:20:30.123Z")
     dir = fixture.folder()
     log_at = paths.join_all([dir, "app.log"])
-    last = fixture.at("2026-11-17T10:20:30.123Z")
-    assert !write_file(path: log_at, text: "a\n").is_err()
-    first = set_aside(log_at, last: last).must()
-    assert first == paths.join_all([dir, "app-2026-11-17T10-20-30.123.log"])
-    assert !write_file(path: log_at, text: "b\n").is_err()
-    assert !write_file(path: paths.join_all([dir, "app-2026-11-17T10-20-30.123-1.log.gz"]), text: "").is_err()
-    second = set_aside(log_at, last: last).must()
-    assert second == paths.join_all([dir, "app-2026-11-17T10-20-30.123-2.log"])
-    assert read_file(first).must() == "a\n" && read_file(second).must() == "b\n"
+    wrote_a = write_file(path: log_at, text: "a\n")
+    first = set_aside(log_at, last: last)
+    wrote_b = write_file(path: log_at, text: "b\n")
+    wrote_taken = write_file(path: paths.join_all([dir, "app-2026-11-17T10-20-30.123-1.log.gz"]), text: "")
+    second = set_aside(log_at, last: last)
 
-    match set_aside(log_at, last: last)
+    # Each file set aside is read by the name it is asserted to have below.
+    first_back = read_file(paths.join_all([dir, "app-2026-11-17T10-20-30.123.log"]))
+    second_back = read_file(paths.join_all([dir, "app-2026-11-17T10-20-30.123-2.log"]))
+    nothing_there = set_aside(log_at, last: last)
+    assert !fs.remove_all(dir).is_err()
+    assert !wrote_a.is_err()
+    assert first.must() == paths.join_all([dir, "app-2026-11-17T10-20-30.123.log"])
+    assert !wrote_b.is_err()
+    assert !wrote_taken.is_err()
+    assert second.must() == paths.join_all([dir, "app-2026-11-17T10-20-30.123-2.log"])
+    assert first_back.must() == "a\n" && second_back.must() == "b\n"
+
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == fs.FILE_NOT_FOUND
-
-    assert !fs.remove_all(dir).is_err()
 
 test "compressed: an old file gzipped beside itself and removed, its bytes read back the same"
     dir = fixture.folder()
     old = paths.join_all([dir, "app-2026-11-17T10-20-30.123.log"])
     text = "a line of the log\n".repeat(200)
-    assert !write_file(path: old, text: text).is_err()
-    assert !compressed(old).is_err()
-    assert listed(dir) == ["app-2026-11-17T10-20-30.123.log.gz"]
-    data = fs.read_bytes(old + ".gz").must()
-    assert data.len() < text.len()
-    assert compress.decompress(data, format: .gzip, limit: 1 << 20).must().validated_bytes().must() == text
+    written = write_file(path: old, text: text)
+    zipped = compressed(old)
+    names_left = listed(dir)
+    data = fs.read_bytes(old + ".gz")
+    nothing_there = compressed(paths.join_all([dir, "none.log"]))
+    assert !fs.remove_all(dir).is_err()
+    assert !written.is_err()
+    assert !zipped.is_err()
+    assert names_left.must() == ["app-2026-11-17T10-20-30.123.log.gz"]
+    gzipped = data.must()
+    assert gzipped.len() < text.len()
+    assert compress.decompress(gzipped, format: .gzip, limit: 1 << 20).must().validated_bytes().must() == text
 
-    match compressed(paths.join_all([dir, "none.log"]))
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == fs.FILE_NOT_FOUND
 
-    assert !fs.remove_all(dir).is_err()
-
 test "olds_of and tidied: other files left alone, the newest kept, the old by days removed, the rest compressed"
+    midnight = fixture.at("2026-11-17T00:00:00Z")
+    noon = fixture.at("2026-11-17T12:00:00Z")
     dir = fixture.folder()
     log_at = paths.join_all([dir, "app.log"])
+    all_written: bool @= true
 
     for name in ["app.log", "other.log", "app-2026-11-10T00-00-00.000.log", "app-2026-11-15T00-00-00.000.log.gz", "app-2026-11-16T00-00-00.000.log", "app-2026-11-16T00-00-00.000-1.log", "app-notes.log"]
-        assert !write_file(path: paths.join_all([dir, name]), text: "x\n").is_err()
+        written = write_file(path: paths.join_all([dir, name]), text: "x\n")
+        all_written @ all_written && !written.is_err()
 
-    olds = olds_of(log_at).must()
-    assert olds.len() == 4 && olds[0].name == "app-2026-11-16T00-00-00.000-1.log"
-    assert !tidied(log_at, zip: false, keep: 0, keep_days: 0, now: fixture.at("2026-11-17T00:00:00Z")).is_err()
-    assert olds_of(log_at).must().len() == 4
-    assert !tidied(log_at, zip: true, keep: 3, keep_days: 5, now: fixture.at("2026-11-17T12:00:00Z")).is_err()
-    assert listed(dir) == ["app-2026-11-15T00-00-00.000.log.gz", "app-2026-11-16T00-00-00.000-1.log.gz", "app-2026-11-16T00-00-00.000.log.gz", "app-notes.log", "app.log", "other.log"]
-    assert !tidied(log_at, zip: true, keep: 1, keep_days: 0, now: fixture.at("2026-11-17T12:00:00Z")).is_err()
-    assert listed(dir) == ["app-2026-11-16T00-00-00.000-1.log.gz", "app-notes.log", "app.log", "other.log"]
+    olds = olds_of(log_at)
+    kept_all = tidied(log_at, zip: false, keep: 0, keep_days: 0, now: midnight)
+    olds_again = olds_of(log_at)
+    by_days = tidied(log_at, zip: true, keep: 3, keep_days: 5, now: noon)
+    after_days = listed(dir)
+    by_count = tidied(log_at, zip: true, keep: 1, keep_days: 0, now: noon)
+    after_count = listed(dir)
     assert !fs.remove_all(dir).is_err()
+    assert all_written
+    found = olds.must()
+    assert found.len() == 4 && found[0].name == "app-2026-11-16T00-00-00.000-1.log"
+    assert !kept_all.is_err()
+    assert olds_again.must().len() == 4
+    assert !by_days.is_err()
+    assert after_days.must() == ["app-2026-11-15T00-00-00.000.log.gz", "app-2026-11-16T00-00-00.000-1.log.gz", "app-2026-11-16T00-00-00.000.log.gz", "app-notes.log", "app.log", "other.log"]
+    assert !by_count.is_err()
+    assert after_count.must() == ["app-2026-11-16T00-00-00.000-1.log.gz", "app-notes.log", "app.log", "other.log"]
