@@ -110,8 +110,9 @@ constant LEAST_ITERATIONS: i64
 
 # The password SCRAM salts for `user`, before `scram` prepares it: SCRAM-SHA-1's
 # is MongoDB's own digest, the hexadecimal MD5 of `user:mongo:password`, as its
-# older scheme stored it; SCRAM-SHA-256's is the password, which `scram`
-# prepares by SASLprep.
+# older scheme stored it; SCRAM-SHA-256's is the password. `scram` prepares
+# both by SASLprep (`.saslprep`), which leaves the hexadecimal digest as it
+# is.
 #
 # - `hash`: the mechanism's hash.
 # - `user`: the user's name.
@@ -167,7 +168,13 @@ function authenticate(@s: session.State) -> ()?
         .sha256
     else
         .sha1
-    exchange @= scram.start(hash, user: user, nonce: scram.new_nonce()?, least_iterations: LEAST_ITERATIONS)
+    exchange @= scram.start(
+        hash,
+        user: user,
+        nonce: scram.new_nonce()?,
+        least_iterations: LEAST_ITERATIONS,
+        preparation: .saslprep
+    )
     options = bson.Document(fields: [bson.Field(name: "skipEmptyExchange", value: .boolean(v: true))])
     first = sasl(s: @s, fields: [bson.Field(name: "saslStart", value: bson.from_int(1)), bson.Field(name: "mechanism", value: .text(v: mechanism)), bson.Field(name: "payload", value: .binary(subtype: 0, data: bytes.from_text(scram.client_first(exchange)))), bson.Field(name: "autoAuthorize", value: bson.from_int(1)), bson.Field(name: "options", value: .document(doc: options))])?
     conversation = bson.member(first, name: "conversationId")?

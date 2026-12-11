@@ -110,7 +110,7 @@ record Held
 # Fails as `serve.open` fails.
 function served(setup: Setup) -> kafka_state.Broker?
     salt = os.random_bytes(16)?
-    verifier = scram_server.verifier_of(setup.password, salt: salt, iterations: 4096)?
+    verifier = scram_server.verifier_of(setup.password, salt: salt, iterations: 4096, preparation: .as_written)?
     loop @= serve.open("kafka", told: setup.told)?
     b @= kafka_state.new(serve.port_of(loop), topics: setup.topics, user: setup.user, verifier: verifier)
     held: [Held] @= []
@@ -239,7 +239,15 @@ function answer_frame(@loop: serve.Loop, @b: kafka_state.Broker, @held: [Held], 
     match outcome
         .park p =>
             held @ held.push(
-                Held(peer: peer, key: key, version: version, correlation: correlation, client_id: client_id, body: body, deadline_ms: p.deadline_ms)
+                Held(
+                    peer: peer,
+                    key: key,
+                    version: version,
+                    correlation: correlation,
+                    client_id: client_id,
+                    body: body,
+                    deadline_ms: p.deadline_ms
+                )
             )
             return true
         .reply _ | .last_reply _ | .silent | .hang_up _ =>
