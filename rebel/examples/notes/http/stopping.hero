@@ -1,0 +1,143 @@
+# The server's stop, once its loop has ended (`http/server`): what was in
+# flight finished within the grace, then every WebSocket's closing handshake
+# within what is left of it. The stop is the server's own (panel 256's R10):
+# nothing asks the program's stop, so every wait here and in the handlers it
+# runs, a comment's check by the moderation service among them, goes on as at
+# any other time, each bounded by the grace rather than failed `stopped`.
+
+use <rebel>/errors
+use <rebel>/io
+use <rebel>/poll
+use <rebel>/time
+use <rebel>/websocket
+
+use app/state
+use http/pipeline
+use http/workers
+use ops/ops
+use realtime/realtime
+
+## The grace
+
+# The time left of `grace` since `since`; zero once it has passed.
+#
+# - `since`: the moment of the stop.
+# - `grace`: how long the stop waits.
+function left(since: time.Mark, grace: time.Duration) -> time.Duration
+    spent = time.elapsed(since).default(grace)
+
+    return match time.difference(a: grace, b: spent)
+        .ok rest =>
+            if rest.nanoseconds > 0
+                rest
+            else
+                time.nanoseconds(0)
+        .err _ => time.nanoseconds(0)
+
+## The requests in flight
+
+# What the workers had asked when the stop came, answered: each request whose
+# bytes had all come handled as at any other time, its answer closing its
+# connection, while the grace lasts, and `stopping` after it; a request to
+# open a WebSocket answered `stopping`, and a connection handed over to
+# become one closed, since none opens at the stop. Answers how many requests
+# were answered.
+#
+# - `app`: the state.
+# - `asks`: the workers' asks, closed.
+# - `since`: the moment of the stop.
+# - `grace`: how long after it a request may still be answered.
+function drained(@app: state.App, asks: (mailbox workers.Ask), since: time.Mark, grace: time.Duration) -> i64
+    answered @= 0
+
+    while true
+        match asks.receive(within_ms: 0)
+            .err _ => break
+            .ok ask =>
+                match ask
+                    .request q =>
+                        if left(since, grace: grace).nanoseconds == 0
+                            workers.answer(q.back, reply: .stopping)
+                        else
+                            match pipeline.handle(@app, r: q.r)
+                                .respond rs =>
+                                    last @= rs.response
+                                    last.closing @ true
+                                    workers.answer(q.back, reply: .respond(response: last))
+                                    answered @ answered + 1
+                                .upgrade _ => workers.answer(q.back, reply: .stopping)
+                    .adopt a =>
+                        reader @= a.reader
+                        errors.ignore(io.close(@reader.stream))
+
+    return answered
+
+## The WebSockets' closes
+
+# What the WebSockets' closing handshakes came to.
+record Farewell
+    # The sockets sent their close, 1001.
+    told: i64
+    # Those whose client's close came back within the grace.
+    answered: i64
+    # Those let go without it: a close that could not be written, a
+    # connection ended with no close, or the grace passed.
+    cut: i64
+
+# Tells every WebSocket the server goes away and awaits each client's close
+# in `set`, where the sockets stand, until every one has come or the grace
+# has passed; the rest are let go then (RFC 6455 § 7.1.1 to § 7.1.4).
+#
+# - `app`: the state, whose hub is empty after.
+# - `set`: the poll set, holding the sockets and no other entry; each socket
+#   leaves it as its connection ends.
+# - `since`: the moment of the stop.
+# - `grace`: how long the stop waits.
+function parted(@app: state.App, set: poll.Set, since: time.Mark, grace: time.Duration) -> Farewell
+    before = realtime.count(app.hub)
+    gone = realtime.going_away(@app.hub, grace: left(since, grace: grace))
+
+    for key in gone
+        errors.ignore(poll.remove(set, key: key))
+
+    answered @= 0
+    cut @= gone.len()
+
+    while realtime.count(app.hub) > 0
+        rest = left(since, grace: grace)
+
+        if rest.nanoseconds == 0
+            break
+
+        events: [poll.Event] = match poll.wait(set, limit: rest)
+            .ok got => got
+            .err _  => []
+
+        if events.len() == 0
+            break
+
+        for e in events
+            if !realtime.holds(app.hub, key: e.key)
+                # No socket's: nothing else stands in the set at the stop, and
+                # an entry left there would be told at every wait.
+                errors.ignore(poll.remove(set, key: e.key))
+            else
+                match realtime.on_readable(@app.hub, key: e.key)
+                    .open => _ = 0
+                    .closed c =>
+                        errors.ignore(poll.remove(set, key: e.key))
+
+                        if c.code == websocket.CLOSE_ABNORMAL
+                            cut @ cut + 1
+                        else
+                            answered @ answered + 1
+
+    cut @ cut + realtime.let_go_all(@app.hub)
+    ops.gauge(@app.registry, name: ops.SOCKETS, value: 0)
+    return Farewell(told: before - gone.len(), answered: answered, cut: cut)
+
+test "left: the whole grace at the stop, and nothing once it has passed"
+    since = time.mark().must()
+    assert time.is_shorter(a: left(since, grace: time.seconds(60)), b: time.seconds(61))
+    assert left(since, grace: time.seconds(60)).nanoseconds > 0
+    assert left(since, grace: time.nanoseconds(0)).nanoseconds == 0

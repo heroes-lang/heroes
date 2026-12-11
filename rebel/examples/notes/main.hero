@@ -3,7 +3,16 @@
 # Markdown with tags, comment on each other's notes, and search them; the
 # site's pages and a JSON API with bearer tokens serve the same notes, a
 # WebSocket tells an author of a new comment as it is written, and an Atom
-# feed carries the newest notes to a feed reader.
+# feed carries the newest notes to a feed reader. Each comment is checked by
+# a comment-check service on Akismet's protocol before it is written, where
+# the settings name one, and an operator's listener on a port of its own
+# answers liveness and readiness, where they name it. At SIGTERM or Ctrl-C
+# the server stops gracefully and alone (panel 256's R10): the requests in
+# flight answered, a handler's outbound call among them, every WebSocket's
+# closing handshake finished, and the operator's listener answering on,
+# `/readyz` 503, until the site has stopped. On Windows, which counts Ctrl-C
+# alone and whose `poll` waits on sockets alone, the two signals are the
+# process's stop instead, which fails every wait at once.
 #
 #     heroes build rebel/examples/notes/main.hero -o notes
 #     ./notes init notes.toml               # a settings file with fresh keys
@@ -13,30 +22,37 @@
 #     ./notes demo                          # the self-contained session below
 #
 # `demo` starts the server on loopback port 0 with a fresh SQLite database
-# under `build/notes-demo/` and a fixed clock, drives it with its own client
-# on a second thread, prints a transcript that is the same on every run,
-# stops the server through its API and removes its folder.
+# under `build/notes-demo/` and a fixed clock, the operator's listener beside
+# it and a comment-check stand-in on loopback (`standins/`), drives it with
+# its own client on a second thread, and prints a transcript that is the same
+# on every run. It stops the server through its control mailbox while a
+# comment's handler waits on the check, which is answered in the grace,
+# finishes the WebSocket's closing handshake, asks the operator's listener
+# beside the stopped site, stops it and the stand-in, each by its own
+# mailbox, and removes its folder.
 #
 # Rebel's packages, and what for: `web` routes, groups, sessions in signed
 # cookies, CSRF tokens, rate limits, request ids, recovery, entity tags,
 # security headers, gzip, static files and health answers; `http` reads and
-# writes the messages, negotiates types and languages, and is the demo's
-# client with a cookie jar judged by `http/suffixes`; `template` renders the
-# pages in its HTML mode; `markdown` writes the notes' and comments' HTML and
-# `html/sanitize` cleans it; `html` reads the pages in the demo's client;
-# `json` is every API body; `sql`, `sql/sqlite`, `sql/build` and
-# `sql/migrate` hold the accounts, notes, tags and comments; `search` ranks
-# full-text search by BM25; `crypto` hashes passwords with Argon2id; `jose`
-# signs the API's tokens; `uuid` names comments and tokens; `websocket` is
-# the live channel and `poll` serves it beside the pages on one thread;
-# `openapi` describes the API, adds its routes, checks its requests and
-# serves its document; `xml` writes the Atom feed; `i18n` and `i18n/dates`
-# write the pages in English or Italian with their dates; `log` writes JSON
-# lines, `metrics` serves Prometheus's text; `config`, `toml` and `flags`
-# read the settings in layers; `time`, `net`, `os`, `fs`, `io`, `strings`,
-# `bytes`, `numbers` and `url` do the rest. The server's loop owns the
-# state, and its workers and the demo's client run on threads of the
-# language's own (`spawn`, mailboxes).
+# writes the messages, negotiates types and languages, asks the comment
+# check, and is the demo's client with a cookie jar judged by
+# `http/suffixes`; `template` renders the pages in its HTML mode; `markdown`
+# writes the notes' and comments' HTML and `html/sanitize` cleans it; `html`
+# reads the pages in the demo's client; `json` is every API body; `sql`,
+# `sql/sqlite`, `sql/build` and `sql/migrate` hold the accounts, notes, tags
+# and comments; `search` ranks full-text search by BM25; `crypto` hashes
+# passwords with Argon2id; `jose` signs the API's tokens; `uuid` names
+# comments and tokens; `websocket` is the live channel and `poll` serves it
+# beside the pages on one thread, and the operator's listener and the
+# stand-in each on its own; `openapi` describes the API, adds its routes,
+# checks its requests and serves its document; `xml` writes the Atom feed;
+# `i18n` and `i18n/dates` write the pages in English or Italian with their
+# dates; `log` writes JSON lines, `metrics` serves Prometheus's text;
+# `config`, `toml` and `flags` read the settings in layers; `time`, `net`,
+# `os`, `fs`, `io`, `strings`, `bytes`, `maps`, `numbers` and `url` do the
+# rest. The server's loop owns the state, and its workers, the operator's
+# listener and the demo's client run on threads of the language's own
+# (`spawn`, mailboxes).
 
 use <rebel>/flags
 
@@ -57,7 +73,10 @@ function command_line() -> flags.Command
     flags.add(@serve, a: flags.option(long: "host", short: "", value_name: "ADDRESS", help: "the address to listen on"))
     flags.add(
         @serve,
-        a: flags.with_kind(flags.option(long: "port", short: "p", value_name: "PORT", help: "the port to listen on"), kind: .integer)
+        a: flags.with_kind(
+            flags.option(long: "port", short: "p", value_name: "PORT", help: "the port to listen on"),
+            kind: .integer
+        )
     )
     flags.add(
         @serve,
@@ -71,7 +90,10 @@ function command_line() -> flags.Command
     flags.add(@migrate, a: flags.option(long: "host", short: "", value_name: "ADDRESS", help: "unused by this command"))
     flags.add(
         @migrate,
-        a: flags.with_kind(flags.option(long: "port", short: "p", value_name: "PORT", help: "unused by this command"), kind: .integer)
+        a: flags.with_kind(
+            flags.option(long: "port", short: "p", value_name: "PORT", help: "unused by this command"),
+            kind: .integer
+        )
     )
     flags.add(
         @migrate,

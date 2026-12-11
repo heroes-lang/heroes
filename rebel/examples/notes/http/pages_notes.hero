@@ -159,7 +159,9 @@ function search(@app: state.App, v: visit.Visit, _: web.Found, r: http.Request) 
 
     if replies.wants_json(r)
         return ok(
-            replies.plain(replies.json_response(http.STATUS_OK, value: jsonv.object({"notes": api_view.notes_json(found)})))
+            replies.plain(
+                replies.json_response(http.STATUS_OK, value: jsonv.object({"notes": api_view.notes_json(found)}))
+            )
         )
 
     c = layout.csrf_of(v)?
@@ -234,7 +236,10 @@ function note_page(@app: state.App, v: visit.Visit, n: model.Note, draft: str, e
 
     for cm in comments
         meta = jsonv.object(
-            {"author": jsonv.text(cm.author), "date": jsonv.text(locales.date_of(app.locales, tag: v.language, t: cm.created_at))}
+            {
+                "author": jsonv.text(cm.author)
+                "date": jsonv.text(locales.date_of(app.locales, tag: v.language, t: cm.created_at))
+            }
         )
         pieces @ pieces.push(.rendered(name: "comment_top", value: meta))
         pieces @ pieces.push(.trusted(html: markup.comment_html(cm.body)))
@@ -370,9 +375,16 @@ function comment_create(@app: state.App, v: visit.Visit, found: web.Found, r: ht
 
     body = form_value(r, key: "body")
 
-    return match service.write_comment(@app, user: user, note: n, body: body, now: v.now)?
+    return match service.write_comment(@app, user: user, note: n, body: body, now: v.now, remote: v.remote, agent: v.agent)?
         .done _    => ok(replies.plain(replies.see_other(f"/notes/{n.slug}#comments")))
         .refused f => refusal(app, v: v, r: r, status: http.STATUS_FORBIDDEN, text: f.reason)
+        .unavailable => refusal(
+            app,
+            v: v,
+            r: r,
+            status: http.STATUS_SERVICE_UNAVAILABLE,
+            text: service.CHECK_UNAVAILABLE
+        )
         .invalid i =>
             if replies.wants_json(r)
                 ok(replies.plain(replies.unprocessable(i.errors)))

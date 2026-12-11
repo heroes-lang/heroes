@@ -196,8 +196,9 @@ function list_comments(@app: state.App, _: visit.Visit, _: model.User, values: o
         replies.plain(replies.json_response(http.STATUS_OK, value: jsonv.object({"comments": jsonv.list(items)})))
     )
 
-# `POST /api/notes/{slug}/comments`: 201 with the comment; the note's author
-# is told over the live channel.
+# `POST /api/notes/{slug}/comments`: 201 with the comment, once the comment
+# check has judged it no spam (422 where it is, 503 where it did not answer);
+# the note's author is told over the live channel.
 #
 # - `app`: the state.
 # - `v`: the visit.
@@ -208,12 +209,15 @@ function create_comment(@app: state.App, v: visit.Visit, user: model.User, value
         .ok got => got
         .err e  => return ok(missing(e.msg))
 
-    return match service.write_comment(@app, user: user, note: n, body: text_in(body_of(values), key: "body"), now: v.now)?
+    return match service.write_comment(@app, user: user, note: n, body: text_in(body_of(values), key: "body"), now: v.now, remote: v.remote, agent: v.agent)?
         .done d => ok(
             replies.plain(created(api_view.comment_json(d.comment), location: f"/api/notes/{n.slug}/comments"))
         )
         .invalid i => ok(replies.plain(replies.unprocessable(i.errors)))
         .refused f => ok(forbidden(f.reason))
+        .unavailable => ok(
+            replies.plain(replies.api_error(http.STATUS_SERVICE_UNAVAILABLE, message: service.CHECK_UNAVAILABLE))
+        )
 
 # `GET /api/search?q=`: the notes found, the best first.
 #
@@ -222,6 +226,8 @@ function create_comment(@app: state.App, v: visit.Visit, user: model.User, value
 function search_notes(@app: state.App, _: visit.Visit, _: model.User, values: openapi.Values) -> replies.Reply?
     return match service.search_notes(@app, query: text_in(values.query, key: "q"))
         .ok found => ok(
-            replies.plain(replies.json_response(http.STATUS_OK, value: jsonv.object({"notes": api_view.notes_json(found)})))
+            replies.plain(
+                replies.json_response(http.STATUS_OK, value: jsonv.object({"notes": api_view.notes_json(found)}))
+            )
         )
         .err _ => ok(replies.plain(replies.unprocessable([validate.FieldError(field: "q", message: "holds no word")])))

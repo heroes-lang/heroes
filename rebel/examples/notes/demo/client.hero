@@ -3,8 +3,10 @@
 # plays three people (alice, the site's first account and so its admin; bob,
 # a reader made an author; carol, whose form is wrong) through browsers and
 # the API, and prints one or a few lines a step: statuses and the fields that
-# matter, never a port, a time, a token or a path. Its last step asks the
-# server to stop, and reads the WebSocket's close.
+# matter, never a port, a time, a token or a path. It asks the operator's
+# listener, the program's second server, whether the site is ready; and its
+# last steps ask the server to stop while a comment's handler waits on the
+# comment check, then read the WebSocket's close and answer it.
 
 use <rebel>/errors
 use <rebel>/http
@@ -13,27 +15,37 @@ use <rebel>/websocket
 use demo/browse
 use demo/steps_accounts
 use demo/steps_live
+use demo/steps_ops
 use demo/steps_reading
 use demo/steps_site
+use demo/steps_stopping
 use demo/steps_writing
+use standins/comment_check
 
 ## The session
 
-# What the session's thread is handed: where the server listens, and the
-# server's control mailbox.
+# What the session's thread is handed: where the server and the operator's
+# listener listen, the server's control mailbox, and the comment-check
+# service's mailboxes.
 record Driven
     # The server's port on 127.0.0.1.
     port: i64
+    # The operator's listener's port on 127.0.0.1.
+    ops_port: i64
     # A reason sent to it stops that server, and no other wait of the process.
     control: (mailbox str)
+    # The comment-check service's orders.
+    orders: (mailbox comment_check.Order)
+    # What the comment-check service tells.
+    heard: (mailbox comment_check.Told)
 
 # The demo's session against the server at `d.port`, run as a thread's
 # body; answers whether every step went as written, after a line saying
 # where one did not.
 #
-# - `d`: the port and the server's control mailbox.
+# - `d`: the ports and the mailboxes.
 function run(d: Driven) -> bool
-    return match session(to_str(d.port))
+    return match session(d)
         .ok _ => true
         .err e =>
             print(f"client: failed: {e.code}: {e.msg}")
@@ -44,8 +56,9 @@ function run(d: Driven) -> bool
 # sends the server's control mailbox a reason, so the server's loop ends
 # rather than waiting for a client that is gone.
 #
-# - `port`: the server's port, as text.
-function session(port: str) -> ()?
+# - `d`: the ports and the mailboxes.
+function session(d: Driven) -> ()?
+    port = to_str(d.port)
     alice @= browse.browser(port: port, language: "en")
     bob @= browse.browser(port: port, language: "en")
     carol @= browse.browser(port: port, language: "en")
@@ -106,10 +119,14 @@ function session(port: str) -> ()?
     steps_site.statics(@script)?
     steps_site.routing(@script)?
     steps_site.counters(@script)?
+    ops @= browse.browser(port: to_str(d.ops_port), language: "en")
+    steps_ops.asked(@ops, path: "/readyz", label: "GET /readyz on the operator's listener")?
 
     print("-- stopping")
     steps_live.stop(@script, token: bob_token)?
-    steps_live.stop(@script, token: alice_token)?
+    stopper = steps_stopping.Stopper(control: d.control, orders: d.orders, heard: d.heard)
+    steps_stopping.in_grace(script, token: bob_token, slug: "hello-heroes", d: stopper)?
+    steps_live.told(@ws)?
     steps_live.closed(@ws)
     return ok()
 

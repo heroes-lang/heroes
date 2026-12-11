@@ -1,5 +1,5 @@
 notes demo: a fresh database, its migrations applied: users, notes, tags, comments
-the server: 38 routes, listening on loopback
+the server: 38 routes, listening on loopback, its operator's listener beside it
 -- accounts
 GET /healthz: 200 ok
 alice registers by the form: 303 -> /, a session cookie kept
@@ -64,11 +64,19 @@ GET /metrics: 200
   notes_sign_ins_total{outcome="refused"} 2
   notes_sign_ins_total{outcome="limited"} 2
   http_requests_total{code="201",method="post"} 4
+GET /readyz on the operator's listener: 200 serving
 -- stopping
 POST /api/admin/stop: 403 only an admin may stop the server
-POST /api/admin/stop: 202 stopping true
-  alice's WebSocket closed by the server: 1001 Going Away, "server stopping"
-the server stopped, asked by the api: 54 requests answered, 1 WebSocket told 1001
-the database holds 2 users, 4 notes, 5 tags, 2 comments, at schema version 4
+bob comments on hello-heroes, and the comment check holds bob's comment
+  the server asked to stop through its mailbox, while its handler waits on the check
+  the check released in the grace: bob's comment answered 201 by bob
+  alice's WebSocket: comment on hello-heroes ("Hello, Heroes") by bob
+  alice's WebSocket closed by the server: 1001 Going Away, "server stopping"; it answered 1001
+the server stopped, asked by the operator: 54 requests answered; 1 WebSocket told 1001, 1 answered its close, 0 cut
+GET /readyz on the operator's listener, the site stopped: 503 stopped
+GET /livez on the operator's listener: 200 live
+the operator's listener stopped by its own mailbox: 3 requests answered
+the comment-check service stopped by its own mailbox: 3 comments checked, 1 of them held
+the database holds 2 users, 4 notes, 5 tags, 3 comments, at schema version 4
 the log holds 54 request lines, 0 errors, and account made 2, note written 4, role given 1, server stopped 1
 the demo's folder removed

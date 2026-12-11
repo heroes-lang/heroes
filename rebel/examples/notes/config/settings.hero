@@ -77,6 +77,19 @@ record Settings
     deadline: time.Duration
     # How often an open WebSocket is pinged.
     ping_every: time.Duration
+    # How long a stop waits for what is in flight: the requests the workers
+    # had read, and each WebSocket's closing handshake.
+    grace: time.Duration
+    # The address the operator's listener answers liveness and readiness on,
+    # `127.0.0.1:8081`; "" for none.
+    ops_listen: str
+    # The comment-check endpoint every comment is checked by, Akismet's
+    # protocol; "" checks none.
+    moderation_url: str
+    # The key the comment-check service knows the site by, "" for none.
+    moderation_key: str
+    # How long one check may take; the server's loop waits on it.
+    moderation_deadline: time.Duration
     # The least level a log line is written at.
     log_level: log.Level
     # Whether log lines are text or JSON.
@@ -97,6 +110,11 @@ function known_paths() -> [str]
         "server.body_bytes"
         "server.deadline"
         "server.ping_every"
+        "server.grace"
+        "ops.listen"
+        "moderation.url"
+        "moderation.key"
+        "moderation.deadline"
         "storage.database"
         "storage.static_dir"
         "site.title"
@@ -134,6 +152,13 @@ function defaults() -> config.Layer
         "body_bytes": jsonv.number(1_048_576)
         "deadline": jsonv.text("30s")
         "ping_every": jsonv.text("30s")
+        "grace": jsonv.text("10s")
+    }
+    operations: {str: json.Value} = {"listen": jsonv.text("")}
+    moderation: {str: json.Value} = {
+        "url": jsonv.text("")
+        "key": jsonv.text("")
+        "deadline": jsonv.text("3s")
     }
     storage: {str: json.Value} = {
         "database": jsonv.text("notes.db")
@@ -172,6 +197,8 @@ function defaults() -> config.Layer
         "security": jsonv.object(security)
         "limits": jsonv.object(limits)
         "log": jsonv.object(logging)
+        "ops": jsonv.object(operations)
+        "moderation": jsonv.object(moderation)
         "demo": jsonv.object({"clock_step": jsonv.text("1s")})
     }
 
@@ -234,6 +261,11 @@ function settings_of(layers: [config.Layer]) -> Settings?
         body_bytes: positive(config.int_of(s, path: "server.body_bytes")?, path: "server.body_bytes")?,
         deadline: config.duration_of(s, path: "server.deadline")?,
         ping_every: config.duration_of(s, path: "server.ping_every")?,
+        grace: config.duration_of(s, path: "server.grace")?,
+        ops_listen: config.text_of(s, path: "ops.listen")?,
+        moderation_url: config.text_of(s, path: "moderation.url")?,
+        moderation_key: config.text_of(s, path: "moderation.key")?,
+        moderation_deadline: config.duration_of(s, path: "moderation.deadline")?,
         log_level: level,
         log_json: format == "json",
         log_file: config.text_of(s, path: "log.file")?,
@@ -315,6 +347,18 @@ function sample_lines() -> [str]
         "body_bytes = 1048576"
         "deadline = \"30s\""
         "ping_every = \"30s\""
+        "# How long a stop waits for the requests in flight and the WebSockets' closes."
+        "grace = \"10s\""
+        ""
+        "[ops]"
+        "# Where the operator's listener answers /livez and /readyz; \"\" for none."
+        "listen = \"\""
+        ""
+        "[moderation]"
+        "# The comment-check endpoint (Akismet's protocol); \"\" checks no comment."
+        "url = \"\""
+        "key = \"\""
+        "deadline = \"3s\""
         ""
         "[storage]"
         "database = \"notes.db\""
@@ -385,6 +429,7 @@ test "settings_of: the sample with its keys reads back, and a misspelt key is re
     layer = config.parse_layer(name: "notes.toml", text: text, format: .toml).must()
     s = settings_of([layer]).must()
     assert s.zone == "Europe/Rome" && s.port == 8080 && s.cookie_key.len() == 32 && s.fixed_clock.is_err()
+    assert s.grace == time.seconds(10) && s.ops_listen == "" && s.moderation_url == "" && s.moderation_deadline == time.seconds(3)
     bad = config.parse_layer(name: "bad.toml", text: text + "\n[sitee]\ntitle = \"x\"\n", format: .toml).must()
     assert settings_of([bad]).is_err()
 

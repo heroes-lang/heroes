@@ -1,0 +1,368 @@
+# The comment-check service on loopback for the demo, speaking the protocol
+# Akismet publishes far enough (its `comment-check` page, read 2026-12-11):
+# `POST /1.1/comment-check` with a form, answered 200 in `text/plain`, `true`
+# where the comment is spam and `false` where it is not, and `invalid` with an
+# `X-akismet-debug-help` field where `api_key`, `blog` or `user_ip` is
+# missing, a 200 all the same. Its spam is the protocol's own test value, a
+# `comment_author` of `akismet-guaranteed-spam`; every other comment is not.
+#
+# It runs on a thread of its own, waiting with `poll` on its listener, its
+# connections and its orders, and it stops by its orders mailbox alone:
+# closed, its loop ends, and no other wait of the program is touched. The
+# order `hold` makes it keep the next check it reads unanswered, saying so on
+# its `told` mailbox, until the order `release`: the demo holds one comment's
+# check while it asks the notes server to stop, so the server's handler is
+# waiting on this outbound call when the stop comes.
+
+use <rebel>/errors
+use <rebel>/http
+use <rebel>/io
+use <rebel>/maps
+use <rebel>/net
+use <rebel>/poll
+use <rebel>/url
+
+## The protocol
+
+# The path of a check.
+constant PATH: str
+    "/1.1/comment-check"
+
+# The `comment_author` the protocol answers spam for, always.
+constant SPAMMER: str
+    "akismet-guaranteed-spam"
+
+# The URL of the check on the service listening on loopback at `port`.
+#
+# - `port`: the service's port.
+function url_of(port: i64) -> str
+    return f"http://127.0.0.1:{port}{PATH}"
+
+# The value of `key` in `pairs`, "" where it is absent.
+#
+# - `pairs`: the form's pairs.
+# - `key`: the field.
+function field(pairs: [url.Pair], key: str) -> str
+    for p in pairs
+        if p.key == key
+            return p.value
+
+    return ""
+
+# The answer to the form `pairs`: `invalid` naming the first required field
+# that is empty, else `true` for the test spammer and `false` for the rest.
+#
+# - `pairs`: the check's form.
+function judged(pairs: [url.Pair]) -> http.Response
+    for required in ["api_key", "blog", "user_ip"]
+        if field(pairs, key: required) == ""
+            out @= http.respond_text(http.STATUS_OK, text: "invalid")
+            out.headers @ http.with_header(
+                out.headers,
+                name: "X-akismet-debug-help",
+                value: f"Empty \"{required}\" value"
+            )
+            return out
+
+    if field(pairs, key: "comment_author") == SPAMMER
+        return http.respond_text(http.STATUS_OK, text: "true")
+
+    return http.respond_text(http.STATUS_OK, text: "false")
+
+# The answer to `r`: a check judged, 404 for another path, 405 for another
+# method, 400 for a body that is no form.
+#
+# - `r`: the request.
+function answer_of(r: http.Request) -> http.Response
+    if r.url.path != PATH
+        return http.respond_status(http.STATUS_NOT_FOUND)
+
+    if r.method != http.METHOD_POST
+        return http.respond_status(http.STATUS_METHOD_NOT_ALLOWED)
+
+    return match http.form_of(r)
+        .ok pairs => judged(pairs)
+        .err _    => http.respond_status(http.STATUS_BAD_REQUEST)
+
+## Orders and news
+
+# What the demo orders the service.
+variant Order
+    # Keep the next check read unanswered, and say so.
+    hold
+    # Answer the checks kept.
+    release
+
+# What the service tells the demo.
+variant Told
+    # It listens, on loopback at `port`.
+    listening
+        port: i64
+    # A check of a comment by `author` is kept unanswered.
+    held
+        author: str
+    # It could not start.
+    failed
+        why: str
+
+# What the service's thread is handed.
+record Start
+    # The orders; closed, the service stops.
+    orders: (mailbox Order)
+    # Where it tells the demo what it does.
+    told: (mailbox Told)
+
+# What the service did, answered as its thread ends.
+record Checked
+    # The checks answered.
+    checks: i64
+    # The checks among them that were kept before their answer.
+    held: i64
+
+# The port the service tells on `told` once it listens, waiting at most ten
+# seconds.
+#
+# - `told`: the service's mailbox of news.
+#
+# Fails `failed` where it says it could not start, and as the receive fails.
+function port_told(told: (mailbox Told)) -> i64?
+    match told.receive(within_ms: 10_000)?
+        .listening l => return ok(l.port)
+        .held _      => return fail(code: "failed", msg: "the comment-check service held a check before it listened")
+        .failed f    => return fail(code: "failed", msg: f"the comment-check service could not start: {f.why}")
+
+## Serving
+
+# A check kept unanswered, with its connection.
+record Kept
+    # The connection, out of the set.
+    conn: net.Conn
+    # The check read from it.
+    r: http.Request
+
+# The service's own state, on its thread.
+record Service
+    # The listener's key in the set.
+    listen_key: i64
+    # Each connection not yet read, by its key in the set.
+    conns: {i64: net.Conn}
+    # Whether the next check read is kept.
+    holding: bool
+    # The checks kept, in the order read.
+    kept: [Kept]
+    # The counts so far.
+    done: Checked
+
+# The service's thread: listens on loopback at a port the system chooses,
+# tells it on `start.told`, and serves until `start.orders` is closed.
+# Answers what it did.
+#
+# - `start`: its mailboxes.
+function run(start: Start) -> Checked
+    l @= match net.listen(host: "127.0.0.1", port: 0)
+        .ok got => got
+        .err e =>
+            errors.ignore(start.told.send(.failed(why: e.msg)))
+            return Checked(checks: 0, held: 0)
+
+    done = match served(start, l: l)
+        .ok got => got
+        .err e =>
+            errors.ignore(start.told.send(.failed(why: e.msg)))
+            Checked(checks: 0, held: 0)
+
+    errors.ignore(net.close_listener(@l))
+    return done
+
+# The loop: connections accepted and each check answered, or kept while an
+# order holds it, until the orders mailbox is closed; then every kept check
+# answered and every connection closed.
+#
+# - `start`: its mailboxes.
+# - `l`: the listener; the caller closes it.
+#
+# Fails as `poll.make` and `poll.add_listener` fail.
+function served(start: Start, l: net.Listener) -> Checked?
+    set @= poll.make(64)?
+    orders_key = poll.add_mailbox(set, m: start.orders)?
+    s @= Service(
+        listen_key: poll.add_listener(set, l: l)?,
+        conns: {},
+        holding: false,
+        kept: [],
+        done: Checked(checks: 0, held: 0)
+    )
+    errors.ignore(start.told.send(.listening(port: l.address.port)))
+    open @= true
+
+    while open
+        events: [poll.Event] = match poll.wait_forever(set)
+            .ok got => got
+            .err _  => []
+
+        if events.len() == 0
+            open @ false
+
+        for e in events
+            if e.key == s.listen_key
+                accepted(@s, set: set, l: l)
+            else if e.key == orders_key
+                open @ ordered(@s, orders: start.orders)
+            else if !s.conns[e.key].is_err()
+                read_check(@s, set: set, key: e.key, told: start.told)
+
+    released(@s)
+
+    for key in keys(s.conns)
+        conn @= s.conns[key].must()
+        errors.ignore(io.close(@conn.stream))
+
+    errors.ignore(poll.close(@set))
+    return ok(s.done)
+
+# Accepts the connection `l` holds into the set.
+#
+# - `s`: the service.
+# - `set`: the set.
+# - `l`: the listener, ready.
+function accepted(@s: Service, set: poll.Set, l: net.Listener)
+    conn @= match net.accept(l, deadline_ms: 30_000)
+        .ok got => got
+        .err _  => return
+
+    match poll.add_conn(set, c: conn, interest: .read)
+        .ok key => s.conns[key] @ conn
+        .err _  => errors.ignore(io.close(@conn.stream))
+
+# Takes every order waiting; answers whether the service goes on, false once
+# the mailbox is closed.
+#
+# - `s`: the service.
+# - `orders`: the orders mailbox.
+function ordered(@s: Service, orders: (mailbox Order)) -> bool
+    while true
+        match orders.receive(within_ms: 0)
+            .ok order =>
+                match order
+                    .hold    => s.holding @ true
+                    .release => released(@s)
+            .err e => return e.code != "closed"
+
+    return true
+
+# Reads the check on the connection `key`, takes it out of the set, and
+# answers it, or keeps it where an order holds the next one.
+#
+# - `s`: the service.
+# - `set`: the set.
+# - `key`: the connection's key.
+# - `told`: where a kept check is told.
+function read_check(@s: Service, set: poll.Set, key: i64, told: (mailbox Told))
+    conn @= s.conns[key].must()
+    s.conns @ maps.remove(s.conns, key: key)
+    errors.ignore(poll.remove(set, key: key))
+    reader @= io.reader(conn.stream)
+
+    r = match http.next_request(@reader, limits: http.default_limits())
+        .ok got => got
+        .err _ =>
+            errors.ignore(io.close(@conn.stream))
+            return
+
+    if s.holding && r.url.path == PATH
+        s.holding @ false
+        s.kept @ s.kept.push(Kept(conn: conn, r: r))
+        author = field(http.form_of(r).default([]), key: "comment_author")
+        errors.ignore(told.send(.held(author: author)))
+        return
+
+    answered(@s, conn: conn, r: r)
+
+# Answers `r` on `conn` and closes it, counting a check.
+#
+# - `s`: the service.
+# - `conn`: the connection, closed after.
+# - `r`: the request.
+function answered(@s: Service, conn: net.Conn, r: http.Request)
+    response @= answer_of(r)
+    response.closing @ true
+    errors.ignore(http.write_answer(conn.stream, r: r, response: response))
+    c @= conn
+    errors.ignore(io.close(@c.stream))
+
+    if r.url.path == PATH
+        s.done.checks @ s.done.checks + 1
+
+# Answers every check kept, in the order read.
+#
+# - `s`: the service.
+function released(@s: Service)
+    kept = s.kept
+    s.kept @ []
+
+    for k in kept
+        answered(@s, conn: k.conn, r: k.r)
+        s.done.held @ s.done.held + 1
+
+test "judged: a check missing a required field, the test spammer, and a comment that is not spam"
+    base = [
+        url.Pair(key: "api_key", value: "k")
+        url.Pair(key: "blog", value: "https://notes.example")
+        url.Pair(key: "user_ip", value: "127.0.0.1")
+    ]
+    missing = judged([url.Pair(key: "api_key", value: "k")])
+    assert http.text_of(missing).must() == "invalid"
+    assert http.value_of(missing.headers, name: "X-akismet-debug-help").must() == "Empty \"blog\" value"
+    spam: [url.Pair] @= base
+    spam @ spam.push(url.Pair(key: "comment_author", value: SPAMMER))
+    assert http.text_of(judged(spam)).must() == "true"
+    assert http.text_of(judged(base)).must() == "false"
+
+test "answer_of: another path, another method, and a check"
+    assert answer_of(http.request(method: "POST", target: "/other").must()).status == http.STATUS_NOT_FOUND
+    assert answer_of(http.request(method: "GET", target: PATH).must()).status == http.STATUS_METHOD_NOT_ALLOWED
+    check = http.with_form(
+        http.request(method: "POST", target: PATH).must(),
+        pairs: [url.Pair(key: "api_key", value: "k")]
+    )
+    assert http.text_of(answer_of(check)).must() == "invalid"
+
+test "run: a check kept by the order hold, told, answered at release, and the service stopped by its mailbox"
+    orders: (mailbox Order) = mailbox()
+    told: (mailbox Told) = mailbox()
+    t = spawn(run, Start(orders: orders, told: told)).must()
+    port = port_told(told).must()
+    orders.send(.hold).must()
+    form = [
+        url.Pair(key: "api_key", value: "k")
+        url.Pair(key: "blog", value: "b")
+        url.Pair(key: "user_ip", value: "127.0.0.1")
+        url.Pair(key: "comment_author", value: "bob")
+    ]
+    asking = spawn(asked, Asking(target: url_of(port), pairs: form)).must()
+
+    match told.receive(within_ms: 10_000).must()
+        .held h                  => assert h.author == "bob"
+        .listening _ | .failed _ => assert false
+
+    orders.send(.release).must()
+    assert asking.wait() == "false"
+    orders.close()
+    done = t.wait()
+    assert done.checks == 1 && done.held == 1
+
+# A check to send from a thread of its own, for the tests.
+record Asking
+    # The check's URL.
+    target: str
+    # Its form.
+    pairs: [url.Pair]
+
+# The body the service answers `a` with, "" where it did not answer; for the
+# tests.
+#
+# - `a`: the check.
+function asked(a: Asking) -> str
+    return match http.post_form(http.default_client(), target: a.target, pairs: a.pairs)
+        .ok r  => http.text_of(r).default("")
+        .err _ => ""
