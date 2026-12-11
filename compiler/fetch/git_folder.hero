@@ -1,0 +1,270 @@
+# Whether a folder is a repository's as git asks it, and whether its
+# configuration is one git reads as this compiler does (panel 270's R2,
+# feature 3222; design.md §1.11): the questions `fetch/repo_root.hero`'s walk
+# asks of each folder on its way up, and of the repository it finds. Each
+# answers yes, no, or git's: a case git settles by what is not read here is
+# never guessed, and the walk hands it to git.
+#
+# **The paths are git's spelling**: a folder resolved through every link, as
+# git's own working folder is, and Windows' `\` written `/`, as git writes it
+# (`fetch/local_path.hero` relies on it).
+
+use bytes
+use cli/process
+use cli/strings
+use fetch/made_repo
+use module/reading
+
+extern "hero_os.h"
+    function hero_fs_kind(path: cstr lent) -> i64
+    function hero_fs_resolved_shown(path: cstr lent, @status: i64, @marks: i64) -> str
+    constant HERO_OS_OK: i64
+    constant HERO_FS_ABSENT: i64
+    constant HERO_FS_FILE: i64
+    constant HERO_FS_DIRECTORY: i64
+
+constant NO: i64
+    0
+
+constant YES: i64
+    1
+
+constant ASK: i64
+    2
+
+# Whether a folder is a repository's, as git's `is_git_directory` asks: a
+# `HEAD` naming a branch or a commit, and `objects` and `refs` folders, in
+# the folder its `commondir` names where it has one.
+record Shape
+    state: i64
+    common: str
+    why: str
+
+function shape(d: str) -> Shape
+    head = joined(dir: d, name: "HEAD")
+    head_kind = hero_fs_kind(path: head.cstr())
+
+    if head_kind == HERO_FS_ABSENT
+        return Shape(state: NO, common: "", why: "")
+
+    if head_kind != HERO_FS_FILE
+        return Shape(state: ASK, common: "", why: "`" + head + "` is not a file")
+
+    if !headed(text_at(head))
+        return Shape(state: NO, common: "", why: "")
+    base: str @= d
+    common: str @= ""
+    named_common = joined(dir: d, name: "commondir")
+    common_kind = hero_fs_kind(path: named_common.cstr())
+
+    if common_kind == HERO_FS_FILE
+        written = line_ends_off(text_at(named_common))
+        common @ physical(from_dir(path: written, dir: d))
+
+        if written.len() == 0 || common.len() == 0
+            return Shape(state: ASK, common: "", why: "`" + named_common + "` names no folder")
+        base @ common
+    else if common_kind != HERO_FS_ABSENT
+        return Shape(state: ASK, common: "", why: "`" + named_common + "` is not a file")
+
+    for part in ["objects", "refs"]
+        kind = hero_fs_kind(path: joined(dir: base, name: part).cstr())
+
+        if kind == HERO_FS_ABSENT
+            return Shape(state: NO, common: "", why: "")
+
+        if kind != HERO_FS_DIRECTORY
+            return Shape(state: ASK, common: "", why: "`" + joined(dir: base, name: part) + "` is not a folder")
+
+    return Shape(state: YES, common: common, why: "")
+
+# Whether a `HEAD`'s text is one git takes: `ref:`, blanks, then `refs/`; or
+# an object's name in hexadecimal, forty digits or more.
+function headed(text: str) -> bool
+    if strings.starts_with(text: text, prefix: "ref:")
+        at: i64 @= 4
+
+        while at < text.len() && strings.blank(text[at])
+            at @ at + 1
+
+        return strings.starts_with(text: text.slice(from: at, to: text.len()), prefix: "refs/")
+
+    if text.len() < 40
+        return false
+
+    for at in range(from: 0, to: 40)
+        b = bytes.lower(text[at])
+
+        if !bytes.is_digit(b) && (b < 'a' || b > 'f')
+            return false
+
+    return true
+
+# What in the configuration at `path` only git settles, or "": a work tree
+# named, a repository called anything but `bare = false`, another file
+# included, or a format git may refuse, a version but 0 and 1 or an
+# extension, each word read without regard to case, as git reads a key, and
+# a line's blanks dropped before its value is read.
+function configured(path: str) -> str
+    kind = hero_fs_kind(path: path.cstr())
+
+    if kind == HERO_FS_ABSENT
+        return ""
+    text = text_at(path)
+
+    if kind != HERO_FS_FILE || text.len() == 0
+        return "`" + path + "` is not a file of text"
+
+    for word in ["worktree", "include", "extensions"]
+        if holds_folded(text: text, needle: word)
+            return "`" + path + "` names a work tree, includes another file or names an extension"
+
+    for line in lines_of(text)
+        tight = without_blanks(line)
+
+        if folded_at(text: tight, at: 0, needle: "bare") && !folded_is(text: tight, word: "bare=false")
+            return "`" + path + "` says whether the repository is bare otherwise than `bare = false`"
+
+        if folded_at(text: tight, at: 0, needle: "repositoryformatversion") && !folded_is(text: tight, word: "repositoryformatversion=0") && !folded_is(text: tight, word: "repositoryformatversion=1")
+            return "`" + path + "` names a format of repository other than 0 and 1"
+
+    return ""
+
+function folded_is(text: str, word: str) -> bool
+    return text.len() == word.len() && folded_at(text: text, at: 0, needle: word)
+
+# `text`'s lines, each without its LF.
+function lines_of(text: str) -> [str]
+    out: [str] @= []
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len() + 1)
+        if at == text.len() || text[at] == '\n'
+            out @ out.push(text.slice(from: from, to: at))
+            from @ at + 1
+
+    return out
+
+function without_blanks(line: str) -> str
+    out: [str] @= []
+
+    for c in line.chars()
+        if c != " " && c != "\t" && c != "\r"
+            out @ out.push(c)
+
+    return out.join("")
+
+# Whether `needle`, in small letters, stands in `text` at `at`, a capital
+# letter of `text` read as its small one.
+function folded_at(text: str, at: i64, needle: str) -> bool
+    if at + needle.len() > text.len()
+        return false
+
+    for one in range(from: 0, to: needle.len())
+        if bytes.lower(text[at + one]) != needle[one]
+            return false
+
+    return true
+
+function holds_folded(text: str, needle: str) -> bool
+    for at in range(from: 0, to: text.len())
+        if folded_at(text: text, at: at, needle: needle)
+            return true
+
+    return false
+
+# `path` as the filesystem resolves it, every link followed, written as git
+# writes a path; "" where it cannot be, or its name is not text.
+function physical(path: str) -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    found = hero_fs_resolved_shown(path: path.cstr(), status: @status, marks: @marks)
+
+    if status != HERO_OS_OK
+        return ""
+
+    if process.exe_suffix() == ".exe"
+        return slashed(found)
+    return found
+
+# `path` with each `\` written `/`, as git writes a Windows path.
+function slashed(path: str) -> str
+    out: [str] @= []
+
+    for c in path.chars()
+        if c == "\\"
+            out @ out.push("/")
+        else
+            out @ out.push(c)
+
+    return out.join("")
+
+function joined(dir: str, name: str) -> str
+    if strings.ends_with(text: dir, suffix: "/")
+        return dir + name
+    return dir + "/" + name
+
+# `path` as written where it is absolute, `/…` or a drive's, else read from
+# `dir`.
+function from_dir(path: str, dir: str) -> str
+    if path[0] == '/' || path[0] == '\\' || path.len() >= 2 && path[1] == ':'
+        return path
+    return joined(dir: dir, name: path)
+
+# The file at `path` as text, "" where it is no file of text: git's files
+# here are ASCII.
+function text_at(path: str) -> str
+    if hero_fs_kind(path: path.cstr()) != HERO_FS_FILE
+        return ""
+    read = reading.source_text(path)
+
+    if read.is_err() || read.must().faults.len() > 0
+        return ""
+    return read.must().text
+
+# `text` without the LFs and CRs that end it, as git reads a `.git` file and
+# a `commondir`.
+function line_ends_off(text: str) -> str
+    end: i64 @= text.len()
+
+    while end > 0 && (text[end - 1] == '\n' || text[end - 1] == '\r')
+        end @ end - 1
+
+    return text.slice(from: 0, to: end)
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-folder"
+
+test "a HEAD git takes names a branch under `refs/` or an object in hexadecimal"
+    assert headed("ref: refs/heads/main\n")
+    assert headed("ref:\trefs/heads/main")
+    assert !headed("ref: heads/main\n")
+    assert headed("0123456789abcdef0123456789ABCDEF01234567\n")
+    assert !headed("0123456789abcdef0123456789abcdef0123456\n")
+    assert !headed("0123456789abcdef0123456789abcdef0123456g\n")
+    assert !headed("")
+
+test "a configuration git writes for a repository it makes asks nothing of git, and one that moves its work tree, calls it bare, includes a file or names a format git may refuse does"
+    made_repo.made(SCRATCH + "/r").must()
+    assert configured(SCRATCH + "/r/.git/config") == ""
+    write_file(path: SCRATCH + "/plain", text: "[core]\n\tBare = False\n").must()
+    assert configured(SCRATCH + "/plain") == ""
+    write_file(path: SCRATCH + "/bare", text: "[core]\n\tbare\n").must()
+    assert configured(SCRATCH + "/bare").len() > 0
+    write_file(path: SCRATCH + "/held", text: "[core]\n\tbare = no\n").must()
+    assert configured(SCRATCH + "/held").len() > 0
+    write_file(path: SCRATCH + "/moved", text: "[core]\n\tWorkTree = /x\n").must()
+    assert configured(SCRATCH + "/moved").len() > 0
+    write_file(path: SCRATCH + "/included", text: "[include]\n\tpath = other\n").must()
+    assert configured(SCRATCH + "/included").len() > 0
+    write_file(path: SCRATCH + "/format", text: "[core]\n\trepositoryformatversion = 2\n").must()
+    assert configured(SCRATCH + "/format").len() > 0
+    write_file(
+        path: SCRATCH + "/extended",
+        text: "[core]\n\trepositoryformatversion = 1\n[extensions]\n\tobjectformat = sha256\n"
+    ).must()
+    assert configured(SCRATCH + "/extended").len() > 0
+    assert configured(SCRATCH + "/absent") == ""
+    assert !process.remove_tree(SCRATCH).is_err()

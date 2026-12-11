@@ -1,0 +1,273 @@
+# Every file of a git source's tree from one `git cat-file --batch` (panel
+# 270's R2, decision 3218; feature 3222; design.md §1.11, a package a program
+# takes): the objects the commit's listing names are asked of one process,
+# where they were asked of one `git cat-file blob` a file, so a fetch's 7 + N
+# processes become 8.
+#
+# **The answer is split in C** (`hero_file_split_batch`, `runtime/parts/
+# batch.c`): a blob is any bytes, a PNG among them, and no `str` holds them.
+# What C hands back is every object's header line, and each is held here to
+# the object asked before any file moves: its name, its type `blob`, a size.
+# The bytes are git's objects as `cat-file blob` writes them, never a
+# checkout's (`fetch/git_source.hero` says why): measured the same, 5 of 5 and
+# 40 of 40 files, under `core.autocrlf=true` and a committed `* text
+# eol=crlf`, on this Mac and Linux (panel 270's G1).
+#
+# **An object asked twice is answered twice**, so two paths holding one blob
+# each get a file of their own, and no file is ever copied.
+
+use cli/os_reason
+use cli/process
+use cli/read_back
+use cli/strings
+use fetch/made_repo
+use fetch/transport
+
+extern "hero_compiler.h"
+    function hero_file_split_batch(batch: cstr lent, dir: cstr lent, count: i64, @status: i64) -> str
+    function hero_file_sha256(path: cstr lent, @status: i64) -> str
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    constant HERO_OS_NOT_FOUND: i64
+    constant HERO_OS_FAILED: i64
+    constant HERO_OS_NOT_TEXT: i64
+
+# The blobs `oids` names in the repository at `bare` written to `paths`, the
+# k-th object to the k-th path, every folder on the way already made.
+# `scratch` is the staging folder: it holds the question, the answer and its
+# split until each file is moved into place, and keeps none of them after.
+function written(tools: transport.Tools, bare: str, oids: [str], paths: [str], scratch: str) -> ()?
+    if oids.len() == 0
+        return ok()
+    asked = scratch + "/batch-asked.txt"
+    answer = scratch + "/batch-answer.bin"
+    split = scratch + "/batch"
+    placing(write_file(path: asked, text: join(oids, "\n") + "\n"))?
+    transport.git_fed(tools, words: ["--git-dir=" + bare, "cat-file", "--batch"], input: asked, out: answer, scratch: scratch, failed_as: "git_failed")?
+    placing(process.mkdir_all(split))?
+    status: i64 @= 0
+    heads = hero_file_split_batch(batch: answer.cstr(), dir: split.cstr(), count: oids.len(), status: @status)
+    why = os_reason.last()
+    lines = transport.parts(heads)
+
+    if status != HERO_OS_OK
+        return fail(code: "git_failed", msg: unsplit(status: status, why: why, lines: lines, asked: oids.len()))
+
+    if lines.len() != oids.len()
+        return fail(
+            code: "git_failed",
+            msg: "git answered " + lines.len().to_str() + " objects where `cat-file --batch` was asked for " + oids.len().to_str()
+        )
+    at: i64 @= 0
+
+    for line in lines
+        said = head_said(line: line, oid: oids[at])
+
+        if said.len() > 0
+            return fail(code: "git_failed", msg: said)
+        at @ at + 1
+
+    at @ 0
+
+    for path in paths
+        placing(process.rename_over(from: split + "/" + at.to_str(), to: path))?
+        at @ at + 1
+
+    placing(process.remove_file(asked))?
+    placing(process.remove_file(answer))?
+    return placing(process.remove_tree(split))
+
+# What is wrong with one header line of the answer, or "": `<oid> blob
+# <size>` for the object `oid` asked, and nothing else.
+function head_said(line: str, oid: str) -> str
+    want = oid + " blob "
+
+    if strings.starts_with(text: line, prefix: want) && digits(line.slice(from: want.len(), to: line.len()))
+        return ""
+
+    if line == oid + " missing"
+        return "the repository git fetched holds no object " + oid + ", which the commit's listing names"
+    return "git answered `" + line + "` where `cat-file --batch` was asked for the blob " + oid
+
+function digits(text: str) -> bool
+    if text.len() == 0
+        return false
+
+    for at in range(from: 0, to: text.len())
+        if text[at] < '0' || text[at] > '9'
+            return false
+
+    return true
+
+# An answer the split refused, told: a header that is not text, a file that
+# could not be read or written, or an answer git did not frame as it frames
+# one, the last header read named.
+function unsplit(status: i64, why: i64, lines: [str], asked: i64) -> str
+    after = "after " + lines.len().to_str() + " of the " + asked.to_str() + " objects asked"
+
+    if status == HERO_OS_NOT_TEXT
+        return "a header line of git's answer to `cat-file --batch` is not UTF-8, " + after
+
+    if why != 0
+        return "git's answer to `cat-file --batch` could not be split into files, " + after + ": " + os_reason.told(why)
+
+    if lines.len() == 0
+        return "git's answer to `cat-file --batch` is not framed as git frames one, " + after
+    return "git's answer to `cat-file --batch` is not framed as git frames one, " + after + ", the last header read being `" + lines[lines.len() - 1] + "`"
+
+# A step of the split that could not write, told as the machine's.
+function placing(done: ()?) -> ()?
+    match done
+        .ok _  => return ok()
+        .err e => return fail(code: "cannot_place", msg: e.msg)
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-batch"
+
+# What the split of one answer handed back: its status, the reason the
+# machine gave and the header lines.
+record Split
+    status: i64
+    why: i64
+    heads: str
+
+# The answer whose bytes `hex` writes, in hexadecimal, split as `count`
+# objects into `out/` under the scratch, made afresh.
+function split_of(hex: str, count: i64) -> Split
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/out").must()
+    made_repo.raw_file(path: SCRATCH + "/answer.bin", hex: hex).must()
+    return split_at(path: SCRATCH + "/answer.bin", count: count)
+
+function split_at(path: str, count: i64) -> Split
+    status: i64 @= 0
+    heads = hero_file_split_batch(batch: path.cstr(), dir: (SCRATCH + "/out").cstr(), count: count, status: @status)
+    return Split(status: status, why: os_reason.last(), heads: heads)
+
+# A file's SHA-256, so two files of bytes no `str` holds are compared.
+function sum_of(path: str) -> str
+    status: i64 @= 0
+    sum = hero_file_sha256(path: path.cstr(), status: @status)
+    assert status == HERO_OS_OK
+    return sum
+
+function text_of(path: str) -> str
+    return read_back.words(path).must()
+
+test "an answer is split into one file an object and handed back its headers, bytes that are not text among them"
+    got = split_of(hex: made_repo.hex_of("a1 blob 3\nhi\n\nb2 blob 2\n") + "fffe0a", count: 2)
+    assert got.status == HERO_OS_OK
+    assert got.why == 0
+    assert got.heads == "a1 blob 3\nb2 blob 2\n"
+    assert text_of(SCRATCH + "/out/0") == "hi\n"
+    made_repo.raw_file(path: SCRATCH + "/want.bin", hex: "fffe").must()
+    assert sum_of(SCRATCH + "/out/1") == sum_of(SCRATCH + "/want.bin")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "an object git cannot give has its line and no file, and an empty object an empty file"
+    got = split_of(hex: made_repo.hex_of("a1 missing\nb2 blob 0\n\nc3 blob 1\nx\n"), count: 3)
+    assert got.status == HERO_OS_OK
+    assert got.heads == "a1 missing\nb2 blob 0\nc3 blob 1\n"
+    assert !process.path_exists(SCRATCH + "/out/0")
+    assert text_of(SCRATCH + "/out/1") == ""
+    assert text_of(SCRATCH + "/out/2") == "x"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "an answer git did not frame is refused with no reason of the machine's: cut short, longer than asked, a size that is no size, a field too many or too few, a header past its length"
+    answers = [
+        "a1 blob 5\nhi"
+        "a1 blob 2\nhi"
+        "a1 blob 2\nhiX"
+        "a1 blob 2\nhi\n\n"
+        "a1 blob x\n"
+        "a1 blob 99999999999999999999\n"
+        "a1 blob 2 3\nhi\n"
+        "a1\n"
+        "a".repeat(1100.to_u64().must()) + " blob 1\nx\n"
+    ]
+
+    for answer in answers
+        got = split_of(hex: made_repo.hex_of(answer), count: 1)
+        assert got.status == HERO_OS_FAILED
+        assert got.why == 0
+
+    asked_more = split_of(hex: made_repo.hex_of("a1 blob 2\nhi\n"), count: 2)
+    assert asked_more.status == HERO_OS_FAILED
+    assert asked_more.heads == "a1 blob 2\n"
+    asked_none = split_of(hex: made_repo.hex_of("x"), count: 0)
+    assert asked_none.status == HERO_OS_FAILED
+    assert asked_none.heads == ""
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a header that is not UTF-8 is told as not text, an answer that is not there as not found, and an empty answer asked nothing is whole"
+    assert split_of(hex: made_repo.hex_of("a1") + "ff" + made_repo.hex_of(" blob 1\nx\n"), count: 1).status == HERO_OS_NOT_TEXT
+    assert split_at(path: SCRATCH + "/no-answer.bin", count: 1).status == HERO_OS_NOT_FOUND
+    empty = split_of(hex: "", count: 0)
+    assert empty.status == HERO_OS_OK
+    assert empty.heads == ""
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a header is held to the object asked: its name, the type blob and a size"
+    assert head_said(line: "abc blob 12", oid: "abc") == ""
+    assert head_said(line: "abc blob 0", oid: "abc") == ""
+    assert head_said(line: "abd blob 12", oid: "abc") == "git answered `abd blob 12` where `cat-file --batch` was asked for the blob abc"
+    assert head_said(line: "abc tree 12", oid: "abc") == "git answered `abc tree 12` where `cat-file --batch` was asked for the blob abc"
+    assert head_said(line: "abc blob ", oid: "abc") != ""
+    assert head_said(line: "abc blob 1x", oid: "abc") != ""
+    assert head_said(line: "abc missing", oid: "abc") == "the repository git fetched holds no object abc, which the commit's listing names"
+
+test "an answer split refused is told by what refused it, the last header read named"
+    assert unsplit(status: HERO_OS_NOT_TEXT, why: 0, lines: [], asked: 2) == "a header line of git's answer to `cat-file --batch` is not UTF-8, after 0 of the 2 objects asked"
+    assert unsplit(status: HERO_OS_FAILED, why: 0, lines: [], asked: 2) == "git's answer to `cat-file --batch` is not framed as git frames one, after 0 of the 2 objects asked"
+    assert unsplit(status: HERO_OS_FAILED, why: 0, lines: ["a1 blob 2"], asked: 2) == "git's answer to `cat-file --batch` is not framed as git frames one, after 1 of the 2 objects asked, the last header read being `a1 blob 2`"
+
+# A repository holding a text blob and a PNG's bytes, the two objects' names.
+function objects_made() -> [str]
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/stage").must()
+    process.mkdir_all(SCRATCH + "/placed/deep").must()
+    made_repo.made(SCRATCH + "/src").must()
+    text = made_repo.blob(dir: SCRATCH + "/src", text: "one\n").must()
+    made_repo.raw_file(path: SCRATCH + "/src-logo.bin", hex: PNG).must()
+    logo = made_repo.answered(SCRATCH + "/src", words: ["hash-object", "-w", "--", "../src-logo.bin"]).must()
+    return [text, logo]
+
+# A PNG's signature, then a byte no UTF-8 holds.
+constant PNG: str
+    "89504e470d0a1a0a0000000d49484452ff"
+
+test "the blobs a commit's listing names are written from one cat-file, an object named twice written twice, and none of the question, the answer and its split left in the staging"
+    made = objects_made()
+    placed = SCRATCH + "/placed"
+    written(
+        transport.path_tools(),
+        bare: SCRATCH + "/src/.git",
+        oids: [made[0], made[1], made[0]],
+        paths: [placed + "/a.txt", placed + "/deep/logo.png", placed + "/b.txt"],
+        scratch: SCRATCH + "/stage"
+    ).must()
+    assert text_of(placed + "/a.txt") == "one\n"
+    assert text_of(placed + "/b.txt") == "one\n"
+    assert sum_of(placed + "/deep/logo.png") == sum_of(SCRATCH + "/src-logo.bin")
+
+    for own in ["batch-asked.txt", "batch-answer.bin", "batch"]
+        assert !process.path_exists(SCRATCH + "/stage/" + own)
+
+    assert !written(transport.path_tools(), bare: SCRATCH + "/src/.git", oids: [], paths: [], scratch: SCRATCH + "/stage").is_err()
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "an object the repository does not hold is told by its name, and nothing is placed"
+    made = objects_made()
+    absent = "0".repeat(40.to_u64().must())
+
+    match written(transport.path_tools(), bare: SCRATCH + "/src/.git", oids: [made[0], absent], paths: [SCRATCH + "/placed/a.txt", SCRATCH + "/placed/b.txt"], scratch: SCRATCH + "/stage")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "git_failed"
+            assert e.msg == "the repository git fetched holds no object " + absent + ", which the commit's listing names"
+
+    assert !process.path_exists(SCRATCH + "/placed/a.txt")
+    assert !process.remove_tree(SCRATCH).is_err()

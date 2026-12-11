@@ -6,7 +6,10 @@
 # machine with no git. The build told *not placed: `heroes fetch` places it*,
 # naming a fix that cannot work; it tells the verb's refusal now, with the
 # verb's code and words: `fetch/address.hero`'s `judged`, over the root
-# `fetch/transport.hero`'s `root_of` asks of git, the verb's own two calls.
+# `fetch/transport.hero`'s `root_of` finds, the verb's own two calls, and
+# then whether the program the verb starts first starts at all, git for a
+# git source and curl for a `file://` index: the root is found with no git
+# since feature 3222, so a machine with no git is told by that question.
 #
 # **Asked on that error path alone.** A build that reads every tree it needs
 # runs no git, and neither does a package whose tree is placed, nor an
@@ -69,14 +72,38 @@ function refusal(package: reached.Package, e: catalogue.Entry, index: str, progr
         return ok()
     scratch: staging.Ledger @= begun.must()
     root = transport.root_of(transport.path_tools(), folder: verb_place.dot_if_empty(program), scratch: scratch.folder)
-    staging.ended(@scratch)
+    refused: ()? @= ok()
 
     match root
-        .err asked => return fail(code: asked.code, msg: asked.msg)
+        .err asked => refused @ fail(code: asked.code, msg: asked.msg)
         .ok at =>
             match address.judged(written, root: at)
-                .err judged => return fail(code: judged.code, msg: judged.msg)
-                .ok _       => return ok()
+                .err judged => refused @ fail(code: judged.code, msg: judged.msg)
+                .ok _       => refused @ started(e: e, scratch: scratch.folder)
+
+    staging.ended(@scratch)
+    return refused
+
+# The program `heroes fetch` starts first for `e`, asked whether it starts at
+# all: git for a git source, curl for a `file://` index. The program's root
+# is found with no git since feature 3222, so a machine without the one is
+# told here in the verb's own words, never as *`heroes fetch` places it*.
+function started(e: catalogue.Entry, scratch: str) -> ()?
+    tools = transport.path_tools()
+
+    if e.version.len() > 0
+        return transport.curl_starts(tools)
+    asked = transport.git_ran(
+        tools,
+        words: ["--version"],
+        out: process.discard(),
+        scratch: scratch,
+        failed_as: "git_failed"
+    )
+
+    if transport.code_of(asked) == "no_git"
+        return asked
+    return ok()
 
 # What a package not placed is told where the folder of the file you compile
 # stands in a placed package's tree (defect 2576), told with the graph's

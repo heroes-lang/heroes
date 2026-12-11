@@ -36,6 +36,7 @@ use fetch/address
 use fetch/git_given
 use fetch/git_words
 use fetch/made_repo
+use fetch/repo_root
 use fetch/told
 
 # The programs this file runs, by name: `git` and `curl` as the PATH finds
@@ -46,6 +47,28 @@ record Tools
 
 function path_tools() -> Tools
     return Tools(git: "git", curl: "curl")
+
+# Whether curl starts at all, asked with `--version`, and `got`'s refusal
+# where it does not: a build asks it where a package is not placed and its
+# index is a `file://` one, which `heroes fetch` reads with curl and finds
+# with no git since feature 3222 (`module/unplaced.hero`).
+function curl_starts(tools: Tools) -> ()?
+    ran = process.run(
+        program: tools.curl,
+        words: [tools.curl, "--version"],
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if !ran.started
+        return no_curl(tools)
+    return ok()
+
+function no_curl(tools: Tools) -> ()?
+    return fail(
+        code: "no_curl",
+        msg: "`" + tools.curl + "` could not be started on this machine, and `heroes` runs it to read a package's index: install curl, or put it on the PATH"
+    )
 
 # The bytes `at` names written into the file `into`, read with curl; a file
 # past `cap` bytes is refused. The streams curl answers on land in `scratch`.
@@ -87,10 +110,7 @@ function got(tools: Tools, at: address.Address, into: str, cap: i64, scratch: st
     ran = process.run(program: tools.curl, words: words, out: code_path, err: said_path)
 
     if !ran.started
-        return fail(
-            code: "no_curl",
-            msg: "`" + tools.curl + "` could not be started on this machine, and `heroes` runs it to read a package's index: install curl, or put it on the PATH"
-        )
+        return no_curl(tools)
 
     if ran.code == 0
         return ok()
@@ -129,10 +149,16 @@ function local_said(path: str, shown: str) -> str
 # has no network to fail, and `git_failed` for the staging folder's own
 # repository, where a failure is git's or the machine's.
 function git_ran(tools: Tools, words: [str], out: str, scratch: str, failed_as: str) -> ()?
+    return git_fed(tools, words: words, input: "", out: out, scratch: scratch, failed_as: failed_as)
+
+# `git_ran`, git reading its standard input from the file at `input`: the
+# objects one `git cat-file --batch` is asked for (feature 3222).
+function git_fed(tools: Tools, words: [str], input: str, out: str, scratch: str, failed_as: str) -> ()?
     said_path = scratch + "/git-said.txt"
-    ran = process.run_given(
+    ran = process.run_fed(
         program: tools.git,
         words: strings.with_all(list: git_given.settings(tools.git), more: words),
+        input: input,
         out: out,
         err: said_path,
         given: git_given.unprompted()
@@ -163,11 +189,14 @@ function verb_of(words: [str]) -> str
         return words[at]
     return "?"
 
-# Where the program at `folder` stands in its repository, as git answers it.
-# A folder in no repository has the empty root, git's words beside it, and
-# no `file://` source; and an environment that names a repository of its own,
-# `GIT_DIR` or `GIT_WORK_TREE` as a git hook's does, is refused, since git
-# would answer for that one.
+# Where the program at `folder` stands in its repository, as git answers it:
+# walked up from the folder as git walks, with no git started
+# (`fetch/repo_root.hero`, panel 270's R2, feature 3222), and asked of git
+# only where git settles it by what the walk does not read. A folder in no
+# repository has the empty root, the reason beside it, and no `file://`
+# source; and an environment that names a repository of its own, `GIT_DIR`
+# or `GIT_WORK_TREE` as a git hook's does, is refused, since git would answer
+# for that one.
 function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
     for name in ["GIT_DIR", "GIT_WORK_TREE"]
         if environment.env(name).default("x").len() > 0
@@ -176,6 +205,10 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
                 msg: "`" + name + "` is set, so git would answer for the repository it names rather than for the program's folder: run `heroes` without it"
             )
 
+    walked = repo_root.walked(folder, set: repo_root.steered())
+
+    if !walked.ask
+        return ok(address.Root(top: walked.top, here: walked.here, why: walked.why))
     out = scratch + "/git-root.txt"
     asked = git_ran(
         tools,
@@ -304,7 +337,7 @@ function stage_made() -> address.Root
     made_repo.tagged(dir: SCRATCH + "/src", tag: "v2", annotated: true).must()
     return root_of(path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
 
-test "git answers where the program stands, and a folder in no repository has no root and git's words for it"
+test "the program's root is found where git finds it, and a folder that is not there has no root and git's words for it"
     root = stage_made()
     assert strings.ends_with(text: root.top, suffix: "/" + SCRATCH)
     assert root.here == root.top + "/app"
@@ -353,10 +386,13 @@ test "a git or a curl that cannot be started is told by name, and the exit is th
 
     file = address.judged("file://../src/a.txt", root: root).must()
 
-    # With no git, the root is unknown and said so: a `file://` source is
-    # refused as the tool's, and an `https://` one, which needs curl alone,
-    # is judged as ever.
-    unknown = root_of(missing, folder: SCRATCH + "/app", scratch: SCRATCH).must()
+    # With no git the root is found all the same, by the walk (feature 3222).
+    # Where the walk must ask git, from inside `.git` here, the root is
+    # unknown and said so: a `file://` source is refused as the tool's, and
+    # an `https://` one, which needs curl alone, is judged as ever.
+    walked = root_of(missing, folder: SCRATCH + "/app", scratch: SCRATCH).must()
+    assert walked.top == root.top && walked.here == root.here && walked.why == ""
+    unknown = root_of(missing, folder: SCRATCH + "/.git", scratch: SCRATCH).must()
     assert unknown.top == "" && unknown.why == address.NO_GIT
 
     match address.judged("file://../src", root: unknown)

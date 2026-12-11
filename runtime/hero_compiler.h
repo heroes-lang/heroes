@@ -88,6 +88,32 @@ HeroStr hero_file_sha256(const char *path, int64_t *status);
  * fingerprint is the SHA-256 of. */
 HeroStr hero_text_sha256(HeroStr text);
 
+/* The answer of one `git cat-file --batch` at `batch` split into its
+ * objects (panel 270's R2, feature 3222, `parts/batch.c`, bound by
+ * `compiler/fetch/git_batch.hero`): for each of the first `count` objects,
+ * its header line handed back, and its bytes, where its header gives a size,
+ * written to a new file `<dir>/<k>`, `k` from 0, `dir` an existing folder.
+ * The answer is the header lines read, each with its LF, so the caller holds
+ * every object's name, type and size to what it asked. `*status` is
+ * HERO_OS_OK where exactly `count` objects stood in the answer, each framed
+ * as git frames one, and nothing after them; HERO_OS_NOT_FOUND where `batch`
+ * is not there; HERO_OS_NOT_TEXT where a header line is not UTF-8; and
+ * HERO_OS_FAILED where a read or a write failed, `hero_fs_why` saying why,
+ * or with `hero_fs_why` 0 where the answer is framed otherwise: cut short, a
+ * header longer than 1,024 bytes or not of two or three fields, a size that
+ * is not one, no LF after an object's bytes, or bytes after the last. */
+HeroStr hero_file_split_batch(const char *batch, const char *dir, int64_t count, int64_t *status);
+
+/* Whether the file or folder at `path`, itself and not what a link names,
+ * is the user's this process runs as, git's question before it trusts a
+ * repository (`safe.directory`; feature 3222, `parts/owner.c`, bound by
+ * `compiler/fetch/repo_root.hero`): 1 where it certainly is, 0 where another
+ * user owns it, and -1 where this cannot be settled as git settles it, root
+ * running beside another owner, an owner that is Windows' Administrators
+ * group, a volume that keeps no owner, or a path that cannot be asked,
+ * `hero_fs_why` saying why in that last case. */
+int64_t hero_fs_owned_here(const char *path);
+
 /* 1 where this machine's clang probes a frame larger than a page only when a
  * compile asks it to, with `-fstack-clash-protection`, and 0 where its
  * prologue probes unasked (defect 2253, `parts/run.c`, bound by

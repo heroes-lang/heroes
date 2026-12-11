@@ -389,6 +389,13 @@
 /* The SHA-256 of a file's bytes, for a package's fingerprint (panel 235's
  * R6): after `os.c`, whose `hero_file_bytes` it reads through. */
 #include "parts/sha256.c"
+/* One answer of `git cat-file --batch` split into its objects' files, and
+ * whether a path is the user's this process runs as, for a git source
+ * fetched with one `git` and a repository found without one (panel 270's
+ * R2): after `os.c`, whose `hero_file_opened` and `hero_fs_why_code` they
+ * use, and `codepage.c`, whose `hero_win_wide` the second widens with. */
+#include "parts/batch.c"
+#include "parts/owner.c"
 /* The lines of a Windows build, for the compiler's parent of a program that
  * aborted (panel 253's R5): after `os.c`, whose `hero_file_bytes` it reads
  * through, `calls.c`, whose digits it writes, and `pdb.c`. */

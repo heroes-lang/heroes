@@ -1,0 +1,310 @@
+# The repository a program's folder stands in, found without git (panel
+# 270's R2, decision 3218; feature 3222; design.md §1.11): a program that
+# reads its index over `https://` or `file://` starts no `git` to learn where
+# its repository's root is, which `fetch/transport.hero`'s `root_of` asked of
+# `git rev-parse` on every `add` and `fetch`.
+#
+# **Only where the answer is certainly git's.** The walk is git's discovery
+# (git's `setup.c`, `setup_git_directory_gently_1`): from the folder as the
+# filesystem resolves it, each folder up to the machine's root is asked for a
+# `.git` that is a repository's folder, or a file naming one (`gitdir:`), and
+# the first that holds one is the root (`fetch/git_folder.hero` asks each
+# folder whether it is a repository's). Every case git settles by something
+# this file does not read is handed to git, never guessed: a variable that
+# moves where git looks or what it trusts (a ceiling, a filesystem boundary,
+# another object folder, configuration given on the command line), a folder
+# on another device than the one the walk began on, a folder that is itself a
+# repository's (a bare one, or a place inside `.git`), a `.git` that is a
+# link, or a file that names no repository, a repository whose configuration
+# sets its work tree or calls it bare or includes another file, and a
+# repository not certainly the user's, whose trust git reads from
+# `safe.directory` (`runtime/parts/owner.c` says when it is certain). So an
+# answer of this file is git's answer or no answer, and `root_of` asks git
+# for the rest as it did before.
+#
+# **The spelling is git's**: the folder resolved through every link, as
+# git's own working folder is (`fetch/local_path.hero` relies on it: a
+# `file://` source written through a link is refused as outside), and
+# Windows' `\` written `/`, as git writes it.
+
+use cli/environment
+use cli/files
+use cli/process
+use cli/strings
+use fetch/git_folder
+use fetch/made_repo
+
+extern "hero_os.h"
+    function hero_fs_kind(path: cstr lent) -> i64
+    function hero_fs_identity(path: cstr lent) -> str
+    constant HERO_FS_ABSENT: i64
+    constant HERO_FS_FILE: i64
+    constant HERO_FS_DIRECTORY: i64
+
+extern "hero_compiler.h"
+    function hero_fs_owned_here(path: cstr lent) -> i64
+
+# What the walk found: a repository, `top` its work tree and `here` the
+# folder walked from; no repository, both empty and `why` saying so; or a
+# case only git settles, `ask` set and `why` naming it.
+record Walked
+    top: str
+    here: str
+    why: str
+    ask: bool
+
+# The variables that move where git looks for a repository or what it
+# trusts: any of them set, even empty, and git is asked. `GIT_DIR` and
+# `GIT_WORK_TREE` are not here: `root_of` refuses them before any walk.
+function steering() -> [str]
+    return [
+        "GIT_CEILING_DIRECTORIES"
+        "GIT_DISCOVERY_ACROSS_FILESYSTEM"
+        "GIT_COMMON_DIR"
+        "GIT_OBJECT_DIRECTORY"
+        "GIT_CONFIG_PARAMETERS"
+        "GIT_CONFIG_COUNT"
+        "GIT_TEST_ASSUME_DIFFERENT_OWNER"
+    ]
+
+# The variables of `steering` this process has set.
+function steered() -> [str]
+    out: [str] @= []
+
+    for name in steering()
+        if environment.is_set(name)
+            out @ out.push(name)
+
+    return out
+
+# Where the folder `folder` stands, walked as git walks it, `set` the
+# variables of `steering` that are set.
+function walked(folder: str, set: [str]) -> Walked
+    if set.len() > 0
+        return asked("`" + set[0] + "` is set, which moves where git looks for a repository or what it trusts")
+    start = git_folder.physical(folder)
+
+    if start.len() == 0 || hero_fs_kind(path: start.cstr()) != HERO_FS_DIRECTORY
+        return asked("`" + folder + "` resolves to no folder whose name is text")
+
+    if strings.starts_with(text: start, prefix: "//")
+        return asked("`" + start + "` is a network share's path")
+    device = device_of(start)
+
+    if device.len() == 0
+        return asked("the system will not say which device `" + start + "` is on")
+    dir: str @= start
+
+    while dir.len() > 0
+        here = dot_git(dir)
+
+        if here.why.len() > 0
+            return asked(here.why)
+
+        if here.dir.len() > 0
+            return trusted(top: dir, start: start, git: here)
+
+        if git_folder.shape(dir).state != git_folder.NO
+            return asked("`" + dir + "` is itself a repository's folder, a bare one or one inside `.git`")
+        up = parent(dir)
+
+        if up == dir
+            return Walked(
+                top: "",
+                here: "",
+                why: "no folder from `" + start + "` up holds a git repository",
+                ask: false
+            )
+
+        if device_of(up) != device
+            return asked("`" + up + "` is on another device than `" + start + "`")
+        dir @ up
+
+    return asked("`" + start + "` has no folder above it")
+
+function asked(why: str) -> Walked
+    return Walked(top: "", here: "", why: why, ask: true)
+
+# The device `path` is on: its identity's first field, `dev` of `dev:ino` on
+# POSIX and the volume of `volume:fileid` on Windows; "" where none is given.
+function device_of(path: str) -> str
+    identity = hero_fs_identity(path: path.cstr())
+
+    for at in range(from: 0, to: identity.len())
+        if identity[at] == ':'
+            return identity.slice(from: 0, to: at)
+
+    return ""
+
+# The folder above `dir`, or `dir` itself at the machine's root: `/` or a
+# drive, `C:/`.
+function parent(dir: str) -> str
+    at: i64 @= dir.len() - 1
+
+    while at >= 0 && dir[at] != '/'
+        at @ at - 1
+
+    if at < 0 || at == dir.len() - 1
+        return dir
+
+    if at == 0
+        return "/"
+
+    if at == 2 && dir[1] == ':'
+        return dir.slice(from: 0, to: 3)
+    return dir.slice(from: 0, to: at)
+
+# What a `.git` in `dir` names: the repository's folder (`dir`), the file
+# that named it (`gitfile`, "" where `.git` is the folder) and the folder its
+# `commondir` names (`common`); all empty where `dir` holds none, and `why`
+# where only git settles it.
+record Gitdir
+    dir: str
+    gitfile: str
+    common: str
+    why: str
+
+function dot_git(dir: str) -> Gitdir
+    at = git_folder.joined(dir: dir, name: ".git")
+    kind = hero_fs_kind(path: at.cstr())
+
+    if kind == HERO_FS_ABSENT
+        return Gitdir(dir: "", gitfile: "", common: "", why: "")
+
+    if kind == HERO_FS_DIRECTORY
+        made = git_folder.shape(at)
+
+        if made.state == git_folder.YES
+            return Gitdir(dir: at, gitfile: "", common: made.common, why: "")
+
+        if made.state == git_folder.NO
+            return Gitdir(dir: "", gitfile: "", common: "", why: "")
+        return Gitdir(dir: "", gitfile: "", common: "", why: made.why)
+
+    if kind != HERO_FS_FILE
+        return Gitdir(dir: "", gitfile: "", common: "", why: "`" + at + "` is neither a folder nor a file")
+    return named(at: at, dir: dir)
+
+# The repository a `.git` file at `at` names, git's `gitdir: <path>`, a
+# relative path read from `dir`: one that names none is git's to refuse.
+function named(at: str, dir: str) -> Gitdir
+    text = git_folder.text_at(at)
+    said = "`" + at + "` names no repository's folder as git reads a `.git` file"
+
+    if !strings.starts_with(text: text, prefix: "gitdir: ")
+        return Gitdir(dir: "", gitfile: "", common: "", why: said)
+    path = git_folder.line_ends_off(text.slice(from: 8, to: text.len()))
+
+    if path.len() == 0
+        return Gitdir(dir: "", gitfile: "", common: "", why: said)
+    target = git_folder.physical(git_folder.from_dir(path: path, dir: dir))
+
+    if target.len() == 0
+        return Gitdir(dir: "", gitfile: "", common: "", why: said)
+    made = git_folder.shape(target)
+
+    if made.state != git_folder.YES
+        return Gitdir(dir: "", gitfile: "", common: "", why: said)
+    return Gitdir(dir: target, gitfile: at, common: made.common, why: "")
+
+# The repository found at `top` trusted as git trusts it, or git asked: each
+# of its paths certainly the user's, and its configuration one that moves
+# neither its work tree nor whether it is bare.
+function trusted(top: str, start: str, git: Gitdir) -> Walked
+    for path in [top, git.gitfile, git.dir, git.common]
+        if path.len() > 0 && hero_fs_owned_here(path: path.cstr()) != 1
+            return asked("`" + path + "` is not certainly this user's, so git's `safe.directory` decides")
+
+    for folder in [git.dir, git.common]
+        if folder.len() > 0
+            wrong = git_folder.configured(git_folder.joined(dir: folder, name: "config"))
+
+            if wrong.len() > 0
+                return asked(wrong)
+
+    return Walked(top: top, here: start, why: "", ask: false)
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-root"
+
+# Where git says `folder` stands, as `fetch/transport.hero`'s `root_of` reads
+# `--show-toplevel` and `--show-prefix`.
+function git_said(folder: str) -> Walked
+    top = made_repo.answered(folder, words: ["rev-parse", "--show-toplevel"]).must()
+    prefix = made_repo.answered(folder, words: ["rev-parse", "--show-prefix"]).must()
+
+    if prefix.len() == 0
+        return Walked(top: top, here: top, why: "", ask: false)
+    return Walked(top: top, here: top + "/" + prefix.slice(from: 0, to: prefix.len() - 1), why: "", ask: false)
+
+# The walk from `folder` held to git's answer for it.
+function as_git(folder: str) -> bool
+    mine = walked(folder, set: [])
+    git = git_said(folder)
+    return !mine.ask && mine.top == git.top && mine.here == git.here
+
+# A repository at `SCRATCH/r` with one commit, `app/sub/` made below it.
+function repository_made()
+    _ = process.remove_tree(SCRATCH).is_err()
+    made_repo.made(SCRATCH + "/r").must()
+    _ = made_repo.committed(dir: SCRATCH + "/r", files: ["app/sub/one.txt", "one\n"], message: "one").must()
+
+test "a folder of a repository, its top and below, is found where git finds it, with no git started"
+    repository_made()
+
+    for folder in [SCRATCH + "/r", SCRATCH + "/r/app", SCRATCH + "/r/app/sub"]
+        assert as_git(folder)
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "an empty `.git` folder is passed over as git passes it, and a linked work tree's `.git` file names its repository"
+    repository_made()
+    process.mkdir_all(SCRATCH + "/r/app/.git").must()
+    assert as_git(SCRATCH + "/r/app")
+    made_repo.git(SCRATCH + "/r", words: ["worktree", "add", "-q", "--detach", "../wt"]).must()
+    assert as_git(SCRATCH + "/wt/app/sub")
+    assert walked(SCRATCH + "/wt/app/sub", set: []).top != walked(SCRATCH + "/r/app/sub", set: []).top
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a folder reached through a link is found where git finds it, the link resolved"
+    if process.exe_suffix() == ".exe"
+        return
+    repository_made()
+    files.symbolic_link(target: "r/app", name: SCRATCH + "/through").must()
+    assert as_git(SCRATCH + "/through/sub")
+    assert walked(SCRATCH + "/through/sub", set: []).here == walked(SCRATCH + "/r/app/sub", set: []).here
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "what git settles by what the walk does not read is git's: a variable set, a folder inside `.git`, a `.git` file naming nothing, a configuration naming a work tree or a bare repository"
+    repository_made()
+    assert walked(SCRATCH + "/r/app", set: ["GIT_CEILING_DIRECTORIES"]).ask
+    assert walked(SCRATCH + "/r/.git/refs", set: []).ask
+    assert walked(SCRATCH + "/r/.git", set: []).ask
+    process.mkdir_all(SCRATCH + "/odd").must()
+    write_file(path: SCRATCH + "/odd/.git", text: "gitdir: nowhere\n").must()
+    assert walked(SCRATCH + "/odd", set: []).ask
+    write_file(path: SCRATCH + "/odd/.git", text: "no gitdir here\n").must()
+    assert walked(SCRATCH + "/odd", set: []).ask
+    made_repo.git(SCRATCH + "/r", words: ["config", "core.worktree", "../app"]).must()
+    assert walked(SCRATCH + "/r/app", set: []).ask
+    made_repo.git(SCRATCH + "/r", words: ["config", "--unset", "core.worktree"]).must()
+    assert as_git(SCRATCH + "/r/app")
+    made_repo.git(SCRATCH + "/r", words: ["config", "core.bare", "true"]).must()
+    assert walked(SCRATCH + "/r/app", set: []).ask
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "the machine's root holds no repository, and no git is asked"
+    nowhere = walked("/", set: [])
+    assert !nowhere.ask
+    assert nowhere.top == ""
+    assert strings.starts_with(text: nowhere.why, prefix: "no folder from `")
+
+test "the folder above a path, up to `/` or a drive"
+    assert parent("/a/b") == "/a"
+    assert parent("/a") == "/"
+    assert parent("/") == "/"
+    assert parent("C:/a/b") == "C:/a"
+    assert parent("C:/a") == "C:/"
+    assert parent("C:/") == "C:/"

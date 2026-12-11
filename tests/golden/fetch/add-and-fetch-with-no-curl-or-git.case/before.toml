@@ -1,6 +1,8 @@
 # Task 2312: a machine whose `PATH` holds neither `git` nor `curl` (the
 # case's `environment`): each verb names the program it could not start, exit
-# 2, and nothing is written.
+# 2, and nothing is written. Since 2026-12-11 the program's root is found
+# with no git (feature 3222), so the `file://` index in `idx/` reaches curl
+# and the `file://` git source reaches git, each named.
 [dependencies.yaml]  #~ no_git
 git = "file://../git/yaml"
 tag = "v0.3.1"

@@ -3,6 +3,10 @@
 # holds no git (the case's `environment`), so `heroes fetch` cannot know the
 # program's repository and refuses the source, `no_git`. The build tells that,
 # where it said *not placed: `heroes fetch` places it*.
+# Corrected 2026-12-11 (feature 3222): the program's root is found with no
+# git since that day, so the build tells that `heroes fetch` cannot start
+# git, in the verb's own words, still `no_git`; the sentence above is the
+# refusal as it stood until then.
 use <yaml>/load  #~ no_git
 
 function main()

@@ -3,8 +3,10 @@
 # longer names the entry's commit; the commit's objects fetched shallow into a
 # repository of the staging folder's own; its tree read from git's own listing
 # of the commit and judged whole before anything is written
-# (`fetch/tree_names.hero`); each file written from its committed blob; and
-# the tree held to the entry's sum and moved into place (`fetch/staging.hero`).
+# (`fetch/tree_names.hero`); each file written from its committed blob, every
+# blob asked of one `git cat-file --batch` (`fetch/git_batch.hero`, panel
+# 270's R2); and the tree held to the entry's sum and moved into place
+# (`fetch/staging.hero`).
 #
 # **The blobs, never a checkout**: the ffi-pragmatist measured a clone under
 # `core.autocrlf=true` writing 31 bytes where the commit holds 29, and a
@@ -22,6 +24,7 @@ use cli/read_back
 use cli/strings
 use fetch/address
 use fetch/closure
+use fetch/git_batch
 use fetch/git_words
 use fetch/made_repo
 use fetch/staging
@@ -102,12 +105,16 @@ function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root,
     listed = s.folder + "/listing.txt"
     own(tools, words: ["--git-dir=" + bare, "ls-tree", "-r", "-z", "--full-tree", "--", e.commit], out: listed, s: s)?
 
+    oids: [str] @= []
+    paths: [str] @= []
+
     for one in blobs(listed)?
         path = s.tree + "/" + one.path
         made(process.mkdir_all(folder_of(path)))?
-        own(tools, words: ["--git-dir=" + bare, "cat-file", "blob", "--", one.oid], out: path, s: s)?
+        oids @ oids.push(one.oid)
+        paths @ paths.push(path)
 
-    return ok()
+    return git_batch.written(tools, bare: bare, oids: oids, paths: paths, scratch: s.folder)
 
 # git run on the staging folder's own repository: a failure there is git's or
 # the machine's, never the source's.

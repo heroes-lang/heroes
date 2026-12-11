@@ -3,25 +3,27 @@ exit 2
 stdout:
 stderr:
 error[no_curl]: `curl` could not be started on this machine, and `heroes` runs it to read a package's index: install curl, or put it on the PATH
-$ heroes add json --index file://../idx -C <work>/app
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-and-fetch-with-no-curl-or-git.case/idx -C <work>/app
 exit 2
 stdout:
 stderr:
-error[no_git]: `file://../idx` cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH
-$ heroes add file://../git/yaml --tag v0.3.1 --as other -C <work>/app
+error[no_curl]: `curl` could not be started on this machine, and `heroes` runs it to read a package's index: install curl, or put it on the PATH
+$ heroes add file://../git/yaml --tag v0.3.1 -C <work>/app
 exit 2
 stdout:
 stderr:
-error[no_git]: `file://../git/yaml` cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH
+error[no_git]: `git` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH
 $ heroes fetch -C <work>/app
 exit 2
 stdout:
 stderr:
-<work>/app/heroes.toml:4: error[no_git]: `file://../git/yaml` cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH
+<work>/app/heroes.toml:6: error[no_git]: `git` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH
 heroes.toml:
 # Task 2312: a machine whose `PATH` holds neither `git` nor `curl` (the
 # case's `environment`): each verb names the program it could not start, exit
-# 2, and nothing is written.
+# 2, and nothing is written. Since 2026-12-11 the program's root is found
+# with no git (feature 3222), so the `file://` index in `idx/` reaches curl
+# and the `file://` git source reaches git, each named.
 [dependencies.yaml]  #~ no_git
 git = "file://../git/yaml"
 tag = "v0.3.1"
