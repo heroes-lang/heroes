@@ -1,37 +1,189 @@
-# What the tests of `fs` stand on, and nothing else here calls: a folder each
-# test makes under `build/` and removes, and a symbolic link made, which no
-# floor of `fs` binds; and, for the walks of the floors' tables of reasons
-# under `fs/` (`whys_walk`, defect 3133), a folder made with the folders
-# above it and a path's permission bits set. It binds `hero_os.h`'s tree
-# calls itself, so that a test of the modules that make and remove trees
-# does not lean on what it tests; the process's number and the system's
-# executable suffix it asks `os`, which has them publicly.
+# What the tests of `fs` and of the packages under it stand on, and nothing
+# else here calls: a folder each test makes under `build/` and removes, and a
+# symbolic link made, which no floor of `fs` binds; and, for the walks of the
+# floors' tables of reasons under `fs/` (`whys_walk`, defect 3133), a folder
+# made with the folders above it and a path's permission bits set. It binds
+# `hero_os.h`'s tree calls itself, so that a test of the modules that make and
+# remove trees does not lean on what it tests; the process's number, whether a
+# process has ended, and the system's executable suffix it asks `os`, which
+# has them publicly.
+#
+# Every folder made here, and those `fs/acl` and `fs/xattr` make, is named
+# `build/rebel-fs-<number>-<word>`, the number this process's (task 3128). A
+# test takes its answers, removes its folder and only then asserts, so a
+# failing assert leaves nothing; and `folder` first sweeps away what a process
+# that has ended left, a test stopped by an abort or a signal before its
+# removal, so a leftover lasts until the next run and never for ever.
 
+use io
 use os
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
+    constant HERO_FS_ABSENT: i64
+    constant HERO_FS_DIRECTORY: i64
+    constant HERO_DIR_DIRECTORIES: i64
     function hero_fs_mkdir_all(path: cstr lent) -> i64
     function hero_dir_remove_tree(path: cstr lent) -> i64
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
+    function hero_fs_mode(path: cstr lent) -> i64
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
+    function hero_fs_kind(path: cstr lent) -> i64
+    function hero_dir_scan(root: cstr lent, want: i64, recursive: i64) -> i64
+    function hero_dir_at_shown(index: i64, @status: i64, @marks: i64) -> str
+    function hero_dir_release()
+
+# What the name of every folder of a test begins with, under `build/`: this
+# process's number and a `-` follow it.
+constant PREFIX: str
+    "rebel-fs-"
+
+# The most digits a process's number is written with on a system here: a
+# 32-bit number, Windows' widest, takes ten.
+constant DIGITS_MOST: i64
+    10
+
+# A process's number that no process holds: past Linux's largest, 4,194,304,
+# and Darwin's, 99,998, and no multiple of 4, which every number Windows gives
+# is. Its folder is one a process that has ended left.
+constant NO_PROCESS: i64
+    2147483647
 
 # The path of a new, empty folder for one test, under `build/` of the folder
-# the tests run from.
+# the tests run from, made once `sweep` has removed what ended processes
+# left there.
 #
 # - `name`: the test's own word; with this process's number it keeps two
 #   tests and two runs apart.
 function folder(name: str) -> str
-    made = f"build/rebel-fs-{os.pid()}-{name}"
+    sweep()
+    made = "build/" + named(name)
     _ = hero_dir_remove_tree(made.cstr())
     assert hero_fs_mkdir_all(made.cstr()) == HERO_OS_OK
     return made
+
+# The name a folder of one test of this process takes under `build/`:
+# `PREFIX`, this process's number, `-` and `word`, the one form `sweep`
+# reads. The fixtures of `fs/acl` and `fs/xattr` name their folders with it,
+# so neither asks `os` for the number itself.
+#
+# - `word`: what follows the number, the test's own word.
+function named(word: str) -> str
+    return f"{PREFIX}{os.pid()}-{word}"
 
 # Whether `made` is gone, with everything a test left in it.
 #
 # - `made`: a folder `folder` answered.
 function cleared(made: str) -> bool
     return hero_dir_remove_tree(made.cstr()) == HERO_OS_OK
+
+# Removes from `build/` every folder a process that has ended left: a name of
+# `PREFIX`, a number that is not this process's and a `-`, where no process
+# holds that number now. The folder of a process still running, one whose
+# process the system will not say has ended, and one that will not go are
+# left as they are: a sweep never fails a test, and never takes the folder of
+# a run still working in it.
+function sweep()
+    own = os.pid()
+
+    for name in folders_in("build")
+        number = number_of(name)
+
+        if number > 0 && number != own && has_ended(number)
+            path = "build/" + name
+            open_tree(path)
+            _ = hero_dir_remove_tree(path.cstr())
+
+# The names of the folders `root` holds, one level down, each that is UTF-8;
+# none where `root` cannot be listed, as where `build/` is not there yet.
+#
+# - `root`: the folder listed.
+function folders_in(root: str) -> [str]
+    out: [str] @= []
+    found = hero_dir_scan(root: root.cstr(), want: HERO_DIR_DIRECTORIES, recursive: 0)
+
+    if found < 0
+        return out
+
+    for at in range(from: 0, to: found)
+        status: i64 @= 0
+        marks: i64 @= 0
+        name = hero_dir_at_shown(index: at, status: @status, marks: @marks)
+
+        if status == HERO_OS_OK
+            out @ out.push(name)
+
+    hero_dir_release()
+    return out
+
+# The process's number the name of a test's folder holds: the decimal digits
+# between `PREFIX` and the next `-`, at most `DIGITS_MOST` of them; 0 where
+# `name` is no such name.
+#
+# - `name`: a folder's name, with no path before it.
+function number_of(name: str) -> i64
+    start = PREFIX.len()
+
+    if name.len() < start + 2
+        return 0
+
+    for at in range(from: 0, to: start)
+        if name[at] != PREFIX[at]
+            return 0
+
+    number: i64 @= 0
+    at: i64 @= start
+
+    while at < name.len() && name[at] >= '0' && name[at] <= '9'
+        if at - start == DIGITS_MOST
+            return 0
+
+        # A byte always fits an `i64`.
+        number @ number * 10 + (name[at] - '0').to_i64().must()
+        at @ at + 1
+
+    if at == start || at == name.len() || name[at] != '-'
+        return 0
+    return number
+
+# Whether no process holds the number `id` now: `os.process_usage` answers
+# `not_found`. Any other answer, the process's figures or a refusal to say, is
+# no proof that it has ended.
+#
+# - `id`: a process's number, above 0.
+function has_ended(id: i64) -> bool
+    match os.process_usage(id)
+        .ok _  => return false
+        .err e => return e.code == os.NOT_FOUND
+
+# Gives every folder of the tree at `root` this user's reading, writing and
+# searching, 0o700, each before it is listed, so that a removal reaches what a
+# test shut at 0 or left at 0o555. A link is never followed: only a folder
+# that is no link is opened and listed, so nothing outside the tree changes.
+#
+# - `root`: the folder whose tree is opened.
+function open_tree(root: str)
+    waiting: [str] @= [root]
+    at: i64 @= 0
+
+    while at < waiting.len()
+        here = waiting[at]
+        at @ at + 1
+
+        if hero_fs_kind(here.cstr()) == HERO_FS_DIRECTORY
+            _ = hero_fs_set_mode(here.cstr(), mode: 0o700)
+
+            for name in folders_in(here)
+                waiting @ waiting.push(here + "/" + name)
+
+# The stream `opened` holds, or, where it holds a failure, a stream closed
+# already, through which every call answers `closed`: a test takes its
+# answers through it before it removes its folder, and asserts `opened`
+# itself after.
+#
+# - `opened`: what an opening of `fs` answered.
+function stream_of(opened: io.Stream?) -> io.Stream
+    return opened.default(io.of_handle(nullptr, name: "a stream that did not open"))
 
 # Whether a symbolic link called `name` was made, holding `target`. False
 # where this user may make none, which Windows may answer; a test then leaves
@@ -77,7 +229,47 @@ function link_size(target: str) -> i64
 
 test "folder, linked and cleared: a folder made empty, a link in it, and both gone"
     made = folder("fixture")
-    assert !write_file(path: made + "/f", text: "x").is_err()
+    written = write_file(path: made + "/f", text: "x")
     _ = linked(target: "f", name: made + "/l")
     assert cleared(made)
+    assert !written.is_err()
     assert read_file(made + "/f").is_err()
+
+test "number_of: the number of a test's folder, and 0 for every other name"
+    assert number_of("rebel-fs-123-face-bytes") == 123
+    assert number_of(named("face-bytes")) == os.pid()
+    assert number_of("rebel-fs-2147483647-x") == 2147483647
+    assert number_of("rebel-fs-123") == 0
+    assert number_of("rebel-fs--x") == 0
+    assert number_of("rebel-fs-12a-x") == 0
+    assert number_of("rebel-fs-12345678901-x") == 0
+    assert number_of("rebel-hero_stream-123-x") == 0
+    assert number_of("rebel-f") == 0
+    assert number_of("") == 0
+
+test "has_ended: this process has not, a number no process holds has"
+    assert !has_ended(os.pid())
+    assert has_ended(NO_PROCESS)
+
+# Task 3128: a folder an ended process left, holding a folder shut at 0 inside
+# one at 0o555 and a link to a folder outside it, is swept whole, the folder
+# the link names left as it was, and a folder of this process stays.
+test "sweep: an ended process's folder goes with its shut folders, a link in it unfollowed, and this process's folder stays"
+    own = folder("sweep-own")
+    outside = folder("sweep-outside")
+    ended = f"build/{PREFIX}{NO_PROCESS}-sweep"
+    made = dir_made(ended + "/a/b") && !write_file(path: ended + "/a/b/f", text: "x").is_err()
+    pointed = linked(target: "../" + PREFIX + os.pid().to_str() + "-sweep-outside", name: ended + "/l")
+    outside_bits = bits_set(outside, bits: 0o750)
+    before = hero_fs_mode(outside.cstr())
+    shut = bits_set(ended + "/a/b", bits: 0) && bits_set(ended + "/a", bits: 0o555)
+    sweep()
+    swept = hero_fs_kind(ended.cstr()) == HERO_FS_ABSENT
+    stayed = hero_fs_kind(own.cstr()) == HERO_FS_DIRECTORY
+    after = hero_fs_mode(outside.cstr())
+    open_tree(ended)
+    gone = cleared(ended) && cleared(own) && cleared(outside)
+    assert made && outside_bits && shut && gone
+    assert swept
+    assert stayed
+    assert !pointed || after == before

@@ -29,23 +29,32 @@ function bytes_of(s: str) -> [u8]
 
     return out
 
-# The file `path` written to hold `data` whole, and opened again to read.
+# The file `path` written to hold `data` whole, and opened again to read; or
+# `nullptr` where it could not be made, written whole or opened again, so
+# that every call through the stream made of it fails `closed`. Nothing here
+# asserts: a test makes the file in its folder, takes its answers, removes the
+# folder and only then asserts them (task 3128).
 function file_of(path: str, data: [u8]) -> hero_stream.Stream
     out @= hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644)
-    assert out != nullptr
+
+    if out == nullptr
+        return nullptr
     room: [u8] @= data
     written: i64 @= 0
+    sent: i64 @= 1
 
-    while written < data.len()
-        sent = hero_stream.write(out, @room, n: room.len().to_u64().must())
-        assert sent > 0
-        written @ written + sent
-        room @ room.slice(from: sent, to: room.len())
+    while written < data.len() && sent > 0
+        sent @ hero_stream.write(out, @room, n: room.len().to_u64().must())
 
-    assert hero_stream.close(@out) == 0
-    back = hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
-    assert back != nullptr
-    return back
+        if sent > 0
+            written @ written + sent
+            room @ room.slice(from: sent, to: room.len())
+
+    shut = hero_stream.close(@out) == 0
+
+    if written < data.len() || !shut
+        return nullptr
+    return hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
 
 # `n` bytes, each `i % 251` for its index `i`: a pattern no run of a chunk's
 # size repeats in step with.

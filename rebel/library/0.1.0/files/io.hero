@@ -638,6 +638,12 @@ function last_failure<T>(asked: str) -> T?
 
 ## Tests
 
+# Every test that makes a folder takes its answers first, removes the folder,
+# and only then asserts them (task 3128), as the walks of the floors' reasons
+# do since defects 3120 and 3127: a failing assert or `.must()` leaves nothing
+# under `build/`. A file `fixture.file_of` could not make is `nullptr`, so
+# every call through its stream fails `closed`, asserted after the removal.
+
 test "read through a pipe: up to a count, a count of 0, a negative count, and the end as an empty list"
     s @= of_handle(fixture.fed([104, 101, 108, 108, 111]), name: "a fed pipe")
     assert read(s, n: 2).must() == [104, 101]
@@ -772,47 +778,71 @@ test "a file: seek from each origin, position, size, truncate and sync, and a pi
     folder = hero_stream.scratch("io-seek")
     path = folder + "/ten.bin"
     f @= of_handle(fixture.file_of(path, data: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), name: "\"ten.bin\"")
-    assert is_seekable(f).must()
-    assert !is_terminal(f).must()
-    assert size(f).must() == 10
-    assert position(f).must() == 0
-    assert seek(f, offset: 4, from: .start).must() == 4
-    assert read(f, n: 2).must() == [4, 5]
-    assert position(f).must() == 6
-    assert seek(f, offset: -1, from: .current).must() == 5
-    assert seek(f, offset: -2, from: .end).must() == 8
-    assert read(f, n: 10).must() == [8, 9]
-    assert seek(f, offset: 20, from: .start).must() == 20
-    assert read(f, n: 4).must().len() == 0
-
-    match seek(f, offset: -1, from: .start)
-        .ok _  => assert false
-        .err e => assert e.code == INVALID
-
-    match truncate(f, length: 3)
-        .ok _  => assert false
-        .err e => assert e.code == PERMISSION
-
-    match sync(f)
-        .ok _  => assert false
-        .err e => assert e.code == PERMISSION
-
-    close(@f).must()
+    seekable = is_seekable(f)
+    terminal = is_terminal(f)
+    sized = size(f)
+    at_start = position(f)
+    to_four = seek(f, offset: 4, from: .start)
+    two = read(f, n: 2)
+    at_six = position(f)
+    back_one = seek(f, offset: -1, from: .current)
+    from_end = seek(f, offset: -2, from: .end)
+    last_two = read(f, n: 10)
+    past = seek(f, offset: 20, from: .start)
+    past_read = read(f, n: 4)
+    before_start = seek(f, offset: -1, from: .start)
+    reader_cut = truncate(f, length: 3)
+    reader_synced = sync(f)
+    f_closed = close(@f)
     both @= of_handle(
         hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_READ_WRITE, perm: 0),
         name: "\"ten.bin\""
     )
-    truncate(both, length: 3).must()
-    assert size(both).must() == 3
-    truncate(both, length: 5).must()
-    assert read_all(both).must() == [0, 1, 2, 0, 0]
-    sync(both).must()
+    cut = truncate(both, length: 3)
+    cut_size = size(both)
+    grown = truncate(both, length: 5)
+    grown_bytes = read_all(both)
+    synced = sync(both)
+    negative = truncate(both, length: -1)
+    both_closed = close(@both)
+    assert hero_stream.cleared(folder)
+    assert seekable.must()
+    assert !terminal.must()
+    assert sized.must() == 10
+    assert at_start.must() == 0
+    assert to_four.must() == 4
+    assert two.must() == [4, 5]
+    assert at_six.must() == 6
+    assert back_one.must() == 5
+    assert from_end.must() == 8
+    assert last_two.must() == [8, 9]
+    assert past.must() == 20
+    assert past_read.must().len() == 0
 
-    match truncate(both, length: -1)
+    match before_start
+        .ok _  => assert false
+        .err e => assert e.code == INVALID
+
+    match reader_cut
+        .ok _  => assert false
+        .err e => assert e.code == PERMISSION
+
+    match reader_synced
+        .ok _  => assert false
+        .err e => assert e.code == PERMISSION
+
+    f_closed.must()
+    cut.must()
+    assert cut_size.must() == 3
+    grown.must()
+    assert grown_bytes.must() == [0, 1, 2, 0, 0]
+    synced.must()
+
+    match negative
         .ok _  => assert false
         .err e => assert e.code == INVALID && e.msg == "making \"ten.bin\" -1 bytes long: a length is 0 or more"
 
-    close(@both).must()
+    both_closed.must()
     p @= pipe().must()
     assert !is_seekable(p.reader).must()
 
@@ -830,7 +860,6 @@ test "a file: seek from each origin, position, size, truncate and sync, and a pi
 
     close(@p.reader).must()
     close(@p.writer).must()
-    assert hero_stream.cleared(folder)
 
 test "copy of a megabyte between files, every byte in its place, then copy_n of part, of nothing, and of a negative count"
     folder = hero_stream.scratch("io-copy")
@@ -840,56 +869,70 @@ test "copy of a megabyte between files, every byte in its place, then copy_n of 
         hero_stream.open(folder + "/to.bin", access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"to.bin\""
     )
-    assert copy(from: from, to: to).must() == 1048576
-    assert copy(from: from, to: to).must() == 0
-    close(@to).must()
+    whole = copy(from: from, to: to)
+    nothing_left = copy(from: from, to: to)
+    to_closed = close(@to)
     back @= of_handle(
         hero_stream.open(folder + "/to.bin", access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0),
         name: "\"to.bin\""
     )
-    assert read_all(back).must() == data
-    close(@back).must()
-    assert seek(from, offset: 1048570, from: .start).must() == 1048570
+    back_bytes = read_all(back)
+    back_closed = close(@back)
+    rewound = seek(from, offset: 1048570, from: .start)
     part @= of_handle(
         hero_stream.open(folder + "/part.bin", access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"part.bin\""
     )
-    assert copy_n(from: from, to: part, n: 0).must() == 0
-    assert copy_n(from: from, to: part, n: 4).must() == 4
-    assert copy_n(from: from, to: part, n: 100).must() == 2
-
-    match copy_n(from: from, to: part, n: -1)
-        .ok _  => assert false
-        .err e => assert e.code == INVALID
-
-    close(@part).must()
-    close(@from).must()
+    none_copied = copy_n(from: from, to: part, n: 0)
+    four = copy_n(from: from, to: part, n: 4)
+    rest = copy_n(from: from, to: part, n: 100)
+    negative = copy_n(from: from, to: part, n: -1)
+    part_closed = close(@part)
+    from_closed = close(@from)
     again @= of_handle(
         hero_stream.open(folder + "/part.bin", access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0),
         name: "\"part.bin\""
     )
-    assert read_all(again).must() == data.slice(from: 1048570, to: 1048576)
-    close(@again).must()
+    again_bytes = read_all(again)
+    again_closed = close(@again)
     assert hero_stream.cleared(folder)
+    assert whole.must() == 1048576
+    assert nothing_left.must() == 0
+    to_closed.must()
+    assert back_bytes.must() == data
+    back_closed.must()
+    assert rewound.must() == 1048570
+    assert none_copied.must() == 0
+    assert four.must() == 4
+    assert rest.must() == 2
+
+    match negative
+        .ok _  => assert false
+        .err e => assert e.code == INVALID
+
+    part_closed.must()
+    from_closed.must()
+    assert again_bytes.must() == data.slice(from: 1048570, to: 1048576)
+    again_closed.must()
 
 test "last_failure: a floor's open of a path that is not there answers file_not_found, and a folder is_a_directory"
     folder = hero_stream.scratch("io-last")
     absent = hero_stream.open(folder + "/nobody.txt", access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
-    assert absent == nullptr
     t: Stream? = last_failure(asked: "opening \"nobody.txt\"")
+    folder_opened = hero_stream.open(folder, access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
+    d: Stream? = last_failure(asked: "opening the folder")
+    assert hero_stream.cleared(folder)
+    assert absent == nullptr
 
     match t
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND && e.msg == "opening \"nobody.txt\": the path names nothing"
 
-    assert hero_stream.open(folder, access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0) == nullptr
-    d: Stream? = last_failure(asked: "opening the folder")
+    assert folder_opened == nullptr
 
     match d
         .ok _  => assert false
         .err e => assert e.code == IS_A_DIRECTORY
-
-    assert hero_stream.cleared(folder)
 
 test "read_line: an empty stream, a line with no end, CR LF, a lone CR, an empty line, and at_end telling them apart"
     s = of_handle(fixture.fed(fixture.bytes_of("a\r\nb\rc\n\nd")), name: "lines")
@@ -939,13 +982,17 @@ test "a line longer than the reader's buffer comes whole, and the next line afte
     data @ data.push('b')
     s = of_handle(fixture.file_of(folder + "/long.txt", data: data), name: "\"long.txt\"")
     r @= reader(s)
-    line = read_line(@r).must()
-    assert line.len() == 200000
-    assert line == repeat("a", 200000)
-    assert read_line(@r).must() == "b"
-    assert at_end(@r).must()
-    close(@r.stream).must()
+    line = read_line(@r)
+    next_line = read_line(@r)
+    ended = at_end(@r)
+    closed = close(@r.stream)
     assert hero_stream.cleared(folder)
+    long = line.must()
+    assert long.len() == 200000
+    assert long == repeat("a", 200000)
+    assert next_line.must() == "b"
+    assert ended.must()
+    closed.must()
 
 test "a line that is not text fails not_text and is read, and the line after it reads"
     s = of_handle(fixture.fed([0xff, 0xfe, 10, 111, 107, 10]), name: "\"mixed\"")
@@ -994,14 +1041,21 @@ test "peek and read_n across the reader's chunks: a look ahead past 65,536 bytes
     data = fixture.pattern(150000)
     s = of_handle(fixture.file_of(folder + "/p.bin", data: data), name: "\"p.bin\"")
     r @= reader(s)
-    assert read_n(@r, n: 10).must() == data.slice(from: 0, to: 10)
-    assert peek(@r, n: 100000).must() == data.slice(from: 10, to: 100010)
-    assert read_n(@r, n: 100000).must() == data.slice(from: 10, to: 100010)
-    assert skip(@r, n: 49980).must() == 49980
-    assert read_rest(@r).must() == data.slice(from: 149990, to: 150000)
-    assert read_rest(@r).must().len() == 0
-    close(@r.stream).must()
+    first = read_n(@r, n: 10)
+    looked = peek(@r, n: 100000)
+    taken = read_n(@r, n: 100000)
+    skipped = skip(@r, n: 49980)
+    rest = read_rest(@r)
+    after = read_rest(@r)
+    closed = close(@r.stream)
     assert hero_stream.cleared(folder)
+    assert first.must() == data.slice(from: 0, to: 10)
+    assert looked.must() == data.slice(from: 10, to: 100010)
+    assert taken.must() == data.slice(from: 10, to: 100010)
+    assert skipped.must() == 49980
+    assert rest.must() == data.slice(from: 149990, to: 150000)
+    assert after.must().len() == 0
+    closed.must()
 
 test "read_char: one byte, two, four, a character across two chunks, a byte that begins none, and an end inside one"
     folder = hero_stream.scratch("io-char")
@@ -1012,11 +1066,15 @@ test "read_char: one byte, two, four, a character across two chunks, a byte that
 
     s = of_handle(fixture.file_of(folder + "/c.txt", data: data), name: "\"c.txt\"")
     r @= reader(s)
-    assert read_n(@r, n: 65535).must().len() == 65535
-    assert read_char(@r).must() == "é"
-    assert read_char(@r).must() == ""
-    close(@r.stream).must()
+    run = read_n(@r, n: 65535)
+    accented = read_char(@r)
+    ended = read_char(@r)
+    closed = close(@r.stream)
     assert hero_stream.cleared(folder)
+    assert run.must().len() == 65535
+    assert accented.must() == "é"
+    assert ended.must() == ""
+    closed.must()
     t = of_handle(fixture.fed([0x7a, 0xf0, 0x9f, 0x98, 0x80, 0x80, 0xe2, 0x82]), name: "\"chars\"")
     rt @= reader(t)
     assert read_char(@rt).must() == "z"
@@ -1106,14 +1164,13 @@ test "is_closed: before and after"
 test "last_failure: a file that is not there"
     folder = hero_stream.scratch("io-example-last")
     handle = hero_stream.open(folder + "/missing.txt", access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
-    assert handle == nullptr
     t: Stream? = last_failure(asked: "opening \"missing.txt\"")
+    assert hero_stream.cleared(folder)
+    assert handle == nullptr
 
     match t
         .ok _  => assert false
         .err e => assert e.code == FILE_NOT_FOUND
-
-    assert hero_stream.cleared(folder)
 
 # A stream read a few bytes at a time.
 test "read: three bytes, then the rest, then the end"
@@ -1214,13 +1271,18 @@ test "seek: the last two bytes of a file"
         hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"ten.bin\""
     )
-    write(f, data: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).must()
-    close(@f).must()
+    written = write(f, data: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    f_closed = close(@f)
     g @= of_handle(hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0), name: "\"ten.bin\"")
-    assert seek(g, offset: -2, from: .end).must() == 8
-    assert read_all(g).must() == [8, 9]
-    close(@g).must()
+    from_end = seek(g, offset: -2, from: .end)
+    last_two = read_all(g)
+    g_closed = close(@g)
     assert hero_stream.cleared(folder)
+    written.must()
+    f_closed.must()
+    assert from_end.must() == 8
+    assert last_two.must() == [8, 9]
+    g_closed.must()
 
 # Where a file's stream stands after a write.
 test "position: after five bytes written"
@@ -1229,10 +1291,13 @@ test "position: after five bytes written"
         hero_stream.open(folder + "/five.bin", access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"five.bin\""
     )
-    write(f, data: [1, 2, 3, 4, 5]).must()
-    assert position(f).must() == 5
-    close(@f).must()
+    written = write(f, data: [1, 2, 3, 4, 5])
+    at = position(f)
+    closed = close(@f)
     assert hero_stream.cleared(folder)
+    written.must()
+    assert at.must() == 5
+    closed.must()
 
 # The size of a file a stream stands on.
 test "size: a file of five bytes"
@@ -1241,10 +1306,13 @@ test "size: a file of five bytes"
         hero_stream.open(folder + "/five.bin", access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"five.bin\""
     )
-    write(f, data: [1, 2, 3, 4, 5]).must()
-    assert size(f).must() == 5
-    close(@f).must()
+    written = write(f, data: [1, 2, 3, 4, 5])
+    sized = size(f)
+    closed = close(@f)
     assert hero_stream.cleared(folder)
+    written.must()
+    assert sized.must() == 5
+    closed.must()
 
 # A file cut to its first two bytes.
 test "truncate: a file cut short"
@@ -1253,11 +1321,15 @@ test "truncate: a file cut short"
         hero_stream.open(folder + "/five.bin", access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"five.bin\""
     )
-    write(f, data: [1, 2, 3, 4, 5]).must()
-    truncate(f, length: 2).must()
-    assert size(f).must() == 2
-    close(@f).must()
+    written = write(f, data: [1, 2, 3, 4, 5])
+    cut = truncate(f, length: 2)
+    sized = size(f)
+    closed = close(@f)
     assert hero_stream.cleared(folder)
+    written.must()
+    cut.must()
+    assert sized.must() == 2
+    closed.must()
 
 # A file's bytes put on the storage before the program goes on.
 test "sync: a file written and synced"
@@ -1266,10 +1338,13 @@ test "sync: a file written and synced"
         hero_stream.open(folder + "/log.txt", access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644),
         name: "\"log.txt\""
     )
-    write_line(f, line: "saved").must()
-    sync(f).must()
-    close(@f).must()
+    written = write_line(f, line: "saved")
+    synced = sync(f)
+    closed = close(@f)
     assert hero_stream.cleared(folder)
+    written.must()
+    synced.must()
+    closed.must()
 
 # A pipe is no terminal.
 test "is_terminal: a pipe"
