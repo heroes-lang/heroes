@@ -6,7 +6,7 @@
 # the one the author broke. Every shape here is refused with exactly one
 # diagnostic, and every fix here is `certain`: the next line cannot stand
 # alone, so joining the two is the only repair, and `x.fixed` is this file
-# with each break written on one line (`selfhost/open_line.hero`).
+# with each break written on one line (`compiler/lex/open_line.hero`).
 
 record P
     x: i64

@@ -15,7 +15,7 @@
 # about 12 characters longer, and Windows refuses a whole path past 259.
 #
 # FIX: each is named by the module's stem, `unit-` and sixteen hexadecimal
-# digits of the module's digest (`selfhost/cli/unit_names.hero`), 48
+# digits of the module's digest (`compiler/cli/unit_names.hero`), 48
 # characters at the longest whatever the module's length; a link's refusal is
 # placed at the module through the same stem (the `unsupported` case of the
 # same defect). The module's source bounds the folder this case builds from:

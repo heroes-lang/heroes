@@ -9,14 +9,14 @@ emitted the blank line under it, so the re-parse read the remark as `Pool`'s
 documentation. The blank line between a comment and the declaration under it
 is design.md §4.1's discriminator, the one blank line in the language that
 carries meaning: directly above, the comment is documentation; a blank line
-between, it is a remark. The parser reads it (`selfhost/cursor.hero`'s
+between, it is a remark. The parser reads it (`compiler/cursor.hero`'s
 `take_docs`), `outline` and `???` print it, so deleting it is a different
 program.
 
 `beside.hero` is the shapes beside that one, measured the same day on the
 seed: a remark and a blank line before the FIRST member (the blank was deleted
 at exit 0 with the same tree, since no comment between the head and its first
-member is ever a doc: `selfhost/parse/group.hero` gives the first member the
+member is ever a doc: `compiler/parse/group.hero` gives the first member the
 doc read above the `extern` keyword and never calls `take_docs` for it; the
 blank is kept now all the same), a doc directly above a member (untouched,
 and it must stay a doc), a blank line, a remark and a blank line before a
@@ -25,7 +25,7 @@ them before the LAST member (exit 2). `filelevel.hero` is the same shapes
 outside any group, which the repair must not change: every one of them was
 already kept, and the file pins that it still is.
 
-The repair, landed with defects 099 and 100 in `selfhost/print/page.hero`:
+The repair, landed with defects 099 and 100 in `compiler/print/page.hero`:
 `comments_above` prints the comments above a member and, when there were
 any before its doc, the blank line the author left under the last of them.
 The group's member walk calls it, and so does the flush between a head and
@@ -70,6 +70,6 @@ first member is ever a doc* above, and *which has no doc to protect*, are no
 longer so: the parser gives the first member the comment directly above it
 inside the block, as it gives every other member, and the comment above the
 `extern` keyword only where the member has none of its own
-(`selfhost/doc_comments.hero`'s `member_doc`). The remark of `beside.hero`
+(`compiler/doc_comments.hero`'s `member_doc`). The remark of `beside.hero`
 before the first member has a blank line under it, so it is no doc and the
 file is the same bytes; its first lines say so since that day.

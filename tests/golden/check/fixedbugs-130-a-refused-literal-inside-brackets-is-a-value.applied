@@ -10,7 +10,7 @@
 # built an `error` node at a refused token, which ends an expression, and
 # only a statement's end read past one. Now a refused literal whose end the
 # lexer found is read as the literal it stands for, at any depth
-# (`selfhost/parse/refused_literal.hero`); one that never closed, `"abc +
+# (`compiler/parse/refused_literal.hero`); one that never closed, `"abc +
 # )`, took its line's closers with it and is left as it was.
 
 function main()

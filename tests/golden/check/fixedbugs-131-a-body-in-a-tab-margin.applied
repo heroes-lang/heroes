@@ -89,7 +89,7 @@ constant TABBED: i64
 function main()
     print(1)
 
-# Read again 2026-10-01, lane recovery-b5 (ruling 5, `selfhost/indent_runs.hero`):
+# Read again 2026-10-01, lane recovery-b5 (ruling 5, `compiler/lex/indent_runs.hero`):
 # the lexer lays a tabbed line out at the level its fix writes, a tab as four
 # columns, and a body written in tabs at its head's own margin one level under
 # the head, so the tabbed bodies here reach the parser indented and

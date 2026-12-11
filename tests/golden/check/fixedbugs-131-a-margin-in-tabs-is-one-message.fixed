@@ -9,7 +9,7 @@
 # `layout.line_start` refused a tabbed margin and laid out nothing for it.
 # Repair: the tabbed lines in a row are one run, told once at its first line,
 # and each is laid out at the level its fix writes, a tab as four columns
-# (`selfhost/indent_runs.hero`); the fix re-indents every line the run holds,
+# (`compiler/lex/indent_runs.hero`); the fix re-indents every line the run holds,
 # a comment and a line inside brackets with them, and is certain here, where
 # tabs alone map onto the levels. `check --apply` writes a program that
 # checks clean (`.fixed`).

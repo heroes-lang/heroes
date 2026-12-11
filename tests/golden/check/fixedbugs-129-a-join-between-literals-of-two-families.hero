@@ -4,11 +4,11 @@
 # `x = 1.5` over `+ 1` joined to programs `check` refuses. Cause: nothing
 # judged the literal on the line above. A literal that is the whole operand on
 # either side is judged now, and two check together only within one family, as
-# the checker answers (`selfhost/operand_families.hero`).
+# the checker answers (`compiler/lex/operand_families.hero`).
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function string_minus_integer() -> str

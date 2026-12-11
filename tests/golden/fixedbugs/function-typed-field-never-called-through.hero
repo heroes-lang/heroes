@@ -7,7 +7,7 @@
 # accuses the compiler and repairs nothing, and here it did not manage even
 # that much: only a failed internal assertion.
 #
-# CAUSE: `selfhost/emit/synth.hero::collect` returned at once for `.named` — a
+# CAUSE: `compiler/emit/synth.hero::collect` returned at once for `.named` — a
 # record or a variant — so it never walked their fields. A function type
 # reachable ONLY through a field therefore reached no typedef, and
 # `ctype.func_of`'s assertion, whose comment states the premise in its own

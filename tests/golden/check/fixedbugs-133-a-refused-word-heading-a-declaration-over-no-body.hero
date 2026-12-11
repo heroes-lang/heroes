@@ -11,10 +11,10 @@
 # certain one there was dropped with its line and nothing asked of what it
 # declares, and a head whose line ended at a refused token asked its body
 # at that token. Now a word alone is told what the declaration its swap
-# names owes below it (`selfhost/parse/decl.hero`, `bodiless_word`;
-# `selfhost/parse/refused_heads.hero`, `declares`), and a head whose line
+# names owes below it (`compiler/parse/decl.hero`, `bodiless_word`;
+# `compiler/parse/refused_heads.hero`, `declares`), and a head whose line
 # goes on into a refused token is one that refused something
-# (`selfhost/parse/opening.hero`, `selfhost/parse/members_below.hero`), its
+# (`compiler/parse/opening.hero`, `compiler/parse/members_below.hero`), its
 # body named missing at the next line, its members at its head. Over a body
 # the word is the one report still, and `class`, whose word swaps for
 # nothing, is told alone.

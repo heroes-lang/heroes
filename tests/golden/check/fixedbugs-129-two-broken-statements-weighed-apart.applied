@@ -6,7 +6,7 @@
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function two_statements(a: i64) -> i64

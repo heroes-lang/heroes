@@ -5,7 +5,7 @@
 # `i64` match (a character is an integer, spec § 2), and a sign before a `|`;
 # `+` over a string; `&&` over `true`; `&&` over `1` that a comparison below
 # holds; `+` over `1 * 2`; two floats; two strings; a literal condition that
-# is a boolean (`selfhost/line_joins.hero`).
+# is a boolean (`compiler/lex/line_joins.hero`).
 #
 # Corrected 2026-10-02, defect 159, lane h158: two of these shapes move after
 # all. The sign on a character and the sign before `1 | 2` are a `-` alone

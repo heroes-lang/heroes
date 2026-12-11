@@ -7,7 +7,7 @@
 # Cause: a list of positions, each a copy of a rule the typing holds.
 # Repair: the program is typed again as the refusal repairs it, and what
 # the repaired program does not tell again is withdrawn
-# (`selfhost/check/fixed_judged.hero`), whatever form the value takes.
+# (`compiler/check/fixed_judged.hero`), whatever form the value takes.
 # `ok("ab")` stays, a `str` being no array either, and so does
 # `[].first()`, whose empty literal has nothing to infer from.
 

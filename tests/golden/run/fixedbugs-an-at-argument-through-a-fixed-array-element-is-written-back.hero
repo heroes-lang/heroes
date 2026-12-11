@@ -4,7 +4,7 @@
 # with *entered unreachable code — this is a compiler bug*.
 #
 # WHY IT WAS THE SAME DEFECT: an element has no address the callee may keep, so
-# `selfhost/ir/inout.hero` reads it into a temporary, hands the callee that, and
+# `compiler/ir/inout.hero` reads it into a temporary, hands the callee that, and
 # stores the temporary back through the place after the call. That store is the
 # very `.store` that `h.a[2] @ v` lowers to, so it met the same
 # `write_element` arm, and the repair of one is the repair of both.

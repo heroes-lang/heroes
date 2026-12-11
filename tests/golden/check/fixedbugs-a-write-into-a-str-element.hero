@@ -11,10 +11,10 @@
 # CAUSE: nothing between the grammar and the runtime refused the store. § 5's
 # `Place` production derives `s[i] @ v`; the checker type-checked the value
 # against `u8` and passed it — `s[0] @ "z"` was a clean `type_mismatch`, so the
-# checker fully understood the assignment; and `selfhost/emit/container.hero`'s
+# checker fully understood the assignment; and `compiler/emit/container.hero`'s
 # place walk has no arm for a `str`, so `.str` fell into the do-nothing match
 # group, the element type stayed below zero, and the failure that came back was
-# rendered by `selfhost/emit/inst.hero` as `hero_unreachable()`. The emitter
+# rendered by `compiler/emit/inst.hero` as `hero_unreachable()`. The emitter
 # turned its own *I have no arm for this* into the program's *you have found a
 # compiler bug*.
 #
@@ -23,7 +23,7 @@
 # at, which is the contract's rule that a repair is attacked at the shapes next
 # to the one that provoked it, unpaid for thirteen months.
 #
-# FIX: `refuse_str_element` in `selfhost/check/walk.hero`, asked of THIS
+# FIX: `refuse_str_element` in `compiler/check/walk.hero`, asked of THIS
 # place's own base type and never of what that type reaches — so an element of
 # a `[str]` is still a place and only an element of a `str` is not.
 #

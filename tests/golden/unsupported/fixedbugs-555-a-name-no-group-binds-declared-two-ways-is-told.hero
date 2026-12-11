@@ -11,7 +11,7 @@
 # its header's name, before anything links.
 #
 # Its modules are named for the key the compiler walks `use` lines by (panel
-# 238's R4, `selfhost/use_key.hero`): `half` before `then_defines`.
+# 238's R4, `compiler/use_key.hero`): `half` before `then_defines`.
 use fixedbugs555/half
 use fixedbugs555/then_defines
 

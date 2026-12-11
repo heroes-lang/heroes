@@ -9,7 +9,7 @@
 # an operator, found at panel 165 while pricing a route that would have opened
 # this very position. It failed exactly as rows 1 and 2 did — exit 0 from the
 # checker, then clang naming a temporary the emitter never defined — which is the
-# guard's own paragraph in `selfhost/emit/gate.hero` arriving a fifth time. The
+# guard's own paragraph in `compiler/emit/gate.hero` arriving a fifth time. The
 # count is stated here because nothing else counts these rows.
 #
 # WHY `.call` IS NOT A FIFTH ROW, though panel 165's completeness critic named it

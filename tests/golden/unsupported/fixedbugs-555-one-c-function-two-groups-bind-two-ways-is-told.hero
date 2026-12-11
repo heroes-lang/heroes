@@ -11,7 +11,7 @@
 # links.
 #
 # Its modules are named for the key the compiler walks `use` lines by (panel
-# 238's R4, `selfhost/use_key.hero`): `long_twice` before `then_defines`.
+# 238's R4, `compiler/use_key.hero`): `long_twice` before `then_defines`.
 use fixedbugs555/long_twice
 use fixedbugs555/then_defines
 

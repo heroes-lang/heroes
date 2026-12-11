@@ -8,7 +8,7 @@
 # that owes statements or arms, is the suite written on one line: said once,
 # and read as the body on the line below, one level deeper, which its
 # certain fix writes there, so the body's own mistakes are said in the same
-# run and the fixed program checks clean (`selfhost/parse/colon_habit.hero`).
+# run and the fixed program checks clean (`compiler/parse/colon_habit.hero`).
 
 function main()
     n: i64 @= 3

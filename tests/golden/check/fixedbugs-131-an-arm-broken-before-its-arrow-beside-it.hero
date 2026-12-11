@@ -11,7 +11,7 @@
 # and past the arms' own dedent, whose line then ends the arms; and a `=>`
 # the lexer joined past holds its missing arrow back against the lexer's
 # refusal, said in the control arm, `check --permissive`, which drops it
-# (`selfhost/parse/broken_arm.hero`).
+# (`compiler/parse/broken_arm.hero`).
 
 function junk_before_the_break(n: i64) -> i64
     return match n
