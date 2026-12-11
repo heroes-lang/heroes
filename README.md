@@ -35,10 +35,11 @@ mistypes a variable name, the error can include a fix ready to apply. The
 experiment asks whether catching mistakes early saves enough rewrites to
 reduce the total number of tokens it takes to get a working program.
 
-**Who writes it.** Giuseppe Arici reads every design review and makes the
-final decision. Claude writes the compiler, its tests and most of the project
-records, following the rules in [CLAUDE.md](CLAUDE.md). For a test of the
-specification, a fresh reader gets just the text and a programming task.
+**Who writes it.** [The language's author](https://heroes-lang.org/about/) reads
+every design review and makes the final decision. An AI model writes the
+compiler, its tests and most of the project records, following the rules in
+[CLAUDE.md](CLAUDE.md). For a test of the specification, a fresh reader gets
+just the text and a programming task.
 [How the reviews work](https://heroes-lang.org/about/symbiosis/).
 Heroes tries to follow, as far as it can, the principles of
 [No AI Slop](https://www.slopmanifesto.com/), a manifesto written by the

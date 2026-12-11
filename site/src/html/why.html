@@ -135,7 +135,7 @@ record Rect
     <li><b>Small enough to fit in a prompt.</b> The specification stays below 16K tokens, counted the way the model itself counts, through Claude&rsquo;s token-counting API. The count is recorded with the model that made it, and a test on every commit, that is every recorded change, holds that count under the ceiling and refuses a text that changed without a new count. You can give the whole specification to a model. <a href="/spec/">Read it&nbsp;&rarr;</a></li>
   </ul>
 
-  <h2 id="bad-at">What Heroes is bad at</h2>
+  <h2 id="not-a-priority">What Heroes doesn&rsquo;t prioritise</h2>
   <ul class="pillars">
     <li><b>Heroes imposes no standard library.</b> The built-ins are one line of the
     specification: printing, length, <code>push</code>, <code>slice</code>,
