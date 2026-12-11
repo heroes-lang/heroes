@@ -479,3 +479,12 @@ M-homed-issues), its `## Prior art` the re-read pages of R1.
 R3 to R6 land with the conditions above; R7's sentence lands with them only if its conditions hold. What
 the author may turn: the conservative route whole; R7 alone (§ 13 byte-equal with R1); the exit of the swap
 shape (1 or 2); 3242 refused whole or the member left out; and whether to pay for the 1-B re-run.
+
+**Ratified by the author's reading, 2026-12-11 at about 17:44** (the coordinator's `date` read 17:44:22 as the
+answer arrived), to the coordinator's batch of the open decisions, in the author's words meant as: *2a, 2bis-a,
+3a, 20 dollars*. So R1 to R8 are adopted as § The resolution writes them, R7's sentence landing only under its
+own conditions (R1 landed whole, R2 landed, re-priced on the landing tree); the swap shape's exit is 1,
+`ffi_defined_elsewhere`, as the synthesis adopted it and not the compiler-engineer's condition 1's exit 2; 3242's
+header is refused whole, R8 as written; and the 1-B re-run is authorised, blind sessions on the amended spec with
+the landed message, run after R3's message lands, at most 20 USD by the author's figure (the sitting's estimate was
+at most 4.00 USD for four sessions). Decision 3245 is closed on this reading.

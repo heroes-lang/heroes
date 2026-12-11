@@ -513,3 +513,9 @@ first field `**panel 271**`.
 ## Author's verdict
 
 **Pending.** Decision 3247 stays open until the author reads the sitting.
+
+**Ratified by the author's reading, 2026-12-11 at about 17:44** (the coordinator's `date` read 17:44:22 as the
+answer arrived), to the coordinator's batch of the open decisions, in the author's words meant as: *4a*. So R1 to
+R6 are adopted as the synthesis writes them, and none of § The conservative resolution, item by item, is taken;
+R4's 8 MiB clause is run in the landing lane or struck, as R4 says, never stated as measured. Decision 3247 is
+closed on this reading.

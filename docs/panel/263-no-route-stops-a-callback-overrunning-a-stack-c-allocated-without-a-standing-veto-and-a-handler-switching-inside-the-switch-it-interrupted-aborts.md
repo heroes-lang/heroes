@@ -1975,3 +1975,20 @@ third amendment above records it in its own words (*the third amendment is ratif
 route (b'') adopted from push 8's green as § The condition read says. Written beneath on 2026-12-07 in the form
 `records/verdicts` reads, whose reader took neither that heading nor those words as an answer (defect 3185); nothing
 above it changes.
+
+### The author's word on the cost, a third time, 2026-12-11 at about 17:44
+
+Task 3004's count, as lane r-runtime of round 274 read it that day at `dbc306cc1` (instructions per callback
+between `wcost.hero`'s markers at `-O2`, lldb's count, three runs each, the instrument calibrated at three `nop`s
+reading 3 and ten calls of a four-instruction function reading 40): **Darwin arm64** 209.00 on `991f06a12`, 535.00
+on the round's tree, 528.00 with `hero_cb_give` made `always_inline`, **+319**; **Linux arm64** 220.00, 534.00,
+525.00, +305. Of Darwin's rise since push 6, 19 a callback are `-fstack-protector-strong`'s (defect 3188,
+`a340a9139`), the same tree built with that flag taken out reading 516.00. The coordinator's recommendation: widen
+the ceiling to +320, the excess over +310 being the stack protector's, bought by robustness (CLAUDE.md
+§ Precedence, rank 3 over rank 5). The author's answer, meant as: *5a, but I wonder whether a more binary number,
+such as 512, would be better*. So **a callback under route (b'') may take +320 instructions at `-O2`**, by the
+author's decision. The coordinator answered the question in the same exchange: a ceiling is the measured figure
+plus room, never a round figure (CLAUDE.md, CL-069), and +512 would let about 190 instructions a callback of growth
+pass unseen; read as a total, 512 is already below the 528 a callback runs. An answer of the author's choosing 512
+after that is written beneath. The lane's control counts were still running at the decision, and Linux x86-64 and
+Windows x86-64 stay unmeasured, owed by task 3004.
