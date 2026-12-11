@@ -1,0 +1,17 @@
+# How long it takes to add the numbers below a thousand, read from a clock
+# that never goes back.
+extern "hero_time.h" layer
+    function hero_time_monotonic_ns() -> i64
+
+function main()
+    start = hero_time_monotonic_ns()
+    total: i64 @= 0
+    i: i64 @= 0
+
+    while i < 1000
+        total @ total + i
+        i @ i + 1
+
+    took = hero_time_monotonic_ns() - start
+    print("sum: ", total)
+    print("the clock went forward: ", took >= 0)
