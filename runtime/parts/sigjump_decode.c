@@ -36,17 +36,20 @@ static uintptr_t hero_jmp_ror(uintptr_t v, unsigned r) {
     return r == 0 ? v : (v >> r) | (v << (8 * sizeof v - r));
 }
 
-/* The stack pointer a jump to `env` will install: one word of it read. */
+/* The stack pointer a jump to `env` will install: one word of it read. The
+ * word and a context's field below are the C library's writing, which
+ * MemorySanitizer never sees, so they are read as `stack.c` reads a frame
+ * record (`HERO_RECORD_WORD`, task 3171). */
 static uintptr_t hero_jmp_sp_of(const struct __jmp_buf_tag *env) {
-    return hero_jmp_ror(((const uintptr_t *)env)[HERO_JMP_SP_WORD], HERO_JMP_ROT) ^
+    return hero_jmp_ror(HERO_RECORD_WORD((const uintptr_t *)env, HERO_JMP_SP_WORD), HERO_JMP_ROT) ^
            atomic_load_explicit(&hero_jmp_key, memory_order_relaxed);
 }
 
 static uintptr_t hero_jmp_context_sp(const ucontext_t *uc) {
 #if defined(__aarch64__)
-    return (uintptr_t)uc->uc_mcontext.sp;
+    return (uintptr_t)HERO_RECORD_WORD(&uc->uc_mcontext.sp, 0);
 #else
-    return (uintptr_t)uc->uc_mcontext.gregs[REG_RSP];
+    return (uintptr_t)HERO_RECORD_WORD(&uc->uc_mcontext.gregs[REG_RSP], 0);
 #endif
 }
 
@@ -190,8 +193,8 @@ static void hero_ctx_learn_start(void) {
     uintptr_t link = (uintptr_t)made.uc_mcontext.gregs[REG_RBX];
     if ((uintptr_t)made.uc_mcontext.gregs[REG_RIP] != (uintptr_t)hero_ctx_learn_fn) return;
     if (sp < lo || sp > hi - sizeof(uintptr_t) || link < lo || link > hi - sizeof(uintptr_t)) return;
-    if (*(const uintptr_t *)link != (uintptr_t)&made) return;
-    start = *(const uintptr_t *)sp;
+    if (HERO_RECORD_WORD((const uintptr_t *)link, 0) != (uintptr_t)&made) return;
+    start = HERO_RECORD_WORD((const uintptr_t *)sp, 0);
 #endif
     if (start == 0) return;
     atomic_store_explicit(&hero_ctx_start_layout, layout, memory_order_relaxed);

@@ -564,18 +564,34 @@ typedef struct HeroCbDesc {
 #if !defined(HERO_CB_SWITCHED)
 #define HERO_CB_HANDED(trampoline, thunk, desc) thunk
 #endif
+/* ONE WORD OF A FRAME RECORD, read by the macros below: a plain load, but
+ * under MemorySanitizer, which no build of `heroes` asks and the CI's
+ * instrument leg does (task 3171, `tests/harness/msan.hero`), a call to the
+ * runtime's unchecked read (`parts/stack.c`), since a record's words are a
+ * prologue's push, which the sanitizer never sees: a thread's body was
+ * reported at its runner's first line, at `-O0`, reading its own record
+ * (Linux arm64, 2026-12-11). */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+void *hero_frame_word_unchecked(const void *at);
+#define HERO_FRAME_WORD(at) hero_frame_word_unchecked(at)
+#endif
+#endif
+#if !defined(HERO_FRAME_WORD)
+#define HERO_FRAME_WORD(at) (*(void *const *)(at))
+#endif
 /* The thunk's frame record and its return address into C, read by the runner
  * from `HERO_CB_UP` frame records above its own: AArch64's and x86-64's records
  * alike hold the caller's frame pointer and then the return address. Macros,
  * since this header holds no code (the `runtime` suite's rule 2). */
 #if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
-#define HERO_CB_FRAME(hero_fp) (*(void *const *)*(void *const *)(hero_fp))
+#define HERO_CB_FRAME(hero_fp) HERO_FRAME_WORD(HERO_FRAME_WORD(hero_fp))
 #endif
 #if !defined(HERO_CB_SWITCHED)
-#define HERO_CB_FRAME(hero_fp) (*(void *const *)(hero_fp))
+#define HERO_CB_FRAME(hero_fp) HERO_FRAME_WORD(hero_fp)
 #endif
 #if !defined(_WIN32) || !defined(HERO_CB_SWITCHED)
-#define HERO_CB_RET(hero_fp) (((void *const *)HERO_CB_FRAME(hero_fp))[1])
+#define HERO_CB_RET(hero_fp) HERO_FRAME_WORD((void *const *)HERO_CB_FRAME(hero_fp) + 1)
 #endif
 /* Windows asks neither (`parts/sigguard.c`'s `hero_callback_entered` there
  * reads no signal's delivery), and a thunk built without frame records keeps
@@ -601,7 +617,7 @@ typedef struct HeroCbDesc {
 #define HERO_CB_RECORD_SP 4
 #endif
 #define HERO_CB_ENTERED(who, desc)                                                                                \
-    ((desc).hero_direct ? hero_callback_entered_c(who, *(void *const *)__builtin_frame_address(0))                \
+    ((desc).hero_direct ? hero_callback_entered_c(who, HERO_FRAME_WORD(__builtin_frame_address(0)))               \
                         : hero_callback_entered(who, HERO_CB_RET(__builtin_frame_address(0)),                     \
                                                 HERO_CB_FRAME(__builtin_frame_address(0))))
 #else

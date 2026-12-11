@@ -73,6 +73,19 @@
  *   entry, run before any library's constructor, starts the sanitizer first
  *   and then arms the answer. The sanitizer keeps the C library's own for
  *   what it calls itself.
+ * - UNDER MemorySanitizer, THE SAME, by the same entry: its start,
+ *   `__msan_init`, asks `dlsym` (`__sanitizer::InitTlsSize`) before it has
+ *   mapped its shadow, and a function it instruments writes the shadow of
+ *   its own frame first, so until task 3171 every program built under it
+ *   ended SIGSEGV at that write in this `dlsym`'s prologue, saying nothing
+ *   (Linux arm64, Debian clang 22.1.8, 2026-12-11, read by lldb). Its
+ *   `no_sanitize("memory")` still instruments a function, to keep its
+ *   writes' shadow clean, so the functions reached before the sanitizer has
+ *   started carry `disable_sanitizer_instrumentation` there, which leaves
+ *   them as `no_sanitize("address")` leaves them under AddressSanitizer
+ *   (`HERO_DL_EARLY`). No build of `heroes` asks MemorySanitizer: the CI's
+ *   instrument leg compiles a program's `--emit-c` and this runtime with it
+ *   (`tests/harness/msan.hero`).
  *
  * FINDING THE C LIBRARY'S OWN, which these definitions displace in every
  * image. `dlvsym` is read from the dynamic symbol table of the first image
@@ -99,6 +112,20 @@
 #if !defined(_WIN32) && !defined(__APPLE__)
 
 #include <link.h>
+
+/* What a function reached before the sanitizer has started is built without
+ * (above): AddressSanitizer's checks, and under MemorySanitizer every word of
+ * its instrumentation. gcc has no MemorySanitizer and never reads the second. */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+#define HERO_DL_MSAN 1
+#endif
+#endif
+#if defined(HERO_DL_MSAN)
+#define HERO_DL_EARLY __attribute__((no_sanitize("address"), disable_sanitizer_instrumentation))
+#else
+#define HERO_DL_EARLY __attribute__((no_sanitize("address")))
+#endif
 
 typedef void *(*hero_dl_sym_fn)(void *, const char *);
 typedef void *(*hero_dl_vsym_fn)(void *, const char *, const char *);
@@ -133,7 +160,7 @@ static _Atomic(hero_dl_vsym_fn) hero_dl_real_vsym = NULL;
 
 /* Whether two names are the same bytes; compared here, since the sanitizer
  * may answer `strcmp` before it can. */
-__attribute__((no_sanitize("address"))) static bool hero_dl_same(const char *a, const char *b) {
+HERO_DL_EARLY static bool hero_dl_same(const char *a, const char *b) {
     while (*a != '\0' && *a == *b) {
         a += 1;
         b += 1;
@@ -150,14 +177,14 @@ extern ElfW(Dyn) _DYNAMIC[];
  * glibc adds the image's base in place where the section is writable, and
  * leaves the offset where it is not (the vDSO, RISC-V); an offset lies below
  * the base of an image loaded anywhere but address 0. */
-__attribute__((no_sanitize("address"))) static uintptr_t hero_dl_at(const struct link_map *map, ElfW(Addr) ptr) {
+HERO_DL_EARLY static uintptr_t hero_dl_at(const struct link_map *map, ElfW(Addr) ptr) {
     return ptr < map->l_addr ? map->l_addr + ptr : ptr;
 }
 
 /* The default definition of the function `name` in the image `map`, read from
  * its dynamic symbol table by its GNU hash: its address, or NULL where the
  * image defines none. */
-__attribute__((no_sanitize("address"))) static void *hero_dl_defined(const struct link_map *map, const char *name) {
+HERO_DL_EARLY static void *hero_dl_defined(const struct link_map *map, const char *name) {
     const ElfW(Sym) *syms = NULL;
     const char *strs = NULL;
     const uint32_t *gnu = NULL;
@@ -187,7 +214,7 @@ __attribute__((no_sanitize("address"))) static void *hero_dl_defined(const struc
 
 /* The C library's own `dlvsym`: the first image after the executable, in the
  * dynamic linker's list, that defines it. */
-__attribute__((no_sanitize("address"))) static hero_dl_vsym_fn hero_dl_real_v(void) {
+HERO_DL_EARLY static hero_dl_vsym_fn hero_dl_real_v(void) {
     hero_dl_vsym_fn real = atomic_load_explicit(&hero_dl_real_vsym, memory_order_acquire);
     if (real != NULL) return real;
     const struct r_debug *debug = NULL;
@@ -205,7 +232,7 @@ __attribute__((no_sanitize("address"))) static hero_dl_vsym_fn hero_dl_real_v(vo
 }
 
 /* The C library's own `dlsym`, found once. */
-__attribute__((no_sanitize("address"))) static hero_dl_sym_fn hero_dl_real(void) {
+HERO_DL_EARLY static hero_dl_sym_fn hero_dl_real(void) {
     hero_dl_sym_fn real = atomic_load_explicit(&hero_dl_real_sym, memory_order_acquire);
     if (real != NULL) return real;
     real = (hero_dl_sym_fn)hero_dl_real_v()(RTLD_NEXT, "dlsym", "GLIBC_2.34");
@@ -234,7 +261,7 @@ static void *hero_dl_next(const char *name) { return hero_dl_real()(RTLD_NEXT, n
  * off: a warning in the runtime is one in every program's build. */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-__attribute__((no_sanitize("address"))) static void *hero_dl_ours(const char *name) {
+HERO_DL_EARLY static void *hero_dl_ours(const char *name) {
     static const struct {
         const char *name;
         void *ours;
@@ -273,13 +300,24 @@ __attribute__((no_sanitize("address"))) static void *hero_dl_ours(const char *na
 }
 #pragma clang diagnostic pop
 
-/* 0 until the answer may be given: at once, except under the sanitizer, where
+/* 0 until the answer may be given: at once, except under a sanitizer, where
  * the `.preinit_array` entry below sets it once the sanitizer has started. */
 #if defined(HERO_JMP_ASAN)
 static _Atomic int hero_dl_armed = 0;
 void __asan_init(void);
 static void hero_dl_arm(void) {
     __asan_init();
+    atomic_store_explicit(&hero_dl_armed, 1, memory_order_release);
+}
+__attribute__((section(".preinit_array"), used)) static void (*hero_dl_arm_early)(void) = hero_dl_arm;
+#define HERO_DL_ARMED() (atomic_load_explicit(&hero_dl_armed, memory_order_acquire) != 0)
+#elif defined(HERO_DL_MSAN)
+/* MemorySanitizer's the same way; the entry itself is reached before it has
+ * started, so it is built as the lookups are. */
+static _Atomic int hero_dl_armed = 0;
+void __msan_init(void);
+HERO_DL_EARLY static void hero_dl_arm(void) {
+    __msan_init();
     atomic_store_explicit(&hero_dl_armed, 1, memory_order_release);
 }
 __attribute__((section(".preinit_array"), used)) static void (*hero_dl_arm_early)(void) = hero_dl_arm;
@@ -309,7 +347,7 @@ static bool hero_dl_caller_defines(const void *caller, const char *name, hero_dl
  * library that defines it, is answered this runtime's definition wherever the
  * C library would have answered one at all; everything else is the C
  * library's own answer, reached by a tail call. */
-__attribute__((no_sanitize("address"))) void *dlsym(void *restrict handle, const char *restrict name) {
+HERO_DL_EARLY void *dlsym(void *restrict handle, const char *restrict name) {
     hero_dl_sym_fn real = hero_dl_real();
     void *ours = HERO_DL_ARMED() ? hero_dl_ours(name) : NULL;
     if (ours == NULL || hero_dl_caller_defines(__builtin_return_address(0), name, real)) {
@@ -332,8 +370,7 @@ static bool hero_dl_by_default(void *found, const char *name) {
  * version naming the function its image gives the name by default, is
  * answered this runtime's definition; a version naming another function, and
  * everything else, is the C library's own answer, reached by a tail call. */
-__attribute__((no_sanitize("address"))) void *dlvsym(void *restrict handle, const char *restrict name,
-                                                     const char *restrict version) {
+HERO_DL_EARLY void *dlvsym(void *restrict handle, const char *restrict name, const char *restrict version) {
     hero_dl_vsym_fn real = hero_dl_real_v();
     void *ours = HERO_DL_ARMED() ? hero_dl_ours(name) : NULL;
     if (ours == NULL || hero_dl_caller_defines(__builtin_return_address(0), name, hero_dl_real())) {

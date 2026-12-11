@@ -953,7 +953,7 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const H
         if (fp < lo || fp > f || fp + 16 > hi || (fp & 7) != 0) return false;
         uintptr_t next = 0;
         if (known) {
-            next = *(const uintptr_t *)fp;
+            next = HERO_RECORD_WORD((const uintptr_t *)fp, 0);
         } else if (!hero_signal_word(fp, &next)) {
             return false;
         }
@@ -1717,9 +1717,10 @@ void hero_callback_entered(const char *what, void *ret, void *frame) {
 void hero_callback_entered_c(const char *what, const void *record) {
     const uintptr_t *r = (const uintptr_t *)record;
 #if defined(HERO_CB_RECORD_SP)
-    hero_callback_asked(what, (void *)r[1], r[HERO_CB_RECORD_SP], r[0], true);
+    hero_callback_asked(what, (void *)HERO_RECORD_WORD(r, 1), HERO_RECORD_WORD(r, HERO_CB_RECORD_SP),
+                        HERO_RECORD_WORD(r, 0), true);
 #else
-    hero_callback_asked(what, (void *)r[1], (uintptr_t)record, 0, false);
+    hero_callback_asked(what, (void *)HERO_RECORD_WORD(r, 1), (uintptr_t)record, 0, false);
 #endif
     hero_callback_in();
 }

@@ -135,10 +135,54 @@
  * (`run/fixedbugs-3211-*`, this Mac and Linux arm64). Not instrumented, the
  * read is a load and nothing more; clang inlines no function whose sanitizers
  * differ from its caller's, so a walk's reads of the runtime's own records stay
- * checked. Volatile, as the walks made inside a signal read their words. */
-__attribute__((unused, no_sanitize("address"))) static uintptr_t hero_stack_word(uintptr_t at) {
+ * checked. Volatile, as the walks made inside a signal read their words.
+ *
+ * AND UNCHECKED BY MemorySanitizer, which no build of `heroes` asks and the
+ * CI's instrument leg does (task 3171, `tests/harness/msan.hero`): a record's
+ * two words are written by a prologue's push, which the sanitizer never sees,
+ * so it holds them as the last local that lay there left them: of the 816
+ * runs of `run/` it reported in Linux arm64 (Debian clang 22.1.8,
+ * 2026-12-11), 663 read here or in a walk this read is inlined into, the
+ * locals named those of `hero_ctx_learn_start`, `hero_report_printf` and the
+ * cases' own carvers. Unchecked, the word is answered as written, as it is
+ * to every walk. */
+#if defined(__has_feature)
+#  if __has_feature(memory_sanitizer)
+#    define HERO_STACK_MSAN 1
+#    define HERO_STACK_WORD_UNCHECKED __attribute__((no_sanitize("memory")))
+#  endif
+#endif
+#if !defined(HERO_STACK_WORD_UNCHECKED)
+#  define HERO_STACK_WORD_UNCHECKED
+#endif
+__attribute__((unused, no_sanitize("address"))) HERO_STACK_WORD_UNCHECKED static uintptr_t hero_stack_word(uintptr_t at) {
     return *(const volatile uintptr_t *)at;
 }
+
+/* A word written where MemorySanitizer never looks, read where the runtime
+ * reads it in place rather than through a walk: a frame record a prologue
+ * pushed (the unwinder's, the doors' and the parked fibres' records), this
+ * runtime's stub's record (`hero_callback_entered_c`), and a jump buffer or
+ * a context the C library saved (`sigjump_decode.c`). A plain read, and
+ * under MemorySanitizer this file's unchecked one, so no other build's code
+ * moves. Read in Linux arm64 before it (Debian clang 22.1.8, 2026-12-11):
+ * of 940 runs, 470 cases of `run/` at `-O0` and `-O2`, the sanitizer
+ * reported 107, and 91 of them at one of these words or a value read from
+ * one. */
+#if defined(HERO_STACK_MSAN)
+#  define HERO_RECORD_WORD(r, i) hero_stack_word((uintptr_t)&(r)[i])
+#else
+#  define HERO_RECORD_WORD(r, i) ((r)[i])
+#endif
+
+/* The same read for the header's macros, which hold no code
+ * (`HERO_FRAME_WORD`, `heroes_runtime.h`): defined where the header calls it,
+ * under MemorySanitizer alone. */
+#if defined(HERO_STACK_MSAN)
+__attribute__((no_sanitize("address"))) HERO_STACK_WORD_UNCHECKED void *hero_frame_word_unchecked(const void *at) {
+    return *(void *const volatile *)at;
+}
+#endif
 
 /* The low addresses this platform will not map, so a fault in them is a
  * dereference of a null pointer plus an offset and never a wild address.

@@ -1,0 +1,235 @@
+# How the MemorySanitizer leg builds a program (task 3171, the author's *3a*
+# of 2026-12-11; `tests/harness/msan.hero` is the leg): measurement 046's
+# route, `heroes build <p> --emit-c` and then clang, the program's C and this
+# runtime both compiled with `-fsanitize=memory`, since the sanitizer reads
+# true only where every byte's writer was compiled with it. No flag of
+# `heroes` asks it (the author's *3a*): `--sanitize` is AddressSanitizer's and
+# UndefinedBehaviorSanitizer's.
+#
+# **THE WORDS ARE THE COMPILER'S OWN, READ FROM A BUILD IT MADE**, never a copy
+# of `compiler/cli/flags.hero`'s list: a small program is built at each level
+# in a folder of its own, and its link line, which the build keeps as
+# `build/<key>/link-words.rsp` (`compiler/cli/link.hero`, GNU's quoting, one
+# word a line, `compiler/cli/response_file.hero`), opens with every word
+# `flags.level_words` and `link_flags.link_flags` gave it, the frame words this
+# machine asks among them, before its first object. So a word the compiler
+# adds reaches this leg the day it lands, and a link line this reader cannot
+# read stops the leg, named, rather than building with fewer.
+#
+# **A PROGRAM THAT LINKS A LIBRARY IS NOT BUILT HERE.** `--emit-c` links
+# nothing and asks the platform layer nothing (`compiler/cli/layer_reach.hero`),
+# so its C and the runtime alone leave a library's names undefined, and the
+# sanitizer would not see what a library compiled without it writes. Such a
+# link is told by the linker's own `undefined reference`, the leg's skip
+# (`tests/harness/msan_case.hero`).
+
+use gen_cjudge
+use shell
+use strings
+
+# What the leg adds to the compiler's words: measurement 046's three, and
+# `-fsanitize-recover=memory`, so a run goes on past a report and every block
+# is read (a report told apart as the ABI's, `msan_report.hero`, then judges
+# nothing else away); and the link words' `-rdynamic` unused by a compile, said
+# by clang on every one.
+constant SANITIZER_WORDS: [str]
+    [
+        "-fsanitize=memory"
+        "-fsanitize-memory-track-origins"
+        "-fno-omit-frame-pointer"
+        "-fsanitize-recover=memory"
+        "-Wno-unused-command-line-argument"
+    ]
+
+# The seconds a clang of this leg is given: the runtime's compile under the
+# sanitizer read 4 s at `-O0` and 9 s at `-O2` in Linux arm64 (2026-12-11).
+constant CLANG_SECONDS: i64
+    300
+
+# The words a build at `level` hands clang, read from the compiler's own
+# link line: `compiler` builds a small program in a folder of `scratch`'s,
+# so its cache holds one link and no other.
+function level_words(scratch: str, compiler: str, level: str) -> [str]?
+    dir = shell.whole_path(scratch + "/words" + level)
+    _ = shell.remove_tree(dir).is_err()
+    shell.mkdir_all(dir)?
+    write_file(path: dir + "/words.hero", text: "function main()\n    print(\"words\")\n")?
+    whole = shell.whole_path(compiler)
+    built = shell.run_in(scratch: scratch, program: whole, words: [whole, "build", "words.hero", level, "-o", "words"], given: [], folder: dir)?
+
+    if built.code != 0
+        return fail(
+            code: "words",
+            msg: "the compiler did not build a program of one line at " + level + ", exit " + built.code.to_str() + ": " + built.err
+        )
+    held: [str] @= []
+
+    for one in shell.list_directories(scratch: scratch, dir: dir + "/build")?
+        if shell.exists(one + "/link-words.rsp")
+            held @ held.push(one + "/link-words.rsp")
+
+    if held.len() != 1
+        return fail(
+            code: "words",
+            msg: "a build of one program at " + level + " left " + held.len().to_str() + " link lines under " + dir + "/build, where one was read (`compiler/cli/link.hero`'s `link-words.rsp`)"
+        )
+    return before_objects(response_words(read_file(held[0])?)?)
+
+# The words of a response file written by GNU's rule, one a line, each in
+# double quotes with a backslash before each backslash and each quote; a line
+# in any other shape fails, named.
+function response_words(text: str) -> [str]?
+    out: [str] @= []
+
+    for line in strings.lines(text)
+        if line == ""
+            continue
+
+        if line.len() < 2 || line[0] != '"' || line[line.len() - 1] != '"'
+            return fail(code: "response", msg: "a line of the link line is not one quoted word: " + line)
+        word: [str] @= []
+        at: i64 @= 1
+
+        while at < line.len() - 1
+            if line[at] == '\\' && at + 1 < line.len() - 1
+                at @ at + 1
+            word @ word.push(line.slice(from: at, to: at + 1))
+            at @ at + 1
+
+        out @ out.push(word.join(""))
+
+    return ok(out)
+
+# The words before the first object, `.o` or `.obj`: what the line asks of
+# every compile and link at its level. A line with no object fails.
+function before_objects(words: [str]) -> [str]?
+    out: [str] @= []
+
+    for word in words
+        if strings.has_suffix(s: word, suffix: ".o") || strings.has_suffix(s: word, suffix: ".obj")
+            return ok(out)
+        out @ out.push(word)
+
+    return fail(code: "response", msg: "the link line names no object, so where its words end is unknown")
+
+# The words of a compile or a link under the sanitizer: `clang`, the level's,
+# the sanitizer's.
+function sanitized(words: [str]) -> [str]
+    out: [str] @= ["clang"]
+
+    for word in words
+        out @ out.push(word)
+
+    for word in SANITIZER_WORDS
+        out @ out.push(word)
+
+    return out
+
+# The runtime, compiled under the sanitizer with a level's `words`, into
+# `object`; the folder `runtime` is the compiler's own (`gen_cjudge.runtime_of`).
+function runtime_object(scratch: str, words: [str], runtime: str, object: str) -> ()?
+    line: [str] @= sanitized(words)
+    line @ line.push("-c").push("-I").push(runtime).push(runtime + "/runtime.c").push("-o").push(object)
+    ran = shell.run_bounded(scratch: scratch, program: "clang", words: line, seconds: CLANG_SECONDS, bytes: 0, stdin_path: "")?
+
+    if ran.code != 0
+        return fail(
+            code: "runtime",
+            msg: "clang did not compile the runtime under MemorySanitizer: " + gen_cjudge.first_line(ran.err)
+        )
+    return ok()
+
+# A program's C, `c`, compiled and linked under the sanitizer with a level's
+# `words` and the runtime's object at that level, into `binary`, its headers
+# found beside its source as the build finds them, `dir`.
+function program(scratch: str, words: [str], runtime: str, object: str, dir: str, c: str, binary: str) -> shell.Run?
+    line: [str] @= sanitized(words)
+    line @ line.push("-I").push(runtime).push("-I").push(dir).push(c).push(object).push("-o").push(binary)
+    return shell.run_bounded(
+        scratch: scratch,
+        program: "clang",
+        words: line,
+        seconds: CLANG_SECONDS,
+        bytes: 0,
+        stdin_path: ""
+    )
+
+# The names a refused link leaves undefined, each once, in the linker's
+# order: GNU ld's and lld's `undefined reference to `name'` and `undefined
+# symbol: name`. None where the link was refused for anything else.
+function undefined_names(err: str) -> [str]
+    out: [str] @= []
+
+    for line in strings.lines(err)
+        name: str @= ""
+        at = strings.index_of(text: line, needle: "undefined reference to `")
+
+        if !at.is_err()
+            rest = line.slice(from: at.must() + "undefined reference to `".len(), to: line.len())
+            name @ strings.split_text(text: rest, separator: "'")[0]
+        else
+            symbol = strings.index_of(text: line, needle: "undefined symbol: ")
+
+            if !symbol.is_err()
+                name @ strings.trimmed(line.slice(from: symbol.must() + "undefined symbol: ".len(), to: line.len()))
+
+        if name != "" && !listed(names: out, name: name)
+            out @ out.push(name)
+
+    return out
+
+function listed(names: [str], name: str) -> bool
+    for one in names
+        if one == name
+            return true
+
+    return false
+
+# The words of clang's dump of one function's declarations in `c`, which
+# `msan_report.by_value_record` reads.
+function dump_words(words: [str], runtime: str, dir: str, c: str, function_name: str) -> [str]
+    line: [str] @= ["clang"]
+
+    for word in words
+        line @ line.push(word)
+
+    line @ line.push("-w").push("-fsyntax-only").push("-I").push(runtime).push("-I").push(dir).push(c)
+    return line.push("-Xclang").push("-ast-dump").push("-Xclang").push("-ast-dump-filter=" + function_name)
+
+## Tests
+
+test "response_words: GNU's quoting read back, a backslash and a quote among them"
+    text = "\"-std=gnu11\"\n\"-O0\"\n\"a\\\\b\"\n\"say \\\"x\\\"\"\n"
+    assert response_words(text).must() == ["-std=gnu11", "-O0", "a\\b", "say \"x\""]
+    assert response_words("-O0\n").is_err()
+
+test "before_objects: the words up to the first object, and a line with none refused"
+    got = before_objects(["-std=gnu11", "-O2", "-rdynamic", "build/runtime-1.o", "build/tu-2/unit-3.o", "-lm"]).must()
+    assert got == ["-std=gnu11", "-O2", "-rdynamic"]
+    assert before_objects(["-std=gnu11"]).is_err()
+
+test "sanitized: clang, the level's words, then the sanitizer's"
+    got = sanitized(["-std=gnu11", "-O0"])
+    assert got[0] == "clang"
+    assert got[1] == "-std=gnu11"
+    assert got[3] == "-fsanitize=memory"
+    assert got.len() == 3 + SANITIZER_WORDS.len()
+
+test "undefined_names: GNU ld's and lld's words, each name once, and none for another refusal"
+    err = "/usr/bin/ld: x.o: in function `h_main_main':\nx.c:(.text+0x10): undefined reference to `sqlite3_open'\nx.c:(.text+0x20): undefined reference to `sqlite3_open'\nld.lld: error: undefined symbol: hero_tls_open\n"
+    assert undefined_names(err) == ["sqlite3_open", "hero_tls_open"]
+    assert undefined_names("clang: error: unknown argument: '-fnope'\n").len() == 0
+
+# The compiler's own link line, read from a build this test makes: the
+# level's word is on it, the sanitizer's are not, and no object is.
+test "level_words: the compiler's own words at a level, read from its link line"
+    scratch = shell.own_scratch()
+    got = level_words(scratch: scratch, compiler: shell.some_compiler().must(), level: "-O2").must()
+    assert listed(names: got, name: "-O2")
+    assert listed(names: got, name: "-std=gnu11")
+    assert !listed(names: got, name: "-fsanitize=memory")
+
+    for word in got
+        assert !strings.has_suffix(s: word, suffix: ".o")
+
+    assert !shell.remove_tree(scratch).is_err()

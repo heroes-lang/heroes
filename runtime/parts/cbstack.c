@@ -358,6 +358,65 @@ __attribute__((no_sanitize("address"))) static bool hero_cb_held_take(int sig, s
 
 #if defined(HERO_CB_SWITCHED)
 
+/* UNDER MemorySanitizer (task 3171), which no build of `heroes` asks and the
+ * CI's instrument leg does (`tests/harness/msan.hero`): the sanitizer keeps a
+ * value's shadow beside it in memory, and a parameter's and a result's in
+ * slots of the thread that an instrumented caller and callee fill. This
+ * file's stub (`hero_cb_enter_s`) is assembly and fills none, so the two
+ * functions of C it calls around the runner, `hero_cb_decide` and
+ * `hero_cb_left`, are entered through a door built uninstrumented
+ * (`hero_cb_msan_keep`, `hero_cb_msan_give_back`): the slots as the stub
+ * found them are kept, the C is handed clean ones for its one argument, and
+ * the kept ones are put back before the stub goes on, so the runner reads
+ * the shadows C's call of the callback gave its arguments, and C the one the
+ * runner gave its result, never what the decision's own calls left there.
+ * What it keeps true no run has yet shown false without it: the 104 cases of
+ * `run/` that call back, at `-O0` and `-O2`, printed the same bytes with the
+ * doors and without, and the sanitizer reported nothing either way (Linux
+ * arm64, Debian clang 22.1.8, 2026-12-11). The sizes are the sanitizer's,
+ * 800 bytes of each kind of slot, eight a parameter's or a result's and four
+ * an origin's. And what a raw system call writes, unseen by the sanitizer,
+ * is said written (`hero_cb_on_alt`). */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+#define HERO_CB_MSAN 1
+#define HERO_CB_MSAN_SLOTS 100
+extern __thread unsigned long long __msan_param_tls[];
+extern __thread unsigned int __msan_param_origin_tls[];
+extern __thread unsigned long long __msan_retval_tls[];
+extern __thread unsigned int __msan_retval_origin_tls;
+void __msan_unpoison(const volatile void *a, size_t size);
+void __msan_unpoison_param(size_t n);
+/* The slots the stub found, kept in a door's own frame. */
+typedef struct {
+    unsigned long long param[HERO_CB_MSAN_SLOTS];
+    unsigned int param_origin[2 * HERO_CB_MSAN_SLOTS];
+    unsigned long long retval[HERO_CB_MSAN_SLOTS];
+    unsigned int retval_origin;
+} HeroCbMsanSlots;
+__attribute__((always_inline, disable_sanitizer_instrumentation)) static inline void
+hero_cb_msan_keep(HeroCbMsanSlots *k) {
+    for (int i = 0; i < HERO_CB_MSAN_SLOTS; i += 1) {
+        k->param[i] = __msan_param_tls[i];
+        k->retval[i] = __msan_retval_tls[i];
+        k->param_origin[2 * i] = __msan_param_origin_tls[2 * i];
+        k->param_origin[2 * i + 1] = __msan_param_origin_tls[2 * i + 1];
+    }
+    k->retval_origin = __msan_retval_origin_tls;
+}
+__attribute__((always_inline, disable_sanitizer_instrumentation)) static inline void
+hero_cb_msan_give_back(const HeroCbMsanSlots *k) {
+    for (int i = 0; i < HERO_CB_MSAN_SLOTS; i += 1) {
+        __msan_param_tls[i] = k->param[i];
+        __msan_retval_tls[i] = k->retval[i];
+        __msan_param_origin_tls[2 * i] = k->param_origin[2 * i];
+        __msan_param_origin_tls[2 * i + 1] = k->param_origin[2 * i + 1];
+    }
+    __msan_retval_origin_tls = k->retval_origin;
+}
+#endif
+#endif
+
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define HERO_CB_ASAN 1
@@ -2622,11 +2681,19 @@ void hero_cb_hook_switch(void *arg, void (*fn)(void *), uintptr_t top);
 #if defined(__linux__)
 #include <sys/syscall.h>
 #include <unistd.h>
+/* Under MemorySanitizer (`HERO_CB_MSAN`, above) what the kernel writes
+ * through a raw system call is unseen, so the answer is said written as the
+ * sanitizer's own interceptor of `sigaltstack` would say it. */
+#if defined(HERO_CB_MSAN)
+#define HERO_CB_ALT_WRITTEN(p) __msan_unpoison((p), sizeof *(p))
+#else
+#define HERO_CB_ALT_WRITTEN(p) ((void)0)
+#endif
 __attribute__((no_sanitize("address"))) static bool hero_cb_on_alt(uintptr_t at) {
     stack_t alt;
-    if (syscall(SYS_sigaltstack, NULL, &alt) != 0 || (alt.ss_flags & SS_DISABLE) != 0 || alt.ss_size == 0) {
-        return false;
-    }
+    if (syscall(SYS_sigaltstack, NULL, &alt) != 0) return false;
+    HERO_CB_ALT_WRITTEN(&alt);
+    if ((alt.ss_flags & SS_DISABLE) != 0 || alt.ss_size == 0) return false;
     return at >= (uintptr_t)alt.ss_sp && at - (uintptr_t)alt.ss_sp < (uintptr_t)alt.ss_size;
 }
 #else
@@ -2828,6 +2895,9 @@ __attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t
 static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b, uintptr_t hi);
 #endif
 
+#if defined(HERO_CB_MSAN)
+#define hero_cb_decide hero_cb_decide_c
+#endif
 __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decide(HeroCbDecided *b) {
 #if defined(_WIN32)
     /* WINDOWS: the block names the decision stack while the decision runs,
@@ -2894,7 +2964,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         if (b->fp < b->c_sp) __builtin_trap();
 #endif
     }
-    void *ret = direct ? (void *)b->lr : ((void *const *)frame)[1];
+    void *ret = direct ? (void *)b->lr : (void *)HERO_RECORD_WORD((const uintptr_t *)frame, 1);
     uintptr_t c_top = hero_cb_decided_top(b);
     /* The thread is one this program claimed: only a claim maps a decision
      * stack (`hero_cb_claimed`, after `hero_signal_measure` keyed the thread),
@@ -3087,6 +3157,19 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #endif
     return e;
 }
+#if defined(HERO_CB_MSAN)
+#undef hero_cb_decide
+/* The decision's door under MemorySanitizer (`HERO_CB_MSAN`, above). */
+__attribute__((used, noinline, visibility("hidden"), disable_sanitizer_instrumentation)) HeroCbEntry *
+hero_cb_decide(HeroCbDecided *b) {
+    HeroCbMsanSlots kept;
+    hero_cb_msan_keep(&kept);
+    __msan_unpoison_param(1);
+    HeroCbEntry *e = hero_cb_decide_c(b);
+    hero_cb_msan_give_back(&kept);
+    return e;
+}
+#endif
 
 /* THE ENTRY'S END, on its runtime stack after the runner returned, its result
  * kept by the stub: the thread's Heroes code back where it was, the stack
@@ -3094,6 +3177,9 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
  * next, before the stub's switch back to it. */
 static _Noreturn void hero_cb_moved(const char *who);
 
+#if defined(HERO_CB_MSAN)
+#define hero_cb_left hero_cb_left_c
+#endif
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEntry *e) {
     HeroCbThread *t = e->thread;
     if (t != &hero_cb_thread) hero_cb_moved(e->who);
@@ -3113,6 +3199,19 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEn
     hero_cb_tib_set(e->c_tib);
 #endif
 }
+#if defined(HERO_CB_MSAN)
+#undef hero_cb_left
+/* The entry's end's door under MemorySanitizer (`HERO_CB_MSAN`, above): the
+ * runner's result's shadow, in its slot, is kept across it. */
+__attribute__((used, noinline, visibility("hidden"), disable_sanitizer_instrumentation)) void
+hero_cb_left(HeroCbEntry *e) {
+    HeroCbMsanSlots kept;
+    hero_cb_msan_keep(&kept);
+    __msan_unpoison_param(1);
+    hero_cb_left_c(e);
+    hero_cb_msan_give_back(&kept);
+}
+#endif
 
 #if defined(HERO_CB_ASAN)
 /* THE SANITIZER'S STACKS, told at each of the stub's switches from the stack
@@ -4816,7 +4915,7 @@ __attribute__((no_sanitize("address"))) static uint32_t hero_cb_parked_room(Hero
         uintptr_t hi = p[i].hi;
         if (hi == 0 || own == NULL || own->hi <= own->lo || hi < own->lo || hi + 2 * sizeof(uintptr_t) > own->hi) continue;
         const uintptr_t *rec = (const uintptr_t *)hi;
-        if (rec[0] != p[i].rec[0] || rec[1] != p[i].rec[1]) {
+        if (HERO_RECORD_WORD(rec, 0) != p[i].rec[0] || HERO_RECORD_WORD(rec, 1) != p[i].rec[1]) {
             p[i].hi = 0;
             if (free_at == cap) free_at = i;
         }
@@ -4891,7 +4990,7 @@ __attribute__((no_sanitize("address"))) static void hero_cb_park(HeroCbThread *t
             if (fp <= below || fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) break;
             if (fp > here) top = fp;
             below = fp;
-            fp = ((const uintptr_t *)fp)[0];
+            fp = HERO_RECORD_WORD((const uintptr_t *)fp, 0);
         }
     }
     if (top == 0) return;
@@ -4908,8 +5007,8 @@ __attribute__((no_sanitize("address"))) static void hero_cb_park(HeroCbThread *t
     if (at == t->parked_used) t->parked_used = at + 1;
     p[at].lo = here;
     p[at].hi = top;
-    p[at].rec[0] = ((const uintptr_t *)top)[0];
-    p[at].rec[1] = ((const uintptr_t *)top)[1];
+    p[at].rec[0] = HERO_RECORD_WORD((const uintptr_t *)top, 0);
+    p[at].rec[1] = HERO_RECORD_WORD((const uintptr_t *)top, 1);
 }
 
 /* Whether a landing at `target` switches back into frames a jump left: a
@@ -4952,7 +5051,7 @@ __attribute__((no_sanitize("address"))) static bool hero_cb_resumes(HeroCbThread
          * reaches no record above its own fibre's top by (a task switching to
          * another from inside its function). */
         const uintptr_t *rec = (const uintptr_t *)p[in].hi;
-        if (rec[0] != p[in].rec[0] || rec[1] != p[in].rec[1]) {
+        if (HERO_RECORD_WORD(rec, 0) != p[in].rec[0] || HERO_RECORD_WORD(rec, 1) != p[in].rec[1]) {
             hero_cb_parked_free(t, p, in);
             continue;
         }
