@@ -1087,32 +1087,20 @@ int64_t hero_keyring_accounts(const char *service, void *buffer, uint64_t count)
  * run side by side from two threads of the program.
  * ========================================================================== */
 
-/* GLib's `GError`: a domain, a code and the words. */
-typedef struct hero_keyring_gerror {
-    uint32_t domain;
-    int code;
-    char *message;
-} hero_keyring_gerror;
-
-/* libsecret's `SecretSchemaAttribute` and `SecretSchema`, field for field. */
-typedef struct {
-    const char *name;
-    int type;
-} hero_keyring_attribute;
-
-typedef struct {
-    const char *name;
-    int flags;
-    hero_keyring_attribute attributes[32];
-    int reserved;
-    void *reserved1;
-    void *reserved2;
-    void *reserved3;
-    void *reserved4;
-    void *reserved5;
-    void *reserved6;
-    void *reserved7;
-} hero_keyring_schema;
+/* GLib's `GError` and libsecret's `SecretSchemaAttribute` and `SecretSchema`,
+ * laid out field for field, and the functions below, are
+ * `hero_keyring_libsecret.h`'s, held there to libsecret's and GLib's own
+ * headers by `tests/runtime/hero_keyring_libsecret.c` (task 2593); the
+ * library's objects are spelled as the pointers this arm never reads through,
+ * a reply's type as the text GIO's `G_VARIANT_TYPE` hands over. */
+#define HERO_GLIB_SECRET_VALUE void
+#define HERO_GLIB_CANCELLABLE void
+#define HERO_GLIB_DBUS_CONNECTION void
+#define HERO_GLIB_VARIANT void
+#define HERO_GLIB_VARIANT_TYPE char
+#define HERO_KEYRING_SCHEMA hero_keyring_schema
+#define HERO_KEYRING_GERROR hero_keyring_gerror
+#include "hero_keyring_libsecret.h"
 
 /* libsecret's numbers this arm reads, as its headers name them. */
 #define HERO_SECRET_SCHEMA_DONT_MATCH_NAME 2
@@ -1157,31 +1145,7 @@ static const hero_keyring_schema hero_keyring_generic = {
 };
 
 /* The functions, found once by `hero_keyring_load` under `hero_keyring_once`,
- * and read only after it. */
-typedef struct {
-    void *(*value_new)(const char *secret, ptrdiff_t length, const char *content_type);
-    const char *(*value_get)(void *value, size_t *length);
-    void (*value_unref)(void *value);
-    int (*store_binary_sync)(const hero_keyring_schema *schema, const char *collection, const char *label, void *value, void *cancellable, hero_keyring_gerror **error, ...);
-    void *(*lookup_binary_sync)(const hero_keyring_schema *schema, void *cancellable, hero_keyring_gerror **error, ...);
-    int (*clear_sync)(const hero_keyring_schema *schema, void *cancellable, hero_keyring_gerror **error, ...);
-    uint32_t (*secret_error_quark)(void);
-    uint32_t (*dbus_error_quark)(void);
-    uint32_t (*io_error_quark)(void);
-    void *(*bus_get_sync)(int bus_type, void *cancellable, hero_keyring_gerror **error);
-    void *(*call_sync)(void *connection, const char *bus_name, const char *object_path, const char *interface_name, const char *method_name, void *parameters, const char *reply_type, int flags, int timeout_msec, void *cancellable, hero_keyring_gerror **error);
-    void *(*variant_new_parsed)(const char *format, ...);
-    void (*variant_get)(void *value, const char *format, ...);
-    int (*variant_lookup)(void *dictionary, const char *key, const char *format, ...);
-    void (*variant_unref)(void *value);
-    void (*strfreev)(char **strings);
-    /* GLib's `g_free`, under the library's own name: a release of GLib's
-     * memory, never C's `free` (the net's `runtime` suite reads a call to
-     * `free` anywhere outside `parts/alloc.c` as a second allocation point). */
-    void (*g_free)(void *memory);
-    void (*object_unref)(void *object);
-    void (*error_free)(hero_keyring_gerror *error);
-} hero_keyring_libsecret;
+ * and read only after it: `hero_keyring_libsecret.h`'s list. */
 
 static hero_keyring_libsecret hero_keyring_functions;
 static bool hero_keyring_found;
@@ -1204,6 +1168,7 @@ static bool hero_keyring_find(void *library, const char *name, void *slot, size_
 }
 
 #define HERO_KEYRING_FIND(field, name) ok = ok && hero_keyring_find(library, name, &hero_keyring_functions.field, sizeof hero_keyring_functions.field)
+#define HERO_KEYRING_FIND_ONE(slot, function, returns, parameters) HERO_KEYRING_FIND(slot, #function);
 
 static void hero_keyring_load(void) {
     bool ok = true;
@@ -1212,25 +1177,7 @@ static void hero_keyring_load(void) {
     if (library == NULL) {
         return;
     }
-    HERO_KEYRING_FIND(value_new, "secret_value_new");
-    HERO_KEYRING_FIND(value_get, "secret_value_get");
-    HERO_KEYRING_FIND(value_unref, "secret_value_unref");
-    HERO_KEYRING_FIND(store_binary_sync, "secret_password_store_binary_sync");
-    HERO_KEYRING_FIND(lookup_binary_sync, "secret_password_lookup_binary_sync");
-    HERO_KEYRING_FIND(clear_sync, "secret_password_clear_sync");
-    HERO_KEYRING_FIND(secret_error_quark, "secret_error_get_quark");
-    HERO_KEYRING_FIND(dbus_error_quark, "g_dbus_error_quark");
-    HERO_KEYRING_FIND(io_error_quark, "g_io_error_quark");
-    HERO_KEYRING_FIND(bus_get_sync, "g_bus_get_sync");
-    HERO_KEYRING_FIND(call_sync, "g_dbus_connection_call_sync");
-    HERO_KEYRING_FIND(variant_new_parsed, "g_variant_new_parsed");
-    HERO_KEYRING_FIND(variant_get, "g_variant_get");
-    HERO_KEYRING_FIND(variant_lookup, "g_variant_lookup");
-    HERO_KEYRING_FIND(variant_unref, "g_variant_unref");
-    HERO_KEYRING_FIND(strfreev, "g_strfreev");
-    HERO_KEYRING_FIND(g_free, "g_free");
-    HERO_KEYRING_FIND(object_unref, "g_object_unref");
-    HERO_KEYRING_FIND(error_free, "g_error_free");
+    HERO_KEYRING_FUNCTIONS(HERO_KEYRING_FIND_ONE)
     hero_keyring_found = ok;
 }
 

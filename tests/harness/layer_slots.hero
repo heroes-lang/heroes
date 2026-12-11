@@ -16,39 +16,65 @@
 # **WHERE**: each unit is the Linux legs' to judge, the members' arms that
 # open these libraries being compiled there alone (`!_WIN32 &&
 # !__APPLE__`), so a Linux leg without the library's header is red, never a
-# skip, and every other leg a skip saying so. Measured on 2026-12-11: both
-# units compile silent against OpenSSL 3.5.10's headers (this Mac's Homebrew
-# copy and the Linux arm64 image's), and each refuses a slot mistyped by one
-# `const` or one width.
+# skip, and every other leg a skip saying so. Measured on 2026-12-11: the
+# two OpenSSL units compile silent against OpenSSL 3.5.10's headers (this
+# Mac's Homebrew copy and the Linux arm64 image's), ODBC's against unixODBC
+# 2.3.12's and the keyring's against libsecret 0.21.7's with GLib 2.84.4's
+# beneath (`unixodbc-dev` and `libsecret-1-dev`, installed in that image as
+# the CI's Linux legs install them), and each refuses a slot mistyped by one
+# `const`, one width or one sign, and the keyring's a record field so.
+#
+# **THE KEYRING'S HEADERS ARE PLACED BY `pkg-config`**: libsecret's and
+# GLib's stand in folders of their own, which `pkg-config --cflags
+# libsecret-1` names, so a unit with a package of `pkg-config`'s is compiled
+# with its answer's words, and a leg whose `pkg-config` does not know the
+# package is red with the package that carries it.
 
 use platform_name
 use report
 use shell
 use strings
 
-# One member's slots: the check unit, the member, and the package that
-# carries the library's header on Debian and Ubuntu.
+# One member's slots: the check unit, the member, the package that carries
+# the library's header on Debian and Ubuntu, and the name `pkg-config` knows
+# the headers' folders by, "" where they stand in the system's own.
 record Unit
     check: str
     member: str
     package: str
+    placed: str
 
 function units() -> [Unit]
     return [
         Unit(
             check: "tests/runtime/hero_crypto_openssl.c",
             member: "runtime/platform/hero_crypto.c",
-            package: "libssl-dev"
+            package: "libssl-dev",
+            placed: ""
         )
         Unit(
             check: "tests/runtime/hero_crypto_pbkdf2_openssl.c",
             member: "runtime/platform/hero_crypto_pbkdf2.c",
-            package: "libssl-dev"
+            package: "libssl-dev",
+            placed: ""
+        )
+        Unit(
+            check: "tests/runtime/hero_odbc_sql.c",
+            member: "runtime/platform/hero_odbc.c",
+            package: "unixodbc-dev",
+            placed: ""
+        )
+        Unit(
+            check: "tests/runtime/hero_keyring_libsecret.c",
+            member: "runtime/platform/hero_keyring.c",
+            package: "libsecret-1-dev",
+            placed: "libsecret-1"
         )
     ]
 
 # Every unit of `units()` compiled with `-I runtime` where clang compiles for
-# Linux, a refusal told with the member and clang's words; elsewhere a skip.
+# Linux, with `pkg-config`'s words for a unit it places, a refusal told with
+# the member and clang's words; elsewhere a skip.
 function keep_slots(@r: report.Report, scratch: str, runtime: str)
     platform = platform_name.here(scratch)
 
@@ -69,11 +95,31 @@ function keep_slots(@r: report.Report, scratch: str, runtime: str)
         return
 
     for unit in units()
-        ran = shell.attempted(
-            scratch: scratch,
-            program: "clang",
-            words: ["clang", "-std=gnu11", "-fsyntax-only", "-Wall", "-I", runtime, unit.check]
-        )
+        words: [str] @= ["clang", "-std=gnu11", "-fsyntax-only", "-Wall", "-I", runtime]
+
+        if unit.placed != ""
+            asked = shell.attempted(
+                scratch: scratch,
+                program: "pkg-config",
+                words: ["pkg-config", "--cflags", unit.placed]
+            )
+
+            if asked.is_err()
+                report.keep_failure(
+                    @r,
+                    label: "runtime/slots",
+                    detail: "  pkg-config could not be asked: " + shell.refusal(asked)
+                )
+                continue
+
+            if asked.must().code != 0
+                report.keep_failure(@r, label: "runtime/slots", detail: unplaced(unit, err: asked.must().err))
+                continue
+
+            for word in strings.words(asked.must().out)
+                words @ words.push(word)
+        words @ words.push(unit.check)
+        ran = shell.attempted(scratch: scratch, program: "clang", words: words)
 
         if ran.is_err()
             report.keep_failure(@r, label: "runtime/slots", detail: "  clang could not be asked: " + shell.refusal(ran))
@@ -91,6 +137,11 @@ function refused(unit: Unit, err: str) -> str
     if strings.contains(s: err, substr: "file not found")
         return "  this machine has no header for " + unit.check + " to read, so `" + unit.member + "`'s slots are judged by nothing here (task 2593: red, never a skip); install it, `" + unit.package + "` on Debian and Ubuntu. Clang said:\n" + err
     return "  `" + unit.member + "` holds a slot that is not its library's type, and would call the library with it (task 2593). Clang said:\n" + err
+
+# What a unit whose headers `pkg-config` places says where `pkg-config` does
+# not know them: the same red as a missing header, with its package.
+function unplaced(unit: Unit, err: str) -> str
+    return "  this machine's pkg-config does not know `" + unit.placed + "`, so `" + unit.member + "`'s slots are judged by nothing here (task 2593: red, never a skip); install its headers, `" + unit.package + "` on Debian and Ubuntu. pkg-config said:\n" + err
 
 # Whether a platform's name, `platform_name.here`'s, is Linux's.
 function linux(platform: str) -> bool
@@ -123,4 +174,11 @@ test "a missing header is told with its package, any other refusal as a slot the
         err: "error: static assertion failed due to requirement '...': hero_crypto.c's slot for EVP_PKEY_is_a is not OpenSSL's type\n"
     )
     assert strings.contains(s: wrong, substr: "holds a slot that is not its library's type")
-    assert units().len() == 2
+    assert units().len() == 4
+
+test "a unit whose headers pkg-config places is red with its package where pkg-config does not know them"
+    unit = units()[3]
+    assert unit.placed == "libsecret-1"
+    told = unplaced(unit, err: "Package libsecret-1 was not found in the pkg-config search path.\n")
+    assert strings.contains(s: told, substr: "`libsecret-1-dev` on Debian and Ubuntu")
+    assert strings.contains(s: told, substr: "`runtime/platform/hero_keyring.c`'s slots are judged by nothing here")

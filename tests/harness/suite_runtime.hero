@@ -78,7 +78,9 @@
 # 10. The slots a member fills with `dlsym` from a library it opens at run
 #    time, held to that library's own header by a check unit under
 #    `tests/runtime/` on every Linux leg (task 2593), as rule 6 holds CUPS's:
-#    OpenSSL 3's libcrypto for `hero_crypto.c` and `hero_crypto_pbkdf2.c`.
+#    OpenSSL 3's libcrypto for `hero_crypto.c` and `hero_crypto_pbkdf2.c`,
+#    unixODBC's driver manager for `hero_odbc.c`, and libsecret and GIO for
+#    `hero_keyring.c`, its two records laid out by hand among them.
 #    `tests/harness/layer_slots.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
@@ -1502,9 +1504,13 @@ constant LEAST_APPLE_MEMBERS: i64
 # The lines Rule 9 reads kept for Darwin x86-64, `runtime.c` and the layer's 44
 # members plain and under the sanitizers, so a preprocessing that keeps
 # nothing cannot pass it blind: **53,303 on 2026-12-11**, read the same way by
-# a script on this Mac over lane r-runtime's tree, feature 3172's.
+# a script on this Mac over lane r-runtime's tree, feature 3172's; **53,238
+# the same day** over round 274's tree, once task 2593 read the ODBC and
+# keyring members' slots and their finds from one list each, which clang
+# writes as one line each, the walk the same (the script's count again: 53,305
+# before, 53,238 after).
 constant LEAST_DARWIN_LINES: i64
-    53303
+    53238
 
 function keep_layer(@r: report.Report, sources: [str])
     wrong: [str] @= []

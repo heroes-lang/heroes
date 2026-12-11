@@ -96,22 +96,9 @@ _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "an attribute's four b
  * the probe of this member checks each against `sql.h` and `sqlext.h` where a
  * machine has them (MinGW-w64's and unixODBC's). */
 
-typedef int16_t hero_sql_return;
-typedef int16_t hero_sql_small;
-typedef uint16_t hero_sql_usmall;
-typedef int32_t hero_sql_int;
-typedef uint32_t hero_sql_uint;
-typedef int64_t hero_sql_len;
-typedef uint64_t hero_sql_ulen;
-typedef void *hero_sql_handle;
-
-/* The unit of a text the driver manager reads and writes: a UTF-16 code unit
- * on Windows (`SQLWCHAR`), a byte elsewhere (`SQLCHAR`). */
-#if defined(_WIN32)
-typedef uint16_t hero_odbc_unit;
-#else
-typedef unsigned char hero_odbc_unit;
-#endif
+/* The types, and the functions that take them, are `hero_odbc_sql.h`'s, held
+ * there to unixODBC's own headers (task 2593). */
+#include "hero_odbc_sql.h"
 
 typedef struct hero_sql_timestamp {
     hero_sql_small year;
@@ -433,48 +420,9 @@ static size_t hero_odbc_units(const hero_odbc_unit *text, size_t most) {
 
 /* -- THE DRIVER MANAGER, LOADED ONCE -------------------------------------------- */
 
-/* The functions this member calls, found once. A text's unit is the
- * manager's: the wide call on Windows, the narrow one elsewhere. */
-typedef struct hero_odbc_calls {
-    hero_sql_return (*AllocHandle)(hero_sql_small type, hero_sql_handle input, hero_sql_handle *output);
-    hero_sql_return (*FreeHandle)(hero_sql_small type, hero_sql_handle handle);
-    hero_sql_return (*SetEnvAttr)(hero_sql_handle env, hero_sql_int attribute, void *value, hero_sql_int length);
-    hero_sql_return (*SetConnectAttr)(hero_sql_handle dbc, hero_sql_int attribute, void *value, hero_sql_int length);
-    hero_sql_return (*GetConnectAttr)(hero_sql_handle dbc, hero_sql_int attribute, void *value, hero_sql_int length, hero_sql_int *written);
-    hero_sql_return (*SetStmtAttr)(hero_sql_handle stmt, hero_sql_int attribute, void *value, hero_sql_int length);
-    hero_sql_return (*DriverConnect)(hero_sql_handle dbc, void *window, hero_odbc_unit *in, hero_sql_small in_length, hero_odbc_unit *out, hero_sql_small out_room, hero_sql_small *out_length, hero_sql_usmall completion);
-    hero_sql_return (*Connect)(hero_sql_handle dbc, hero_odbc_unit *dsn, hero_sql_small dsn_length, hero_odbc_unit *user, hero_sql_small user_length, hero_odbc_unit *password, hero_sql_small password_length);
-    hero_sql_return (*Disconnect)(hero_sql_handle dbc);
-    hero_sql_return (*GetInfo)(hero_sql_handle dbc, hero_sql_usmall item, void *value, hero_sql_small room, hero_sql_small *length);
-    hero_sql_return (*EndTran)(hero_sql_small type, hero_sql_handle handle, hero_sql_small completion);
-    hero_sql_return (*Prepare)(hero_sql_handle stmt, hero_odbc_unit *text, hero_sql_int length);
-    hero_sql_return (*NumParams)(hero_sql_handle stmt, hero_sql_small *count);
-    hero_sql_return (*BindParameter)(hero_sql_handle stmt, hero_sql_usmall number, hero_sql_small direction, hero_sql_small c_type, hero_sql_small sql_type, hero_sql_ulen size, hero_sql_small digits, void *value, hero_sql_len room, hero_sql_len *indicator);
-    hero_sql_return (*Execute)(hero_sql_handle stmt);
-    hero_sql_return (*ExecDirect)(hero_sql_handle stmt, hero_odbc_unit *text, hero_sql_int length);
-    hero_sql_return (*NumResultCols)(hero_sql_handle stmt, hero_sql_small *count);
-    hero_sql_return (*DescribeCol)(hero_sql_handle stmt, hero_sql_usmall column, hero_odbc_unit *name, hero_sql_small room, hero_sql_small *name_length, hero_sql_small *type, hero_sql_ulen *size, hero_sql_small *digits, hero_sql_small *nullable);
-    hero_sql_return (*ColAttribute)(hero_sql_handle stmt, hero_sql_usmall column, hero_sql_usmall field, void *text, hero_sql_small room, hero_sql_small *length, hero_sql_len *number);
-    hero_sql_return (*RowCount)(hero_sql_handle stmt, hero_sql_len *rows);
-    hero_sql_return (*Fetch)(hero_sql_handle stmt);
-    hero_sql_return (*MoreResults)(hero_sql_handle stmt);
-    hero_sql_return (*FreeStmt)(hero_sql_handle stmt, hero_sql_usmall option);
-    hero_sql_return (*GetData)(hero_sql_handle stmt, hero_sql_usmall column, hero_sql_small c_type, void *value, hero_sql_len room, hero_sql_len *indicator);
-    hero_sql_return (*GetDiagRec)(hero_sql_small type, hero_sql_handle handle, hero_sql_small record, hero_odbc_unit *state, hero_sql_int *native, hero_odbc_unit *text, hero_sql_small room, hero_sql_small *length);
-    hero_sql_return (*Drivers)(hero_sql_handle env, hero_sql_usmall direction, hero_odbc_unit *name, hero_sql_small name_room, hero_sql_small *name_length, hero_odbc_unit *attributes, hero_sql_small attributes_room, hero_sql_small *attributes_length);
-    hero_sql_return (*DataSources)(hero_sql_handle env, hero_sql_usmall direction, hero_odbc_unit *name, hero_sql_small name_room, hero_sql_small *name_length, hero_odbc_unit *description, hero_sql_small description_room, hero_sql_small *description_length);
-    hero_sql_return (*Tables)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_odbc_unit *d, hero_sql_small d_length);
-    hero_sql_return (*Columns)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_odbc_unit *d, hero_sql_small d_length);
-    hero_sql_return (*PrimaryKeys)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length);
-    hero_sql_return (*ForeignKeys)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_odbc_unit *d, hero_sql_small d_length, hero_odbc_unit *e, hero_sql_small e_length, hero_odbc_unit *f, hero_sql_small f_length);
-    hero_sql_return (*Statistics)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_sql_usmall unique, hero_sql_usmall reserved);
-    hero_sql_return (*Procedures)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length);
-    hero_sql_return (*ProcedureColumns)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_odbc_unit *d, hero_sql_small d_length);
-    hero_sql_return (*GetTypeInfo)(hero_sql_handle stmt, hero_sql_small type);
-    hero_sql_return (*SpecialColumns)(hero_sql_handle stmt, hero_sql_usmall identifier, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_sql_usmall scope, hero_sql_usmall nullable);
-    hero_sql_return (*TablePrivileges)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length);
-    hero_sql_return (*ColumnPrivileges)(hero_sql_handle stmt, hero_odbc_unit *a, hero_sql_small a_length, hero_odbc_unit *b, hero_sql_small b_length, hero_odbc_unit *c, hero_sql_small c_length, hero_odbc_unit *d, hero_sql_small d_length);
-} hero_odbc_calls;
+/* The functions this member calls, found once: `hero_odbc_sql.h`'s list,
+ * held to unixODBC's own headers by `tests/runtime/hero_odbc_sql.c` (task
+ * 2593). */
 
 /* The functions and the environment, found and made once under
  * `hero_odbc_once`, and read only after it. */
@@ -585,47 +533,16 @@ static bool hero_odbc_open_library(void) {
         }                                                                                         \
     } while (0)
 
+/* One entry of the list found: `SQL<slot>`, the wide name on Windows where it
+ * takes or gives text. */
+#define HERO_ODBC_NAME_NARROW(name) name
+#define HERO_ODBC_NAME_TEXT(name) HERO_ODBC_TEXT_NAME(name)
+#define HERO_ODBC_FIND_ONE(slot, kind, returns, parameters) HERO_ODBC_FIND(slot, HERO_ODBC_NAME_##kind("SQL" #slot));
+
 static void hero_odbc_load_once(void) {
     bool ok = hero_odbc_open_library();
 
-    HERO_ODBC_FIND(AllocHandle, "SQLAllocHandle");
-    HERO_ODBC_FIND(FreeHandle, "SQLFreeHandle");
-    HERO_ODBC_FIND(SetEnvAttr, "SQLSetEnvAttr");
-    HERO_ODBC_FIND(SetConnectAttr, HERO_ODBC_TEXT_NAME("SQLSetConnectAttr"));
-    HERO_ODBC_FIND(GetConnectAttr, HERO_ODBC_TEXT_NAME("SQLGetConnectAttr"));
-    HERO_ODBC_FIND(SetStmtAttr, HERO_ODBC_TEXT_NAME("SQLSetStmtAttr"));
-    HERO_ODBC_FIND(DriverConnect, HERO_ODBC_TEXT_NAME("SQLDriverConnect"));
-    HERO_ODBC_FIND(Connect, HERO_ODBC_TEXT_NAME("SQLConnect"));
-    HERO_ODBC_FIND(Disconnect, "SQLDisconnect");
-    HERO_ODBC_FIND(GetInfo, HERO_ODBC_TEXT_NAME("SQLGetInfo"));
-    HERO_ODBC_FIND(EndTran, "SQLEndTran");
-    HERO_ODBC_FIND(Prepare, HERO_ODBC_TEXT_NAME("SQLPrepare"));
-    HERO_ODBC_FIND(NumParams, "SQLNumParams");
-    HERO_ODBC_FIND(BindParameter, "SQLBindParameter");
-    HERO_ODBC_FIND(Execute, "SQLExecute");
-    HERO_ODBC_FIND(ExecDirect, HERO_ODBC_TEXT_NAME("SQLExecDirect"));
-    HERO_ODBC_FIND(NumResultCols, "SQLNumResultCols");
-    HERO_ODBC_FIND(DescribeCol, HERO_ODBC_TEXT_NAME("SQLDescribeCol"));
-    HERO_ODBC_FIND(ColAttribute, HERO_ODBC_TEXT_NAME("SQLColAttribute"));
-    HERO_ODBC_FIND(RowCount, "SQLRowCount");
-    HERO_ODBC_FIND(Fetch, "SQLFetch");
-    HERO_ODBC_FIND(MoreResults, "SQLMoreResults");
-    HERO_ODBC_FIND(FreeStmt, "SQLFreeStmt");
-    HERO_ODBC_FIND(GetData, "SQLGetData");
-    HERO_ODBC_FIND(GetDiagRec, HERO_ODBC_TEXT_NAME("SQLGetDiagRec"));
-    HERO_ODBC_FIND(Drivers, HERO_ODBC_TEXT_NAME("SQLDrivers"));
-    HERO_ODBC_FIND(DataSources, HERO_ODBC_TEXT_NAME("SQLDataSources"));
-    HERO_ODBC_FIND(Tables, HERO_ODBC_TEXT_NAME("SQLTables"));
-    HERO_ODBC_FIND(Columns, HERO_ODBC_TEXT_NAME("SQLColumns"));
-    HERO_ODBC_FIND(PrimaryKeys, HERO_ODBC_TEXT_NAME("SQLPrimaryKeys"));
-    HERO_ODBC_FIND(ForeignKeys, HERO_ODBC_TEXT_NAME("SQLForeignKeys"));
-    HERO_ODBC_FIND(Statistics, HERO_ODBC_TEXT_NAME("SQLStatistics"));
-    HERO_ODBC_FIND(Procedures, HERO_ODBC_TEXT_NAME("SQLProcedures"));
-    HERO_ODBC_FIND(ProcedureColumns, HERO_ODBC_TEXT_NAME("SQLProcedureColumns"));
-    HERO_ODBC_FIND(GetTypeInfo, HERO_ODBC_TEXT_NAME("SQLGetTypeInfo"));
-    HERO_ODBC_FIND(SpecialColumns, HERO_ODBC_TEXT_NAME("SQLSpecialColumns"));
-    HERO_ODBC_FIND(TablePrivileges, HERO_ODBC_TEXT_NAME("SQLTablePrivileges"));
-    HERO_ODBC_FIND(ColumnPrivileges, HERO_ODBC_TEXT_NAME("SQLColumnPrivileges"));
+    HERO_ODBC_FUNCTIONS(HERO_ODBC_FIND_ONE)
     if (!ok) {
         return;
     }
