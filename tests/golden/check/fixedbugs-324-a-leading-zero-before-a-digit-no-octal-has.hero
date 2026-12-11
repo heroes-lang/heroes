@@ -4,7 +4,7 @@
 # well, `0o9` for `09`, which is refused, `9` being no octal digit (C refuses
 # `09` as an octal constant too). The one reading such a number has is
 # decimal, and it is the one fix offered: `9`, `8_1`. The advice is
-# `selfhost/number.hero`'s test of defect 324; this brief form shows the
+# `compiler/lex/number.hero`'s test of defect 324; this brief form shows the
 # headline.
 
 function main()

@@ -6,7 +6,7 @@
 # of the type's rendering, which writes no module, and of the sorted set of the
 # declared types it names, the same set either way round. Where that set does
 # not tell which declaration each name stands for, the key also carries those
-# declarations in the rendering's order (`selfhost/emit/synth_places.hero`).
+# declarations in the rendering's order (`compiler/emit/synth_places.hero`).
 use other
 
 variant Shape

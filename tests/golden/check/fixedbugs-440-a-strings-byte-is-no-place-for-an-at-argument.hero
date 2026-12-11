@@ -8,7 +8,7 @@
 # `s[0] @ 65`, which `str_element_write` has refused since defect 052. Cause:
 # that refusal was asked of the store statement alone, and a call's marked
 # argument never reached it. Repair: the call asks it of every marked argument
-# once the argument is typed (`selfhost/check/walk.hero`, `check/access.hero`).
+# once the argument is typed (`compiler/check/walk.hero`, `check/access.hero`).
 #
 # One line per shape: a Heroes function's `@` parameter; an `extern`'s; through
 # UFCS, the byte after the receiver; a `str` field's byte; a byte of a `str`

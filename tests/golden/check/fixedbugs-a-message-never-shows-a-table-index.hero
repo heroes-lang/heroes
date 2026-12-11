@@ -6,7 +6,7 @@
 # checker's own type tables and is not a type anyone can write, which §4.17
 # forbids in a message a reader is meant to act on.
 #
-# CAUSE: `selfhost/check/render.hero` renders a type parameter from
+# CAUSE: `compiler/check/render.hero` renders a type parameter from
 # `generics`, the letter list of the function the message is written FROM, and
 # `check/state.hero` passes the CALLER's letters — so a callee's type
 # parameter has no name there. The module doc said this "only happens where a

@@ -8,7 +8,7 @@
 # name, and the checker read that as the base naming a record. It now asks
 # the base expression's own form first: only a name, `Pair` or `m.Pair`,
 # names a record, and a construction is a value
-# (`selfhost/check/field_names.hero`).
+# (`compiler/check/field_names.hero`).
 #
 # The shapes beside it, each read as it is in the declaring module: a nested
 # record read through two fields; a function called on the inline value, and

@@ -9,7 +9,7 @@
 # name does. It is `certain` now only where it is the line's one reading:
 # over a body below the head, indented, tabbed or in braces, or in an
 # `extern` group, where no signature has a body; over none it is a `guess`,
-# and the message says where the body goes (`selfhost/parse/signature.hero`,
+# and the message says where the body goes (`compiler/parse/signature.hero`,
 # `arrow_habit`). The missing body is told as before. Beside it: a stub
 # whose word is a type, `(): i64` over nothing, is a guess too, the body
 # being missing either way.

@@ -4,7 +4,7 @@
 # program, and the `.fixed` checks clean. `&&` over `1 == 2`, over `(1 < 2)`,
 # over `!true` and over `b.len() > 0`; `+` over `-1`; `+` over `"a" + "b"`;
 # `1 * 2` over `+ 3`; and `v ==` over `1 && c`, where `==` binds tighter than
-# `&&` and so writes `(v == 1) && c` (`selfhost/literal_operands.hero`).
+# `&&` and so writes `(v == 1) && c` (`compiler/lex/literal_operands.hero`).
 
 function comparison(a: bool) -> bool
     #~v continuation_outside_brackets

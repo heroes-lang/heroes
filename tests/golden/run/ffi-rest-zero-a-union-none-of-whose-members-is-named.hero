@@ -4,7 +4,7 @@
 # included. C11 zeroes only a union's first member and its padding for a member
 # an initialiser leaves out; clang zeroes the rest too and GCC 15 stopped doing
 # so, so the sitting ruled it a whole-object zero the emitted C performs itself
-# (`selfhost/emit/zeroed.hero`), which `memset` is.
+# (`compiler/emit/zeroed.hero`), which `memset` is.
 #
 # A union inside a struct, a union type, and a struct naming nothing, each
 # counted by C after `dirty` filled the frame with 0xAA.

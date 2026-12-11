@@ -2,7 +2,7 @@
 # lines is not the only repair: refused with exactly one diagnostic each,
 # `continuation_outside_brackets`, and its fix a `guess` or none, so nothing
 # here is applied by `check --apply` and there is no `.fixed`
-# (`selfhost/open_line.hero`, item 3 of the sitting).
+# (`compiler/lex/open_line.hero`, item 3 of the sitting).
 
 function show(n: i64)
     print(n)

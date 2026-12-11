@@ -8,7 +8,7 @@
 # specified`. A program the checker had passed, refused by clang, reported in
 # clang's voice.
 #
-# CAUSE: `selfhost/check/decls.hero` guarded `main`'s RESULT — that guard is
+# CAUSE: `compiler/check/decls.hero` guarded `main`'s RESULT — that guard is
 # panel 035's, bought when `main() -> i64?` returning a failure printed nothing
 # and exited 0 — and nothing read its PARAMETERS. The emitted `int main` calls
 # `h_<module>_main()` with no arguments, so a declared parameter has nothing

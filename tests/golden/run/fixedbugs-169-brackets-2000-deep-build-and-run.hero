@@ -5,7 +5,7 @@
 # 250, `((...))` at 600 (panel 184's shared table).
 # Cause: the parser and every pass after it recurse once per bracket, and
 # the stack was the shell's. Every command now runs on a thread whose stack
-# the compiler chooses (`selfhost/main.hero`).
+# the compiler chooses (`compiler/main.hero`).
 # This case: a call and an `f` hole each nested 2,000 deep, panel 184's
 # floor as measured under that thread
 # (`docs/records/log/2026-10-03-1130-panel-184-r5-landed-every-command-runs-on-a-thread-whose-stack-the-compiler-chooses.md`),

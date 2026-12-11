@@ -15,7 +15,7 @@ static inline SA make_sa(int32_t i) { SA s; memset(&s, 0, sizeof s); s.kind = 1;
 /* a member with no bytes on every target: a zero-length array. A GNU empty
    struct stood beside it until 2026-10-02, and has 4 bytes for MSVC's target
    (the Windows box's clang 23.1.1), so it is witnessed for both targets by
-   `selfhost/cli/layout.hero`'s test rather than held here. */
+   `compiler/cli/layout.hero`'s test rather than held here. */
 typedef struct { int32_t z[0]; int32_t x; } ZE;
 static inline ZE make_ze(void) { ZE v; memset(&v, 0, sizeof v); v.x = 4; return v; }
 

@@ -5,7 +5,7 @@
 # A LITERAL index out of range is refused at `check` (`fixed_index_out_of_range`,
 # `tests/golden/check/ffi-fixed-array.hero`), for a write as for a read. A
 # computed one is checked where it runs, by `fixed_subscript` in
-# `selfhost/emit/container.hero`, the one spelling the read goes through too, so
+# `compiler/emit/container.hero`, the one spelling the read goes through too, so
 # the message below is the read's, word for word: a dynamic read of `n.a[8]`
 # was measured to say it on 2026-09-25, before this write could be spelled.
 #

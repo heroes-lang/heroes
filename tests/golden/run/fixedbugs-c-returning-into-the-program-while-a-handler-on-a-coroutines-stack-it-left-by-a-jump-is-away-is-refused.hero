@@ -12,7 +12,7 @@
 # from C into the program asked nothing, its C having nothing of the
 # runtime's after the call.
 # Fix: after every call of an `extern` function the emitted C asks
-# (`selfhost/emit/c_returned.hero`, `runtime/parts/sigguard.c`'s
+# (`compiler/emit/c_returned.hero`, `runtime/parts/sigguard.c`'s
 # `hero_c_returned`): a handler of the thread standing stops the program
 # before its next line, in the words of the handler's state.
 # MUST BE REFUSED at `cr_run`'s return, before `build` runs.

@@ -9,7 +9,7 @@
 # (defect 116); this case tested only the deeper line, refused as a block.
 # Both margins are one refusal now, of the line end at the `+`, which is
 # where the annotation and the `.expected` moved from the `2`:
-# `continuation_outside_brackets` (`selfhost/open_line.hero`).
+# `continuation_outside_brackets` (`compiler/lex/open_line.hero`).
 function main()
     #~v continuation_outside_brackets
     total = 1 +

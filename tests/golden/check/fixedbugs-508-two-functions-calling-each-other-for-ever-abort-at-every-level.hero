@@ -4,7 +4,7 @@
 # clang turned the call in tail position into a jump, so `ping` and `pong`
 # called each other until `timeout` stopped them (exit 124) where `-O0`
 # printed `panic: stack exhausted` (134). The `-O2` words keep a call a call
-# (`-fno-optimize-sibling-calls`, `selfhost/cli/flags.hero`), and the program
+# (`-fno-optimize-sibling-calls`, `compiler/cli/flags.hero`), and the program
 # aborts at every level. `check` lets it through: mutual recursion is no
 # shape `endless_recursion` reads (panel 199's R7, filed apart). Under the
 # sanitiser the runtime's guard yields to ASan, which says `stack-overflow`.

@@ -5,7 +5,7 @@
 #
 # Written for the class and not for one witness: the mark rides a RESULT here,
 # and the refusal reads the callee's name, so it fires the same way for a mark
-# on a `@` parameter. Its two negative shapes are in `selfhost/check/freer.hero`
+# on a `@` parameter. Its two negative shapes are in `compiler/check/freer.hero`
 # — no mark at all, and a mark naming a different freer — because a refusal
 # that cannot be turned off is not a refusal, it is a ban.
 extern "sqlite3.h" link "sqlite3"

@@ -7,7 +7,7 @@
 # to `const` bytes, through a typedef, an array parameter, a `const` or atomic
 # pointer and `void`, takes a `.cstr()` of a `str` the program shares, a lease
 # and a literal, and the copy made before the calls is what it was. The
-# `const unsigned char *` family is held by `selfhost/cli/pointee.hero`'s own
+# `const unsigned char *` family is held by `compiler/cli/pointee.hero`'s own
 # test: clang warns `-Wpointer-sign` on every such binding today, and this
 # directory is held to no warning at all.
 

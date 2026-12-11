@@ -6,7 +6,7 @@
 # among them: `0_7` is offered `0o7` and `7`, `0_7_7` `0o7_7` and `7_7`, each
 # a literal with the value of its reading. This form is brief and shows the
 # headline alone; the advice, each fix scanned again and its value read, is
-# `selfhost/number.hero`'s test of defect 324.
+# `compiler/lex/number.hero`'s test of defect 324.
 
 function main()
     a = 0_7      #~ leading_zero

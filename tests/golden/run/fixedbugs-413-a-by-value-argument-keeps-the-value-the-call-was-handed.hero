@@ -4,7 +4,7 @@
 # § 9's copy in, copy out says still holds the value the call was handed.
 # Panel 196's R1 hands the callee the place itself, an element's included, so
 # the meaning is kept by the ownership pass: each such argument is held for
-# the call (`selfhost/ir/held.hero`), and the callee's write copies the array
+# the call (`compiler/ir/held.hero`), and the callee's write copies the array
 # the argument still names.
 #
 # Every array below is held by one reference when the call is made, which is

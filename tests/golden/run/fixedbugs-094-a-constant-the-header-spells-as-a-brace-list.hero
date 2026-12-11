@@ -12,7 +12,7 @@
 # expression nor what `__typeof__` takes.
 #
 # FIX: the accessor declares the header's struct with the header's value and
-# returns it (`selfhost/emit/record_constant.hero`), C11 6.7.9p13's one form
+# returns it (`compiler/emit/record_constant.hero`), C11 6.7.9p13's one form
 # that takes a brace list and an expression alike. The value is built, read,
 # and compared with itself.
 

@@ -9,7 +9,7 @@
 # `)` closed the `[` and left the `(` open. Repair: a closer of another kind
 # than the innermost opener, where one of its own kind is open below it,
 # closes that one, and the openers above it are named never closed there
-# (`selfhost/closers.hero`); the parser's pairing reads the same
+# (`compiler/lex/closers.hero`); the parser's pairing reads the same
 # (`parse/unclosed.paired_closer`), so the list ends at the `)` and says
 # nothing more. A closer no open opener shares a kind with closes the
 # innermost as before, and is told by the parser: `print(2]`.

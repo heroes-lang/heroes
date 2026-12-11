@@ -9,7 +9,7 @@
 # for the write, again for the release, and once more for every decref met on
 # the way: slots times decrefs times instructions, the cube of the
 # expression's length. It reads the block in two walks now
-# (`selfhost/ir/released.hero`).
+# (`compiler/ir/released.hero`).
 # This case: 1,500 pieces, built and run; that compiler took 388.97 s of
 # user time on them, past the watchdog three times over.
 

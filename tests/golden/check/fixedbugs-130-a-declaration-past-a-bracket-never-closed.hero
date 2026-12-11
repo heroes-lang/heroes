@@ -9,7 +9,7 @@
 # column 0 that opens a declaration stands inside brackets in no program
 # that compiles (measured over the 1350 tracked files and the specification's
 # examples), so the lexer now names there every bracket still open and lays
-# the line out as the declaration it is (`selfhost/layout.hero`,
+# the line out as the declaration it is (`compiler/lex/layout.hero`,
 # `next_line.opens_a_declaration`), and the parser names no closer past it
 # (`parse/unclosed.hero`). A function type at column 0 stays inside its
 # brackets, as the first function shows. One shape per declaration.

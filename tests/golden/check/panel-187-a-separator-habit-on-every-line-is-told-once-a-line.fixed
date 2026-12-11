@@ -9,7 +9,7 @@
 #
 # Moved 2026-10-03 with defect 178's repair (lane b8-recovery): a separator
 # that ends its line is one message for its run, every later line of the
-# declaration one more certain deletion of it (`selfhost/separator_runs.hero`);
+# declaration one more certain deletion of it (`compiler/lex/separator_runs.hero`);
 # it pins the one message a run now.
 
 function statements()

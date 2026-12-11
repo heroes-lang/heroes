@@ -2,7 +2,7 @@
 # narrowing landed, and the golden that keeps it honest (2026-09-15).
 #
 # `one_tag_one_type` now admits one handle and one record with fields on a tag.
-# `selfhost/handles.hero` had given the diagnostic machinery as a REASON for the
+# `compiler/handles.hero` had given the diagnostic machinery as a REASON for the
 # old rule, in its own words: *"`record_by_tag` answers with the FIRST record
 # carrying the tag, so a message about the second would carry the first's
 # caret."* The critic built exactly that shape against the prototype and got it:
