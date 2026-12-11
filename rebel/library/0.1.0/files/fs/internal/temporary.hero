@@ -164,37 +164,50 @@ test "pieces_of: no star, one, the last of two, a star at either end, and a sepa
 
 test "made_dir: a name by the pattern, two never the same, 0o700, the system's folder, and a folder not there"
     dir = fixture.folder("tempdir")
-    one = made_dir(dir: dir, pattern: "pre*.d").must()
-    two = made_dir(dir: dir, pattern: "pre*.d").must()
-    assert one != two
-    name = path.name(one).must()
-    assert name.len() == 3 + 16 + 2 && name.slice(from: 0, to: 3) == "pre" && name.slice(from: 19, to: 21) == ".d"
+    one = made_dir(dir: dir, pattern: "pre*.d")
+    two = made_dir(dir: dir, pattern: "pre*.d")
+    one_at = one.default(dir + "/not-made")
+    name = path.name(one_at)
     numbers: [i64] @= []
-    assert hero_disk.facts(one, @numbers, n: 6) == hero_disk.HERO_DISK_FACTS
+    one_facts = hero_disk.facts(one_at, @numbers, n: 6)
+    system_folder = folder_for("")
+    system_temp = os.temp_dir()
+    own_folder = folder_for(dir)
+    not_there = made_dir(dir: dir + "/none", pattern: "x")
+    assert fixture.cleared(dir)
+    assert one.must() != two.must()
+    made_name = name.must()
+    assert made_name.len() == 3 + 16 + 2 && made_name.slice(from: 0, to: 3) == "pre" && made_name.slice(from: 19, to: 21) == ".d"
+    assert one_facts == hero_disk.HERO_DISK_FACTS
     assert numbers[hero_disk.HERO_DISK_FACT_KIND] == hero_disk.HERO_DISK_KIND_DIRECTORY
     assert numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o700 || numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o777
-    assert folder_for("").must() == os.temp_dir().must()
-    assert folder_for(dir).must() == dir
+    assert system_folder.must() == system_temp.must()
+    assert own_folder.must() == dir
 
-    match made_dir(dir: dir + "/none", pattern: "x")
+    match not_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
 
-    assert fixture.cleared(dir)
-
 test "made_file: a file made empty and open to write, 0o600, and a separator in the pattern"
     dir = fixture.folder("tempfile")
-    made @= made_file(dir: dir, pattern: "*.txt").must()
-    assert path.ext(made.at).must() == ".txt"
-    assert !io.write_text(made.stream, "kept").is_err()
-    assert !io.close(@made.stream).is_err()
-    assert read_file(made.at).must() == "kept"
+    making = made_file(dir: dir, pattern: "*.txt")
+    made @= making.default(Made(at: dir + "/not-made", stream: io.of_handle(nullptr, name: "a file that was not made")))
+    ext = path.ext(made.at)
+    wrote = io.write_text(made.stream, "kept")
+    let_go = io.close(@made.stream)
+    back = read_file(made.at)
     numbers: [i64] @= []
-    assert hero_disk.facts(made.at, @numbers, n: 6) == hero_disk.HERO_DISK_FACTS
+    made_facts = hero_disk.facts(made.at, @numbers, n: 6)
+    separator = made_file(dir: dir, pattern: "a/*")
+    assert fixture.cleared(dir)
+    assert !making.is_err()
+    assert ext.must() == ".txt"
+    assert !wrote.is_err()
+    assert !let_go.is_err()
+    assert back.must() == "kept"
+    assert made_facts == hero_disk.HERO_DISK_FACTS
     assert numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o600 || numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o666
 
-    match made_file(dir: dir, pattern: "a/*")
+    match separator
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
-
-    assert fixture.cleared(dir)
