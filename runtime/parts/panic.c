@@ -198,9 +198,59 @@ static bool hero_stream_flushed_held(FILE *stream) {
  * writer that begins at last finds it taken and writes nothing twice. A
  * writer that began and waits in its `WriteFile` is still the reader that is
  * not reading, cancelled as above. What stays, said: a report inline beside
- * a held loader waits on a full pipe as it did before defect 2606. */
+ * a held loader waits on a full pipe as it did before defect 2606.
+ *
+ * **AND A WRITE'S WAIT BEGINS WITH THE WRITE** (defect 3239, 2026-12-11). The
+ * wait was counted from the thread's making, so a writer the scheduler began
+ * late had the rest of it for its write: on the box, beside a compiler build,
+ * `run/fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-
+ * give-it-back` built `--sanitize -O0` ended at 127 saying `panic: ` and
+ * nothing else in 2 runs of 45, and in 3 of 60 with a probe telling the
+ * writer of that first piece: it claimed the piece 50.1, 94.8 and 52.0 ms
+ * after it was made, the caller's wait had run out, `CancelSynchronousIo`
+ * found no write to cancel (`ERROR_NOT_FOUND`), and the writer then wrote its
+ * seven bytes whole; but the caller had already marked the report stalled.
+ * The CI's Windows leg said nothing at all for the same case (run
+ * 48426225437). So the writer says when it calls `WriteFile` (`began`, then
+ * `in_write`) and when the call returns (`done`), and once the wait runs out
+ * the caller asks where the writer is (`hero_report_piece_waited`): returned,
+ * the piece is written; never begun, the piece is the caller's, as above;
+ * begun and not yet in its call, it runs its own few instructions and is
+ * waited for again, the process's every piece sharing
+ * `HERO_REPORT_LATE_WAITS` such waits; in its call, the write has
+ * `HERO_REPORT_WAIT_NS` from the moment it began, and one that has not
+ * returned by then is the reader that is not reading, cancelled, and the
+ * report stalls as before.
+ *
+ * Cancelled or not, it stalls: a writer whose `WriteFile` waits behind
+ * another thread's write blocked on the same handle is in no write the
+ * system can cancel. Measured on the box with a worker blocked writing stderr
+ * into a pipe nobody reads: the writer was in its call 0.1 to 0.2 ms after it
+ * was made and stayed there, `CancelSynchronousIo` finding nothing 100 times
+ * of 100 over 5.5 s (a first repair waited for it as late, and that program's
+ * end went from 0.5 to 0.7 s to 5.9 to 6.2 s). Nothing tells that wait from a
+ * writer the scheduler holds inside its call, so the writer is made at
+ * `THREAD_PRIORITY_TIME_CRITICAL`, above every thread of normal priority on
+ * the machine, for the scheduler to hold it as little as it can; what that
+ * buys on its own is unmeasured, the counts below being the whole repair's.
+ *
+ * Measured on the box after it, beside a compiler build, the same stage 3 and
+ * only the runtime differing, 40 runs of each build interleaved: 2752's case
+ * said its report whole 40 of 40 plain and 40 of 40 at `--sanitize -O0`,
+ * where the runtime before lost it in 2 and 3 of 40. The blocked pipe's
+ * program, 10 runs a side interleaved, ended in 578 to 721 ms plain and 645
+ * to 783 at `--sanitize -O0`, against 569 to 661 and 628 to 810 before. So a
+ * piece waits at most `HERO_REPORT_WAIT_NS` for its writer to begin and as
+ * much again for its write, the waits for writers late between the two are
+ * at most `HERO_REPORT_LATE_WAITS` for the whole process, and the first piece
+ * judged stalled drops every later one at once. */
 #if defined(_WIN32)
 #define HERO_REPORT_PIECE 4096
+/* How many times, in all, the process's writers that began and are not yet
+ * in their `WriteFile` are waited for again, each wait `HERO_REPORT_WAIT_NS`:
+ * 5 s for every piece of every report together, never 5 s a piece (defect
+ * 3239). */
+#define HERO_REPORT_LATE_WAITS 100
 static volatile LONG hero_report_stalled = 0;
 static volatile LONG hero_report_inline = 0;
 static struct {
@@ -208,16 +258,70 @@ static struct {
     DWORD count;
     DWORD put;
     BOOL ok;
-    volatile LONG claim; /* 0 unclaimed, 1 the writer thread's, 2 the caller's for good */
+    volatile LONG claim;    /* 0 unclaimed, 1 the writer thread's, 2 the caller's for good */
+    volatile LONG in_write; /* 1 once the writer thread calls `WriteFile`, `began` set first */
+    volatile LONG done;     /* 1 once that call has returned, `ok` and `put` set first */
+    LARGE_INTEGER began;    /* the performance counter as the writer thread calls `WriteFile` */
+    int late;               /* the waits for writers begun and not in their call, every piece's: the caller's */
     char bytes[HERO_REPORT_PIECE];
 } hero_report_piece;
 
 static DWORD WINAPI hero_report_piece_write(LPVOID unused) {
     (void)unused;
     if (InterlockedCompareExchange(&hero_report_piece.claim, 1, 0) != 0) return 0;
+    (void)QueryPerformanceCounter(&hero_report_piece.began);
+    InterlockedExchange(&hero_report_piece.in_write, 1);
     hero_report_piece.ok = WriteFile(hero_report_piece.handle, hero_report_piece.bytes, hero_report_piece.count,
                                      &hero_report_piece.put, NULL);
+    InterlockedExchange(&hero_report_piece.done, 1);
     return 0;
+}
+
+/* What became of the piece `writer` was handed, asked of the writer once each
+ * wait runs out (defect 3239, above): written, its `ok` and `put` saying how;
+ * the caller's, the writer never having begun; or stalled, its write not
+ * returned `HERO_REPORT_WAIT_NS` after it began, or the writer late past
+ * `HERO_REPORT_LATE_WAITS`. */
+#define HERO_REPORT_PIECE_WRITTEN 0
+#define HERO_REPORT_PIECE_INLINE 1
+#define HERO_REPORT_PIECE_STALLED 2
+
+static int hero_report_piece_waited(HANDLE writer) {
+    DWORD whole = (DWORD)(HERO_REPORT_WAIT_NS / INT64_C(1000000));
+    DWORD wait = whole;
+
+    for (;;) {
+        if (WaitForSingleObject(writer, wait) == WAIT_OBJECT_0) return HERO_REPORT_PIECE_WRITTEN;
+        if (InterlockedCompareExchange(&hero_report_piece.done, 0, 0) != 0) return HERO_REPORT_PIECE_WRITTEN;
+        if (InterlockedCompareExchange(&hero_report_piece.claim, 2, 0) == 0) {
+            /* It never began: the loader's lock is held. */
+            InterlockedExchange(&hero_report_inline, 1);
+            return HERO_REPORT_PIECE_INLINE;
+        }
+        wait = whole;
+        if (InterlockedCompareExchange(&hero_report_piece.in_write, 0, 0) == 0) {
+            /* Begun and not yet in its call: between the claim and
+             * `in_write` it waits on nothing, so the scheduler holds it. */
+            hero_report_piece.late += 1;
+            if (hero_report_piece.late >= HERO_REPORT_LATE_WAITS) return HERO_REPORT_PIECE_STALLED;
+            continue;
+        }
+        LARGE_INTEGER now, per_second;
+        (void)QueryPerformanceCounter(&now);
+        (void)QueryPerformanceFrequency(&per_second);
+        int64_t spent = now.QuadPart - hero_report_piece.began.QuadPart;
+        int64_t allowed = per_second.QuadPart / (INT64_C(1000000000) / HERO_REPORT_WAIT_NS);
+        if (spent >= 0 && spent < allowed) {
+            /* The rest of the write's own wait, rounded up to a millisecond. */
+            wait = (DWORD)((allowed - spent) * INT64_C(1000) / per_second.QuadPart) + 1;
+            continue;
+        }
+        if (CancelSynchronousIo(writer)) return HERO_REPORT_PIECE_STALLED;
+        /* No write to cancel: behind another thread's write blocked on the
+         * same handle, or returned since `done` was read. */
+        if (InterlockedCompareExchange(&hero_report_piece.done, 0, 0) != 0) return HERO_REPORT_PIECE_WRITTEN;
+        return HERO_REPORT_PIECE_STALLED;
+    }
 }
 #else
 static _Atomic int hero_report_stalled = 0;
@@ -246,27 +350,24 @@ static void hero_stderr_put(const char *p, size_t n) {
         hero_report_piece.count = count;
         hero_report_piece.put = 0;
         hero_report_piece.ok = FALSE;
+        InterlockedExchange(&hero_report_piece.in_write, 0);
+        InterlockedExchange(&hero_report_piece.done, 0);
         InterlockedExchange(&hero_report_piece.claim, 0);
-        HANDLE writer = CreateThread(NULL, 0, hero_report_piece_write, NULL, 0, NULL);
+        HANDLE writer = CreateThread(NULL, 0, hero_report_piece_write, NULL, CREATE_SUSPENDED, NULL);
 
         if (writer == NULL) {
             (void)hero_report_piece_write(NULL);
         } else {
-            DWORD waited = WaitForSingleObject(writer, (DWORD)(HERO_REPORT_WAIT_NS / INT64_C(1000000)));
+            (void)SetThreadPriority(writer, THREAD_PRIORITY_TIME_CRITICAL);
+            (void)ResumeThread(writer);
+            int became = hero_report_piece_waited(writer);
 
-            if (waited != WAIT_OBJECT_0) {
-                if (InterlockedCompareExchange(&hero_report_piece.claim, 2, 0) == 0) {
-                    /* It never began: the loader's lock is held. */
-                    InterlockedExchange(&hero_report_inline, 1);
-                    (void)CloseHandle(writer);
-                    continue;
-                }
-                (void)CancelSynchronousIo(writer);
+            (void)CloseHandle(writer);
+            if (became == HERO_REPORT_PIECE_INLINE) continue;
+            if (became == HERO_REPORT_PIECE_STALLED) {
                 InterlockedExchange(&hero_report_stalled, 1);
-                (void)CloseHandle(writer);
                 break;
             }
-            (void)CloseHandle(writer);
         }
         if (!hero_report_piece.ok || hero_report_piece.put == 0) break;
         p += hero_report_piece.put;
