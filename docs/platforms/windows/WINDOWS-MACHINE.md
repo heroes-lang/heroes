@@ -160,6 +160,20 @@ manual half below set it and read it back. **Whether a start with no desktop
 session now joins the tailnet is unrun** until the box's next start:
 `power-on.py --no-connect` is that experiment.
 
+**2026-12-11, the start with no desktop session** (task 3159), each time read
+by `date` on this Mac. The box's own timer stopped it: `ssh win` answered at
+22:03:54 and not at 22:04:32, and the portal read Stopped at 22:04:45.
+`power-on.py --no-connect` asked the start at 22:05:04, read Running at
+22:05:36 and `ssh win` answering at 22:05:38, having pressed no Connect and
+opened no remote desktop. On the box, by its own clock at 22:05:55, Windows had
+booted at 22:05:20; `query user` answered *No User exists for \**, no
+`explorer` ran, and `tailscale debug prefs` read `"ForceDaemon": true`. This
+Mac's Tailscale read the box active and direct at 22:06:04. **So with the
+unattended mode set, a start joins the tailnet with no desktop session**. That
+rests on one start, and the 2026-12-05 starts that stayed off the tailnet were
+made without the preference. `power-on.py` still presses Connect unless told
+`--no-connect`, and its default is left as it was.
+
 ## Rebuilding the box
 
 Written 2026-09-21, the day the first one died. The work splits in two at one

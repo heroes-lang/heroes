@@ -15,6 +15,7 @@
 # the window a dialog stands over ends it unanswered.
 
 use bytes
+use os
 use printing
 use time
 use ui
@@ -886,11 +887,31 @@ function next_answer(@app: ui.App) -> ui.Event?
 
     return fail(code: ui.TIMEOUT, msg: "no dialog was answered in five seconds")
 
+# Why the native dialogs' test stays off the drivers' sanitized run on Linux,
+# where LeakSanitizer reads every block a process holds at its exit: GTK's
+# file chooser keeps two references this test's three file dialogs reach,
+# neither the layer's (decision 3254, read on GTK's sources). The plain run
+# keeps the test, and the skip goes once a GTK the CI's image carries gives
+# both back.
+constant GTK_CHOOSER_LEAKS: str
+    "LeakSanitizer reads two references GTK's file chooser keeps, neither the layer's: the cancelled GError gtk_file_system_model_got_enumerator does not free (GTK 4.18.6, 4.20.0 and main), and the file info gtk_path_bar_get_info_callback does not drop (4.18.6 and 4.20.0, dropped on main); the plain run keeps this test (decision 3254)"
+
+# Whether this process is the drivers' sanitized run on Linux, which says so
+# by `REBEL_SANITIZE=1` (`.github/workflows/rebel.yml`, decision 3254): GTK
+# is the arm there, and LeakSanitizer reads the process at its exit.
+function gtk_leaks_read() -> bool
+    if os.system() != .linux
+        return false
+    return os.env("REBEL_SANITIZE").default("") == "1"
+
 test "message, ask, save_file, open_files, open_folders: on the native side each a sheet of its window answered through the queue, an answer injected pressing its button as the person's click would, a dialog cancelled and a choice in a panel unsupported, two dialogs over one window answered in turn, and a box ended unanswered with its window (catalogue DG04)"
     if hero_ui.native_here() == 0
         skip_test(
             reason: "no native user interface for this session: no window server, no window station that shows, or no display named"
         )
+
+    if gtk_leaks_read()
+        skip_test(reason: GTK_CHOOSER_LEAKS)
     app @= ui.open(.native).must()
     refusal = dialogs_wait(app)
 

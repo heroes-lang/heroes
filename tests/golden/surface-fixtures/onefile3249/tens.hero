@@ -1,0 +1,7 @@
+# Defect 3249: the module whose header holds the second `n`.
+extern "onefile3249-tens.h"
+    function tens_bump() -> i64
+
+# Bumps this module's header's counter by ten.
+function bump() -> i64
+    return tens_bump()

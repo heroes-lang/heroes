@@ -26,8 +26,19 @@ use emit/clang_place
 # Each of `names` as clang's dump of the unit's opening with `headers`
 # reads it; absent where clang could not dump it.
 function read_of(t: toolchain.Toolchain, under: compiling.Compiling, headers: [str], names: [str]) -> {str: str}?
-    said = order_trial.output(t, words: compiling.probe_words(under), text: order_trial.opening(headers, question: ""), mode: ["-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump"])?
+    said = whole_dump(t, under: under, headers: headers)?
     return ok(readings(dumped: said, names: names))
+
+# clang's dump of the unit's opening with `headers`, whole: what `read_of`
+# reads each name from, and `cli/joined_names.hero` each name's
+# declarations (defect 3249).
+function whole_dump(t: toolchain.Toolchain, under: compiling.Compiling, headers: [str]) -> str?
+    return order_trial.output(
+        t,
+        words: compiling.probe_words(under),
+        text: order_trial.opening(headers, question: ""),
+        mode: ["-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump"]
+    )
 
 # Each wanted name's top-level declaration in a dump, every line beneath it
 # kept: the one with a body where there is one, else the last.

@@ -1,0 +1,7 @@
+# Defect 3249: the module whose header initialises its own `n`.
+extern "onefile3249init-seven.h"
+    function seven_of() -> i64
+
+# Seven, from a header whose counter nothing here reaches.
+function seven() -> i64
+    return seven_of()

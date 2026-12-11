@@ -5,17 +5,24 @@
 # runs, a comment's check by the moderation service among them, goes on as at
 # any other time, each bounded by the grace rather than failed `stopped`.
 
+use <rebel>/config
 use <rebel>/errors
+use <rebel>/http
 use <rebel>/io
+use <rebel>/net
 use <rebel>/poll
 use <rebel>/time
 use <rebel>/websocket
 
 use app/state
+use auth/tokens
+use config/settings
+use domain/model
 use http/pipeline
 use http/workers
 use ops/ops
 use realtime/realtime
+use store/user_store
 
 ## The grace
 
@@ -141,3 +148,103 @@ test "left: the whole grace at the stop, and nothing once it has passed"
     assert time.is_shorter(a: left(since, grace: time.seconds(60)), b: time.seconds(61))
     assert left(since, grace: time.seconds(60)).nanoseconds > 0
     assert left(since, grace: time.nanoseconds(0)).nanoseconds == 0
+
+test "drained: a request answered in the grace and its connection closing, one after the grace and an upgrade answered stopping, an adopted connection closed"
+    text = settings.sample_config(
+        cookie_key: repeat("11", 32),
+        token_key: repeat("22", 32),
+        changes: [
+            settings.Change(path: ["storage", "database"], value: .text(v: ":memory:"))
+            settings.Change(path: ["log", "level"], value: .text(v: "error"))
+        ]
+    ).must()
+    s = settings.settings_of([config.parse_layer(name: "notes.toml", text: text, format: .toml).must()]).must()
+    app @= state.open(s, business: .wall).must()
+    pipeline.bind(@app).must()
+    now = time.now().must()
+    id = user_store.insert(
+        @app.db,
+        name: "alice",
+        email: "alice@example.org",
+        password: "$argon2id$x",
+        role: .reader,
+        at: now
+    ).must()
+    token = tokens.issue(
+        s.token_key,
+        name: "alice",
+        role: model.role_name(.reader),
+        now: now,
+        ttl: time.seconds(3_600)
+    ).must()
+    two @= net.pair(deadline_ms: 5_000).must()
+
+    # In the grace: a request handled, a request to open a WebSocket, and a
+    # connection handed over to become one.
+    asks: (mailbox workers.Ask) = mailbox()
+    health_back: (mailbox workers.Reply) = mailbox()
+    socket_back: (mailbox workers.Reply) = mailbox()
+    health: workers.Ask @= .request(
+        r: http.request(method: http.METHOD_GET, target: "/healthz").must(),
+        back: health_back
+    )
+    opening: workers.Ask @= .request(
+        r: http.with_bearer_auth(http.request(method: http.METHOD_GET, target: "/ws").must(), token: token),
+        back: socket_back
+    )
+    adopted: workers.Ask @= .adopt(
+        reader: io.reader(two.second.stream),
+        r: http.request(method: http.METHOD_GET, target: "/ws").must(),
+        user_id: id,
+        user: "alice"
+    )
+    asks.send(@health).must()
+    asks.send(@opening).must()
+    asks.send(@adopted).must()
+    asks.close()
+    in_grace = drained(@app, asks: asks, since: time.mark().must(), grace: time.seconds(60))
+
+    # After it: the same request answered `stopping`, never handled.
+    late: (mailbox workers.Ask) = mailbox()
+    late_back: (mailbox workers.Reply) = mailbox()
+    again: workers.Ask @= .request(r: http.request(method: http.METHOD_GET, target: "/healthz").must(), back: late_back)
+    late.send(@again).must()
+    late.close()
+    past = drained(@app, asks: late, since: time.mark().must(), grace: time.nanoseconds(0))
+    answered_after = app.answered
+
+    health_closing = match health_back.receive(within_ms: 0)
+        .err _ => false
+        .ok reply =>
+            match reply
+                .respond rs => rs.response.status == http.STATUS_OK && rs.response.closing
+                .upgrade _  => false
+                .stopping   => false
+
+    socket_stopping = match socket_back.receive(within_ms: 0)
+        .err _ => false
+        .ok reply =>
+            match reply
+                .respond _ => false
+                .upgrade _ => false
+                .stopping  => true
+
+    late_stopping = match late_back.receive(within_ms: 0)
+        .err _ => false
+        .ok reply =>
+            match reply
+                .respond _ => false
+                .upgrade _ => false
+                .stopping  => true
+
+    # The adopted connection's other end reads its end: the server's closed.
+    ended = match io.read(two.first.stream, n: 1)
+        .ok got => got.len() == 0
+        .err _  => false
+
+    errors.ignore(io.close(@two.first.stream))
+    closed = state.close(@app)
+
+    assert !closed.is_err()
+    assert in_grace == 1 && health_closing && socket_stopping && ended
+    assert past == 0 && late_stopping && answered_after == 2

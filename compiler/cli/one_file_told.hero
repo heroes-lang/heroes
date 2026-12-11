@@ -1,0 +1,171 @@
+# The words `--emit-c` refuses its one file with (design.md §4.1, §4.19;
+# panel 202's R3; defects 453, 2369 and 3249), each told at the group or
+# the binding it names, `ffi_one_file` at exit 1: two groups' headers clang
+# refuses together, the file clang refuses where neither says why, a
+# binding that means another thing in the file than in its module's unit,
+# and a name of internal linkage the file makes one where a module's unit
+# reads its own (`cli/joined_names.hero`). Split from `cli/one_file.hero`
+# on 2026-12-11, past §11's 300 lines, along the seam between asking clang
+# and telling the program what it said.
+
+use ast
+use cli/caret_bytes
+use cli/clang_first
+use cli/header_refused
+use cli/headers_together
+use cli/joined_names
+use cli/order_trial
+use cli/toolchain
+use cli/two_ways_ask
+use diag
+use emit/externs as emit_externs
+use emit/unit_plan
+use source
+use token
+
+# The one file clang refuses, as the two groups' headers it refuses together
+# where its note points into another's (`header_refused.sides`), or absent.
+# Its unit is thrown away once compiled (`order_trial.compiled_once`), so it
+# is never compiled again for a caret's name (`cli/caret_bytes.hero`): a
+# name clang's excerpt does not give leaves the reading to its first error.
+function sides_told(s: source.Source, decls: [ast.Decl], t: toolchain.Toolchain, said: str, message: str) -> diag.Diagnostic?
+    again: caret_bytes.Again @= caret_bytes.none()
+    read = clang_first.reading(stderr: said, s: s, decls: decls, runtime: t.runtime, @again)?
+    two = header_refused.sides(read)?
+    first: headers_together.Side @= two.one
+    second: headers_together.Side @= two.other
+
+    if sort([first.header, second.header])[0] != first.header
+        first @ two.other
+        second @ two.one
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_one_file",
+        message: "`--emit-c` writes this program as one file, and in it `" + first.header + "`, the header this group names, and `" + second.header + "`, which another module's group names at " + source.elsewhere(s, here: first.span.start, there: second.span.start) + ", cannot be compiled together: clang refuses them, at " + headers_together.at_line(first) + headers_together.between(first) + " and " + headers_together.at_line(second) + ": " + message,
+        span: first.span
+    )
+
+    for side in [first, second]
+        if !side.quoted.is_err()
+            d.notes @ d.notes.push(
+                "`" + side.file + "` line " + side.row.to_str() + " reads `" + side.quoted.must() + "`"
+            )
+
+    d.notes @ d.notes.push(UNITS)
+    return ok(d)
+
+# The one file clang refuses where neither two headers nor a binding's
+# meaning say why: its first error, on the first group of the program.
+function uncompiled(decls: [ast.Decl], message: str) -> diag.Diagnostic
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_one_file",
+        message: "`--emit-c` writes this program as one file, which reads every module's headers together, and clang refuses it where each module's unit compiles: " + message,
+        span: first_group(decls)
+    )
+    d.notes @ d.notes.push(UNITS)
+    return d
+
+# A binding that means something else in the one file than in its module's
+# unit.
+function meant_otherwise(s: source.Source, decls: [ast.Decl], plan: unit_plan.Plan, name: str, fused: [str], typed: bool, mine: str, theirs: str) -> diag.Diagnostic
+    at = name_span(s, decls, module: plan.module, name: name)
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_one_file",
+        message: "`--emit-c` writes this program as one file, and in it `" + name + "`, which this group binds, is not what this module's own unit makes of it: the one file reads it beside the headers other modules' groups name, " + others_of(plan, fused: fused),
+        span: at
+    )
+
+    if typed
+        d.notes @ d.notes.push(
+            "its C type is `" + mine + "` in this module's unit and `" + theirs + "` in the one file"
+        )
+    else
+        d.notes @ d.notes.push(
+            "its definition reads otherwise in the one file than in this module's unit, as clang reads each: another module's header changes it there, or defines it first"
+        )
+    d.notes @ d.notes.push(UNITS)
+    return d
+
+# A name of internal linkage that the one file makes one entity of, where
+# this module's unit reads its own (`cli/joined_names.hero`, defect 3249),
+# told at the module's first group.
+function joined_told(s: source.Source, decls: [ast.Decl], plan: unit_plan.Plan, fused: [str], joined: joined_names.Joined) -> diag.Diagnostic
+    name = joined.name
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_one_file",
+        message: "`--emit-c` writes this program as one file, and in it `" + name + "`, which a header this module reads declares, is one with the `" + name + "` the headers other modules' groups name declare beside it, " + others_of(plan, fused: fused) + ", where this module's unit reads its own",
+        span: group_of(s, decls, module: plan.module)
+    )
+
+    if joined.linkage
+        d.notes @ d.notes.push(
+            "in this module's unit `" + name + "` is declared `extern` and never `static`, so it names something outside the unit, the C library's or a library's; in the one file another header's `static` declaration stands before it, and it names that header's own"
+        )
+    else
+        d.notes @ d.notes.push(
+            "C reads the declarations of one name of internal linkage in one file as one, a tentative `static " + name + ";` beside another without a word: in the one file the code of every module reaching `" + name + "` reaches one object, where each module's unit reaches its own, and one header's initialiser is the value every one of them reads"
+        )
+    d.notes @ d.notes.push("another name for one of them gives the one file what the units hold")
+    d.notes @ d.notes.push(UNITS)
+    return d
+
+# The headers the one file reads that `plan`'s unit does not, each quoted.
+function others_of(plan: unit_plan.Plan, fused: [str]) -> str
+    others: [str] @= []
+
+    for header in fused
+        if !holds(order_trial.theirs(plan.headers), one: header)
+            others @ others.push("`" + header + "`")
+
+    return others.join(", ")
+
+constant UNITS: str
+    "each module's unit reads its own groups' headers (design.md §4.1), so `build`, `run` and `test` compile this program as it is written; the one file `--emit-c` writes reads every module's together, and is not written where it cannot mean that program"
+
+function type_of(answers: {str: two_ways_ask.Answer}, name: str) -> str
+    if answers[name].is_err()
+        return ""
+    return answers[name].must().type
+
+# The span of the declaration `module` binds as `name`.
+function name_span(s: source.Source, decls: [ast.Decl], module: str, name: str) -> token.Span
+    for decl in decls
+        if source.component_at(s, decl.name.start) == module && source.span_text(s, decl.name) == name
+            return decl.name
+
+    return first_group(decls)
+
+# The string of `module`'s first group of a header not the compiler's own,
+# or the program's first where it has none.
+function group_of(s: source.Source, decls: [ast.Decl], module: str) -> token.Span
+    for decl in decls
+        named = header_of(decl)
+
+        if !named.is_err() && source.component_at(s, decl.name.start) == module && !emit_externs.is_own(emit_externs.unquoted(s, span: named.must()))
+            return named.must()
+
+    return first_group(decls)
+
+# The string of the program's first group, where nothing nearer is.
+function first_group(decls: [ast.Decl]) -> token.Span
+    for decl in decls
+        named = header_of(decl)
+
+        if !named.is_err()
+            return named.must()
+
+    return token.Span(start: 0, end: 0)
+
+# The header string of a declaration a group makes.
+function header_of(decl: ast.Decl) -> token.Span?
+    match decl.kind
+        .function_decl fd          => return fd.value.header
+        .constant_decl k           => return k.header
+        .record_decl rec           => return rec.header
+        .variant_decl | .test_decl => return fail(code: "none", msg: "no group makes it")
+
+function holds(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false

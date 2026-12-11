@@ -1,0 +1,17 @@
+# fixedbugs, defect 3249, lane r-3249, 2026-12-11.
+#
+# Two headers, each named by one module, each holding a `static int64_t n;`
+# inside its own function: two objects in the units and two in the one file
+# `--emit-c` writes, since an object inside a function joins no other of
+# its name. Its one file is written, where two headers' `static n` at file
+# scope are refused (`surface-fixtures/onefile3249/`).
+use b
+
+extern "fixedbugs-3249-local-a.h"
+    function local_a_bump() -> i64
+
+function main()
+    print(local_a_bump())
+    print(b.bump())
+    print(local_a_bump())
+    print(b.bump())
