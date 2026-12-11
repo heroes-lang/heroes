@@ -1,0 +1,142 @@
+# The file a resolved call of an abort's walk is told by (panel 253's R5;
+# `cli/abort_calls` tells the calls, `cli/abort_symbolized` resolves them).
+#
+# **A resolved file is named as the report's place names it** (panel 230's
+# R1, `emit/stop_place.hero`'s `file_called`): the root by its own name, a
+# module by its use line, a placed package's by its alias, the library as
+# `<heroes library>`. A `#line` names each file as the build read it (the
+# root as handed, `mod/main.hero`, a module from the root's folder,
+# `mod/sub/helper.hero`, a package's from the folder it is placed in,
+# `heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero`), and a
+# symbolizer gives that name, `llvm-symbolizer --relativenames` as written
+# and `atos -fullPath` with the compile's folder before it, which is this
+# process's own, `PWD` where the shell set it. So each file the build read is
+# named by the name its `#line` gave it, as written or after that folder
+# (`names`). **Until defect 3250** the root's folder alone was taken off, so
+# a package's frame was told by the folder it is placed in,
+# `heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21`, beneath a
+# place naming the same file `<slots>/slot.hero`, and by a `path` entry's
+# folder, `slots/slot.hero:19`. A file no `#line` named has the root's
+# folder taken off, with that folder before it where it stands there, as
+# before; a name neither begins with is told as given.
+
+use cli/abort_symbolized as symbolized
+use cli/strings
+use emit/stop_place
+use module/paths
+use source
+
+record Naming
+    folder: str
+    here: str
+    # Each file of the build by its `#line` name, to the name the report's
+    # place gives it.
+    names: {str: str}
+
+# The naming of the build `s` read, from the compile's folder `here`.
+function naming_of(s: source.Source, here: str) -> Naming
+    names: {str: str} @= {}
+    index: i64 @= 0
+
+    while index < s.files.len()
+        names[s.files[index].name] @ stop_place.file_called(s, index: index)
+        index @ index + 1
+
+    root: str @= ""
+
+    if s.files.len() > 0
+        root @ s.files[0].name
+    return Naming(folder: paths.directory_text(root), here: here, names: names)
+
+# A symbolizer's `<file>:<line>`, its file as the report's place names it.
+function file_named(place: str, at: Naming) -> str
+    colon = symbolized.last_byte(text: place, byte: ':')
+
+    if colon <= 0 || strings.starts_with(text: place, prefix: "<")
+        return place
+    file = place.slice(from: 0, to: colon)
+    read = at.names[file]
+
+    if !read.is_err()
+        return read.must() + place.slice(from: colon, to: place.len())
+
+    if at.here.len() > 0 && strings.starts_with(text: file, prefix: at.here + "/")
+        relative = at.names[file.slice(from: at.here.len() + 1, to: file.len())]
+
+        if !relative.is_err()
+            return relative.must() + place.slice(from: colon, to: place.len())
+
+    for prefix in prefixes(at)
+        if prefix.len() > 0 && strings.starts_with(text: file, prefix: prefix) && file.len() > prefix.len()
+            return file.slice(from: prefix.len(), to: file.len()) + place.slice(from: colon, to: place.len())
+
+    return place
+
+# The folders a symbolizer's file may begin with: the root's, as written or
+# after the compile's folder where it is relative, and the compile's alone.
+function prefixes(at: Naming) -> [str]
+    if strings.starts_with(text: at.folder, prefix: "/")
+        return [at.folder]
+
+    if at.here.len() == 0
+        return [at.folder]
+    return [at.folder, at.here + "/" + at.folder]
+
+test "a resolved file is named as the report's place names it, from the root's folder"
+    at = Naming(folder: "mod/", here: "/w", names: {})
+    assert file_named("mod/main.hero:4", at: at) == "main.hero:4"
+    assert file_named("mod/sub/helper.hero:3", at: at) == "sub/helper.hero:3"
+    assert file_named("/w/mod/sub/helper.hero:3", at: at) == "sub/helper.hero:3"
+    assert file_named("<heroes library>:120", at: at) == "<heroes library>:120"
+    assert file_named("/elsewhere/x.hero:9", at: at) == "/elsewhere/x.hero:9"
+    alone = Naming(folder: "", here: "/w", names: {})
+    assert file_named("main.hero:4", at: alone) == "main.hero:4"
+    assert file_named("/w/sub/helper.hero:3", at: alone) == "sub/helper.hero:3"
+    whole = Naming(folder: "/abs/mod/", here: "/w", names: {})
+    assert file_named("/abs/mod/main.hero:4", at: whole) == "main.hero:4"
+
+# The files of a build whose root was handed as `root`, one of them a placed
+# package's, one a package's by a `path` entry.
+function placed_build(root: str) -> source.Source
+    inputs: [source.InputFile] = [
+        source.user_file(name: root + "main.hero", text: "function main()\n    print(1)\n")
+        source.InputFile(
+            name: root + "sub/helper.hero",
+            module: "sub/helper",
+            text: "function help() -> i64\n    return 1\n",
+            is_library: false
+        )
+        source.InputFile(
+            name: root + "heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero",
+            module: "<slots>/slot",
+            text: "function read_via() -> i64\n    return 2\n",
+            is_library: false
+        )
+        source.InputFile(
+            name: root + "inner/deep.hero",
+            module: "<inner>/deep",
+            text: "function middle() -> i64\n    return 3\n",
+            is_library: false
+        )
+        source.InputFile(
+            name: source.LIBRARY_FILE,
+            module: source.LIBRARY_MODULE,
+            text: "function exit(code: i64)\n",
+            is_library: true
+        )
+    ]
+    return source.from_files(inputs)
+
+test "a package's frame is named by its alias as the report's place names it, never by the folder it is placed in"
+    at = naming_of(placed_build("mod/"), here: "/w")
+    assert file_named("mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: at) == "<slots>/slot.hero:21"
+    assert file_named("/w/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: at) == "<slots>/slot.hero:21"
+    assert file_named("mod/inner/deep.hero:6", at: at) == "<inner>/deep.hero:6"
+    assert file_named("mod/main.hero:4", at: at) == "main.hero:4"
+    assert file_named("/w/mod/sub/helper.hero:3", at: at) == "sub/helper.hero:3"
+    assert file_named("<heroes library>:120", at: at) == "<heroes library>:120"
+    assert file_named("/elsewhere/x.hero:9", at: at) == "/elsewhere/x.hero:9"
+    whole = naming_of(placed_build("/abs/mod/"), here: "/w")
+    assert file_named("/abs/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: whole) == "<slots>/slot.hero:21"
+    assert file_named("/abs/mod/main.hero:4", at: whole) == "main.hero:4"
+    assert file_named("/abs/mod/sub/helper.hero:3", at: whole) == "sub/helper.hero:3"

@@ -108,12 +108,20 @@ constant HERE: str
 
 # The file that holds `offset`, as the program's modules name it.
 function file_of(s: source.Source, offset: i64) -> str
-    entry = source.file_at(s, offset)
+    return file_called(s, index: source.file_of(s, offset))
+
+# The file `s.files[index]`, as the program's modules name it: the root by
+# its own name, a used module by its use line, a placed package's by its
+# alias (`<slots>/slot.hero`), the library by its own name. One rule for the
+# report's place and for the calls `cli/abort_calls` tells beneath it, whose
+# symbolizer reads the file as its `#line` names it (defect 3250).
+function file_called(s: source.Source, index: i64) -> str
+    entry = s.files[index]
 
     if entry.is_library
         return source.LIBRARY_FILE
 
-    if source.is_root(s, offset)
+    if index == 0
         return entry.name.slice(from: paths.directory_text(entry.name).len(), to: entry.name.len())
     return entry.module + ".hero"
 

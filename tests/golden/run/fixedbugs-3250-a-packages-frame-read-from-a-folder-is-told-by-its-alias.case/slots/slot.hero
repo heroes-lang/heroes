@@ -1,0 +1,19 @@
+# The package `slots` of defect 3250's case, read from the folder beside the
+# case by a `path` entry rather than placed in `heroes.packages/`.
+extern "slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+
+function open(n: i64) -> Slot
+    return slot_open(n: n)
+
+function value(s: Slot) -> i64
+    return slot_value(s: s)
+
+function close(@s: Slot)
+    slot_close(s)
+
+function read_via(s: Slot) -> i64
+    return value(s: s)

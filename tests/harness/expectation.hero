@@ -80,6 +80,28 @@
 # `called from` lines held to them, as many and in the same order; a case
 # that declares none is judged as before, its calls unread.
 #
+# AND A CALL MAY NAME WHERE IT IS TOLD FROM, since defect 3250 (2026-12-11):
+#
+#   !called from: <where>, in <function>   the `called from` line as told
+#
+# in a `!called:` line's place, one of the same run of lines. The where is a
+# `.hero` line only where the program's parent resolved the walk
+# (`compiler/cli/abort_calls.hero`), and an address everywhere else, so each
+# leg of `tests/harness/suite_run.hero` holds what its run can say: `run`
+# at `-O2`, `run --sanitize`, `run --sanitize -O0` and a `.tested` case's
+# `heroes test` hold the whole line after `called from `, the where and the
+# function; the binary run alone at `-O0` and again under Guard Malloc hold
+# the function alone, as `!called:` is. A resolved run that told an address
+# where the case names a `.hero` line is red, since every platform's parent
+# reads the build's own line tables (`cli/abort_symbolized`), and one that
+# could not is a regression to see. Without it no case held the file a
+# frame names: a package's frame was told by the folder the package is
+# placed in, `heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21`,
+# beneath a place naming the same file `<slots>/slot.hero`, and every case
+# passed. A form asks `for_run` whether its run tells lines before `unmet`,
+# and `unmet` refuses a case whose wheres no form resolved, as it refuses an
+# unasked `!panic at -O2:`.
+#
 # AND AN ABORT MAY SAY OTHER WORDS AT -O2, since defect d-lane-pin2870-1
 # (2026-11-30):
 #
@@ -133,6 +155,14 @@ record Expectation
     # `, in ` on its `called from` line, when the case declares them with
     # `!called:` (panel 253's R5); none declared, none read.
     calls: [str]
+    # Where each of those calls is told from, `<where>` of `called from
+    # <where>, in <function>`, when the case declares it with `!called
+    # from:` (defect 3250), "" for one declared with `!called:`.
+    wheres: [str]
+    # Whether a form asked its run whether it tells lines (`for_run`), so
+    # the wheres stand for a run that does and are gone for one that does
+    # not.
+    lines_asked: bool
     # What the abort must say at `-O2` in place of the `!panic:` message, when
     # the case declares it with `!panic at -O2:` (defect d-lane-pin2870-1),
     # until `for_level` resolves it.
@@ -186,29 +216,51 @@ function split(text: str) -> Expectation?
     # The calls sit just before the place, or before the ending where the
     # case names no place, and only before an abort's (panel 253's R5).
     taken: [str] @= []
+    taken_wheres: [str] @= []
 
-    while kept.len() > 0 && strings.has_prefix(s: kept[kept.len() - 1], prefix: "!called: ")
-        call = strings.trimmed(strings.without_prefix(text: kept[kept.len() - 1], prefix: "!called: "))
+    while kept.len() > 0 && a_call(kept[kept.len() - 1])
+        line = kept[kept.len() - 1]
 
         match ending
             .panics _ => _ = 0
             .silent | .exits _ =>
                 return fail(
                     code: "bad_expectation",
-                    msg: "`!called: " + call + "` names a call an abort tells, and this case does not end with a `!panic:`"
+                    msg: "`" + line + "` names a call an abort tells, and this case does not end with a `!panic:`"
                 )
 
+        call: str @= strings.trimmed(strings.without_prefix(text: line, prefix: CALLED))
+        where: str @= ""
+
+        if strings.has_prefix(s: line, prefix: CALLED_FROM)
+            told = strings.trimmed(strings.without_prefix(text: line, prefix: CALLED_FROM))
+            comma = strings.index_of(text: told, needle: ", in ")
+
+            if comma.is_err()
+                return fail(
+                    code: "bad_expectation",
+                    msg: "`" + line + "` names no function: the line is `" + CALLED_FROM + "<where>, in <function>`"
+                )
+            where @ strings.trimmed(told.slice(from: 0, to: comma.must()))
+            call @ strings.trimmed(told.slice(from: comma.must() + 5, to: told.len()))
+
+            if where.len() == 0
+                return fail(code: "bad_expectation", msg: "`" + line + "` names no place the call is told from")
+
         if call.len() == 0
-            return fail(code: "bad_expectation", msg: "`!called:` names no call")
+            return fail(code: "bad_expectation", msg: "`" + line + "` names no call")
         taken @ taken.push(call)
+        taken_wheres @ taken_wheres.push(where)
         kept @ kept.slice(from: 0, to: kept.len() - 1)
 
     # Taken from the last line up, so read back in the file's order.
     calls: [str] @= []
+    wheres: [str] @= []
     back: i64 @= taken.len() - 1
 
     while back >= 0
         calls @ calls.push(taken[back])
+        wheres @ wheres.push(taken_wheres[back])
         back @ back - 1
 
     # What the abort says at `-O2` sits above the calls and the place, below
@@ -260,12 +312,32 @@ function split(text: str) -> Expectation?
     if kept.len() > 0
         out @ out + "\n"
     return ok(
-        Expectation(stdout: out, ending: ending, sanitizer: sanitizer, place: place, calls: calls, optimised: optimised)
+        Expectation(
+            stdout: out,
+            ending: ending,
+            sanitizer: sanitizer,
+            place: place,
+            calls: calls,
+            wheres: wheres,
+            lines_asked: false,
+            optimised: optimised
+        )
     )
 
 # The line naming what an abort says at `-O2`.
 constant O2_LINE: str
     "!panic at -O2: "
+
+# The lines naming a call an abort tells: by its function, and by where it
+# is told from with it (defect 3250).
+constant CALLED: str
+    "!called: "
+
+constant CALLED_FROM: str
+    "!called from: "
+
+function a_call(line: str) -> bool
+    return strings.has_prefix(s: line, prefix: CALLED) || strings.has_prefix(s: line, prefix: CALLED_FROM)
 
 # The expectation one run is held to, `optimised` where it built at `-O2`
 # (`run` and `run --sanitize`): the case's `!panic at -O2:` message in place
@@ -282,7 +354,33 @@ function for_level(e: Expectation, optimised: bool) -> Expectation
         sanitizer: e.sanitizer,
         place: e.place,
         calls: e.calls,
+        wheres: e.wheres,
+        lines_asked: e.lines_asked,
         optimised: fail(code: "none", msg: "resolved for its level")
+    )
+
+# The expectation one run is held to, `lines` where the program's parent
+# resolved its walk to `.hero` lines (`heroes run` and `heroes test`): the
+# case's wheres held there, and gone on a binary run alone, which tells an
+# address, its calls held by their functions alone (defect 3250).
+function for_run(e: Expectation, lines: bool) -> Expectation
+    wheres: [str] @= []
+
+    for where in e.wheres
+        if lines
+            wheres @ wheres.push(where)
+        else
+            wheres @ wheres.push("")
+
+    return Expectation(
+        stdout: e.stdout,
+        ending: e.ending,
+        sanitizer: e.sanitizer,
+        place: e.place,
+        calls: e.calls,
+        wheres: wheres,
+        lines_asked: true,
+        optimised: e.optimised
     )
 
 # What a run must satisfy, as one verdict. `where` names the
@@ -298,6 +396,13 @@ function unmet(e: Expectation, out: str, err: str, code: i64) -> str?
     if !e.optimised.is_err()
         return ok(
             "names what its abort says at -O2 (`!panic at -O2: " + e.optimised.must() + "`), and this form judged it without asking its run's level (`expectation.for_level`)"
+        )
+
+    # A case naming where a call is told from is judged only by a form that
+    # asked whether its run tells lines (`for_run`, defect 3250).
+    if !e.lines_asked && wheres_declared(e)
+        return ok(
+            "names where an abort's call is told from (`" + CALLED_FROM + "`), and this form judged it without asking whether its run tells lines (`expectation.for_run`)"
         )
 
     if out != e.stdout
@@ -329,25 +434,71 @@ function unmet(e: Expectation, out: str, err: str, code: i64) -> str?
             if !e.place.is_err() && !strings.contains(s: err, substr: "  at " + e.place.must() + ",")
                 return ok("must abort at " + e.place.must() + ", and said:\n" + err)
 
-            if e.calls.len() > 0 && told_calls(err) != e.calls
-                return ok("must tell the calls " + e.calls.join(" · ") + ", and said:\n" + err)
+            if e.calls.len() > 0 && !calls_met(e, err: err)
+                return ok("must tell the calls " + declared_calls(e).join(" · ") + ", and said:\n" + err)
 
     return fail(code: "met", msg: "the run matched its expectation")
 
-# What follows `, in ` on each `called from` line of an abort's report, in
-# order: the where before it is an address or a `.hero` line, neither of
-# which holds `, in `.
-function told_calls(err: str) -> [str]
+function wheres_declared(e: Expectation) -> bool
+    for where in e.wheres
+        if where.len() > 0
+            return true
+
+    return false
+
+# Whether the report's `called from` lines are the case's, as many and in
+# order: each whole where the case names where it is told from, what follows
+# `, in ` where it names the function alone.
+function calls_met(e: Expectation, err: str) -> bool
+    told = told_lines(err)
+
+    if told.len() != e.calls.len()
+        return false
+    at: i64 @= 0
+
+    while at < told.len()
+        if e.wheres[at].len() > 0
+            if told[at] != e.wheres[at] + ", in " + e.calls[at]
+                return false
+        else if told_call(told[at]) != e.calls[at]
+            return false
+        at @ at + 1
+
+    return true
+
+# The calls as the case declares them, for a failure's words.
+function declared_calls(e: Expectation) -> [str]
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < e.calls.len()
+        if e.wheres[at].len() > 0
+            out @ out.push("from " + e.wheres[at] + ", in " + e.calls[at])
+        else
+            out @ out.push(e.calls[at])
+        at @ at + 1
+
+    return out
+
+# What follows `called from ` on each such line of an abort's report that
+# names a function, in order: the where before `, in ` is an address or a
+# `.hero` line, neither of which holds `, in `.
+function told_lines(err: str) -> [str]
     out: [str] @= []
 
     for line in strings.lines(err)
-        if strings.has_prefix(s: line, prefix: "  called from ")
-            at = strings.index_of(text: line, needle: ", in ")
-
-            if !at.is_err()
-                out @ out.push(line.slice(from: at.must() + 5, to: line.len()))
+        if strings.has_prefix(s: line, prefix: "  called from ") && !strings.index_of(text: line, needle: ", in ").is_err()
+            out @ out.push(line.slice(from: 14, to: line.len()))
 
     return out
+
+# What follows the first `, in ` of a told line.
+function told_call(line: str) -> str
+    at = strings.index_of(text: line, needle: ", in ")
+
+    if at.is_err()
+        return line
+    return line.slice(from: at.must() + 5, to: line.len())
 
 # What the `--sanitize` run must satisfy, for a case that declares one.
 # Answers the failure, so the caller reads it the way it reads `unmet`.
@@ -483,6 +634,42 @@ test "an abort's calls are held where the case names them, in order, and only be
     assert split("1\n!called: deep.main\n").is_err()
     assert split("1\n!called: deep.main\n!exit: 3\n").is_err()
     assert split("1\n!panic: x\n").must().calls.len() == 0
+
+# Defect 3250's line: a call named with where it is told from is held whole
+# on a run whose walk was resolved to `.hero` lines, by its function alone on
+# a binary run alone, and a form that never asked which is refused.
+test "a call's where is held where the run tells lines, its function alone where it tells an address"
+    e = split(
+        "!called from: <slots>/slot.hero:21, in slot.read_via\n!called: main.main\n!at: <slots>/slot.hero:15:12\n!panic: x\n"
+    ).must()
+    assert e.calls == ["slot.read_via", "main.main"]
+    assert e.wheres == ["<slots>/slot.hero:21", ""]
+    named = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from <slots>/slot.hero:21, in slot.read_via\n  called from main.hero:9, in main.main\n"
+    placed = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21, in slot.read_via\n  called from main.hero:9, in main.main\n"
+    alone = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from 0x100000e48, in slot.read_via\n  called from 0x100000eb4, in main.main\n"
+    lines = for_run(e, lines: true)
+    address = for_run(e, lines: false)
+    assert unmet(lines, out: "", err: named, code: 134).is_err()
+    assert !unmet(lines, out: "", err: placed, code: 134).is_err()
+    assert !unmet(lines, out: "", err: alone, code: 134).is_err()
+    assert unmet(address, out: "", err: alone, code: 134).is_err()
+    assert unmet(address, out: "", err: placed, code: 134).is_err()
+    assert strings.contains(s: unmet(e, out: "", err: named, code: 134).must(), substr: "expectation.for_run")
+    assert strings.contains(
+        s: unmet(lines, out: "", err: placed, code: 134).must(),
+        substr: "from <slots>/slot.hero:21, in slot.read_via"
+    )
+
+    # A case naming no where reads the same asked or not.
+    once = split("!called: main.main\n!panic: x\n").must()
+    assert unmet(once, out: "", err: "panic: x\n  called from 0x10, in main.main\n", code: 134).is_err()
+    assert for_run(once, lines: true).wheres == [""]
+
+    # The line names a where and a function, and only before an abort's ending.
+    assert split("!called from: main.hero:9\n!panic: x\n").is_err()
+    assert split("!called from: , in main.main\n!panic: x\n").is_err()
+    assert split("!called from: main.hero:9, in \n!panic: x\n").is_err()
+    assert split("1\n!called from: main.hero:9, in main.main\n!exit: 3\n").is_err()
 
 # Defect d-lane-pin2870-1's line: a mutual recursion is told with its clause at
 # `-O0` and in the one frame clang left at `-O2`, so each level is held to its
