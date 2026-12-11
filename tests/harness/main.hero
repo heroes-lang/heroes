@@ -848,8 +848,10 @@ constant APPS_PROGRAM: str
 # **AND THE NINTH, the MemorySanitizer leg** (task 3171, 2026-12-11):
 # `msan.hero` and the modules only it reaches, which build a case's `--emit-c`
 # under the sanitizer and read its reports, a program the CI runs on Linux
-# x86-64 alone (`.github/workflows/ci.yml`'s `msan` job). Tested the same way,
-# one test for the root, on every machine: its tests run no sanitizer.
+# x86-64 alone (`.github/workflows/owed-runs.yml`'s `msan` job, task `3171`,
+# dispatched by hand until a run of it reads green, the author's 1B of
+# 2026-12-11). Tested the same way, one test for the root, on every machine:
+# its tests run no sanitizer.
 constant MSAN_PROGRAM: str
     "tests/harness/msan.hero"
 

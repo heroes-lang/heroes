@@ -25,8 +25,10 @@
 #
 # Each finding is one line, a MARKER, so a refused link's words carry them to
 # `cli/supplied_words.hero` as any reader of a refusal is carried its words:
-# `heroes-supplied`, the kind (`bound`, `runtime`, `whole`, `own`, or
-# `layer <member>`), the binding's declaration (-1 for none), the name, the
+# `heroes-supplied`, the kind (`bound`, `runtime`, `whole`, `own`,
+# `layer <member>`, or `declared <header>`, a name the platform layer's
+# header declares, `cli/supplied_declared.hero`'s, defect 3241),
+# the binding's declaration (-1 for none), the name, the
 # file or files (`|` between), the library the program names it for, and
 # the order asked.
 
@@ -314,11 +316,15 @@ function lone(bound: [Bound], found: [str]) -> [Bound]
 # from the file the program's `link "m"` reached (defect 2395). `platform` is the platform's answer for each it was asked,
 # "" where it gave none; a binding it was not asked of, its probe refused,
 # stays refused, and so does one it answers from another file, `puts` from
-# `libc.so.6` where the program's `libq` took it.
-function platform_kept(found: [str], alone: [Bound], first: {str: str}, turned: {str: str}, platform: {str: str}) -> [str]
+# `libc.so.6` where the program's `libq` took it. **Never a name a header of
+# the layer declares** (`declared`; defect 3241, panel 272's R2): the
+# platform answers the layer's member, and where that member is not in the
+# archive it answers nothing, which read as one definition let a library of
+# the program's supply the layer's name at exit 0.
+function platform_kept(found: [str], alone: [Bound], first: {str: str}, turned: {str: str}, platform: {str: str}, declared: {str: str}) -> [str]
     kept: [str] @= found
 
-    for b in alone
+    for b in undeclared(alone, declared: declared)
         here = first[b.name].default("")
         there = turned[b.name].default(here)
         theirs = platform[b.name]
@@ -331,6 +337,17 @@ function platform_kept(found: [str], alone: [Bound], first: {str: str}, turned: 
             kept @ without_decl(kept, decl: b.decl)
 
     return kept
+
+# The bindings of `alone` whose names no header of the layer declares, the
+# only ones a platform's answer may keep (`platform_kept`).
+function undeclared(alone: [Bound], declared: {str: str}) -> [Bound]
+    out: [Bound] @= []
+
+    for b in alone
+        if declared[b.name].is_err()
+            out @ out.push(b)
+
+    return out
 
 function without_decl(found: [str], decl: i64) -> [str]
     out: [str] @= []
@@ -406,11 +423,42 @@ test "a lone binding the platform alone answers from the file the link took is o
     platform: {str: str} @= {}
     platform["fabs"] @ "/usr/lib/x/libm.so.6"
     platform["puts"] @ "/usr/lib/x/libc.so.6"
-    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform) == [found[1]]
+    nothing_declared: {str: str} = {}
+    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform, declared: nothing_declared) == [found[1]]
     platform["fabs"] @ ""
-    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform) == [found[1]]
+    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform, declared: nothing_declared) == [found[1]]
     platform["fabs"] @ "/usr/lib/x/libc.so.6"
-    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform) == found
+    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform, declared: nothing_declared) == found
+
+# Defect 3241 (panel 272's R2): a name a header of the platform layer declares
+# is the layer's. A `layer` group binding it, whose name a library of the
+# program's supplies, stays refused where the platform answers the layer's
+# member and where it answers nothing, the member absent from the archive.
+test "a bound name the platform layer declares stays refused, the platform answering nothing or its member (defect 3241)"
+    none: [str] = []
+    archive = "/w/build/layer-0a1b-2c3d.a"
+    swap = "/w/lib/libswap.a(swap.o)"
+    alone = [Bound(name: "hero_printing_last_error", decl: 2, own: none)]
+    found = [
+        marker(kind: "bound", decl: 2, name: "hero_printing_last_error", file: swap, library: "swap", order: "written")
+    ]
+    first: {str: str} @= {}
+    first["hero_printing_last_error"] @ swap
+    turned: {str: str} = {}
+    declared: {str: str} @= {}
+    declared["hero_printing_last_error"] @ "hero_printing.h"
+    platform: {str: str} @= {}
+    platform["hero_printing_last_error"] @ ""
+    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform, declared: declared) == found
+    platform["hero_printing_last_error"] @ archive + "(hero_printing.o)"
+    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform, declared: declared) == found
+    assert undeclared(alone, declared: declared).len() == 0
+
+    # Declared by no header of the layer, the platform answering nothing is
+    # one definition, defect 2395's rule, and the refusal goes.
+    platform["hero_printing_last_error"] @ ""
+    unbound: {str: str} = {}
+    assert platform_kept(found, alone: alone, first: first, turned: turned, platform: platform, declared: unbound).len() == 0
 
 # Defect 2489: a member of the layer archive the link took is the one a
 # traced name's supplier names, in each linker's spelling, and one another

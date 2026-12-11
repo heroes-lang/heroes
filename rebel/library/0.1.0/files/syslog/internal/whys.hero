@@ -467,8 +467,22 @@ function sent(path: str, count: i64, why: i64) -> bool
 
     return hero_syslog.send(path, @data, sealed: 0) == -1 && made(why)
 
+# Whether a step the walk of `why` took in its folder, a shape made or a
+# permission given back, was taken; where it was not, the reason's walk fails
+# with a printed line, never an abort, which would leave the folder behind.
+#
+# - `taken`: whether the step was taken.
+# - `why`: the reason walked.
+# - `what`: the step not taken, in words that follow the reason's number.
+function stepped(taken: bool, why: i64, what: str) -> bool
+    if taken
+        return true
+    print(f"reason {why}: {what}")
+    return false
+
 # Whether the reason `why`, one the walk makes on this machine, is made in a
-# folder of its own: the path each reason stands at, built and sent to.
+# folder of its own: the path each reason stands at, built and sent to. Every
+# shape is an answer, and a reason whose shape was not made is not sent to.
 function made_in(folder: str, why: i64) -> bool
     if why == hero_syslog.HERO_SYSLOG_WHY_PATH_LONG
         return sent(path: folder + "/" + "x".repeat(200), count: 5, why: why)
@@ -477,31 +491,34 @@ function made_in(folder: str, why: i64) -> bool
         return sent(path: folder + "/none", count: 5, why: why)
 
     if why == hero_syslog.HERO_SYSLOG_WHY_THROUGH_FILE
-        write_file(path: folder + "/file", text: "x").must()
-        return sent(path: folder + "/file/x", count: 5, why: why)
+        file = !write_file(path: folder + "/file", text: "x").is_err()
+        return stepped(file, why: why, what: "its file was not made") && sent(path: folder + "/file/x", count: 5, why: why)
 
     if why == hero_syslog.HERO_SYSLOG_WHY_LOOPS
-        fs.symlink(target: "loop2", name: folder + "/loop1").must()
-        fs.symlink(target: "loop1", name: folder + "/loop2").must()
-        return sent(path: folder + "/loop1", count: 5, why: why)
+        first = !fs.symlink(target: "loop2", name: folder + "/loop1").is_err()
+        loop = first && !fs.symlink(target: "loop1", name: folder + "/loop2").is_err()
+        return stepped(loop, why: why, what: "its links that loop were not made") && sent(path: folder + "/loop1", count: 5, why: why)
 
     if why == hero_syslog.HERO_SYSLOG_WHY_NAME_LONG
-        fs.symlink(target: "n".repeat(300), name: folder + "/long").must()
-        return sent(path: folder + "/long", count: 5, why: why)
+        link = !fs.symlink(target: "n".repeat(300), name: folder + "/long").is_err()
+        return stepped(link, why: why, what: "its link was not made") && sent(path: folder + "/long", count: 5, why: why)
 
     if why == hero_syslog.HERO_SYSLOG_WHY_DENIED
-        fs.make_dir_with(folder + "/shut", permission: 0).must()
-        every = sent(path: folder + "/shut/x", count: 5, why: why)
-        fs.set_permission(folder + "/shut", permission: 0o700).must()
-        return every
+        shut = !fs.make_dir_with(folder + "/shut", permission: 0).is_err()
+        every = stepped(shut, why: why, what: "its folder of mode 0 was not made") && sent(path: folder + "/shut/x", count: 5, why: why)
+
+        # Given back before the walk removes the folder, asked even where the
+        # making failed, and its answer read where it did not.
+        back = !fs.set_permission(folder + "/shut", permission: 0o700).is_err()
+        return stepped(!shut || back, why: why, what: "its folder of mode 0 was not given 0o700 back") && every
 
     if why == hero_syslog.HERO_SYSLOG_WHY_PATH_FOLDER
-        fs.make_dir(folder + "/dir").must()
-        return sent(path: folder + "/dir", count: 5, why: why)
+        dir = !fs.make_dir(folder + "/dir").is_err()
+        return stepped(dir, why: why, what: "its folder was not made") && sent(path: folder + "/dir", count: 5, why: why)
 
     if why == hero_syslog.HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET
-        write_file(path: folder + "/plain", text: "x").must()
-        return sent(path: folder + "/plain", count: 5, why: why)
+        plain = !write_file(path: folder + "/plain", text: "x").is_err()
+        return stepped(plain, why: why, what: "its file was not made") && sent(path: folder + "/plain", count: 5, why: why)
 
     # Above Darwin's 2,048 bytes, and Linux's 212,960.
     if why == hero_syslog.HERO_SYSLOG_WHY_TOO_LONG && on_darwin()
@@ -511,8 +528,11 @@ function made_in(folder: str, why: i64) -> bool
         return sent(path: folder + "/none", count: 300000, why: why)
 
     if why == hero_syslog.HERO_SYSLOG_WHY_LINE_LONG
-        long = "x".repeat((hero_syslog.HERO_SYSLOG_LINE_MOST + 1).to_u64().must())
-        return hero_syslog.unified(subsystem: "org.heroes-lang.syslog-walk", category: "default", level: 6, line: long) == -1 && made(why)
+        match (hero_syslog.HERO_SYSLOG_LINE_MOST + 1).to_u64()
+            .err _ => return stepped(false, why: why, what: "its line's length is no count")
+            .ok most =>
+                long = "x".repeat(most)
+                return hero_syslog.unified(subsystem: "org.heroes-lang.syslog-walk", category: "default", level: 6, line: long) == -1 && made(why)
     return true
 
 # The reasons this machine makes: every POSIX system's paths, Darwin's long
@@ -541,7 +561,10 @@ function makes() -> [i64]
     return out
 
 # Whether `why` is walked: made where this machine makes it, and fed to the
-# classifier always.
+# classifier always. The reason's folder is removed whatever its walk found,
+# then the answer read (defects 3120 and 3127's shape): nothing between the
+# folder's making and its removal asserts, so a reason that fails leaves no
+# folder behind.
 function walked(why: i64) -> bool
     if !fed(why)
         return false
@@ -550,8 +573,11 @@ function walked(why: i64) -> bool
         return true
     folder = fs.make_temp_dir(dir: "", pattern: "hero-syslog-why-*").must()
     every = made_in(folder: folder, why: why)
-    fs.remove_all(folder).must()
-    return every
+    gone = !fs.remove_all(folder).is_err()
+
+    if !gone
+        print(f"reason {why}: its folder {folder} was not removed")
+    return every && gone
 
 # Whether every row of the table this platform holds is walked, each reason
 # once, and the table holds every reason owed here and no other.

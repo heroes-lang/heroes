@@ -453,7 +453,13 @@
  * (`compiler/cli/layer_swift.hero`, the names under `platform/` that end in
  * `.swift`); what the printing member knows of CUPS, its records, numbers and
  * functions, `platform/hero_printing_cups.h`, which the net's `runtime` suite
- * holds to CUPS's own header (panel 266's R1); the header every web view's
+ * holds to CUPS's own header (panel 266's R1); what the Linux arms of the
+ * OpenSSL members, the keyring member and the ODBC member find with `dlsym`
+ * and the numbers they pass, held the same way to those libraries' headers,
+ * `platform/hero_crypto_openssl.h`, `platform/hero_crypto_pbkdf2_openssl.h`,
+ * `platform/hero_keyring_libsecret.h` and `platform/hero_odbc_sql.h` (tasks
+ * 2593 and 3246, named here 2026-12-11, since a header the list leaves out is
+ * neither keyed nor copied); the header every web view's
  * arm and `hero_ui.c` share,
  * `platform/hero_ui_web.h`, and the one `hero_ui.c` shares with its two C
  * arms, `platform/hero_ui_arm.h`, the Win32 arm's table of the events its
@@ -483,6 +489,7 @@
 #include "platform/hero_audio_wasapi.c"
 #include "hero_crypto.h"
 #include "platform/hero_crypto.c"
+#include "platform/hero_crypto_openssl.h"
 #include "platform/hero_crypto_cryptokit.h"
 #include "platform/hero_crypto_cryptokit.swift"
 #include "vendor/monocypher/LICENCE.md"
@@ -493,18 +500,21 @@
 #include "vendor/monocypher/monocypher-ed25519.c"
 #include "hero_crypto_pbkdf2.h"
 #include "platform/hero_crypto_pbkdf2.c"
+#include "platform/hero_crypto_pbkdf2_openssl.h"
 #include "hero_disk.h"
 #include "platform/hero_disk.c"
 #include "hero_ipc.h"
 #include "platform/hero_ipc.c"
 #include "hero_keyring.h"
 #include "platform/hero_keyring.c"
+#include "platform/hero_keyring_libsecret.h"
 #include "hero_locale.h"
 #include "platform/hero_locale.c"
 #include "hero_net.h"
 #include "platform/hero_net.c"
 #include "hero_odbc.h"
 #include "platform/hero_odbc.c"
+#include "platform/hero_odbc_sql.h"
 #include "hero_poll.h"
 #include "platform/hero_poll.c"
 #include "hero_printing.h"

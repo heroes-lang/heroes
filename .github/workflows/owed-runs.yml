@@ -9,7 +9,9 @@
 # which settles the task's items as written below them; nothing here goes red
 # on a reading, since a reading is what is asked (a run outside the words is
 # a `blocking` defect by the task's own rule, filed from the artifact by
-# whoever reads it).
+# whoever reads it). Task 3171's job alone is a verdict and not a reading:
+# its leg's exit is the job's, since a run of it reading green is what moves
+# the leg into `ci.yml` (the author's 1B of 2026-12-11).
 #
 # **A workflow of its own and not a job of `ci.yml`**: `ci.yml`'s concurrency
 # group is the workflow and the ref, so a dispatch of it on `main` would cancel
@@ -22,12 +24,13 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest'
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases'
         type: choice
         default: '3013'
         options:
           - '3013'
           - '3015'
+          - '3171'
 
 concurrency:
   group: owed-runs-${{ github.ref }}-${{ inputs.task }}
@@ -356,5 +359,98 @@ jobs:
         with:
           name: task-3015-${{ strategy.job-index }}
           path: ${{ runner.temp }}/alt/w/readings/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3171: THE MemorySanitizer LEG, dispatched by hand until a run of it
+  # here reads green, then a job of `ci.yml` again (the author's 1B of
+  # 2026-12-11): it stood there from 85370991c, and its first run, by hand in
+  # Linux arm64 (lane c-ci, 2026-12-11), read 1,261 passed and 54 failed,
+  # classified by cause, the leg's own causes repaired in the lane. The steps
+  # are the ones it had there. AddressSanitizer is blind to a read of bytes
+  # nothing wrote; MemorySanitizer sees it, on Linux alone, and run by hand on
+  # 2026-10-17 it found defect 2112 on x86-64 at `-O0`, which no leg had seen
+  # (measurement 046). `tests/harness/msan.hero` builds every case of
+  # `tests/golden/run/` from its `--emit-c` with the runtime, both under the
+  # sanitizer at `-O0` and `-O2`, with the compiler's own words, runs it, and
+  # is red on a report it does not tell apart: measurement 046's shape 4, the
+  # x86-64 ABI's padding, is told apart by its origin and never silenced, and
+  # two live controls prove the instrument fires and tells it. **x86-64 and
+  # not arm64**: the two shapes measurement 046 saw reach C, the ABI's and
+  # defect 2112's, were x86-64's alone. **The checkout is a repository**:
+  # twelve cases ask git for its root (`tests/harness/case_setting.hero`), and
+  # reach the leg's written skip only where it answers.
+  msan:
+    name: Task 3171, MemorySanitizer over the run cases on Linux x86-64
+    if: inputs.task == '3171'
+    runs-on: ubuntu-26.04
+    # The leg over every case at both levels, four at a time, read 1,970 s in
+    # Linux arm64 on this project's Mac (lane c-ci's container, three CPUs,
+    # 2026-12-11: 1,261 passed, 54 failed, 95 skipped); the ceiling is about
+    # three and a half times that.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # clang, its MemorySanitizer runtime with it; `llvm` for
+      # `llvm-symbolizer`, which names a report's frames (a report's origin it
+      # reads from the binary, but the frame that read, and the origin's
+      # function, are the symbolizer's to name); and `pkg-config`, so a case
+      # binding a library this runner lacks is told by the compiler's own
+      # `ffi_pkgconfig` and skipped as the `run` form skips it.
+      - name: Install clang, its symbolizer and pkg-config
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm pkg-config
+          llvm-symbolizer --version \
+            || { echo '::error::llvm-symbolizer does not answer `--version` after the install, so a report of MemorySanitizer would name no frame'; exit 1; }
+
+      - name: Build the compiler from the seed
+        shell: bash
+        run: |
+          clang --version
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed --version
+
+      - name: Stage 2, the compiler this commit's source builds
+        shell: bash
+        run: |
+          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes --version
+
+      # Built by stage 1 and judging stage 2, as the net's parts are. The
+      # leg's every line is kept, and its counts, every reading told apart,
+      # every skip and every failure go to the run's summary; the job ends as
+      # the leg does.
+      - name: The run cases under MemorySanitizer
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/msan"
+          ./heroes-from-seed run tests/harness/msan.hero -- ./heroes > "$RUNNER_TEMP/msan/leg.out" 2> "$RUNNER_TEMP/msan/leg.err"
+          code=$?
+          {
+            echo "### Task 3171, the MemorySanitizer leg on $(uname -m), $(clang --version | head -n 1): exit $code"
+            echo
+            echo '```'
+            grep -E '^msan: ' "$RUNNER_TEMP/msan/leg.out" || echo 'msan: no count line'
+            echo '```'
+            for kind in FAIL TOLD SKIP; do
+              echo
+              echo "$kind, $(grep -c "^$kind " "$RUNNER_TEMP/msan/leg.out") lines, each cut at 300 bytes:"
+              echo '```'
+              grep "^$kind " "$RUNNER_TEMP/msan/leg.out" | cut -c 1-300 || true
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 3 "$RUNNER_TEMP/msan/leg.out"
+          exit "$code"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3171
+          path: ${{ runner.temp }}/msan/
           if-no-files-found: warn
           retention-days: 90

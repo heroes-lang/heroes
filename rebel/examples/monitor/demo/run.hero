@@ -3,11 +3,14 @@
 # thermometer) are served on the program's first thread; the monitor runs
 # on a second thread, through `demo/driver`, and tells the collector to
 # stop once it has sent its last export; then the first thread prints what
-# the collector received, and the serial part's one line.
+# the collector received, and the serial part's one line. The demo's
+# alerts are filed in the system's own log where the machine has one Rebel
+# reaches, and its configuration names none where it has none.
 
 use <rebel>/errors
 use <rebel>/fs
 use <rebel>/os
+use <rebel>/syslog
 use <rebel>/time
 
 use demo/driver
@@ -20,6 +23,15 @@ use standins/outside
 constant MOST_MINUTES: i64
     10
 
+# The name the demo's alerts are filed under in the system's log:
+# `script.LOG_NAME` where this machine has a log Rebel reaches (the journal or
+# `/dev/log`, the unified log, the Event Log), "" where it has none, as a
+# container with neither socket. Opening the log writes nothing.
+function system_log_name() -> str
+    return match syslog.open(script.LOG_NAME)
+        .ok _  => script.LOG_NAME
+        .err _ => ""
+
 # Runs the demo in the folder `dir`, made and removed.
 #
 # - `dir`: the folder, relative or not; anything it holds is removed.
@@ -31,7 +43,13 @@ function run(dir: str) -> ()?
     exe = os.executable_path()?
     most = time.minutes(MOST_MINUTES)
     o @= outside.start(script.temperatures())?
-    handed = driver.Handed(dir: dir, exe: exe, port: o.device.path, otlp: collector.base_url(o.collector))
+    handed = driver.Handed(
+        dir: dir,
+        exe: exe,
+        port: o.device.path,
+        otlp: collector.base_url(o.collector),
+        system_log: system_log_name()
+    )
 
     # Nothing between the start and the wait can fail, so the thread is
     # always waited for and the stand-ins always closed.

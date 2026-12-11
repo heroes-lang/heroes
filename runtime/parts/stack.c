@@ -854,10 +854,19 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t lr) {
 #include <windows.h>
 #include <io.h>
 
-/* The end of every stop a vectored handler tells, past the flag above. */
+/* The end of every stop a vectored handler tells, past the flag above, and
+ * it enters no walk of the calls (defect 3252, 2026-12-11). The handler runs
+ * on what is left of the faulting stack, a page where nobody asked a
+ * guarantee, as of a fibre C made with `CreateFiberEx`, and `hero_abort`'s
+ * `hero_calls_tell` makes its frame, the walk's whole record, before it reads
+ * the flag. Built `--sanitize -O2` that frame, at least 11 KiB by its
+ * `__chkstk`, ran off the page: C's recursion on a 256 KiB fibre under a
+ * callback said `panic: stack exhausted` and died 0xC0000005, 24 runs of 24
+ * on the box, the faulting frames read by a debugger. The flag stays, for a
+ * walk some other road would begin. */
 static _Noreturn void hero_stack_veh_abort(void) {
     atomic_store(&hero_stack_handler_stop, 1);
-    hero_abort();
+    hero_abort_said();
 }
 
 static LONG WINAPI hero_stack_asan_veh(EXCEPTION_POINTERS *ep) {
@@ -1869,10 +1878,13 @@ static void hero_stack_veh_say_hex(uintptr_t v) {
     hero_stack_veh_say(buf);
 }
 
-/* The end of every stop a vectored handler tells, past the flag above. */
+/* The end of every stop a vectored handler tells, past the flag above, and
+ * it enters no walk of the calls, as the sanitizer's arm's does and for its
+ * reason (defect 3252): this arm's frames fit the page left on a fibre C made
+ * in every run of the box at -O0 and -O2, which is no promise. */
 static _Noreturn void hero_stack_veh_abort(void) {
     atomic_store(&hero_stack_handler_stop, 1);
-    hero_abort();
+    hero_abort_said();
 }
 
 static LONG WINAPI hero_stack_veh(EXCEPTION_POINTERS *ep) {

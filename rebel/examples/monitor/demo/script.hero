@@ -4,14 +4,18 @@
 # seconds at each collection; each step runs before the collection of its
 # moment, so the collection sees what it did.
 #
-# The story: four services start in their stages; a configuration file is
-# written and changed; the cache is told to hold 256 MiB, past its limit;
-# the spool fills past its bound; the database crashes and is started again
-# after its backoff, its dependants impaired meanwhile; the room heats up
-# and cools down; an operator, from another process, lists the alerts,
-# acknowledges one and restarts the cache; the spool is emptied and the
-# file removed; the thermometer stops answering; the web front stops
-# heeding a stop, and is stopped by force at the end.
+# The story: four services start in their stages, the chimes written; an
+# operator checks the configuration, the chimes read back, and prints the
+# unit that would install the monitor as a service of a Linux; a
+# configuration file is written and changed; the cache is told to hold 256
+# MiB, past its limit; the spool fills past its bound; the database crashes
+# and is started again after its backoff, its dependants impaired
+# meanwhile; the room heats up and cools down; an operator, from another
+# process, lists the alerts, acknowledges one and restarts the cache; the
+# spool is emptied and the file removed; the thermometer stops answering;
+# the web front stops heeding a stop, and is stopped by force at the end.
+# Each critical alert chimes on the null device as it fires and as it
+# resolves, and every alert notified is filed in the system's log.
 
 use <rebel>/strings
 use <rebel>/toml
@@ -31,6 +35,20 @@ constant END_SECONDS: i64
 # The services' memory limit, on the cache.
 constant CACHE_LIMIT: str
     "96MiB"
+
+# The name the demo's alerts are filed under in the system's log.
+constant LOG_NAME: str
+    "monitor-demo"
+
+# Where the unit the demo prints says the program stands, as a package for
+# another machine would install it.
+constant PROGRAM: str
+    "/usr/local/bin/monitor"
+
+# The peak of the demo's chimes, written into their WAV files; they play on
+# the null device, so the demo sounds the same, silent, on every machine.
+constant VOLUME: str
+    "0.2"
 
 # The thermometer's readings, one a collection from the start; past them it
 # answers nothing.
@@ -81,6 +99,9 @@ variant Action
         words: [str]
     # Runs `monitor check` on the demo's configuration, in another process.
     check
+    # Runs `monitor service unit` on the demo's configuration, for systemd
+    # and the program at `PROGRAM`, in another process.
+    unit
     # Writes a line to a service's input, as the service's own doing: what
     # makes it crash or hold memory.
     tell
@@ -111,12 +132,33 @@ function steps() -> [Step]
     spool_file = strings.pad_end(s: "", width: 20_480, pad: "x")
     return [
         Step(at: 0, said: "another monitor is started on the same configuration", action: .check)
+        Step(
+            at: 0,
+            said: "the unit `monitor service install` writes for it on a Linux, the demo's folder shown as <demo>",
+            action: .unit
+        )
         Step(at: 0, said: "", action: .frame)
-        Step(at: 60, said: "the configuration file of the app is written", action: .write(path: "watched/conf/app.toml", text: "port = 8080\nworkers = 4\n"))
-        Step(at: 120, said: "an operator tells the cache to hold 256 MiB", action: .ctl(words: ["send", "cache", "grow", "256"]))
+        Step(
+            at: 60,
+            said: "the configuration file of the app is written",
+            action: .write(path: "watched/conf/app.toml", text: "port = 8080\nworkers = 4\n")
+        )
+        Step(
+            at: 120,
+            said: "an operator tells the cache to hold 256 MiB",
+            action: .ctl(words: ["send", "cache", "grow", "256"])
+        )
         Step(at: 120, said: "", action: .await_memory)
-        Step(at: 150, said: "the configuration file is changed", action: .write(path: "watched/conf/app.toml", text: "port = 8080\nworkers = 16\nlog = \"debug\"\n"))
-        Step(at: 180, said: "three batches land in the spool", action: .write(path: "watched/spool/batch-1.dat", text: spool_file))
+        Step(
+            at: 150,
+            said: "the configuration file is changed",
+            action: .write(path: "watched/conf/app.toml", text: "port = 8080\nworkers = 16\nlog = \"debug\"\n")
+        )
+        Step(
+            at: 180,
+            said: "three batches land in the spool",
+            action: .write(path: "watched/spool/batch-1.dat", text: spool_file)
+        )
         Step(at: 180, said: "", action: .write(path: "watched/spool/batch-2.dat", text: spool_file))
         Step(at: 180, said: "", action: .write(path: "watched/spool/incoming/batch-3.dat", text: spool_file))
         Step(at: 240, said: "the database crashes", action: .tell(service: "db", line: "exit 3"))
@@ -142,7 +184,9 @@ function steps() -> [Step]
 # - `dir`: the demo's folder.
 # - `port`: the sensor's port, or "" where none could be made.
 # - `otlp`: the collector's base URL.
-function config_text(exe: str, dir: str, port: str, otlp: str) -> str
+# - `system_log`: the name its alerts are filed under in the system's log,
+#   or "" where the machine has none.
+function config_text(exe: str, dir: str, port: str, otlp: str, system_log: str) -> str
     sensor_port = if port == ""
         "handed-in"
     else
@@ -154,6 +198,7 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
         "host = false"
         "exact_figures = false"
         "notify = [" + quoted(exe) + ", \"workload\", \"notify\", \"--file\", " + quoted(dir + "/notifications.txt") + "]"
+        "system_log = " + quoted(system_log)
         ""
         "[logs]"
         "dir = " + quoted(dir + "/logs")
@@ -169,6 +214,12 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
         ""
         "[dashboard]"
         "history = 24"
+        ""
+        "[sound]"
+        "chimes = " + quoted(dir + "/chimes")
+        "device = \"null\""
+        "severities = [\"critical\"]"
+        "volume = " + VOLUME
         ""
         "[sensor]"
         "name = \"temperature\""
@@ -244,7 +295,13 @@ function quoted(s: str) -> str
 
 test "quoted: a Windows path and a quote read back as written"
     assert quoted("D:\\a\\monitor.exe") == "\"D:\\\\a\\\\monitor.exe\"" && quoted("say \"hi\"") == "\"say \\\"hi\\\"\""
-    text = config_text(exe: "D:\\a\\monitor.exe", dir: "build\\monitor-demo", port: "", otlp: "http://127.0.0.1:1")
+    text = config_text(
+        exe: "D:\\a\\monitor.exe",
+        dir: "build\\monitor-demo",
+        port: "",
+        otlp: "http://127.0.0.1:1",
+        system_log: ""
+    )
     read = toml.parse(text).must()
     assert toml.text_at(toml.value_at(read, path: ["logs"]).must(), key: "dir").must() == "build\\monitor-demo/logs"
 

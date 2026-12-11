@@ -1,16 +1,18 @@
 # `monitor run`: the monitor for real, on the system's clock, until Ctrl-C,
-# SIGTERM or `monitor ctl quit`. Its lock taken first, so a second monitor
+# SIGTERM, `monitor ctl quit` or the stop of the Service Control Manager. Its lock taken first, so a second monitor
 # of the same configuration is refused before it starts a service; then one
 # loop on one thread, waiting on one `poll` set for whatever comes first:
 # the collection's timer, a service's output, a watched path's event, a key
-# at the dashboard; the control socket asked at each turn, as this loop was
+# at the dashboard, a control of the Service Control Manager where it started
+# the monitor (`system/manager`); the control socket asked at each turn, as this loop was
 # written before `poll` waited on a channel of `ipc`, so a request waits at
 # most one turn, `TURN_MS`. `poll.add_stream` waits on one since
 # (`ipc.ledger`'s `ipc/readiness`); moving the socket into the set is owed.
 #
 # Without the dashboard, every event the monitor tells is printed on the
 # standard output with its time, as a daemon's log; the journal's file
-# holds them all the same.
+# holds them all the same. At each turn a manager reading systemd's notices
+# is told the monitor's state where it changed, and its watchdog fed.
 
 use <rebel>/errors
 use <rebel>/io
@@ -27,6 +29,7 @@ use engine/commands
 use engine/monitor
 use services/stopping
 use services/supervisor
+use system/manager
 
 # The longest one turn of the loop waits.
 constant TURN_MS: i64
@@ -70,6 +73,16 @@ function run_locked(c: settings.Config, dashboard: bool) -> ()?
             if e.key == timer
                 monitor.collect(@m, at: now)
                 changed @ true
+            else if e.key == m.manager.key
+                if manager.stop_asked(@m.manager)
+                    monitor.note(
+                        @m,
+                        at: now,
+                        level: .info,
+                        source: "monitor",
+                        text: "asked to stop by the Service Control Manager"
+                    )
+                    m.stop_asked @ true
             else if !supervisor.read_ready(@m.sup, key: e.key, at: now)
                 changed @ answer_event(@m, screens: @screens, key: e.key, at: now) || changed
 
@@ -78,6 +91,7 @@ function run_locked(c: settings.Config, dashboard: bool) -> ()?
 
         if os.is_stop_asked()
             break
+        manager.tell(@m.manager, status: monitor.summary(m))
 
         if changed
             show(@m, screens: @screens, at: now)

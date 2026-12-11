@@ -31,6 +31,7 @@
 # line's own folders hold, the map naming a library by its name alone.
 
 use ast
+use cli/layer_bound
 use cli/link_warning
 use cli/publish
 use cli/strings
@@ -49,7 +50,8 @@ use source
 # bound function, every name the bindings reach with where its declaration
 # was found (`cli/supplied_paired.hero`, panel 245), every name the runtime
 # needs, every name each member of the platform layer needs and the layer's
-# archive (defect 2489), the library names the line carries, the line's own
+# archive (defect 2489), every name a header of the layer declares with that
+# header (defect 3241), the library names the line carries, the line's own
 # words, and where Apple's linker writes its map.
 record Judging
     asked: bool
@@ -58,6 +60,7 @@ record Judging
     needs: [str]
     layer: [supplied_judged.LayerNeed]
     archive: str
+    layer_names: {str: str}
     named: [str]
     line: [str]
     map_path: str
@@ -67,6 +70,7 @@ function nothing() -> Judging
     no_bound: [supplied_judged.Bound] = []
     no_declared: [supplied_paired.Declared] = []
     no_layer: [supplied_judged.LayerNeed] = []
+    no_names: {str: str} = {}
     return Judging(
         asked: false,
         bound: no_bound,
@@ -74,6 +78,7 @@ function nothing() -> Judging
         needs: none,
         layer: no_layer,
         archive: "",
+        layer_names: no_names,
         named: none,
         line: none,
         map_path: ""
@@ -114,8 +119,15 @@ function library_names(words: [str]) -> [str]
 
     return out
 
-# The names the real link and the probes trace: every bound name and every
-# name the runtime calls, once each.
+# The names the real link and the probes trace: every bound name, every name
+# the runtime and the layer's taken members call, and every name a header of
+# the layer declares, once each. **The layer's declared names whoever
+# references them** (defect 3241; panel 272's R2): a library of the
+# program's own compiled against `hero_printing.h` calls a name no binding,
+# no runtime need and no member's need holds, so another library's
+# definition of it was traced by no linker but Apple's map, and judged by
+# none; traced, its supplier is asked of every link, in the sorted order so
+# the line and the probes' kept answers are the same every build.
 function traced(j: Judging) -> [str]
     out: [str] @= []
     seen: {str: bool} @= {}
@@ -140,6 +152,11 @@ function traced(j: Judging) -> [str]
             seen[need.name] @ true
             out @ out.push(need.name)
 
+    for name in sort(keys(j.layer_names))
+        if seen[name].is_err()
+            seen[name] @ true
+            out @ out.push(name)
+
     return out
 
 # What the link of `line` over `objects` is asked: nothing where the program
@@ -157,6 +174,7 @@ function asked(t: toolchain.Toolchain, line: [str], bound: [supplied_judged.Boun
         needs: supplied_kept.runtime_needs(t, objects),
         layer: supplied_kept.layer_needs(archive),
         archive: archive,
+        layer_names: layer_bound.declared_names(t.runtime),
         named: named,
         line: line,
         map_path: publish.private_name(t.build + "/supplied-real") + ".map"

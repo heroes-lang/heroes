@@ -1940,65 +1940,6 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  # THE MemorySanitizer LEG (task 3171): the author's *5b* of 2026-12-07,
-  # decision 3166, which keeps panel 182's one deferred route whose condition
-  # is met, *MemorySanitizer on the Linux leg*, and the author's *3a* of
-  # 2026-12-11, which gives it this form, a program of the harness and this
-  # job, and no flag of `heroes`. AddressSanitizer is blind to a read of
-  # bytes nothing wrote; MemorySanitizer sees it, on Linux alone, and run by
-  # hand on 2026-10-17 it found defect 2112 on x86-64 at `-O0`, which no leg
-  # had seen (measurement 046). `tests/harness/msan.hero` builds every case of
-  # `tests/golden/run/` from its `--emit-c` with the runtime, both under the
-  # sanitizer at `-O0` and `-O2`, with the compiler's own words, runs it, and
-  # is red on a report it does not tell apart: measurement 046's shape 4, the
-  # x86-64 ABI's padding, is told apart by its origin and never silenced, and
-  # two live controls prove the instrument fires and tells it. **x86-64 and
-  # not arm64**: the two shapes measurement 046 saw reach C, the ABI's and
-  # defect 2112's, were x86-64's alone. Self-contained: it needs nothing of
-  # the jobs above, and reads none of their outputs.
-  msan:
-    name: Linux x86-64, MemorySanitizer over the run cases
-    if: (github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'linux') && inputs.net != 'own'
-    runs-on: ubuntu-26.04
-    # A probe of this route by hand over the 1,334 cases and 74 folders at
-    # both levels, four at a time, read 1,197 s in Linux arm64 on this
-    # project's Mac (2026-12-11); the ceiling is six times that.
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      # clang, named as the matrix's step names it, its MemorySanitizer runtime
-      # with it; `llvm` for `llvm-symbolizer`, which names a report's frames
-      # (a report's origin it reads from the binary, but the frame that read,
-      # and the origin's function, are the symbolizer's to name); and
-      # `pkg-config`, so a case binding a library this runner lacks is told
-      # by the compiler's own `ffi_pkgconfig` and skipped as the `run` form
-      # skips it.
-      - name: Install clang, its symbolizer and pkg-config
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang llvm pkg-config
-          llvm-symbolizer --version \
-            || { echo '::error::llvm-symbolizer does not answer `--version` after the install, so a report of MemorySanitizer would name no frame'; exit 1; }
-
-      - name: Build the compiler from the seed
-        shell: bash
-        run: |
-          clang --version
-          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed --version
-
-      - name: Stage 2, the compiler this commit's source builds
-        shell: bash
-        run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes
-          ./heroes --version
-
-      # Built by stage 1 and judging stage 2, as the net's parts are.
-      - name: The run cases under MemorySanitizer
-        shell: bash
-        run: ./heroes-from-seed run tests/harness/msan.hero -- ./heroes
-
   # A REFRESH OF THE SEED IS REBUILT BY THE SEED BEFORE IT (the author's
   # instruction of 2026-10-18; its home is `seed/README.md` § When this file
   # must be regenerated). Measurement 048 walked the 39 seeds since
@@ -2186,11 +2127,10 @@ jobs:
   # (task 2400): the matrix's Windows leg no longer runs the net, so a release
   # waits for `windows-net` as well as for the matrix. And for `darwin-net`,
   # since the same day, for the same reason on Darwin; and for `linux-net`
-  # since 2026-11-25, for the same reason on both Linux legs. And for `msan`
-  # since 2026-12-11 (task 3171), the leg MemorySanitizer judges on.
+  # since 2026-11-25, for the same reason on both Linux legs.
   release:
     name: GitHub Release
-    needs: [test, windows-net, darwin-net, linux-net, msan]
+    needs: [test, windows-net, darwin-net, linux-net]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 30

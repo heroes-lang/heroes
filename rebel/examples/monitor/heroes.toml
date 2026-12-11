@@ -1,6 +1,7 @@
 [dependencies.rebel]
 path = "../../library/0.1.0/files"
 packages = [
+    "audio",
     "bench",
     "bytes",
     "compress",
@@ -27,8 +28,11 @@ packages = [
     "process",
     "protobuf",
     "serial",
+    "service",
+    "service/manage",
     "stats",
     "strings",
+    "syslog",
     "term",
     "time",
     "toml",

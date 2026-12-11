@@ -123,6 +123,24 @@ record Export
     # Whether the requests are gzipped.
     gzip: bool
 
+# The chimes the monitor plays as an alert fires or resolves: one WAV file
+# for each severity and one for a resolution, played on a device of the
+# system's.
+record Sound
+    # The folder of the chime files, `critical.wav`, `warning.wav`,
+    # `info.wav` and `resolved.wav`, each written with its default tone where
+    # the folder holds none, so a person may put a sound of their own in its
+    # place; "" plays nothing.
+    chimes: str
+    # The device they play on: `default`, the system's default output;
+    # `null`, the null device, which plays nothing and the same on every
+    # machine; or a device's identifier as the system names it.
+    device: str
+    # The severities whose alerts chime, as they fire and as they resolve.
+    severities: [str]
+    # The peak of the default tones, 0 to 1.
+    volume: f64
+
 # How the dashboard shows what it shows.
 record Dashboard
     # How many past readings a sparkline holds.
@@ -155,6 +173,12 @@ record Config
     # The program run, its alert as JSON on its input, at each alert that
     # fires or resolves; empty for none.
     notify: [str]
+    # The chimes.
+    sound: Sound
+    # The name each alert that fires or resolves is filed under in the
+    # system's own log (the journal, `/dev/log`, macOS's unified log,
+    # Windows' Event Log); "" files none.
+    system_log: str
     # The services, in the order written.
     services: [ServiceSpec]
     # The watched paths.
@@ -176,6 +200,10 @@ function no_sensor() -> SensorSpec
         low: 0.0,
         high: 100.0
     )
+
+# The chimes of a configuration that has none.
+function no_sound() -> Sound
+    return Sound(chimes: "", device: "default", severities: ["critical"], volume: 0.5)
 
 # Whether `c` reads a sensor.
 #
@@ -227,6 +255,8 @@ test "service_named: a service there and one absent"
         export: Export(otlp: "", every: time.nanoseconds(1), gzip: false),
         dashboard: Dashboard(history: 1),
         notify: [],
+        sound: no_sound(),
+        system_log: "",
         services: [spec],
         watches: [],
         sensor: no_sensor(),

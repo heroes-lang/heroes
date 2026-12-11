@@ -1,0 +1,287 @@
+# A name a header of the platform layer declares, supplied by a file that is
+# not the layer's: found in what each link said, and told on the group of
+# the library that defines it (design.md §4.19, §1.12, §4.17; defect 3241;
+# panel 272's R2, the ffi-pragmatist's condition 1, provisional, author
+# ratification pending). Out of `cli/supplied_judged.hero` and
+# `cli/supplied_words.hero` along this seam: the layer's names, judged and
+# told apart from a group's and the runtime's.
+#
+# **A name the layer declares is the layer's**: supplied by any file but a
+# member of the layer's archive and an object of the line's own, the
+# runtime's or a unit's, the link is refused, whoever calls the name and
+# whichever group binds it, and never dropped as one definition either way
+# (`supplied_judged.platform_kept`). Measured on this Mac on the trunk of
+# 2026-12-11: a library of the program's own compiled against
+# `hero_printing.h` reached another library's `hero_printing_last_error`
+# and printed its value at exit 0, and with the layer's member absent a
+# group binding that name did too.
+#
+# Each finding is a marker of `cli/supplied_judged.hero`'s shape whose kind
+# is `declared <header>`, the header the layer declares the name in, so
+# every order and probe that found it is told in one diagnostic per library.
+
+use ast
+use cli/library_groups
+use cli/strings
+use cli/supplied_judged
+use cli/supplied_names
+use cli/supplied_read
+use diag
+use emit/ffi_lookup
+use source
+
+# The kind of a name a header of the platform layer declares, the header,
+# its path in the runtime's folder, written after it (defect 3241).
+constant DECLARED: str
+    "declared "
+
+# Every name `declared` holds, a header of the layer's declaring it, that
+# `supplied` answers from a file that is not the layer's (`the_layers`), as
+# one marker each in the names' order; never a name a marker of `found`
+# names already, which is told there.
+function declared_found(declared: {str: str}, supplied: {str: str}, archive: str, named: [str], found: [str], order: str) -> [str]
+    out: [str] @= []
+    said = names_of(found)
+
+    for name in sort(keys(supplied))
+        header = declared[name]
+
+        if header.is_err() || !said[name].is_err() || the_layers(file: supplied[name].must(), archive: archive)
+            continue
+        file = supplied[name].must()
+        out @ out.push(
+            supplied_judged.marker(
+                kind: DECLARED + header.must(),
+                decl: -1,
+                name: name,
+                file: file,
+                library: library_of(file, named: named),
+                order: order
+            )
+        )
+
+    return out
+
+# The whole probe's duplicates of a name a header of the layer declares, one
+# of whose files is not the layer's: Apple's `-all_load` loads the layer's
+# archive whole, so its member is one side (defect 3241's `dup` row).
+function declared_whole(declared: {str: str}, dups: [supplied_read.Duplicate], archive: str, named: [str], found: [str]) -> [str]
+    out: [str] @= []
+    said = names_of(found)
+
+    for d in dups
+        header = declared[d.name]
+
+        if header.is_err() || !said[d.name].is_err()
+            continue
+        outside: str @= ""
+
+        for file in d.files
+            if outside == "" && !the_layers(file: file, archive: archive)
+                outside @ file
+
+        if outside != ""
+            out @ out.push(
+                supplied_judged.marker(
+                    kind: DECLARED + header.must(),
+                    decl: -1,
+                    name: d.name,
+                    file: d.files.join("|"),
+                    library: library_of(outside, named: named),
+                    order: "whole"
+                )
+            )
+
+    return out
+
+# Whether `file`, as a link named it, is the layer's or the line's own: a
+# member of the layer's archive `archive`, an object the line names itself
+# (the runtime's, a unit's), or the linker's own.
+function the_layers(file: str, archive: str) -> bool
+    if file == "linker synthesized" || supplied_judged.layer_member(file: file, archive: archive) != ""
+        return true
+    plain = supplied_names.archive_of(file)
+    return plain == file && (strings.ends_with(text: file, suffix: ".o") || strings.ends_with(text: file, suffix: ".obj"))
+
+# The library the program names that `file` is, "" for none.
+function library_of(file: str, named: [str]) -> str
+    theirs = supplied_names.naming(file: file, named: named)
+
+    if theirs.len() == 0
+        return ""
+    return theirs[0]
+
+# The names the markers of `found` name, but a declared name's own, whose
+# markers of several orders are told together (`supplied_words`).
+function names_of(found: [str]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for line in found
+        f = supplied_judged.fields(line)
+
+        if f.len() == 7 && !strings.starts_with(text: f[1], prefix: DECLARED)
+            out[f[3]] @ true
+
+    return out
+
+# `found` without the markers of a name `declared` holds: a header of the
+# layer's is no release of a library (`supplied_paired`), and the name is
+# told as the layer's (defect 3241).
+function without_declared(found: [str], declared: {str: str}) -> [str]
+    out: [str] @= []
+
+    for line in found
+        f = supplied_judged.fields(line)
+
+        if f.len() == 7 && !declared[f[3]].is_err()
+            continue
+        out @ out.push(line)
+
+    return out
+
+# The libraries the `declared` markers of `message` name, each told once on
+# its group with every name, header and file its markers carry, in the order
+# the markers first name them.
+function told(message: str, s: source.Source, decls: [ast.Decl], dirs: [str]) -> [diag.Diagnostic]
+    none: [str] = []
+    names: {str: [str]} @= {}
+    files: {str: [str]} @= {}
+    headers: {str: str} @= {}
+    libraries: [str] @= []
+
+    for line in ffi_lookup.lines(text: message)
+        f = supplied_judged.fields(line)
+
+        if f.len() != 7 || !strings.starts_with(text: f[1], prefix: DECLARED)
+            continue
+
+        if names[f[5]].is_err()
+            libraries @ libraries.push(f[5])
+        held = names[f[5]].default(none)
+
+        if !supplied_names.named_in(held, name: f[3])
+            names[f[5]] @ held.push(f[3])
+            headers[f[3]] @ f[1].slice(from: DECLARED.len(), to: f[1].len())
+        files[f[5]] @ files[f[5]].default(none).push(f[4])
+
+    out: [diag.Diagnostic] @= []
+
+    for library in libraries
+        out @ out.push(
+            library_told(
+                s,
+                decls,
+                library: library,
+                names: names[library].default(none),
+                headers: headers,
+                files: files[library].default(none),
+                dirs: dirs
+            )
+        )
+
+    return out
+
+# A library defining names the platform layer declares, told on its group:
+# a name a header of the layer declares is the layer's, so every call of it,
+# the program's, a library's or a member's, would reach that library's;
+# `library` is "" for one the program does not name, told on the program's
+# first declaration.
+function library_told(s: source.Source, decls: [ast.Decl], library: str, names: [str], headers: {str: str}, files: [str], dirs: [str]) -> diag.Diagnostic
+    shown: [str] @= []
+    held: [str] @= []
+
+    for name in sort(names)
+        shown @ shown.push("`" + name + "`")
+        header = "`" + headers[name].default("") + "`"
+
+        if !supplied_names.named_in(held, name: header)
+            held @ held.push(header)
+
+    at = library_groups.group_of(s, decls, library: library)
+    span: ast.Decl @= decls[0]
+    whose: str @= "a library this program does not name"
+
+    if at >= 0
+        span @ decls[at]
+        whose @ "library `" + library + "`, which " + library_groups.module_of(s, decls, at: at) + " links,"
+    calls: str @= "its calls"
+
+    if names.len() > 1
+        calls @ "their calls"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_defined_elsewhere",
+        message: whose + " defines " + shown.join(", ") + ", which the platform layer declares in " + held.join(", ") + ", and a name the layer declares is the layer's alone: " + calls + " would reach " + whose_short(library) + "'s",
+        span: span.span
+    )
+    d.notes @ supplied_names.with_files(notes: d.notes, files: files, dirs: dirs)
+    kept: str @= "them kept to itself (`objcopy --localize-symbol=<name>`"
+    one: str @= "each"
+
+    if names.len() == 1
+        kept @ "its " + shown[0] + " kept to itself (`objcopy --localize-symbol=" + names[0] + "`"
+        one @ shown[0]
+    d.notes @ d.notes.push(
+        "a program holds one definition of " + one + ", the platform layer's: build " + whose_short(library) + " with " + kept + " on Linux, `nmedit -R` on macOS, `-fvisibility=hidden` for a shared library), or link a library that does not define it"
+    )
+    return d
+
+function whose_short(library: str) -> str
+    if library == ""
+        return "that library"
+    return "library `" + library + "`"
+
+## Tests
+
+# Defect 3241 (panel 272's R2): a name no binding holds, which a library of
+# the program's own calls, is refused wherever a file not the layer's
+# supplies it, the layer's member and the line's own objects passing, and
+# told once where a binding's marker tells it already; loaded whole, the
+# layer's member beside the program's library is that library's.
+test "a name the platform layer declares is refused from any file but the layer's (defect 3241)"
+    none: [str] = []
+    archive = "/w/build/layer-0a1b-2c3d.a"
+    swap = "/w/lib/libswap.a(swap.o)"
+    found = [
+        supplied_judged.marker(
+            kind: "bound",
+            decl: 2,
+            name: "hero_printing_last_error",
+            file: swap,
+            library: "swap",
+            order: "written"
+        )
+    ]
+    declared: {str: str} @= {}
+    declared["hero_printing_last_error"] @ "hero_printing.h"
+
+    # Called from a library of the program's own, bound by no group.
+    supplied: {str: str} @= {}
+    supplied["hero_printing_last_error"] @ swap
+    supplied["hero_time_monotonic_ns"] @ archive + "(hero_time.o)"
+    supplied["hero_net_close"] @ "/w/build/tu-1/unit-2.o"
+    declared["hero_time_monotonic_ns"] @ "hero_time.h"
+    declared["hero_net_close"] @ "hero_net.h"
+    got = declared_found(
+        declared: declared,
+        supplied: supplied,
+        archive: archive,
+        named: ["foo", "swap"],
+        found: none,
+        order: "written"
+    )
+    assert got == [supplied_judged.marker(kind: DECLARED + "hero_printing.h", decl: -1, name: "hero_printing_last_error", file: swap, library: "swap", order: "written")]
+    assert declared_found(declared: declared, supplied: supplied, archive: archive, named: ["foo", "swap"], found: found, order: "written").len() == 0
+    supplied["hero_printing_last_error"] @ "/usr/local/lib/libother.so"
+    assert supplied_judged.fields(declared_found(declared: declared, supplied: supplied, archive: archive, named: ["foo"], found: none, order: "written")[0])[5] == ""
+
+    # Loaded whole, the layer's member and the program's library.
+    dups = [supplied_read.Duplicate(name: "hero_printing_last_error", files: [swap, archive + "[15](hero_printing.o)"])]
+    whole = declared_whole(declared, dups: dups, archive: archive, named: ["swap"], found: none)
+    assert whole.len() == 1 && supplied_judged.fields(whole[0])[5] == "swap" && supplied_judged.fields(whole[0])[6] == "whole"
+    layered = [
+        supplied_read.Duplicate(
+            name: "hero_time_monotonic_ns",
+            files: [archive + "(hero_time.o)", "/w/build/runtime-1-2.o"]
+        )
+    ]
+    assert declared_whole(declared, dups: layered, archive: archive, named: ["swap"], found: none).len() == 0
