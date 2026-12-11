@@ -827,14 +827,23 @@ jobs:
       # with GTK 4.18.6 and libxtst6, 2026-11-23: the key press ran, and the
       # desk case skipped by the translucent backdrop's words alone, no state
       # call refused). The `sanitize` run is given
-      # no display, so those two tests skip there with their reason: under
-      # LeakSanitizer a GTK program's exit reads fontconfig's own allocations,
-      # which pango's font cache keeps for the process's life, as leaks (17,433
-      # bytes in 597 allocations, none of the layer's, Linux arm64 under Xvfb,
-      # 2026-11-22), and GTK's icons reach libpng's `setjmp` into a buffer of
-      # the heap it frees, which `runtime/parts/sigjump.c` reads at the next
-      # save point (ASan's heap-use-after-free that day), each a defect of its
-      # own; the `plain` run draws GTK.
+      # no display, so the native tests skip there with their reason, and
+      # stay off it until a sanitized run with a display reads no leak but
+      # fontconfig's (decision 3167, *3a*: then a suppression scoped to
+      # `libfontconfig.so`, whose font cache pango keeps for the process's
+      # life, and the display given back). Run on 2026-12-11 in Debian 13's
+      # arm64 container (GTK 4.18.6, Mesa 25.0.7) under Xvfb and openbox,
+      # `reach_ui --sanitize` with that suppression (653 allocations and
+      # 18,715 bytes a test) ended 46 of its 2,427 tests red, every one a
+      # native test and every one by LeakSanitizer alone, no ASan or UBSan
+      # report: each exit reads Mesa's GLX allocations from the display's
+      # opening as leaks, the same under `GSK_RENDERER=cairo`, and the
+      # clipboard's test the GTask and cancellable each of the layer's
+      # clipboard reads leaves (`hero_ui_gtk.c`, `hero_ui_arm_clipboard_get`,
+      # defect 3240).
+      # libpng's `setjmp` that GTK's icons reach, ASan's heap-use-after-free
+      # of 2026-11-22, was defect 2679, repaired at 0453cb8b6. The `plain`
+      # run draws GTK.
       - name: The part's drivers
         if: ${{ matrix.slice.drivers != '' }}
         shell: bash
