@@ -22,11 +22,12 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build'
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest'
         type: choice
         default: '3013'
         options:
           - '3013'
+          - '3015'
 
 concurrency:
   group: owed-runs-${{ github.ref }}-${{ inputs.task }}
@@ -233,5 +234,127 @@ jobs:
         with:
           name: task-3013-darwin
           path: ${{ runner.temp }}/gt/runs.tsv
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3015, ITEMS 1 AND 2: R26's alternations, Heroes to C to Heroes n deep
+  # on a coroutine's 256 KiB stack, one, two and fifty past the deepest that
+  # runs right, at the four builds (the sanitised two being item 2), on a
+  # native Linux x86-64 machine, where Rosetta's silent end at one past was
+  # the question (`docs/panel/263-reports/r29-runs.md`). The programs were
+  # lost with lane r29measure's scratch and are written again from that
+  # record and the critic's `alt.hero` (`evidence-3015.tar.xz`, its digest
+  # held to `evidence.md`'s): `alt` the critic's alternation of integers,
+  # `altd`, `alta` and `altu` R26's three kept shapes, each crossing by value
+  # each way and C counting every wrong answer. Their stack and the 256 KiB
+  # below it are a file mapped shared (`alt.h`), read after the process has
+  # ended however it ended (`canary_read.c`); every word written below is
+  # named by `llvm-symbolizer` where it lies in the executable. The judge,
+  # the task's: one past, anything but the runtime's own words, or a byte of
+  # the program's below C's stack, is a `blocking` defect naming 2913.
+  alternations:
+    name: Task 3015, R26's alternations past the deepest at ${{ matrix.build }}
+    if: inputs.task == '3015'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ['-O0', '-O2', '--sanitize -O2', '--sanitize -O0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install clang and its symbolizer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm
+          clang --version
+          llvm-symbolizer --version
+
+      - name: The programs out of their archive, its digest held to the record
+        shell: bash
+        run: |
+          set -euo pipefail
+          want=$(sed -nE 's/^- archive: [0-9]+ bytes, sha256 `([0-9a-f]{64})`, task 3015$/\1/p' docs/panel/263-reports/evidence.md)
+          got=$(sha256sum docs/panel/263-reports/evidence-3015.tar.xz | cut -d' ' -f1)
+          test -n "$want" && test "$want" = "$got" \
+            || { echo "::error::evidence-3015.tar.xz is $got and evidence.md records '$want'"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/alt"
+          tar -xJf docs/panel/263-reports/evidence-3015.tar.xz -C "$RUNNER_TEMP/alt"
+          echo "ALT=$RUNNER_TEMP/alt/docs/panel/263-reports/programs/task-3015" >> "$GITHUB_ENV"
+
+      - name: The compiler, the four programs at ${{ matrix.build }} and the canary's reader
+        shell: bash
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          set -euo pipefail
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes --version
+          w=$RUNNER_TEMP/alt/w
+          mkdir -p "$w"
+          clang -O2 -o "$w/canary_read" "$ALT/canary_read.c"
+          for p in alt altd alta altu; do
+            ./heroes build "$ALT/$p.hero" $BUILD -o "$w/$p"
+          done
+
+      # The deepest `n` printing exactly its line at exit 0 with no byte
+      # below, bisected between 1 and 20,000 as lane r29measure's `band.sh`
+      # did; then `n` + 1, + 2 and + 50, each run bounded at 60 s.
+      - name: Each program's deepest, then one, two and fifty past it
+        shell: bash
+        run: |
+          set -uo pipefail
+          w=$RUNNER_TEMP/alt/w
+          cd "$w"
+          mkdir -p readings
+          line_of() { if [ "$1" = alt ]; then echo "depth reached: $2"; else echo "depth reached: $2, wrong: 0"; fi; }
+          one() {
+            rm -f "$w/$1.bin"
+            CO_FILE="$w/$1.bin" CO_N="$2" timeout -k 5 60 "./$1" > "readings/$1-$3.out" 2> "readings/$1-$3.err"
+            echo $? > "readings/$1-$3.exit"
+            ./canary_read "$1.bin" > "readings/$1-$3.below" 2>&1 || true
+          }
+          right() {
+            one "$1" "$2" probe
+            [ "$(cat "readings/$1-probe.exit")" = 0 ] && [ "$(cat "readings/$1-probe.out")" = "$(line_of "$1" "$2")" ] \
+              && grep -q '^below: 0 bytes' "readings/$1-probe.below"
+          }
+          {
+            echo "### Task 3015, R26's alternations at \`${{ matrix.build }}\` on $(uname -m), $(clang --version | head -n 1)"
+            echo
+            echo '| program | deepest | past | exit | below | words below, by K | named | the last line it wrote to stderr |'
+            echo '|---|---|---|---|---|---|---|---|'
+          } > summary.md
+          for p in alt altd alta altu; do
+            lo=0
+            hi=20001
+            while [ $((hi - lo)) -gt 1 ]; do
+              mid=$(((lo + hi) / 2))
+              if right "$p" "$mid"; then lo=$mid; else hi=$mid; fi
+            done
+            for past in 1 2 50; do
+              n=$((lo + past))
+              one "$p" "$n" "past$past"
+              grep -oE 'exe\+0x[0-9a-f]+' "readings/$p-past$past.below" | sed 's/^exe+//' | sort -u \
+                | while read -r at; do printf '%s ' "$at"; llvm-symbolizer --obj="./$p" "$at" | head -n 2 | tr '\n' ' '; echo; done \
+                > "readings/$p-past$past.named"
+              below=$(sed -nE 's/^below: ([0-9]+) bytes.*/\1/p' "readings/$p-past$past.below")
+              words=$(sed -nE 's/^word (K=[0-9]+ 0x[0-9a-f]+).*/\1/p' "readings/$p-past$past.below" | head -n 4 | tr '\n' ' ')
+              named=$(cut -d' ' -f2 "readings/$p-past$past.named" | head -n 4 | tr '\n' ' ')
+              last=$(tail -n 1 "readings/$p-past$past.err" | head -c 200 | tr '|' '/')
+              echo "| $p | $lo | +$past | $(cat "readings/$p-past$past.exit") | ${below:-unread} | $words | $named | $last |" >> summary.md
+            done
+          done
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat summary.md
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3015-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/alt/w/readings/
           if-no-files-found: warn
           retention-days: 90

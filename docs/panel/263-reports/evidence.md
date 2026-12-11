@@ -43,3 +43,20 @@ word for word, which rebuilt by the rule that made them, and which are lost). Th
 
 - archive: 2564 bytes, sha256 `59acc4ddabf1b790d04f5c84c3134c055ddcf7d7af6066c749cb2682838815b2`, 8 files
   (`xe`, `hmc`, `hjc`, `csy`, each a `.hero` and its header)
+
+## Task 3015's alternations, written again 2026-12-11 (added by lane c-ci of round 274)
+
+Lane r29measure's `alt`, `altd`, `alta` and `altu` (`r29-runs.md`'s item 1) were lost with that lane's scratch, so
+task 3015's items 1 and 2 are run on programs written again from `r29-runs.md:26-28` and the critic's `alt.hero` and
+`co.h` (`evidence-fourth.tar.xz`, `programs/critic/fourth/p/alt/`): `alt.hero` the critic's alternation of integers
+as it was, the other three R26's kept shapes, `D2`, `A16` and `U8`, each crossing by value each way and C counting
+every wrong answer; `alt.h` their C, the coroutine's 256 KiB stack and the 256 KiB below it a file mapped shared,
+since defect 3178 refuses the critic's `raise` and `abort` defined in a header of the program's own; and
+`canary_read.c`, which reads that file after the process has ended. They are kept whole in `evidence-3015.tar.xz`
+beside this file, its path inside the archive `docs/panel/263-reports/programs/task-3015/`, and run by
+`.github/workflows/owed-runs.yml`'s `alternations` job, which holds the archive to the digest below:
+`tar -xJf docs/panel/263-reports/evidence-3015.tar.xz` from the repository's root.
+
+- archive: 4112 bytes, sha256 `038ddb430b820a7590c85c71516cba7508a29c3ea6c2bfda0cb57d69d4df8d61`, task 3015
+- 6 files, every one read as text by `file -b`: `alt.h`, `alt.hero`, `alta.hero`, `altd.hero`, `altu.hero`,
+  `canary_read.c`
