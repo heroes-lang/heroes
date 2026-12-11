@@ -238,7 +238,12 @@ function shown_names(names: [str]) -> str
 function judged(s: Setting, want: expectation.Expectation, level: str, ran: shell.Run, dir: str, c: str) -> Judged
     none: [str] = []
     blocks = msan_report.told(ran.err)
-    held = expectation.for_level(want, optimised: level == "-O2")
+
+    # Its binary runs alone and tells an address where `heroes run` tells a
+    # `.hero` line, so a case's `!called from:` wheres are held by their
+    # functions alone here, as the `run` form holds its own binary
+    # (`expectation.for_run`, defect 3250).
+    held = expectation.for_run(expectation.for_level(want, optimised: level == "-O2"), lines: false)
 
     if blocks.len() == 0
         wrong = expectation.unmet(held, out: ran.out, err: ran.err, code: ran.code)
@@ -358,12 +363,17 @@ function calls_inlined(held: expectation.Expectation, ran: shell.Run) -> str?
         sanitizer: held.sanitizer,
         place: held.place,
         calls: none,
+        wheres: none,
+        lines_asked: held.lines_asked,
         optimised: held.optimised
     )
 
     if !expectation.unmet(without, out: ran.out, err: ran.err, code: ran.code).is_err()
         return fail(code: "other", msg: "the run is otherwise than its expectation beyond its calls")
-    told = expectation.told_calls(ran.err)
+    told: [str] @= []
+
+    for line in expectation.told_lines(ran.err)
+        told @ told.push(expectation.told_call(line))
 
     if told.len() == 0 || told[told.len() - 1] != held.calls[held.calls.len() - 1] || !in_order(part: told, whole: held.calls)
         return fail(code: "calls", msg: "the calls told are not the declared ones in their order")
