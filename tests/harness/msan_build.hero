@@ -140,11 +140,22 @@ function runtime_object(scratch: str, words: [str], runtime: str, object: str) -
     return ok()
 
 # A program's C, `c`, compiled and linked under the sanitizer with a level's
-# `words` and the runtime's object at that level, into `binary`, its headers
-# found beside its source as the build finds them, `dir`.
+# `words`, the words its own text asks (`unwind_words`), and the runtime's
+# object at that level, into `binary`, its headers found beside its source as
+# the build finds them, `dir`, and then in each package placed beside it
+# (`package_roots`).
 function program(scratch: str, words: [str], runtime: str, object: str, dir: str, c: str, binary: str) -> shell.Run?
     line: [str] @= sanitized(words)
-    line @ line.push("-I").push(runtime).push("-I").push(dir).push(c).push(object).push("-o").push(binary)
+
+    for word in unwind_words(read_file(c)?)
+        line @ line.push(word)
+
+    line @ line.push("-I").push(runtime).push("-I").push(dir)
+
+    for root in package_roots(scratch: scratch, dir: dir)?
+        line @ line.push("-I").push(root)
+
+    line @ line.push(c).push(object).push("-o").push(binary)
     return shell.run_bounded(
         scratch: scratch,
         program: "clang",
@@ -153,6 +164,44 @@ function program(scratch: str, words: [str], runtime: str, object: str, dir: str
         bytes: 0,
         stdin_path: ""
     )
+
+# **The roots of the packages a program's folder holds placed**, each
+# `heroes.packages/<name>@<version>-<hash>/` under `dir`, in the order of their
+# names: `--emit-c`'s one file reads a fetched package's headers beside the
+# program's, and the compiler compiles it with each package's root searched
+# after the program's places (`compiler/cli/package_units.hero`'s
+# `with_roots`, defect 2351). Without them the leg's clang found no header of
+# a package, seven cases of `run/` in Linux arm64 on 2026-12-11 (`'pk.h' file
+# not found`). None where the folder holds no `heroes.packages/`.
+function package_roots(scratch: str, dir: str) -> [str]?
+    placed = dir + "/heroes.packages"
+    none: [str] = []
+
+    if !shell.exists(placed)
+        return ok(none)
+    return ok(sort(shell.list_directories(scratch: scratch, dir: placed)?))
+
+# **The line a unit of a program that unwinds holds**, the compiler's
+# `UNIT_MARK` (`compiler/emit/unwind_scope.hero`, panel 258's R2), on a line
+# of its own. `heroes build` compiles such a unit `-fexceptions`
+# (`compiler/cli/flags.hero`'s `unwind_words`), so a C jump's unwind runs the
+# cleanups of the frames it leaves, and the level's words this leg reads off a
+# program of one line hold no such word. Without it four cases of `run/`, a C
+# jump over callbacks among them, leaked through this route in Linux arm64 on
+# 2026-12-11 with and without the sanitizer, fixedbugs-2924's `blocks still
+# live: 11000` where `heroes build` reads 0, and the same on this Mac. A copy
+# of the compiler's line, a premise about it, which the test below holds to
+# `compiler/emit/unwind_scope.hero` and to an emission the compiler wrote.
+constant UNWIND_MARK: str
+    "/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */"
+
+# The words a unit's own `text` asks besides the level's, by the compiler's
+# rule: `-fexceptions` where it holds `UNWIND_MARK` on a line of its own.
+function unwind_words(text: str) -> [str]
+    if strings.contains(s: text, substr: "\n" + UNWIND_MARK + "\n")
+        return ["-fexceptions"]
+    none: [str] = []
+    return none
 
 # The names a refused link leaves undefined, each once, in the linker's
 # order: GNU ld's and lld's `undefined reference to `name'` and `undefined
@@ -232,4 +281,42 @@ test "level_words: the compiler's own words at a level, read from its link line"
     for word in got
         assert !strings.has_suffix(s: word, suffix: ".o")
 
+    assert !shell.remove_tree(scratch).is_err()
+
+test "package_roots: each package placed beside the program, in the order of their names, and none where none is placed"
+    scratch = shell.own_scratch()
+    dir = scratch + "/p.case"
+    assert !shell.mkdir_all(dir + "/heroes.packages/pt@1.0.0-a3ae65015eed2dcb").is_err()
+    assert !shell.mkdir_all(dir + "/heroes.packages/pk@1.0.0-4f65960fab6e5f3d").is_err()
+    got = package_roots(scratch: scratch, dir: dir).must()
+    assert got.len() == 2
+    assert strings.has_suffix(s: got[0], suffix: "/heroes.packages/pk@1.0.0-4f65960fab6e5f3d")
+    assert strings.has_suffix(s: got[1], suffix: "/heroes.packages/pt@1.0.0-a3ae65015eed2dcb")
+    assert !shell.mkdir_all(scratch + "/alone").is_err()
+    assert package_roots(scratch: scratch, dir: scratch + "/alone").must().len() == 0
+    assert !shell.remove_tree(scratch).is_err()
+
+# The compiler's own line, read where it stands and in the C it writes for a
+# program that unwinds (fixedbugs-2924's, a C jump over callbacks): the leg
+# asks `-fexceptions` of that C, and nothing of a C without the line or with
+# its words inside another line.
+test "unwind_words: the compiler's mark asks -fexceptions on a line of its own, and nothing elsewhere"
+    source = read_file("compiler/emit/unwind_scope.hero").must()
+    assert strings.contains(s: source, substr: "constant UNIT_MARK: str\n    \"" + UNWIND_MARK + "\"\n")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    jumps = "tests/golden/run/fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns.hero"
+    c = scratch + "/jumps.c"
+    ran = shell.run_bounded(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", jumps, "--emit-c", "-o", c],
+        seconds: 120,
+        bytes: 0,
+        stdin_path: ""
+    ).must()
+    assert ran.code == 0
+    assert unwind_words(read_file(c).must()) == ["-fexceptions"]
+    assert unwind_words("int x;\n").len() == 0
+    assert unwind_words("static const char *s = \"" + UNWIND_MARK + "\";\n").len() == 0
     assert !shell.remove_tree(scratch).is_err()
