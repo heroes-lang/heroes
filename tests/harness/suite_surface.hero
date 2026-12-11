@@ -854,6 +854,24 @@ function ffi_probes() -> [probe.Probe]
         row(name: "a constant a module walked first rewrites with its macro is refused by --emit-c at the binding, as in the other order (defect 2369)", argv: "build tests/golden/surface-fixtures/onefile2369const/main.hero --emit-c", code: 1).err_has("error[ffi_one_file]").err_has("`LIMIT`, which this group binds, is not what this module's own unit makes of it").err_has("`onefile-seven.h`").err_has(
             "onefile2369const/mlimit.hero:4:14"
         ).out_empty()
+        row(name: "two modules' headers each holding a `static int64_t n;` are built by run, an object in each unit (defect 3249)", argv: "run tests/golden/surface-fixtures/onefile3249/main.hero", code: 0).out_is(
+            "1\n10\n2\n20\n"
+        )
+        row(name: "and refused by --emit-c, whose one file made the two one object and printed 1, 11, 12 and 22 at exit 0 (defect 3249)", argv: "build tests/golden/surface-fixtures/onefile3249/main.hero --emit-c", code: 1).err_has("error[ffi_one_file]").err_has("in it `n`, which a header this module reads declares, is one with the `n` the headers other modules' groups name declare beside it, `onefile3249-tens.h`").err_has("a tentative `static n;` beside another without a word").err_has(
+            "onefile3249/main.hero:8:8"
+        ).out_empty()
+        row(name: "a module's `static int64_t n;` beside another module's header's `static int64_t n = 5;`, which no code reaches, is built by run (defect 3249)", argv: "run tests/golden/surface-fixtures/onefile3249init/main.hero", code: 0).out_is(
+            "1\n7\n2\n"
+        )
+        row(name: "and refused by --emit-c, whose one file gave the first module's counter the other's 5 and printed 6, 7 and 7 at exit 0 (defect 3249)", argv: "build tests/golden/surface-fixtures/onefile3249init/main.hero --emit-c", code: 1).err_has("error[ffi_one_file]").err_has("in it `n`, which a header this module reads declares").err_has("`onefile3249init-seven.h`").err_has(
+            "onefile3249init/main.hero:8:8"
+        ).out_empty()
+        row(name: "a header's block-scope `extern int rand(void);` beside another module's header's `static int rand(void)` is built by run, the C library's `rand` in its unit (defect 3249)", argv: "run tests/golden/surface-fixtures/onefile3249extern/main.hero", code: 0).out_is(
+            "-4\n1\n"
+        )
+        row(name: "and refused by --emit-c at the module reading it with external linkage, whose one file called the other header's and printed -4 and 0 at exit 0 (defect 3249)", argv: "build tests/golden/surface-fixtures/onefile3249extern/main.hero --emit-c", code: 1).err_has("error[ffi_one_file]").err_has("in it `rand`, which a header this module reads declares").err_has("`onefile3249extern-own.h`").err_has("is declared `extern` and never `static`").err_has(
+            "onefile3249extern/drawn.hero:2:8"
+        ).out_empty()
         row(name: "a missing link is the author's error", argv: "build tests/golden/fixedbugs/ffi-missing-link.hero", code: 1).may_skip().err_has("error[ffi_missing_link]").err_has("ffi-missing-link.hero:").err_has("link \"<library>\"").err_lacks("internal error").err_lacks(
             "build/"
         )
@@ -2317,7 +2335,11 @@ test "the tables are what this module is, so they are counted"
     # pastes the name it declares, beside the platform's library, refused
     # with the header read where the macro was expanded, and built with
     # both halves named, `paired2448/pasted/`.
-    assert ffi_probes().len() == 43
+    # 43 -> 49 on 2026-12-11, defect 3249 (lane r-3249): three programs
+    # whose one file joined two headers' names of internal linkage, each
+    # built by `run` and refused by `--emit-c`, `onefile3249/`, `init` and
+    # `extern`.
+    assert ffi_probes().len() == 49
 
     # 33 -> 35 on 2026-09-03, M-robustness-guards step 2: `qualifyptr`'s two
     # rows — the program whose `certain` fix reproduced itself, now a guess,

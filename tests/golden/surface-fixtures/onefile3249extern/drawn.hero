@@ -1,0 +1,7 @@
+# Defect 3249: the module whose header reaches the C library's `rand`.
+extern "onefile3249extern-drawn.h"  #~ ffi_one_file
+    function drawn_rand() -> i64
+
+# 1 where the C library's `rand` answers at or above zero, as it always does.
+function at_least_zero() -> i64
+    return drawn_rand()
