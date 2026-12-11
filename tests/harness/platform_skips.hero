@@ -323,6 +323,14 @@ function windows() -> [Skip]
             name: "fixedbugs-3242-a-folder-c-include-path-names-holds-a-header-a-platform-layer-member-reads",
             why: TERMIOS_IS_POSIXS
         )
+        Skip(
+            name: "fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole",
+            why: CALLBACK_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3244-a-packages-function-exhausting-the-stack-is-named-whole",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1974,7 +1982,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 36
+    assert windows().len() == 38
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2037,6 +2045,12 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # members of the layer read on the POSIX platforms alone (defect 3242).
     for one in windows().slice(from: 34, to: 36)
         assert shell.exists("tests/golden/unsupported/" + one.name + ".case/main.hero")
+
+    # Defect 3244's two package functions whose frame runs the stack out,
+    # one through a callback, pinned by the name Windows' guard does not
+    # say (the box, 2026-12-11, at -O0).
+    for one in windows().slice(from: 36, to: 38)
+        assert shell.exists("tests/golden/run/" + one.name + ".case/main.hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).
