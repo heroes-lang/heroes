@@ -4,7 +4,9 @@
 # Two headers each hold their own `static int64_t n;`, each named by one
 # module: two declarations, one copy each, a correct program. Two units hold
 # an object named `n`, so a refusal keyed by the name would refuse it; the
-# refusal is keyed by the declaration.
+# refusal is keyed by the declaration. Its one file, where C makes the two
+# one object, is refused by `--emit-c` since defect 3249
+# (`surface-fixtures/onefile3249/`), so no emission of it is blessed.
 use b
 
 extern "fixedbugs-3175-a.h"
