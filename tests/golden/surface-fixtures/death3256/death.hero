@@ -1,0 +1,20 @@
+# Defect 3256, 2026-12-11: `heroes test` said `FAIL "<title>"` alone however
+# a test's process ended, so a test that died of a fault, one that chose a
+# status and one the runtime stopped read the same. The line now says how
+# the first two ended, after the title, and the abort's stays as it was, its
+# report on stderr being its message.
+
+extern "death.h"
+    function death3256_fault()
+
+test "faults"
+    death3256_fault()
+
+test "exits 77"
+    exit(code: 77)
+
+test "aborts"
+    assert 1 == 2
+
+function main()
+    print(1)

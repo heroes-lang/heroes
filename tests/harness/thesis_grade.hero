@@ -5,9 +5,13 @@
 #
 # **The outcomes, three classes of failure and the rest.** Refused at compile
 # time: `compile_error`, with the codes `check --json` names. Failed loudly at
-# run time: `abort`, status 134 with `panic:` on stderr, what the user of a
-# permissive language reads when the program runs; `crash`, any other status
-# of 128 and above; `timeout`, the bound reached, 124. **Silent**: `compiled_wrong`,
+# run time: `abort`, the runtime's own stop, what the user of a permissive
+# language reads when the program runs: a report on stderr that names no
+# death of another's and abort's status, 134 (0xC0000409 on Windows), held so
+# since defect 3255 (`stop_status.own_stop`), where until then any status of
+# 128 and above with `panic:` on stderr was one, words said before a fault
+# among them; `crash`, any other status of 128 and above; `timeout`, the bound
+# reached, 124. **Silent**: `compiled_wrong`,
 # exit 0 with another output than the case's, the bucket issue 35 asked for by
 # name, and the one the thesis is measured on. And the rest, outside the
 # denominator and counted: `no_program`, no fenced block in the answer;
@@ -42,6 +46,7 @@ use expectation
 use json_fields
 use json_read
 use shell
+use stop_status
 use strings
 use thesis_packages
 use thesis_sandbox
@@ -303,7 +308,7 @@ function run_case(scratch: str, sandbox: thesis_sandbox.Sandbox, task: thesis_ta
         )
 
     if ran.code >= 128
-        if strings.contains(s: ran.err, substr: "panic:")
+        if stop_status.own_stop(err: ran.err, code: ran.code)
             return ok(
                 Graded(
                     outcome: "abort",
@@ -709,3 +714,56 @@ test "fixedbugs: a grading child holding a sixth HEROES_*_KEY runs no program, a
         s: ran.err,
         substr: "HEROES_ANOTHER_SUITE_KEY and HEROES_SIXTH_SUITE_KEY are set in this process's environment"
     )
+
+# DEFECT 3255 in the grader (2026-12-11): `abort` was any status of 128 and
+# above with `panic:` on stderr, so a program that said a stop's words and
+# then died of a fault graded as the runtime's own stop, the loud failure the
+# thesis counts, where it was a crash. An answer's `extern` is refused, so
+# the program is built here, outside the grader, from C that says the words
+# and then writes into a page of no access, and run by `run_case` inside the
+# sandbox; its control says the same words and calls `abort()`, ending at the
+# stop's status, and grades `abort`.
+test "fixedbugs: a program that says a stop's words and then faults grades crash, and one that then aborts abort (defect 3255)"
+    if thesis_sandbox.unrunnable() != ""
+        print("SKIP thesis_grade: " + thesis_sandbox.unrunnable())
+        return
+
+    scratch = shell.own_scratch()
+    compiler = shell.some_compiler().must()
+    task = counting_task(scratch + "/task").must()
+    here = absolute(scratch: scratch, path: scratch).must()
+    outcomes: [str] @= []
+
+    for name in ["said_then_faulted", "said_then_aborted"]
+        dir = here + "/" + name
+        assert !shell.mkdir_all(dir).is_err()
+        assert !write_file(path: dir + "/w3255.h", text: SAID_THEN_H).is_err()
+        program = "extern \"w3255.h\"\n    function " + name + "()\n\nfunction main()\n    " + name + "()\n"
+        assert !write_file(path: dir + "/" + name + ".hero", text: program).is_err()
+        binary = dir + "/" + name + shell.exe_suffix()
+        built = shell.run(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "build", dir + "/" + name + ".hero", "-o", binary]
+        ).must()
+        assert built.code == 0
+        sandbox = thesis_sandbox.prepared(scratch: dir, binary: binary).must()
+        verdict = run_case(
+            scratch: dir,
+            sandbox: sandbox,
+            task: task,
+            one: task.cases[0],
+            seconds: 10,
+            bytes: 1048576
+        ).must()
+        assert strings.contains(s: verdict.message, substr: "panic: integer overflow")
+        outcomes @ outcomes.push(verdict.outcome)
+
+    assert outcomes == ["crash", "abort"]
+    assert !shell.remove_tree(scratch).is_err()
+
+# C that says a stop's words on stderr and then faults on a page of no access,
+# or calls `abort()`: the shape of defect 3252's handler, which faulted after
+# its words, and its control.
+constant SAID_THEN_H: str
+    "#include <stdio.h>\n#include <stdlib.h>\n#include <sys/mman.h>\nstatic inline void w3255_said(void) { fputs(\"panic: integer overflow\\n\", stderr); fflush(stderr); }\nstatic inline void said_then_faulted(void) { w3255_said(); *(volatile int *)mmap(NULL, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0) = 1; }\nstatic inline void said_then_aborted(void) { w3255_said(); abort(); }\n"
