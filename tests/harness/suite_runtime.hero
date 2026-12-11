@@ -1508,9 +1508,12 @@ constant LEAST_APPLE_MEMBERS: i64
 # the same day** over round 274's tree, once task 2593 read the ODBC and
 # keyring members' slots and their finds from one list each, which clang
 # writes as one line each, the walk the same (the script's count again: 53,305
-# before, 53,238 after).
+# before, 53,238 after). **53,192 the same day**, once task 3246 read the
+# ODBC, keyring and OpenSSL members' numbers from one list each, read by this
+# rule itself over round 274's tree at `e53ac2cc7` with the task applied, and
+# by the script, 53,243 before and 53,192 after.
 constant LEAST_DARWIN_LINES: i64
-    53238
+    53192
 
 function keep_layer(@r: report.Report, sources: [str])
     wrong: [str] @= []

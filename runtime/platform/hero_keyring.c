@@ -1102,24 +1102,6 @@ int64_t hero_keyring_accounts(const char *service, void *buffer, uint64_t count)
 #define HERO_KEYRING_GERROR hero_keyring_gerror
 #include "hero_keyring_libsecret.h"
 
-/* libsecret's numbers this arm reads, as its headers name them. */
-#define HERO_SECRET_SCHEMA_DONT_MATCH_NAME 2
-#define HERO_SECRET_SCHEMA_ATTRIBUTE_STRING 0
-#define HERO_SECRET_ERROR_IS_LOCKED 2
-/* GIO's numbers, each read from `gio/gioenums.h` by a program compiled
- * against it in the container, 2026-11-18. */
-#define HERO_G_BUS_TYPE_SESSION 2
-#define HERO_G_DBUS_CALL_FLAGS_NONE 0
-#define HERO_G_DBUS_ERROR_SERVICE_UNKNOWN 2
-#define HERO_G_DBUS_ERROR_NAME_HAS_NO_OWNER 3
-#define HERO_G_DBUS_ERROR_ACCESS_DENIED 9
-#define HERO_G_DBUS_ERROR_AUTH_FAILED 10
-#define HERO_G_DBUS_ERROR_NO_SERVER 11
-#define HERO_G_DBUS_ERROR_UNKNOWN_METHOD 19
-#define HERO_G_DBUS_ERROR_UNKNOWN_OBJECT 41
-#define HERO_G_IO_ERROR_PERMISSION_DENIED 14
-#define HERO_G_IO_ERROR_CANCELLED 19
-
 /* The Secret Service's names on the bus (freedesktop.org's Secret Service
  * API). */
 #define HERO_SECRETS_NAME "org.freedesktop.secrets"

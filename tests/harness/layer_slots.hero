@@ -1,7 +1,8 @@
 # Rule 10 of the runtime suite (`suite_runtime.hero`): the slots a member of
 # the platform layer fills with `dlsym` from a library it opens at run time,
-# held to that library's own header (task 2593, in panel 266's R1 shape, which
-# rule 6 holds for CUPS).
+# and the numbers and records it copies from that library by hand, held to
+# the library's own header (tasks 2593 and 3246, in panel 266's R1 shape,
+# which rule 6 holds for CUPS).
 #
 # **WHY IT IS A CHECK.** A member that opens a library with `dlopen` binds no
 # header: it spells each function's type by hand in a slot, and a slot typed
@@ -12,6 +13,10 @@
 # own, which the member reads with the library's pointers as `void` and a
 # check unit under `tests/runtime/` reads with the library's own types,
 # asserting every slot to `__typeof__(&function)`: the check units below.
+# A number the member passes is the same wrong value at the same boundary,
+# so each is one entry `X(name, value)` of a list in the same header, the
+# member reading `HERO_<name>` and the check unit holding it equal to the
+# library's `<name>`; and a record laid out by hand is held field for field.
 #
 # **WHERE**: each unit is the Linux legs' to judge, the members' arms that
 # open these libraries being compiled there alone (`!_WIN32 &&
@@ -131,12 +136,13 @@ function keep_slots(@r: report.Report, scratch: str, runtime: str)
         report.keep_failure(@r, label: "runtime/slots", detail: refused(unit, err: ran.must().err))
 
 # What a refused unit says: a leg missing the library's header told as that,
-# with the package that carries it; any other refusal a slot of the member
-# that is not the library's type, clang's words beneath.
+# with the package that carries it; any other refusal a slot, a number or a
+# record of the member that is not the library's, clang's words beneath
+# naming which.
 function refused(unit: Unit, err: str) -> str
     if strings.contains(s: err, substr: "file not found")
         return "  this machine has no header for " + unit.check + " to read, so `" + unit.member + "`'s slots are judged by nothing here (task 2593: red, never a skip); install it, `" + unit.package + "` on Debian and Ubuntu. Clang said:\n" + err
-    return "  `" + unit.member + "` holds a slot that is not its library's type, and would call the library with it (task 2593). Clang said:\n" + err
+    return "  `" + unit.member + "` holds a slot, a number or a record that is not its library's, and would hand the library a wrong one (tasks 2593 and 3246). Clang said:\n" + err
 
 # What a unit whose headers `pkg-config` places says where `pkg-config` does
 # not know them: the same red as a missing header, with its package.
@@ -173,7 +179,7 @@ test "a missing header is told with its package, any other refusal as a slot the
         unit,
         err: "error: static assertion failed due to requirement '...': hero_crypto.c's slot for EVP_PKEY_is_a is not OpenSSL's type\n"
     )
-    assert strings.contains(s: wrong, substr: "holds a slot that is not its library's type")
+    assert strings.contains(s: wrong, substr: "holds a slot, a number or a record that is not its library's")
     assert units().len() == 4
 
 test "a unit whose headers pkg-config places is red with its package where pkg-config does not know them"
@@ -182,3 +188,16 @@ test "a unit whose headers pkg-config places is red with its package where pkg-c
     told = unplaced(unit, err: "Package libsecret-1 was not found in the pkg-config search path.\n")
     assert strings.contains(s: told, substr: "`libsecret-1-dev` on Debian and Ubuntu")
     assert strings.contains(s: told, substr: "`runtime/platform/hero_keyring.c`'s slots are judged by nothing here")
+
+test "every column type hero_odbc.h gives a program is held in ODBC's check unit"
+    header = read_file(path: "runtime/hero_odbc.h").must()
+    check = read_file(path: "tests/runtime/hero_odbc_sql.c").must()
+    named: [str] @= []
+
+    for line in strings.lines(header)
+        if strings.has_prefix(s: line, prefix: "#define HERO_ODBC_TYPE_")
+            name = strings.words(strings.without_prefix(text: line, prefix: "#define HERO_ODBC_TYPE_"))[0]
+            named @ named.push(name)
+            assert strings.contains(s: check, substr: "HERO_ODBC_COLUMN_HELD(" + name + ")\n")
+
+    assert named.len() >= 26

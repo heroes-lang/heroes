@@ -11,8 +11,10 @@
  * libsecret-1`'s words, on every Linux leg, where the member's Linux arm is
  * compiled. Each slot's type must be `__typeof__(&function)` under the
  * library's declaration, the list the loader reads being the list held here,
- * so neither names a function the other does not; and each record must be the
- * library's, its size, its alignment and every field's offset and type. WHERE
+ * so neither names a function the other does not; each record must be the
+ * library's, its size, its alignment and every field's offset and type; and
+ * each number `HERO_<name>` must equal libsecret's or GIO's `<name>` (task
+ * 3246). WHERE
  * LIBSECRET'S HEADER IS MISSING THIS FILE DOES NOT COMPILE, and the suite is
  * red there, never a skip.
  */
@@ -70,3 +72,6 @@ HERO_KEYRING_FIELD(hero_keyring_schema, SecretSchema, reserved4)
 HERO_KEYRING_FIELD(hero_keyring_schema, SecretSchema, reserved5)
 HERO_KEYRING_FIELD(hero_keyring_schema, SecretSchema, reserved6)
 HERO_KEYRING_FIELD(hero_keyring_schema, SecretSchema, reserved7)
+
+#define HERO_KEYRING_NUMBER_HELD(name, value) _Static_assert(HERO_##name == name, "hero_keyring_libsecret.h's " #name " is not its library's");
+HERO_KEYRING_NUMBERS(HERO_KEYRING_NUMBER_HELD)

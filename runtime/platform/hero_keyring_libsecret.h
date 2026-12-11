@@ -19,8 +19,9 @@
  * none. So the types are held where the project judges its own code:
  * `tests/runtime/hero_keyring_libsecret.c`, which the net's `runtime` suite
  * compiles on every Linux leg against libsecret's headers, GLib's beneath
- * them, every slot asserted to `__typeof__(&function)` and each record field
- * for field, its offset and its type.
+ * them, every slot asserted to `__typeof__(&function)`, each record field
+ * for field, its offset and its type, and each number to the library's own
+ * (task 3246).
  *
  * HOW THE TWO READERS SPELL ONE LIST. Each entry of `HERO_KEYRING_FUNCTIONS`
  * is `X(slot, function, returns, parameters)`, the library's types written
@@ -100,5 +101,29 @@ typedef struct hero_keyring_libsecret {
     HERO_KEYRING_FUNCTIONS(HERO_KEYRING_SLOT)
 } hero_keyring_libsecret;
 #undef HERO_KEYRING_SLOT
+
+/* libsecret's and GIO's numbers the arm passes and reads, each `X(name,
+ * value)` with the library's own name: the member reads `HERO_<name>`, an
+ * enumeration constant of `value` made below, and the check holds it equal
+ * to the library's `<name>`. */
+#define HERO_KEYRING_NUMBERS(X)                                                                                         \
+    X(SECRET_SCHEMA_DONT_MATCH_NAME, 2)                                                                                 \
+    X(SECRET_SCHEMA_ATTRIBUTE_STRING, 0)                                                                                \
+    X(SECRET_ERROR_IS_LOCKED, 2)                                                                                        \
+    X(G_BUS_TYPE_SESSION, 2)                                                                                            \
+    X(G_DBUS_CALL_FLAGS_NONE, 0)                                                                                        \
+    X(G_DBUS_ERROR_SERVICE_UNKNOWN, 2)                                                                                  \
+    X(G_DBUS_ERROR_NAME_HAS_NO_OWNER, 3)                                                                                \
+    X(G_DBUS_ERROR_ACCESS_DENIED, 9)                                                                                    \
+    X(G_DBUS_ERROR_AUTH_FAILED, 10)                                                                                     \
+    X(G_DBUS_ERROR_NO_SERVER, 11)                                                                                       \
+    X(G_DBUS_ERROR_UNKNOWN_METHOD, 19)                                                                                  \
+    X(G_DBUS_ERROR_UNKNOWN_OBJECT, 41)                                                                                  \
+    X(G_IO_ERROR_PERMISSION_DENIED, 14)                                                                                 \
+    X(G_IO_ERROR_CANCELLED, 19)
+
+#define HERO_KEYRING_NUMBER(name, value) HERO_##name = value,
+enum { HERO_KEYRING_NUMBERS(HERO_KEYRING_NUMBER) };
+#undef HERO_KEYRING_NUMBER
 
 #endif

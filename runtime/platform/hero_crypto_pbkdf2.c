@@ -278,9 +278,11 @@ static bool hero_pbkdf2_arm_derive(int64_t digest, const unsigned char *password
  * `<openssl/evp.h>` would stop every build on a machine without OpenSSL's
  * headers, and one linked `-lcrypto` every program on one without the
  * library. The functions below are declared with OpenSSL 3's own signatures
- * (its ABI is kept across 3.x under `libcrypto.so.3`), none deprecated, and
- * found by `dlsym` once; one missing is the library missing, and then every
- * call answers `HERO_CRYPTO_PBKDF2_UNSUPPORTED`.
+ * (its ABI is kept across 3.x under `libcrypto.so.3`), none deprecated (held
+ * so by `tests/runtime/hero_crypto_pbkdf2_openssl.c`, which reads OpenSSL's
+ * headers under `OPENSSL_NO_DEPRECATED`), and found by `dlsym` once; one
+ * missing is the library missing, and then every call answers
+ * `HERO_CRYPTO_PBKDF2_UNSUPPORTED`.
  * ========================================================================== */
 #if !defined(_WIN32) && !defined(__APPLE__)
 

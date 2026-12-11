@@ -7,8 +7,8 @@
  * platform/hero_crypto_openssl.h — the functions of OpenSSL 3's libcrypto
  * that `hero_crypto.c`'s Linux arm finds with `dlsym`, one list read by the
  * member, which loads them, and by the check that holds them to OpenSSL's
- * own headers (task 2593, in panel 266's R1 shape, as `hero_printing_cups.h`
- * holds CUPS's).
+ * own headers, and the numbers the arm passes, held the same way (tasks 2593
+ * and 3246, in panel 266's R1 shape, as `hero_printing_cups.h` holds CUPS's).
  *
  * A HEADER OF THE MEMBER ALONE: no Heroes group names it, and no header a
  * group names includes it.
@@ -92,5 +92,21 @@ typedef struct hero_crypto_openssl {
     HERO_CRYPTO_FUNCTIONS(HERO_CRYPTO_SLOT)
 } hero_crypto_openssl;
 #undef HERO_CRYPTO_SLOT
+
+/* OpenSSL's numbers the arm passes, each `X(name, value)` with OpenSSL's own
+ * name: the member reads `HERO_<name>`, an enumeration constant of `value`
+ * made below, and the check holds it equal to OpenSSL's `<name>`. */
+#define HERO_CRYPTO_NUMBERS(X)                                                                                          \
+    X(EVP_CTRL_AEAD_SET_IVLEN, 0x9)                                                                                     \
+    X(EVP_CTRL_AEAD_GET_TAG, 0x10)                                                                                      \
+    X(EVP_CTRL_AEAD_SET_TAG, 0x11)                                                                                      \
+    X(RSA_PKCS1_PADDING, 1)                                                                                             \
+    X(RSA_PKCS1_OAEP_PADDING, 4)                                                                                        \
+    X(RSA_PKCS1_PSS_PADDING, 6)                                                                                         \
+    X(RSA_PSS_SALTLEN_DIGEST, (-1))
+
+#define HERO_CRYPTO_NUMBER(name, value) HERO_##name = value,
+enum { HERO_CRYPTO_NUMBERS(HERO_CRYPTO_NUMBER) };
+#undef HERO_CRYPTO_NUMBER
 
 #endif

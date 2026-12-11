@@ -2901,27 +2901,18 @@ static void hero_crypto_arm_free(hero_crypto_held *held) {
  * headers, and one linked `-lcrypto` every program on one without the
  * library. The member declares the functions it calls below with OpenSSL
  * 3's own signatures (its ABI is kept across 3.x under `libcrypto.so.3`),
- * none deprecated (the probe compiled with `OPENSSL_NO_DEPRECATED`), and
- * finds each by `dlsym` once; one missing is the library missing, and then
- * every call answers `HERO_CRYPTO_UNSUPPORTED`. The library is never
- * closed, so no pointer outlives it.
+ * none deprecated (held so by `tests/runtime/hero_crypto_openssl.c`, which
+ * reads OpenSSL's headers under `OPENSSL_NO_DEPRECATED`), and finds each by
+ * `dlsym` once; one missing is the library missing, and then every call
+ * answers `HERO_CRYPTO_UNSUPPORTED`. The library is never closed, so no
+ * pointer outlives it.
  * ========================================================================== */
 #if !defined(_WIN32) && !defined(__APPLE__)
 
-/* OpenSSL's numbers this arm passes, as its headers name them (read in the
- * Linux arm64 image, OpenSSL 3.5.7, 2026-11-17). */
-#define HERO_EVP_CTRL_AEAD_SET_IVLEN 0x9
-#define HERO_EVP_CTRL_AEAD_GET_TAG 0x10
-#define HERO_EVP_CTRL_AEAD_SET_TAG 0x11
-#define HERO_RSA_PKCS1_PADDING 1
-#define HERO_RSA_PKCS1_OAEP_PADDING 4
-#define HERO_RSA_PKCS1_PSS_PADDING 6
-#define HERO_RSA_PSS_SALTLEN_DIGEST (-1)
-
-/* The functions this arm calls, found once: `hero_crypto_openssl.h`'s list,
- * OpenSSL's types spelled as the pointers this arm never reads through, the
- * list held to OpenSSL's own headers by `tests/runtime/hero_crypto_openssl.c`
- * (task 2593). */
+/* The functions this arm calls, found once, and the numbers it passes:
+ * `hero_crypto_openssl.h`'s lists, OpenSSL's types spelled as the pointers
+ * this arm never reads through, both held to OpenSSL's own headers by
+ * `tests/runtime/hero_crypto_openssl.c` (tasks 2593 and 3246). */
 #define HERO_OSSL_CIPHER void
 #define HERO_OSSL_CIPHER_CTX void
 #define HERO_OSSL_ENGINE void

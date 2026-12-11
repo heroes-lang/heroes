@@ -13,6 +13,11 @@
  * not. WHERE OPENSSL'S HEADER IS MISSING THIS FILE DOES NOT COMPILE, and the
  * suite is red there, never a skip.
  */
+/* OpenSSL's deprecated declarations taken away, so a slot naming one is an
+ * undeclared function here: the member's word that none of its functions is
+ * deprecated, held (task 3246). */
+#define OPENSSL_NO_DEPRECATED
+
 #include <openssl/err.h>
 #include <openssl/evp.h>
 

@@ -5,10 +5,11 @@
  * `heroes_runtime.h`.
  *
  * platform/hero_odbc_sql.h — the functions of ODBC 3's driver manager that
- * `hero_odbc.c` finds by name, and the types they cross in, one list read by
+ * `hero_odbc.c` finds by name, the types they cross in, the one record it
+ * lays out by hand and the numbers it passes and reads, one list each read by
  * the member, which loads them, and by the check that holds them to
- * unixODBC's own `sql.h` and `sqlext.h` (task 2593, in panel 266's R1 shape,
- * as `hero_crypto_openssl.h` holds OpenSSL's).
+ * unixODBC's own `sql.h` and `sqlext.h` (tasks 2593 and 3246, in panel 266's
+ * R1 shape, as `hero_crypto_openssl.h` holds OpenSSL's).
  *
  * A HEADER OF THE MEMBER ALONE: no Heroes group names it, and no header a
  * group names includes it.
@@ -33,6 +34,12 @@
  * under unixODBC's narrow declarations, the calls the member makes on Linux
  * and macOS. The wide calls of the Windows arm are held to no header here:
  * the net's check runs on the Linux legs alone.
+ *
+ * HOW A NUMBER IS SPELLED. Each entry of `HERO_ODBC_NUMBERS`,
+ * `HERO_ODBC_C_TYPES` and `HERO_ODBC_SQL_TYPES` is `X(name, value)`, ODBC's
+ * own name: the member reads `HERO_<name>`, an enumeration constant of
+ * `value` made below, and the check holds it equal to unixODBC's `<name>`, so
+ * a number copied wrong, or one ODBC does not name, does not compile there.
  */
 #ifndef HERO_ODBC_SQL_H
 #define HERO_ODBC_SQL_H
@@ -103,5 +110,90 @@ typedef struct hero_odbc_calls {
     HERO_ODBC_FUNCTIONS(HERO_ODBC_SLOT)
 } hero_odbc_calls;
 #undef HERO_ODBC_SLOT
+
+/* The record a timestamp crosses as, ODBC's `SQL_TIMESTAMP_STRUCT`, which the
+ * check holds field for field, each offset and type, and whole. */
+typedef struct hero_sql_timestamp {
+    hero_sql_small year;
+    hero_sql_usmall month;
+    hero_sql_usmall day;
+    hero_sql_usmall hour;
+    hero_sql_usmall minute;
+    hero_sql_usmall second;
+    hero_sql_uint fraction;
+} hero_sql_timestamp;
+
+_Static_assert(sizeof(hero_sql_timestamp) == 16, "TIMESTAMP_STRUCT is sixteen bytes");
+
+/* ODBC's numbers this member passes and reads: handles, results, lengths,
+ * attributes and the arguments of its calls. */
+#define HERO_ODBC_NUMBERS(X)                                                                                            \
+    X(SQL_HANDLE_ENV, 1)                                                                                                \
+    X(SQL_HANDLE_DBC, 2)                                                                                                \
+    X(SQL_HANDLE_STMT, 3)                                                                                               \
+    X(SQL_SUCCESS, 0)                                                                                                   \
+    X(SQL_SUCCESS_WITH_INFO, 1)                                                                                         \
+    X(SQL_NO_DATA, 100)                                                                                                 \
+    X(SQL_ERROR, (-1))                                                                                                  \
+    X(SQL_INVALID_HANDLE, (-2))                                                                                         \
+    X(SQL_NTS, (-3))                                                                                                    \
+    X(SQL_NULL_DATA, (-1))                                                                                              \
+    X(SQL_NO_TOTAL, (-4))                                                                                               \
+    X(SQL_IS_UINTEGER, (-5))                                                                                            \
+    X(SQL_ATTR_ODBC_VERSION, 200)                                                                                       \
+    X(SQL_OV_ODBC3, 3)                                                                                                  \
+    X(SQL_ATTR_ACCESS_MODE, 101)                                                                                        \
+    X(SQL_ATTR_AUTOCOMMIT, 102)                                                                                         \
+    X(SQL_ATTR_LOGIN_TIMEOUT, 103)                                                                                      \
+    X(SQL_ATTR_TXN_ISOLATION, 108)                                                                                      \
+    X(SQL_ATTR_CONNECTION_TIMEOUT, 113)                                                                                 \
+    X(SQL_ATTR_CONNECTION_DEAD, 1209)                                                                                   \
+    X(SQL_ATTR_QUERY_TIMEOUT, 0)                                                                                        \
+    X(SQL_DRIVER_NOPROMPT, 0)                                                                                           \
+    X(SQL_COMMIT, 0)                                                                                                    \
+    X(SQL_ROLLBACK, 1)                                                                                                  \
+    X(SQL_CLOSE, 0)                                                                                                     \
+    X(SQL_RESET_PARAMS, 3)                                                                                              \
+    X(SQL_PARAM_INPUT, 1)                                                                                               \
+    X(SQL_FETCH_NEXT, 1)                                                                                                \
+    X(SQL_FETCH_FIRST, 2)                                                                                               \
+    X(SQL_FETCH_FIRST_USER, 31)                                                                                         \
+    X(SQL_FETCH_FIRST_SYSTEM, 32)                                                                                       \
+    X(SQL_DESC_TYPE_NAME, 14)                                                                                           \
+    X(SQL_ALL_TYPES, 0)                                                                                                 \
+    X(SQL_BEST_ROWID, 1)                                                                                                \
+    X(SQL_ROWVER, 2)                                                                                                    \
+    X(SQL_SCOPE_CURROW, 0)                                                                                              \
+    X(SQL_NULLABLE, 1)                                                                                                  \
+    X(SQL_INDEX_UNIQUE, 0)                                                                                              \
+    X(SQL_INDEX_ALL, 1)                                                                                                 \
+    X(SQL_QUICK, 0)
+
+/* The C types a value crosses as. */
+#define HERO_ODBC_C_TYPES(X)                                                                                            \
+    X(SQL_C_CHAR, 1)                                                                                                    \
+    X(SQL_C_WCHAR, (-8))                                                                                                \
+    X(SQL_C_DOUBLE, 8)                                                                                                  \
+    X(SQL_C_BIT, (-7))                                                                                                  \
+    X(SQL_C_BINARY, (-2))                                                                                               \
+    X(SQL_C_SBIGINT, (-25))                                                                                             \
+    X(SQL_C_TYPE_TIMESTAMP, 93)
+
+/* The SQL types a parameter is described as. */
+#define HERO_ODBC_SQL_TYPES(X)                                                                                          \
+    X(SQL_VARCHAR, 12)                                                                                                  \
+    X(SQL_LONGVARCHAR, (-1))                                                                                            \
+    X(SQL_WVARCHAR, (-9))                                                                                               \
+    X(SQL_WLONGVARCHAR, (-10))                                                                                          \
+    X(SQL_VARBINARY, (-3))                                                                                              \
+    X(SQL_LONGVARBINARY, (-4))                                                                                          \
+    X(SQL_BIGINT, (-5))                                                                                                 \
+    X(SQL_BIT, (-7))                                                                                                    \
+    X(SQL_DOUBLE, 8)                                                                                                    \
+    X(SQL_TYPE_TIMESTAMP, 93)
+
+#define HERO_ODBC_NUMBER(name, value) HERO_##name = value,
+enum { HERO_ODBC_NUMBERS(HERO_ODBC_NUMBER) HERO_ODBC_C_TYPES(HERO_ODBC_NUMBER) HERO_ODBC_SQL_TYPES(HERO_ODBC_NUMBER) };
+#undef HERO_ODBC_NUMBER
 
 #endif

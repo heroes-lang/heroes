@@ -10,9 +10,15 @@
  * member's OpenSSL arm is compiled. Each slot's type must be
  * `__typeof__(&function)` under OpenSSL's declaration, the list the loader
  * reads being the list held here, so neither names a function the other does
- * not. WHERE OPENSSL'S HEADERS ARE MISSING THIS FILE DOES NOT COMPILE, and
+ * not; and each number `HERO_<name>` must equal OpenSSL's `<name>` (task
+ * 3246). WHERE OPENSSL'S HEADERS ARE MISSING THIS FILE DOES NOT COMPILE, and
  * the suite is red there, never a skip.
  */
+/* OpenSSL's deprecated declarations taken away, so a slot naming one is an
+ * undeclared function here: the member's word that none of its functions is
+ * deprecated, held (task 3246). */
+#define OPENSSL_NO_DEPRECATED
+
 #include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
@@ -34,3 +40,6 @@
     _Static_assert(__builtin_types_compatible_p(__typeof__(&function), __typeof__(((hero_crypto_openssl *)0)->function)), \
                    "hero_crypto.c's slot for " #function " is not OpenSSL's type");
 HERO_CRYPTO_FUNCTIONS(HERO_CRYPTO_HELD)
+
+#define HERO_CRYPTO_NUMBER_HELD(name, value) _Static_assert(HERO_##name == name, "hero_crypto_openssl.h's " #name " is not OpenSSL's");
+HERO_CRYPTO_NUMBERS(HERO_CRYPTO_NUMBER_HELD)

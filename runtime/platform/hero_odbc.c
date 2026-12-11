@@ -88,91 +88,17 @@ _Static_assert(sizeof(void *) == 8 && sizeof(uintptr_t) == 8, "a handle carries 
 _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "an attribute's four bytes are the low half of eight");
 #endif
 
-/* -- ODBC'S TYPES AND NUMBERS, FROM ITS REFERENCE ----------------------------
+/* -- ODBC'S TYPES AND NUMBERS -----------------------------------------------
  *
  * Widths, not names: `SQLSMALLINT` is 16 bits, `SQLINTEGER` 32 on every
  * 64-bit manager (Windows' `long`, unixODBC's and iODBC's `int`), `SQLLEN`
- * and `SQLULEN` 64, a handle a pointer. The numbers below are the reference's;
- * the probe of this member checks each against `sql.h` and `sqlext.h` where a
- * machine has them (MinGW-w64's and unixODBC's). */
-
-/* The types, and the functions that take them, are `hero_odbc_sql.h`'s, held
- * there to unixODBC's own headers (task 2593). */
+ * and `SQLULEN` 64, a handle a pointer. The types, the functions that take
+ * them, the timestamp record and the numbers this member passes and reads
+ * are `hero_odbc_sql.h`'s, each held to unixODBC's own `sql.h` and `sqlext.h`
+ * by `tests/runtime/hero_odbc_sql.c` on every Linux leg (tasks 2593 and
+ * 3246). The Windows arm's wide calls take the same numbers; no header of
+ * Windows' holds them here. */
 #include "hero_odbc_sql.h"
-
-typedef struct hero_sql_timestamp {
-    hero_sql_small year;
-    hero_sql_usmall month;
-    hero_sql_usmall day;
-    hero_sql_usmall hour;
-    hero_sql_usmall minute;
-    hero_sql_usmall second;
-    hero_sql_uint fraction;
-} hero_sql_timestamp;
-
-_Static_assert(sizeof(hero_sql_timestamp) == 16, "TIMESTAMP_STRUCT is sixteen bytes");
-
-#define HERO_SQL_HANDLE_ENV 1
-#define HERO_SQL_HANDLE_DBC 2
-#define HERO_SQL_HANDLE_STMT 3
-#define HERO_SQL_SUCCESS 0
-#define HERO_SQL_SUCCESS_WITH_INFO 1
-#define HERO_SQL_NO_DATA 100
-#define HERO_SQL_ERROR (-1)
-#define HERO_SQL_INVALID_HANDLE (-2)
-#define HERO_SQL_NTS (-3)
-#define HERO_SQL_NULL_DATA (-1)
-#define HERO_SQL_NO_TOTAL (-4)
-#define HERO_SQL_IS_UINTEGER (-5)
-#define HERO_SQL_ATTR_ODBC_VERSION 200
-#define HERO_SQL_OV_ODBC3 3
-#define HERO_SQL_ATTR_ACCESS_MODE 101
-#define HERO_SQL_ATTR_AUTOCOMMIT 102
-#define HERO_SQL_ATTR_LOGIN_TIMEOUT 103
-#define HERO_SQL_ATTR_TXN_ISOLATION 108
-#define HERO_SQL_ATTR_CONNECTION_TIMEOUT 113
-#define HERO_SQL_ATTR_CONNECTION_DEAD 1209
-#define HERO_SQL_ATTR_QUERY_TIMEOUT 0
-#define HERO_SQL_DRIVER_NOPROMPT 0
-#define HERO_SQL_COMMIT 0
-#define HERO_SQL_ROLLBACK 1
-#define HERO_SQL_CLOSE 0
-#define HERO_SQL_RESET_PARAMS 3
-#define HERO_SQL_PARAM_INPUT 1
-#define HERO_SQL_FETCH_NEXT 1
-#define HERO_SQL_FETCH_FIRST 2
-#define HERO_SQL_FETCH_FIRST_USER 31
-#define HERO_SQL_FETCH_FIRST_SYSTEM 32
-#define HERO_SQL_DESC_TYPE_NAME 14
-#define HERO_SQL_ALL_TYPES 0
-#define HERO_SQL_BEST_ROWID 1
-#define HERO_SQL_ROWVER 2
-#define HERO_SQL_SCOPE_CURROW 0
-#define HERO_SQL_NULLABLE 1
-#define HERO_SQL_INDEX_UNIQUE 0
-#define HERO_SQL_INDEX_ALL 1
-#define HERO_SQL_QUICK 0
-
-/* The C types a value crosses as. */
-#define HERO_SQL_C_CHAR 1
-#define HERO_SQL_C_WCHAR (-8)
-#define HERO_SQL_C_DOUBLE 8
-#define HERO_SQL_C_BIT (-7)
-#define HERO_SQL_C_BINARY (-2)
-#define HERO_SQL_C_SBIGINT (-25)
-#define HERO_SQL_C_TYPE_TIMESTAMP 93
-
-/* The SQL types a parameter is described as. */
-#define HERO_SQL_VARCHAR 12
-#define HERO_SQL_LONGVARCHAR (-1)
-#define HERO_SQL_WVARCHAR (-9)
-#define HERO_SQL_WLONGVARCHAR (-10)
-#define HERO_SQL_VARBINARY (-3)
-#define HERO_SQL_LONGVARBINARY (-4)
-#define HERO_SQL_BIGINT (-5)
-#define HERO_SQL_BIT (-7)
-#define HERO_SQL_DOUBLE 8
-#define HERO_SQL_TYPE_TIMESTAMP 93
 
 /* Past these a parameter's text or bytes is described as a long one, the
  * widths SQL Server's `varchar` and `varbinary` stop at, which every driver
