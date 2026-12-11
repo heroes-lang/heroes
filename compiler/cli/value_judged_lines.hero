@@ -1,0 +1,104 @@
+# The lines a fetched package's constants are judged by, and what clang said
+# on each (panel 271's R3, ratified, decision 3247; task
+# 2358; design.md §4.19, §1.12). `cli/value_judged.hero` reads which lines a
+# value owes from clang's dump; this module writes them after the unit's
+# preprocessed text, under a line mark of their own so that an error clang
+# gives one of them names it and never the unit, and reads clang's errors
+# back to the judgment whose line each stands on.
+
+use cli/constant_dump
+use cli/deps
+use cli/strings
+
+# One judgment: the question it judges by index, and the C line clang is
+# asked, `""` for a question refused before clang is asked, with `refused`
+# saying why; `range` where GNU folding is allowed on the line.
+record Judgment
+    question: i64
+    line: str
+    range: bool
+    refused: str
+
+# The file name the judgments' lines stand under, by the line mark before
+# them, so an error is told on one of them and never on the unit's.
+constant FILE: str
+    "hero-judged-constants"
+
+# Lines per judgment: two pragmas, then the line judged.
+constant LINES: i64
+    3
+
+# What every name a judgment declares opens with.
+constant PREFIX: str
+    "hero_judged_"
+
+# What a failed range assertion says, and what this reading tells instead of
+# clang's restatement of the whole condition.
+constant RANGE: str
+    "hero: a float converted to an integer outside that integer's range"
+
+# The text clang is asked: `base`, then a line mark naming `FILE`, then each
+# judgment as two pragmas and its line, so judgment `i`'s line stands at
+# `LINES * i + LINES` of `FILE`. The pragmas are written again before every
+# line, since a header reaches past its region (`constant_dump.text_of`).
+function text_of(base: str, judged: [Judgment]) -> str
+    out: [str] @= [base]
+
+    if base.len() > 0 && base[base.len() - 1] != '\n'
+        out @ out.push("\n")
+    out @ out.push("# 1 \"" + FILE + "\"\n")
+
+    for one in judged
+        if one.range
+            out @ out.push("#pragma clang diagnostic ignored \"-Wgnu-folding-constant\"\n")
+        else
+            out @ out.push("#pragma clang diagnostic error \"-Wgnu-folding-constant\"\n")
+        out @ out.push("#pragma clang diagnostic error \"-Wshift-sign-overflow\"\n")
+        out @ out.push(one.line + "\n")
+
+    return out.join("")
+
+# Each judgment's refusal, `""` where clang said nothing on its line: the
+# reason it was refused before clang was asked, else clang's first error
+# there, a failed range told in this reading's words.
+function verdicts(said: str, judged: [Judgment]) -> [str]
+    out: [str] @= []
+
+    for one in judged
+        out @ out.push(one.refused)
+
+    prefix = FILE + ":"
+
+    for line in deps.lines(said)
+        if !strings.starts_with(text: line, prefix: prefix)
+            continue
+        rest = line.slice(from: prefix.len(), to: line.len())
+        number = constant_dump.leading_number(rest)
+        at = constant_dump.found_at(text: rest, part: constant_dump.ERROR)
+        index = number / LINES - 1
+
+        if number < LINES || number % LINES != 0 || index >= judged.len() || at < 0 || out[index].len() > 0
+            continue
+        words: str @= rest.slice(from: at + constant_dump.ERROR.len(), to: rest.len())
+
+        if strings.holds(text: words, needle: RANGE)
+            words @ "it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant"
+        out[index] @ words
+
+    return out
+
+## Tests
+
+test "each judgment's line is the one its error names, and a failed range is told in this reading's words"
+    judged = [
+        Judgment(question: 0, line: "a", range: false, refused: "")
+        Judgment(question: 1, line: "b", range: true, refused: "")
+        Judgment(question: 1, line: "", range: false, refused: "unspelled")
+    ]
+    text = text_of("u\n", judged: judged)
+    assert text == "u\n# 1 \"hero-judged-constants\"\n#pragma clang diagnostic error \"-Wgnu-folding-constant\"\n#pragma clang diagnostic error \"-Wshift-sign-overflow\"\na\n#pragma clang diagnostic ignored \"-Wgnu-folding-constant\"\n#pragma clang diagnostic error \"-Wshift-sign-overflow\"\nb\n#pragma clang diagnostic error \"-Wgnu-folding-constant\"\n#pragma clang diagnostic error \"-Wshift-sign-overflow\"\n\n"
+    said = "unit.c:3:1: error: in the unit\nhero-judged-constants:3:5: error: first\nhero-judged-constants:3:9: error: second\nhero-judged-constants:6:1: error: static assertion failed: hero: a float converted to an integer outside that integer's range\nhero-judged-constants:2:1: error: on a pragma\n"
+    got = verdicts(said, judged: judged)
+    assert got[0] == "first"
+    assert strings.starts_with(text: got[1], prefix: "it converts a float to an integer outside")
+    assert got[2] == "unspelled"
