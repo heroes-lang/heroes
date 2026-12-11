@@ -1,0 +1,237 @@
+# The runs M-homed-issues owes on machines the project has only as GitHub's
+# runners: native Linux x86-64 above all, `ubuntu-26.04`, since its local
+# Linux x86-64 container runs under Rosetta, whose silent deaths are among the
+# very things asked (task 3015's notes), and Darwin arm64 where a thousand
+# aborting runs would feed this Mac's crash reporter (task 3013's item 3).
+# Dispatched by hand, one task at a time, never on a push: `gh workflow run
+# owed-runs.yml -f task=<n>` once this file is on `main`. Each job prints its
+# counts to the run's summary and keeps its raw readings as an artifact,
+# which settles the task's items as written below them; nothing here goes red
+# on a reading, since a reading is what is asked (a run outside the words is
+# a `blocking` defect by the task's own rule, filed from the artifact by
+# whoever reads it).
+#
+# **A workflow of its own and not a job of `ci.yml`**: `ci.yml`'s concurrency
+# group is the workflow and the ref, so a dispatch of it on `main` would cancel
+# the push's run there, and the next push would cancel hours of these runs.
+# This one's group names the task, and a run is never cancelled by another.
+
+name: owed runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build'
+        type: choice
+        default: '3013'
+        options:
+          - '3013'
+
+concurrency:
+  group: owed-runs-${{ github.ref }}-${{ inputs.task }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # TASK 3013, ITEM 1: `gt.hero` mode 0 (panel 263's ffi-pragmatist,
+  # `docs/panel/263-reports/evidence.tar.xz`, its digest held to
+  # `evidence.md`'s), a thousand runs at each of the four builds, with step
+  # 264a's runtime and without it, alternated. **Three runtimes and not
+  # two**: "without" was to be e061a2c55 reverted onto today's tree, and that
+  # revert conflicts in six places of four runtime files (`git revert
+  # --no-commit e061a2c55` onto 792b884f2, 2026-12-11), defect 3214 having
+  # rewritten the very entries the step added; so `before` is the step's
+  # parent, `step` the step on that same tree, and `today` the tree this
+  # workflow runs on, what a program is built with now. Beside them, `c`,
+  # `gt_main.c` in C alone, which tells gt.h's own race from the runtime's:
+  # the issue reads every run outside the stop's words that is not that race
+  # as a `blocking` defect naming 2916. Each run is bounded at 30 s (the
+  # program asks two of its scheduler), its core kept where it died and read
+  # by lldb.
+  switch-entries:
+    name: Task 3013, `gt.hero` mode 0 at ${{ matrix.build }}, three runtimes and C alone, a thousand runs each
+    if: inputs.task == '3013'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ['-O0', '-O2', '--sanitize -O2', '--sanitize -O0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install clang and lldb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lldb
+          clang --version
+
+      - name: The program out of panel 263's archive, its digest held to the record
+        shell: bash
+        run: |
+          set -euo pipefail
+          want=$(sed -nE 's/^- archive: 49512 bytes, sha256 `([0-9a-f]{64})`$/\1/p' docs/panel/263-reports/evidence.md)
+          got=$(sha256sum docs/panel/263-reports/evidence.tar.xz | cut -d' ' -f1)
+          test -n "$want" && test "$want" = "$got" \
+            || { echo "::error::evidence.tar.xz is $got and evidence.md records '$want'"; exit 1; }
+          p=docs/panel/263-reports/programs/ffi-pragmatist
+          mkdir -p "$RUNNER_TEMP/gt"
+          tar -xJf docs/panel/263-reports/evidence.tar.xz -C "$RUNNER_TEMP/gt" "$p/gt.hero" "$p/gt.h" "$p/gt_main.c"
+          echo "GT=$RUNNER_TEMP/gt/$p" >> "$GITHUB_ENV"
+
+      - name: Each runtime's compiler from its own seed, and `gt.hero` built by it at ${{ matrix.build }}
+        shell: bash
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          set -euo pipefail
+          w=$RUNNER_TEMP/gt
+          # A runtime whose tree cannot build the program at this build is
+          # said and left out of the rounds, never the job's end. Tried in
+          # Linux arm64 on 2026-12-11, three rounds: the three trees built
+          # it at -O0, -O2 and `--sanitize -O2`, every run of theirs in the
+          # stop's words (exit 134); `--sanitize -O0` was not reached.
+          for one in today:HEAD step:e061a2c55 before:e061a2c55^; do
+            name=${one%%:*}
+            git worktree add --quiet --detach "$w/$name" "${one#*:}"
+            echo "$name: $(git -C "$w/$name" rev-parse HEAD)"
+            mkdir -p "$w/src-$name"
+            cp "$GT/gt.hero" "$GT/gt.h" "$w/src-$name/"
+            if ! (cd "$w/$name" && clang -I runtime seed/heroes.c runtime/runtime.c -o heroes && ./heroes --version \
+                  && ./heroes build "$w/src-$name/gt.hero" $BUILD -o "$w/gt-$name"); then
+              echo "::warning::the $name runtime did not build gt.hero at $BUILD, and its runs are left out"
+              rm -f "$w/gt-$name"
+            fi
+          done
+          case "$BUILD" in
+            -O0) c=(-O0) ;;
+            -O2) c=(-O2) ;;
+            '--sanitize -O2') c=(-O2 -fsanitize=address,undefined) ;;
+            '--sanitize -O0') c=(-O0 -fsanitize=address,undefined) ;;
+          esac
+          clang -std=gnu11 -g "${c[@]}" -I "$GT" "$GT/gt_main.c" -o "$w/gt-c"
+
+      # One thousand rounds, each running the four binaries in turn, so the
+      # machine's drift falls on all four alike. A run is in the stop's words
+      # where its stderr holds the five `fixedbugs-2916-*` cases' common
+      # words; `c` has no stop and ends `checks failed <n>` at exit 0.
+      - name: A thousand rounds of the four
+        shell: bash
+        run: |
+          set -uo pipefail
+          w=$RUNNER_TEMP/gt
+          mkdir -p "$w/cores" "$w/told"
+          ulimit -c unlimited
+          sudo sysctl -q -w kernel.core_pattern="$w/cores/core.%p"
+          words='naming a context that the code the signal interrupted was itself switching from or to'
+          printf 'round\truntime\texit\tending\tlast line of stderr\n' > "$w/runs.tsv"
+          for round in $(seq 1 1000); do
+            for name in today step before c; do
+              [ -x "$w/gt-$name" ] || continue
+              rm -f "$w/cores/"core.*
+              GT_MODE=0 timeout -k 5 30 "$w/gt-$name" > "$w/out.txt" 2> "$w/err.txt"
+              code=$?
+              if grep -qF "$words" "$w/err.txt"; then
+                ending=stop
+              elif [ "$name" = c ] && [ "$code" -eq 0 ] && grep -q '^checks failed ' "$w/out.txt"; then
+                ending=ended
+              elif [ "$code" -eq 0 ]; then
+                ending=ended
+              else
+                ending=other
+              fi
+              last=$(tail -n 1 "$w/err.txt" | head -c 300 | tr '\t' ' ')
+              printf '%s\t%s\t%s\t%s\t%s\n' "$round" "$name" "$code" "$ending" "$last" >> "$w/runs.tsv"
+              core=$(ls "$w/cores/"core.* 2>/dev/null | head -n 1 || true)
+              if [ "$ending" = other ] && [ -n "$core" ] && [ "$(ls "$w/told" | grep -c "^$name-" || true)" -lt 25 ]; then
+                lldb --batch -c "$core" -o 'thread backtrace all' "$w/gt-$name" > "$w/told/$name-$round.txt" 2>&1 || true
+                cp "$w/err.txt" "$w/told/$name-$round.stderr"
+              fi
+            done
+          done
+          {
+            echo "### Task 3013, \`gt.hero\` mode 0 at \`${{ matrix.build }}\` on $(uname -m), $(clang --version | head -n 1)"
+            echo
+            echo '| runtime | runs | in the stop'"'"'s words | ended | other |'
+            echo '|---|---|---|---|---|'
+            for name in today step before c; do
+              awk -F'\t' -v n="$name" 'NR > 1 && $2 == n { all++; e[$4]++ } END { printf "| %s | %d | %d | %d | %d |\n", n, all, e["stop"], e["ended"], e["other"] }' "$w/runs.tsv"
+            done
+            echo
+            echo 'Exits outside the stop'"'"'s words, by runtime and code:'
+            echo '```'
+            awk -F'\t' 'NR > 1 && $4 == "other" { print $2, $3 }' "$w/runs.tsv" | sort | uniq -c
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3013-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/gt/runs.tsv
+            ${{ runner.temp }}/gt/told/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3013, ITEM 3: this Mac's at `--sanitize -O2`, a thousand runs of
+  # today's runtime, made on the CI's Darwin arm64 runner, as the triage
+  # recommends, since a thousand aborting runs feed this Mac's crash reporter.
+  switch-entries-darwin:
+    name: Task 3013, `gt.hero` mode 0 at --sanitize -O2 on Darwin arm64, a thousand runs
+    if: inputs.task == '3013'
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: The program, the compiler and its build
+        shell: bash
+        run: |
+          set -euo pipefail
+          want=$(sed -nE 's/^- archive: 49512 bytes, sha256 `([0-9a-f]{64})`$/\1/p' docs/panel/263-reports/evidence.md)
+          got=$(shasum -a 256 docs/panel/263-reports/evidence.tar.xz | cut -d' ' -f1)
+          test -n "$want" && test "$want" = "$got" \
+            || { echo "::error::evidence.tar.xz is $got and evidence.md records '$want'"; exit 1; }
+          p=docs/panel/263-reports/programs/ffi-pragmatist
+          w=$RUNNER_TEMP/gt
+          mkdir -p "$w"
+          tar -xJf docs/panel/263-reports/evidence.tar.xz -C "$w" "$p/gt.hero" "$p/gt.h"
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
+          ./heroes --version
+          ./heroes build "$w/$p/gt.hero" --sanitize -O2 -o "$w/gt"
+
+      - name: A thousand runs
+        shell: bash
+        run: |
+          set -uo pipefail
+          w=$RUNNER_TEMP/gt
+          words='naming a context that the code the signal interrupted was itself switching from or to'
+          printf 'run\texit\tending\tlast line of stderr\n' > "$w/runs.tsv"
+          for run in $(seq 1 1000); do
+            GT_MODE=0 perl -e 'alarm 30; exec @ARGV' "$w/gt" > "$w/out.txt" 2> "$w/err.txt"
+            code=$?
+            if grep -qF "$words" "$w/err.txt"; then ending=stop; elif [ "$code" -eq 0 ]; then ending=ended; else ending=other; fi
+            printf '%s\t%s\t%s\t%s\n' "$run" "$code" "$ending" "$(tail -n 1 "$w/err.txt" | head -c 300 | tr '\t' ' ')" >> "$w/runs.tsv"
+          done
+          {
+            echo "### Task 3013 item 3, \`gt.hero\` mode 0 at \`--sanitize -O2\` on $(uname -m) Darwin, $(clang --version | head -n 1)"
+            echo '```'
+            awk -F'\t' 'NR > 1 { print $3, $2 }' "$w/runs.tsv" | sort | uniq -c
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3013-darwin
+          path: ${{ runner.temp }}/gt/runs.tsv
+          if-no-files-found: warn
+          retention-days: 90
