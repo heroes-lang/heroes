@@ -247,8 +247,8 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
 
     # `.exe` where the machine wants one: clang writes exactly what `-o` says,
     # and Windows will not start a file without the extension (shell.exe_suffix).
-    binary = binaries + "/" + item.name + shell.exe_suffix()
-    built = compiled(scratch: scratch, by: by, words: [compiler, "build", item.source, "-o", binary])
+    binary = binary_of(binaries: binaries, item: item, by: by)
+    built = compiled(scratch: scratch, by: by, words: build_words(compiler: compiler, item: item, binary: binary))
 
     # **The machine, before the program.** A compiler that never started has no
     # verdict on this case, and until 2026-09-21 this branch said only that it
@@ -330,10 +330,7 @@ record Starter
     dir: str
     root: str
 
-# **The case's setting, read once**: none for a case that is one file. A
-# `directory` is refused by the case's name: the form writes the binary to a
-# path from the repository's root, which a compiler started in the case's own
-# folder would read from there.
+# **The case's setting, read once**: none for a case that is one file.
 function starter_of(scratch: str, item: cases.Case) -> Starter?
     tail = "/main.hero"
     none = plain()
@@ -343,15 +340,29 @@ function starter_of(scratch: str, item: cases.Case) -> Starter?
     dir = item.source.slice(from: 0, to: item.source.len() - tail.len())
     setting = case_setting.read_setting(dir)?
 
-    if setting.directory.len() > 0
-        return fail(
-            code: "setting",
-            msg: dir + "/directory names a folder to start in, and the `run` form starts every case's compiler from the repository's root, where it writes the case's binary"
-        )
-
     if !case_setting.asks(setting)
         return ok(none)
     return ok(Starter(setting: setting, dir: dir, root: case_setting.repository_root(scratch)?))
+
+# **Where the form writes a case's binary**: in `binaries`, by the case's
+# name, as a path from the repository's root, and written whole where the
+# case's compiler starts in a folder of its own (a `directory`, defect 3251),
+# which would read a path from the root from that folder. Until then such a
+# case was refused by its name, so no case of this form could build a program
+# named by its whole path, the spelling `case_setting.ran` gives it there. A
+# case that starts nowhere else is written the path it always was.
+function binary_of(binaries: str, item: cases.Case, by: Starter) -> str
+    binary = binaries + "/" + item.name + shell.exe_suffix()
+
+    if case_setting.started_in_folder(by.setting)
+        return case_setting.whole(root: by.root, path: binary)
+    return binary
+
+# The words of a case's build: its source, as the form names it, into its
+# `binary` (`binary_of`); a case's setting rewrites them where it asks
+# (`compiled`).
+function build_words(compiler: str, item: cases.Case, binary: str) -> [str]
+    return [compiler, "build", item.source, "-o", binary]
 
 # How a case that asks nothing is started: plainly.
 function plain() -> Starter
@@ -826,9 +837,10 @@ test "fixedbugs: a program that does not build is skipped only where the machine
 # **A case that is a folder is started as its setting asks** (panel 243's R2,
 # defect 2428): its variables reach every run of the compiler on it through
 # `case_setting.ran`, the root asked of git once; a case of one file, and a
-# folder that asks nothing, are started plainly; and a `directory` is refused
-# by the case's name, since the form writes the binary from the repository's
-# root.
+# folder that asks nothing, are started plainly, their binary and their
+# build's words what they always were; and a case with a `directory`, refused
+# by its name until defect 3251, is started, its binary written whole, since
+# its compiler starts in a folder of its own.
 #
 # **Asked as the form asks it** (defect 2471, 2026-11-11): the form skips a
 # case `case_setting.skip_here` names before it starts the case's compiler,
@@ -837,7 +849,7 @@ test "fixedbugs: a program that does not build is skipped only where the machine
 # be started* (job 130235552214). **Since defect 2477 no variable is a reason
 # to skip**, so it runs on every platform, a program clang builds in the
 # compiler's place, and its list of two folders comes with `;` on Windows.
-test "the run form starts a case folder's compiler as its setting asks, and refuses a folder to start in (defect 2428)"
+test "the run form starts a case folder's compiler as its setting asks, a folder to start in writing its binary whole (defects 2428 and 3251)"
     scratch = "build/selftest-run-starter"
     assert !shell.remove_tree(scratch).is_err()
     dir = scratch + "/x.case"
@@ -853,13 +865,15 @@ test "the run form starts a case folder's compiler as its setting asks, and refu
     assert said.code == 0 && strings.has_suffix(s: said.out, suffix: "\nPKG_CONFIG_PATH [" + dir + "/pa" + separator + dir + "/pb]\nPKG_CONFIG_LIBDIR [" + dir + "/pc]\n")
     one = starter_of(scratch: scratch, item: cases.Case(source: scratch + "/y.hero", expected: "", name: "y")).must()
     assert !case_setting.asks(one.setting) && one.root == ""
+    exe = shell.exe_suffix()
+    alone = cases.Case(source: scratch + "/y.hero", expected: "", name: "y")
+    assert binary_of(binaries: "b", item: item, by: by) == "b/x" + exe
+    assert binary_of(binaries: "b", item: alone, by: one) == "b/y" + exe
+    assert build_words(compiler: "./heroes", item: item, binary: "b/x" + exe) == ["./heroes", "build", dir + "/main.hero", "-o", "b/x" + exe]
     assert !write_file(path: dir + "/directory", text: "here\n").is_err()
-
-    refused = match starter_of(scratch: scratch, item: item)
-        .ok _  => "ok"
-        .err e => e.msg
-
-    assert refused == dir + "/directory names a folder to start in, and the `run` form starts every case's compiler from the repository's root, where it writes the case's binary"
+    started = starter_of(scratch: scratch, item: item).must()
+    assert started.setting.directory == "here" && started.root == by.root && case_setting.started_in_folder(started.setting)
+    assert binary_of(binaries: "b", item: item, by: started) == by.root + "/b/x" + exe
     assert !shell.remove_tree(scratch).is_err()
 
 # TASK 2505, held as a test (2026-11-14): a shard asks the floor of the whole

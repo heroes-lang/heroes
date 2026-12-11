@@ -1,6 +1,7 @@
-# What a header asks after with `__has_include`, read from its text, and which
-# question finds a file of a named folder that no header includes (design.md
-# §4.19, §1.12; defect 2468, beside defect 2356).
+# What a header asks after with `__has_include` or `__has_embed`, read from
+# its text, and which question finds a file of a named folder that no header
+# includes (design.md §4.19, §1.12; defect 2468, beside defect 2356; defect
+# 3251).
 #
 # **What it closes, measured on this Mac.** Clang's `-M` lists a file a
 # header's `__has_include` found, and its `-H` shows it entered nowhere and
@@ -21,6 +22,15 @@
 # question of the listing finds, an `#embed`'s or a forced file's, keeps the
 # landed rule (`refusing`): the refusal never waits on a question this reader
 # cannot read.
+#
+# **`__has_embed` is a question too** (defect 3251), with a search of its
+# own that reads no folder an `-I` names (`finds`); `-M` lists the file it
+# finds, which no `-H` enters. Until then a program's `own.h` asking
+# `__has_embed("data.bin")` of the file beside it was refused by the landed
+# rule, named by its whole path, its note saying `__has_include`, which no
+# header wrote. A file it finds refuses nothing (`refusing`): no place of
+# the platform's answers an embed, so its file stands in for none of the
+# system's, a macro spelling `"stdio.h"` of a program's own included.
 
 use bytes
 use cli/package_reads
@@ -34,15 +44,20 @@ constant OPERATOR: str
 constant NEXT: str
     "_next"
 
+constant EMBED: str
+    "__has_embed"
+
 # One question a header's text asks: what it spells between its quotes or its
 # angles, "" where a macro builds the argument (`literal` false); whether it
-# is quoted; and whether it is `__has_include_next`, which skips the asking
-# header's own folder.
+# is quoted; whether it is `__has_include_next`, which skips the asking
+# header's own folder; and whether it is `__has_embed` (defect 3251), which
+# searches as `__has_include` does.
 record Question
     spelled: str
     quoted: bool
     next: bool
     literal: bool
+    embed: bool
 
 # A header the listing entered that asks something: its path as clang wrote
 # it, and its questions.
@@ -68,7 +83,7 @@ function askers_of(paths: [str]) -> [Asker]
         read = file_reading.source_text(path)
 
         if read.is_err()
-            out @ out.push(Asker(path: path, questions: [built(next: false)]))
+            out @ out.push(Asker(path: path, questions: [built(next: false, embed: false)]))
         else
             asked = questions(read.must().text)
 
@@ -98,6 +113,12 @@ function refusing(askers: [Asker], path: str, name: str, named: [str], others: [
             if finds(q, asker: from, path: path, named: named)
                 found @ true
 
+                # An embed's file stands in for nothing (defect 3251): its
+                # search reads no place of the platform's, so no file of the
+                # system's answers it in the file's place (`finds`).
+                if q.embed
+                    continue
+
                 if home.len() == 0
                     return ok(Asking(asker: one.path, home: "", question: q))
 
@@ -109,15 +130,24 @@ function refusing(askers: [Asker], path: str, name: str, named: [str], others: [
 
     if library
         return fail(code: "own", msg: "a library's own file no question of the listing finds")
-    return ok(Asking(asker: "", home: "", question: built(next: false)))
+    return ok(Asking(asker: "", home: "", question: built(next: false, embed: false)))
 
 # Whether `q`, asked by the header at the lexical `asker`, can find the file
 # at the lexical `path`: a quoted spelling read from the asker's own folder,
 # where C looks first, or any spelling read from a folder of `named`; a
-# question a macro builds finds every file.
+# question a macro builds finds every file. **A `__has_embed` reads no folder
+# of `named`** (defect 3251): clang searches the asking header's own folder
+# for a quoted name and the `--embed-dir` folders for any, never a folder an
+# `-I` names, and this compiler names no `--embed-dir` (Apple clang 21 on
+# this Mac, 2026-12-11: beside `-I a`, `__has_embed("data.bin")` and
+# `__has_embed(<data.bin>)` answered 0 and `__has_include("data.bin")` 1;
+# with `--embed-dir=a`, the two embeds 1).
 function finds(q: Question, asker: str, path: str, named: [str]) -> bool
     if !q.literal || own_folder(q, asker: asker, path: path)
         return true
+
+    if q.embed
+        return false
 
     for dir in named
         if package_reads.lexical(shadowed_quoted.from_folder(folder: dir, spelled: q.spelled)) == path
@@ -142,11 +172,35 @@ function own_folder(q: Question, asker: str, path: str) -> bool
     return shadowed_quoted.found_from([q.spelled], folder: shadowed_quoted.folder_of(asker), path: path)
 
 # A question whose argument a macro builds.
-function built(next: bool) -> Question
-    return Question(spelled: "", quoted: false, next: next, literal: false)
+function built(next: bool, embed: bool) -> Question
+    return Question(spelled: "", quoted: false, next: next, literal: false, embed: embed)
 
-# **Every `__has_include` and `__has_include_next` a header's text asks**,
-# its bytes walked once: comments, strings and character literals passed
+# The operator the question that refuses a file was asked with, as its
+# header wrote it; "" where no question of the listing finds the file and the
+# landed rule refuses it. Never `__has_embed`, whose file refuses nothing
+# (`refusing`).
+function operator_named(one: Asking) -> str
+    if one.asker.len() == 0
+        return ""
+
+    if one.question.next
+        return OPERATOR + NEXT
+    return OPERATOR
+
+# The operator whose name opens at `at`, `__has_include`, `__has_include_next`
+# or `__has_embed`; "" where none does.
+function operator_at(text: str, at: i64) -> str
+    if bytes.bytes_at(text: text, at: at, needle: OPERATOR)
+        if bytes.bytes_at(text: text, at: at + OPERATOR.len(), needle: NEXT)
+            return OPERATOR + NEXT
+        return OPERATOR
+
+    if bytes.bytes_at(text: text, at: at, needle: EMBED)
+        return EMBED
+    return ""
+
+# **Every `__has_include`, `__has_include_next` and `__has_embed` a header's
+# text asks**, its bytes walked once: comments, strings and character literals passed
 # over, a line splice or a comment between the operator and its `(` read as a
 # space, and the name a `#define` or `#undef` writes asking nothing (the
 # SDK's `sys/cdefs.h` defines `__has_include(x)` as `0` for a compiler that
@@ -165,17 +219,21 @@ function questions(text: str) -> [Question]
             at @ line_end(text, from: at)
         else if b == '"' || b == '\''
             at @ past_quote(text, from: at + 1, close: b)
-        else if b == '_' && bytes.bytes_at(text: text, at: at, needle: OPERATOR) && (at == 0 || !word_byte(text[at - 1]))
-            next = bytes.bytes_at(text: text, at: at + OPERATOR.len(), needle: NEXT)
-            end: i64 @= at + OPERATOR.len()
-
-            if next
-                end @ end + NEXT.len()
+        else if b == '_' && operator_at(text, at: at).len() > 0 && (at == 0 || !word_byte(text[at - 1]))
+            word = operator_at(text, at: at)
+            end = at + word.len()
             open = past_blanks(text, from: end)
             whole = end == text.len() || !word_byte(text[end])
 
             if whole && open < text.len() && text[open] == '(' && !defined_here(text, at: at)
-                out @ out.push(argument(text, from: past_blanks(text, from: open + 1), next: next))
+                out @ out.push(
+                    argument(
+                        text,
+                        from: past_blanks(text, from: open + 1),
+                        next: word == OPERATOR + NEXT,
+                        embed: word == EMBED
+                    )
+                )
             at @ end
         else
             at @ at + 1
@@ -184,7 +242,7 @@ function questions(text: str) -> [Question]
 
 # The question whose argument starts at `from`: a spelling closed on its line
 # by its quote or its angle, or one a macro builds.
-function argument(text: str, from: i64, next: bool) -> Question
+function argument(text: str, from: i64, next: bool, embed: bool) -> Question
     if from < text.len() && (text[from] == '"' || text[from] == '<')
         close: u8 @= '"'
 
@@ -200,9 +258,10 @@ function argument(text: str, from: i64, next: bool) -> Question
                 spelled: text.slice(from: from + 1, to: at),
                 quoted: close == '"',
                 next: next,
-                literal: true
+                literal: true,
+                embed: embed
             )
-    return built(next: next)
+    return built(next: next, embed: embed)
 
 # Whether the operator at `at` is the name a `#define` or an `#undef` writes.
 function defined_here(text: str, at: i64) -> bool
@@ -315,6 +374,47 @@ test "a header's questions are read from its text, and a definition, a comment a
     assert !got[4].literal && !got[5].literal
     assert questions("no question here\n").len() == 0
 
+# **`__has_embed` is read as a question as `__has_include` is** (defect 3251):
+# quoted, angled and through a macro; a longer word, a definition and a
+# comment ask nothing. A quoted embed finds the file beside its asker, never
+# one of a named folder, an angled one none, and a file it finds refuses
+# nothing; the operators a refusal names are the two `__has_include`s.
+test "a header's `__has_embed` is a question, quoted, angled or built by a macro, that finds its own folder's file alone and refuses nothing (defect 3251)"
+    lines = [
+        "#if __has_embed(\"data.bin\") && __has_embed( <sys/d.bin> )"
+        "#if __has_embed(OWN_NAME) || __has_embedded(<n.bin>) || my__has_embed(<m.bin>)"
+        "#define __has_embed(x) 0"
+        "/* __has_embed(<c.bin>) */"
+    ]
+    got = questions(lines.join("\n"))
+    assert got.len() == 3
+    assert got[0].spelled == "data.bin" && got[0].quoted && got[0].embed && !got[0].next && got[0].literal
+    assert got[1].spelled == "sys/d.bin" && !got[1].quoted && got[1].embed
+    assert !got[2].literal && got[2].embed
+    assert own(got[0], asker: "own.h", path: "data.bin", name: "data.bin")
+    assert finds(got[0], asker: "own.h", path: "data.bin", named: ["."])
+    assert !finds(got[0], asker: "own.h", path: "inc/data.bin", named: ["inc"])
+    assert !finds(got[1], asker: "own.h", path: "inc/sys/d.bin", named: ["inc"])
+    assert finds(got[2], asker: "own.h", path: "inc/any.bin", named: ["inc"])
+    next = Asking(asker: "own.h", home: ".", question: built(next: true, embed: false))
+    assert operator_named(next) == "__has_include_next"
+    assert operator_named(Asking(asker: "own.h", home: ".", question: built(next: false, embed: false))) == "__has_include"
+    assert operator_named(Asking(asker: "", home: "", question: got[0])) == ""
+
+    # A file only an embed finds refuses nothing: a macro's spelling of a
+    # name the platform holds, from the program's header or a platform's.
+    mine = Asker(path: "own.h", questions: [got[2]])
+    sdk = Asker(path: "/sdk/x.h", questions: [got[2]])
+    assert refusing(
+        [mine, sdk],
+        path: "stdio.h",
+        name: "stdio.h",
+        named: ["."],
+        others: ["/rt", "/sdk"],
+        held: true,
+        library: false
+    ).is_err()
+
 # **A question finds a file from its asker's own folder or through a named
 # folder, and is its asker's own only from that folder**: `"cfg.h"` from
 # `own.h` beside it; `<cfg.h>` through `.`; `"sys/t.h"` from `sys/c.h`,
@@ -324,14 +424,14 @@ test "a header's questions are read from its text, and a definition, a comment a
 # included, as its include does; and a file no question finds keeps the
 # landed rule, a library's own spared.
 test "a question is its asker's own from its own folder, and a platform header's question refuses (defect 2468)"
-    quoted = Question(spelled: "cfg.h", quoted: true, next: false, literal: true)
-    angled = Question(spelled: "cfg.h", quoted: false, next: false, literal: true)
+    quoted = Question(spelled: "cfg.h", quoted: true, next: false, literal: true, embed: false)
+    angled = Question(spelled: "cfg.h", quoted: false, next: false, literal: true, embed: false)
     assert finds(quoted, asker: "own.h", path: "cfg.h", named: []) && own(quoted, asker: "own.h", path: "cfg.h", name: "cfg.h")
     assert finds(angled, asker: "own.h", path: "cfg.h", named: ["."]) && !own(angled, asker: "own.h", path: "cfg.h", name: "cfg.h")
     assert !finds(angled, asker: "own.h", path: "cfg.h", named: ["inc"])
-    sibling = Question(spelled: "sys/t.h", quoted: true, next: false, literal: true)
+    sibling = Question(spelled: "sys/t.h", quoted: true, next: false, literal: true, embed: false)
     assert own(sibling, asker: "src/sys/c.h", path: "src/sys/t.h", name: "sys/t.h")
-    assert !own(Question(spelled: "cfg.h", quoted: true, next: true, literal: true), asker: "own.h", path: "cfg.h", name: "cfg.h")
+    assert !own(Question(spelled: "cfg.h", quoted: true, next: true, literal: true, embed: false), asker: "own.h", path: "cfg.h", name: "cfg.h")
     mine = Asker(path: "./own.h", questions: [quoted])
     sdk = Asker(path: "/sdk/x.h", questions: [angled])
     by_angle = Asker(path: "own.h", questions: [angled])
@@ -396,4 +496,4 @@ test "a question is its asker's own from its own folder, and a platform header's
         held: false,
         library: true
     ).is_err()
-    assert askers_of(["build/selftest-shadowed-asked-absent.h"])[0].questions[0] == built(next: false)
+    assert askers_of(["build/selftest-shadowed-asked-absent.h"])[0].questions[0] == built(next: false, embed: false)

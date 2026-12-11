@@ -57,6 +57,16 @@ constant FETCHED: str
 constant PATH: str
     "path"
 
+# The operator the question that found `one` was asked with, as its header
+# wrote it (defect 3251), `__has_include` where no question of the listing
+# finds the file and the landed rule refuses it. The quoted question a note
+# offers stays a `__has_include`, since a `__has_include_next` skips the
+# asking header's own folder, where the offered spelling finds the file.
+function asked_with(one: stand_in.Shadow) -> str
+    if one.operator.len() == 0
+        return "__has_include"
+    return one.operator
+
 # The refusal, at the program's first byte, since no line of it reads the
 # file: the file named, the folder, and the library's header it stands in for;
 # `origin` the variable that named the folder, "" for one the build names.
@@ -107,7 +117,7 @@ function header(one: stand_in.Shadow, origin: Origin, runtime: bool) -> diag.Dia
         reads @ "which " + asker + " asks after and never includes"
 
         if one.written.len() > 0
-            reads @ "which " + asker + " asks after with `__has_include(\"" + one.written + "\")`, a name C does not find in that header's own folder and so searches for, and never includes"
+            reads @ "which " + asker + " asks after with `" + asked_with(one) + "(\"" + one.written + "\")`, a name C does not find in that header's own folder and so searches for, and never includes"
         read_in @ "the question finds its file"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: CODE,
@@ -118,7 +128,7 @@ function header(one: stand_in.Shadow, origin: Origin, runtime: bool) -> diag.Dia
     reaches: str @= "every `#include " + spelled + "` of the build reads what it holds"
 
     if one.asked
-        lead @ "a header asks only whether `" + one.named + "` exists, with `__has_include`, and the file standing in `" + one.folder + "` answers yes in " + whose_place + " place: "
+        lead @ "a header asks only whether `" + one.named + "` exists, with `" + asked_with(one) + "`, and the file standing in `" + one.folder + "` answers yes in " + whose_place + " place: "
         reaches @ "every `__has_include(" + spelled + ")` and `#include " + spelled + "` of the build finds it there"
 
     if origin.kind == PKGCONFIG
@@ -294,7 +304,8 @@ test "a file a header only asks after is told as answering the question, and a f
             reader: "",
             quoted: "",
             written: "",
-            asked: true
+            asked: true,
+            operator: ""
         ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
@@ -310,7 +321,8 @@ test "a file a header only asks after is told as answering the question, and a f
             reader: "",
             quoted: "",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: INCLUDE, name: ""),
         runtime: false
@@ -331,7 +343,8 @@ test "a file only asked after names the header that asks and offers the quoted q
             reader: "`sub/lib.h`",
             quoted: "../stdio.h",
             written: "stdio.h",
-            asked: true
+            asked: true,
+            operator: ""
         ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
@@ -344,6 +357,36 @@ test "a file only asked after names the header that asks and offers the quoted q
         text: one.notes[1],
         needle: "ask after it as `__has_include(\"../stdio.h\")`, its path from that header's own folder: C looks for a quoted name there first"
     )
+
+# **A file a `__has_include_next` finds is told with the question that found
+# it** (defect 3251, beside it): the message's question and the note's lead
+# name the operator the header wrote, where they named `__has_include`
+# whatever it was; what else finds the file stays every `__has_include` and
+# `#include` of the build, and the quoted question the note offers a
+# `__has_include`, which looks in the asking header's own folder, the one a
+# `__has_include_next` skips.
+test "a file a `__has_include_next` finds is told with that question, and offered a `__has_include` (defect 3251)"
+    next = header(
+        stand_in.Shadow(
+            path: "./stdio.h",
+            folder: ".",
+            named: "stdio.h",
+            reader: "`sub/lib.h`",
+            quoted: "../stdio.h",
+            written: "",
+            asked: true,
+            operator: "__has_include_next"
+        ),
+        origin: Origin(kind: PROGRAM, name: ""),
+        runtime: false
+    )
+    assert strings.holds(text: next.message, needle: "which `sub/lib.h` asks after and never includes")
+    assert strings.holds(text: next.notes[0], needle: "exists, with `__has_include_next`, and the file")
+    assert strings.holds(
+        text: next.notes[0],
+        needle: "every `__has_include(<stdio.h>)` and `#include <stdio.h>` of the build finds it there"
+    )
+    assert strings.holds(text: next.notes[1], needle: "ask after it as `__has_include(\"../stdio.h\")`")
 
 # **A file or a folder clang's job names is told one way in the message and
 # its note** (defect 2382): the message told it with `/` and the note as
@@ -369,7 +412,8 @@ test "the quoted form offered for a nested header's sibling is its name in that 
             reader: "`./sys/clock.h`",
             quoted: "timeb.h",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
@@ -392,7 +436,8 @@ test "a library's folder is told by what its author can change, and a header no 
             reader: "`./own.h`",
             quoted: "",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: PKGCONFIG, name: "fake"),
         runtime: false
@@ -407,7 +452,8 @@ test "a library's folder is told by what its author can change, and a header no 
             reader: "`./net/own.h`",
             quoted: "",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
@@ -429,7 +475,8 @@ test "a quoted include found through the search is told as written, and its note
             reader: "`./lib/clock.h`",
             quoted: "../sys/timeb.h",
             written: "sys/timeb.h",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
@@ -445,7 +492,8 @@ test "a quoted include found through the search is told as written, and its note
             reader: "`./lib/clock.h`",
             quoted: "../sys/timeb.h",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
@@ -468,7 +516,8 @@ test "a fetched package's folder is told by what its consumer can do, never a re
             reader: "",
             quoted: "",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         ),
         origin: Origin(kind: FETCHED, name: "sint"),
         runtime: false
