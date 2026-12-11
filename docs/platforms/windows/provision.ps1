@@ -464,6 +464,25 @@ if ($state -and $state.BackendState -eq 'Running') {
     Good 'tailnet joined'
 }
 
+# UNATTENDED MODE, SET AND READ BACK, on a box already up too (task 3159,
+# 2026-12-11). The box was brought up with `up --unattended`, and still on
+# 2026-12-05 and 2026-12-11 `tailscale debug prefs` printed no ForceDaemon,
+# the preference `--unattended` sets; on 2026-12-05 the box stayed off the
+# tailnet after a start until a desktop logged on (power-on.py, step 6), and
+# whether the missing preference was the cause, and why it was not kept, are
+# unrun. `tailscale set --unattended` changes that one preference
+# and no other, where `up` asks again for every flag the box was brought up
+# with; run on the box over SSH on 2026-12-11, it left `ssh win` answering and
+# the preferences differing by that one line, and the read-back below, run
+# there alone the same day, read ForceDaemon True. This whole script after
+# the change is unrun on a fresh box.
+& $ts set --unattended
+if ($LASTEXITCODE -ne 0) { throw "tailscale set --unattended exited $LASTEXITCODE" }
+$prefs = $null
+try { $prefs = (& $ts debug prefs 2>$null | Out-String) | ConvertFrom-Json } catch { $prefs = $null }
+if (-not $prefs -or -not $prefs.ForceDaemon) { throw 'tailscale debug prefs does not read ForceDaemon true' }
+Good 'unattended mode: ForceDaemon true'
+
 # ------------------------------------------------------------ the checks
 Step 'What was actually installed --- run, not assumed'
 

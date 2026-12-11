@@ -145,6 +145,21 @@ it), and then, before concluding the box is down, **reads `tailscale status` on
 this Mac**: at 23:52 the same evening it read *Tailscale is stopped* here, and
 `ssh win` failed to resolve the box's name for that reason alone.
 
+**2026-12-11, the unattended mode set on the box** (task 3159). The box's
+Tailscale, 1.104.7, its service starting automatically, had been brought up
+with `up --unattended`, and `tailscale debug prefs` there printed no
+`ForceDaemon` on 2026-12-05 and again at 16:56 that day, the preference
+`--unattended` sets; on 2026-12-05 the box had stayed off the tailnet after a
+start until a desktop logged on (`power-on.py`'s step 6), and whether the
+missing preference was the cause is the question the start below asks.
+`tailscale set --unattended`, which sets that one preference where `up` asks
+every flag again, ran over SSH at 17:14:37 and exited 0; the preferences then
+differed by the one line `"ForceDaemon": true`, `ssh win` answered at
+17:14:43, and this Mac read the box Online and Active. `provision.ps1` and the
+manual half below set it and read it back. **Whether a start with no desktop
+session now joins the tailnet is unrun** until the box's next start:
+`power-on.py --no-connect` is that experiment.
+
 ## Rebuilding the box
 
 Written 2026-09-21, the day the first one died. The work splits in two at one
@@ -210,6 +225,10 @@ rather than described.
    winget install --id Tailscale.Tailscale --exact --silent `
        --accept-source-agreements --accept-package-agreements
    & 'C:\Program Files\Tailscale\tailscale.exe' up --hostname apponfly-vps --unattended
+   # the unattended mode, set again and read back (task 3159, 2026-12-11):
+   # it must print "ForceDaemon": true
+   & 'C:\Program Files\Tailscale\tailscale.exe' set --unattended
+   & 'C:\Program Files\Tailscale\tailscale.exe' debug prefs | Select-String ForceDaemon
    ```
 
    **`--exact` matches the id case sensitively**, learned here on 2026-09-21

@@ -98,7 +98,11 @@ confirmed against the live account on 2026-11-20, step 6 on 2026-12-05:
      service set to start automatically) waits for a logon is a question,
      unrun: `tailscale debug prefs` there prints no ForceDaemon, the
      unattended mode WINDOWS-MACHINE.md's `tailscale up --unattended` asks,
-     while it prints its other false settings. That run's cookie stood in
+     while it prints its other false settings. Set on 2026-12-11 at 17:14 by
+     `tailscale set --unattended` over SSH (task 3159), the preferences then
+     differing by `"ForceDaemon": true` alone; whether a start with no
+     desktop session then joins the tailnet is what --no-connect asks, unrun
+     that afternoon. That run's cookie stood in
      Chrome's default context, which writes it to disk (`Gateway.tab`); the
      session's context was then made off the record, and a run with the box
      up drew the desktop 6 s after the navigation. Tailscale's Online flag
