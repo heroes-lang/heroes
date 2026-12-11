@@ -24,6 +24,7 @@
 use ast
 use cli/library_groups
 use cli/strings
+use cli/supplied_declared
 use cli/supplied_judged
 use cli/supplied_names
 use cli/supplied_paired_words
@@ -53,6 +54,10 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
         f = supplied_judged.fields(line)
 
         if f.len() != 7 || f[1] == "dirs" || f[1] == supplied_paired_words.KIND
+            continue
+
+        # Names the platform layer declares, told by their own reader (defect 3241).
+        if strings.starts_with(text: f[1], prefix: supplied_declared.DECLARED)
             continue
 
         # Names the runtime or a platform layer member calls, by library and caller (defect 2489).
@@ -123,6 +128,9 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
             )
         )
 
+    for d in supplied_declared.told(message, s, decls, dirs: dirs)
+        out @ out.push(d)
+
     for d in supplied_paired_words.told(message, s, decls)
         out @ out.push(d)
 
@@ -155,9 +163,11 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
         runtime: i64 @= 0
         unplaced: i64 @= 0
         members: i64 @= 0
+        layered: bool @= false
 
         for file in d.files
             found = supplied_names.naming(file: file, named: named)
+            layered @ layered || found.len() == 0 && layer_file(file)
 
             if found.len() > 0 && !supplied_names.named_in(theirs, name: found[0])
                 theirs @ theirs.push(found[0])
@@ -170,7 +180,10 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
                 members @ members + 1
 
         if unplaced > 0 && unplaced == members && theirs.len() == 1 && runtime == 0
-            out @ ffi_lookup.add_once(found: out, d: unnamed_told(s, decls, d: d, library: theirs[0], dirs: dirs))
+            out @ ffi_lookup.add_once(
+                found: out,
+                d: unnamed_told(s, decls, d: d, library: theirs[0], dirs: dirs, layered: layered)
+            )
             continue
 
         if unplaced > 0 || theirs.len() == 0
@@ -218,16 +231,21 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
     return out
 
 # One library of the program's defining a name again that a library it does
-# not name defines, told on the library's group.
-function unnamed_told(s: source.Source, decls: [ast.Decl], d: supplied_read.Duplicate, library: str, dirs: [str]) -> diag.Diagnostic
+# not name defines, told on the library's group; where that other file is the
+# platform layer's archive (`layered`), told as the layer's (defect 3241).
+function unnamed_told(s: source.Source, decls: [ast.Decl], d: supplied_read.Duplicate, library: str, dirs: [str], layered: bool) -> diag.Diagnostic
     at = library_groups.group_of(s, decls, library: library)
     span: ast.Decl @= decls[0]
 
     if at >= 0
         span @ decls[at]
+    other: str @= "a library this program does not name"
+
+    if layered
+        other @ "the platform layer"
     said: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_defined_elsewhere",
-        message: "library `" + library + "`, which " + library_groups.module_of(s, decls, at: at) + " links, defines `" + d.name + "`, which a library this program does not name defines too, and the program cannot be built with both",
+        message: "library `" + library + "`, which " + library_groups.module_of(s, decls, at: at) + " links, defines `" + d.name + "`, which " + other + " defines too, and the program cannot be built with both",
         span: span.span
     )
     said.notes @ supplied_names.with_files(notes: said.notes, files: d.files, dirs: dirs)
@@ -235,6 +253,12 @@ function unnamed_told(s: source.Source, decls: [ast.Decl], d: supplied_read.Dupl
         "a program holds one definition of `" + d.name + "`: where library `" + library + "` is built, keep its `" + d.name + "` to itself, or link a library that does not define it"
     )
     return said
+
+# Whether `file` is a member of the platform layer's archive, `layer-<key>.a`
+# or `.lib` under `build/` (`supplied_kept.layer_archive`).
+function layer_file(file: str) -> bool
+    base = supplied_names.base_of(file)
+    return strings.starts_with(text: base, prefix: "layer-") && (strings.ends_with(text: base, suffix: ".a") || strings.ends_with(text: base, suffix: ".lib"))
 
 # Whether `file` is an object of a library file, `x.lib(y.obj)`, `libx.a(y.o)`.
 function library_member(file: str) -> bool
@@ -365,3 +389,40 @@ test "a library defining a name a platform layer member calls is told with the m
     assert got[0].message == "library `fake`, which module `m` links, defines `bind`, `socket`, which the platform layer's `hero_net` calls, linked in for this program's calls of it: the layer's calls would reach library `fake`'s"
     assert got[1].message == "library `fake`, which module `m` links, defines `fflush`, of the C library, which the program's own runtime calls: the runtime's calls would reach library `fake`'s"
     assert unmarked(layer + "\nld: done") == "ld: done"
+
+# Defect 3241: a name the platform layer declares, defined by a library the
+# program links, is told once on that library's group with every file found,
+# whichever orders and probes named it; and the layer's archive, one side of
+# a duplicate the link refused, is told as the layer, never as a library
+# the program does not name.
+test "a library defining a name the platform layer declares is told once, the layer's own (defect 3241)"
+    text = "extern \"swap.h\" link \"swap\"\n    function swap_answer() -> i64\n\nfunction main()\n    print(swap_answer())\n"
+    s = source.new_source(name: "m.hero", text: text)
+    decls = parse.parse(text).decls
+    swap = "lib/libswap.a(swap.o)"
+    layer = "build/layer-1-2.a(hero_printing.o)"
+    written = supplied_judged.marker(
+        kind: supplied_declared.DECLARED + "hero_printing.h",
+        decl: -1,
+        name: "hero_printing_last_error",
+        file: swap,
+        library: "swap",
+        order: "written"
+    )
+    whole = supplied_judged.marker(
+        kind: supplied_declared.DECLARED + "hero_printing.h",
+        decl: -1,
+        name: "hero_printing_last_error",
+        file: swap + "|" + layer,
+        library: "swap",
+        order: "whole"
+    )
+    got = told([written, whole].join("\n") + "\n", s, decls)
+    assert got.len() == 1
+    assert got[0].code == "ffi_defined_elsewhere"
+    assert got[0].message == "library `swap`, which module `m` links, defines `hero_printing_last_error`, which the platform layer declares in `hero_printing.h`, and a name the layer declares is the layer's alone: its calls would reach library `swap`'s"
+    assert got[0].notes.len() == 3
+    assert layer_file(layer) && layer_file("x/layer-1-2.lib(hero_net.obj)") && !layer_file(swap)
+    d = supplied_read.Duplicate(name: "hero_printing_last_error", files: [swap, layer])
+    one = unnamed_told(s, decls, d: d, library: "swap", dirs: [], layered: true)
+    assert one.message == "library `swap`, which module `m` links, defines `hero_printing_last_error`, which the platform layer defines too, and the program cannot be built with both"

@@ -12,11 +12,15 @@ use cli/supplied_names
 use emit/externs as emit_externs
 use source
 
-# How a binding's group names its library: `library `a``, a `link`'s or a `pkgconfig`'s, or
+# How a binding's group names its library: `library `a``, a `link`'s or a `pkgconfig`'s, the
+# platform layer for a group saying `layer` and naming none (defect 3241), or
 # the C library.
 function own_library(s: source.Source, decls: [ast.Decl], at: i64) -> str
     match decls[at].kind
         .function_decl fd =>
+            if fd.value.library.is_err() && !fd.value.layer.is_err()
+                return "the platform layer"
+
             if fd.value.library.is_err()
                 return "the C library"
 
