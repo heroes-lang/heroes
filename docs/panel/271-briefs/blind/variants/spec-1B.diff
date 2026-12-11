@@ -1,0 +1,5 @@
+--- spec-now.md
++++ spec-1B.md
+@@ -497 +497 @@
+-runs. Giving one back ends it: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
++runs. Giving one back ends it, and so does a call of a function of the program that ends its `@` parameter on every path, itself or by such a call: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
