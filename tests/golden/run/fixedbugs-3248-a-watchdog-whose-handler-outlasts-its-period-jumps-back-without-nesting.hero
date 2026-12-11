@@ -1,0 +1,34 @@
+# Fixed 2026-12-11, defect 3248, lane r-3248 of round 274: a watchdog whose
+# alarm repeats every 100 microseconds `siglongjmp`s out of a loop of C
+# calling a Heroes function back, 10,000 times from a loop on the thread's
+# own stack and 10,000 from one on a coroutine's stack of 1 MiB, its handler
+# outlasting the period at its first 8,000 entries. Correct C, by spec
+# section 13: every jump lands back in the loop's function, which the signal
+# interrupted, and the function never allocates.
+# Symptom: in every build but AddressSanitizer's, the process ended within
+# 2 s, by SIGBUS 4 runs of 6 and by SIGILL 2 of 6, nothing printed (this
+# Mac, -O0 and -O2, 3 runs each); MemorySanitizer at -O0 on Linux arm64 ended
+# `run/fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-...` by its
+# *stack-overflow*, 3 runs of 3, the same program with its jumps slowed by
+# the sanitizer's instrumented frames.
+# Cause: the C library's `siglongjmp` gives the saved mask back and then
+# moves the stack pointer, so the alarm held since the handler began was
+# taken between the two and its handler nested below the one jumping; every
+# jump that outlasted the period nested one more, to the stack's end. The
+# runtime moved the jump below its landing first under AddressSanitizer
+# alone (defects d-lane-route-1 and d-lane-ci17triage-2).
+# Fix: the move stands in every build (`runtime/parts/sigfiber.c`'s
+# `hero_fiber_leap`): every signal but a fault's held, the stack pointer
+# moved below the landing, the mask given back there and the C library's
+# jump made from there; what the sanitizer is told stays its build's alone.
+# MUST RUN, the counts printed.
+extern "fixedbugs-3248-a-watchdog-whose-handler-outlasts-its-period-jumps-back-without-nesting.h"
+    function jst_run(cb: (function(i64) -> i64), want: i64, slow: i64) -> i64
+    function jst_run_on_coroutine(cb: (function(i64) -> i64), want: i64, slow: i64) -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function main()
+    print("from a loop on the thread's own stack ", jst_run(cb: next, want: 10000, slow: 8000))
+    print("from a loop on a coroutine's stack ", jst_run_on_coroutine(cb: next, want: 10000, slow: 8000))

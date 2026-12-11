@@ -641,8 +641,9 @@ static hero_fiber_real_fn hero_rebind_jump_of(int kind, const void *env) {
  * 2 of 10 refused at C's return in OFFSTACK's words; with the move, 10 of 10
  * right at each.
  *
- * So, without the sanitizer, whose `hero_fiber_leap` (`parts/sigfiber.c`,
- * defect d-lane-route-1) moves every jump landing on another stack it knows,
+ * So, without the sanitizer (whose build leaves by `hero_fiber_leap` alone,
+ * `parts/sigfiber.c`, defect d-lane-route-1; the leap stands in every build
+ * since defect 3248, and here it is the one made where this move is not),
  * a jump made on the alternate stack registered now that lands off it, on a
  * stack this runtime knows with `HERO_REBIND_LEAVE_ROOM` below the landing,
  * leaves first: every signal but a fault's held, the buffer copied into the
@@ -678,8 +679,8 @@ typedef struct {
 } HeroRebindLeave;
 
 /* `fn(arg)` called with the stack pointer at `sp`, no frame record above it;
- * `fn` never returns (`parts/sigfiber.c`'s `hero_fiber_on`, which exists
- * under the sanitizer alone). */
+ * `fn` never returns (the twin of `parts/sigfiber.c`'s `hero_fiber_on`,
+ * which takes that file's record). */
 void hero_rebind_leave_on(uintptr_t sp, HeroRebindLeave *arg, void (*fn)(HeroRebindLeave *));
 __asm__(".text\n.p2align 2\n.globl _hero_rebind_leave_on\n.private_extern _hero_rebind_leave_on\n"
         "_hero_rebind_leave_on:\n"

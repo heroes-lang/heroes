@@ -125,15 +125,18 @@ __attribute__((noinline)) static void hero_jmp_leaving(void) {
 /* `parts/sigfiber.c`, included later: under AddressSanitizer, the stack a
  * switch or a jump lands on told to the sanitizer, by the stack pointer it
  * will install (0 for one this runtime does not know), and the stack of the
- * caller's own frame, once a switch has come back to it (defect 2896). */
+ * caller's own frame, once a switch has come back to it (defect 2896); in
+ * every build, a jump of the setjmp family made from below its landing
+ * (`hero_fiber_leap`, defect 3248). */
 static void hero_fiber_jump(uintptr_t t);
 static void hero_fiber_here(void);
 typedef void (*hero_fiber_real_fn)(void *, int);
 static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t);
 
 /* The jump itself: what it leaves cleared on the stack it leaves, then the
- * C library's own, made where the stack it lands on, `t`, is told to the
- * sanitizer (`hero_fiber_leap`, defect d-lane-route-1). */
+ * C library's own, made from below the landing `t` on the stack it lands on
+ * where that stack is known and has room, and told to the sanitizer in its
+ * build (`hero_fiber_leap`, defects d-lane-route-1 and 3248). */
 __attribute__((no_sanitize("address"))) static _Noreturn void
 hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t t) {
     hero_jmp_leaving();
