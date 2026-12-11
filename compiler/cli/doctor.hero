@@ -12,6 +12,7 @@
 
 use cli/archiver
 use cli/clang_floor
+use cli/doctor_arch
 use cli/doctor_asks
 use cli/doctor_fetch
 use cli/io
@@ -116,10 +117,10 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
     return out
 
 # The architecture's row (defect 3086): the architecture this compiler was
-# built for, the runtime's answer (`doctor_asks.architecture`), `uname` the
-# program asked for a note beside it.
+# built for, the runtime's answer (`doctor_arch.architecture`), `uname` the
+# program asked for a note beside it; Darwin x86-64 refused (feature 3172).
 function arch_row(scratch: str?, uname: str) -> Check
-    match doctor_asks.architecture(scratch: scratch, uname: uname)
+    match doctor_arch.architecture(scratch: scratch, uname: uname)
         .ok said => return Check(name: "arch", ok: true, detail: said)
         .err e   => return Check(name: "arch", ok: false, detail: e.msg)
 
@@ -621,7 +622,7 @@ test "the arch row is the runtime's architecture, ok with no `uname` or a strand
     world = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: ok("build"))
 
     if !world.is_err()
-        assert doctor_asks.same_architecture(built: built, said: world.must())
+        assert doctor_arch.same_architecture(built: built, said: world.must())
         here = row_named(
             rows: checks(build_dir: "build", runtime_hint: ok(""), aside: ok("build")),
             name: "arch"

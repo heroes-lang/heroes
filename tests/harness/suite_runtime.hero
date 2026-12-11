@@ -71,6 +71,10 @@
 #    `swiftc` the floor clang reads for the build and refuses, in words of
 #    its own, a program reaching a member for an older floor than its line
 #    says. `tests/harness/swift_floor.hero` carries it.
+# 9. Darwin is arm64 alone (feature 3172, the author's *4c* of 2026-12-07):
+#    the runtime preprocessed for Darwin x86-64 opens with its refusal by
+#    name, and keeps no line for that machine that it keeps for no machine
+#    it builds for. `tests/harness/darwin_alone.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -80,6 +84,7 @@
 # before a needle is looked for, and `alloc.c`'s own floor below is what
 # proves it did not blank everything.
 
+use darwin_alone
 use floors
 use layer_compiles
 use report
@@ -609,6 +614,14 @@ function run_all(scratch: str) -> report.Report?
         runtime: RUNTIME,
         layer: LAYER,
         floor: LEAST_APPLE_MEMBERS
+    )
+    darwin_alone.keep_alone(
+        @r,
+        scratch: scratch,
+        sources: sources,
+        runtime: RUNTIME,
+        layer: LAYER,
+        floor: LEAST_DARWIN_LINES
     )
     return ok(r)
 
@@ -1478,6 +1491,13 @@ constant LEAST_LAYER_MEMBERS: i64
 # panel 270's critic asked.
 constant LEAST_APPLE_MEMBERS: i64
     32
+
+# The lines Rule 9 reads kept for Darwin x86-64, `runtime.c` and the layer's 44
+# members plain and under the sanitizers, so a preprocessing that keeps
+# nothing cannot pass it blind: **53,303 on 2026-12-11**, read the same way by
+# a script on this Mac over lane r-runtime's tree, feature 3172's.
+constant LEAST_DARWIN_LINES: i64
+    53303
 
 function keep_layer(@r: report.Report, sources: [str])
     wrong: [str] @= []
