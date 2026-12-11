@@ -1,0 +1,386 @@
+# The chimes: a sound played on a device of the system's as an alert fires
+# or resolves, as a control room's alarm sounds beside its screens. Each
+# severity has its chime and a resolution has one, each a WAV file of the
+# chimes' folder, `critical.wav`, `warning.wav`, `info.wav` and
+# `resolved.wav`: a file the folder does not hold is written with its
+# default tone when the monitor starts, and every chime is read back from
+# its file, so a person who puts a sound of their own in its place hears
+# theirs.
+#
+# A chime is played and not waited for, so the monitor's loop never stands
+# still for a sound; the streams still playing are closed as they end, and
+# the monitor's stop waits for them. A chime that cannot be played (a device
+# unplugged, a system that refuses) is counted, and told by `monitor ctl
+# status`, never a reason to stop monitoring.
+
+use <rebel>/audio
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/fs
+use <rebel>/path
+use <rebel>/time
+
+use alerts/engine
+use conf/settings
+use engine/notify
+
+# The chimes, in the order they are written and told.
+constant NAMES: [str]
+    ["critical", "warning", "info", "resolved"]
+
+# The frames a second of the default tones.
+constant RATE: i64
+    22_050
+
+# The longest the stop waits for a chime still playing.
+constant STOP_WAIT_SECONDS: i64
+    5
+
+# One piece of a default tone: a sine of `hz`, or silence where `hz` is 0,
+# for `ms` milliseconds.
+record Piece
+    # The frequency, 0 for silence.
+    hz: f64
+    # How long.
+    ms: i64
+
+# The chimes of a running monitor.
+record Chimes
+    # What the configuration asked.
+    spec: settings.Sound
+    # The device they play on, one where it was found, none where not or
+    # where no chime is asked.
+    devices: [audio.Device]
+    # Why no device was found, `code: message`; "" where one was.
+    trouble: str
+    # The code of `trouble`.
+    trouble_code: str
+    # Each chime, by its name, read from its file.
+    sounds: {str: audio.Sound}
+    # The chimes written with their default tones at the start.
+    written: i64
+    # The chimes still playing.
+    playing: [audio.Stream]
+    # The chimes played.
+    played: i64
+    # The chimes that could not be played.
+    failed: i64
+    # Why the last one could not, "" where none failed.
+    last_failure: str
+    # The code of `last_failure`.
+    last_code: str
+
+# The format of the default tones: 16-bit samples, one channel, `RATE`
+# frames a second.
+function tone_format() -> audio.Format
+    return audio.Format(encoding: .pcm16, rate: RATE, channels: 1, speakers: 0)
+
+# The pieces of the default tone of the chime `name`: three short high beeps
+# for `critical`, two longer for `warning`, one low for `info`, and a rising
+# pair for `resolved`. Each lasts a whole number of tenths of a second, a
+# whole number of frames at `RATE`.
+#
+# - `name`: one of `NAMES`.
+function pieces_of(name: str) -> [Piece]
+    return match name
+        "critical" => [
+            Piece(hz: 880.0, ms: 100)
+            Piece(hz: 0.0, ms: 100)
+            Piece(hz: 880.0, ms: 100)
+            Piece(hz: 0.0, ms: 100)
+            Piece(hz: 880.0, ms: 100)
+        ]
+        "warning" => [Piece(hz: 660.0, ms: 200), Piece(hz: 0.0, ms: 100), Piece(hz: 660.0, ms: 200)]
+        "info"    => [Piece(hz: 523.25, ms: 300)]
+        _         => [Piece(hz: 523.25, ms: 100), Piece(hz: 783.99, ms: 200)]
+
+# The default tone of the chime `name`, its peak `volume`. Fails `invalid`
+# where `volume` is not 0 to 1.
+#
+# - `name`: one of `NAMES`.
+# - `volume`: the peak, 0 to 1.
+function default_tone(name: str, volume: f64) -> audio.Sound?
+    format = tone_format()
+    parts: [[u8]] @= []
+
+    for p in pieces_of(name)
+        piece = if p.hz == 0.0
+            audio.silence(format, length: time.milliseconds(p.ms))?
+        else
+            audio.tone(format, hz: p.hz, amplitude: volume, length: time.milliseconds(p.ms))?
+        parts @ parts.push(piece.data)
+
+    return ok(audio.Sound(format: format, data: bytes.concat(parts)))
+
+# The file of the chime `name` in the folder `dir`.
+#
+# - `dir`: the chimes' folder.
+# - `name`: one of `NAMES`.
+function file_of(dir: str, name: str) -> str
+    return path.join_all([dir, name + ".wav"])
+
+# The device `name` names: `default`, the system's default output; `null`,
+# the null device, run at `format`; else the output whose identifier it is.
+# Fails as `audio.default_output` and `audio.devices` fail, and `not_found`
+# where no output bears the identifier.
+#
+# - `name`: the device's name in the configuration.
+# - `format`: the format the null device runs at.
+function device_named(name: str, format: audio.Format) -> audio.Device?
+    if name == "default"
+        return audio.default_output()
+
+    if name == "null"
+        return ok(audio.null_device(.output, format: format))
+
+    for d in audio.devices()?
+        if d.id == name && d.direction == .output
+            return ok(d)
+
+    return fail(code: audio.NOT_FOUND, msg: f"no output device of the system is \"{name}\"")
+
+# The chimes of `spec`: its folder made, each chime written with its default
+# tone where its file is not there, each read back from its file, and its
+# device found. Nothing where `spec` names no folder. A device that cannot be
+# found is kept in `trouble`, the chimes then played on nothing.
+#
+# - `spec`: the configuration's `[sound]`.
+#
+# Fails where the folder or a file cannot be written, and where a chime's
+# file is no WAV file this monitor plays, naming the file.
+function open(spec: settings.Sound) -> Chimes?
+    c @= Chimes(
+        spec: spec,
+        devices: [],
+        trouble: "",
+        trouble_code: "",
+        sounds: {},
+        written: 0,
+        playing: [],
+        played: 0,
+        failed: 0,
+        last_failure: "",
+        last_code: ""
+    )
+
+    if spec.chimes == ""
+        return ok(c)
+    fs.make_dir_all(spec.chimes)?
+
+    for name in NAMES
+        file = file_of(dir: spec.chimes, name: name)
+
+        if !fs.exists(file)?
+            errors.context(audio.write_wav(file, s: default_tone(name, volume: spec.volume)?), what: f"writing the chime {file}")?
+            c.written @ c.written + 1
+        c.sounds[name] @ errors.context(audio.read_wav(file), what: f"reading the chime {file}")?
+
+    match device_named(spec.device, format: c.sounds["critical"]?.format)
+        .ok d => c.devices @ [d]
+        .err e =>
+            c.trouble @ f"{e.code}: {e.msg}"
+            c.trouble_code @ e.code
+
+    return ok(c)
+
+# Whether `c` chimes for alerts of `severity`.
+#
+# - `c`: the chimes.
+# - `severity`: an alert's severity.
+function chimes_for(c: Chimes lent, severity: str) -> bool
+    for s in c.spec.severities
+        if s == severity
+            return true
+
+    return false
+
+# Plays the chime of `t` where its severity chimes and it is notified: its
+# severity's as it fires, `resolved` as it resolves.
+#
+# - `c`: the chimes.
+# - `t`: the transition.
+function chime(@c: Chimes, t: engine.Transition)
+    if !notify.is_notified(t) || !chimes_for(c, severity: t.severity)
+        return
+
+    name = if t.after == .firing
+        t.severity
+    else
+        "resolved"
+    play(@c, name: name)
+
+# Plays the chime `name` on the device, not waiting for its end; one that
+# cannot be played is counted.
+#
+# - `c`: the chimes.
+# - `name`: one of `NAMES`.
+function play(@c: Chimes, name: str)
+    if c.devices.len() == 0
+        return
+
+    sound = match c.sounds[name]
+        .ok s  => s
+        .err _ => return
+
+    match audio.play(c.devices[0], s: sound)
+        .ok stream =>
+            c.playing @ c.playing.push(stream)
+            c.played @ c.played + 1
+        .err e =>
+            c.failed @ c.failed + 1
+            c.last_failure @ f"{name}: {e.code}: {e.msg}"
+            c.last_code @ e.code
+
+# Closes the chimes that have ended.
+#
+# - `c`: the chimes.
+function tidy(@c: Chimes)
+    still: [audio.Stream] @= []
+
+    for s in c.playing
+        stream @= s
+
+        ended = match audio.state_of(stream)
+            .ok state => state == .ended || state == .lost
+            .err _    => true
+
+        if ended
+            errors.ignore(audio.close(@stream))
+        else
+            still @ still.push(stream)
+
+    c.playing @ still
+
+# Waits for every chime still playing, at most `STOP_WAIT_SECONDS` each, and
+# closes it: what the monitor's stop does.
+#
+# - `c`: the chimes.
+function close(@c: Chimes)
+    for s in c.playing
+        stream @= s
+        errors.ignore(audio.wait(stream, limit: time.seconds(STOP_WAIT_SECONDS)))
+        errors.ignore(audio.close(@stream))
+
+    c.playing @ []
+
+# The device's name for the journal: its own, or the configuration's word
+# where none was found.
+#
+# - `c`: the chimes.
+function device_words(c: Chimes lent) -> str
+    if c.devices.len() == 0
+        return f"\"{c.spec.device}\""
+    return c.devices[0].name
+
+# The severities that chime, as words: `critical`, `critical and warning`.
+#
+# - `severities`: the severities.
+function severity_words(severities: [str]) -> str
+    if severities.len() < 2
+        return severities.join("")
+    return severities.slice(from: 0, to: severities.len() - 1).join(", ") + " and " + severities[severities.len() - 1]
+
+# The line the monitor tells as it starts with chimes: the alerts that
+# chime, the device, and how many chimes were written with their default
+# tones, short enough to stand whole in the dashboard's events.
+#
+# - `c`: the chimes, opened with a folder.
+function started_line(c: Chimes lent) -> str
+    line = f"{severity_words(c.spec.severities)} alerts chime on {device_words(c)}"
+
+    if c.written == 0
+        return line
+    return line + f"; {c.written} chimes written"
+
+# A chime as `monitor check` tells it: its length and format.
+#
+# - `s`: the chime.
+function describe(s: audio.Sound) -> str
+    ms = audio.duration_of(s).nanoseconds / 1_000_000
+
+    bits = match s.format.encoding
+        .pcm8    => "8-bit"
+        .pcm16   => "16-bit"
+        .pcm24   => "24-bit"
+        .pcm32   => "32-bit"
+        .float32 => "32-bit float"
+        .float64 => "64-bit float"
+
+    channels = if s.format.channels == 1
+        "1 channel"
+    else
+        f"{s.format.channels} channels"
+    return f"{ms} ms, {bits}, {channels}, {s.format.rate} Hz"
+
+# The lines `monitor check` prints for `spec`: the alerts that chime and on
+# what, then each chime's file read back, or what the start will write. None
+# where `spec` names no folder. Fails where a chime's file stands and is no
+# WAV file, as the monitor's start would.
+#
+# - `spec`: the configuration's `[sound]`.
+function check_lines(spec: settings.Sound) -> [str]?
+    if spec.chimes == ""
+        return ok([])
+
+    device = match spec.device
+        "default" => "the system's default output"
+        "null"    => "the null device"
+        _         => f"the device \"{spec.device}\""
+
+    lines: [str] @= [f"sound: {severity_words(spec.severities)} alerts chime on {device}"]
+
+    for name in NAMES
+        file = file_of(dir: spec.chimes, name: name)
+
+        if fs.exists(file)?
+            s = errors.context(audio.read_wav(file), what: f"reading the chime {file}")?
+            lines @ lines.push(f"  {name}.wav: {describe(s)}")
+        else
+            lines @ lines.push(f"  {name}.wav: not there yet, written with its default tone at the start")
+
+    return ok(lines)
+
+test "default_tone: each chime a whole number of frames, its length the sum of its pieces"
+    for name in NAMES
+        s = default_tone(name, volume: 0.5).must()
+        total: i64 @= 0
+
+        for p in pieces_of(name)
+            total @ total + p.ms
+
+        assert audio.frames_of(s) == RATE * total / 1000
+        assert describe(s) == f"{total} ms, 16-bit, 1 channel, 22050 Hz"
+
+    assert default_tone("critical", volume: 1.5).is_err()
+
+test "open and chime: the chimes written once, read back, a warning silent, a critical alert and its resolution played on the null device"
+    dir = "build/monitor-test-chimes"
+    errors.ignore(fs.remove_all(dir))
+    spec = settings.Sound(chimes: dir, device: "null", severities: ["critical"], volume: 0.25)
+    c @= open(spec).must()
+    assert c.written == 4 && c.sounds.len() == 4 && c.trouble == ""
+    assert started_line(c) == "critical alerts chime on the null device; 4 chimes written"
+    again = open(spec).must()
+    assert again.written == 0 && started_line(again) == "critical alerts chime on the null device"
+    assert check_lines(spec).must()[1] == "  critical.wav: 500 ms, 16-bit, 1 channel, 22050 Hz"
+    quiet @= notify.sample(.firing)
+    quiet.severity @ "warning"
+    chime(@c, t: quiet)
+    assert c.played == 0
+    chime(@c, t: notify.sample(.firing))
+    assert c.played == 1 && c.playing.len() == 1 && c.failed == 0
+    resolved @= notify.sample(.inactive)
+    resolved.before @ .firing
+    chime(@c, t: resolved)
+    assert c.played == 2 && c.failed == 0
+    close(@c)
+    assert c.playing.len() == 0
+    errors.ignore(fs.remove_all(dir))
+
+test "severity_words and chimes_for: one, two, three severities"
+    assert severity_words(["critical"]) == "critical"
+    assert severity_words(["critical", "warning"]) == "critical and warning"
+    assert severity_words(["critical", "warning", "info"]) == "critical, warning and info"
+    c = open(settings.no_sound()).must()
+    assert chimes_for(c, severity: "critical") && !chimes_for(c, severity: "info")
+    assert check_lines(settings.no_sound()).must().len() == 0

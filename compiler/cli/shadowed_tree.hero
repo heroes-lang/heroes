@@ -47,12 +47,12 @@
 #   holds, so a program's `money.h` writing `#include <util.h>` for its own
 #   `util.h` is refused, its note naming the quoted form (panel 237's ruling;
 #   CERT C's PRE04-C);
-# - and a file `-M` lists and `-H` does not, found by `__has_include` alone, is
-#   judged by the questions that find it as an include of it is by its
-#   includers (`cli/shadowed_asked.hero`, defect 2468; design.md §4.19), told
-#   as a file a header only asks after (`asked`, defect 2356); where no
-#   question the listing's headers write finds it, the landed rule refuses it
-#   wherever a named folder found it.
+# - and a file `-M` lists and `-H` does not, found by `__has_include` or
+#   `__has_embed` alone (defect 3251), is judged by the questions that find it
+#   as an include of it is by its includers (`cli/shadowed_asked.hero`, defect
+#   2468; design.md §4.19), told as a file a header only asks after
+#   (`asked`, defect 2356); where no question the listing's headers write
+#   finds it, the landed rule refuses it wherever a named folder found it.
 
 use cli/include_depth
 use cli/order_trial
@@ -129,7 +129,17 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
     # file's includer is the entry one level up.
     chain: [str] @= [""]
 
-    for one in include_depth.entries(said)
+    # Every entry as the search's folders spell it, as `paths` is
+    # (`stand_in.placed`, defect 3251), so a file `-H` enters and `-M` lists
+    # is one file to both passes, and its includer one file to its question.
+    entries = include_depth.entries(said)
+    spelled = stand_in.placed(paths: entry_paths(entries), named: named, others: others)
+    at: i64 @= 0
+
+    for entry in entries
+        one = include_depth.Entry(depth: entry.depth, path: spelled[at])
+        at @ at + 1
+
         while chain.len() > one.depth
             chain @ chain.slice(from: 0, to: chain.len() - 1)
 
@@ -137,7 +147,7 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
         chain @ chain.push(one.path)
         path = package_reads.lexical(one.path)
 
-        if shadowed_library.held(own, item: path)
+        if shadowed_library.held(own, item: package_reads.lexical(entry.path))
             continue
         folder = stand_in.finder(path: path, named: named, others: others)
 
@@ -160,7 +170,8 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
                         reader: told.must().reader,
                         quoted: told.must().quoted,
                         written: told.must().written,
-                        asked: false
+                        asked: false,
+                        operator: ""
                     )
                 )
 
@@ -204,9 +215,19 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
                         reader: told.reader,
                         quoted: told.quoted,
                         written: told.written,
-                        asked: true
+                        asked: true,
+                        operator: shadowed_asked.operator_named(asking.must())
                     )
                 )
+
+    return out
+
+# The path of each of `entries`, as clang wrote it.
+function entry_paths(entries: [include_depth.Entry]) -> [str]
+    out: [str] @= []
+
+    for one in entries
+        out @ out.push(one.path)
 
     return out
 

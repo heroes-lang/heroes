@@ -134,7 +134,8 @@ function told(carried: str) -> [diag.Diagnostic]
             reader: reader,
             quoted: "",
             written: "",
-            asked: false
+            asked: false,
+            operator: ""
         )
         out @ out.push(
             shadowed_words.header(one, origin: shadowed_words.Origin(kind: f[4], name: f[5]), runtime: false)

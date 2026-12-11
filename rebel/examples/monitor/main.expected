@@ -1,5 +1,6 @@
 == the monitor, its clock from 2026-11-22T09:00:00Z, a collection every 30 seconds
 09:00:00 monitor: started: 4 services, 2 watched paths, 7 rules
+09:00:00 sound: critical alerts chime on the null device; 4 chimes written
 09:00:00 -- another monitor is started on the same configuration
 09:00:00 $ monitor check --config demo.toml
            configuration demo: 4 services, 2 watched paths, a sensor, 7 rules
@@ -12,7 +13,26 @@
              service-impaired: service.*.impaired > 0 for 30s (warning)
              cache-memory: service.cache.memory > 96MiB for 1m0s (warning)
              spool-full: watch.spool.bytes > 48KiB for 0s (warning)
+           sound: critical alerts chime on the null device
+             critical.wav: 500 ms, 16-bit, 1 channel, 22050 Hz
+             warning.wav: 500 ms, 16-bit, 1 channel, 22050 Hz
+             info.wav: 300 ms, 16-bit, 1 channel, 22050 Hz
+             resolved.wav: 300 ms, 16-bit, 1 channel, 22050 Hz
            lock monitor-demo: held: a monitor runs this configuration
+09:00:00 -- the unit `monitor service install` writes for it on a Linux, the demo's folder shown as <demo>
+09:00:00 $ monitor service unit --config demo.toml --for systemd --program /usr/local/bin/monitor
+           # monitor-demo.service
+           [Unit]
+           Description=monitor demo: services supervised, files watched, alerts judged
+
+           [Service]
+           Type=exec
+           ExecStart="/usr/local/bin/monitor" "run" "--config" "<demo>/demo.toml"
+           Restart=on-failure
+           RestartSec=5000ms
+
+           [Install]
+           WantedBy=multi-user.target
 09:00:00 service db: started
 09:00:00 service cache: started
 09:00:00 service api: started
@@ -34,12 +54,12 @@
 └──────────────────────────────┘└──────────────────────────────────────────────┘
 ┌ events ──────────────────────────────────────────────────────────────────────┐
 │09:00:00 monitor: started: 4 services, 2 watched paths, 7 rules               │
+│09:00:00 sound: critical alerts chime on the null device; 4 chimes written    │
 │09:00:00 service db: started                                                  │
 │09:00:00 service cache: started                                               │
 │09:00:00 service api: started                                                 │
 │09:00:00 service web: started                                                 │
 │09:00:00 sensor temperature: answers                                          │
-│                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 q quit  up/down select  r restart the service selected  a acknowledge the alerts
@@ -97,7 +117,7 @@ q quit  up/down select  r restart the service selected  a acknowledge the alerts
 09:05:00 alert service-down[db]: resolved
 09:05:00 alert service-impaired[api]: resolved
 09:05:00 alert service-impaired[web]: resolved
-09:05:00 export: sent 14 families, 56 spans, 28 records
+09:05:00 export: sent 14 families, 56 spans, 29 records
 09:06:00 -- an operator asks what fires
 09:06:00 $ monitor ctl alerts
            firing cache-memory since 09:03:00: service.cache.memory > 96MiB (warning)
@@ -164,6 +184,7 @@ q quit  up/down select  r restart the service selected  a acknowledge the alerts
            sensor temperature: ok, 22 readings, 0 missed
            watch conf: 0 bytes, 3 changes
            watch spool: 0 bytes, 6 changes
+           service manager: none to tell, as when run by hand or by launchd
 09:11:00 sensor temperature: silent: no answer within 2000 ms: timeout
 09:12:30 alert sensor-silent: firing
 09:13:00 -- the web front stops heeding a stop
@@ -235,14 +256,16 @@ notifications: 15 run, 0 failed; what the notifier wrote:
   resolved spool-full (warning) at 2026-11-22T09:08:00Z: the spool fills up
   resolved temperature-high (critical) at 2026-11-22T09:08:30Z: the room is hot
   firing sensor-silent (warning) at 2026-11-22T09:12:30Z: the thermometer does not answer
+chimes: 4 written with their default tones, 4 read back; 4 played on the null device, 0 failed
+system log, the unified log: 15 lines filed under monitor-demo, 0 lost
 control socket: 6 requests answered, 0 refused
-journal: 52 lines written, 0 lost
+journal: 53 lines written, 0 lost
 log files, the lines each holds:
   api.log                                  2
   cache.log                                5
   db.log                                   4
   monitor-2026-11-22T09-05-00.000.log      27
-  monitor.log                              25
+  monitor.log                              26
   web.log                                  2
 the self-benchmark of the monitor's work:
   a sensor's line read: 5 rounds kept
@@ -281,7 +304,7 @@ metrics, points summed over every request:
   monitor_service_up (gauge): 12 points
   monitor_ticks_total (sum): 3 points
   monitor_watch_bytes (gauge): 6 points
-log records: 51, 40 INFO, 11 WARN; the warnings and errors:
+log records: 52, 41 INFO, 11 WARN; the warnings and errors:
   WARN alert temperature-rising: firing
   WARN alert cache-memory: firing
   WARN alert spool-full: firing

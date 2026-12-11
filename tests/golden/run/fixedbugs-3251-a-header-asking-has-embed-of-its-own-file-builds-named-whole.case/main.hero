@@ -1,0 +1,23 @@
+# fixedbugs, defect 3251, lane r-3251, 2026-12-11.
+#
+# The program's own `own.h` asks `__has_embed("data.bin")` of the file beside
+# it, and the case's `directory` starts its compiler in a copy of this folder
+# with every path of the case written whole (`tests/harness/case_setting.hero`),
+# so the program is built named by its whole path.
+# Symptom: built so, it was refused `shadowed_header` at exit 1, its note
+# saying a header asks with `__has_include`, which no header wrote, while
+# named relative it built and printed 2.
+# Cause: the refusal read `__has_include` alone as a question, so a file only
+# `__has_embed` found was refused by the landed rule wherever a folder the
+# build names held it; and clang writes an embed's target whole, so a build
+# naming its folders relative held no such row and judged nothing of it.
+# Fix: `__has_embed` is a question as `__has_include` is
+# (`compiler/cli/shadowed_asked.hero`), a quoted one of its header's own file
+# its own, and a row no folder holds as written is judged where the
+# filesystem places it (`compiler/cli/stand_in.hero`), so both spellings judge
+# it alike. The case named relative is its twin.
+extern "own.h"
+    constant OWN_FOUND: i64
+
+function main()
+    print(OWN_FOUND)

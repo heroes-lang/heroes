@@ -13,7 +13,9 @@
  * 2026-11-28 by the batch's default; design.md §1.12). On both routes, after
  * `parts/rebind_image.c`: the wrappers of `parts/sigjump_save.c`,
  * `parts/sigjump_make.c` and `parts/rebind_jump.c` call it, declared there.
- * Without the sanitizer every function here is empty.
+ * Without the sanitizer nothing is told, and one thing here stands in every
+ * build: a jump of the setjmp family leaves for the stack it lands on before
+ * the C library gives the mask back (`hero_fiber_leap`, defect 3248).
  *
  * WHY. Clang's instrumentation calls `__asan_handle_no_return` before every
  * call of a function that does not return, a program's own `longjmp`
@@ -83,15 +85,22 @@
 
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
 
+/* The thread's record and the stack a stack pointer lies on, rule 4's
+ * reading, on each route; the leap asks them in every build. */
+#if defined(HERO_SIG_WRAPS)
+#define HERO_FIBER_OWN() hero_sig_own()
+#define HERO_FIBER_STACK(own, t, lo, hi) hero_sig_target_range(own, t, lo, hi)
+#else
+#define HERO_FIBER_OWN() hero_rebind_own()
+#define HERO_FIBER_STACK(own, t, lo, hi) hero_rebind_target_range(own, t, lo, hi)
+#endif
+
 #if defined(HERO_SIG_ASAN)
 
 typedef void (*hero_fiber_start_fn)(void **, const void *, size_t);
 typedef void (*hero_fiber_finish_fn)(void *, const void **, size_t *);
 
 #if defined(HERO_SIG_WRAPS)
-#define HERO_FIBER_OWN() hero_sig_own()
-#define HERO_FIBER_STACK(own, t, lo, hi) hero_sig_target_range(own, t, lo, hi)
-
 /* The sanitizer's own two, where the link wraps them (`__real_` names the
  * sanitizer's definition then), or NULL where it does not, and then the names
  * themselves reach the sanitizer's own. */
@@ -112,9 +121,6 @@ static hero_fiber_finish_fn hero_fiber_real_finish(void) {
                                                           : __sanitizer_finish_switch_fiber;
 }
 #else
-#define HERO_FIBER_OWN() hero_rebind_own()
-#define HERO_FIBER_STACK(own, t, lo, hi) hero_rebind_target_range(own, t, lo, hi)
-
 /* The sanitizer's own two, taken before `main` by the C library's `dlsym`,
  * before any slot is rewritten (`hero_fiber_found`, called from
  * `hero_rebind_start`). */
@@ -314,6 +320,35 @@ __attribute__((noinline)) static void hero_fiber_here(void) {
     hero_fiber_jump((uintptr_t)__builtin_frame_address(0) + 1);
 }
 
+/* The shadow of `[p, p + n)` cleared, what the leap's frame and the bytes
+ * below the landing owe the sanitizer. */
+#define HERO_FIBER_CLEARED(p, n) __asan_unpoison_memory_region((const void *)(p), (size_t)(n))
+
+#else
+
+/* WITHOUT THE SANITIZER nothing is told: no switch or jump is named to it,
+ * no stack is aimed at, no fake stack is owed or settled, no shadow is
+ * cleared. The leap below stands all the same (defect 3248). */
+static void hero_fiber_jump(uintptr_t t) { (void)t; }
+static void hero_fiber_here(void) {}
+static bool hero_fiber_aim(HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uintptr_t *hi) {
+    (void)own;
+    (void)t;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+static void hero_fiber_tell(HeroSignalStack *own, uintptr_t lo, uintptr_t hi, uintptr_t t) {
+    (void)own;
+    (void)lo;
+    (void)hi;
+    (void)t;
+}
+static void hero_fiber_settle(HeroSignalStack *own) { (void)own; }
+#define HERO_FIBER_CLEARED(p, n) ((void)0)
+
+#endif
+
 /* A JUMP OF THE SETJMP FAMILY MADE FROM THE STACK IT LANDS ON (defect
  * d-lane-route-1). The C library's `siglongjmp` gives the thread its saved
  * mask back and then moves the stack pointer, so a signal held since its
@@ -366,11 +401,25 @@ __attribute__((noinline)) static void hero_fiber_here(void) {
  * the move calls there (`hero_fiber_landed`, 400 bytes at `--sanitize -O0`
  * in Linux arm64, 224 at `-O2`), so the record it copies first lies below
  * that frame; a landing closer above is made as before, and the handler a
- * jump from there nests stands deeper, so the next jump is lifted. Not
- * lifted, said: a jump in a stack whose extent the runtime does not know (the
- * first branch), and every build without the sanitizer, where the C
- * library's own jump is made as a program's C alone makes it, the runtime's
- * jump there not timed by this lane. Not reached,
+ * jump from there nests stands deeper, so the next jump is lifted.
+ *
+ * IN EVERY BUILD (defect 3248). Until then all of this stood under the
+ * sanitizer alone, and every other build made the C library's own jump where
+ * it stood, so a handler taken at its give-back nested below the one
+ * jumping there too: the same case under MemorySanitizer at `-O0`, whose
+ * instrumented frames made each jump outlast the period, ended by its
+ * *stack-overflow* 3 runs of 3 (Linux arm64, lane c-ci, task 3171's leg),
+ * the chain `jst_alarm`, `siglongjmp`, this leap, the C library's
+ * `longjmp`, `sigprocmask`, the next alarm; and a plain build whose handler
+ * outlasts the period is the same program. The move, the mask held across
+ * it and the record copied first are the same in every build; what the
+ * sanitizer is told, the fake stacks it is owed and the shadow cleared are
+ * its build's alone (`hero_fiber_aim`, `hero_fiber_tell`, `hero_fiber_settle`
+ * and `HERO_FIBER_CLEARED` are empty elsewhere). The buffer the C library
+ * reads is the one the program handed `setjmp`, which lies at the landing or
+ * above it on the stack the jump lands on, or on no stack the move writes,
+ * so nothing the move lets in writes it. Not lifted, said: a jump in a stack
+ * whose extent the runtime does not know (the first branch). Not reached,
  * said: a `setcontext` or a `swapcontext`, whose context the C library loads
  * the same way (its mask, then its stack pointer) and whose saving half a
  * move cannot make; unrun. */
@@ -463,7 +512,7 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
      * the sanitizer reads, write its bytes: the shadow of its frame and below
      * cleared, whatever a frame left there. */
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
-    __asan_unpoison_memory_region((const void *)(here - HERO_FIBER_FRAME), (size_t)HERO_FIBER_FRAME);
+    HERO_FIBER_CLEARED(here - HERO_FIBER_FRAME, HERO_FIBER_FRAME);
     l.own = HERO_FIBER_OWN();
     l.real = real;
     l.env = env;
@@ -498,10 +547,13 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
     sigdelset(&all, SIGTRAP);
     pthread_sigmask(SIG_SETMASK, &all, &l.was);
     uintptr_t from = at - l.lo > HERO_FIBER_CLEAR ? at - HERO_FIBER_CLEAR : l.lo;
-    __asan_unpoison_memory_region((const void *)from, (size_t)(t - from));
+    HERO_FIBER_CLEARED(from, t - from);
+    (void)from;
     hero_fiber_on(at, &l, hero_fiber_landed);
     __builtin_unreachable();
 }
+
+#if defined(HERO_SIG_ASAN)
 
 /* THE PROGRAM'S TWO, which the link (Linux) or the rewritten slots (Darwin)
  * send here: the sanitizer's own called with the program's words, the thread
@@ -567,17 +619,6 @@ static bool hero_fiber_told_within(uintptr_t lo, uintptr_t hi) {
     return own != NULL && own->fiber_hi > own->fiber_lo && own->fiber_lo >= lo && own->fiber_hi <= hi;
 }
 static void hero_fiber_drop_own(void *fake) { hero_fiber_drop(HERO_FIBER_OWN(), fake); }
-
-#else
-
-static void hero_fiber_jump(uintptr_t t) { (void)t; }
-static void hero_fiber_here(void) {}
-typedef void (*hero_fiber_real_fn)(void *, int);
-static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t) {
-    (void)t;
-    real(env, val);
-    __builtin_unreachable();
-}
 
 #endif
 

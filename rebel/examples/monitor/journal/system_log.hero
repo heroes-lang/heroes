@@ -1,0 +1,135 @@
+# The alerts filed in the system's own log, where an operator's tools read a
+# daemon's lines beside every other's: on Linux the journal (`journalctl -t
+# monitor-edge`) or, where no journal runs, the syslog daemon at `/dev/log`;
+# on macOS the unified log (`log show --predicate 'subsystem ==
+# "monitor-edge"'`, Console); on Windows the Event Log's Application log.
+# Each alert that fires or resolves, outside a silence, is one line, at the
+# severity the system's log reads: a critical alert that fires `critical`, a
+# warning `warning`, the rest `notice`, as is each resolution.
+#
+# The monitor's own journal stays its file (`journal/events`); this is the
+# copy the system keeps. A line that cannot be filed is counted and told by
+# `monitor ctl status`, never a reason to stop monitoring.
+
+use <rebel>/syslog
+
+use alerts/engine
+use engine/notify
+
+# The system's log of a running monitor.
+record SystemLog
+    # The name its lines are filed under, "" where the configuration names
+    # none.
+    name: str
+    # The log, one where it was opened, none where not.
+    logs: [syslog.Log]
+    # Why it could not be opened, `code: message`; "" where it was, or none
+    # was asked.
+    trouble: str
+    # The code of `trouble`.
+    trouble_code: str
+    # The lines filed.
+    filed: i64
+    # The lines that could not be.
+    lost: i64
+    # Why the last one could not, "" where none was lost.
+    last_loss: str
+
+# The system's log of the name `name`, opened: nothing where `name` is "",
+# and where the system has no log Rebel reaches, why in `trouble`. Nothing is
+# written by opening it.
+#
+# - `name`: the name the lines are filed under, as `syslog.is_name` says.
+function open(name: str) -> SystemLog
+    s @= SystemLog(name: name, logs: [], trouble: "", trouble_code: "", filed: 0, lost: 0, last_loss: "")
+
+    if name == ""
+        return s
+
+    match syslog.open(name)
+        .ok log => s.logs @ [log]
+        .err e =>
+            s.trouble @ f"{e.code}: {e.msg}"
+            s.trouble_code @ e.code
+
+    return s
+
+# The severity the system's log files `t` at.
+#
+# - `t`: a notified transition.
+function level_of(t: engine.Transition) -> syslog.Level
+    if t.after != .firing
+        return .notice
+
+    return match t.severity
+        "critical" => .critical
+        "warning"  => .warning
+        _          => .notice
+
+# The line `t` is filed as: `alert service-down[db] firing (critical): a
+# service is down`.
+#
+# - `t`: a notified transition.
+function line_of(t: engine.Transition) -> str
+    return f"alert {t.name} {notify.state_word(t)} ({t.severity}): {t.summary}"
+
+# Files `t` where it is notified and the log is open; a line the system
+# refuses is counted.
+#
+# - `s`: the system's log.
+# - `t`: the transition.
+function file(@s: SystemLog, t: engine.Transition)
+    if s.logs.len() == 0 || !notify.is_notified(t)
+        return
+
+    match syslog.write(s.logs[0], level: level_of(t), line: line_of(t))
+        .ok _ => s.filed @ s.filed + 1
+        .err e =>
+            s.lost @ s.lost + 1
+            s.last_loss @ f"{e.code}: {e.msg}"
+
+# Where the lines go, in words: `the journal`, `the syslog daemon at
+# /dev/log`, `the unified log`, `the Event Log`; `nowhere` where the log is
+# not open.
+#
+# - `s`: the system's log.
+function where_words(s: SystemLog lent) -> str
+    if s.logs.len() == 0
+        return "nowhere"
+
+    return match s.logs[0].destination
+        .journal     => "the journal"
+        .syslog      => f"the syslog daemon at {s.logs[0].socket}"
+        .unified_log => "the unified log"
+        .event_log   => "the Event Log"
+
+# The line `monitor ctl status` tells where something went wrong: the log
+# not opened, or lines lost; "" where nothing did, or no log is asked.
+#
+# - `s`: the system's log.
+function trouble_line(s: SystemLog lent) -> str
+    if s.trouble != ""
+        return f"system log {s.name}: not open: {s.trouble}"
+
+    if s.lost > 0
+        return f"system log {s.name}: {s.lost} lines lost, the last: {s.last_loss}"
+    return ""
+
+test "level_of and line_of: a firing alert at its severity, a resolution at notice"
+    t @= notify.sample(.firing)
+    assert level_of(t) == .critical
+    assert line_of(t) == "alert down[db] firing (critical): a service is down"
+    t.severity @ "warning"
+    assert level_of(t) == .warning
+    t.severity @ "info"
+    assert level_of(t) == .notice
+    done @= notify.sample(.inactive)
+    done.before @ .firing
+    assert level_of(done) == .notice && line_of(done) == "alert down[db] resolved (critical): a service is down"
+
+test "open: no name opens nothing and files nothing; a name the system's log takes or refuses"
+    none @= open("")
+    file(@none, t: notify.sample(.firing))
+    assert none.filed == 0 && none.trouble == "" && trouble_line(none) == "" && where_words(none) == "nowhere"
+    s = open("monitor-test")
+    assert s.logs.len() == 1 || s.trouble_code == "not_found" || s.trouble_code == "unsupported"

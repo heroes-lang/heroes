@@ -1,0 +1,21 @@
+# fixedbugs, defect 3250, 2026-12-11: an abort in a package's function,
+# `slot.value`, called by another of its functions, `slot.read_via`, the
+# package read from a folder by a `path` entry. Under `heroes run` the
+# frame of `slot.read_via` was told by the folder its file was read from,
+# `called from slots/slot.hero:19`, beneath a place naming the same file
+# `<slots>/slot.hero` (`compiler/emit/stop_place.hero`'s `file_called`).
+# Each file is told by the name the report's place gives it now
+# (`compiler/cli/abort_files.hero`'s `naming_of`).
+use <slots>/slot
+
+function main()
+    a @= slot.open(n: 7)
+    slot.close(@a)
+    print(slot.read_via(s: a))
+
+# The same frames under `heroes test`, which tells the calls as `heroes run`
+# does (`main.tested`).
+test "a package's frame is told by its alias under test too"
+    a @= slot.open(n: 7)
+    slot.close(@a)
+    assert slot.read_via(s: a) == 7
