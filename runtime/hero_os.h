@@ -544,6 +544,27 @@ int64_t hero_thread_spawn_str_sized(HeroStr (*body)(HeroStr), HeroStr arg, int64
  * A value rather than a form — `hero_word_bits`'s precedent. */
 int64_t hero_thread_limit(void);
 
+/* -- the blocks the program's values hold (task 1072) ---------------------
+ *
+ * How many blocks of the heap the program's values hold at this moment, all
+ * its threads' together: a `str`'s bytes, an array's elements, a map's table,
+ * the count the end of `main` asks to be 0 (`hero_runtime_check_leaks`,
+ * `parts/alloc.c`). A program that runs for a long time reads it where no
+ * other thread of its own runs, before a stretch of work and after it, and
+ * the two are equal where the work kept nothing: a count off by one a request
+ * is a count that grows by one a request. Read while another of its threads
+ * runs, it is that moment's, every thread counting into it. It counts no
+ * scratch a runtime call borrows, no lease, no C handle and none of the
+ * platform layer's own memory (`platform/hero_layer_alloc.h`), which no
+ * counter of this runtime weighs.
+ *
+ * A DOOR OF ITS OWN, and not `heroes_runtime.h`'s `hero_runtime_live`, which
+ * answers the same: that header's functions count the references of the
+ * program's own values and free them, and no program binds one (panel 232's
+ * R6, defect 2256); this one reads and changes nothing. `examples/server/`
+ * reads it around its long run. */
+int64_t hero_blocks_live(void);
+
 /* -- a signal counted, never handled in Heroes (panel 247's G) -------------
  *
  * No Heroes function is a signal handler, nor one a handler calls (panel 246's

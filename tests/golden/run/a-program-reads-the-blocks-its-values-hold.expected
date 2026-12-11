@@ -1,0 +1,5 @@
+ten words held, at least ten blocks more: true
+dropped, the count is what it was: true
+built on a thread of its own, counted there: true
+held by the caller, counted on another thread: true
+joined and dropped, the count is what it was: true
