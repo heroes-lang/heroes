@@ -1,8 +1,10 @@
-# A package's face read for its card (task 2294): the module doc's first
-# sentence, each record with its fields, each variant with its cases, each
-# function with its signature, its parameters and its doc, each `str`
-# constant, and what the card's form has no line for. The codes the package writes, and what the face says of each, are
-# `package_codes.hero`'s.
+# A package's face read as text (task 2294): the module doc's first sentence,
+# each record with its fields, each variant with its cases, each function with
+# its signature, its parameters and its doc, each `str` constant, and what a
+# card's form has no line for. Written for the package cards, it is read since
+# task 2619 retired their program (2026-12-11) by the `rebel` suite's
+# instruments (`rebel_faces.hero`, `rebel_names.hero`, `suite_rebel.hero`),
+# and the card the paragraphs below name is the form it was written for.
 #
 # The face is read as text in canonical form, which the `canonical` suite holds
 # `examples/` to, and in which `heroes fmt` writes each declaration on one line

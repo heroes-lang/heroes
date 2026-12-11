@@ -1,6 +1,6 @@
 # Three instruments of the coherence review over Rebel's faces
 # (M-rebel-library's item 31), each a function over faces read as text
-# (`package_face.hero` reads one, as the core packages' cards do):
+# (`package_face.hero` reads one):
 #
 #   twins      **two public functions of two packages with the same name and
 #              the same signature**: the same type parameters, the same types
