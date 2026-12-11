@@ -83,7 +83,7 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
     if !swift.is_err()
         out @ out.push(swift.must())
 
-    out @ out.push(arch_row(scratch: scratch, uname: "uname"))
+    out @ out.push(arch_row(scratch: scratch, uname: "uname", clang: "clang"))
     out @ out.push(runtime_row(runtime_hint))
     tool = archiver_row(runtime_hint: runtime_hint, scratch: scratch)
 
@@ -118,9 +118,10 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
 
 # The architecture's row (defect 3086): the architecture this compiler was
 # built for, the runtime's answer (`doctor_arch.architecture`), `uname` the
-# program asked for a note beside it; Darwin x86-64 refused (feature 3172).
-function arch_row(scratch: str?, uname: str) -> Check
-    match doctor_arch.architecture(scratch: scratch, uname: uname)
+# program asked for a note beside it, and `clang`'s target refused where it is
+# Darwin x86-64 (feature 3172).
+function arch_row(scratch: str?, uname: str, clang: str) -> Check
+    match doctor_arch.architecture(scratch: scratch, uname: uname, clang: clang)
         .ok said => return Check(name: "arch", ok: true, detail: said)
         .err e   => return Check(name: "arch", ok: false, detail: e.msg)
 
@@ -587,9 +588,9 @@ test "the arch row is the runtime's architecture, ok with no `uname` or a strand
     assert built != ""
     no_folder: str? = fail(code: "unasked", msg: "not asked: no folder")
     rows: [Check] @= [
-        arch_row(scratch: ok(dir), uname: dir + "/uname")
-        arch_row(scratch: ok(dir + "/a-file/answers"), uname: "uname")
-        arch_row(scratch: no_folder, uname: "uname")
+        arch_row(scratch: ok(dir), uname: dir + "/uname", clang: "clang")
+        arch_row(scratch: ok(dir + "/a-file/answers"), uname: "uname", clang: "clang")
+        arch_row(scratch: no_folder, uname: "uname", clang: "clang")
     ]
 
     if process.exe_suffix() != ".exe"
@@ -602,7 +603,7 @@ test "the arch row is the runtime's architecture, ok with no `uname` or a strand
             err: process.discard()
         )
         assert made.started && made.code == 0
-        rows @ rows.push(arch_row(scratch: ok(dir), uname: stranded))
+        rows @ rows.push(arch_row(scratch: ok(dir), uname: stranded, clang: "clang"))
 
     for row in rows
         assert row.name == "arch" && row.ok && row.detail == built
@@ -617,8 +618,24 @@ test "the arch row is the runtime's architecture, ok with no `uname` or a strand
         err: process.discard()
     )
     assert compiled.started && compiled.code == 0
-    noted = arch_row(scratch: ok(dir), uname: liar)
+    noted = arch_row(scratch: ok(dir), uname: liar, clang: "clang")
     assert noted.ok && noted.detail == built + ", the architecture this compiler was built for; `uname -m` answers vax"
+
+    # Defect 3238: a clang that compiles for Darwin x86-64, here a program
+    # answering as one, fails the row on every leg, since the runtime refuses
+    # that machine by name and every build with that clang would stop there.
+    intel = dir + "/intel.c"
+    stand_in = dir + "/intel-clang" + process.exe_suffix()
+    assert !write_file(path: intel, text: "#include <stdio.h>\nint main(void) { return puts(\"x86_64-apple-darwin23.0.0\") < 0; }\n").is_err()
+    made_intel = process.run(
+        program: "clang",
+        words: ["clang", intel, "-o", stand_in],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made_intel.started && made_intel.code == 0
+    refused = arch_row(scratch: ok(dir), uname: "uname", clang: stand_in)
+    assert !refused.ok && refused.detail == built + ", the architecture this compiler was built for; clang compiles for x86_64-apple-darwin23.0.0, Darwin x86-64, which the runtime refuses: " + doctor_arch.DARWIN_ALONE + ". Put a clang that compiles for arm64 first on the PATH, one whose `clang -dumpmachine` names arm64-apple-darwin"
     world = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: ok("build"))
 
     if !world.is_err()

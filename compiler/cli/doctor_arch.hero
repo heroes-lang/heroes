@@ -21,18 +21,24 @@ use cli/strings
 # *4c* of 2026-12-07 and *2a* of 2026-12-11): Darwin is arm64 alone, and the
 # runtime refuses that machine by name (`runtime/heroes_runtime.h`). A
 # compiler built for it, which this tree's runtime cannot be, would have said
-# `ok x86_64`.
-function architecture(scratch: str?, uname: str) -> str?
+# `ok x86_64`; and a clang that compiles for it, `clang`'s `-dumpmachine`, an
+# Intel Homebrew's on a Mac moved from an Intel one, made every build refuse
+# the runtime while each row here said `ok` (defect 3238, measured 2026-12-11
+# with a clang given `--target=x86_64-apple-macos11`). A clang that gave no
+# answer is the clang row's to tell, never this one's.
+function architecture(scratch: str?, uname: str, clang: str) -> str?
     return architecture_told(
         built: doctor_asks.built_for(),
         apple: doctor_asks.apple_system(),
-        said: doctor_asks.capture(program: uname, words: [uname, "-m"], scratch: scratch)
+        said: doctor_asks.capture(program: uname, words: [uname, "-m"], scratch: scratch),
+        machine: doctor_asks.capture(program: clang, words: [clang, "-dumpmachine"], scratch: scratch)
     )
 
 # The arch row's words of `built`, the runtime's name for the architecture ("" for
-# none), on an Apple system where `apple` holds, and `said`, what `uname -m`
-# answered or why it gave no answer.
-function architecture_told(built: str, apple: bool, said: str?) -> str?
+# none), on an Apple system where `apple` holds; `said`, what `uname -m`
+# answered or why it gave no answer; and `machine`, what `clang -dumpmachine`
+# answered or why it gave none.
+function architecture_told(built: str, apple: bool, said: str?, machine: str?) -> str?
     other: str @= ""
 
     if !said.is_err() && !same_architecture(built: built, said: said.must())
@@ -50,6 +56,12 @@ function architecture_told(built: str, apple: bool, said: str?) -> str?
             msg: built + " on an Apple system, Darwin x86-64, which is no platform of Heroes: " + DARWIN_ALONE + other
         )
 
+    if !machine.is_err() && darwin_x86_64(machine.must())
+        return fail(
+            code: "refused",
+            msg: built + ", the architecture this compiler was built for; clang compiles for " + machine.must() + ", Darwin x86-64, which the runtime refuses: " + DARWIN_ALONE + ". Put a clang that compiles for arm64 first on the PATH, one whose `clang -dumpmachine` names arm64-apple-darwin" + other
+        )
+
     if other == ""
         return ok(built)
     return ok(built + ", the architecture this compiler was built for" + other)
@@ -57,6 +69,12 @@ function architecture_told(built: str, apple: bool, said: str?) -> str?
 # Why Darwin x86-64 is refused, in the runtime's words (`heroes_runtime.h`).
 constant DARWIN_ALONE: str
     "Darwin is arm64 alone, so an Intel Mac is no platform of Heroes (feature 3172)"
+
+# Whether `machine`, a target clang names (`x86_64-apple-darwin23.0.0`,
+# `x86_64h-apple-macosx14.0`), is Darwin's on x86-64: an Apple vendor and an
+# x86-64 architecture, Haswell's `x86_64h` among them.
+function darwin_x86_64(machine: str) -> bool
+    return strings.starts_with(text: machine, prefix: "x86_64") && strings.holds(text: machine, needle: "-apple-")
 
 # Whether `said`, what `uname -m` answers, names the architecture the runtime
 # names `built`: the same word, or another a system gives it, Linux's
@@ -89,18 +107,19 @@ function same_architecture(built: str, said: str) -> bool
 test "the arch row's words are the runtime's, `uname -m` a note only where it names another architecture (defect 3086)"
     none: str? = fail(code: "none", msg: "uname is not on this machine")
     no_folder: str? = fail(code: "unasked", msg: "not asked: no folder")
-    assert architecture_told(built: "arm64", apple: true, said: none).must() == "arm64"
-    assert architecture_told(built: "arm64", apple: true, said: no_folder).must() == "arm64"
-    assert architecture_told(built: "arm64", apple: true, said: ok("arm64")).must() == "arm64"
-    assert architecture_told(built: "aarch64", apple: false, said: ok("arm64")).must() == "aarch64"
-    assert architecture_told(built: "x86_64", apple: false, said: ok("arm64")).must() == "x86_64, the architecture this compiler was built for; `uname -m` answers arm64"
+    arm: str? = ok("arm64-apple-darwin27.2.0")
+    assert architecture_told(built: "arm64", apple: true, said: none, machine: arm).must() == "arm64"
+    assert architecture_told(built: "arm64", apple: true, said: no_folder, machine: no_folder).must() == "arm64"
+    assert architecture_told(built: "arm64", apple: true, said: ok("arm64"), machine: arm).must() == "arm64"
+    assert architecture_told(built: "aarch64", apple: false, said: ok("arm64"), machine: none).must() == "aarch64"
+    assert architecture_told(built: "x86_64", apple: false, said: ok("arm64"), machine: ok("x86_64-pc-linux-gnu")).must() == "x86_64, the architecture this compiler was built for; `uname -m` answers arm64"
     unnamed = "the runtime this compiler was built with names no architecture it was compiled for"
 
-    match architecture_told(built: "", apple: false, said: ok("riscv32"))
+    match architecture_told(built: "", apple: false, said: ok("riscv32"), machine: none)
         .ok _  => assert false
         .err e => assert e.code == "unnamed" && e.msg == unnamed + "; `uname -m` answers riscv32"
 
-    match architecture_told(built: "", apple: false, said: none)
+    match architecture_told(built: "", apple: false, said: none, machine: none)
         .ok _  => assert false
         .err e => assert e.msg == unnamed
 
@@ -114,9 +133,29 @@ test "the arch row's words are the runtime's, `uname -m` a note only where it na
 # Apple system fails the row naming the machine and the reason; x86-64
 # elsewhere and Darwin on arm64 do not.
 test "the arch row refuses a compiler built for Darwin x86-64, and x86-64 elsewhere or Darwin on arm64 it does not (feature 3172)"
-    match architecture_told(built: "x86_64", apple: true, said: ok("x86_64"))
+    none: str? = fail(code: "none", msg: "clang is not on this machine")
+
+    match architecture_told(built: "x86_64", apple: true, said: ok("x86_64"), machine: none)
         .ok _  => assert false
         .err e => assert e.code == "refused" && e.msg == "x86_64 on an Apple system, Darwin x86-64, which is no platform of Heroes: " + DARWIN_ALONE
 
-    assert architecture_told(built: "x86_64", apple: false, said: ok("x86_64")).must() == "x86_64"
-    assert architecture_told(built: "arm64", apple: true, said: ok("arm64")).must() == "arm64"
+    assert architecture_told(built: "x86_64", apple: false, said: ok("x86_64"), machine: none).must() == "x86_64"
+    assert architecture_told(built: "arm64", apple: true, said: ok("arm64"), machine: none).must() == "arm64"
+
+# Defect 3238: a clang that compiles for Darwin x86-64 fails the row, its
+# target named, whatever the compiler was built for; a clang compiling for
+# another machine, and one that gave no answer, do not.
+test "the arch row refuses a clang that compiles for Darwin x86-64, and no other clang (defect 3238)"
+    none: str? = fail(code: "none", msg: "clang is not on this machine")
+
+    for target in ["x86_64-apple-darwin27.2.0", "x86_64-apple-macos11", "x86_64h-apple-macosx14.0"]
+        match architecture_told(built: "arm64", apple: true, said: ok("arm64"), machine: ok(target))
+            .ok _  => assert false
+            .err e => assert e.code == "refused" && e.msg == "arm64, the architecture this compiler was built for; clang compiles for " + target + ", Darwin x86-64, which the runtime refuses: " + DARWIN_ALONE + ". Put a clang that compiles for arm64 first on the PATH, one whose `clang -dumpmachine` names arm64-apple-darwin"
+
+    assert architecture_told(built: "x86_64", apple: false, said: ok("x86_64"), machine: ok("x86_64-pc-linux-gnu")).must() == "x86_64"
+    assert architecture_told(built: "x86_64", apple: false, said: none, machine: ok("x86_64-pc-windows-msvc")).must() == "x86_64"
+    assert architecture_told(built: "arm64", apple: true, said: ok("arm64"), machine: none).must() == "arm64"
+
+    for target in ["arm64-apple-darwin27.2.0", "x86_64-pc-linux-gnu", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin", ""]
+        assert !darwin_x86_64(target)
