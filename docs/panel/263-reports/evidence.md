@@ -60,3 +60,22 @@ beside this file, its path inside the archive `docs/panel/263-reports/programs/t
 - archive: 4112 bytes, sha256 `038ddb430b820a7590c85c71516cba7508a29c3ea6c2bfda0cb57d69d4df8d61`, task 3015
 - 6 files, every one read as text by `file -b`: `alt.h`, `alt.hero`, `alta.hero`, `altd.hero`, `altu.hero`,
   `canary_read.c`
+
+## Task 3016's alternations on a Windows fibre, 2026-12-11 (added by lane w-box of round 274)
+
+Task 3016's item 1, R26's reading on Windows x64, on programs written for it: `wr26.hero` and its C `wr26.h`,
+written by `gen.py` (`wr26.hero` then put through `heroes fmt`), alternate C and the program's callback `n` levels
+deep on a fibre `CreateFiberEx` makes, 64 KiB committed and 256 KiB reserved, one shape per Windows x64 class of
+argument: records of 1 to 8, 12, 16, 24 and 32 bytes crossing by value each way, and six parameters, integers and
+doubles mixed; C counts every wrong value, and the 256 KiB below the fibre's reservation are a view of a file mapped
+there, read after the process has ended by `wr26_read.c`. `fp.c` is the probe that showed each new fibre placed
+directly above the last, which `wr26.h`'s placing answers. `r26.sh` built the program four ways with the lane's
+stage 3 at `d766717fd` and ran it on the box, each shape's deepest bisected in [1, 20000] and then one, two and
+fifty past it read; `r26-box.txt` is its output. `wcatch.c` is the debugger that named where the
+`--sanitize -O2` runs ended, and `wcatch-runs.txt` two of its runs. Kept whole in `evidence-3016.tar.xz` beside
+this file, its path inside the archive `docs/panel/263-reports/programs/task-3016/`:
+`tar -xJf docs/panel/263-reports/evidence-3016.tar.xz` from the repository's root.
+
+- archive: 14964 bytes, sha256 `7cfd8eb4df9e71dc2ec7b84b47df4172819f6cf3dc31576125b85b9eb840dfd0`, task 3016
+- 9 files, every one read as text by `file -b`: `fp.c`, `gen.py`, `r26-box.txt`, `r26.sh`, `wcatch-runs.txt`,
+  `wcatch.c`, `wr26.h`, `wr26.hero`, `wr26_read.c`
