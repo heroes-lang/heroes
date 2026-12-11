@@ -1,0 +1,11 @@
+# fixedbugs, defect 3261, lane r-3261, 2026-12-11.
+#
+# A shape beside defect 3261's: the package's `pk.h` asks
+# `__has_embed("data.bin")` of the file beside it and then embeds it with
+# `#embed "data.bin"`. The `__has_embed` was a question since defect 3251,
+# so it found the file and spared it before the repair as well, and the
+# refusal is the header's own `#embed`, C23's. Needs clang 19 or later.
+use <pk>/pk
+
+function main()
+    print(pk.first())
