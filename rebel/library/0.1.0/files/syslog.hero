@@ -381,14 +381,30 @@ test "open_socket: the journal's or syslog's protocol to a path, POSIX alone"
 test "write: a socket nothing answers at is not_found, a path longer than an address invalid"
     if hero_syslog.has(hero_syslog.HERO_SYSLOG_HAS_DATAGRAM) == 0
         skip_test(reason: "this system has no local datagram socket")
-    folder = fs.make_temp_dir(dir: "", pattern: "hero-syslog-*").must()
-    log = open_socket(name: "demo", destination: .journal, socket: folder + "/none").must()
-    assert errors.has_code(write(log, level: .info, line: "hello"), code: NOT_FOUND)
-    classic = open_socket(name: "demo", destination: .syslog, socket: folder + "/none").must()
-    assert errors.has_code(write(classic, level: .info, line: "hello"), code: NOT_FOUND)
-    long = open_socket(name: "demo", destination: .journal, socket: folder + "/" + "x".repeat(200)).must()
-    assert errors.has_code(write(long, level: .info, line: "hello"), code: INVALID)
-    fs.remove_all(folder).must()
+    root = fs.make_temp_dir(dir: "", pattern: "hero-syslog-*").must()
+
+    # Every answer is taken while the folder stands and asserted once it is
+    # removed (task 3128). A `Log` holds nothing open, so where an opening
+    # failed its write goes through the log it would have answered.
+    none = root + "/none"
+    far = root + "/" + "x".repeat(200)
+    log = open_socket(name: "demo", destination: .journal, socket: none)
+    wrote = write(log.default(Log(name: "demo", destination: .journal, socket: none)), level: .info, line: "hello")
+    classic = open_socket(name: "demo", destination: .syslog, socket: none)
+    classic_wrote = write(
+        classic.default(Log(name: "demo", destination: .syslog, socket: none)),
+        level: .info,
+        line: "hello"
+    )
+    long = open_socket(name: "demo", destination: .journal, socket: far)
+    long_wrote = write(long.default(Log(name: "demo", destination: .journal, socket: far)), level: .info, line: "hello")
+    fs.remove_all(root).must()
+    assert !log.is_err()
+    assert errors.has_code(wrote, code: NOT_FOUND)
+    assert !classic.is_err()
+    assert errors.has_code(classic_wrote, code: NOT_FOUND)
+    assert !long.is_err()
+    assert errors.has_code(long_wrote, code: INVALID)
 
 test "write: a line holding a zero byte is invalid on every destination, before anything is sent"
     every: [Destination] = [.journal, .syslog, .unified_log, .event_log]
