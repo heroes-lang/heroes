@@ -2933,6 +2933,57 @@ test "a library defining a name a platform layer member the program takes calls 
     assert ran_out(scratch: scratch, binary: dir + "/clock.out") == "7\ntrue\n"
     assert !shell.remove_tree(scratch).is_err()
 
+# Defect 3241 (panel 272's R2, provisional, author ratification pending): a
+# name a header of the platform layer declares is the layer's. A library of
+# the program's own compiled against `hero_printing.h`, its group saying
+# `layer`, calls `hero_printing_last_error`, and another library the program
+# links defines that name too, returning 42: the program printed `foo: 142`
+# at exit 0 on this Mac and in Linux arm64, the layer's definition passed
+# over. Refused at the defining library's group, its file named; so is the
+# same library beside one calling the name with no `layer` said; and a
+# program binding the name through the layer is refused at its binding or
+# at the library's group, as the linker found the two. The layer's library
+# alone, nothing defining the name again, links the layer's and builds.
+test "a name the platform layer declares, defined again by a library the program links, is refused whoever calls it (defect 3241)"
+    if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.some_compiler().must()
+    dir = scratch + "/layer3241"
+    assert !shell.mkdir_all(dir).is_err()
+    calls = "#include <stdint.h>\nint64_t hero_printing_last_error(void);\n"
+    assert !c_library(scratch: scratch, dir: dir, library: "foo", sources: [Written(name: "foo.c", text: calls + "int64_t foo_answer(void) { return 100 + hero_printing_last_error(); }\n")], shared: false).is_err()
+    assert !c_library(scratch: scratch, dir: dir, library: "bar", sources: [Written(name: "bar.c", text: calls + "int64_t bar_answer(void) { return 100 + hero_printing_last_error(); }\n")], shared: false).is_err()
+    assert !c_library(scratch: scratch, dir: dir, library: "swap", sources: [Written(name: "swap.c", text: "#include <stdint.h>\nint64_t hero_printing_last_error(void) { return 42; }\nint64_t swap_answer(void) { return 7; }\n")], shared: false).is_err()
+    foo = "extern \"foo.h\" layer link \"foo\"\n    function foo_answer() -> i64\n\nfunction answer() -> i64\n    return foo_answer()\n"
+    bar = "extern \"bar.h\" link \"bar\"\n    function bar_answer() -> i64\n\nfunction answer() -> i64\n    return bar_answer()\n"
+    swap = "extern \"swap.h\" link \"swap\"\n    function swap_answer() -> i64\n\nfunction answer() -> i64\n    return swap_answer()\n"
+    printing = "extern \"hero_printing.h\" layer\n    function hero_printing_last_error() -> i64\n\nfunction answer() -> i64\n    return hero_printing_last_error()\n"
+    assert !wrote(dir: dir, files: [Written(name: "foo.h", text: "#include <stdint.h>\n#include \"hero_printing.h\"\nint64_t foo_answer(void);\n"), Written(name: "bar.h", text: "#include <stdint.h>\nint64_t bar_answer(void);\n"), Written(name: "swap.h", text: "#include <stdint.h>\nint64_t swap_answer(void);\n"), Written(name: "foo_lib.hero", text: foo), Written(name: "bar_lib.hero", text: bar), Written(name: "swap_lib.hero", text: swap), Written(name: "printing_lib.hero", text: printing), Written(name: "squatted.hero", text: answers_of(first: "foo_lib", second: "swap_lib")), Written(name: "unsaid.hero", text: answers_of(first: "bar_lib", second: "swap_lib")), Written(name: "bound.hero", text: answers_of(first: "printing_lib", second: "swap_lib")), Written(name: "alone.hero", text: "use foo_lib\n\nfunction main()\n    print(foo_lib.answer())\n")]).is_err()
+    headline = "library `swap`, which module `swap_lib` links, defines `hero_printing_last_error`, which the platform layer declares in `hero_printing.h`, and a name the layer declares is the layer's alone: its calls would reach library `swap`'s"
+
+    for program in ["squatted", "unsaid"]
+        told = built_against(scratch: scratch, compiler: compiler, dir: dir, program: program)
+        assert refused_at(told, dir: dir, module: "swap_lib", headline: headline, program: program)
+        assert strings.contains(s: told.err, substr: "  note: a definition is in `" + dir + "/libswap.a(swap.c.o)`\n")
+
+    # Bound through the layer: the layer's member and the library both
+    # loaded, Apple's linker refuses the two; GNU ld takes the library's
+    # first, and the trace refuses it at the binding. Either way exit 1, the
+    # library's file named, no binary.
+    bound = built_against(scratch: scratch, compiler: compiler, dir: dir, program: "bound")
+    assert bound.code == 1 && strings.contains(s: bound.err, substr: "error[ffi_defined_elsewhere]: ") && strings.contains(s: bound.err, substr: "hero_printing_last_error")
+    assert strings.contains(s: bound.err, substr: dir + "/libswap.a") && !strings.contains(s: bound.err, substr: "internal error")
+    assert !strings.contains(s: bound.err, substr: "ffi_unpaired_release") && !shell.exists(dir + "/bound.out")
+    alone = built_against(scratch: scratch, compiler: compiler, dir: dir, program: "alone")
+    assert alone.code == 0
+    assert ran_out(scratch: scratch, binary: dir + "/alone.out") == "100\n"
+    assert !shell.remove_tree(scratch).is_err()
+
+# A program using `first` and `second`, printing each one's `answer`.
+function answers_of(first: str, second: str) -> str
+    return "use " + first + "\nuse " + second + "\n\nfunction main()\n    print(" + first + ".answer())\n    print(" + second + ".answer())\n"
+
 # Panel 260's R3 (provisional, author ratification pending): a library of the
 # program's own whose object calls the platform layer binds it, so its group
 # says `layer`. Where no group of the program says it, the link carries none
