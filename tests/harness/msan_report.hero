@@ -1,0 +1,301 @@
+# What MemorySanitizer says, read (task 3171, the author's *3a* of
+# 2026-12-11; `tests/harness/msan.hero` is the leg). A program built with
+# `-fsanitize=memory -fsanitize-memory-track-origins -fsanitize-recover=memory`
+# writes one block on stderr for each read of bytes nothing wrote and runs on:
+#
+#     ==38==WARNING: MemorySanitizer: use-of-uninitialized-value
+#         #0 0xaaaab449f8ec in gap_all_bytes /w0/./gap.h:7:18
+#         ...
+#       Uninitialized value was created by an allocation of 'local' in the stack frame
+#         #0 0xaaaab449ca00 in gap_local_padding /w0/./gap.h:15:5
+#
+#     SUMMARY: MemorySanitizer: use-of-uninitialized-value /w0/./gap.h:7:18 in gap_all_bytes
+#
+# and at its end `MemorySanitizer: 7 warnings reported.`, exiting 1 whatever
+# the program would have exited (read in Linux arm64, Debian clang 22.1.8,
+# 2026-12-11). Each block is read into a `Told`: the frame that read, and the
+# origin, the allocation and the frame that made it.
+#
+# **ONE ORIGIN IS NO CALLER'S TO REPAIR**, measurement 046's shape 4: the
+# x86-64 ABI passes a record by value in registers that hold no padding, so a
+# C function reading its own copy of such a parameter whole reads bytes no
+# caller could have written, *created by an allocation of 'g' in the stack
+# frame of 'peek_gap_value'*, `g` the parameter. The block names a variable and
+# a frame and never whether the variable is a parameter, so `by_value_record`
+# asks clang: the function's own declaration, dumped (`-ast-dump-filter`),
+# holding a `ParmVarDecl` of that name whose type is a struct or a union. Told
+# apart only where the function is the program's own C, not the C this
+# compiler emitted, nor the runtime's, which pass no record by value to be read
+# whole; and never silenced, since the run goes on and every other block is
+# read (`tests/harness/msan_case.hero`).
+
+use strings
+
+# One block MemorySanitizer wrote.
+record Told
+    # What it reports, `use-of-uninitialized-value` and the like.
+    kind: str
+    # The frame that read: its `#0` line, as written.
+    read: str
+    # The origin's sentence, `Uninitialized value was created by ...`, "" where
+    # the block holds none.
+    origin: str
+    # The frame the origin names: its `#0` line under the sentence, "" where
+    # there is none.
+    made_in: str
+    # The `SUMMARY:` line.
+    summary: str
+
+# The words that open a block, and the line that closes it.
+constant WARNING: str
+    "WARNING: MemorySanitizer: "
+
+constant SUMMARY: str
+    "SUMMARY: MemorySanitizer: "
+
+# The sentence an origin opens with, and the shape of a stack allocation's.
+constant ORIGIN: str
+    "Uninitialized value was created by "
+
+constant ALLOCATION: str
+    "an allocation of '"
+
+# Every block of `err`, in order.
+function told(err: str) -> [Told]
+    out: [Told] @= []
+    rows = strings.lines(err)
+    at: i64 @= 0
+
+    while at < rows.len()
+        if !strings.contains(s: rows[at], substr: WARNING)
+            at @ at + 1
+            continue
+        kind = strings.trimmed(
+            rows[at].slice(
+                from: strings.index_of(text: rows[at], needle: WARNING).must() + WARNING.len(),
+                to: rows[at].len()
+            )
+        )
+        read: str @= ""
+        origin: str @= ""
+        made_in: str @= ""
+        summary: str @= ""
+        at @ at + 1
+
+        while at < rows.len() && !strings.contains(s: rows[at], substr: WARNING)
+            line = strings.trimmed(rows[at])
+
+            if read == "" && strings.has_prefix(s: line, prefix: "#0 ")
+                read @ line
+            else if origin == "" && strings.has_prefix(s: line, prefix: ORIGIN)
+                origin @ line
+
+                if at + 1 < rows.len() && strings.has_prefix(s: strings.trimmed(rows[at + 1]), prefix: "#0 ")
+                    made_in @ strings.trimmed(rows[at + 1])
+            else if strings.has_prefix(s: line, prefix: SUMMARY)
+                summary @ line
+                at @ at + 1
+                break
+            at @ at + 1
+
+        out @ out.push(Told(kind: kind, read: read, origin: origin, made_in: made_in, summary: summary))
+
+    return out
+
+# The function a frame line names, `gap_all_bytes` of `#0 0x... in
+# gap_all_bytes /w0/./gap.h:7:18`; "" where it names none (a frame of a
+# library read without its symbols, `#4 0xffff... (/lib/...)`).
+function frame_function(frame: str) -> str
+    parts = strings.words(frame)
+
+    for i in range(from: 0, to: parts.len() - 1)
+        if parts[i] == "in"
+            return parts[i + 1]
+
+    return ""
+
+# The file a frame line names, its line and column taken off; "" where it
+# names none.
+function frame_file(frame: str) -> str
+    parts = strings.words(frame)
+
+    for i in range(from: 0, to: parts.len() - 2)
+        if parts[i] == "in"
+            return without_place(parts[i + 2])
+
+    return ""
+
+# `path:line:column` or `path:line` without its numbers.
+function without_place(word: str) -> str
+    pieces = strings.split_text(text: word, separator: ":")
+    kept: [str] @= []
+
+    for piece in pieces
+        if kept.len() > 0 && strings.to_number(piece).default(-1) >= 0
+            break
+        kept @ kept.push(piece)
+
+    return kept.join(":")
+
+# The variable a stack allocation's origin names, as C spells it: clang names
+# an inlined copy `local.i` and a parameter's slot `g.addr`, and no C name
+# holds a `.`, so the name ends at the first. "" where the origin is no stack
+# allocation (a heap allocation, a freed block).
+function allocated(origin: str) -> str
+    start = strings.index_of(text: origin, needle: ALLOCATION)
+
+    if start.is_err()
+        return ""
+    rest = origin.slice(from: start.must() + ALLOCATION.len(), to: origin.len())
+    close = strings.index_of(text: rest, needle: "'")
+
+    if close.is_err()
+        return ""
+    return strings.split_text(text: rest.slice(from: 0, to: close.must()), separator: ".")[0]
+
+# Whether clang's dump of a function's declarations, `-Xclang -ast-dump
+# -Xclang -ast-dump-filter=<function>`, holds a parameter `name` whose type is
+# a struct or a union passed by value: a `ParmVarDecl` line naming it, the last
+# type it quotes (the canonical one, `'Gap':'struct Gap'` read as `struct
+# Gap`) opening with `struct ` or `union ` once its qualifiers are off, and no
+# `*` or `[` in it.
+function by_value_record(dump: str, name: str) -> bool
+    for row in strings.lines(dump)
+        if !strings.contains(s: row, substr: "ParmVarDecl ")
+            continue
+        quoted = strings.split_text(text: row, separator: "'")
+
+        if quoted.len() < 3
+            continue
+        before = strings.words(quoted[0])
+
+        if before.len() == 0 || before[before.len() - 1] != name
+            continue
+        canonical: str @= quoted[quoted.len() - 2]
+
+        for qualifier in ["const ", "volatile "]
+            if strings.has_prefix(s: canonical, prefix: qualifier)
+                canonical @ canonical.slice(from: qualifier.len(), to: canonical.len())
+
+        if strings.contains(s: canonical, substr: "*") || strings.contains(s: canonical, substr: "[")
+            continue
+
+        if strings.has_prefix(s: canonical, prefix: "struct ") || strings.has_prefix(s: canonical, prefix: "union ")
+            return true
+
+    return false
+
+# Whether the frame an origin names is the program's own C: neither the
+# emitted file `emitted` nor a file of the runtime under `runtime`, both as
+# clang was handed them, whole.
+function programs_own(made_in: str, emitted: str, runtime: str) -> bool
+    file = frame_file(made_in)
+
+    if file == "" || file == emitted
+        return false
+    return !strings.has_prefix(s: file, prefix: runtime + "/")
+
+# `err` with MemorySanitizer's own lines taken out: every block, from its
+# warning to its summary, and the count it ends a run with, so what is left is
+# what the program and this runtime said.
+function without_reports(err: str) -> str
+    kept: [str] @= []
+    inside: bool @= false
+
+    for row in strings.lines(err)
+        if strings.contains(s: row, substr: WARNING)
+            inside @ true
+            continue
+
+        if inside
+            if strings.has_prefix(s: strings.trimmed(row), prefix: SUMMARY)
+                inside @ false
+            continue
+
+        if strings.has_prefix(s: row, prefix: "MemorySanitizer: ") && strings.has_suffix(s: row, suffix: " reported.")
+            continue
+        kept @ kept.push(row)
+
+    if kept.len() == 0
+        return ""
+    return kept.join("\n") + "\n"
+
+# One block as a failure's lines say it: what it reports, the frame that read
+# and the origin with its frame.
+function said(t: Told) -> str
+    out: [str] @= ["  " + t.kind, "    read " + t.read]
+
+    if t.origin != ""
+        out @ out.push("    " + t.origin)
+
+    if t.made_in != ""
+        out @ out.push("      " + t.made_in)
+
+    return out.join("\n")
+
+## Tests
+
+# Read in Linux arm64 on 2026-12-11 from the local control's recovering build
+# at `-O0`, two of its seven blocks, a symbolizer's complaint between them as
+# that image wrote one, and the count.
+constant RECORDED: str
+    "7\n==38==WARNING: MemorySanitizer: use-of-uninitialized-value\n/usr/bin/llvm-symbolizer-22: error: 'linux-vdso.so.1': No such file or directory\n    #0 0xaaaab449f8ec in gap_all_bytes /w0/./gap.h:7:18\n    #1 0xaaaab449ca38 in gap_local_padding /w0/./gap.h:18:12\n    #4 0xffffa4202258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: dfbd3ffa)\n\n  Uninitialized value was created by an allocation of 'local.i' in the stack frame\n    #0 0xaaaab449ca00 in gap_local_padding /w0/./gap.h:15:5\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value /w0/./gap.h:7:18 in gap_all_bytes\n==38==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0xaaaab449f8ec in gap_all_bytes /w0/./gap.h:7:18\n\n  Uninitialized value was created by a heap deallocation\n    #0 0xaaaae475a258 in free (b/x+0x7a258) (BuildId: bb7b37da)\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value /w0/./gap.h:7:18 in gap_all_bytes\npanic: a str's block has lost its mark\nMemorySanitizer: 7 warnings reported.\n"
+
+test "told: every block is read, its reading frame, its origin and the frame that made it"
+    got = told(RECORDED)
+    assert got.len() == 2
+    assert got[0].kind == "use-of-uninitialized-value"
+    assert got[0].read == "#0 0xaaaab449f8ec in gap_all_bytes /w0/./gap.h:7:18"
+    assert got[0].origin == "Uninitialized value was created by an allocation of 'local.i' in the stack frame"
+    assert got[0].made_in == "#0 0xaaaab449ca00 in gap_local_padding /w0/./gap.h:15:5"
+    assert strings.has_prefix(s: got[0].summary, prefix: SUMMARY)
+    assert got[1].origin == "Uninitialized value was created by a heap deallocation"
+    assert told("panic: nothing of the sanitizer's\n").len() == 0
+
+test "frame_function: the name after `in`, and none for a library's frame without its symbols"
+    assert frame_function("#0 0xaaaab449ca00 in gap_local_padding /w0/./gap.h:15:5") == "gap_local_padding"
+    assert frame_function("#4 0xffffa4202258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: dfbd3ffa)") == ""
+    assert frame_file("#0 0xaaaab449ca00 in gap_local_padding /w0/./gap.h:15:5") == "/w0/./gap.h"
+    assert frame_file("#0 0xaaaae475a258 in free (b/x+0x7a258) (BuildId: bb7b37da)") == "(b/x+0x7a258)"
+    assert without_place("/w/runtime/parts/stack.c:140") == "/w/runtime/parts/stack.c"
+
+test "allocated: the variable as C spells it, and none for an origin on the heap"
+    assert allocated("Uninitialized value was created by an allocation of 'local.i' in the stack frame") == "local"
+    assert allocated("Uninitialized value was created by an allocation of 'g.addr' in the stack frame") == "g"
+    assert allocated("Uninitialized value was created by an allocation of 'g' in the stack frame") == "g"
+    assert allocated("Uninitialized value was created by a heap deallocation") == ""
+
+# Clang's dumps of the two controls' functions, read in Linux arm64 on
+# 2026-12-11, cut to the lines asked: the record handed by value, and the one
+# built in the function's own frame.
+constant DUMP_VALUE: str
+    "Dumping peek_gap_value:\nFunctionDecl 0xaaab075d81e8 <./gap.h:12:1, col:115> col:23 used peek_gap_value 'int64_t (Gap)' static inline\n|-ParmVarDecl 0xaaab075d80d0 <col:38, col:42> col:42 used g 'Gap':'struct Gap'\n`-CompoundStmt 0xaaab075d84f0 <col:45, col:115>\n"
+
+constant DUMP_LOCAL: str
+    "Dumping gap_local_padding:\nFunctionDecl 0xaaaafafcb3b8 <./gap.h:14:1, line:19:1> line:14:23 used gap_local_padding 'int64_t (void)' static inline\n`-CompoundStmt 0xaaaafafcb850 <col:47, line:19:1>\n  |-DeclStmt 0xaaaafafcb4f8 <line:15:5, col:14>\n  | `-VarDecl 0xaaaafafcb490 <col:5, col:9> col:9 used local 'Gap':'struct Gap'\n"
+
+test "by_value_record: a parameter of a record's type, never a local of one, a pointer to one or another name"
+    assert by_value_record(dump: DUMP_VALUE, name: "g")
+    assert !by_value_record(dump: DUMP_VALUE, name: "h")
+    assert !by_value_record(dump: DUMP_LOCAL, name: "local")
+    pointer = "|-ParmVarDecl 0x1 <col:38, col:42> col:42 used g 'Gap *'\n"
+    assert !by_value_record(dump: pointer, name: "g")
+    qualified = "|-ParmVarDecl 0x1 <col:38, col:42> col:42 g 'const Gap':'const union U'\n"
+    assert by_value_record(dump: qualified, name: "g")
+    scalar = "|-ParmVarDecl 0x1 <col:38, col:42> col:42 g 'int64_t':'long'\n"
+    assert !by_value_record(dump: scalar, name: "g")
+
+test "programs_own: a header of the program's, never the emitted file or the runtime's"
+    assert programs_own(
+        made_in: "#0 0x1 in peek_gap_value /w/c/./gap.h:12:1",
+        emitted: "/w/c/value.c",
+        runtime: "/w/runtime"
+    )
+    assert !programs_own(made_in: "#0 0x1 in h_value_main /w/c/value.c:9:1", emitted: "/w/c/value.c", runtime: "/w/runtime")
+    assert !programs_own(made_in: "#0 0x1 in hero_stack_word /w/runtime/parts/stack.c:140:5", emitted: "/w/c/value.c", runtime: "/w/runtime")
+    assert !programs_own(made_in: "", emitted: "/w/c/value.c", runtime: "/w/runtime")
+
+test "without_reports: the program's own words are left, the sanitizer's taken out"
+    assert without_reports(RECORDED) == "7\npanic: a str's block has lost its mark\n"
+    assert without_reports("") == ""
+    assert without_reports("panic: x\n") == "panic: x\n"

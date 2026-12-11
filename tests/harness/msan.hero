@@ -1,0 +1,327 @@
+# THE MemorySanitizer LEG, a root of the harness beside `main.hero` (task
+# 3171: the author's *5b* of 2026-12-07, decision 3166, which keeps panel 182's
+# one deferred route whose condition is met; the author's *3a* of 2026-12-11,
+# which gives it this form, a program of the harness and a job of
+# `.github/workflows/ci.yml`, and no flag of `heroes`):
+#
+#     heroes run tests/harness/msan.hero -- <compiler> [<filter> | <i>/<n>]
+#
+# from the repository's root, on Linux. It is red where a program of
+# `tests/golden/run/` reads bytes nothing wrote, the class AddressSanitizer is
+# blind to and only MemorySanitizer sees (panel 182; measurement 046, which
+# found defect 2112 this way on x86-64 at `-O0`, a leg having seen none).
+#
+# - **The controls first** (`msan_controls.hero`): the instrument must fire on
+#   a header's unwritten padding, and must tell measurement 046's shape 4, the
+#   x86-64 ABI's, apart wherever it reports it; either failing fails the leg.
+# - **Then every case**, each built from its `--emit-c` with the runtime, both
+#   under the sanitizer, at `-O0` and `-O2` with the compiler's own words
+#   (`msan_build.hero`), run, and judged (`msan_case.hero`). The third word
+#   narrows the cases as the `run` form's does: a filter, or a shard `<i>/<n>`
+#   asking the floor of the whole directory (`cases.selected`). A case skipped
+#   is told and counted, and a third of them skipped is a failure, as in the
+#   `run` form; the cases are found by walking the folder, floored at the
+#   `run` form's floor.
+# - **Four cases at once**, each on a thread of its own taking every fourth
+#   in name order (`hero_thread_spawn_str`, spec § 13), as
+#   `rebel_apps.hero` does.
+#
+# It prints the controls' readings, every block told apart (`TOLD`), every
+# skip and failure, and its count. Exit 0 where the controls hold and no case
+# fails; 1 where one does; 2 where the leg could not run: an argument it does
+# not take, a machine that is not Linux (MemorySanitizer is Linux's among this
+# project's platforms: Darwin's clang refuses it and Windows' has none,
+# measurement 046 § 5), a compiler whose words cannot be read, or a working
+# folder that is not the repository's root. A program and not a verb of
+# `heroes`, for the reason `main.hero` is one: CLAUDE.md § 10's stopping rule.
+
+use cases
+use floors
+use gen_cjudge
+use msan_build
+use msan_case
+use msan_controls
+use report
+use shell
+use strings
+use suite_run
+
+extern "hero_os.h"
+    function hero_thread_spawn_str(body: (function(str) -> str), arg: str) -> i64
+    function hero_thread_join_str(handle: i64) -> str
+
+constant AT_ONCE: i64
+    4
+
+# A file every Linux kernel answers, the kernel's own name for itself
+# (proc(5)), as `rebel_apps.hero` reads the platform.
+constant LINUX_MARK: str
+    "/proc/sys/kernel/ostype"
+
+function main()
+    given: [str] @= []
+
+    for one in args_checked()
+        match one
+            .ok text => given @ given.push(text)
+            .err _ =>
+                print(f"msan: argument {given.len() + 1} is not UTF-8")
+                exit(code: 2)
+
+    if given.len() < 1 || given.len() > 2
+        print("usage: heroes run tests/harness/msan.hero -- <compiler> [<filter> | <i>/<n>]")
+        exit(code: 2)
+    compiler = given[0]
+    only: str @= ""
+
+    if given.len() == 2
+        only @ given[1]
+
+    if !shell.exists(LINUX_MARK)
+        print(
+            "msan: MemorySanitizer runs on Linux alone of this project's platforms (Darwin's clang refuses it, Windows' has none; measurement 046 § 5), and this machine is not Linux"
+        )
+        exit(code: 2)
+
+    if !shell.is_directory(suite_run.RUN_DIR)
+        print("msan: no " + suite_run.RUN_DIR + "/ here; run it from the repository's root")
+        exit(code: 2)
+
+    if cases.shard_shaped(only) && cases.shard_of(only).is_err()
+        print("msan: " + cases.code_of(cases.shard_of(only)))
+        exit(code: 2)
+    scratch = "build/msan-" + shell.pid().to_str()
+    s = setting(scratch: scratch, compiler: compiler)
+
+    match s
+        .ok _ => _ = 0
+        .err e =>
+            print("msan: " + e.msg)
+            _ = shell.remove_tree(scratch).is_err()
+            exit(code: 2)
+
+    r: report.Report @= report.empty()
+    controlled = msan_controls.controls(s.must())
+
+    for line in controlled.said
+        print("CONTROL " + line)
+
+    for failure in controlled.failures
+        report.keep_failure(@r, label: "msan controls", detail: "  " + failure)
+
+    whole = cases.collect(scratch: scratch, dir: suite_run.RUN_DIR)
+
+    match whole
+        .ok _ => _ = 0
+        .err e =>
+            print("msan: " + e.msg)
+            _ = shell.remove_tree(scratch).is_err()
+            exit(code: 2)
+
+    found = cases.selected(found: whole.must(), only: only)
+
+    if found.len() == 0
+        print("msan: `" + only + "` selects no case of " + suite_run.RUN_DIR + "/")
+        _ = shell.remove_tree(scratch).is_err()
+        exit(code: 2)
+
+    if cases.asks_floor(only)
+        floors.check(
+            @r,
+            label: "msan",
+            found: whole.must().len(),
+            floor: suite_run.LEAST,
+            what: "cases in " + suite_run.RUN_DIR
+        )
+    print(
+        "msan: " + found.len().to_str() + " cases of " + suite_run.RUN_DIR + "/ under MemorySanitizer at -O0 and -O2, " + AT_ONCE.to_str() + " at a time, built from the C " + compiler + " emits"
+    )
+    skipped: i64 @= 0
+    told: [str] @= []
+
+    for v in all_judged(found: found, s: s.must())
+        for line in v.told
+            told @ told.push(line)
+
+        if v.outcome == "passed"
+            report.keep_pass(@r)
+        else if v.outcome == "skipped"
+            skipped @ skipped + 1
+            report.keep_skip(@r, label: "run/" + v.name, detail: "  " + v.detail)
+        else
+            report.keep_failure(@r, label: "run/" + v.name, detail: "  " + v.detail)
+
+    if skipped > 0 && skipped * 3 >= found.len()
+        report.keep_failure(
+            @r,
+            label: "msan",
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: found.len(),
+                noun: "cases",
+                only: only,
+                whole: "running the corpus under MemorySanitizer"
+            )
+        )
+
+    for line in told
+        print("TOLD " + line)
+
+    _ = shell.remove_tree(scratch).is_err()
+    green = report.verdict(r: r, what: "msan")
+    print("msan: " + told.len().to_str() + " readings told apart, " + skipped.to_str() + " cases skipped")
+
+    if !green
+        exit(code: 1)
+
+# What every case is judged with: the compiler's words at both levels, and
+# the runtime compiled under the sanitizer at each.
+function setting(scratch: str, compiler: str) -> msan_case.Setting?
+    shell.mkdir_all(scratch)?
+    words_o0 = msan_build.level_words(scratch: scratch, compiler: compiler, level: "-O0")?
+    words_o2 = msan_build.level_words(scratch: scratch, compiler: compiler, level: "-O2")?
+    runtime = shell.whole_path(gen_cjudge.runtime_of(compiler))
+    object_o0 = shell.whole_path(scratch + "/runtime-O0.o")
+    object_o2 = shell.whole_path(scratch + "/runtime-O2.o")
+    msan_build.runtime_object(scratch: scratch, words: words_o0, runtime: runtime, object: object_o0)?
+    msan_build.runtime_object(scratch: scratch, words: words_o2, runtime: runtime, object: object_o2)?
+    return ok(
+        msan_case.Setting(
+            compiler: compiler,
+            scratch: shell.whole_path(scratch),
+            runtime: runtime,
+            words_o0: words_o0,
+            words_o2: words_o2,
+            object_o0: object_o0,
+            object_o2: object_o2
+        )
+    )
+
+# The verdicts on `found`, in its order: `AT_ONCE` threads, the `k`th judging
+# every `AT_ONCE`th case from the `k`th.
+function all_judged(found: [cases.Case], s: msan_case.Setting) -> [msan_case.Verdict]
+    handles: [i64] @= []
+
+    for k in range(from: 0, to: AT_ONCE)
+        mine: [str] @= []
+        at: i64 @= k
+
+        while at < found.len()
+            mine @ mine.push(packed([found[at].source, found[at].expected, found[at].name]))
+            at @ at + AT_ONCE
+
+        if mine.len() > 0
+            handles @ handles.push(hero_thread_spawn_str(body: judging, arg: packed([packed_setting(s), packed(mine)])))
+
+    by_name: {str: msan_case.Verdict} @= {}
+
+    for h in handles
+        for v in verdicts_of(hero_thread_join_str(handle: h)).must()
+            by_name[v.name] @ v
+
+    out: [msan_case.Verdict] @= []
+
+    for item in found
+        out @ out.push(by_name[item.name].must())
+
+    return out
+
+# A thread's body: the setting and the cases its job carries judged in turn,
+# their verdicts packed.
+function judging(job: str) -> str
+    fields = unpacked(job).must()
+    s = setting_of(fields[0]).must()
+    out: [str] @= []
+
+    for one in unpacked(fields[1]).must()
+        f = unpacked(one).must()
+        v = msan_case.verdict_of(item: cases.Case(source: f[0], expected: f[1], name: f[2]), s: s)
+        out @ out.push(packed([v.name, v.outcome, v.detail, packed(v.told)]))
+
+    return packed(out)
+
+function packed_setting(s: msan_case.Setting) -> str
+    return packed([s.compiler, s.scratch, s.runtime, packed(s.words_o0), packed(s.words_o2), s.object_o0, s.object_o2])
+
+function setting_of(text: str) -> msan_case.Setting?
+    f = unpacked(text)?
+
+    if f.len() != 7
+        return fail(code: "malformed", msg: "a setting of " + f.len().to_str() + " fields, where one holds 7")
+    return ok(
+        msan_case.Setting(
+            compiler: f[0],
+            scratch: f[1],
+            runtime: f[2],
+            words_o0: unpacked(f[3])?,
+            words_o2: unpacked(f[4])?,
+            object_o0: f[5],
+            object_o2: f[6]
+        )
+    )
+
+# The verdicts a thread gave back.
+function verdicts_of(text: str) -> [msan_case.Verdict]?
+    out: [msan_case.Verdict] @= []
+
+    for one in unpacked(text)?
+        f = unpacked(one)?
+
+        if f.len() != 4
+            return fail(code: "malformed", msg: "a verdict of " + f.len().to_str() + " fields, where one holds 4")
+        out @ out.push(msan_case.Verdict(name: f[0], outcome: f[1], detail: f[2], told: unpacked(f[3])?))
+
+    return ok(out)
+
+# Texts joined so any text survives the trip, each as its length in bytes, a
+# colon and its bytes, as `rebel_apps.hero` packs them: the one value a thread
+# takes and gives back is a `str` (spec § 13).
+function packed(fields: [str]) -> str
+    out: [str] @= []
+
+    for one in fields
+        out @ out.push(one.len().to_str() + ":" + one)
+
+    return out.join("")
+
+# The texts `packed` joined. Fails `malformed` where `text` is not its shape.
+function unpacked(text: str) -> [str]?
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < text.len()
+        colon: i64 @= at
+
+        while colon < text.len() && text[colon] != ':'
+            colon @ colon + 1
+
+        size = strings.to_number(text.slice(from: at, to: colon))
+
+        if colon == text.len() || size.is_err() || size.must() < 0 || colon + 1 + size.must() > text.len()
+            return fail(code: "malformed", msg: "no packed field at byte " + at.to_str())
+        out @ out.push(text.slice(from: colon + 1, to: colon + 1 + size.must()))
+        at @ colon + 1 + size.must()
+
+    return ok(out)
+
+## Tests
+
+test "packed: any texts survive the trip, an empty one and a colon among them"
+    texts = ["a:b", "", "12:x"]
+    assert unpacked(packed(texts)).must() == texts
+    assert unpacked("3:ab").is_err()
+
+test "setting_of: a setting survives the trip to a thread"
+    s = msan_case.Setting(
+        compiler: "./heroes",
+        scratch: "/s",
+        runtime: "/rt",
+        words_o0: ["-O0", "-g"],
+        words_o2: ["-O2"],
+        object_o0: "/s/0.o",
+        object_o2: "/s/2.o"
+    )
+    back = setting_of(packed_setting(s)).must()
+    assert back.words_o0 == ["-O0", "-g"]
+    assert back.object_o2 == "/s/2.o"
+    assert back.runtime == "/rt"

@@ -1,0 +1,365 @@
+# One case of `tests/golden/run/` under MemorySanitizer (task 3171; the leg
+# is `tests/harness/msan.hero`): its `--emit-c` built with the runtime under
+# the sanitizer at `-O0` and at `-O2` (`msan_build.hero`), each binary run
+# from the repository's root as the `run` form runs it, and the run judged:
+#
+# - **no block**: the run is held to the case's expectation whole, as the
+#   `run` form holds it (`expectation.unmet`), so a binary the sanitizer's
+#   build breaks before it could report is a failure and never a silent pass;
+# - **a block the leg does not tell apart**: a failure, each block's kind, its
+#   reading frame and its origin said, since a read of bytes nothing wrote is
+#   what the leg exists to see (the author's *5b* of 2026-12-07);
+# - **every block told apart**: measurement 046's shape 4, a record the
+#   program's own C takes by value read whole (`msan_report.hero`), told on a
+#   line of its own; the run went on past it (`-fsanitize-recover=memory`), so
+#   its stdout and a panic's words are still held, the exit code being the
+#   sanitizer's from the first block on;
+# - **a case whose expectation says `!sanitizer:`**, whose program corrupts
+#   memory on purpose so a sanitizer speaks (panel 173): its blocks are its
+#   subject, told on a line and not judged.
+#
+# Skipped by name, as the `run` form skips: a case this platform cannot build
+# or whose words it does not say (`platform_skips.hero`), one that asks its
+# runs a setting this leg's clang line does not take (`case_setting.hero`), one
+# `--emit-c` writes no one file for, one a library this machine lacks, and one
+# whose C and the runtime alone leave a name undefined, a library's or the
+# platform layer's, which the sanitizer would not see into.
+
+use absence
+use case_setting
+use cases
+use expectation
+use gen_cjudge
+use msan_build
+use msan_report
+use platform_skips
+use shell
+use strings
+use suite_run
+
+# What every case of one run is judged with.
+record Setting
+    compiler: str
+    scratch: str
+    # The runtime's folder, whole, as clang is handed it and names its files.
+    runtime: str
+    words_o0: [str]
+    words_o2: [str]
+    object_o0: str
+    object_o2: str
+
+# One case's verdict: `passed`, `failed` or `skipped`, why, and a line for each
+# block told apart.
+record Verdict
+    name: str
+    outcome: str
+    detail: str
+    told: [str]
+
+# What one run of a case is held to and how it ended.
+record Judged
+    failure: str
+    told: [str]
+
+# The seconds and the bytes a binary is given: a case's run under the
+# sanitizer is slower than the `run` form's, and none of `run/` writes more.
+constant RUN_SECONDS: i64
+    300
+
+constant RUN_BYTES: i64
+    67108864
+
+# The words `--emit-c` says where it writes no one file for a program
+# (`compiler/cli/one_file.hero`).
+constant ONE_FILE: str
+    "`--emit-c` writes this program as one file"
+
+function skipped(name: str, why: str) -> Verdict
+    none: [str] = []
+    return Verdict(name: name, outcome: "skipped", detail: why, told: none)
+
+function failed(name: str, why: str, told: [str]) -> Verdict
+    return Verdict(name: name, outcome: "failed", detail: why, told: told)
+
+# The verdict on one case of `run/`.
+function verdict_of(item: cases.Case, s: Setting) -> Verdict
+    none: [str] = []
+    unbuilt = platform_skips.build_reason(item.source)
+
+    if !unbuilt.is_err()
+        return skipped(name: item.name, why: unbuilt.must())
+    elsewhere = platform_skips.reason(item.name)
+
+    if !elsewhere.is_err()
+        return skipped(name: item.name, why: elsewhere.must())
+    started = suite_run.starter_of(scratch: s.scratch, item: item)
+
+    match started
+        .ok _  => _ = 0
+        .err e => return failed(name: item.name, why: e.msg, told: none)
+
+    if case_setting.asks(started.must().setting)
+        return skipped(
+            name: item.name,
+            why: "it asks its runs a setting (`case_setting.hero`), and this leg's own clang line is given none"
+        )
+    text = read_file(item.expected)
+
+    if text.is_err()
+        return failed(name: item.name, why: "cannot read " + item.expected, told: none)
+    want = expectation.split(text.must())
+
+    match want
+        .ok _ => _ = 0
+        .err e => return failed(
+            name: item.name,
+            why: item.expected + " is not a readable expectation: " + e.msg,
+            told: none
+        )
+
+    c = shell.whole_path(s.scratch + "/" + item.name + ".c")
+    emitted = suite_run.compiled(
+        scratch: s.scratch,
+        by: started.must(),
+        words: [s.compiler, "build", item.source, "--emit-c", "-o", c]
+    )
+
+    if emitted.is_err()
+        return failed(name: item.name, why: "`build --emit-c`: " + shell.refusal(emitted), told: none)
+
+    if emitted.must().code != 0
+        said = emitted.must().err
+
+        if strings.contains(s: said, substr: ONE_FILE)
+            return skipped(name: item.name, why: "`--emit-c` writes no one file for it: " + gen_cjudge.first_line(said))
+        lacks = absence.machine_lacks(scratch: s.scratch, path: item.source, expected: "", said: said)
+
+        if !lacks.is_err()
+            return skipped(name: item.name, why: lacks.must())
+        return failed(
+            name: item.name,
+            why: "`build --emit-c` exited " + emitted.must().code.to_str() + ":\n" + said,
+            told: none
+        )
+    dir = shell.whole_path(gen_cjudge.directory_of(item.source))
+    told: [str] @= []
+
+    for level in ["-O0", "-O2"]
+        binary = s.scratch + "/" + item.name + level
+        built = build(s: s, level: level, dir: dir, c: c, binary: binary)
+
+        match built
+            .ok _ => _ = 0
+            .err e =>
+                _ = shell.remove_tree(c).is_err()
+
+                if e.code == "library"
+                    return skipped(name: item.name, why: e.msg)
+                return failed(name: item.name, why: e.msg, told: told)
+
+        ran = shell.run_bounded(
+            scratch: s.scratch,
+            program: binary,
+            words: [binary],
+            seconds: RUN_SECONDS,
+            bytes: RUN_BYTES,
+            stdin_path: ""
+        )
+        _ = shell.remove_tree(binary).is_err()
+
+        if ran.is_err()
+            _ = shell.remove_tree(c).is_err()
+            return failed(name: item.name, why: "at " + level + ": " + shell.refusal(ran), told: told)
+        one = judged(s: s, want: want.must(), level: level, ran: ran.must(), dir: dir, c: c)
+
+        for line in one.told
+            told @ told.push("run/" + item.name + " at " + level + ": " + line)
+
+        if one.failure != ""
+            _ = shell.remove_tree(c).is_err()
+            return failed(name: item.name, why: "at " + level + ": " + one.failure, told: told)
+
+    _ = shell.remove_tree(c).is_err()
+    return Verdict(name: item.name, outcome: "passed", detail: "", told: told)
+
+# The C `c` built under the sanitizer at `level` into `binary`: failing `library`
+# where the link leaves a name undefined, which a library or the platform layer
+# would have given, and `clang` where clang refused it otherwise.
+function build(s: Setting, level: str, dir: str, c: str, binary: str) -> ()?
+    words = words_at(s: s, level: level)
+    object: str @= s.object_o0
+
+    if level == "-O2"
+        object @ s.object_o2
+    built = msan_build.program(scratch: s.scratch, words: words, runtime: s.runtime, object: object, dir: dir, c: c, binary: binary)?
+
+    if built.code == 0
+        return ok()
+    names = msan_build.undefined_names(built.err)
+
+    if names.len() > 0
+        return fail(
+            code: "library",
+            msg: "its C and the runtime alone leave " + shown_names(names) + " undefined: it links a library or the platform layer, which `--emit-c` writes no word of and MemorySanitizer would not see into"
+        )
+    return fail(code: "clang", msg: "clang refused its C under MemorySanitizer at " + level + ":\n" + built.err)
+
+function words_at(s: Setting, level: str) -> [str]
+    if level == "-O2"
+        return s.words_o2
+    return s.words_o0
+
+# At most three names, and how many more.
+function shown_names(names: [str]) -> str
+    if names.len() <= 3
+        return "`" + names.join("`, `") + "`"
+    return "`" + names.slice(from: 0, to: 3).join("`, `") + "` and " + (names.len() - 3).to_str() + " more"
+
+# One run at `level` held as the module's header says.
+function judged(s: Setting, want: expectation.Expectation, level: str, ran: shell.Run, dir: str, c: str) -> Judged
+    none: [str] = []
+    blocks = msan_report.told(ran.err)
+    held = expectation.for_level(want, optimised: level == "-O2")
+
+    if blocks.len() == 0
+        wrong = expectation.unmet(held, out: ran.out, err: ran.err, code: ran.code)
+
+        if wrong.is_err()
+            return Judged(failure: "", told: none)
+        return Judged(
+            failure: "ran otherwise than its expectation under MemorySanitizer, which reported nothing: " + wrong.must(),
+            told: none
+        )
+
+    if !want.sanitizer.is_err()
+        return Judged(
+            failure: "",
+            told: [
+                "its own: its expectation's `!sanitizer:` line says it corrupts memory on purpose (panel 173), and MemorySanitizer wrote " + blocks.len().to_str() + " blocks, the first " + blocks[0].kind + " read " + blocks[0].read
+            ]
+        )
+    unwritten: [msan_report.Told] @= []
+    abi: [str] @= []
+
+    for t in distinct(blocks)
+        if abi_padding(s: s, t: t, level: level, dir: dir, c: c)
+            abi @ abi.push(
+                "measurement 046's shape 4, `" + msan_report.allocated(t.origin) + "`, a record `" + msan_report.frame_function(t.made_in) + "` takes by value, read whole by " + msan_report.frame_function(t.read)
+            )
+        else
+            unwritten @ unwritten.push(t)
+
+    if unwritten.len() > 0
+        lines: [str] @= ["MemorySanitizer read bytes nothing wrote, " + unwritten.len().to_str() + " distinct blocks:"]
+
+        for t in unwritten.slice(from: 0, to: min(a: unwritten.len(), b: 3))
+            lines @ lines.push(msan_report.said(t))
+
+        return Judged(failure: lines.join("\n"), told: abi)
+
+    if ran.out != held.stdout
+        return Judged(
+            failure: "printed something else under MemorySanitizer, past the blocks told apart\n--- expected ---\n" + held.stdout + "--- actual ---\n" + ran.out + "--- end ---",
+            told: abi
+        )
+
+    match held.ending
+        .panics p =>
+            if !strings.contains(s: ran.err, substr: p.message)
+                return Judged(
+                    failure: "must abort saying `" + p.message + "`, and said:\n" + msan_report.without_reports(ran.err),
+                    told: abi
+                )
+        .silent  => _ = 0
+        .exits _ => _ = 0
+
+    return Judged(failure: "", told: abi)
+
+function min(a: i64, b: i64) -> i64
+    if a < b
+        return a
+    return b
+
+# The blocks once each: a loop reads the same bytes at every turn, and one
+# report of seven a run said one thing seven times.
+function distinct(blocks: [msan_report.Told]) -> [msan_report.Told]
+    out: [msan_report.Told] @= []
+    seen: {str: bool} @= {}
+
+    for t in blocks
+        key = t.summary + "|" + t.origin + "|" + t.made_in
+
+        if seen[key].is_err()
+            seen[key] @ true
+            out @ out.push(t)
+
+    return out
+
+# Whether a block is measurement 046's shape 4: its origin a stack allocation
+# in a frame of the program's own C, and clang's reading of that function's
+# declaration holding a parameter of that name, a record passed by value.
+function abi_padding(s: Setting, t: msan_report.Told, level: str, dir: str, c: str) -> bool
+    name = msan_report.allocated(t.origin)
+    function_name = msan_report.frame_function(t.made_in)
+
+    if name == "" || function_name == "" || !msan_report.programs_own(made_in: t.made_in, emitted: c, runtime: s.runtime)
+        return false
+    words = msan_build.dump_words(
+        words: words_at(s: s, level: level),
+        runtime: s.runtime,
+        dir: dir,
+        c: c,
+        function_name: function_name
+    )
+    dump = shell.run_bounded(
+        scratch: s.scratch,
+        program: "clang",
+        words: words,
+        seconds: msan_build.CLANG_SECONDS,
+        bytes: 0,
+        stdin_path: ""
+    )
+
+    if dump.is_err() || dump.must().code != 0
+        return false
+    return msan_report.by_value_record(dump: dump.must().out, name: name)
+
+## Tests
+
+test "shown_names: three names at most, and how many more"
+    assert shown_names(["a"]) == "`a`"
+    assert shown_names(["a", "b", "c", "d", "e"]) == "`a`, `b`, `c` and 2 more"
+
+test "distinct: a block said again is read once"
+    one = msan_report.Told(kind: "k", read: "#0 r", origin: "o", made_in: "#0 m", summary: "s")
+    other = msan_report.Told(kind: "k", read: "#0 r", origin: "p", made_in: "#0 m", summary: "s")
+    assert distinct([one, one, other, one]).len() == 2
+
+test "judged: a run with no block is held to its expectation whole"
+    want = expectation.split("7\n").must()
+    s = Setting(compiler: "", scratch: "", runtime: "/rt", words_o0: [], words_o2: [], object_o0: "", object_o2: "")
+    clean = shell.Run(code: 0, out: "7\n", err: "", started: true, why: 0)
+    assert judged(s: s, want: want, level: "-O0", ran: clean, dir: "/d", c: "/d/x.c").failure == ""
+    dead = shell.Run(code: 139, out: "", err: "", started: true, why: 0)
+    assert strings.has_prefix(
+        s: judged(s: s, want: want, level: "-O0", ran: dead, dir: "/d", c: "/d/x.c").failure,
+        prefix: "ran otherwise"
+    )
+
+test "judged: a block in the runtime's own frame is a failure, and one in a case that says `!sanitizer:` is its own"
+    block = "==1==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x1 in hero_x /rt/parts/x.c:1:1\n  Uninitialized value was created by an allocation of 'v' in the stack frame\n    #0 0x2 in hero_y /rt/parts/x.c:2:1\nSUMMARY: MemorySanitizer: use-of-uninitialized-value /rt/parts/x.c:1:1 in hero_x\n"
+    s = Setting(compiler: "", scratch: "", runtime: "/rt", words_o0: [], words_o2: [], object_o0: "", object_o2: "")
+    ran = shell.Run(code: 1, out: "7\n", err: block, started: true, why: 0)
+    got = judged(s: s, want: expectation.split("7\n").must(), level: "-O0", ran: ran, dir: "/d", c: "/d/x.c")
+    assert strings.has_prefix(s: got.failure, prefix: "MemorySanitizer read bytes nothing wrote, 1 distinct blocks:")
+    assert strings.contains(s: got.failure, substr: "read #0 0x1 in hero_x /rt/parts/x.c:1:1")
+    own = judged(
+        s: s,
+        want: expectation.split("7\n!sanitizer: heap-use-after-free\n!panic: lost\n").must(),
+        level: "-O0",
+        ran: ran,
+        dir: "/d",
+        c: "/d/x.c"
+    )
+    assert own.failure == ""
+    assert strings.has_prefix(s: own.told[0], prefix: "its own: ")
