@@ -1597,8 +1597,15 @@ static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
  * stack (`hero_cb_left`, a jump's hook on a stack under it), and
  * unmapping it there faulted on the next instruction (lane bpp's first run of
  * the alternation at `-O0`, the guard's handler then faulting in its walk,
- * hung). The next entry unmaps the retired ones from C's stack. */
-static void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
+ * hung). The next entry unmaps the retired ones from C's stack.
+ *
+ * **Inlined in its callers** (task 3004): `hero_cb_left` gives the entry's
+ * stack back at the end of every callback that took one, and clang had made
+ * this a call of its own once its walks were bounded, which a callback paid
+ * at `-O2`: by the records, +18 instructions with `hero_cb_left`'s own -9,
+ * net +9 on Darwin arm64 (panel 263, the author's word on the cost, again,
+ * 2026-12-02). Its four callers are each a callback's end or a jump's. */
+__attribute__((always_inline)) static inline void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
