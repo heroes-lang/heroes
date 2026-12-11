@@ -106,7 +106,10 @@ confirmed against the live account on 2026-11-20, step 6 on 2026-12-05:
      Chrome's default context, which writes it to disk (`Gateway.tab`); the
      session's context was then made off the record, and a run with the box
      up drew the desktop 6 s after the navigation. Tailscale's Online flag
-     lagged: it read offline at +11 s and Online at 17:35:33.
+     lagged: it read offline at +11 s and Online at 17:35:33. The start
+     --no-connect asks was run on 2026-12-11 at 22:05, after the box's timer
+     had stopped it: SSH answered 2 s after Running with no user logged on
+     (WINDOWS-MACHINE.md, one start).
 
      If the box already answers on SSH, Connect is not pressed: the session
      logs on to the box's desktop, and would log on over a desktop somebody
