@@ -2,12 +2,19 @@
 # the server's `poll` entry, and the messages pushed to them. When a note gets
 # a comment, its author's sockets are told at once. A socket that fails a
 # write is answered as gone and let go, so one broken client never stops a
-# push to the others; and at the stop every socket is told 1001, Going Away
-# (RFC 6455 § 7.4.1), so a client knows to connect again later.
+# push to the others. At the stop every socket is told 1001, Going Away
+# (RFC 6455 § 7.4.1), so a client knows to connect again later, and the
+# closing handshake is finished as RFC 6455 § 7.1.1 to § 7.1.4 asks: the
+# server's close written, the client's awaited, then the connection let go.
+# The stop is the server's own (panel 256's R10), so the reads that await the
+# clients' closes are never failed `stopped`; the server bounds them by its
+# grace (`http/server`).
 
 use <rebel>/errors
+use <rebel>/io
 use <rebel>/json
 use <rebel>/net
+use <rebel>/time
 use <rebel>/websocket
 
 use domain/jsonv
@@ -78,21 +85,28 @@ function held(hub: Hub, key: i64) -> i64
 
 # What reading a socket found.
 variant Read
-    # The socket stays open.
+    # The socket still reads: open, or, after `going_away`, awaiting its
+    # client's close.
     open
-    # The socket closed, by its handshake or by a failure: the caller takes
-    # its key out of the poll set; the hub has let it go.
+    # The connection ended, by its closing handshake or by a failure: the
+    # caller takes its key out of the poll set; the hub has let it go.
     closed
         # The close code the peer sent, or 1006 where it sent none.
         code: i64
 
 # Reads what the socket `key` has: a ping answered, a close answered and the
-# socket let go. A client's own messages carry nothing this service reads, so
+# socket let go; after `going_away`, the client's close that finishes the
+# handshake. A client's own messages carry nothing this service reads, so
 # they are read and dropped, which keeps the socket's buffer from growing.
 #
 # - `hub`: the hub.
 # - `key`: the socket's `poll` key, which `poll` told readable or whose
 #   `held` is above 0.
+#
+# A connection ends once it reads no more, its stream closed by `websocket`:
+# at the peer's close, answered where this end had sent none, or at a
+# failure. So the same reading serves an open socket and one whose close the
+# server wrote and whose client's close it awaits.
 function on_readable(@hub: Hub, key: i64) -> Read
     s = match hub.sockets[key]
         .ok got => got
@@ -104,7 +118,7 @@ function on_readable(@hub: Hub, key: i64) -> Read
         .ok _  => _ = 0
         .err _ => _ = 0
 
-    if websocket.is_open(c)
+    if !io.is_closed(c.stream)
         hub.sockets[key] @ Socket(conn: c, user_id: s.user_id, user: s.user)
         return .open
 
@@ -181,26 +195,52 @@ function ping_all(@hub: Hub) -> [i64]
 
     return gone
 
-# Tells every socket the server is going away and lets each go; answers how
-# many were told. The close is written and not awaited: at the stop every
-# wait answers `stopped`, so no closing handshake can be finished.
+# Tells every socket the server is going away: its close, 1001, written and
+# not awaited here, since one thread waits on every socket at once. The
+# sockets told stay in the hub, each awaiting its client's close, which
+# `on_readable` reads and which finishes its handshake; the caller waits on
+# them in its poll set, bounded by its grace, and lets the rest go with
+# `let_go_all`. Each socket's reads and writes end by `grace` from now, so
+# a client that reads nothing holds neither the close's write nor the
+# server past it. A socket whose close cannot be written is let go at once.
+# Answers the keys let go.
+#
+# - `hub`: the hub; it holds the sockets told after.
+# - `grace`: how long the server waits for the closes.
+function going_away(@hub: Hub, grace: time.Duration) -> [i64]
+    gone: [i64] @= []
+
+    for key in keys(hub.sockets)
+        s = hub.sockets[key].must()
+        c @= s.conn
+        bounded = !websocket.set_deadline(c, deadline: grace).is_err()
+
+        if !bounded || websocket.write_close(@c, code: websocket.CLOSE_GOING_AWAY, reason: "server stopping").is_err()
+            errors.ignore(websocket.drop(@c))
+            gone @ gone.push(key)
+        else
+            hub.sockets[key] @ Socket(conn: c, user_id: s.user_id, user: s.user)
+
+    for key in gone
+        hub.sockets @ without(hub.sockets, key: key)
+
+    return gone
+
+# Lets every socket still in the hub go with no more waiting: what the server
+# does once its grace has passed with clients that never answered its close.
+# Answers how many.
 #
 # - `hub`: the hub, empty after.
-function going_away(@hub: Hub) -> i64
-    told: i64 @= 0
+function let_go_all(@hub: Hub) -> i64
+    dropped: i64 @= 0
 
     for key in keys(hub.sockets)
         c @= hub.sockets[key].must().conn
-
-        if websocket.write_close(@c, code: websocket.CLOSE_GOING_AWAY, reason: "server stopping").is_err()
-            _ = 0
-        else
-            told @ told + 1
-
         errors.ignore(websocket.drop(@c))
+        dropped @ dropped + 1
 
     hub.sockets @ {}
-    return told
+    return dropped
 
 # The message that tells a note's author of a new comment.
 #
@@ -219,7 +259,7 @@ function comment_message(slug: str, title: str, by: str, uid: str) -> json.Value
 
     return jsonv.object(members)
 
-test "admit, tell and going_away: a welcome, a comment pushed, and 1001 at the stop"
+test "admit, tell, going_away and on_readable: a welcome, a comment pushed, and the closing handshake finished at the stop"
     two @= net.pair(deadline_ms: 5_000).must()
     server_end = websocket.conn_of(@two.second.stream, role: .server, settings: websocket.default_settings())
     client @= websocket.conn_of(@two.first.stream, role: .client, settings: websocket.default_settings())
@@ -229,7 +269,20 @@ test "admit, tell and going_away: a welcome, a comment pushed, and 1001 at the s
     assert tell(@hub, user_id: 7, message: comment_message(slug: "a", title: "A", by: "bob", uid: "u")).len() == 0
     assert tell(@hub, user_id: 8, message: comment_message(slug: "a", title: "A", by: "bob", uid: "u")).len() == 0
     assert json.text_at(websocket.read_json(@client).must(), key: "by").must() == "bob" && hub.pushed == 1
-    assert going_away(@hub) == 1 && count(hub) == 0
-    assert websocket.read_message(@client).is_err()
-    assert websocket.closing_of(client).must().code == websocket.CLOSE_GOING_AWAY
+    assert going_away(@hub, grace: time.seconds(5)).len() == 0 && count(hub) == 1
+
+    # The client reads the server's close and answers it with its own.
+    assert websocket.read_ready(@client).is_err()
+    closing = websocket.closing_of(client).must()
+    assert closing.code == websocket.CLOSE_GOING_AWAY && closing.sent == websocket.CLOSE_GOING_AWAY
+    assert on_readable(@hub, key: 1) == .closed(code: websocket.CLOSE_GOING_AWAY) && count(hub) == 0
+
+test "let_go_all: a socket whose client never answers the close is let go at the grace's end"
+    two @= net.pair(deadline_ms: 5_000).must()
+    server_end = websocket.conn_of(@two.second.stream, role: .server, settings: websocket.default_settings())
+    client @= websocket.conn_of(@two.first.stream, role: .client, settings: websocket.default_settings())
+    hub @= new_hub()
+    admit(@hub, key: 4, conn: server_end, user_id: 7, user: "alice").must()
+    assert going_away(@hub, grace: time.seconds(5)).len() == 0 && count(hub) == 1
+    assert let_go_all(@hub) == 1 && count(hub) == 0
     errors.ignore(websocket.drop(@client))

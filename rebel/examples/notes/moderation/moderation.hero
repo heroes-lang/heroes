@@ -1,0 +1,211 @@
+# Every comment checked by a comment-check service before it is written, on
+# the protocol Akismet publishes (its `comment-check` page, read 2026-12-11):
+# a `POST` of a form naming the site (`blog`), the commenter's address
+# (`user_ip`), the comment and its author, answered `true` where the comment
+# is spam and `false` where it is not; an answer of anything else is a
+# failure, which an `X-akismet-debug-help` field may explain, under a 200 all
+# the same.
+#
+# The check is a handler's outbound call, made on the server's loop as the
+# database's calls are, so a slow service holds the loop for at most the
+# deadline the settings give. A service that does not answer by then, or
+# answers neither word, leaves the comment unwritten, its request answered
+# 503, never written unchecked. A check running when the server is asked to
+# stop runs on in the grace and its answer reaches the client (`http/server`):
+# the stop is the server's own, so nothing fails the check's wait.
+
+use <rebel>/http
+use <rebel>/net
+use <rebel>/strings
+use <rebel>/time
+use <rebel>/url
+
+use standins/comment_check
+
+## Codes
+
+# The code of a check the service did not answer: no connection, no answer
+# by the deadline, a status other than 200, or a word other than `true` and
+# `false`.
+constant UNAVAILABLE: str
+    "unavailable"
+
+## The check
+
+# The `User-Agent` a check is sent with, as the protocol asks a client to
+# name itself.
+constant USER_AGENT: str
+    "notes/0.1.0"
+
+# How comments are checked, as the settings say.
+record Checker
+    # The comment-check endpoint; "" checks no comment.
+    url: str
+    # The key sent as `api_key`; "" sends none.
+    key: str
+    # The site's address, sent as `blog`.
+    site: str
+    # How long one check may take.
+    deadline: time.Duration
+
+# One comment, as the service is asked about it.
+record Asked
+    # The commenter's address as the request's `remote` holds it, `ip:port`,
+    # or the address alone.
+    remote: str
+    # The commenter's `User-Agent`, "" for none.
+    agent: str
+    # The page the comment is written on.
+    permalink: str
+    # The commenter's name.
+    author: str
+    # The comment's text.
+    content: str
+
+# What the service answered of a comment.
+variant Verdict
+    # Not spam: the comment is written.
+    ham
+    # Spam: the comment is refused.
+    spam
+
+# Whether `c` checks comments at all.
+#
+# - `c`: the checker.
+function is_on(c: Checker) -> bool
+    return c.url != ""
+
+# The address alone of `remote`, `ip:port` or `[ip]:port`; `remote` itself
+# where it holds no port.
+#
+# - `remote`: the request's `remote`.
+function ip_of(remote: str) -> str
+    return match net.split_host_port(remote)
+        .ok hp => hp.host
+        .err _ => remote
+
+# The form a check of `a` sends: the key where there is one, the site, the
+# commenter's address and agent, the page, and the comment with its author.
+#
+# - `c`: the checker.
+# - `a`: the comment asked about.
+function form_of(c: Checker, a: Asked) -> [url.Pair]
+    pairs: [url.Pair] @= []
+
+    if c.key != ""
+        pairs @ pairs.push(url.Pair(key: "api_key", value: c.key))
+
+    pairs @ pairs.push(url.Pair(key: "blog", value: c.site))
+    pairs @ pairs.push(url.Pair(key: "user_ip", value: ip_of(a.remote)))
+    pairs @ pairs.push(url.Pair(key: "user_agent", value: a.agent))
+    pairs @ pairs.push(url.Pair(key: "permalink", value: a.permalink))
+    pairs @ pairs.push(url.Pair(key: "comment_type", value: "comment"))
+    pairs @ pairs.push(url.Pair(key: "comment_author", value: a.author))
+    pairs @ pairs.push(url.Pair(key: "comment_content", value: a.content))
+    pairs @ pairs.push(url.Pair(key: "blog_charset", value: "UTF-8"))
+    return pairs
+
+# What the service's `response` says of a comment.
+#
+# - `response`: the service's answer.
+#
+# Fails `unavailable` for a status other than 200 and for a body other than
+# `true` and `false`, the message carrying the service's
+# `X-akismet-debug-help` where it sent one.
+function verdict_of(response: http.Response) -> Verdict?
+    if response.status != http.STATUS_OK
+        return fail(code: UNAVAILABLE, msg: f"the comment-check service answered {response.status}")
+
+    text = strings.trim(http.text_of(response).default(""))
+
+    if text == "true"
+        return ok(.spam)
+
+    if text == "false"
+        return ok(.ham)
+
+    help = http.value_of(response.headers, name: "X-akismet-debug-help").default("it gave no reason")
+
+    said = if text.len() <= 32
+        f"\"{text}\""
+    else
+        f"{text.len()} bytes"
+
+    return fail(code: UNAVAILABLE, msg: f"the comment-check service answered {said}, neither true nor false: {help}")
+
+# Asks the service whether `a` is spam, waiting for its answer at most the
+# checker's deadline.
+#
+# - `c`: the checker, one `is_on` answers true for.
+# - `a`: the comment asked about.
+#
+# Fails `unavailable` where the service cannot be reached or does not answer
+# by the deadline, and as `verdict_of` fails.
+function check(c: Checker, a: Asked) -> Verdict?
+    client @= http.default_client()
+    client.deadline @ c.deadline
+    client.max_redirects @ 0
+    client.user_agent @ USER_AGENT
+
+    response = match http.post_form(client, target: c.url, pairs: form_of(c, a))
+        .ok got => got
+        .err e  => return fail(code: UNAVAILABLE, msg: f"the comment-check service did not answer: {e.msg}")
+
+    return verdict_of(response)
+
+## Tests
+
+# A comment by `author`, for the tests.
+#
+# - `author`: the commenter's name.
+function asked_by(author: str) -> Asked
+    return Asked(
+        remote: "127.0.0.1:50000",
+        agent: "test",
+        permalink: "https://notes.example/notes/a",
+        author: author,
+        content: "Nice note."
+    )
+
+test "ip_of: an IPv4 address and port, an IPv6 one in brackets, and an address alone"
+    assert ip_of("192.0.2.7:4431") == "192.0.2.7"
+    assert ip_of("[2001:db8::1]:80") == "2001:db8::1"
+    assert ip_of("192.0.2.7") == "192.0.2.7"
+
+test "form_of: the key first where there is one, the site, the address alone and the comment"
+    keyed = form_of(
+        Checker(url: "u", key: "k", site: "https://notes.example", deadline: time.seconds(1)),
+        a: asked_by("bob")
+    )
+    assert keyed[0] == url.Pair(key: "api_key", value: "k") && keyed[1].value == "https://notes.example"
+    assert keyed[2] == url.Pair(key: "user_ip", value: "127.0.0.1") && keyed[6].value == "bob"
+    plain = form_of(Checker(url: "u", key: "", site: "s", deadline: time.seconds(1)), a: asked_by("bob"))
+    assert plain.len() == keyed.len() - 1 && plain[0].key == "blog"
+
+test "verdict_of: true is spam, false is not, and every other answer a failure"
+    assert verdict_of(http.respond_text(http.STATUS_OK, text: "true")).must() == .spam
+    assert verdict_of(http.respond_text(http.STATUS_OK, text: "false\n")).must() == .ham
+    invalid @= http.respond_text(http.STATUS_OK, text: "invalid")
+    invalid.headers @ http.with_header(invalid.headers, name: "X-akismet-debug-help", value: "Empty \"blog\" value")
+
+    match verdict_of(invalid)
+        .ok _  => assert false
+        .err e => assert e.code == UNAVAILABLE && strings.contains(s: e.msg, substr: "Empty \"blog\" value")
+
+    assert verdict_of(http.respond_text(http.STATUS_SERVICE_UNAVAILABLE, text: "false")).is_err()
+
+test "check: the stand-in's verdicts over loopback, and a service gone answered unavailable"
+    orders: (mailbox comment_check.Order) = mailbox()
+    told: (mailbox comment_check.Told) = mailbox()
+    t = spawn(comment_check.run, comment_check.Start(orders: orders, told: told)).must()
+    port = comment_check.port_told(told).must()
+    c = Checker(url: comment_check.url_of(port), key: "k", site: "https://notes.example", deadline: time.seconds(10))
+    assert is_on(c) && !is_on(Checker(url: "", key: "", site: "s", deadline: time.seconds(1)))
+    assert check(c, a: asked_by("bob")).must() == .ham
+    assert check(c, a: asked_by(comment_check.SPAMMER)).must() == .spam
+    orders.close()
+    assert t.wait().checks == 2
+
+    match check(c, a: asked_by("bob"))
+        .ok _  => assert false
+        .err e => assert e.code == UNAVAILABLE

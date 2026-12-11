@@ -1,0 +1,241 @@
+# The operator's listener: a second server of the program, on a port of its
+# own and a thread of its own, answering the two questions a supervisor asks
+# of a service, as an orchestrator's probes ask them: `GET /livez`, whether
+# the process lives, and `GET /readyz`, whether the site takes new clients.
+# The site's server tells it its phase on a mailbox (`http/server`): ready
+# while its loop serves, and 503 from the moment it is asked to stop, so a
+# balancer sends no new client while the site finishes what is in flight.
+#
+# It waits with `poll` on its listener, its connections, the site's phases
+# and its own control mailbox, and stops by that mailbox alone: the site's
+# stop is the site's (panel 256's R10), so this listener goes on answering
+# after the site has stopped, `/readyz` saying so, until the program closes
+# its control mailbox. Each connection is read when it is readable, answered
+# once and closed; a client that sends half a request holds it for at most
+# the deadline it was accepted with.
+
+use <rebel>/errors
+use <rebel>/http
+use <rebel>/io
+use <rebel>/maps
+use <rebel>/net
+use <rebel>/poll
+
+## Codes
+
+# The code of an address that names no host and port.
+constant INVALID: str
+    "invalid"
+
+## The phases
+
+# Where the site stands, as its server tells it.
+variant Phase
+    # Opened, its loop not yet serving.
+    starting
+    # Its loop serves: new clients are welcome.
+    serving
+    # Asked to stop: what is in flight finishes, nothing new is taken.
+    stopping
+    # Stopped: its listener and its loop are gone.
+    stopped
+
+# The name `/readyz` answers for `phase`.
+#
+# - `phase`: the site's phase.
+function phase_name(phase: Phase) -> str
+    return match phase
+        .starting => "starting"
+        .serving  => "serving"
+        .stopping => "stopping"
+        .stopped  => "stopped"
+
+# The answer to `r` while the site stands at `phase`: `/livez` 200, `/readyz`
+# 200 while the site serves and 503 at every other phase, each naming it in
+# its text; 404 for another path and 405 for a method other than `GET` and
+# `HEAD`. Every answer closes its connection.
+#
+# - `phase`: the site's phase.
+# - `r`: the request.
+function answer_of(phase: Phase, r: http.Request) -> http.Response
+    out @= if r.url.path != "/livez" && r.url.path != "/readyz"
+        http.respond_status(http.STATUS_NOT_FOUND)
+    else if r.method != http.METHOD_GET && r.method != http.METHOD_HEAD
+        http.respond_status(http.STATUS_METHOD_NOT_ALLOWED)
+    else if r.url.path == "/livez"
+        http.respond_text(http.STATUS_OK, text: "live\n")
+    else if phase == .serving
+        http.respond_text(http.STATUS_OK, text: "serving\n")
+    else
+        http.respond_text(http.STATUS_SERVICE_UNAVAILABLE, text: phase_name(phase) + "\n")
+
+    out.closing @ true
+    return out
+
+## Starting
+
+# A listener at `address`, `host:port`, port 0 asking the system for one.
+#
+# - `address`: the setting `ops.listen`.
+#
+# Fails `invalid` where `address` names no host and port, and as
+# `net.listen` fails.
+function listen_on(address: str) -> net.Listener?
+    at = match net.split_host_port(address)
+        .ok got => got
+        .err e  => return fail(code: INVALID, msg: f"ops.listen \"{address}\" is no host:port: {e.msg}")
+
+    return net.listen(host: at.host, port: at.port)
+
+# What the listener's thread is handed.
+record Start
+    # Where the program sends the listener, made on its own thread so a port
+    # taken is told at start, with `m.send(@l)`.
+    listeners: (mailbox net.Listener)
+    # The site's phases, sent by its server.
+    phases: (mailbox Phase)
+    # Closed by the program, which stops this listener and no other wait.
+    control: (mailbox i64)
+    # How long a connection may take to send its request, in milliseconds.
+    deadline_ms: i64
+
+# What the listener did, answered as its thread ends.
+record Ran
+    # The requests answered.
+    answered: i64
+    # Whether it stopped by its control mailbox, rather than by a failure.
+    by_control: bool
+
+## Serving
+
+# The listener's thread: the listener taken from `start.listeners`, then
+# every connection answered by the site's latest phase until the control
+# mailbox is closed. Answers what it did.
+#
+# - `start`: its mailboxes and its deadline.
+function run(start: Start) -> Ran
+    l @= match start.listeners.receive(within_ms: -1)
+        .ok got => got
+        .err _  => return Ran(answered: 0, by_control: false)
+
+    ran = served(start, l: l).default(Ran(answered: 0, by_control: false))
+    errors.ignore(net.close_listener(@l))
+    return ran
+
+# The loop, until the control mailbox is closed or the set fails.
+#
+# - `start`: its mailboxes and its deadline.
+# - `l`: the listener; the caller closes it.
+#
+# Fails as `poll.make` and the set's entries fail.
+function served(start: Start, l: net.Listener) -> Ran?
+    set @= poll.make(256)?
+    listening = poll.add_listener(set, l: l)?
+    told = poll.add_mailbox(set, m: start.phases)?
+    controlled = poll.add_mailbox(set, m: start.control)?
+    phase: Phase @= .starting
+    conns: {i64: net.Conn} @= {}
+    answered @= 0
+    open @= true
+    by_control @= false
+
+    while open
+        events: [poll.Event] = match poll.wait_forever(set)
+            .ok got => got
+            .err _  => []
+
+        if events.len() == 0
+            open @ false
+
+        for e in events
+            if e.key == listening
+                match net.accept(l, deadline_ms: start.deadline_ms)
+                    .err _ => _ = 0
+                    .ok got =>
+                        conn @= got
+
+                        match poll.add_conn(set, c: conn, interest: .read)
+                            .ok key => conns[key] @ conn
+                            .err _  => errors.ignore(io.close(@conn.stream))
+            else if e.key == told
+                phase @ latest(start.phases, phase: phase)
+            else if e.key == controlled
+                # The control mailbox is never sent to: it rings once closed.
+                open @ false
+                by_control @ true
+            else if !conns[e.key].is_err()
+                conn = conns[e.key].must()
+                conns @ maps.remove(conns, key: e.key)
+                errors.ignore(poll.remove(set, key: e.key))
+
+                if answer_one(phase, conn: conn)
+                    answered @ answered + 1
+
+    for key in keys(conns)
+        conn @= conns[key].must()
+        errors.ignore(io.close(@conn.stream))
+
+    errors.ignore(poll.close(@set))
+    return ok(Ran(answered: answered, by_control: by_control))
+
+# The last phase `phases` holds, every one taken; `phase` where it holds none.
+#
+# - `phases`: the site's phases.
+# - `phase`: the phase known before.
+function latest(phases: (mailbox Phase), phase: Phase) -> Phase
+    last @= phase
+
+    while true
+        match phases.receive(within_ms: 0)
+            .ok got => last @ got
+            .err _  => break
+
+    return last
+
+# Reads one request from `conn`, answers it and closes the connection;
+# whether a request was answered.
+#
+# - `phase`: the site's phase.
+# - `conn`: the connection, closed by the call.
+function answer_one(phase: Phase, conn: net.Conn) -> bool
+    reader @= io.reader(conn.stream)
+
+    done = match http.next_request(@reader, limits: http.default_limits())
+        .ok r  => !http.write_answer(reader.stream, r: r, response: answer_of(phase, r: r)).is_err()
+        .err _ => false
+
+    errors.ignore(io.close(@reader.stream))
+    return done
+
+test "answer_of: liveness always, readiness while serving alone, and the rest refused"
+    get = http.request(method: "GET", target: "/readyz").must()
+    assert answer_of(.serving, r: get).status == http.STATUS_OK
+    stopping = answer_of(.stopping, r: get)
+    assert stopping.status == http.STATUS_SERVICE_UNAVAILABLE && http.text_of(stopping).must() == "stopping\n"
+    assert answer_of(.stopped, r: http.request(method: "GET", target: "/livez").must()).status == http.STATUS_OK
+    assert answer_of(.serving, r: http.request(method: "POST", target: "/livez").must()).status == http.STATUS_METHOD_NOT_ALLOWED
+    assert answer_of(.serving, r: http.request(method: "GET", target: "/metrics").must()).status == http.STATUS_NOT_FOUND
+    assert answer_of(.serving, r: get).closing
+
+test "listen_on: a loopback address with a port the system chooses, and an address with no port"
+    l @= listen_on("127.0.0.1:0").must()
+    assert l.address.port > 0
+    net.close_listener(@l).must()
+    assert listen_on("127.0.0.1").is_err()
+
+test "run: readiness follows the phases, and the listener answers on until its control mailbox closes"
+    listeners: (mailbox net.Listener) = mailbox()
+    phases: (mailbox Phase) = mailbox()
+    control: (mailbox i64) = mailbox()
+    l @= listen_on("127.0.0.1:0").must()
+    target = f"http://127.0.0.1:{l.address.port}/readyz"
+    listeners.send(@l).must()
+    t = spawn(run, Start(listeners: listeners, phases: phases, control: control, deadline_ms: 10_000)).must()
+    phases.send(.serving).must()
+    assert http.get(http.default_client(), target: target).must().status == http.STATUS_OK
+    phases.send(.stopped).must()
+    gone = http.get(http.default_client(), target: target).must()
+    assert gone.status == http.STATUS_SERVICE_UNAVAILABLE && http.text_of(gone).must() == "stopped\n"
+    control.close()
+    ran = t.wait()
+    assert ran.answered == 2 && ran.by_control

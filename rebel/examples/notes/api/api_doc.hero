@@ -163,7 +163,10 @@ function schemas() -> {str: json.Value}
     }
 
     return {
-        "Note": openapi.object_schema(note, required: ["slug", "title", "author", "tags", "body", "html", "comments", "created_at", "updated_at"])
+        "Note": openapi.object_schema(
+            note,
+            required: ["slug", "title", "author", "tags", "body", "html", "comments", "created_at", "updated_at"]
+        )
         "NoteInput": openapi.object_schema(note_input, required: ["title", "body"])
         "NoteChange": openapi.object_schema(note_input, required: [])
         "Comment": openapi.object_schema(comment, required: ["id", "author", "body", "html", "created_at"])
@@ -173,7 +176,16 @@ function schemas() -> {str: json.Value}
         "Page": openapi.object_schema(page, required: ["number", "pages", "total", "previous", "next"])
         "Credentials": openapi.object_schema({"name": string, "password": string}, required: ["name", "password"])
         "Token": openapi.object_schema(token, required: ["token", "token_type", "expires_in"])
-        "FieldErrors": openapi.object_schema({"errors": openapi.with_keyword(schema: openapi.object_schema({}, required: []), keyword: "additionalProperties", value: string)}, required: ["errors"])
+        "FieldErrors": openapi.object_schema(
+            {
+                "errors": openapi.with_keyword(
+                    schema: openapi.object_schema({}, required: []),
+                    keyword: "additionalProperties",
+                    value: string
+                )
+            },
+            required: ["errors"]
+        )
     }
 
 # The schema of a role's name.
@@ -228,7 +240,11 @@ function list_notes() -> openapi.Operation
     op @= openapi.new_operation(operation_id: LIST_NOTES, summary: "A page of the notes, newest first.")
     op.tags @ ["notes"]
     op.parameters @ [
-        openapi.new_parameter("page", location: .query, schema: openapi.with_keyword(schema: openapi.integer_schema(), keyword: "minimum", value: jsonv.number(1)))
+        openapi.new_parameter(
+            "page",
+            location: .query,
+            schema: openapi.with_keyword(schema: openapi.integer_schema(), keyword: "minimum", value: jsonv.number(1))
+        )
         openapi.new_parameter("tag", location: .query, schema: openapi.string_schema())
     ]
     page_of = openapi.object_schema(
@@ -244,7 +260,10 @@ function create_note() -> openapi.Operation
     op.tags @ ["notes"]
     op.request_body @ openapi.json_body(openapi.schema_ref("NoteInput"), required: true)
     op.responses @ with_refusals(
-        {"201": answers(description: "The note written.", name: "Note"), "422": answers(description: "Each field's problem.", name: "FieldErrors")}
+        {
+            "201": answers(description: "The note written.", name: "Note")
+            "422": answers(description: "Each field's problem.", name: "FieldErrors")
+        }
     )
     return op
 
@@ -254,7 +273,11 @@ function read_note() -> openapi.Operation
     op.tags @ ["notes"]
     op.parameters @ [slug_parameter()]
     op.responses @ with_refusals(
-        {"200": answers(description: "The note.", name: "Note"), "304": openapi.new_response("The client's copy, by its `If-None-Match`, is current."), "404": openapi.new_response("No note has that slug.")}
+        {
+            "200": answers(description: "The note.", name: "Note")
+            "304": openapi.new_response("The client's copy, by its `If-None-Match`, is current.")
+            "404": openapi.new_response("No note has that slug.")
+        }
     )
     return op
 
@@ -268,7 +291,11 @@ function update_note() -> openapi.Operation
     op.parameters @ [slug_parameter()]
     op.request_body @ openapi.json_body(openapi.schema_ref("NoteChange"), required: true)
     op.responses @ with_refusals(
-        {"200": answers(description: "The note changed.", name: "Note"), "404": openapi.new_response("No note has that slug."), "422": answers(description: "Each field's problem.", name: "FieldErrors")}
+        {
+            "200": answers(description: "The note changed.", name: "Note")
+            "404": openapi.new_response("No note has that slug.")
+            "422": answers(description: "Each field's problem.", name: "FieldErrors")
+        }
     )
     return op
 
@@ -292,7 +319,10 @@ function list_comments() -> openapi.Operation
         required: ["comments"]
     )
     op.responses @ with_refusals(
-        {"200": openapi.json_response("The comments.", schema: listed), "404": openapi.new_response("No note has that slug.")}
+        {
+            "200": openapi.json_response("The comments.", schema: listed)
+            "404": openapi.new_response("No note has that slug.")
+        }
     )
     return op
 
@@ -306,7 +336,15 @@ function create_comment() -> openapi.Operation
     op.parameters @ [slug_parameter()]
     op.request_body @ openapi.json_body(openapi.schema_ref("CommentInput"), required: true)
     op.responses @ with_refusals(
-        {"201": answers(description: "The comment written.", name: "Comment"), "404": openapi.new_response("No note has that slug."), "422": answers(description: "Each field's problem.", name: "FieldErrors")}
+        {
+            "201": answers(description: "The comment written.", name: "Comment")
+            "404": openapi.new_response("No note has that slug.")
+            "422": answers(
+                description: "Each field's problem, the comment check's verdict of spam among them.",
+                name: "FieldErrors"
+            )
+            "503": openapi.new_response("The comment check did not answer; nothing was written.")
+        }
     )
     return op
 
@@ -322,7 +360,10 @@ function search_notes() -> openapi.Operation
     op.parameters @ [q]
     found = openapi.object_schema({"notes": openapi.array_schema(openapi.schema_ref("Note"))}, required: ["notes"])
     op.responses @ with_refusals(
-        {"200": openapi.json_response("The notes found.", schema: found), "422": answers(description: "The query holds no word.", name: "FieldErrors")}
+        {
+            "200": openapi.json_response("The notes found.", schema: found)
+            "422": answers(description: "The query holds no word.", name: "FieldErrors")
+        }
     )
     return op
 
@@ -333,7 +374,10 @@ function update_user() -> openapi.Operation
     op.parameters @ [openapi.new_parameter("name", location: .path, schema: openapi.string_schema())]
     op.request_body @ openapi.json_body(openapi.schema_ref("RoleInput"), required: true)
     op.responses @ with_refusals(
-        {"200": answers(description: "The account with its role.", name: "User"), "404": openapi.new_response("No account has that name.")}
+        {
+            "200": answers(description: "The account with its role.", name: "User")
+            "404": openapi.new_response("No account has that name.")
+        }
     )
     return op
 

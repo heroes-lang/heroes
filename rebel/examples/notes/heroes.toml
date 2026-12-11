@@ -17,6 +17,7 @@ packages = [
     "jose",
     "json",
     "log",
+    "maps",
     "markdown",
     "metrics",
     "net",
