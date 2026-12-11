@@ -466,7 +466,16 @@ jobs:
           # net's `runtime` suite alone (`tests/runtime/hero_printing_cups.c`),
           # red where the header is missing, so a Linux leg without it would
           # judge them nowhere.
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev
+          # `unixodbc-dev` and `libsecret-1-dev` since task 2593, for the same
+          # reason one member over: the ODBC and keyring members find their
+          # libraries' functions by `dlsym` into slots typed by hand, and
+          # those slots are held to unixODBC's `sql.h` and to libsecret's
+          # header with GLib's beneath it, the headers these two packages
+          # carry, in the shape of the CUPS check (task 2593's units under
+          # `tests/runtime/`). Both read in Ubuntu 26.04's archive on
+          # 2026-12-11: 2.3.14-1 and 0.21.7-2build1 (`apt-cache policy` in
+          # `ubuntu:26.04`, arm64).
+          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
           # That suite says SKIP where lldb cannot run, which on this leg would
           # be the silent pass above under a new name, so a leg whose lldb does
           # not answer stops here instead.
@@ -1854,7 +1863,7 @@ jobs:
       - name: Install clang, pkg-config, and the C libraries the FFI examples bind
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev
+          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
           lldb --version \
             || { echo '::error::lldb does not answer `--version` after the install, so the lldb suite of the net would SKIP on a leg meant to run it'; exit 1; }
 
