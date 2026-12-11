@@ -1,0 +1,201 @@
+# `monitor service`: the monitor itself installed, started, stopped, asked
+# and removed as a service of the system, so the machine starts it at boot
+# and starts it again after a failure, as a package installs supervisord's
+# unit. One configuration is one service, `monitor-<name>`, running `monitor
+# run --config <the file>`:
+#
+#     monitor service install --config /etc/monitor.toml [--user]
+#     monitor service start --config /etc/monitor.toml
+#     monitor service status --config /etc/monitor.toml
+#     monitor service stop --config /etc/monitor.toml
+#     monitor service remove --config /etc/monitor.toml
+#     monitor service unit --config monitor.toml --for systemd --program /usr/bin/monitor
+#
+# A systemd unit on Linux, a launchd daemon or agent on macOS, a service of
+# the Service Control Manager on Windows; `--user` makes it the user's
+# (Windows has none). `unit` prints the systemd unit or the launchd property
+# list `install` would write and asks the system nothing, so a package is
+# built on one machine for another, `--program` naming where the program
+# will stand there.
+
+use <rebel>/fs
+use <rebel>/os
+use <rebel>/service/manage
+use <rebel>/time
+
+use conf/reading
+use conf/settings
+use system/manager
+
+# How long a start, a stop or a removal may take: the stop of every
+# service the monitor runs, each within its grace.
+constant LIMIT_SECONDS: i64
+    60
+
+# The wait before the system starts the monitor again after a failure.
+constant RESTART_SECONDS: i64
+    5
+
+# What `monitor service` was asked.
+record Asked
+    # `install`, `remove`, `start`, `stop`, `restart`, `status` or `unit`.
+    verb: str
+    # The configuration file.
+    config: str
+    # Whether the service is the user's rather than the machine's.
+    user: bool
+    # For `unit`: `systemd` or `launchd`, "" for this system's manager.
+    target: str
+    # For `unit`: the program's path, "" for this program's own.
+    program: str
+
+# The definition of the monitor of `c`, its configuration at `config_path`,
+# run by `program`: started at boot, started again five seconds after a
+# failure.
+#
+# - `c`: the configuration.
+# - `config_path`: its file, absolute.
+# - `program`: the program's absolute path.
+# - `scope`: whose the service is.
+function definition_of(c: settings.Config, config_path: str, program: str, scope: manage.Scope) -> manage.Definition
+    d @= manage.definition(
+        name: manager.service_name(c.name),
+        program: program,
+        arguments: ["run", "--config", config_path],
+        scope: scope
+    )
+    d.description @ f"monitor {c.name}: services supervised, files watched, alerts judged"
+    d.at_boot @ true
+    d.restart @ .on_failure
+    d.restart_delay @ time.seconds(RESTART_SECONDS)
+    return d
+
+# The lines of `monitor service` for `a`. Fails as the configuration does
+# not read, and as the system's manager refuses, saying why.
+#
+# - `a`: what was asked.
+function run(a: Asked) -> [str]?
+    c = reading.read(a.config)?
+
+    scope: manage.Scope = if a.user
+        .user
+    else
+        .system
+    name = manager.service_name(c.name)
+    limit = time.seconds(LIMIT_SECONDS)
+
+    match a.verb
+        "unit" =>
+            program = if a.program == ""
+                os.executable_path()?
+            else
+                a.program
+            return unit_lines(
+                definition_of(c, config_path: fs.to_abs(a.config)?, program: program, scope: scope),
+                target: a.target
+            )
+        "install" =>
+            d = definition_of(c, config_path: fs.to_abs(a.config)?, program: os.executable_path()?, scope: scope)
+            manage.install(d)?
+
+            match manage.path_of(name, scope: scope)
+                .ok file => return ok([f"installed {name}: {file}"])
+                .err _   => return ok([f"installed {name} in the Service Control Manager"])
+        "remove" =>
+            manage.remove(name, scope: scope, limit: limit)?
+            return ok([f"removed {name}"])
+        "start" =>
+            manage.start(name, scope: scope, limit: limit)?
+            return ok([f"started {name}"])
+        "stop" =>
+            manage.stop(name, scope: scope, limit: limit)?
+            return ok([f"stopped {name}"])
+        "restart" =>
+            manage.restart(name, scope: scope, limit: limit)?
+            return ok([f"restarted {name}"])
+        "status" => return ok([status_line(name, status: manage.status_of(name, scope: scope)?)])
+        _        => return fail(code: "invalid", msg: f"monitor service: no verb \"{a.verb}\"")
+
+# The text `install` writes for `d` on the manager `target` names, or on
+# this system's where it names none, in lines.
+#
+# - `d`: the definition.
+# - `target`: `systemd`, `launchd`, or "" for this system's.
+function unit_lines(d: manage.Definition, target: str) -> [str]?
+    kind: manage.Manager = if target == ""
+        manage.manager()?
+    else if target == "launchd"
+        .launchd
+    else
+        .systemd
+
+    text = match kind
+        .systemd => f"# {d.name}.service\n" + manage.format_unit(d)?
+        .launchd => manage.format_job(d)?
+        .windows =>
+            return fail(
+                code: "unsupported",
+                msg: "the Service Control Manager keeps a service in its own database, in no file: name --for systemd or launchd"
+            )
+
+    lines: [str] @= []
+    rest @= text
+
+    # A unit ends with a line feed, so the last piece is empty.
+    while rest != ""
+        at = index_of_line_end(rest)
+        lines @ lines.push(rest.slice(from: 0, to: at))
+        rest @ rest.slice(from: at + 1, to: rest.len())
+
+    return ok(lines)
+
+# Where the first line of `text` ends: its first line feed, or its end.
+#
+# - `text`: the text.
+function index_of_line_end(text: str) -> i64
+    for i in range(from: 0, to: text.len())
+        if text[i] == '\n'
+            return i
+
+    return text.len()
+
+# The line `monitor service status` prints for `name`.
+#
+# - `name`: the service.
+# - `status`: what the system said.
+function status_line(name: str, status: manage.Status) -> str
+    state = match status.state
+        .stopped  => "stopped"
+        .starting => "starting"
+        .running  => "running"
+        .stopping => "stopping"
+        .pausing  => "pausing"
+        .paused   => "paused"
+        .resuming => "resuming"
+        .failed f => f"failed with code {f.code}"
+
+    pid = match status.pid
+        .ok n  => f", process {n}"
+        .err _ => ""
+
+    boot = if status.at_boot
+        ", started at boot"
+    else
+        ""
+    return f"{name}: {state}{pid}{boot}"
+
+test "definition_of and unit_lines: the unit a configuration installs, for a program named"
+    c = reading.parse("name = \"edge\"\n").must()
+    d = definition_of(c, config_path: "/etc/monitor.toml", program: "/usr/bin/monitor", scope: .system)
+    lines = unit_lines(d, target: "systemd").must()
+    assert lines[0] == "# monitor-edge.service"
+    assert lines[2] == "Description=monitor edge: services supervised, files watched, alerts judged"
+    assert lines[6] == "ExecStart=\"/usr/bin/monitor\" \"run\" \"--config\" \"/etc/monitor.toml\""
+    assert lines[lines.len() - 1] == "WantedBy=multi-user.target"
+    job = unit_lines(d, target: "launchd").must()
+    assert job[0] == "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+
+test "status_line: running at boot, failed, stopped"
+    assert status_line("monitor-edge", status: manage.Status(state: .running, pid: ok(42), at_boot: true)) == "monitor-edge: running, process 42, started at boot"
+    assert status_line("monitor-edge", status: manage.Status(state: .failed(code: 3), pid: fail(code: "not_found", msg: "none"), at_boot: false)) == "monitor-edge: failed with code 3"
+    assert index_of_line_end("a\nb") == 1 && index_of_line_end("ab") == 2

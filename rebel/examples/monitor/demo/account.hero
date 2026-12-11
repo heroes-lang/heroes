@@ -1,10 +1,12 @@
 # The account the demo prints once its monitor has stopped: each service's
 # starts, restarts and last end; the alerts that fired and those still
-# firing; the notifications the notifier wrote; the control socket's
+# firing; the notifications the notifier wrote; the chimes written, read
+# back and played; the lines filed in the system's log; the control socket's
 # requests; the journal and the log files with their lines, old files set
 # aside by size among them; and the self-benchmark's rounds. Every line is
 # one the same run prints on every machine: no time of the system, no path,
-# no figure of the machine.
+# no figure of the machine. The system's log is the one line another
+# machine words otherwise: where its lines went, or that it has none.
 
 use <rebel>/fs
 use <rebel>/path
@@ -14,6 +16,8 @@ use <rebel>/term
 use alerts/engine
 use bench/selfbench
 use engine/monitor
+use engine/sound
+use journal/system_log
 
 # The account of the stopped monitor `m`, whose demo ran in `dir`.
 #
@@ -54,6 +58,8 @@ function lines_of(m: monitor.Monitor lent, dir: str) -> [str]
         lines: @lines,
         more: indented(strings.lines(read_file(path.join_all([dir, "notifications.txt"])).default("")))
     )
+    lines @ lines.push(chimes_line(m.sound))
+    lines @ lines.push(system_log_line(m.system_log))
     lines @ lines.push(f"control socket: {m.control.served} requests answered, {m.control.refused} refused")
     lines @ lines.push(f"journal: {m.journal.written} lines written, {m.journal.lost} lost")
     lines @ lines.push("log files, the lines each holds:")
@@ -62,6 +68,22 @@ function lines_of(m: monitor.Monitor lent, dir: str) -> [str]
     results = selfbench.measure_all(selfbench.quick_settings(), scanned: path.join_all([dir, "watched"]))
     add_all(lines: @lines, more: indented(selfbench.lines_of(results, exact: m.config.exact_figures)))
     return lines
+
+# The account's line of the chimes: how many were written with their default
+# tones and read back from their files, and how many played on what.
+#
+# - `c`: the chimes, closed.
+function chimes_line(c: sound.Chimes lent) -> str
+    return f"chimes: {c.written} written with their default tones, {c.sounds.len()} read back; {c.played} played on {sound.device_words(c)}, {c.failed} failed"
+
+# The account's line of the system's log: where its lines went and how many,
+# or that the machine has none the monitor reaches.
+#
+# - `s`: the system's log.
+function system_log_line(s: system_log.SystemLog lent) -> str
+    if s.name == ""
+        return "system log: none on this machine, so no alert filed"
+    return f"system log, {system_log.where_words(s)}: {s.filed} lines filed under {s.name}, {s.lost} lost"
 
 # The files of the log folder `dir`, sorted by name, each with its lines.
 #

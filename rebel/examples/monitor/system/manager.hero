@@ -1,0 +1,233 @@
+# The monitor as a service of the system that started it, as supervisord is
+# a service of the machine it supervises for. On Windows the Service Control
+# Manager starts `monitor run` as the service `monitor service install`
+# registered: the monitor becomes that service at once, reports it running,
+# and takes its stop and the machine's shutdown from the same loop that
+# waits on its services. On Linux a systemd unit of `Type=notify` (one a
+# person writes; `monitor service install` writes `Type=exec`) is told by
+# its notice socket that the monitor is ready, its status at each turn, its
+# watchdog fed at half its timeout, and that it is stopping. launchd, and a
+# unit that takes no notice, ask nothing of the program they start, and nor
+# does a monitor run by hand: there the monitor tells nobody.
+#
+# A notice that cannot be sent is kept, told by `monitor ctl status`, and
+# never a reason to stop monitoring.
+
+use <rebel>/errors
+use <rebel>/poll
+use <rebel>/service
+use <rebel>/time
+
+# How long the Service Control Manager is waited for to call the program:
+# the 30 seconds it gives a service to answer.
+constant CALL_SECONDS: i64
+    30
+
+# How long the Service Control Manager is told to wait for the monitor's
+# stop, its services stopped each within its grace.
+constant STOP_HINT_SECONDS: i64
+    60
+
+# The prefix of the service a configuration is installed as:
+# `monitor-<name>`.
+constant PREFIX: str
+    "monitor-"
+
+# Who started the monitor, as far as it can tell.
+variant Kind
+    # Nobody it can tell: run by hand, by launchd, or by a unit that takes
+    # no notice.
+    none
+    # Windows' Service Control Manager.
+    windows
+    # A manager reading systemd's notices at `$NOTIFY_SOCKET`.
+    notified
+
+# The monitor's manager.
+record Manager
+    # Who it is.
+    kind: Kind
+    # The service, for `windows`: one, else none.
+    held: [service.Service]
+    # The key of the service's controls in the loop's set, -1 where none.
+    key: i64
+    # The time the watchdog allows between two keep-alives; zero where no
+    # watchdog supervises the monitor.
+    watchdog: time.Duration
+    # When the last keep-alive was sent, on the monotonic clock.
+    fed: time.Mark
+    # The last status sent.
+    told: str
+    # Why the last notice or report failed, "" where none did.
+    trouble: str
+
+# The service a configuration named `name` is installed as.
+#
+# - `name`: the configuration's name.
+function service_name(name: str) -> str
+    return PREFIX + name
+
+# The manager of this run: where the Service Control Manager started the
+# program, the program made its service `service_name(name)`, its controls
+# added to `set`; else nobody yet, `ready` asking whether a manager reads
+# systemd's notices.
+#
+# - `name`: the configuration's name.
+# - `set`: the loop's set.
+#
+# Fails where the Service Control Manager started the program and its start
+# or its controls fail, which ends the run: the system takes a service that
+# never answers for one that died.
+function attach(name: str, set: poll.Set) -> Manager?
+    m @= Manager(
+        kind: .none,
+        held: [],
+        key: -1,
+        watchdog: time.nanoseconds(0),
+        fed: time.mark().default(time.Mark(nanoseconds: 0)),
+        told: "",
+        trouble: ""
+    )
+
+    if !service.is_service()
+        return ok(m)
+    s = service.start(service_name(name), limit: time.seconds(CALL_SECONDS))?
+    m.kind @ .windows
+    m.held @ [s]
+    m.key @ service.add_to(set, s: s)?
+    return ok(m)
+
+# Tells the manager the monitor is ready, its status `status`: the service
+# reported running, taking a stop and the machine's shutdown; or systemd's
+# `READY=1` and `STATUS=`, which a manager is listening to where the notice
+# goes, its watchdog read.
+#
+# - `m`: the manager.
+# - `status`: one line, the monitor's state.
+function ready(@m: Manager, status: str)
+    match m.kind
+        .windows =>
+            match service.report_running(m.held[0], accepts: [.stop, .shutdown, .preshutdown])
+                .ok _  => _ = 0
+                .err e => m.trouble @ f"{e.code}: {e.msg}"
+        .notified => _ = 0
+        .none =>
+            if !service.can_notify()
+                return
+
+            match service.notify([.ready, .status(text: status)])
+                .err e => m.trouble @ f"{e.code}: {e.msg}"
+                .ok sent =>
+                    if sent
+                        m.kind @ .notified
+                        m.told @ status
+
+                        match service.watchdog_timeout()
+                            .ok span => m.watchdog @ span
+                            .err _   => _ = 0
+
+# Tells a manager reading notices the monitor's status where it changed, and
+# feeds its watchdog where half its timeout has passed; nothing for any
+# other.
+#
+# - `m`: the manager.
+# - `status`: one line, the monitor's state.
+function tell(@m: Manager, status: str)
+    if m.kind != .notified
+        return
+
+    notices: [service.Notice] @= []
+
+    if status != m.told
+        notices @ notices.push(.status(text: status))
+
+    if m.watchdog.nanoseconds > 0
+        since = time.elapsed(m.fed).default(m.watchdog)
+
+        if since.nanoseconds * 2 >= m.watchdog.nanoseconds
+            notices @ notices.push(.watchdog)
+
+    if notices.len() == 0
+        return
+
+    match service.notify(notices)
+        .err e => m.trouble @ f"{e.code}: {e.msg}"
+        .ok _ =>
+            m.told @ status
+            m.fed @ time.mark().default(m.fed)
+
+# Whether the Service Control Manager asked the monitor to stop: its
+# controls taken where the set told their key ready. A stop, a shutdown
+# and a preshutdown all ask it.
+#
+# - `m`: the manager.
+function stop_asked(@m: Manager) -> bool
+    if m.kind != .windows
+        return false
+
+    match service.wait(m.held[0], limit: time.nanoseconds(0))
+        .err e =>
+            m.trouble @ f"{e.code}: {e.msg}"
+            return e.code == service.STOPPED || e.code == service.CLOSED
+        .ok controls =>
+            for c in controls
+                match c.kind
+                    .stop | .shutdown | .preshutdown                                            => return true
+                    .pause | .resume | .param_change | .time_change | .power | .session | .user => _ = 0
+
+            return false
+
+# Tells the manager the monitor is stopping: the service reported stopping,
+# with the time its services may take; or systemd's `STOPPING=1`.
+#
+# - `m`: the manager.
+function stopping(m: Manager lent)
+    match m.kind
+        .none => return
+        .windows =>
+            errors.ignore(
+                service.report_pending(m.held[0], state: .stop_pending, wait_hint: time.seconds(STOP_HINT_SECONDS))
+            )
+        .notified => errors.ignore(errors.discard_value(service.notify([.stopping])))
+
+# Reports the service stopped with `code`, where the Service Control Manager
+# started it: the last thing the program does before it ends.
+#
+# - `m`: the manager.
+# - `code`: 0 where the monitor stopped as asked.
+function end(@m: Manager, code: i64)
+    if m.kind == .windows
+        errors.ignore(service.end(m.held[0], exit_code: code))
+        m.kind @ .none
+
+# The line `monitor ctl status` tells of the manager.
+#
+# - `m`: the manager.
+function status_line(m: Manager lent) -> str
+    line = match m.kind
+        .none    => "service manager: none to tell, as when run by hand or by launchd"
+        .windows => f"service manager: Windows' Service Control Manager, as the service {m.held[0].name}"
+        .notified =>
+            if m.watchdog.nanoseconds > 0
+                f"service manager: told by systemd's notices, its watchdog fed every {time.format_duration(time.nanoseconds(m.watchdog.nanoseconds / 2))}"
+            else
+                "service manager: told by systemd's notices"
+
+    if m.trouble == ""
+        return line
+    return line + f"; the last notice failed: {m.trouble}"
+
+test "service_name: a configuration's service"
+    assert service_name("edge") == "monitor-edge"
+
+test "attach and ready: a test run is no service, and its notices find no manager unless one named a socket"
+    set @= poll.make(4).must()
+    m @= attach("test", set: set).must()
+    assert m.kind == .none && m.key == -1 && !stop_asked(@m)
+    ready(@m, status: "0 services")
+    assert m.kind == .none || m.kind == .notified
+    tell(@m, status: "1 service")
+    stopping(m)
+    end(@m, code: 0)
+    assert status_line(Manager(kind: .none, held: [], key: -1, watchdog: time.nanoseconds(0), fed: m.fed, told: "", trouble: "")) == "service manager: none to tell, as when run by hand or by launchd"
+    errors.ignore(poll.close(@set))

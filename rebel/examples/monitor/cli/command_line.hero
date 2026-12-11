@@ -5,6 +5,8 @@
 #     monitor ctl --config /etc/monitor.toml alerts
 #     monitor ctl --socket /run/monitor/control.sock restart cache
 #     monitor bench [--config /etc/monitor.toml]
+#     monitor service install --config /etc/monitor.toml [--user]
+#     monitor service unit --config monitor.toml [--for systemd] [--program /usr/bin/monitor]
 #     monitor demo [--dir build/monitor-demo]
 #
 # and the hidden `monitor workload service --name db` and `monitor workload
@@ -15,8 +17,9 @@ use <rebel>/flags
 
 # What the command line asked for.
 record Invocation
-    # `run`, `check`, `ctl`, `bench`, `demo`, `service`, `notify`, or
-    # `help` where the help is to be printed.
+    # `run`, `check`, `ctl`, `bench`, `service`, `demo`, `workload
+    # service`, `workload notify`, or `help` where the help is to be
+    # printed.
     action: str
     # The help, for `help`.
     help: str
@@ -30,10 +33,20 @@ record Invocation
     dashboard: bool
     # For `demo`: its folder.
     dir: str
-    # For `service`: its name.
+    # For `workload service`: its name.
     name: str
-    # For `notify`: the file it appends to.
+    # For `workload notify`: the file it appends to.
     file: str
+    # For `service`: its verb, `install`, `remove`, `start`, `stop`,
+    # `restart`, `status` or `unit`.
+    verb: str
+    # For `service`: whether the service is the user's.
+    user: bool
+    # For `service unit`: `systemd` or `launchd`, "" for this system's.
+    target: str
+    # For `service unit`: the program's path where it will be installed, ""
+    # for this program's own.
+    program: str
 
 # The option naming the configuration file.
 #
@@ -65,25 +78,40 @@ function declaration() -> flags.Command
     flags.add(@check, a: config_option(true))
     flags.add_command(c: @root, sub: check)
     ctl @= flags.with_options_first(
-        flags.command(name: "ctl", about: "Ask a running monitor: status, alerts, ack, silence, restart, start, stop, send, metrics, quit.")
+        flags.command(
+            name: "ctl",
+            about: "Ask a running monitor: status, alerts, ack, silence, restart, start, stop, send, metrics, quit."
+        )
     )
     flags.add(@ctl, a: config_option(false))
     flags.add(
         @ctl,
-        a: flags.option(long: "socket", short: "s", value_name: "PATH", help: "the control socket, where no configuration names it")
+        a: flags.option(
+            long: "socket",
+            short: "s",
+            value_name: "PATH",
+            help: "the control socket, where no configuration names it"
+        )
     )
     flags.add(
         @ctl,
-        a: flags.with_arity(flags.positional(name: "request", help: "the command and its arguments"), arity: .at_least_one)
+        a: flags.with_arity(
+            flags.positional(name: "request", help: "the command and its arguments"),
+            arity: .at_least_one
+        )
     )
     flags.add_command(c: @root, sub: ctl)
     bench @= flags.command(name: "bench", about: "Measure what the monitor's own work costs.")
     flags.add(@bench, a: config_option(false))
     flags.add_command(c: @root, sub: bench)
+    flags.add_command(c: @root, sub: service_declaration())
     demo @= flags.command(name: "demo", about: "Run the scripted demo against its stand-ins, on a fixed clock.")
     flags.add(
         @demo,
-        a: flags.with_default(flags.option(long: "dir", short: "", value_name: "DIR", help: "the demo's folder, made and removed"), value: "build/monitor-demo")
+        a: flags.with_default(
+            flags.option(long: "dir", short: "", value_name: "DIR", help: "the demo's folder, made and removed"),
+            value: "build/monitor-demo"
+        )
     )
     flags.add_command(c: @root, sub: demo)
     workload @= flags.with_command_hidden(
@@ -104,6 +132,54 @@ function declaration() -> flags.Command
     flags.add_command(c: @root, sub: workload)
     return root
 
+# The declaration of `monitor service` and its verbs, each naming the
+# configuration whose monitor is the service.
+function service_declaration() -> flags.Command
+    service @= flags.command(
+        name: "service",
+        about: "Install, start, stop, ask or remove this monitor as a service of the system."
+    )
+    verbs = [
+        ["install", "Install the monitor of a configuration as a service the system starts at boot."]
+        ["remove", "Stop the service and remove it."]
+        ["start", "Start the service."]
+        ["stop", "Stop the service."]
+        ["restart", "Stop the service and start it again."]
+        ["status", "Say where the service stands."]
+        ["unit", "Print the systemd unit or the launchd job `install` writes, asking the system nothing."]
+    ]
+
+    for v in verbs
+        verb @= flags.command(name: v[0], about: v[1])
+        flags.add(@verb, a: config_option(true))
+        flags.add(@verb, a: flags.flag(long: "user", short: "u", help: "the user's service rather than the machine's"))
+
+        if v[0] == "unit"
+            flags.add(
+                @verb,
+                a: flags.with_kind(
+                    flags.option(
+                        long: "for",
+                        short: "",
+                        value_name: "MANAGER",
+                        help: "the manager it is written for; this system's where none is named"
+                    ),
+                    kind: .choice(among: ["systemd", "launchd"])
+                )
+            )
+            flags.add(
+                @verb,
+                a: flags.option(
+                    long: "program",
+                    short: "",
+                    value_name: "PATH",
+                    help: "where the program stands on the machine the service runs on; this program where none is named"
+                )
+            )
+        flags.add_command(c: @service, sub: verb)
+
+    return service
+
 # What `arguments` ask, `MONITOR_CONFIG` of `env` naming the configuration
 # where `--config` does not. Fails `invalid`, the usage in its message, where
 # they do not read.
@@ -121,7 +197,11 @@ function read(arguments: [str], env: {str: str}) -> Invocation?
         dashboard: false,
         dir: "",
         name: "",
-        file: ""
+        file: "",
+        verb: "",
+        user: false,
+        target: "",
+        program: ""
     )
 
     if flags.is_help(found)
@@ -150,11 +230,20 @@ function read(arguments: [str], env: {str: str}) -> Invocation?
                 return fail(code: "invalid", msg: "monitor ctl: name the monitor by --config or --socket")
         "bench" => inv.config @ flags.value_of(sub, name: "config").default("")
         "demo"  => inv.dir @ flags.value_of(sub, name: "dir")?
+        "service" =>
+            verb = flags.subcommand(sub)?
+            inv.verb @ flags.name_of(verb)
+            inv.config @ flags.value_of(verb, name: "config")?
+            inv.user @ flags.is_on(verb, name: "user")
+
+            if inv.verb == "unit"
+                inv.target @ flags.value_of(verb, name: "for").default("")
+                inv.program @ flags.value_of(verb, name: "program").default("")
         "workload" =>
             role = flags.subcommand(sub)?
-            inv.action @ flags.name_of(role)
+            inv.action @ "workload " + flags.name_of(role)
 
-            if inv.action == "service"
+            if inv.action == "workload service"
                 inv.name @ flags.value_of(role, name: "name")?
             else
                 inv.file @ flags.value_of(role, name: "file")?
@@ -169,9 +258,21 @@ test "read: a run with its dashboard, a ctl request and its words, the demo's fo
     assert c.action == "ctl" && c.socket == "s.sock" && c.words == ["send", "cache", "grow", "256"]
     assert read(["demo"], env: {}).must().dir == "build/monitor-demo"
 
+test "read: the service's verbs, its unit for another machine, and a verb with no configuration"
+    i = read(["service", "install", "--config", "m.toml", "--user"], env: {}).must()
+    assert i.action == "service" && i.verb == "install" && i.config == "m.toml" && i.user
+    u = read(
+        ["service", "unit", "--config", "m.toml", "--for", "launchd", "--program", "/usr/bin/monitor"],
+        env: {}
+    ).must()
+    assert u.verb == "unit" && u.target == "launchd" && u.program == "/usr/bin/monitor" && !u.user
+    assert read(["service", "status"], env: {"MONITOR_CONFIG": "m.toml"}).must().config == "m.toml"
+    assert read(["service", "unit", "--config", "m.toml", "--for", "upstart"], env: {}).is_err()
+    assert read(["service", "start"], env: {}).is_err()
+
 test "read: the workload's two roles, help, and a ctl that names no monitor"
     assert read(["workload", "service", "--name", "db"], env: {}).must().name == "db"
-    assert read(["workload", "notify", "--file", "n.txt"], env: {}).must().action == "notify"
+    assert read(["workload", "notify", "--file", "n.txt"], env: {}).must().action == "workload notify"
     assert read(["--help"], env: {}).must().action == "help"
     assert read(["ctl", "status"], env: {}).is_err()
     assert read(["run"], env: {}).is_err()
