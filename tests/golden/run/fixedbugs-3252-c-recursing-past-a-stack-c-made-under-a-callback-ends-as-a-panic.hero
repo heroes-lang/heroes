@@ -1,0 +1,23 @@
+# DEFECT 3252 (2026-12-11, lane w-box of round 274, task 3016's reading of
+# R26 on a Windows fibre): C's own recursion under a callback ran past a
+# fibre C made with `CreateFiberEx`; built `--sanitize -O2` on Windows the
+# program said `panic: stack exhausted` and then died of an access violation,
+# 0xC0000005, never the panic's ending, 24 runs of 24. The vectored handler's
+# end, `hero_abort`, called `hero_calls_tell`, whose frame holds the whole
+# walk's record before it asks whether the stop is the handler's, and under
+# AddressSanitizer at -O2 that frame does not fit the page Windows leaves a
+# stack nobody asked a guarantee of, as a fibre C made is. The handler's stop
+# now ends without entering the walk (`runtime/parts/stack.c`,
+# `hero_stack_veh_abort`). POSIX runs the same shape on a `makecontext`
+# stack C guarded with a page of no access (the header's other half).
+
+extern "fixedbugs-3252-a-stack-c-made.h"
+    function fr_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function fr_down(n: i64) -> i64
+
+function down(n: i64) -> i64
+    return fr_down(n)
+
+function main()
+    print("before")
+    print("depth reached: ", fr_run(cb: down, n: 1000000))
