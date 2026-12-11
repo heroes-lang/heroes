@@ -448,17 +448,29 @@ function sent_once_bound(path: str, @data: [u8]) -> i64
 
     return sent
 
+# What one `round_trip` answers: what the send answered and what the thread
+# received, for a test to assert once its folder is removed (task 3128).
+record Trip
+    # 0, or the last refusal's -1, as `sent_once_bound` answers.
+    sent: i64
+    # What the thread received.
+    got: Got
+
 # One datagram sent to `path` once a thread has made its socket there
-# (`sent_once_bound`), and what the thread received.
+# (`sent_once_bound`), and what the thread received. A send refused is
+# answered, never asserted here, and the thread is waited for either way, its
+# wait ending within ten seconds.
 #
 # - `path`: where the receiving thread makes its socket.
 # - `data`: the datagram sent.
 # - `room_bytes`: the room the thread receives into.
-function round_trip(path: str, data: [u8], room_bytes: i64) -> Got
-    t = spawn(listen_once, Wait(path: path, within_ms: 10000, room: room_bytes)).must()
+#
+# Fails `limit` as `spawn` does, where no thread could be begun.
+function round_trip(path: str, data: [u8], room_bytes: i64) -> Trip?
+    t = spawn(listen_once, Wait(path: path, within_ms: 10000, room: room_bytes))?
     sending @= data
-    assert sent_once_bound(path, @sending) == 0
-    return t.wait()
+    sent = sent_once_bound(path, @sending)
+    return ok(Trip(sent: sent, got: t.wait()))
 
 test "hero_activation has: systemd's protocols stand on POSIX and launchd's on Darwin alone"
     wants = wanted(on_posix())
@@ -489,18 +501,31 @@ test "hero_activation notify: a path nothing stands at, a file that is no socket
         skip_test(reason: "this system has no local datagram sockets: every call answers unsupported")
     root = scratch("refused")
     one: [u8] @= notice("READY=1\n")
-    assert notify(root + "/absent", @one) == -1
-    assert last_error() == HERO_ACTIVATION_NOT_FOUND
-    assert last_why() == HERO_ACTIVATION_WHY_NOTHING
-    write_file(path: root + "/file", text: "x").must()
-    assert notify(root + "/file", @one) == -1
-    assert last_error() == HERO_ACTIVATION_INVALID
-    assert last_why() == HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
-    fs.make_dir(root + "/folder").must()
-    assert notify(root + "/folder", @one) == -1
-    assert last_error() == HERO_ACTIVATION_IS_A_DIRECTORY
-    assert last_why() == HERO_ACTIVATION_WHY_PATH_FOLDER
+    absent = notify(root + "/absent", @one)
+    absent_kind = last_error()
+    absent_why = last_why()
+    written = write_file(path: root + "/file", text: "x")
+    at_file = notify(root + "/file", @one)
+    file_kind = last_error()
+    file_why = last_why()
+    made = fs.make_dir(root + "/folder")
+    at_folder = notify(root + "/folder", @one)
+    folder_kind = last_error()
+    folder_why = last_why()
+    _ = fs.remove_all(root).is_err()
+    assert absent == -1
+    assert absent_kind == HERO_ACTIVATION_NOT_FOUND
+    assert absent_why == HERO_ACTIVATION_WHY_NOTHING
+    written.must()
+    assert at_file == -1
+    assert file_kind == HERO_ACTIVATION_INVALID
+    assert file_why == HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
+    made.must()
+    assert at_folder == -1
+    assert folder_kind == HERO_ACTIVATION_IS_A_DIRECTORY
+    assert folder_why == HERO_ACTIVATION_WHY_PATH_FOLDER
 
+    # The names below stand in no folder: asked once the test's is removed.
     for vsock in ["vsock:2:1234", "vsock-stream:2:1234", "vsock-dgram:2:1234", "vsock-seqpacket:2:1234"]
         assert notify(vsock, @one) == -1
         assert last_error() == HERO_ACTIVATION_UNSUPPORTED
@@ -513,58 +538,69 @@ test "hero_activation notify: a path nothing stands at, a file that is no socket
     else
         assert last_error() == HERO_ACTIVATION_NOT_FOUND
         assert last_why() == HERO_ACTIVATION_WHY_ABSTRACT_NONE
-    _ = fs.remove_all(root).is_err()
 
 test "hero_activation notify, receive: a datagram crosses a socket the test opens, whole and as sent"
     if !on_posix()
         skip_test(reason: "this system has no local datagram sockets: every call answers unsupported")
     root = scratch("round")
     text = "READY=1\nSTATUS=Serving é requests\nWATCHDOG=1\n"
-    got = round_trip(root + "/notify", notice(text), room_bytes: 256)
-    assert got.count == text.len()
-    assert text_of(got.bytes) == text
-    assert !stands(root + "/notify")
+    trip = round_trip(root + "/notify", notice(text), room_bytes: 256)
+    left = stands(root + "/notify")
     _ = fs.remove_all(root).is_err()
+    crossed = trip.must()
+    assert crossed.sent == 0
+    assert crossed.got.count == text.len()
+    assert text_of(crossed.got.bytes) == text
+    assert !left
 
 test "hero_activation notify, receive: a datagram of one byte and one of a thousand arrive whole"
     if !on_posix()
         skip_test(reason: "this system has no local datagram sockets: every call answers unsupported")
     root = scratch("sizes")
     small = round_trip(root + "/small", [10], room_bytes: 8)
-    assert small.count == 1
-    assert small.bytes == [10]
     thousand = room(1000)
     wide = round_trip(root + "/wide", thousand, room_bytes: 1000)
-    assert wide.count == 1000
-    assert wide.bytes == thousand
     _ = fs.remove_all(root).is_err()
+    one = small.must()
+    assert one.sent == 0
+    assert one.got.count == 1
+    assert one.got.bytes == [10]
+    many = wide.must()
+    assert many.sent == 0
+    assert many.got.count == 1000
+    assert many.got.bytes == thousand
 
 test "hero_activation receive: a wait that passes is timeout and leaves no socket, a path taken is exists, a negative wait invalid"
     if !on_posix()
         skip_test(reason: "this system has no local datagram sockets: every call answers unsupported")
     root = scratch("waits")
     late = listen_once(Wait(path: root + "/late", within_ms: 30, room: 16))
+    late_left = stands(root + "/late")
+    written = write_file(path: root + "/taken", text: "x")
+    taken = listen_once(Wait(path: root + "/taken", within_ms: 30, room: 16))
+    taken_left = stands(root + "/taken")
+    negative = listen_once(Wait(path: root + "/negative", within_ms: -1, room: 16))
+    empty = listen_once(Wait(path: root + "/empty", within_ms: 30, room: 0))
+    _ = fs.remove_all(root).is_err()
     assert late.count == -1
     assert late.kind == HERO_ACTIVATION_TIMEOUT
-    assert !stands(root + "/late")
-    write_file(path: root + "/taken", text: "x").must()
-    taken = listen_once(Wait(path: root + "/taken", within_ms: 30, room: 16))
+    assert !late_left
+    written.must()
     assert taken.kind == HERO_ACTIVATION_EXISTS
-    assert stands(root + "/taken")
-    negative = listen_once(Wait(path: root + "/negative", within_ms: -1, room: 16))
+    assert taken_left
     assert negative.kind == HERO_ACTIVATION_INVALID
-    empty = listen_once(Wait(path: root + "/empty", within_ms: 30, room: 0))
     assert empty.kind == HERO_ACTIVATION_INVALID
-    _ = fs.remove_all(root).is_err()
 
 test "hero_activation receive: a datagram longer than the buffer is limit, never cut in silence"
     if !on_posix()
         skip_test(reason: "this system has no local datagram sockets: every call answers unsupported")
     root = scratch("short")
-    got = round_trip(root + "/short", notice("READY=1\nSTATUS=ten more\n"), room_bytes: 4)
-    assert got.count == -1
-    assert got.kind == HERO_ACTIVATION_LIMIT
+    trip = round_trip(root + "/short", notice("READY=1\nSTATUS=ten more\n"), room_bytes: 4)
     _ = fs.remove_all(root).is_err()
+    cut = trip.must()
+    assert cut.sent == 0
+    assert cut.got.count == -1
+    assert cut.got.kind == HERO_ACTIVATION_LIMIT
 
 test "hero_activation count_for: the pid must be this process's, both texts digits, and no more than 4096"
     if !on_posix()

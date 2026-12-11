@@ -11,6 +11,7 @@
 # Windows, is the watch's own, borrowed, and closed with it.
 
 use fs
+use fs/internal/fixture as shared
 use fs/watch/internal/fixture
 use io/hero_stream
 use net/hero_net
@@ -252,12 +253,22 @@ function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
     return hero_watch_why_words(why: why, number: number, @buffer, n: n)
 
 # -- the floor's own tests ---------------------------------------------------
+#
+# Each test that makes a folder takes every answer while the folder stands,
+# closes its watch, removes the folder, and only then asserts, so a failing
+# assert leaves nothing behind (task 3128). A watch that did not open is
+# `nullptr`, which every call of the floor refuses `HERO_WATCH_NOT_OPEN`
+# after a look-up in its table of slots (`hero_watch.c`'s `hero_watch_find`),
+# never a read through it.
 
-# A new folder for one test, under the system's folder for temporary files.
+# A new folder for one test, `build/rebel-fs-<number>-hero-watch-<name>`, made
+# by `fs`'s fixture once its sweep has removed what a process that has ended
+# left there: a test stopped by an abort or a signal before its removal leaves
+# its folder until the next run, never for ever (task 3128).
 #
 # - `name`: the test's own word, which stands in the folder's name.
 function scratch(name: str) -> str
-    return fs.make_temp_dir(dir: "", pattern: "hero-watch-" + name + "-*").must()
+    return shared.folder("hero-watch-" + name)
 
 # The kinds the watch tells within `ms` milliseconds of waiting for each,
 # until one wait finds none; a failure ends the list with -1 and its kind.
@@ -333,7 +344,9 @@ function overflows_side_by_side(kinds: [i64]) -> bool
 # in `numbers`: every event before it naming a path of another length is
 # taken whole and passed over, eight at most, each waited for two seconds at
 # most. A change made just before a watch began may be told first (`fs/watch`
-# says so), so a test reads past it to the change it looks for.
+# says so), so a test reads past it to the change it looks for. -2, which no
+# read answers, where an event passed over was not taken whole: the test
+# asserts the answer once its folder is removed (task 3128).
 #
 # - `w`: the watch read; it stays open.
 # - `want`: the length in bytes of the path looked for.
@@ -349,7 +362,8 @@ function short_read_of(w: Watch, want: i64, @numbers: [i64]) -> i64
     passed @= 0
 
     while got == -1 && last_error() == HERO_WATCH_SHORT && numbers[2] != want && passed < 8
-        assert next(w, limit_ns: 0, @numbers, numbers_count: 4, @room, text_count: 4096) == 1
+        if next(w, limit_ns: 0, @numbers, numbers_count: 4, @room, text_count: 4096) != 1
+            return -2
         passed @ passed + 1
         got @ next(w, limit_ns: 2000000000, @numbers, numbers_count: 4, @short, text_count: 4)
 
@@ -373,37 +387,51 @@ test "hero_watch open: an empty path, a flag that is none, room of 0 and past th
     _ = close(@made)
     root = scratch("bad")
     flag @= open(root, flags: 2, most: 4)
-    assert flag == nullptr
-    assert last_error() == HERO_WATCH_INVALID
+    flag_none = flag == nullptr
+    flag_kind = last_error()
     _ = close(@flag)
     none @= open(root, flags: 0, most: 0)
-    assert none == nullptr
-    assert last_error() == HERO_WATCH_INVALID
+    none_none = none == nullptr
+    none_kind = last_error()
     _ = close(@none)
     past @= open(root, flags: 0, most: HERO_WATCH_MOST + 1)
-    assert past == nullptr
-    assert last_error() == HERO_WATCH_INVALID
+    past_none = past == nullptr
+    past_kind = last_error()
     _ = close(@past)
     _ = fs.remove_all(root).is_err()
+    assert flag_none
+    assert flag_kind == HERO_WATCH_INVALID
+    assert none_none
+    assert none_kind == HERO_WATCH_INVALID
+    assert past_none
+    assert past_kind == HERO_WATCH_INVALID
 
 test "hero_watch open: a path that names nothing, and a tree asked of a file"
     root = scratch("missing")
     missing @= open(root + "/nothing-here", flags: 0, most: 4)
-    assert missing == nullptr
-    assert last_error() == HERO_WATCH_NOT_FOUND
+    missing_none = missing == nullptr
+    missing_kind = last_error()
     _ = close(@missing)
-    write_file(path: root + "/a.txt", text: "a").must()
+    written = write_file(path: root + "/a.txt", text: "a")
     tree @= open(root + "/a.txt", flags: HERO_WATCH_TREE, most: 4)
-    assert tree == nullptr
-    assert last_error() == HERO_WATCH_NOT_A_DIRECTORY
+    tree_none = tree == nullptr
+    tree_kind = last_error()
     _ = close(@tree)
     _ = fs.remove_all(root).is_err()
+    assert missing_none
+    assert missing_kind == HERO_WATCH_NOT_FOUND
+    written.must()
+    assert tree_none
+    assert tree_kind == HERO_WATCH_NOT_A_DIRECTORY
 
 test "hero_watch close: a watch closed once answers 0; a null watch is not open to every call"
     root = scratch("close")
     w @= open(root, flags: 0, most: 4)
-    assert w != nullptr
-    assert close(@w) == 0
+    opened = w != nullptr
+    closed = close(@w)
+    _ = fs.remove_all(root).is_err()
+    assert opened
+    assert closed == 0
     none: Watch @= nullptr
     assert count(none) == -1
     assert last_error() == HERO_WATCH_NOT_OPEN
@@ -417,7 +445,6 @@ test "hero_watch close: a watch closed once answers 0; a null watch is not open 
     assert last_error() == HERO_WATCH_NOT_OPEN
     assert close(@none) == -1
     assert last_error() == HERO_WATCH_NOT_OPEN
-    _ = fs.remove_all(root).is_err()
 
 test "hero_watch next: a limit of -2 and three numbers are refused; a limit of 0 on an empty queue answers 0"
     root = scratch("next")
@@ -425,14 +452,20 @@ test "hero_watch next: a limit of -2 and three numbers are refused; a limit of 0
     numbers: [i64] @= [0, 0, 0, 0]
     three: [i64] @= [0, 0, 0]
     text: [u8] @= [0, 0, 0, 0]
-    assert next(w, limit_ns: -2, @numbers, numbers_count: 4, @text, text_count: 4) == -1
-    assert last_error() == HERO_WATCH_INVALID
-    assert next(w, limit_ns: 0, @three, numbers_count: 3, @text, text_count: 4) == -1
-    assert last_error() == HERO_WATCH_INVALID
-    assert next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: 4) == 0
-    assert count(w) == 0
+    below = next(w, limit_ns: -2, @numbers, numbers_count: 4, @text, text_count: 4)
+    below_kind = last_error()
+    few = next(w, limit_ns: 0, @three, numbers_count: 3, @text, text_count: 4)
+    few_kind = last_error()
+    empty = next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: 4)
+    waiting = count(w)
     _ = close(@w)
     _ = fs.remove_all(root).is_err()
+    assert below == -1
+    assert below_kind == HERO_WATCH_INVALID
+    assert few == -1
+    assert few_kind == HERO_WATCH_INVALID
+    assert empty == 0
+    assert waiting == 0
 
 # The folder was made just before the watch began, so a change of its own may
 # be told first, in an event of its own (defect 2686): the first event naming
@@ -441,73 +474,94 @@ test "hero_watch next: a limit of -2 and three numbers are refused; a limit of 0
 test "hero_watch next: a file made is told created within two seconds, and a buffer too short leaves it first, its lengths told"
     root = scratch("short")
     w @= open(root, flags: 0, most: 16)
-    fs.touch(root + "/made.txt").must()
+    touched = fs.touch(root + "/made.txt")
     made = paths.join_all([root, "made.txt"])
     want = made.len()
     numbers: [i64] @= [0, 0, 0, 0]
-    got @= short_read_of(w, want: want, numbers: @numbers)
-    assert got == -1
-    assert last_error() == HERO_WATCH_SHORT
-    assert numbers[0] == HERO_WATCH_CREATED
-    assert numbers[2] == want
-    assert numbers[3] == 0
-    assert count(w) >= 1
+    got = short_read_of(w, want: want, numbers: @numbers)
+    got_kind = last_error()
+    lengths = numbers
+    waiting = count(w)
     text: [u8] @= []
 
     for _ in range(from: 0, to: want)
         text @ text.push(0)
 
-    got @ next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: want.to_u64().must())
-    assert got == 1
+    # A length is never below 0, so its `u64` is always there.
+    whole = next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: want.to_u64().default(0))
+    _ = close(@w)
+    _ = fs.remove_all(root).is_err()
+    touched.must()
+    assert got == -1
+    assert got_kind == HERO_WATCH_SHORT
+    assert lengths[0] == HERO_WATCH_CREATED
+    assert lengths[2] == want
+    assert lengths[3] == 0
+    assert waiting >= 1
+    assert whole == 1
     assert numbers[0] == HERO_WATCH_CREATED
     assert numbers[1] == 0
     assert text.validated_bytes().must() == made
-    _ = close(@w)
-    _ = fs.remove_all(root).is_err()
 
 # A file made just before the watch began is told created first on this Mac
 # (20 runs of 20, 2026-11-22), the file made after it in a later answer most
 # times: the made file is still told created, read past the earlier one.
 test "hero_watch next: a file made just before the watch began may be told first, and the file made after it is still told created"
     root = scratch("early")
-    fs.touch(root + "/early.txt").must()
+    early = fs.touch(root + "/early.txt")
     w @= open(root, flags: 0, most: 16)
-    fs.touch(root + "/made-after.txt").must()
+    touched = fs.touch(root + "/made-after.txt")
     made = paths.join_all([root, "made-after.txt"])
     numbers: [i64] @= [0, 0, 0, 0]
-    assert short_read_of(w, want: made.len(), numbers: @numbers) == -1
-    assert last_error() == HERO_WATCH_SHORT
-    assert numbers[0] == HERO_WATCH_CREATED && numbers[2] == made.len() && numbers[3] == 0
+    got = short_read_of(w, want: made.len(), numbers: @numbers)
+    got_kind = last_error()
+    lengths = numbers
     text: [u8] @= []
 
     for _ in range(from: 0, to: made.len())
         text @ text.push(0)
 
-    assert next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: made.len().to_u64().must()) == 1
-    assert numbers[0] == HERO_WATCH_CREATED && text.validated_bytes().must() == made
+    # A length is never below 0, so its `u64` is always there.
+    whole = next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: made.len().to_u64().default(0))
     _ = close(@w)
     _ = fs.remove_all(root).is_err()
+    early.must()
+    touched.must()
+    assert got == -1
+    assert got_kind == HERO_WATCH_SHORT
+    assert lengths[0] == HERO_WATCH_CREATED && lengths[2] == made.len() && lengths[3] == 0
+    assert whole == 1
+    assert numbers[0] == HERO_WATCH_CREATED && text.validated_bytes().must() == made
 
 test "hero_watch next: a write, a rename and a removal, each told within two seconds"
     root = scratch("cycle")
     w @= open(root, flags: 0, most: 64)
-    fs.touch(root + "/a.txt").must()
-    assert holds(kinds_told(w, ms: 2000), x: HERO_WATCH_CREATED)
-    fs.append_text(path: root + "/a.txt", text: "two").must()
-    assert holds(kinds_told(w, ms: 2000), x: HERO_WATCH_CHANGED)
-    fs.rename(from: root + "/a.txt", to: root + "/b.txt").must()
-    assert holds(kinds_told(w, ms: 2000), x: HERO_WATCH_RENAMED)
-    fs.remove(root + "/b.txt").must()
-    assert holds(kinds_told(w, ms: 2000), x: HERO_WATCH_REMOVED)
+    touched = fs.touch(root + "/a.txt")
+    created = kinds_told(w, ms: 2000)
+    appended = fs.append_text(path: root + "/a.txt", text: "two")
+    changed = kinds_told(w, ms: 2000)
+    moved = fs.rename(from: root + "/a.txt", to: root + "/b.txt")
+    renamed = kinds_told(w, ms: 2000)
+    gone = fs.remove(root + "/b.txt")
+    removed = kinds_told(w, ms: 2000)
     _ = close(@w)
     _ = fs.remove_all(root).is_err()
+    touched.must()
+    assert holds(created, x: HERO_WATCH_CREATED)
+    appended.must()
+    assert holds(changed, x: HERO_WATCH_CHANGED)
+    moved.must()
+    assert holds(renamed, x: HERO_WATCH_RENAMED)
+    gone.must()
+    assert holds(removed, x: HERO_WATCH_REMOVED)
 
 test "hero_watch next: room for 4 and 40 files made: four events and one overflow stand where the rest were lost, and a place a take frees takes what is told after it (defect 3207)"
     root = scratch("overflow")
     w @= open(root, flags: 0, most: 4)
+    touched @= true
 
     for i in range(from: 0, to: 40)
-        fs.touch(f"{root}/f{i}").must()
+        touched @ !fs.touch(f"{root}/f{i}").is_err() && touched
 
     # The system tells the changes when it tells them: the test waits until
     # the room and its overflow stand, or a deadline on the monotonic clock
@@ -520,7 +574,7 @@ test "hero_watch next: room for 4 and 40 files made: four events and one overflo
     while standing < 5 && fixture.patient(deadline)
         standing @ count(w)
 
-    assert count(w) == 5
+    full = count(w)
 
     # Each take frees a place, and a change told after it stands behind the
     # overflow: reading until none waited read seven under load where five
@@ -530,7 +584,7 @@ test "hero_watch next: room for 4 and 40 files made: four events and one overflo
     # of the four it took, the overflow where the rest were lost, then one told
     # after.
     first = kinds_taken(w, most: 2)
-    fs.touch(root + "/late").must()
+    late = fs.touch(root + "/late")
     refilled = fixture.wait_deadline()
     standing @ count(w)
 
@@ -538,13 +592,16 @@ test "hero_watch next: room for 4 and 40 files made: four events and one overflo
         standing @ count(w)
 
     rest = kinds_taken(w, most: 4)
+    later = kinds_told(w, ms: 0)
+    _ = close(@w)
+    _ = fs.remove_all(root).is_err()
+    assert touched
+    assert full == 5
+    late.must()
     assert first.len() == 2 && !holds(first, x: HERO_WATCH_OVERFLOW) && !holds(first, x: -1)
     assert rest.len() == 4 && rest[0] != HERO_WATCH_OVERFLOW && rest[1] != HERO_WATCH_OVERFLOW
     assert rest[2] == HERO_WATCH_OVERFLOW && rest[3] != HERO_WATCH_OVERFLOW && !holds(rest, x: -1)
-    later = kinds_told(w, ms: 0)
     assert !holds(later, x: -1) && !overflows_side_by_side(later)
-    _ = close(@w)
-    _ = fs.remove_all(root).is_err()
 
 test "hero_watch next: the watched folder removed is told gone, and then the watch has ended"
     root = scratch("gone")
@@ -563,7 +620,9 @@ test "hero_watch bells: the stream on Darwin and Linux, the socket on Windows, t
     stream_kind = last_error()
     socket = bell_socket(w)
     socket_kind = last_error()
-    assert stream != nullptr && socket == nullptr && socket_kind == HERO_WATCH_UNSUPPORTED || stream == nullptr && stream_kind == HERO_WATCH_UNSUPPORTED && socket != nullptr
-    assert bell_stream(w) == stream
+    one_bell = stream != nullptr && socket == nullptr && socket_kind == HERO_WATCH_UNSUPPORTED || stream == nullptr && stream_kind == HERO_WATCH_UNSUPPORTED && socket != nullptr
+    same = bell_stream(w) == stream
     _ = close(@w)
     _ = fs.remove_all(root).is_err()
+    assert one_bell
+    assert same
