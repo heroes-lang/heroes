@@ -425,7 +425,7 @@ function tested_failed(@r: report.Report, scratch: str, compiler: str, item: cas
 
     match owed
         .ok want =>
-            wrong = expectation.unmet(
+            wrong = expectation.unmet_tested(
                 expectation.for_run(want, lines: true),
                 out: said.must().out,
                 err: said.must().err,
@@ -522,7 +522,7 @@ function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: 
         # judged by the case's ending, as at `-O0` and `-O2`.
         if platform_skips.runtime_tells(want)
             return judged(@r, item: item, level: level, want: held, said: sanitised)
-        missing = expectation.sanitizer_unmet(want, err: sanitised.must().err)
+        missing = expectation.sanitizer_unmet(want, err: sanitised.must().err, code: sanitised.must().code)
 
         if !missing.is_err()
             report.keep_failure(
@@ -660,6 +660,48 @@ test "fixedbugs: a sanitised leg's run is given the fill and ends at the program
     assert strings.contains(s: ran.out, substr: freed_bytes.FILL)
     assert ran.code == own.code
     assert strings.contains(s: ran.err, substr: "panic: integer overflow")
+    assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT 3255 (2026-12-11): a `!panic:` case asked its words and any status
+# but 0, so a run that said them and then died otherwise passed; defect
+# 3252's case passed on the box against the runtime that said `panic: stack
+# exhausted` and then faulted. Its falsifier is built here: C says a stop's
+# words and then writes into a page of no access, a fault the runtime tells
+# as one it did not raise, after the words, so the first report names no
+# death and the run is held to the abort's status, and refused at its first
+# leg. Its control says the same words and calls `abort()`, which every leg
+# holds as the stop it is, so the refusal is the death's alone.
+test "fixedbugs: a program that says a stop's words and then faults is refused, and one that then aborts passes (defect 3255)"
+    scratch = shell.own_scratch()
+    tree = scratch + "/run-3255"
+    assert !shell.remove_tree(tree).is_err()
+    assert !shell.mkdir_all(tree).is_err()
+    binaries = scratch + "/binaries-3255"
+    assert !shell.mkdir_all(binaries).is_err()
+    header = "#include <stdio.h>\n#include <stdlib.h>\n#if defined(_WIN32)\n#include <windows.h>\nstatic inline void *w3255_no_access(void) { return VirtualAlloc(NULL, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_NOACCESS); }\n#else\n#include <sys/mman.h>\nstatic inline void *w3255_no_access(void) { return mmap(NULL, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0); }\n#endif\nstatic inline void w3255_said(void) { fputs(\"panic: integer overflow\\n\", stderr); fflush(stderr); }\nstatic inline void said_then_faulted(void) { w3255_said(); *(volatile int *)w3255_no_access() = 1; }\nstatic inline void said_then_aborted(void) { w3255_said(); abort(); }\n"
+    assert !write_file(path: tree + "/w3255.h", text: header).is_err()
+    want = expectation.split("!panic: integer overflow\n").must()
+    compiler = shell.some_compiler().must()
+    verdicts: [report.Report] @= []
+
+    for name in ["said_then_faulted", "said_then_aborted"]
+        program = "extern \"w3255.h\"\n    function " + name + "()\n\nfunction main()\n    " + name + "()\n"
+        assert !write_file(path: tree + "/" + name + ".hero", text: program).is_err()
+        assert !write_file(path: tree + "/" + name + ".expected", text: "!panic: integer overflow\n").is_err()
+        item = cases.Case(source: tree + "/" + name + ".hero", expected: tree + "/" + name + ".expected", name: name)
+        got: report.Report @= report.empty()
+        _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: item, want: want, r: @got)
+        verdicts @ verdicts.push(got)
+
+    faulted = verdicts[0]
+    assert faulted.failed == 1 && faulted.passed == 0
+    assert strings.has_prefix(s: faulted.failures[0], prefix: "FAIL run/said_then_faulted at -O0\n")
+    assert strings.contains(
+        s: faulted.failures[0],
+        substr: "its words were said and then the process died otherwise (defect 3255)"
+    )
+    aborted = verdicts[1]
+    assert aborted.failed == 0 && aborted.passed == 1
     assert !shell.remove_tree(scratch).is_err()
 
 # DEFECT 2287 (2026-11-07): four threads that ran out of their stacks at once

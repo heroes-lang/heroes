@@ -171,7 +171,7 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
                 return
             report.keep_pass(@r)
             return
-        missing = expectation.sanitizer_unmet(want, err: sanitised.must().err)
+        missing = expectation.sanitizer_unmet(want, err: sanitised.must().err, code: sanitised.must().code)
 
         if !missing.is_err()
             report.keep_failure(
