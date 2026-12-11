@@ -40,6 +40,15 @@
 #if __has_feature(address_sanitizer)
 #define CANARY_SANITIZED 1
 #endif
+/* Under MemorySanitizer (task 3171's leg, `tests/harness/msan.hero`) the count and the reach read the bytes the frames
+ * that ran on the block left, which the sanitizer holds as never written, as it holds every local a frame declares;
+ * reading them is what the two exist for, so they read unchecked. */
+#if __has_feature(memory_sanitizer)
+#define CANARY_UNCHECKED __attribute__((no_sanitize("memory")))
+#endif
+#endif
+#if !defined(CANARY_UNCHECKED)
+#define CANARY_UNCHECKED
 #endif
 
 typedef int64_t (*canary_cb)(int64_t);
@@ -51,7 +60,7 @@ static unsigned char *canary_block;
 static unsigned char canary_static[(size_t)512 << 10];
 static size_t canary_leave;
 
-static size_t canary_count(void) {
+CANARY_UNCHECKED static size_t canary_count(void) {
     size_t written = 0;
     if (canary_block == NULL) return 0;
     for (size_t i = 0; i < CANARY_SIZE; i++) written += canary_block[i] != 0xA5;
@@ -153,7 +162,7 @@ static inline int64_t canary_run(int64_t kind, canary_cb cb, int64_t n, int64_t 
 
 /* How far below the stack the last run wrote, in 16-byte steps: the lowest changed byte's distance below it,
  * rounded up, so a written byte that happens to read 0xA5 moves it by nothing. */
-static size_t canary_reach(void) {
+CANARY_UNCHECKED static size_t canary_reach(void) {
     if (canary_block == NULL) return 0;
     for (size_t i = 0; i < CANARY_SIZE; i++) {
         if (canary_block[i] != 0xA5) return (CANARY_SIZE - i + 15) & ~(size_t)15;

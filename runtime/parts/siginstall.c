@@ -71,6 +71,25 @@ typedef int (*hero_sig_action_fn)(int, const struct sigaction *, struct sigactio
 typedef void (*hero_sig_handler_fn)(int);
 typedef void (*hero_sig_info_fn)(int, siginfo_t *, void *);
 
+/* UNDER MemorySanitizer (task 3171): these definitions displace the C
+ * library's installers, so the sanitizer's own `sigaction` interceptor never
+ * runs, and with it neither what it does to keep its reading true: it marks
+ * an old action the C library wrote as written, and it enters every handler
+ * through a wrapper of its own that marks the kernel's three arguments, its
+ * `siginfo_t` and its context written before the handler reads them. Both are
+ * done here (`hero_sig_real`, `hero_sig_entry`); without them the first
+ * program read in Linux arm64 under it, with this file's `before` written by
+ * the C library alone, was reported at its first install (Debian clang 22.1.8,
+ * 2026-12-11). No build of `heroes` asks the sanitizer; the CI's instrument
+ * leg does (`tests/harness/msan.hero`). */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+#define HERO_SIG_MSAN 1
+void __msan_unpoison(const volatile void *a, size_t size);
+void __msan_unpoison_param(size_t n);
+#endif
+#endif
+
 /* The program's own action per signal, as the kernel would hold it if this
  * runtime were not there: the handler (0 where the kernel holds no wrapper of
  * ours) and its flags. */
@@ -104,7 +123,11 @@ __attribute__((constructor)) static void hero_sig_find_early(void) { hero_sig_fi
  * through it, never through the definitions below. */
 static int hero_sig_real(int sig, const struct sigaction *act, struct sigaction *old) {
     hero_sig_find();
-    return atomic_load_explicit(&hero_sig_real_action, memory_order_acquire)(sig, act, old);
+    int answer = atomic_load_explicit(&hero_sig_real_action, memory_order_acquire)(sig, act, old);
+#if defined(HERO_SIG_MSAN)
+    if (answer == 0 && old != NULL) __msan_unpoison(old, sizeof *old);
+#endif
+    return answer;
 }
 
 /* Whether `act` gives the kernel a function to run, rather than a default,
@@ -121,10 +144,25 @@ static bool hero_sig_runs_code(const struct sigaction *act) {
 
 static void hero_sig_wrapper(int sig, siginfo_t *info, void *context);
 
+/* What the kernel is given to run for a handler: the wrapper, and under
+ * MemorySanitizer an entry before it that marks what the kernel hands it
+ * written, built uninstrumented so that it reads nothing before it has. */
+#if defined(HERO_SIG_MSAN)
+__attribute__((disable_sanitizer_instrumentation)) static void hero_sig_entry(int sig, siginfo_t *info, void *context) {
+    if (info != NULL) __msan_unpoison(info, sizeof *info);
+    if (context != NULL) __msan_unpoison(context, sizeof(ucontext_t));
+    __msan_unpoison_param(3);
+    hero_sig_wrapper(sig, info, context);
+}
+#define HERO_SIG_ENTRY hero_sig_entry
+#else
+#define HERO_SIG_ENTRY hero_sig_wrapper
+#endif
+
 /* The kernel's answer made the program's: where it holds the wrapper, the
  * table's handler and flags stand in its place. */
 static void hero_sig_answer(int sig, struct sigaction *old) {
-    if ((old->sa_flags & SA_SIGINFO) == 0 || old->sa_sigaction != hero_sig_wrapper) return;
+    if ((old->sa_flags & SA_SIGINFO) == 0 || old->sa_sigaction != HERO_SIG_ENTRY) return;
     uintptr_t h = atomic_load_explicit(&hero_sig_handlers[sig], memory_order_acquire);
     int flags = atomic_load_explicit(&hero_sig_flags[sig], memory_order_relaxed);
     old->sa_flags = (old->sa_flags & ~SA_SIGINFO) | (flags & SA_SIGINFO);
@@ -273,7 +311,7 @@ int sigaction(int sig, const struct sigaction *restrict act, struct sigaction *r
         uintptr_t h = (act->sa_flags & SA_SIGINFO) != 0 ? (uintptr_t)act->sa_sigaction : (uintptr_t)act->sa_handler;
         struct sigaction mine = *act;
         mine.sa_flags |= SA_SIGINFO;
-        mine.sa_sigaction = hero_sig_wrapper;
+        mine.sa_sigaction = HERO_SIG_ENTRY;
         uintptr_t was_h = atomic_load_explicit(&hero_sig_handlers[sig], memory_order_acquire);
         int was_flags = atomic_load_explicit(&hero_sig_flags[sig], memory_order_relaxed);
         atomic_store_explicit(&hero_sig_flags[sig], act->sa_flags, memory_order_relaxed);
@@ -282,7 +320,7 @@ int sigaction(int sig, const struct sigaction *restrict act, struct sigaction *r
         if (answer != 0) {
             atomic_store_explicit(&hero_sig_flags[sig], was_flags, memory_order_relaxed);
             atomic_store_explicit(&hero_sig_handlers[sig], was_h, memory_order_release);
-        } else if ((before.sa_flags & SA_SIGINFO) != 0 && before.sa_sigaction == hero_sig_wrapper) {
+        } else if ((before.sa_flags & SA_SIGINFO) != 0 && before.sa_sigaction == HERO_SIG_ENTRY) {
             before.sa_flags = (before.sa_flags & ~SA_SIGINFO) | (was_flags & SA_SIGINFO);
             if ((was_flags & SA_SIGINFO) != 0) {
                 before.sa_sigaction = (hero_sig_info_fn)was_h;
