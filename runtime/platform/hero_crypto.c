@@ -2918,58 +2918,20 @@ static void hero_crypto_arm_free(hero_crypto_held *held) {
 #define HERO_RSA_PKCS1_PSS_PADDING 6
 #define HERO_RSA_PSS_SALTLEN_DIGEST (-1)
 
-/* The functions this arm calls, found once. */
-typedef struct hero_crypto_openssl {
-    const void *(*EVP_aes_128_gcm)(void);
-    const void *(*EVP_aes_256_gcm)(void);
-    const void *(*EVP_chacha20_poly1305)(void);
-    void *(*EVP_CIPHER_CTX_new)(void);
-    void (*EVP_CIPHER_CTX_free)(void *ctx);
-    int (*EVP_EncryptInit_ex)(void *ctx, const void *cipher, void *engine, const unsigned char *key, const unsigned char *iv);
-    int (*EVP_EncryptUpdate)(void *ctx, unsigned char *out, int *out_count, const unsigned char *in, int in_count);
-    int (*EVP_EncryptFinal_ex)(void *ctx, unsigned char *out, int *out_count);
-    int (*EVP_DecryptInit_ex)(void *ctx, const void *cipher, void *engine, const unsigned char *key, const unsigned char *iv);
-    int (*EVP_DecryptUpdate)(void *ctx, unsigned char *out, int *out_count, const unsigned char *in, int in_count);
-    int (*EVP_DecryptFinal_ex)(void *ctx, unsigned char *out, int *out_count);
-    int (*EVP_CIPHER_CTX_ctrl)(void *ctx, int type, int arg, void *ptr);
-    int (*RAND_bytes)(unsigned char *buffer, int count);
-    void *(*EVP_PKEY_CTX_new_from_name)(void *library, const char *name, const char *properties);
-    void *(*EVP_PKEY_CTX_new_from_pkey)(void *library, void *pkey, const char *properties);
-    void (*EVP_PKEY_CTX_free)(void *ctx);
-    int (*EVP_PKEY_keygen_init)(void *ctx);
-    int (*EVP_PKEY_CTX_set_group_name)(void *ctx, const char *name);
-    int (*EVP_PKEY_CTX_set_rsa_keygen_bits)(void *ctx, int bits);
-    int (*EVP_PKEY_generate)(void *ctx, void **pkey);
-    void (*EVP_PKEY_free)(void *pkey);
-    int (*EVP_PKEY_is_a)(const void *pkey, const char *name);
-    void *(*EVP_MD_CTX_new)(void);
-    void (*EVP_MD_CTX_free)(void *ctx);
-    int (*EVP_DigestSignInit_ex)(void *ctx, void **pkey_ctx, const char *digest, void *library, const char *properties, void *pkey, const void *params);
-    int (*EVP_DigestSign)(void *ctx, unsigned char *signature, size_t *signature_count, const unsigned char *message, size_t count);
-    int (*EVP_DigestVerifyInit_ex)(void *ctx, void **pkey_ctx, const char *digest, void *library, const char *properties, void *pkey, const void *params);
-    int (*EVP_DigestVerify)(void *ctx, const unsigned char *signature, size_t signature_count, const unsigned char *message, size_t count);
-    int (*EVP_PKEY_CTX_set_rsa_padding)(void *ctx, int padding);
-    int (*EVP_PKEY_CTX_set_rsa_pss_saltlen)(void *ctx, int length);
-    int (*EVP_PKEY_CTX_set_rsa_oaep_md_name)(void *ctx, const char *digest, const char *properties);
-    int (*EVP_PKEY_CTX_set_rsa_mgf1_md_name)(void *ctx, const char *digest, const char *properties);
-    int (*EVP_PKEY_encrypt_init)(void *ctx);
-    int (*EVP_PKEY_encrypt)(void *ctx, unsigned char *out, size_t *out_count, const unsigned char *in, size_t in_count);
-    int (*EVP_PKEY_decrypt_init)(void *ctx);
-    int (*EVP_PKEY_decrypt)(void *ctx, unsigned char *out, size_t *out_count, const unsigned char *in, size_t in_count);
-    int (*EVP_PKEY_derive_init)(void *ctx);
-    int (*EVP_PKEY_derive_set_peer)(void *ctx, void *peer);
-    int (*EVP_PKEY_derive)(void *ctx, unsigned char *secret, size_t *count);
-    void *(*d2i_PKCS8_PRIV_KEY_INFO)(void **out, const unsigned char **in, long count);
-    void *(*EVP_PKCS82PKEY)(const void *info);
-    void (*PKCS8_PRIV_KEY_INFO_free)(void *info);
-    void *(*EVP_PKEY2PKCS8)(const void *pkey);
-    int (*i2d_PKCS8_PRIV_KEY_INFO)(const void *info, unsigned char **out);
-    void *(*d2i_PUBKEY)(void **out, const unsigned char **in, long count);
-    int (*i2d_PUBKEY)(const void *pkey, unsigned char **out);
-    unsigned long (*ERR_get_error)(void);
-    void (*ERR_error_string_n)(unsigned long error, char *buffer, size_t count);
-    void (*ERR_clear_error)(void);
-} hero_crypto_openssl;
+/* The functions this arm calls, found once: `hero_crypto_openssl.h`'s list,
+ * OpenSSL's types spelled as the pointers this arm never reads through, the
+ * list held to OpenSSL's own headers by `tests/runtime/hero_crypto_openssl.c`
+ * (task 2593). */
+#define HERO_OSSL_CIPHER void
+#define HERO_OSSL_CIPHER_CTX void
+#define HERO_OSSL_ENGINE void
+#define HERO_OSSL_PKEY_CTX void
+#define HERO_OSSL_LIB_CTX void
+#define HERO_OSSL_PKEY void
+#define HERO_OSSL_MD_CTX void
+#define HERO_OSSL_PARAM void
+#define HERO_OSSL_P8INFO void
+#include "hero_crypto_openssl.h"
 
 /* The functions, found once by `hero_crypto_load` under `hero_crypto_once`,
  * and read only after it: whether they were all found. */
@@ -2992,6 +2954,7 @@ static bool hero_crypto_find_function(void *library, const char *name, void *slo
 }
 
 #define HERO_CRYPTO_FIND(name) ok = ok && hero_crypto_find_function(library, #name, &hero_crypto_ssl.name, sizeof hero_crypto_ssl.name)
+#define HERO_CRYPTO_FIND_ONE(function, returns, parameters) HERO_CRYPTO_FIND(function);
 
 static void hero_crypto_load(void) {
     static const char *const names[] = { "libcrypto.so.3", "libcrypto.so.4" };
@@ -3004,55 +2967,7 @@ static void hero_crypto_load(void) {
     if (library == NULL) {
         return;
     }
-    HERO_CRYPTO_FIND(EVP_aes_128_gcm);
-    HERO_CRYPTO_FIND(EVP_aes_256_gcm);
-    HERO_CRYPTO_FIND(EVP_chacha20_poly1305);
-    HERO_CRYPTO_FIND(EVP_CIPHER_CTX_new);
-    HERO_CRYPTO_FIND(EVP_CIPHER_CTX_free);
-    HERO_CRYPTO_FIND(EVP_EncryptInit_ex);
-    HERO_CRYPTO_FIND(EVP_EncryptUpdate);
-    HERO_CRYPTO_FIND(EVP_EncryptFinal_ex);
-    HERO_CRYPTO_FIND(EVP_DecryptInit_ex);
-    HERO_CRYPTO_FIND(EVP_DecryptUpdate);
-    HERO_CRYPTO_FIND(EVP_DecryptFinal_ex);
-    HERO_CRYPTO_FIND(EVP_CIPHER_CTX_ctrl);
-    HERO_CRYPTO_FIND(RAND_bytes);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_new_from_name);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_new_from_pkey);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_free);
-    HERO_CRYPTO_FIND(EVP_PKEY_keygen_init);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_set_group_name);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_set_rsa_keygen_bits);
-    HERO_CRYPTO_FIND(EVP_PKEY_generate);
-    HERO_CRYPTO_FIND(EVP_PKEY_free);
-    HERO_CRYPTO_FIND(EVP_PKEY_is_a);
-    HERO_CRYPTO_FIND(EVP_MD_CTX_new);
-    HERO_CRYPTO_FIND(EVP_MD_CTX_free);
-    HERO_CRYPTO_FIND(EVP_DigestSignInit_ex);
-    HERO_CRYPTO_FIND(EVP_DigestSign);
-    HERO_CRYPTO_FIND(EVP_DigestVerifyInit_ex);
-    HERO_CRYPTO_FIND(EVP_DigestVerify);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_set_rsa_padding);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_set_rsa_pss_saltlen);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_set_rsa_oaep_md_name);
-    HERO_CRYPTO_FIND(EVP_PKEY_CTX_set_rsa_mgf1_md_name);
-    HERO_CRYPTO_FIND(EVP_PKEY_encrypt_init);
-    HERO_CRYPTO_FIND(EVP_PKEY_encrypt);
-    HERO_CRYPTO_FIND(EVP_PKEY_decrypt_init);
-    HERO_CRYPTO_FIND(EVP_PKEY_decrypt);
-    HERO_CRYPTO_FIND(EVP_PKEY_derive_init);
-    HERO_CRYPTO_FIND(EVP_PKEY_derive_set_peer);
-    HERO_CRYPTO_FIND(EVP_PKEY_derive);
-    HERO_CRYPTO_FIND(d2i_PKCS8_PRIV_KEY_INFO);
-    HERO_CRYPTO_FIND(EVP_PKCS82PKEY);
-    HERO_CRYPTO_FIND(PKCS8_PRIV_KEY_INFO_free);
-    HERO_CRYPTO_FIND(EVP_PKEY2PKCS8);
-    HERO_CRYPTO_FIND(i2d_PKCS8_PRIV_KEY_INFO);
-    HERO_CRYPTO_FIND(d2i_PUBKEY);
-    HERO_CRYPTO_FIND(i2d_PUBKEY);
-    HERO_CRYPTO_FIND(ERR_get_error);
-    HERO_CRYPTO_FIND(ERR_error_string_n);
-    HERO_CRYPTO_FIND(ERR_clear_error);
+    HERO_CRYPTO_FUNCTIONS(HERO_CRYPTO_FIND_ONE)
     hero_crypto_ssl_found = ok;
 }
 

@@ -75,6 +75,11 @@
 #    the runtime preprocessed for Darwin x86-64 opens with its refusal by
 #    name, and keeps no line for that machine that it keeps for no machine
 #    it builds for. `tests/harness/darwin_alone.hero` carries it.
+# 10. The slots a member fills with `dlsym` from a library it opens at run
+#    time, held to that library's own header by a check unit under
+#    `tests/runtime/` on every Linux leg (task 2593), as rule 6 holds CUPS's:
+#    OpenSSL 3's libcrypto for `hero_crypto.c` and `hero_crypto_pbkdf2.c`.
+#    `tests/harness/layer_slots.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -87,6 +92,7 @@
 use darwin_alone
 use floors
 use layer_compiles
+use layer_slots
 use report
 use shell
 use strings
@@ -623,6 +629,7 @@ function run_all(scratch: str) -> report.Report?
         layer: LAYER,
         floor: LEAST_DARWIN_LINES
     )
+    layer_slots.keep_slots(@r, scratch: scratch, runtime: RUNTIME)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.
