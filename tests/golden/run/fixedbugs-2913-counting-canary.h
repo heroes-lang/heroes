@@ -185,8 +185,13 @@ __attribute__((noinline)) static int64_t canary_again_(int64_t n) {
 static inline int64_t canary_again(int64_t n) { return canary_again_(n); }
 
 /* Compiled as written at every level (`optnone`), so no optimiser turns the recursion into a loop and every build
- * takes a frame a level. */
-__attribute__((noinline, optnone)) static int64_t canary_c_rec(int64_t n) {
+ * takes a frame a level. Unchecked under MemorySanitizer, whose instrumentation at `-O0` grows the level past what
+ * shape D allows: its 2,600 levels end between the stack's end and the canary's only at 101 to 201 bytes a level.
+ * By `-fstack-usage`, clang 22.1.8: 112 bytes in Linux arm64 at both levels and under AddressSanitizer, 104 on
+ * x86-64; checked under MemorySanitizer 288 and 144 at `-O0` and `-O2` in arm64, 216 and 136 on x86-64, and the
+ * arm64 `-O0` run ended at 99, 145,685 bytes below written (2,600 times 288 is past the block's 512 KiB; task 3171's
+ * leg, 2026-12-11); unchecked 144 and 128 in arm64, 120 and 120 on x86-64. */
+CANARY_UNCHECKED __attribute__((noinline, optnone)) static int64_t canary_c_rec(int64_t n) {
     volatile char pad[64];
     pad[0] = (char)n;
     if (n == 0) return 0;

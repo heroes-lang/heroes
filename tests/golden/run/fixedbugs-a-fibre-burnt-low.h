@@ -14,15 +14,22 @@
  * 512 bytes, and 6 KiB under the sanitizer, whose own handler of a jump, the
  * C library's `longjmp` included, takes up to about 3 KiB below it (measured
  * on Darwin arm64: 488 bytes for the C alone, 3,168 for this runtime's
- * `-O0`). AArch64 and x86-64 System V. */
+ * `-O0`). And 6 KiB under MemorySanitizer (task 3171's leg), whose
+ * instrumented frames at `-O0` take more than 2 KiB below it: in Linux arm64,
+ * clang 22.1.8, 2026-12-11, both shapes ran right at 6 and 3 KiB, the second
+ * answered -1007 at 2 KiB, and at 1 KiB the first ended by a SEGV in
+ * `fm_step`. AArch64 and x86-64 System V. */
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define FB_SANITIZED 1
 const char *__asan_default_options(void);
 const char *__asan_default_options(void) { return "detect_stack_use_after_return=1"; }
 #endif
+#if __has_feature(memory_sanitizer)
+#define FB_MEMORY 1
 #endif
-#if defined(FB_SANITIZED)
+#endif
+#if defined(FB_SANITIZED) || defined(FB_MEMORY)
 #define FB_ABOVE ((uintptr_t)6144)
 #else
 #define FB_ABOVE ((uintptr_t)512)
