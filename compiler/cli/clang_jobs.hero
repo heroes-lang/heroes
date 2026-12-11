@@ -32,6 +32,7 @@
 
 use cli/clang_added
 use cli/clang_floor
+use cli/clang_not_words
 use cli/clang_reach
 use cli/deps
 use cli/environment
@@ -170,16 +171,15 @@ function said(answer: str?) -> str
 ## Tests
 
 # **Every flag a module that hands clang its words writes is one `WORDS`
-# holds**, or a word that is no job's (`NOT_WORDS`, and `SWIFT_WORDS` in the
-# module that runs `swiftc` and the one that holds that list): a job given a
-# word the line does not hold would be edited unseen, so a new word fails
-# here and is added before it ships. Read from the modules' code under
-# `compiler/cli` and `compiler/emit`, their tests and comments left out;
-# which modules hand clang their words is read from what each does, the
-# calls that reach clang, never from their names (`cli/clang_reach.hero`,
-# defect 3204: until then a module was read only where it held `"clang"` or
-# `mode: ["-`, and `cli/static_ask.hero`'s `-Wstatic-in-inline` was read by
-# no test).
+# holds**, or a word that is no job's (`clang_not_words.NOT_WORDS`, and
+# `SWIFT_WORDS` in the module that runs `swiftc` and the one that holds that
+# list): a job given a word the line does not hold would be edited unseen, so a
+# new word fails here and is added before it ships. Read from the modules' code
+# under `compiler/cli` and `compiler/emit`, their tests and comments left out;
+# which modules hand clang their words is read from what each does, the calls
+# that reach clang, never from their names (`cli/clang_reach.hero`, defect
+# 3204: until then a module was read only where it held `"clang"` or `mode:
+# ["-`, and `cli/static_ask.hero`'s `-Wstatic-in-inline` was read by no test).
 test "every word a module hands clang is on the line the edits are asked of (defect 2355)"
     files: [str] @= process.files_under("compiler/cli").must()
 
@@ -209,88 +209,6 @@ test "every word a module hands clang is on the line the edits are asked of (def
     # `order_trial.compiled` and holds neither needle, and is read.
     witness = "compiler/cli/static_ask.hero"
     assert !clang_reach.runs_clang(codes[witness].must()) && !read[witness].is_err()
-
-# The words a module writes that `written` takes from their writers, and
-# those no job carries: the question itself, a
-# search flag whose value is the build's (`-I`, `-F`, `-L`, `-l`, `-o`, the
-# level's own list), another program's words (git, `uname`,
-# `xcode-select`), a file's suffix, a word clang prints on its own line
-# rather than reads (`-fdepfile-entry=`, and `-fsanitize-system-ignorelist=`,
-# which `cli/package_reads.hero` reads since defect 2351 and this test met at
-# batch 25's merge, and `-syslibroot` and `--sysroot=`, the words of a link
-# job's answer to `-###` before the folder it reads the platform's libraries
-# under, which `cli/root_named.hero` reads since defect 2921), the two flags
-# `cli/root_named.hero` writes into the edits of `CCC_OVERRIDE_OPTIONS` it
-# gives a clang, never on a job's line, to take a job's SDK off it or put a
-# stand-in in its place (`-isysroot` and `--sysroot`, defect 2922), a prefix
-# a module tests a word against, and a word one
-# takes off a line with the word after it (`-framework`, which
-# `cli/supplied_probe.hero` leaves off the platform's probe, panel 239);
-# and `-print-prog-name=`, a question clang answers with no job, as `-###`
-# is, which `cli/archiver.hero` asks for the tool beside it (feature 2295);
-# and `-dumpmachine`, a question clang answers with no job, which
-# `cli/doctor.hero` asks for the target its archiver row reads, in the folder
-# its probes write in (defect 2485, feature 2295); and `-Wl,` with
-# `--error-limit=0`, the prefix and the flag a lone link and a link run again
-# join into one word (`cli/link_folds.hero`'s `LIFTS`, defect 2501), each word
-# they make listed whole in `WORDS` (defect 2510's lane, 2026-11-13); and a
-# warning group a module writes into its unit's text, `#pragma clang
-# diagnostic warning`, which no job's line carries and no edit of the line
-# reaches: `cli/static_ask.hero`'s `-Wpre-c2y-compat` and
-# `cli/static_defined.hero`'s `-Wignored-attributes`; and `-notes`, the
-# suffix of the folder `cli/value_ask.hero`'s concurrent probes write their
-# notes in, which its record `value_run.Unit` handing words made defect
-# 3204's walk read: the three words of the modules that walk reads beyond
-# the two needles that no list held (2026-12-09).
-constant NOT_WORDS: [str]
-    [
-        "-object-file-name="
-        "-gno-codeview-command-line"
-        "-mno-incremental-linker-compatible"
-        "-fno-sanitize=all"
-        "-fsanitize="
-        "-fsanitize-trap="
-        "-fno-wrapv"
-        "-"
-        "-###"
-        "--"
-        "--add"
-        "--cacheinfo"
-        "--version"
-        "-C"
-        "-I"
-        "-F"
-        "-L"
-        "-l"
-        "-o"
-        "-W"
-        "-Wgnu-folding-constant"
-        "-Wshift-sign-overflow"
-        "-a"
-        "-f"
-        "-m"
-        "-p"
-        "-q"
-        "-s"
-        "-blob.txt"
-        "-git-answer.txt"
-        "-git-head.txt"
-        "-git-said.txt"
-        "-fdepfile-entry="
-        "-fsanitize-system-ignorelist="
-        "-syslibroot"
-        "--sysroot="
-        "-isysroot"
-        "--sysroot"
-        "-framework"
-        "-print-prog-name="
-        "-dumpmachine"
-        "-Wl,"
-        "--error-limit=0"
-        "-Wpre-c2y-compat"
-        "-Wignored-attributes"
-        "-notes"
-    ]
 
 # `swiftc`'s line and `xcrun`'s `--find`, which `cli/layer_swift.hero` writes
 # for the layer's members in Swift, and the two suffixes of the files it
@@ -341,7 +259,7 @@ function swift_word(path: str, code: str, word: str) -> bool
     return false
 
 function listed(word: str) -> bool
-    for one in NOT_WORDS
+    for one in clang_not_words.NOT_WORDS
         if one == word
             return true
 

@@ -18,9 +18,9 @@
 # `compiler/emit` the two needles read, 107 this walk reads,
 # `static_ask` and `static_defined` among the 34 more, and of their flag
 # literals three no list held, two a `#pragma`'s warning group and one a
-# folder's suffix (`clang_jobs.NOT_WORDS`), beside `clang_jobs.hero`'s own
-# `SWIFT_WORDS`; this module's test ran red on the third, which the script
-# had missed by reading a function's name alone.
+# folder's suffix (`clang_not_words.NOT_WORDS` since 2026-12-11), beside
+# `clang_jobs.hero`'s own `SWIFT_WORDS`; this module's test ran red on the
+# third, which the script had missed by reading a function's name alone.
 #
 # **What it reads too much, said**: a call handing `words:` to a function of
 # a module that is read but that runs no clang with them, and a `words:`
