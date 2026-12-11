@@ -74,11 +74,18 @@ static volatile sig_atomic_t hero_runtime_spoke = 0;
  * caller has written by then (panel 253's R5, `parts/calls.c`). */
 static void hero_calls_tell(void);
 
-static _Noreturn void hero_abort(void) {
-    hero_calls_tell();
+/* The end of every stop once its report is out: `hero_abort`'s, after the
+ * calls, and the one Windows' vectored handler takes, which tells no calls and
+ * so enters no walk (`parts/stack.c`, `hero_stack_veh_abort`; defect 3252). */
+static _Noreturn void hero_abort_said(void) {
     hero_runtime_spoke = 1;
     signal(SIGABRT, SIG_DFL);
     abort();
+}
+
+static _Noreturn void hero_abort(void) {
+    hero_calls_tell();
+    hero_abort_said();
 }
 
 /* STDOUT IS FLUSHED BEFORE A REPORT ONLY WHERE ITS LOCK CAN BE HAD (panel 251's
