@@ -194,12 +194,16 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
     )
     compilers = named_folders.of_compiler(under, pkgconfigs: pkgconfigs)
 
+    # Every row as the search's folders spell it (defect 3251): clang writes
+    # an embed's target whole beside folders named relative, and the verdict
+    # must not hang on how the program was named.
+    paths = stand_in.placed(paths: got.must().paths, named: named, others: others)
     found: [stand_in.Shadow] @= []
 
     if tree
         found @ shadowed_tree.shadows(
             said: got.must().said,
-            paths: got.must().paths,
+            paths: paths,
             search: shadowed_tree.Search(
                 groups: groups,
                 named: named,
@@ -208,7 +212,7 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
             )
         )
     else
-        found @ stand_in.shadows(paths: got.must().paths, named: named, others: others)
+        found @ stand_in.shadows(paths: paths, named: named, others: others)
 
     for one in found
         runtime = process.path_exists(t.runtime + "/" + one.named)

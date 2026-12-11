@@ -65,6 +65,7 @@
 # a case, and it was skipped by name on Windows, which has no `env`.
 
 use apply_tree
+use freed_bytes
 use shell
 use strings
 use variables_probe
@@ -247,14 +248,37 @@ function ran(scratch: str, program: str, words: [str], dir: str, s: Setting, roo
 # **The words that start a case's compiler in a folder of its copy `at`**:
 # the compiler and the copy's paths written whole, since a word the compiler
 # reads is read in the folder it starts in, where the runtime reads the
-# program path itself in this process's folder (`hero_run_dir`).
+# program path itself in this process's folder (`hero_run_dir`). A line `env`
+# starts, as the sanitised legs' are (`freed_bytes.filled`), names the
+# compiler after `env`'s `NAME=value` words (`program_word`): `env` is found
+# on the search path from any folder and stays as written, and the compiler
+# after it is written whole. Until defect 3251 no case with a `directory`
+# reached those legs, and its first wrote `env` whole, a file no folder holds.
 function folder_line(words: [str], at: str, root: str) -> [str]
-    out: [str] @= [whole(root: root, path: words[0])]
+    program = program_word(words)
+    out: [str] @= []
+    i: i64 @= 0
 
-    for word in words.slice(from: 1, to: words.len())
-        out @ out.push(swapped(text: word, old: unwhole(root: root, path: at), new: at))
+    while i < words.len()
+        if i == program
+            out @ out.push(whole(root: root, path: words[i]))
+        else
+            out @ out.push(swapped(text: words[i], old: unwhole(root: root, path: at), new: at))
+        i @ i + 1
 
     return out
+
+# Which of `words` names the program the line starts: the first, or, where
+# the first is `env`, the first after its `NAME=value` words.
+function program_word(words: [str]) -> i64
+    if words.len() == 0 || strings.base_name(words[0]) != "env"
+        return 0
+    i: i64 @= 1
+
+    while i < words.len() && strings.contains(s: words[i], substr: "=")
+        i @ i + 1
+
+    return i
 
 # Every variable the case `s` sets, as its run is given it (`given_value`), in
 # the order the case wrote them, so a name written twice takes its later
@@ -443,6 +467,14 @@ test "a variable clang reads is given to the case's run alone, and a directory i
     moved = Setting(environment: ["C_INCLUDE_PATH=:"], links: [], directory: "here")
     assert started_in_folder(moved) && skip_here(moved) == ""
     assert folder_line(words, at: "/r/build/h-1/set/x.case", root: "/r") == ["/r/heroes-next", "build", "/r/build/h-1/set/x.case/main.hero"]
+
+    # The sanitised legs' line, `env` and its fill before the compiler
+    # (defect 3251): `env` stays as written, found on the search path, and
+    # the compiler after it is written whole.
+    sanitised = freed_bytes.filled(["./heroes-next", "run", "build/h-1/set/x.case/main.hero", "--sanitize"])
+    assert program_word(sanitised) == 2 && program_word(words) == 0 && program_word(["/usr/bin/env", "A=1", "B=2", "p"]) == 3
+    moved_line = folder_line(sanitised, at: "/r/build/h-1/set/x.case", root: "/r")
+    assert moved_line == ["env", sanitised[1], "/r/heroes-next", "run", "/r/build/h-1/set/x.case/main.hero", "--sanitize"]
     assert inside("here") && inside("a/b") && !inside("../up") && !inside("/abs") && !inside("a/../..")
     assert whole(root: "/r", path: "/abs") == "/abs" && unwhole(root: "/r", path: "/r/b/c") == "b/c"
 
