@@ -1,4 +1,4 @@
-!called: relay.into_inner
-!called: main.main
+!called from: <relay>/relay.hero:7, in relay.into_inner
+!called from: main.hero:10, in main.main
 !at: <inner>/deep.hero:6:12
 !panic: array index out of range

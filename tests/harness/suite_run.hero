@@ -290,15 +290,17 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
 
     # Each run is held to its level's words: a case may say other words at
     # `-O2`, where clang folds a function the `-O0` build keeps apart
-    # (`expectation.for_level`, defect d-lane-pin2870-1).
-    if judged(@r, item: item, level: "-O0", want: expectation.for_level(want, optimised: false), said: at_o0)
+    # (`expectation.for_level`, defect d-lane-pin2870-1). And to the wheres
+    # its calls are told from only where `heroes run` resolved them, the
+    # binary run alone telling addresses (`expectation.for_run`, defect 3250).
+    if judged(@r, item: item, level: "-O0", want: expectation.for_run(expectation.for_level(want, optimised: false), lines: false), said: at_o0)
         return false
 
     if guard_malloc_failed(@r, scratch: scratch, item: item, want: want, binary: binary)
         return false
     at_o2 = compiled(scratch: scratch, by: by, words: [compiler, "run", item.source])
 
-    if judged(@r, item: item, level: "-O2", want: expectation.for_level(want, optimised: true), said: at_o2)
+    if judged(@r, item: item, level: "-O2", want: expectation.for_run(expectation.for_level(want, optimised: true), lines: true), said: at_o2)
         return false
 
     # **The sanitiser at both levels** (defect 390): `run --sanitize` builds at
@@ -405,7 +407,12 @@ function tested_failed(@r: report.Report, scratch: str, compiler: str, item: cas
 
     match owed
         .ok want =>
-            wrong = expectation.unmet(want, out: said.must().out, err: said.must().err, code: said.must().code)
+            wrong = expectation.unmet(
+                expectation.for_run(want, lines: true),
+                out: said.must().out,
+                err: said.must().err,
+                code: said.must().code
+            )
 
             if wrong.is_err()
                 return false
@@ -453,7 +460,7 @@ function tested_of(item: cases.Case) -> expectation.Expectation?
 # Answers whether it FAILED, the failure recorded.
 function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, want: expectation.Expectation, flags: [str], by: Starter) -> bool
     level = flags.join(" ")
-    held = expectation.for_level(want, optimised: !listed(names: flags, name: "-O0"))
+    held = expectation.for_run(expectation.for_level(want, optimised: !listed(names: flags, name: "-O0")), lines: true)
     words: [str] @= [compiler, "run", item.source]
 
     for flag in flags
@@ -533,7 +540,7 @@ function guard_malloc_failed(@r: report.Report, scratch: str, item: cases.Case, 
         )
         return true
     wrong = expectation.unmet(
-        expectation.for_level(want, optimised: false),
+        expectation.for_run(expectation.for_level(want, optimised: false), lines: false),
         out: said.must().out,
         err: said.must().err,
         code: said.must().code

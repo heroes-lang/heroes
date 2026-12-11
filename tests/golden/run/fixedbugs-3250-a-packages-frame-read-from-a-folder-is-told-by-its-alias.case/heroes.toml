@@ -1,0 +1,4 @@
+# The package of defect 3250's case, read from the folder `slots` beside it.
+
+[dependencies.slots]
+path = "slots"

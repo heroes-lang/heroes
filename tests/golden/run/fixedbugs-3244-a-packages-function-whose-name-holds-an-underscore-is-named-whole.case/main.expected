@@ -1,4 +1,4 @@
-!called: slot.read_via
-!called: main.main
+!called from: <slots>/slot.hero:21, in slot.read_via
+!called from: main.hero:17, in main.main
 !at: <slots>/slot.hero:15:12
 !panic: a dead C handle reached the argument `s` of `slot_value`: a call marked `consumes` or `transfers` ended this handle's life and emptied the binding, field or element it was read from, so the program is using a handle after giving it back. Give a handle back once, after its last use; a handle that must outlive one release holds a reference, which `retains` says
