@@ -339,6 +339,20 @@ preempted** (*"switched from the handler 0"*, every run), so its *"40 of 40"* is
 compiler-engineer read lie inside the program's own call of `swapcontext` or `setcontext`, none of which is on Linux's
 async-signal-safe list (the historian, § 8.2, verified for `signal-safety(7)`; POSIX 2008's own page unread).
 
+**Corrected 2026-12-11** (task 3018, by the author's answer *5a* of that day, with no sitting): *it refuses no
+correct program measured* counted the critic's mode 4 as a correct program. This sitting's blind reading found it
+ending at `gt_run`'s return in about one run in four on push 6's tree (`624d49c24`, at `-O0` 8 of 33 runs aborted:
+the task's count, not re-run here), its handlers leaving by `swapcontext` and two of them never resumed, the abort
+saying the handler *had not been seen to switch back or to end*. Spec § 13 (line 438 of `spec/heroes-spec.md` at
+`559637217`, its words quoted below entered at `ec8af32bf`, 2026-11-29, by `git log -S`, an ancestor of `624d49c24`
+and changed by no commit since) lets a handler of C's end only by returning or by a
+`longjmp`, `siglongjmp` or `_longjmp` back into the call its signal interrupted; one C leaves by a `swapcontext` has
+not ended, *"and so may a call of C's returning into the program on that thread before the handler ends, as it
+returns"* abort, saying so. **So mode 4 is no program § 13 promises**, its aborts are the stop § 13 names, and it is
+evidence neither for nor against R1: the sentence above holds of the correct programs measured, mode 4 not being one
+of them. Unrun, by the same answer: the rate per build on `de57f9129` and today's tree, the bisect between them, and
+runs keeping the output of step 199j's two sanitised stops.
+
 **R2, the sentence lands once its gap is repaired.** *"aborts ... saying so"* is a promise, and **on Linux arm64 at
 `-O0` one run of `gt.hero` mode 0 in ten ended `exit 135` (Bus error) with nothing said** (the critic, `linux2-runs.txt`,
 on `de57f9129`, which held 214a: whether it happens on today's `main` is unrun, and where the signal landed in that run
