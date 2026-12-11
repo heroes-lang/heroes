@@ -374,15 +374,22 @@ function plain() -> Starter
 # asks, what it printed written back as the case's own (`case_setting.ran`),
 # or plainly where it asks nothing.
 function compiled(scratch: str, by: Starter, words: [str]) -> shell.Run?
+    return compiled_given(scratch: scratch, by: by, words: words, given: [])
+
+# `compiled`, the run given `given` at its spawn as well, after the case's own
+# variables, so a name both give takes `given`'s value, as the `env` word the
+# sanitised legs wrote before the compiler gave it until defect 3257.
+function compiled_given(scratch: str, by: Starter, words: [str], given: [shell.Variable]) -> shell.Run?
     if !case_setting.asks(by.setting)
-        return shell.run(scratch: scratch, program: words[0], words: words)
+        return shell.run_given(scratch: scratch, program: words[0], words: words, given: given)
     return case_setting.ran(
         scratch: scratch,
         program: words[0],
         words: words,
         dir: by.dir,
         s: by.setting,
-        root: by.root
+        root: by.root,
+        given: given
     )
 
 # **`heroes test` where the case holds tests** (defect 560, 2026-10-10):
@@ -464,21 +471,29 @@ function tested_of(item: cases.Case) -> expectation.Expectation?
                 return fail(code: "none", msg: "no .tested beside " + item.expected)
             return fail(code: "unreadable", msg: "cannot read " + path)
 
+# The run of one sanitised configuration, `run <case> <flags>`, the fill
+# given at its spawn, so the status its judges read is the program's own,
+# which `heroes run` hands on. Until defect 3257 (2026-12-11) the fill went in
+# an `env` word before the compiler, and on the Windows box that `env` is
+# Git's, which exits with its own translation of the program's status: the
+# runtime's stop, 0xC0000409, read 127 there (`freed_bytes.hero`).
+function sanitised_run(scratch: str, compiler: str, item: cases.Case, flags: [str], by: Starter) -> shell.Run?
+    words: [str] @= [compiler, "run", item.source]
+
+    for flag in flags
+        words @ words.push(flag)
+
+    return compiled_given(scratch: scratch, by: by, words: words, given: [freed_bytes.fill()])
+
 # One sanitised configuration, `run <case> <flags>` with the fill handed to
-# the program (`freed_bytes.filled`, defect 321): what ASan frees is
+# the program (`freed_bytes.fill`, defect 321): what ASan frees is
 # overwritten, so a C library reading freed bytes reads the fill and the
 # program's answer moves, where ASan alone keeps them and says nothing.
 # Answers whether it FAILED, the failure recorded.
 function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, want: expectation.Expectation, flags: [str], by: Starter) -> bool
     level = flags.join(" ")
     held = expectation.for_run(expectation.for_level(want, optimised: !listed(names: flags, name: "-O0")), lines: true)
-    words: [str] @= [compiler, "run", item.source]
-
-    for flag in flags
-        words @ words.push(flag)
-
-    words @ freed_bytes.filled(words)
-    sanitised = compiled(scratch: scratch, by: by, words: words)
+    sanitised = sanitised_run(scratch: scratch, compiler: compiler, item: item, flags: flags, by: by)
 
     if sanitised.is_err()
         report.keep_failure(
@@ -608,6 +623,43 @@ test "fixedbugs: a program that writes bytes that are not UTF-8 is told as one t
     assert strings.has_prefix(s: got.failures[0], prefix: "FAIL run/latin at -O0\n")
     assert strings.contains(s: got.failures[0], substr: "ran and exited 0, and what it wrote is not UTF-8")
     assert strings.contains(s: got.failures[0], substr: "on stdout 1 byte is not, in `c<0xE9>`")
+    assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT 3257 (2026-12-11): the sanitised legs handed ASan's fill through
+# an `env` word before the compiler, and on the Windows box that `env` is
+# Git's, which ends with its own translation of the program's status, so the
+# runtime's stop read 127 there where the program ended at 0xC0000409. The
+# leg's run is asked here as `sanitised_failed` asks it: a program whose C
+# prints the `ASAN_OPTIONS` it was given and whose Heroes then overflows,
+# the runtime's own stop. The fill must reach it, and the status must be the
+# one the same run ends at with nothing in front of the compiler. On POSIX
+# `env` replaces itself with the program, so this Mac reads the same status
+# either way; the box is where the old route reads red.
+test "fixedbugs: a sanitised leg's run is given the fill and ends at the program's own status (defect 3257)"
+    scratch = shell.own_scratch()
+    tree = scratch + "/run-3257"
+    assert !shell.remove_tree(tree).is_err()
+    assert !shell.mkdir_all(tree).is_err()
+    header = "#include <stdio.h>\n#include <stdlib.h>\nstatic inline void w3257_told(void) { const char *v = getenv(\"ASAN_OPTIONS\"); printf(\"%s\\n\", v ? v : \"(unset)\"); fflush(stdout); }\n"
+    assert !write_file(path: tree + "/w3257.h", text: header).is_err()
+    source = tree + "/stops.hero"
+    program = "extern \"w3257.h\"\n    function w3257_told()\n\nfunction main()\n    w3257_told()\n    n: i64 @= 9223372036854775800\n\n    while true\n        n @ n + 1\n"
+    assert !write_file(path: source, text: program).is_err()
+    compiler = shell.some_compiler().must()
+    own = shell.run(scratch: scratch, program: compiler, words: [compiler, "run", source, "--sanitize", "-O0"]).must()
+    assert own.code == 134 || own.code == 0xc0000409
+    assert strings.contains(s: own.err, substr: "panic: integer overflow")
+    item = cases.Case(source: source, expected: "", name: "stops")
+    ran = sanitised_run(
+        scratch: scratch,
+        compiler: compiler,
+        item: item,
+        flags: ["--sanitize", "-O0"],
+        by: plain()
+    ).must()
+    assert strings.contains(s: ran.out, substr: freed_bytes.FILL)
+    assert ran.code == own.code
+    assert strings.contains(s: ran.err, substr: "panic: integer overflow")
     assert !shell.remove_tree(scratch).is_err()
 
 # DEFECT 2287 (2026-11-07): four threads that ran out of their stacks at once
@@ -870,6 +922,16 @@ test "the run form starts a case folder's compiler as its setting asks, a folder
     said = compiled(scratch: scratch, by: by, words: [probe, "PKG_CONFIG_PATH", "PKG_CONFIG_LIBDIR"]).must()
     separator = case_setting.separator(shell.exe_suffix() == ".exe")
     assert said.code == 0 && strings.has_suffix(s: said.out, suffix: "\nPKG_CONFIG_PATH [" + dir + "/pa" + separator + dir + "/pb]\nPKG_CONFIG_LIBDIR [" + dir + "/pc]\n")
+
+    # A sanitised leg's fill is given after the case's own variables
+    # (defect 3257), so the run holds both.
+    filled = compiled_given(
+        scratch: scratch,
+        by: by,
+        words: [probe, "PKG_CONFIG_LIBDIR", "ASAN_OPTIONS"],
+        given: [freed_bytes.fill()]
+    ).must()
+    assert filled.code == 0 && strings.has_suffix(s: filled.out, suffix: "\nPKG_CONFIG_LIBDIR [" + dir + "/pc]\nASAN_OPTIONS [" + freed_bytes.FILL + "]\n")
     one = starter_of(scratch: scratch, item: cases.Case(source: scratch + "/y.hero", expected: "", name: "y")).must()
     assert !case_setting.asks(one.setting) && one.root == ""
     exe = shell.exe_suffix()

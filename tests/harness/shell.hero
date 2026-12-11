@@ -216,6 +216,21 @@ function run_limited(scratch: str, program: str, words: [str], bytes: i64) -> Ru
 # a bound it cannot keep, so a grader on Windows stops before a model's
 # program runs unbounded.
 function run_bounded(scratch: str, program: str, words: [str], seconds: i64, bytes: i64, stdin_path: str) -> Run?
+    return run_bounded_given(
+        scratch: scratch,
+        program: program,
+        words: words,
+        seconds: seconds,
+        bytes: bytes,
+        stdin_path: stdin_path,
+        given: []
+    )
+
+# `run_bounded`, the child given `given` as well (`run_given`): how the
+# generated programs' sanitised binary is handed ASan's fills, at the spawn
+# rather than through an `env` word, whose status on Windows is Git's `env`
+# translating the program's (defect 3257).
+function run_bounded_given(scratch: str, program: str, words: [str], seconds: i64, bytes: i64, stdin_path: str, given: [Variable]) -> Run?
     if seconds <= 0
         return fail(
             code: "unbounded",
@@ -235,7 +250,7 @@ function run_bounded(scratch: str, program: str, words: [str], seconds: i64, byt
         )
 
     return insisted(
-        ran: spawned(scratch: scratch, program: program, words: words, in_path: stdin_path, write_limit: bytes, seconds: seconds, given: [], folder: "")?,
+        ran: spawned(scratch: scratch, program: program, words: words, in_path: stdin_path, write_limit: bytes, seconds: seconds, given: given, folder: "")?,
         program: program
     )
 
