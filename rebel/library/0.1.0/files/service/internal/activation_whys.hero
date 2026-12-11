@@ -549,15 +549,38 @@ function cut_on_thread(c: Cut) -> bool
     room: [u8] @= hero_activation.room(4)
     return hero_activation.receive(c.path, within_ms: 10000, @room) == -1 && made(hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT)
 
-# A datagram of 16 bytes sent to a thread's socket of 4 bytes' room.
+# A datagram of 16 bytes sent to a thread's socket of 4 bytes' room; a thread
+# that did not start is never waited for, and fails the reason.
 function cut(path: str) -> bool
-    t = spawn(cut_on_thread, Cut(path: path)).must()
-    data: [u8] @= hero_activation.room(16)
-    sent_whole = hero_activation.sent_once_bound(path, @data) == 0
-    return t.wait() && sent_whole
+    match spawn(cut_on_thread, Cut(path: path))
+        .err e => return stepped(
+            false,
+            why: hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT,
+            what: f"its receiving thread did not start: {e.msg}"
+        )
+        .ok t =>
+            data: [u8] @= hero_activation.room(16)
+            sent_whole = hero_activation.sent_once_bound(path, @data) == 0
+            return t.wait() && sent_whole
+
+# Whether a step the walk of `why` took in its folder, a shape made, a
+# listener closed or a permission given back, was taken; where it was not,
+# the reason's walk fails with a printed line, never an abort, which would
+# leave the folder behind.
+#
+# - `taken`: whether the step was taken.
+# - `why`: the reason walked.
+# - `what`: the step not taken, in words that follow the reason's number.
+function stepped(taken: bool, why: i64, what: str) -> bool
+    if taken
+        return true
+    print(f"reason {why}: {what}")
+    return false
 
 # Whether the reason `why`, one the walk makes on this machine, is made in a
-# folder of its own: the path each reason stands at, built and asked.
+# folder of its own: the path each reason stands at, built and asked. Every
+# shape is an answer, a reason whose shape was not made is not asked, and a
+# listener that did not open is never used.
 function made_in(folder: str, why: i64) -> bool
     if why == hero_activation.HERO_ACTIVATION_WHY_NOTICE_LONG
         return sent(name: folder + "/none", count: 5000, why: why)
@@ -575,78 +598,92 @@ function made_in(folder: str, why: i64) -> bool
         return sent(name: folder + "/none", count: 8, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_THROUGH_FILE
-        write_file(path: folder + "/file", text: "x").must()
-        return sent(name: folder + "/file/x", count: 8, why: why)
+        file = !write_file(path: folder + "/file", text: "x").is_err()
+        return stepped(file, why: why, what: "its file was not made") && sent(name: folder + "/file/x", count: 8, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_LOOPS
-        fs.symlink(target: "loop2", name: folder + "/loop1").must()
-        fs.symlink(target: "loop1", name: folder + "/loop2").must()
-        return sent(name: folder + "/loop1", count: 8, why: why)
+        first = !fs.symlink(target: "loop2", name: folder + "/loop1").is_err()
+        loop = first && !fs.symlink(target: "loop1", name: folder + "/loop2").is_err()
+        return stepped(loop, why: why, what: "its links that loop were not made") && sent(name: folder + "/loop1", count: 8, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_NAME_LONG
-        fs.symlink(target: "n".repeat(300), name: folder + "/long").must()
-        return sent(name: folder + "/long", count: 8, why: why)
+        link = !fs.symlink(target: "n".repeat(300), name: folder + "/long").is_err()
+        return stepped(link, why: why, what: "its link was not made") && sent(name: folder + "/long", count: 8, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_DENIED
-        fs.make_dir_with(folder + "/shut", permission: 0).must()
-        every = sent(name: folder + "/shut/x", count: 8, why: why)
-        fs.set_permission(folder + "/shut", permission: 0o700).must()
-        return every
+        shut = !fs.make_dir_with(folder + "/shut", permission: 0).is_err()
+        every = stepped(shut, why: why, what: "its folder of mode 0 was not made") && sent(name: folder + "/shut/x", count: 8, why: why)
+
+        # Given back before the walk removes the folder, asked even where the
+        # making failed, and its answer read where it did not.
+        back = !fs.set_permission(folder + "/shut", permission: 0o700).is_err()
+        return stepped(!shut || back, why: why, what: "its folder of mode 0 was not given 0o700 back") && every
 
     if why == hero_activation.HERO_ACTIVATION_WHY_CLOSED
         # A listener's socket file moved away from it, and the listener
         # closed: the file stays, and nothing holds it.
-        gone @= ipc.listen(folder + "/was", permission: 0o600).must()
-        fs.rename(from: folder + "/was", to: folder + "/stale").must()
-        ipc.close_listener(@gone).must()
-        return sent(name: folder + "/stale", count: 8, why: why)
+        match ipc.listen(folder + "/was", permission: 0o600)
+            .err e => return stepped(false, why: why, what: f"its listener did not open: {e.msg}")
+            .ok listening =>
+                gone @= listening
+                renamed = !fs.rename(from: folder + "/was", to: folder + "/stale").is_err()
+                released = !ipc.close_listener(@gone).is_err()
+                moved = stepped(renamed, why: why, what: "its socket file was not moved")
+                closed = stepped(released, why: why, what: "its listener was not closed")
+                return moved && closed && sent(name: folder + "/stale", count: 8, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_STREAM
-        l @= ipc.listen(folder + "/stream", permission: 0o600).must()
-        every = sent(name: folder + "/stream", count: 8, why: why)
-        ipc.close_listener(@l).must()
-        return every
+        match ipc.listen(folder + "/stream", permission: 0o600)
+            .err e => return stepped(false, why: why, what: f"its listener did not open: {e.msg}")
+            .ok listening =>
+                l @= listening
+                every = sent(name: folder + "/stream", count: 8, why: why)
+                released = !ipc.close_listener(@l).is_err()
+                return stepped(released, why: why, what: "its listener was not closed") && every
 
     # Above Darwin's 2,048 bytes and within a notice's 4,096.
     if why == hero_activation.HERO_ACTIVATION_WHY_TOO_LONG
         return sent(name: folder + "/none", count: 3000, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_PATH_FOLDER
-        fs.make_dir(folder + "/dir").must()
-        return sent(name: folder + "/dir", count: 8, why: why)
+        dir = !fs.make_dir(folder + "/dir").is_err()
+        return stepped(dir, why: why, what: "its folder was not made") && sent(name: folder + "/dir", count: 8, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
-        write_file(path: folder + "/plain", text: "x").must()
-        return sent(name: folder + "/plain", count: 8, why: why)
+        plain = !write_file(path: folder + "/plain", text: "x").is_err()
+        return stepped(plain, why: why, what: "its file was not made") && sent(name: folder + "/plain", count: 8, why: why)
     return made_receiving(folder: folder, why: why)
 
-# The receiving half's reasons, and the variables' and launchd's.
+# The receiving half's reasons, and the variables' and launchd's, each shape
+# an answer as in `made_in`.
 function made_receiving(folder: str, why: i64) -> bool
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_TAKEN
-        write_file(path: folder + "/taken", text: "x").must()
-        return received(path: folder + "/taken", within_ms: 0, why: why)
+        file = !write_file(path: folder + "/taken", text: "x").is_err()
+        return stepped(file, why: why, what: "its file was not made") && received(path: folder + "/taken", within_ms: 0, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_NO_FOLDER
         return received(path: folder + "/none/x", within_ms: 0, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_THROUGH_FILE
-        write_file(path: folder + "/file", text: "x").must()
-        return received(path: folder + "/file/x", within_ms: 0, why: why)
+        file = !write_file(path: folder + "/file", text: "x").is_err()
+        return stepped(file, why: why, what: "its file was not made") && received(path: folder + "/file/x", within_ms: 0, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_LOOPS
-        fs.symlink(target: "loop2", name: folder + "/loop1").must()
-        fs.symlink(target: "loop1", name: folder + "/loop2").must()
-        return received(path: folder + "/loop1/x", within_ms: 0, why: why)
+        first = !fs.symlink(target: "loop2", name: folder + "/loop1").is_err()
+        loop = first && !fs.symlink(target: "loop1", name: folder + "/loop2").is_err()
+        return stepped(loop, why: why, what: "its links that loop were not made") && received(path: folder + "/loop1/x", within_ms: 0, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_NAME_LONG
-        fs.symlink(target: "n".repeat(300), name: folder + "/long").must()
-        return received(path: folder + "/long/x", within_ms: 0, why: why)
+        link = !fs.symlink(target: "n".repeat(300), name: folder + "/long").is_err()
+        return stepped(link, why: why, what: "its link was not made") && received(path: folder + "/long/x", within_ms: 0, why: why)
 
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_DENIED
-        fs.make_dir_with(folder + "/shut", permission: 0).must()
-        every = received(path: folder + "/shut/x", within_ms: 0, why: why)
-        fs.set_permission(folder + "/shut", permission: 0o700).must()
-        return every
+        shut = !fs.make_dir_with(folder + "/shut", permission: 0).is_err()
+        every = stepped(shut, why: why, what: "its folder of mode 0 was not made") && received(path: folder + "/shut/x", within_ms: 0, why: why)
+
+        # Given back before the walk removes the folder, as in `made_in`.
+        back = !fs.set_permission(folder + "/shut", permission: 0o700).is_err()
+        return stepped(!shut || back, why: why, what: "its folder of mode 0 was not given 0o700 back") && every
 
     # Darwin's root is a read-only volume of its own.
     if why == hero_activation.HERO_ACTIVATION_WHY_BIND_READ_ONLY
@@ -716,7 +753,10 @@ function makes() -> [i64]
     return out
 
 # Whether `why` is walked: made where this machine makes it, and fed to the
-# classifier always.
+# classifier always. The reason's folder is removed whatever its walk found,
+# then the answer read (defects 3120 and 3127's shape): nothing between the
+# folder's making and its removal asserts, so a reason that fails leaves no
+# folder behind.
 function walked(why: i64) -> bool
     if !fed(why)
         return false
@@ -725,8 +765,11 @@ function walked(why: i64) -> bool
         return true
     folder = fs.make_temp_dir(dir: "", pattern: "hero-activation-why-*").must()
     every = made_in(folder: folder, why: why)
-    fs.remove_all(folder).must()
-    return every
+    gone = !fs.remove_all(folder).is_err()
+
+    if !gone
+        print(f"reason {why}: its folder {folder} was not removed")
+    return every && gone
 
 # Whether every row of the table this platform holds is walked, each reason
 # once, and the table holds every reason owed here and no other.
