@@ -607,6 +607,14 @@ typedef struct hero_ui_gtk_functions {
     const void *(*clipboard_read_value_finish)(void *clipboard, void *result, hero_ui_gerror **error);
     void (*clipboard_read_texture_async)(void *clipboard, void *cancellable, hero_ui_gtk_ready callback, void *data);
     void *(*clipboard_read_texture_finish)(void *clipboard, void *result, hero_ui_gerror **error);
+    void *(*clipboard_get_formats)(void *clipboard);
+    void *(*content_formats_builder_new)(void);
+    void (*content_formats_builder_add_gtype)(void *builder, size_t type);
+    void *(*content_formats_builder_free_to_formats)(void *builder);
+    void *(*content_formats_union_deserialize_mime_types)(void *formats);
+    int (*content_formats_match)(const void *first, const void *second);
+    void (*content_formats_unref)(void *formats);
+    size_t (*texture_get_type)(void);
     size_t (*file_list_get_type)(void);
     void *(*file_list_get_files)(void *list);
     void (*slist_free)(void *list);
@@ -1147,6 +1155,14 @@ static void hero_ui_gtk_load(void) {
     HERO_UI_GTK_NEED(clipboard_read_value_finish, "gdk_clipboard_read_value_finish");
     HERO_UI_GTK_NEED(clipboard_read_texture_async, "gdk_clipboard_read_texture_async");
     HERO_UI_GTK_NEED(clipboard_read_texture_finish, "gdk_clipboard_read_texture_finish");
+    HERO_UI_GTK_NEED(clipboard_get_formats, "gdk_clipboard_get_formats");
+    HERO_UI_GTK_NEED(content_formats_builder_new, "gdk_content_formats_builder_new");
+    HERO_UI_GTK_NEED(content_formats_builder_add_gtype, "gdk_content_formats_builder_add_gtype");
+    HERO_UI_GTK_NEED(content_formats_builder_free_to_formats, "gdk_content_formats_builder_free_to_formats");
+    HERO_UI_GTK_NEED(content_formats_union_deserialize_mime_types, "gdk_content_formats_union_deserialize_mime_types");
+    HERO_UI_GTK_NEED(content_formats_match, "gdk_content_formats_match");
+    HERO_UI_GTK_NEED(content_formats_unref, "gdk_content_formats_unref");
+    HERO_UI_GTK_NEED(texture_get_type, "gdk_texture_get_type");
     HERO_UI_GTK_NEED(file_list_get_type, "gdk_file_list_get_type");
     HERO_UI_GTK_NEED(slist_free, "g_slist_free");
     HERO_UI_GTK_NEED(value_get_boxed, "g_value_get_boxed");
@@ -6441,10 +6457,46 @@ int64_t hero_ui_arm_clipboard_set(int64_t kind, const uint8_t *bytes, int64_t co
     return ok ? HERO_UI_OK : hero_ui_gtk_said_so(HERO_UI_OTHER, "GTK's clipboard refused what was put on it");
 }
 
+/* Whether `clipboard` holds a format GTK can read as `type`: the formats
+ * GTK's own read builds for it (the type, and every MIME type a deserializer
+ * makes it from) matched against the formats the clipboard says it holds,
+ * a GType or a MIME type in common, as `gdk_clipboard_read_value_async`
+ * matches them before it reads.
+ *
+ * A read is never started for a kind the clipboard does not hold, since GTK
+ * keeps that read's task (defect 3240): `gdk_clipboard_read_value_got_stream`
+ * returns the stream's error and never drops the reference
+ * `gdk_clipboard_read_value_internal` gave it, in each release read on
+ * 2026-12-11, 4.6.0, 4.12.0, 4.16.0, 4.18.6 and 4.20.0 (GTK's `main` drops
+ * it), so each such read left
+ * the task, its value and the cancellable it holds, 272 bytes, at the exit
+ * of a program under LeakSanitizer. What stays GTK's to leak, said: a read
+ * that fails after a format was matched, an owner that offers a format and
+ * then sends nothing, or one cancelled at its five seconds. */
+static bool hero_ui_gtk_clip_offers(void *clipboard, size_t type) {
+    void *held = hero_ui_gtk.clipboard_get_formats(clipboard);
+    void *builder = hero_ui_gtk.content_formats_builder_new();
+    void *wanted;
+    bool offers;
+
+    if (builder == NULL) {
+        return true;
+    }
+    hero_ui_gtk.content_formats_builder_add_gtype(builder, type);
+    wanted = hero_ui_gtk.content_formats_union_deserialize_mime_types(hero_ui_gtk.content_formats_builder_free_to_formats(builder));
+    if (wanted == NULL) {
+        return true;
+    }
+    offers = held != NULL && hero_ui_gtk.content_formats_match(held, wanted) != 0;
+    hero_ui_gtk.content_formats_unref(wanted);
+    return offers;
+}
+
 int64_t hero_ui_arm_clipboard_get(int64_t kind, int64_t *bytes, int64_t *width, int64_t *height) {
     void *clipboard = hero_ui_gtk_clipboard();
     void *cancel;
     hero_ui_gtk_read read = {0};
+    size_t type;
 
     *bytes = 0;
     if (clipboard == NULL) {
@@ -6452,6 +6504,12 @@ int64_t hero_ui_arm_clipboard_get(int64_t kind, int64_t *bytes, int64_t *width, 
     }
     if (kind == HERO_UI_CLIP_FILES && hero_ui_gtk.file_list_get_files == NULL) {
         return hero_ui_gtk_said_so(HERO_UI_UNSUPPORTED, "GTK 4.6 reads a clipboard's paths, and this GTK lacks gdk_file_list_get_files");
+    }
+    type = kind == HERO_UI_CLIP_TEXT ? (size_t)HERO_G_TYPE_STRING : kind == HERO_UI_CLIP_FILES ? hero_ui_gtk.file_list_get_type() : hero_ui_gtk.texture_get_type();
+    if (!hero_ui_gtk_clip_offers(clipboard, type)) {
+        /* What GTK's read answers for a kind not held (`NOT_SUPPORTED`, or
+         * `NOT_FOUND` from an empty clipboard), told without the read. */
+        return HERO_UI_NOT_FOUND;
     }
     cancel = hero_ui_gtk.cancellable_new();
     read.kind = kind;
