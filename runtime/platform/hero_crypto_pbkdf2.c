@@ -284,16 +284,12 @@ static bool hero_pbkdf2_arm_derive(int64_t digest, const unsigned char *password
  * ========================================================================== */
 #if !defined(_WIN32) && !defined(__APPLE__)
 
-/* The functions this arm calls, found once. */
-typedef struct hero_pbkdf2_openssl {
-    const void *(*EVP_sha1)(void);
-    const void *(*EVP_sha256)(void);
-    const void *(*EVP_sha384)(void);
-    const void *(*EVP_sha512)(void);
-    int (*PKCS5_PBKDF2_HMAC)(const char *password, int password_count, const unsigned char *salt, int salt_count, int iterations, const void *digest, int count, unsigned char *out);
-    unsigned long (*ERR_get_error)(void);
-    void (*ERR_error_string_n)(unsigned long error, char *buffer, size_t count);
-} hero_pbkdf2_openssl;
+/* The functions this arm calls, found once: `hero_crypto_pbkdf2_openssl.h`'s
+ * list, OpenSSL's types spelled as the pointers this arm never reads through,
+ * the list held to OpenSSL's own headers by
+ * `tests/runtime/hero_crypto_pbkdf2_openssl.c` (task 2593). */
+#define HERO_PBKDF2_MD void
+#include "hero_crypto_pbkdf2_openssl.h"
 
 /* The functions, found once by `hero_pbkdf2_load` under `hero_pbkdf2_once`,
  * and read only after it: whether they were all found. */
@@ -316,6 +312,7 @@ static bool hero_pbkdf2_find_function(void *library, const char *name, void *slo
 }
 
 #define HERO_PBKDF2_FIND(name) ok = ok && hero_pbkdf2_find_function(library, #name, &hero_pbkdf2_ssl.name, sizeof hero_pbkdf2_ssl.name)
+#define HERO_PBKDF2_FIND_ONE(function, returns, parameters) HERO_PBKDF2_FIND(function);
 
 static void hero_pbkdf2_load(void) {
     static const char *const names[] = { "libcrypto.so.3", "libcrypto.so.4" };
@@ -328,13 +325,7 @@ static void hero_pbkdf2_load(void) {
     if (library == NULL) {
         return;
     }
-    HERO_PBKDF2_FIND(EVP_sha1);
-    HERO_PBKDF2_FIND(EVP_sha256);
-    HERO_PBKDF2_FIND(EVP_sha384);
-    HERO_PBKDF2_FIND(EVP_sha512);
-    HERO_PBKDF2_FIND(PKCS5_PBKDF2_HMAC);
-    HERO_PBKDF2_FIND(ERR_get_error);
-    HERO_PBKDF2_FIND(ERR_error_string_n);
+    HERO_PBKDF2_FUNCTIONS(HERO_PBKDF2_FIND_ONE)
     hero_pbkdf2_ssl_found = ok;
 }
 
