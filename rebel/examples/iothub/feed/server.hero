@@ -1,9 +1,22 @@
 # The hub's HTTP server, served from the hub's own loop on one thread: `GET
 # /feed` upgraded to a WebSocket that carries every reading and event as it
-# happens, `GET /metrics` in Prometheus's text format, and `GET /devices`,
-# the registry as JSON. A connection waits in the hub's poll set until its
-# request has come; a request is answered and its connection closed, but a
-# feed's, which stays for as long as its dashboard watches.
+# happens, `GET /events` the same messages as an event stream (server-sent
+# events, the WHATWG HTML standard's § 9.2), `GET /metrics` in Prometheus's
+# text format, and `GET /devices`, the registry as JSON. A connection waits
+# in the hub's poll set until its request has come; a request is answered
+# and its connection closed, but a feed's and a follower's, which stay for
+# as long as their client reads.
+#
+# The event stream numbers every message and keeps the last `HISTORY`, so a
+# follower that lost its stream comes back with the last id it read
+# (`Last-Event-ID`) and is told what it missed, and one that kept its place
+# between two runs asks with `/events?after=<id>`, which a browser's
+# `EventSource` can do where it cannot set a field. A follower writes
+# nothing after its request, so its connection stays in the poll set and is
+# found ready only when it ends; one whose write fails, or waits past
+# `WRITE_WAIT_MS` and would hold the hub's one thread, is dropped. A
+# follower told nothing for fifteen seconds is sent a comment, which no
+# reader shows and which keeps a proxy from closing a quiet stream.
 #
 # A request's head and body are read with a deadline of their own, so a
 # client that sends half a request holds the hub at most that long. A
@@ -17,12 +30,30 @@ use <rebel>/io
 use <rebel>/metrics
 use <rebel>/net
 use <rebel>/poll
+use <rebel>/sse
 use <rebel>/time
 use <rebel>/websocket
+
+use feed/messages
 
 # How long a request may take to come whole, in milliseconds.
 constant REQUEST_MS: i64
     2_000
+
+# How many messages the event stream keeps for a follower that comes back.
+constant HISTORY: i64
+    1_000
+
+# How long a write to a follower may wait, in milliseconds: the hub serves
+# on one thread, so a follower that reads nothing is dropped rather than
+# waited for.
+constant WRITE_WAIT_MS: i64
+    1_000
+
+# How long a follower that lost its stream is told to wait before it comes
+# back, in milliseconds.
+constant RETRY_MS: i64
+    1_000
 
 # A connection whose request is awaited.
 record Waiting
@@ -38,6 +69,13 @@ record Watcher
     # Its WebSocket connection.
     conn: websocket.Conn
 
+# A follower of the event stream.
+record Follower
+    # Its key in the poll set.
+    key: i64
+    # The number the event stream gave it.
+    id: i64
+
 # The server.
 record Feed
     # The listener, one at most; empty once closed.
@@ -48,8 +86,23 @@ record Feed
     waiting: [Waiting]
     # The dashboards.
     watchers: [Watcher]
-    # The requests answered, upgrades included.
+    # The event stream: its followers' connections, which it owns, and the
+    # messages it keeps.
+    events: sse.Hub
+    # The followers, by the same numbers the event stream gave them.
+    followers: [Follower]
+    # The requests answered, upgrades and followers included.
     served: i64
+
+# The event stream of a new server: `HISTORY` messages kept, a write bounded
+# by `WRITE_WAIT_MS`, a follower told to come back after `RETRY_MS`, and
+# the heartbeat's fifteen seconds.
+function events_hub() -> sse.Hub
+    hub @= sse.default_hub()
+    hub.history @ HISTORY
+    hub.write_wait @ time.milliseconds(WRITE_WAIT_MS)
+    hub.retry @ time.milliseconds(RETRY_MS)
+    return hub
 
 # A server listening at `listen`, its listener in `set`.
 #
@@ -68,13 +121,20 @@ function open_feed(listen: str, set: poll.Set) -> Feed?
             errors.ignore(net.close_listener(@l))
             return fail(code: e.code, msg: e.msg)
 
-    return ok(Feed(listeners: [l], key: key, waiting: [], watchers: [], served: 0))
+    return ok(Feed(listeners: [l], key: key, waiting: [], watchers: [], events: events_hub(), followers: [], served: 0))
 
 # The port the server listens on.
 #
 # - `f`: the server.
 function port_of(f: Feed lent) -> i64
     return f.listeners[0].address.port
+
+# The address and port the server listens on, the port the system chose
+# where 0 was asked.
+#
+# - `f`: the server.
+function address_of(f: Feed lent) -> net.Address
+    return f.listeners[0].address
 
 # Accepts the connection the listener holds and waits for its request; one
 # the set has no room for is closed unserved.
@@ -133,6 +193,10 @@ function answer(@f: Feed, set: poll.Set, w: i64, registry: metrics.Registry lent
 
     f.served @ f.served + 1
 
+    if r.url.path == "/events"
+        follow(@f, set: set, w: w, r: r)
+        return
+
     if r.url.path == "/feed" && websocket.is_upgrade(r)
         key = f.waiting[w].key
 
@@ -165,6 +229,121 @@ function answer(@f: Feed, set: poll.Set, w: i64, registry: metrics.Registry lent
     errors.ignore(http.write_answer(f.waiting[w].reader.stream, r: r, response: response))
     forget(@f, set: set, w: w, keep: false)
 
+# The last event id a follower asks to be told what came after: its
+# `Last-Event-ID`, which a follower that lost its stream sends as it comes
+# back, the newer of the two; else the query's `after`, which a follower that
+# kept its place between two runs asks with; else "", which is told only what
+# comes from now on. An id the stream keeps no message of, `after=0` among
+# them, asks for every message it keeps, since what the follower missed may
+# be more.
+#
+# - `r`: the request.
+#
+# Fails `invalid` and `not_text` where the query cannot be read.
+function last_id_asked(r: http.Request) -> str?
+    header = sse.last_event_id_of(r)
+
+    if header != ""
+        return ok(header)
+
+    for pair in http.query_of(r)?
+        if pair.key == "after"
+            return ok(pair.value)
+
+    return ok("")
+
+# Makes waiting connection `w`, whose request `r` asked for `/events`, a
+# follower: the event stream writes its head and what it missed, and owns
+# the connection from here; its entry stays in the poll set, where a
+# follower that goes is found ready. A query that cannot be read is
+# answered 400 and closed.
+#
+# - `f`: the server.
+# - `set`: the poll set.
+# - `w`: the connection's index in `waiting`.
+# - `r`: its request.
+function follow(@f: Feed, set: poll.Set, w: i64, r: http.Request)
+    last = match last_id_asked(r)
+        .ok got => got
+        .err e =>
+            response @= http.respond_text(400, text: f"{e.msg}\n")
+            response.closing @ true
+            errors.ignore(http.write_answer(f.waiting[w].reader.stream, r: r, response: response))
+            forget(@f, set: set, w: w, keep: false)
+            return
+
+    key = f.waiting[w].key
+    stream = f.waiting[w].reader.stream
+    forget(@f, set: set, w: w, keep: true)
+
+    match sse.subscribe(@f.events, s: stream, last_id: last, headers: [])
+        .ok id =>
+            followers @= f.followers
+            followers @ followers.push(Follower(key: key, id: id))
+            f.followers @ followers
+        # The event stream closed the connection, whose follower had gone.
+        .err _ => errors.ignore(poll.remove(set, key: key))
+
+# Drops follower `k`, found ready: out of the set and of the event stream,
+# its connection closed.
+#
+# - `f`: the server.
+# - `set`: the poll set.
+# - `k`: the follower's index.
+function drop_follower(@f: Feed, set: poll.Set, k: i64)
+    errors.ignore(poll.remove(set, key: f.followers[k].key))
+
+    # The event stream dropped it already where a write to it had failed.
+    _ = sse.drop(@f.events, id: f.followers[k].id).is_err()
+    kept: [Follower] @= []
+
+    for i in range(from: 0, to: f.followers.len())
+        if i != k
+            kept @ kept.push(f.followers[i])
+
+    f.followers @ kept
+
+# Takes out of the set every follower the event stream no longer holds,
+# which `sse.publish` and `sse.heartbeat` drop where a write fails: the set
+# keeps a closed connection open underneath until it is taken out.
+#
+# - `f`: the server.
+# - `set`: the poll set.
+function settle_followers(@f: Feed, set: poll.Set)
+    kept: [Follower] @= []
+
+    for follower in f.followers
+        if sse.stream_of(f.events, id: follower.id).is_err()
+            errors.ignore(poll.remove(set, key: follower.key))
+        else
+            kept @ kept.push(follower)
+
+    f.followers @ kept
+
+# Writes the heartbeat's comment to every follower told nothing for fifteen
+# seconds, once one is due.
+#
+# - `f`: the server.
+# - `set`: the poll set.
+function beat(@f: Feed, set: poll.Set)
+    if sse.due(f.events).nanoseconds == 0
+        # A failure is the monotonic clock's, which leaves the stream as it was.
+        _ = sse.heartbeat(@f.events).is_err()
+        settle_followers(@f, set: set)
+
+# How long until a heartbeat is due, which is the longest the hub's loop may
+# wait; `time.max_duration()` where nobody follows.
+#
+# - `f`: the server.
+function heartbeat_due(f: Feed lent) -> time.Duration
+    return sse.due(f.events)
+
+# How many follow the event stream.
+#
+# - `f`: the server.
+function follower_count(f: Feed lent) -> i64
+    return sse.count(f.events)
+
 # Reads what dashboard `k` sent: its pings answered and its close
 # completed; a dashboard whose connection ends or fails is dropped.
 #
@@ -194,12 +373,15 @@ function drop_watcher(@f: Feed, set: poll.Set, k: i64)
 
     f.watchers @ kept
 
-# Sends `text` to every dashboard, dropping one whose connection fails.
+# Sends `m` to every dashboard, dropping one whose connection fails, and
+# tells it on the event stream, numbered, under its kind, and kept for a
+# follower that comes back.
 #
 # - `f`: the server.
 # - `set`: the poll set.
-# - `text`: the message's JSON text.
-function broadcast(@f: Feed, set: poll.Set, text: str)
+# - `m`: the message.
+function broadcast(@f: Feed, set: poll.Set, m: messages.Message)
+    text = messages.message_text(m)
     k @= 0
 
     while k < f.watchers.len()
@@ -207,6 +389,11 @@ function broadcast(@f: Feed, set: poll.Set, text: str)
             drop_watcher(@f, set: set, k: k)
         else
             k @ k + 1
+
+    # A message is one line of JSON, which the stream never refuses, and the
+    # monotonic clock's failure leaves it kept and told to nobody.
+    _ = sse.publish(@f.events, event: http.Event(name: messages.kind_of(m), data: text, id: "")).is_err()
+    settle_followers(@f, set: set)
 
 # Acts on a ready key of the poll set, if it is one of the server's, and
 # answers whether it was.
@@ -231,10 +418,15 @@ function on_ready(@f: Feed, set: poll.Set, key: i64, registry: metrics.Registry 
             on_watcher(@f, set: set, k: k)
             return true
 
+    for k in range(from: 0, to: f.followers.len())
+        if f.followers[k].key == key
+            drop_follower(@f, set: set, k: k)
+            return true
+
     return false
 
 # Closes every connection, each dashboard told the hub is going away
-# (1001), and the listener.
+# (1001), every follower's stream ended, and the listener.
 #
 # - `f`: the server, emptied.
 # - `set`: the poll set.
@@ -249,6 +441,9 @@ function close(@f: Feed, set: poll.Set)
 
     while f.waiting.len() > 0
         forget(@f, set: set, w: 0, keep: false)
+
+    sse.close_all(@f.events)
+    settle_followers(@f, set: set)
 
     if f.listeners.len() > 0
         errors.ignore(poll.remove(set, key: f.key))

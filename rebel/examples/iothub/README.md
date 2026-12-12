@@ -7,10 +7,12 @@ publishes at, decodes its payload by the registry's encoding and schema
 (SenML packs in CBOR, MessagePack maps, Protocol Buffers read by `.proto`
 files at run time, XDR sentences), re-publishes every reading as JSON,
 and routes readings from one protocol to another by rules with
-conditions. A dashboard watches it all live over a WebSocket feed, and
-Prometheus scrapes its metrics. A broker that drops is tried again with
-exponential backoff, and what the hub owed it is held and sent when it is
-back.
+conditions. A dashboard watches it all live over a WebSocket feed, a log
+follows the same messages as an event stream and picks up where it
+stopped, and Prometheus scrapes its metrics. The hub makes itself known on
+the local network by mDNS, so a dashboard finds it by browsing. A broker
+that drops is tried again with exponential backoff, and what the hub owed
+it is held and sent when it is back.
 
 Run for real, with a folder holding `hub.json`, `devices.json` and the
 `.proto` files (`config/settings` shows a `hub.json`):
@@ -19,7 +21,9 @@ Run for real, with a folder holding `hub.json`, `devices.json` and the
         --protocol mqtt --address devices/fridge-07/up --encoding cbor \
         --schema senml --field temp=temperature:Cel
     iothub serve --config hub/hub.json
+    iothub find
     iothub watch ws://127.0.0.1:8088/feed
+    iothub follow http://127.0.0.1:8088/events?after=0
     curl http://127.0.0.1:8088/metrics
     iothub decode --registry hub/devices.json --proto hub/plant.proto \
         --device press-2 payload.bin
@@ -37,6 +41,15 @@ The Rebel packages it uses, and for what:
 - `serial`: the gateway's ports, and the demo's pseudo-terminal.
 - `websocket` and `http`: the dashboard's live feed, `/metrics` and
   `/devices`, served from the hub's own loop, and `iothub watch`.
+- `sse`: the event stream at `/events`, every message numbered and kept
+  so a follower that comes back with the last number it read
+  (`Last-Event-ID`, or `?after=`) is told what it missed, a heartbeat
+  keeping a quiet stream open; and `iothub follow`, which reads it as a
+  browser's `EventSource` does.
+- `mdns`: the hub announced on the local network as an instance of
+  `_iothub._tcp`, its TXT record naming the paths it serves, by a
+  responder on a thread of its own; and `iothub find`, which browses for
+  hubs, as the demo's dashboard finds its hub.
 - `metrics`: the hub's counters, gauges and a histogram, in Prometheus's
   text format.
 - `retries`: the exponential backoff with jitter of every lost broker and
@@ -59,21 +72,21 @@ A line `main.varies` names is printed in another form where another machine deci
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 27 faces on its `packages` line, each linked here to its reference: [`amqp`](https://heroes-lang.org/rebel/amqp/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`cbor`](https://heroes-lang.org/rebel/cbor/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`http`](https://heroes-lang.org/rebel/http/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`math`](https://heroes-lang.org/rebel/math/), [`metrics`](https://heroes-lang.org/rebel/metrics/), [`mqtt`](https://heroes-lang.org/rebel/mqtt/), [`msgpack`](https://heroes-lang.org/rebel/msgpack/), [`nats`](https://heroes-lang.org/rebel/nats/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`poll`](https://heroes-lang.org/rebel/poll/), [`protobuf`](https://heroes-lang.org/rebel/protobuf/), [`random`](https://heroes-lang.org/rebel/random/), [`retries`](https://heroes-lang.org/rebel/retries/), [`serial`](https://heroes-lang.org/rebel/serial/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`uuid`](https://heroes-lang.org/rebel/uuid/), [`websocket`](https://heroes-lang.org/rebel/websocket/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 29 faces on its `packages` line, each linked here to its reference: [`amqp`](https://heroes-lang.org/rebel/amqp/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`cbor`](https://heroes-lang.org/rebel/cbor/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`http`](https://heroes-lang.org/rebel/http/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`math`](https://heroes-lang.org/rebel/math/), [`mdns`](https://heroes-lang.org/rebel/mdns/), [`metrics`](https://heroes-lang.org/rebel/metrics/), [`mqtt`](https://heroes-lang.org/rebel/mqtt/), [`msgpack`](https://heroes-lang.org/rebel/msgpack/), [`nats`](https://heroes-lang.org/rebel/nats/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`poll`](https://heroes-lang.org/rebel/poll/), [`protobuf`](https://heroes-lang.org/rebel/protobuf/), [`random`](https://heroes-lang.org/rebel/random/), [`retries`](https://heroes-lang.org/rebel/retries/), [`serial`](https://heroes-lang.org/rebel/serial/), [`sse`](https://heroes-lang.org/rebel/sse/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`uuid`](https://heroes-lang.org/rebel/uuid/), [`websocket`](https://heroes-lang.org/rebel/websocket/).
 
 ## Its folders
 
-10 folders, 45 files and 10,180 lines, this page aside; of them 41 modules, `.hero` files, of 10,019 lines.
+10 folders, 48 files and 11,546 lines, this page aside; of them 44 modules, `.hero` files, of 11,362 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 5 | 449 | 1 | 288 |
+| `./` | 5 | 585 | 1 | 401 |
 | `brokers/` | 5 | 656 | 5 | 656 |
 | `codecs/` | 6 | 1,122 | 6 | 1,122 |
-| `config/` | 2 | 841 | 2 | 841 |
-| `demo/` | 5 | 1,089 | 5 | 1,089 |
-| `feed/` | 4 | 500 | 4 | 500 |
-| `hub/` | 5 | 1,092 | 5 | 1,092 |
+| `config/` | 2 | 934 | 2 | 934 |
+| `demo/` | 6 | 1,355 | 6 | 1,355 |
+| `feed/` | 5 | 868 | 5 | 868 |
+| `hub/` | 6 | 1,595 | 6 | 1,595 |
 | `routes/` | 2 | 426 | 2 | 426 |
 | `serial/` | 1 | 173 | 1 | 173 |
 | `standins/` | 10 | 3,832 | 10 | 3,832 |

@@ -2,23 +2,27 @@
 # client of its broker, which see only what the hub publishes. A historian
 # keeps every re-published reading from NATS; a pager reads the alerts the
 # rules send to AMQP from a durable queue of its own, acknowledging each; a
-# panel on the shop floor subscribes to MQTT's alarms and weather; and a
-# dashboard watches the hub's feed over a WebSocket. Each waits a bounded
-# time for what it expects, so a demo that went wrong ends rather than
-# hangs.
+# panel on the shop floor subscribes to MQTT's alarms and weather; a
+# dashboard watches the hub's feed over a WebSocket; and an operator's log
+# follows the hub's event stream, asking for what came after the last
+# message it read. Each waits a bounded time for what it expects, so a demo
+# that went wrong ends rather than hangs.
 
 use <rebel>/amqp
 use <rebel>/bytes
 use <rebel>/errors
+use <rebel>/http
 use <rebel>/json
 use <rebel>/mqtt
 use <rebel>/nats
+use <rebel>/sse
 use <rebel>/time
 use <rebel>/websocket
 
 use codecs/reading
 use demo/devices
 use demo/world
+use feed/follow
 use feed/messages
 use feed/view
 
@@ -42,6 +46,8 @@ record Observers
     dashboard: [websocket.Conn]
     # What the dashboard shows.
     board: view.Board
+    # The operator's log, on the hub's event stream, while it is open.
+    log: [sse.Source]
 
 # The pager's connection to the AMQP stand-in at `port`: its durable queue
 # declared and bound to the alerts it pages for, one delivery at a time,
@@ -70,12 +76,14 @@ function pager_connection(port: i64) -> amqp.Connection?
     _ = amqp.consume(@c, channel: channel, k: consumer)?
     return ok(c)
 
-# The observers, connected to the stand-ins and the hub of `w`.
+# The observers, connected to the stand-ins and the hub of `w`; the
+# operator's log is not open yet.
 #
 # - `w`: the world, its brokers and hub started.
+# - `feed`: the URL of the hub's feed, as the dashboard found it.
 #
 # Fails as a client's connection or subscription fails.
-function connect_observers(w: world.World lent) -> Observers?
+function connect_observers(w: world.World lent, feed: str) -> Observers?
     opts @= nats.options([f"nats://127.0.0.1:{w.nats_port}"])
     opts.name @ "historian"
     opts.reconnect.attempts @ 0
@@ -84,9 +92,16 @@ function connect_observers(w: world.World lent) -> Observers?
     nats.flush(@historian, wait: time.seconds(WAIT_SECONDS))?
     panel @= devices.mqtt_client(w.mqtt_port, name: "panel")?
     _ = mqtt.subscribe_many(@panel, subscriptions: [mqtt.subscription("plant/alarms/#", qos: 1), mqtt.subscription("weather/#", qos: 1)], properties: [])?
-    dashboard = websocket.connect(f"ws://127.0.0.1:{w.hub_port}/feed", client: websocket.default_client())?
+    dashboard = websocket.connect(feed, client: websocket.default_client())?
     return ok(
-        Observers(historian: [historian], pager: [pager_connection(w.amqp_port)?], panel: [panel], dashboard: [dashboard], board: view.new_board())
+        Observers(
+            historian: [historian],
+            pager: [pager_connection(w.amqp_port)?],
+            panel: [panel],
+            dashboard: [dashboard],
+            board: view.new_board(),
+            log: []
+        )
     )
 
 # A reading the hub published, as `device values` and its moments.
@@ -156,6 +171,45 @@ function dashboard_sees(@o: Observers) -> str?
     view.take(@o.board, m: m)
     return ok(view.line_of(m))
 
+# Opens the operator's log on the hub's event stream, asking for what came
+# after the message numbered `after`; it connects as it reads first. It
+# gives up after two attempts in a row that bring nothing, or a stream
+# silent for `WAIT_SECONDS`.
+#
+# - `o`: the observers, whose log is closed.
+# - `w`: the world.
+# - `after`: the number of the last message the log read, `0` for every
+#   message the hub keeps.
+#
+# Fails as `sse.source` fails.
+function open_log(@o: Observers, w: world.World lent, after: str) -> ()?
+    r @= follow.reading()
+    r.most_failures @ 2
+    r.idle @ time.seconds(WAIT_SECONDS)
+    o.log @ [
+        sse.source(f"http://127.0.0.1:{w.hub_port}/events?after={after}", client: http.default_client(), reading: r)?
+    ]
+    return ok()
+
+# The next message the operator's log reads, its number and its kind as the
+# stream carries them.
+#
+# - `o`: the observers, whose log is open.
+#
+# Fails as `sse.next` fails.
+function log_reads(@o: Observers) -> http.Event?
+    return sse.next(@o.log[0])
+
+# Closes the operator's log, and answers the number of the last message it
+# read.
+#
+# - `o`: the observers, whose log is open.
+function close_log(@o: Observers) -> str
+    last = sse.last_id_of(o.log[0])
+    sse.close(@o.log[0])
+    o.log @ []
+    return last
+
 # The pager connects again after its broker restarted.
 #
 # - `o`: the observers.
@@ -169,7 +223,7 @@ function reconnect_pager(@o: Observers, port: i64) -> ()?
     return ok()
 
 # Closes every observer's client, the dashboard by WebSocket's closing
-# handshake.
+# handshake, and the operator's log where it is open.
 #
 # - `o`: the observers.
 function close_observers(@o: Observers)
@@ -185,10 +239,14 @@ function close_observers(@o: Observers)
     for i in range(from: 0, to: o.panel.len())
         errors.ignore(mqtt.close(@o.panel[i]))
 
+    for i in range(from: 0, to: o.log.len())
+        sse.close(@o.log[i])
+
     o.dashboard @ []
     o.historian @ []
     o.pager @ []
     o.panel @ []
+    o.log @ []
 
 test "reading_line: the hub's JSON shortly, and bytes that are none"
     text = "{\"device\":\"wx-1\",\"id\":\"x\",\"source\":\"serial\",\"encoding\":\"nmea\",\"taken\":\"2026-11-22T09:00:00Z\",\"received\":\"2026-11-22T09:00:00Z\",\"size\":40,\"values\":[{\"quantity\":\"humidity\",\"value\":48.2,\"unit\":\"%RH\"}]}"

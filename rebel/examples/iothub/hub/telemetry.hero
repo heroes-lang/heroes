@@ -3,7 +3,8 @@
 # the payloads refused and the messages from devices nobody registered, the
 # publishes each rule and the re-publication made, whether each broker is
 # up and how often it was made again, the publishes held for a broker that
-# is down, and the dashboards watching the feed. Every family is described
+# is down, the dashboards watching the feed and the followers of its event
+# stream. Every family is described
 # once here, so a name is written in one place; the hub records through the
 # functions below and never by a family's name.
 #
@@ -48,6 +49,10 @@ constant HELD: str
 constant WATCHERS: str
     "iothub_feed_clients"
 
+# The followers of the event stream.
+constant FOLLOWERS: str
+    "iothub_event_followers"
+
 # The sizes of payloads, by encoding, in bytes.
 constant PAYLOAD_BYTES: str
     "iothub_payload_bytes"
@@ -66,6 +71,7 @@ function new_telemetry() -> metrics.Registry?
     metrics.register(@r, d: metrics.counter(name: RECONNECTIONS, help: "Times a broker was lost and made again.", labels: ["broker"]))?
     metrics.register(@r, d: metrics.gauge(name: HELD, help: "Publishes held for a broker that is down.", labels: ["broker"]))?
     metrics.register(@r, d: metrics.gauge(name: WATCHERS, help: "Dashboards connected to the feed.", labels: []))?
+    metrics.register(@r, d: metrics.gauge(name: FOLLOWERS, help: "Followers of the event stream.", labels: []))?
     metrics.register(@r, d: metrics.histogram(name: PAYLOAD_BYTES, help: "Sizes of payloads decoded, in bytes.", labels: ["encoding"], buckets: [16.0, 32.0, 64.0, 128.0, 256.0, 512.0]))?
     return ok(r)
 
@@ -135,6 +141,13 @@ function record_held(@r: metrics.Registry, broker: str, count: i64)
 # - `count`: how many.
 function record_watchers(@r: metrics.Registry, count: i64)
     errors.ignore(metrics.set(@r, name: WATCHERS, labels: [], value: to_f64(count)))
+
+# Records the followers of the event stream.
+#
+# - `r`: the registry.
+# - `count`: how many.
+function record_followers(@r: metrics.Registry, count: i64)
+    errors.ignore(metrics.set(@r, name: FOLLOWERS, labels: [], value: to_f64(count)))
 
 test "new_telemetry, record_reading: a reading counted and its size observed in its bucket"
     r @= new_telemetry().must()

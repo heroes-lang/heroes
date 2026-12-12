@@ -1,10 +1,13 @@
 # The hub's loop, one thread for everything: each turn tries again every
 # broker and port whose wait is over, waits in one poll set for any stream
 # to be ready (no longer than the next attempt, nor than the gateway's
-# reading interval where it has ports), then reads its sources in a fixed
-# order, MQTT, AMQP, NATS, the serial ports, the HTTP server, so that what
-# came at once is handled in an order that does not depend on the system's.
-# It ends when the program's stop is asked: Ctrl-C, or the demo's end.
+# reading interval where it has ports, nor than the event stream's next
+# heartbeat), then reads its sources in a fixed order, MQTT, AMQP, NATS, the
+# serial ports, the HTTP server, so that what came at once is handled in an
+# order that does not depend on the system's. It ends when the program's
+# stop is asked: Ctrl-C, or the demo's end. The one thing of the hub that
+# runs beside it is its announcement on the local network
+# (`hub/announce`), whose responder waits on sockets of its own.
 
 use <rebel>/amqp
 use <rebel>/errors
@@ -21,6 +24,7 @@ use brokers/recovery
 use config/registry
 use config/settings
 use feed/server
+use hub/announce
 use hub/handling
 use hub/state
 use hub/telemetry
@@ -198,7 +202,8 @@ function retry_due(@h: state.Hub, now: time.Mark)
             attempt_port(@h, i: i, now: now)
 
 # How long the turn may wait: `limit`, or less where an attempt falls due
-# sooner, the ports are to be read, or a client holds messages already.
+# sooner, the ports are to be read, the event stream's heartbeat is due, or
+# a client holds messages already.
 #
 # - `h`: the hub.
 # - `now`: the monotonic clock's reading.
@@ -220,6 +225,11 @@ function wait_limit(h: state.Hub lent, now: time.Mark, limit: time.Duration) -> 
 
         if d.nanoseconds < shortest.nanoseconds
             shortest @ d
+
+    beat = server.heartbeat_due(h.feed)
+
+    if beat.nanoseconds < shortest.nanoseconds
+        shortest @ beat
 
     if mqtt_link.holds(h.mqtt) || amqp_link.holds(h.amqp) || nats_link.holds(h.nats)
         return time.nanoseconds(0)
@@ -373,7 +383,9 @@ function turn(@h: state.Hub, limit: time.Duration) -> bool
         if key != h.mqtt.key && key != h.amqp.key && key != h.nats.key
             _ = server.on_ready(@h.feed, set: h.set, key: key, registry: h.telemetry, devices: h.devices_text)
 
+    server.beat(@h.feed, set: h.set)
     telemetry.record_watchers(@h.telemetry, count: h.feed.watchers.len())
+    telemetry.record_followers(@h.telemetry, count: server.follower_count(h.feed))
     settle(@h)
     return true
 
@@ -383,6 +395,22 @@ function turn(@h: state.Hub, limit: time.Duration) -> bool
 function serve(@h: state.Hub)
     while turn(@h, limit: time.seconds(1))
         _ = 0
+
+# Makes the hub known on the local network where its settings ask
+# (`hub/announce`), and answers the line that says as what, "" where they do
+# not ask; the publication takes about a second and a half.
+#
+# - `h`: the hub, which keeps the announcement until it ends.
+#
+# Fails as `announce.start` fails.
+function announce_hub(@h: state.Hub) -> str?
+    a = match h.s.announce
+        .ok got => got
+        .err _  => return ok("")
+
+    got = announce.start(a, at: server.address_of(h.feed), quiet: h.quiet)?
+    h.announcer @ [got]
+    return ok(f"announced on the local network as {announce.shown(got.service)}")
 
 # The settings the file at `config` holds, its paths read from its folder.
 #
@@ -400,10 +428,11 @@ record Start
     config: str
 
 # The body of the hub's thread in the demo: the hub begun quiet, its links
-# made, its HTTP port told to the starter, then served until the program's
-# stop; answers what it did. A hub that cannot begin tells the starter why,
-# and the mailbox is closed as the thread ends, so the starter never waits
-# for a port that will not come.
+# made, announced where its settings ask, its HTTP port told to the starter,
+# then served until the program's stop; answers what it did. A hub that
+# cannot begin or be announced tells the starter why, and the mailbox is
+# closed as the thread ends, so the starter never waits for a port that will
+# not come.
 #
 # - `start`: the mailbox and the settings file's path.
 function run(start: Start) -> str
@@ -418,6 +447,13 @@ function run(start: Start) -> str
             return f"the hub could not begin: {e.msg}"
 
     start_links(@h)
+
+    match announce_hub(@h)
+        .ok _ => _ = 0
+        .err e =>
+            errors.ignore(told.failed(start.to, why: f"the hub could not be announced: {e.msg}"))
+            return state.end(@h)
+
     errors.ignore(told.ready(start.to, listening: server.port_of(h.feed)))
     serve(@h)
     return state.end(@h)

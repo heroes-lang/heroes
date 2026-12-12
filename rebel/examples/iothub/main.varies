@@ -1,4 +1,9 @@
-# The transcript's one line a machine decides: where the weather station's serial line stands.
+# The transcript's two lines a machine decides. Where the weather station's serial line stands.
 line: wx-1 speaks on a pseudo-terminal at 4800 baud, its other side the hub's port bench
 or: wx-1 speaks through a serial device server on the loopback, the hub's port bench: no pseudo-terminal on this system (unsupported)
 why: the station stands on a pseudo-terminal pair, which `serial.open_pseudo` makes on Darwin and Linux and refuses `unsupported` on Windows; there its sentences reach the hub's gateway through a raw TCP socket on the loopback, as a serial device server's do, and every other line is the same
+
+# How the dashboard reaches the hub: found by mDNS, or at the address it was given.
+line: the dashboard finds the hub by mDNS, browsing _iothub._tcp on the loopback, and opens the feed its TXT record names, a WebSocket
+or: the dashboard opens the hub's feed, a WebSocket, at the address it was given: no loopback interface carries multicast on this system
+why: the hub announces itself on the machine's loopback alone, so nothing the demo sends leaves the machine, and only where the loopback carries multicast, as Darwin's `lo0` does and Linux's `lo` does not as Linux makes it; where none does the hub is not announced and the dashboard is handed its address, and every other line is the same
