@@ -28,6 +28,20 @@
 # linker's words quoted under a refusal, open otherwise. Windows starts no
 # script, and its members read no `<net/if.h>`, so the check is the other
 # platforms' and is unrun there.
+#
+# **The first build's input stopped reaching a member on 2026-12-11**
+# (defect 3285), read on 2026-12-12 in round 274's gate of panel 272's R7.
+# Defect 3242's repair (`ca61d7601`, panel 272's R8) refuses a `<net/if.h>`
+# that `CPATH` puts ahead of the system's, `shadowed_header` at exit 1,
+# before any member compiles, as it should; this check then judged that
+# refusal at the exit it asks of a member's and was red. A member fails
+# here by its own C since: a copy of the runtime `HEROES_RUNTIME` names, its
+# `platform/hero_crypto.c` opening with an `#error`, the member the
+# program's link needs, which panel 272's R1 leaves out of the build and
+# its R3 tells at exit 2, `error: cannot build` naming the program as the
+# build was given it, its path whole. The `CPATH` plant stays, a sixth
+# build asked for 3242's one refusal at exit 1 (its own words are pinned by
+# the `unsupported` cases `fixedbugs-3242-...`).
 
 use apply_tree
 use report
@@ -55,6 +69,19 @@ constant PLANTED_ERROR: str
 constant PLANTED_SANITIZER: str
     "#include <sanitizer/no_such_header_3236.h>\n"
 
+# One build the check asks for: the variable its compiler alone is given and
+# its value ("" for none), the program, a flag ("" for none), how its one
+# error opens, and the exit it is asked for, written beside each build and
+# never read from its words: 2 for a refusal of the machine's, 1 for 3242's,
+# the program's own (defect 3285).
+record Build
+    variable: str
+    value: str
+    program: str
+    flag: str
+    opening: str
+    code: i64
+
 function a_refusal_is_told_once(@r: report.Report, scratch: str, compiler: str)
     label = "special/a build that cannot be finished is told once, its refusal and no second error (defect 3236)"
 
@@ -79,37 +106,80 @@ function a_refusal_is_told_once(@r: report.Report, scratch: str, compiler: str)
     path_now = shell.env(name: "PATH").default("")
 
     # Each build: the variable its compiler alone is given and its value, the
-    # program, a flag, and how its one error opens.
-    builds: [[str]] @= []
-    builds @ builds.push(["CPATH", home + "/cpath", home + "/layer.hero", "", "error: cannot build `"])
+    # program, a flag, how its one error opens and the exit it is asked for.
+    builds: [Build] @= []
     builds @ builds.push(
-        ["PATH", home + "/bin:" + path_now, home + "/plain.hero", "", "error: clang 18 or newer is required"]
+        Build(
+            variable: "HEROES_RUNTIME",
+            value: home + "/member",
+            program: home + "/layer.hero",
+            flag: "",
+            opening: "error: cannot build `" + home + "/layer.hero` on this machine: its link needs",
+            code: 2
+        )
     )
     builds @ builds.push(
-        ["HEROES_RUNTIME", home + "/refused", home + "/plain.hero", "", "internal error: the runtime did not compile"]
+        Build(
+            variable: "PATH",
+            value: home + "/bin:" + path_now,
+            program: home + "/plain.hero",
+            flag: "",
+            opening: "error: clang 18 or newer is required",
+            code: 2
+        )
     )
     builds @ builds.push(
-        [
-            "HEROES_RUNTIME"
-            home + "/unsanitized"
-            home + "/plain.hero"
-            "--sanitize"
-            "error: this machine's clang has no sanitizer runtime"
-        ]
+        Build(
+            variable: "HEROES_RUNTIME",
+            value: home + "/refused",
+            program: home + "/plain.hero",
+            flag: "",
+            opening: "internal error: the runtime did not compile",
+            code: 2
+        )
     )
-    builds @ builds.push(["", "", home + "/link.hero", "", "internal error: linking failed"])
+    builds @ builds.push(
+        Build(
+            variable: "HEROES_RUNTIME",
+            value: home + "/unsanitized",
+            program: home + "/plain.hero",
+            flag: "--sanitize",
+            opening: "error: this machine's clang has no sanitizer runtime",
+            code: 2
+        )
+    )
+    builds @ builds.push(
+        Build(
+            variable: "",
+            value: "",
+            program: home + "/link.hero",
+            flag: "",
+            opening: "internal error: linking failed",
+            code: 2
+        )
+    )
+    builds @ builds.push(
+        Build(
+            variable: "CPATH",
+            value: home + "/cpath",
+            program: home + "/layer.hero",
+            flag: "",
+            opening: "error[shadowed_header]: `",
+            code: 1
+        )
+    )
 
     for one in builds
-        words: [str] @= [compiler, "build", one[2], "-o", one[2] + ".out"]
+        words: [str] @= [compiler, "build", one.program, "-o", one.program + ".out"]
 
-        if one[3].len() > 0
-            words @ words.push(one[3])
+        if one.flag.len() > 0
+            words @ words.push(one.flag)
         given: [shell.Variable] @= []
 
-        if one[0].len() > 0
-            given @ given.push(shell.Variable(name: one[0], value: one[1]))
+        if one.variable.len() > 0
+            given @ given.push(shell.Variable(name: one.variable, value: one.value))
         said = shell.run_given(scratch: scratch, program: compiler, words: words, given: given)
-        seen = once(said, opening: one[4])
+        seen = once(said, opening: one.opening, code: one.code)
 
         if seen.len() > 0
             wrong @ wrong.push(
@@ -123,20 +193,20 @@ function a_refusal_is_told_once(@r: report.Report, scratch: str, compiler: str)
 
 # The variable a build is given, as its report names it, "" for none: a list
 # of folders by its first, the one this check puts there.
-function named(one: [str]) -> str
-    if one[0].len() == 0
+function named(one: Build) -> str
+    if one.variable.len() == 0
         return ""
-    cut = strings.index_of(text: one[1], needle: ":")
+    cut = strings.index_of(text: one.value, needle: ":")
 
     if cut.is_err()
-        return " with `" + one[0] + "` naming `" + one[1] + "`"
-    return " with `" + one[1].slice(from: 0, to: cut.must()) + "` first on `" + one[0] + "`"
+        return " with `" + one.variable + "` naming `" + one.value + "`"
+    return " with `" + one.value.slice(from: 0, to: cut.must()) + "` first on `" + one.variable + "`"
 
-# What is wrong with `said` as one refusal at exit 2 whose line opens with
-# `opening`: "" where it is that, else what it was.
-function once(said: shell.Run?, opening: str) -> str
-    if said.is_err() || said.must().code != 2
-        return "it ended " + shell.ending(said) + ", where it exits 2"
+# What is wrong with `said` as one refusal at exit `code` whose line opens
+# with `opening`: "" where it is that, else what it was.
+function once(said: shell.Run?, opening: str, code: i64) -> str
+    if said.is_err() || said.must().code != code
+        return "it ended " + shell.ending(said) + ", where it exits " + code.to_str()
     errors: [str] @= []
 
     for line in strings.split_on(text: said.must().err, byte: 10)
@@ -177,6 +247,11 @@ function laid_out(scratch: str, home: str) -> ()?
         apply_tree.copy_tree(scratch: scratch, from: runtime, to: home + pair[0])?
         text = read_file(home + pair[0] + "/runtime.c")?
         write_file(path: home + pair[0] + "/runtime.c", text: pair[1] + text)?
+
+    # The member `layer.hero`'s link needs, refused by its own C.
+    apply_tree.copy_tree(scratch: scratch, from: runtime, to: home + "/member")?
+    member = read_file(home + "/member/platform/hero_crypto.c")?
+    write_file(path: home + "/member/platform/hero_crypto.c", text: PLANTED_ERROR + member)?
 
     return ok()
 
