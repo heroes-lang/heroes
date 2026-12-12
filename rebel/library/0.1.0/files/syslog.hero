@@ -43,6 +43,7 @@ use os
 use syslog/hero_syslog
 use syslog/internal/checks
 use syslog/internal/failure
+use syslog/internal/fixture
 use syslog/internal/forms
 use syslog/internal/machine
 use syslog/internal/whys
@@ -381,7 +382,7 @@ test "open_socket: the journal's or syslog's protocol to a path, POSIX alone"
 test "write: a socket nothing answers at is not_found, a path longer than an address invalid"
     if hero_syslog.has(hero_syslog.HERO_SYSLOG_HAS_DATAGRAM) == 0
         skip_test(reason: "this system has no local datagram socket")
-    root = fs.make_temp_dir(dir: "", pattern: "hero-syslog-*").must()
+    root = fixture.folder("absent-socket")
 
     # Every answer is taken while the folder stands and asserted once it is
     # removed (task 3128). A `Log` holds nothing open, so where an opening

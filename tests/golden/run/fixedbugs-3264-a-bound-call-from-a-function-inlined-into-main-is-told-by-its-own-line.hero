@@ -1,0 +1,21 @@
+# fixedbugs, defect 3264, 2026-12-12: the shape beside the defect's, the
+# bound call made from `again`, which `-O2` inlines into `main`, so the frame
+# holds three levels, the door's, `again`'s and `main`'s. atos reading the
+# binary's debug map left the door's out and told `again` at the door's C
+# line, `called from s3.c:71, in s3.again`, where `-O0` told `again`'s own.
+# The line tables `dsymutil` links are read now
+# (`cli/abort_symbolized.hero`), and both calls are told by their lines.
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function body(x: i64) -> i64
+    return x * 2
+
+function again(h: i64) -> i64
+    return hero_thread_join(handle: h)
+
+function main()
+    h = hero_thread_spawn(body: body, arg: 21)
+    print(hero_thread_join(handle: h))
+    print(again(h: h))

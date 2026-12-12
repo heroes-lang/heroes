@@ -1,0 +1,2 @@
+# The folder clang searches before the platform's, from the repository's root.
+CPATH=tests/golden/unsupported/fixedbugs-3242-a-folder-cpath-names-holds-a-header-a-platform-layer-member-reads.case/envdir

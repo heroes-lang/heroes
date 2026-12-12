@@ -1,0 +1,7 @@
+# The package `pk` of the case two folders up, as `heroes fetch` places
+# it: a module binding the header it ships, which embeds its own data file by its angle (defect 3266).
+extern "pk.h"
+    function pk_first() -> i64  #~ ffi_header_refused
+
+function first() -> i64
+    return pk_first()

@@ -1,0 +1,15 @@
+# fixedbugs, defect 3266, lane r-3261, 2026-12-12.
+#
+# A shape beside defect 3266's: the package's `pk.h` writes `#embed \` and
+# `<data.bin>` on the line the splice joins to it. Clang names the line of
+# the name, a line below the `#embed`; the header is read as clang reads its
+# directives, so that line is the directive's, and the refusal names its
+# first line, where `#embed` stands.
+# Symptom: as defect 3266's case, it was told `ffi_missing_header`,
+# `data.bin` not found where a unit of the package looks for a header, the
+# package's own root among those places, which holds the file: a false
+# message, and the file is no header.
+use <pk>/pk
+
+function main()
+    print(pk.first())

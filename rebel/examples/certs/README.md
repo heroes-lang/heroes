@@ -8,8 +8,9 @@ own responder) or DNS-01 (a TXT record written by RFC 2136 updates signed
 with TSIG), the request built and signed here; keeps every version in
 certbot's `live/` and `archive/` layout, with a renewal record a person
 may annotate; renews each certificate when the CA's renewal window (RFC
-9773) opens or when few days are left; revokes one; and serves HTTPS with
-one.
+9773) opens, when few days are left, or when its issuer's OCSP responder
+(RFC 6960) answers it revoked; revokes one; exports one with its key as a
+PKCS #12 file for a load balancer or Windows; and serves HTTPS with one.
 
 Run for real, from a timer twice a day for `renew`:
 
@@ -17,8 +18,9 @@ Run for real, from a timer twice a day for `renew`:
     ./certs check certs.toml             # read the configuration, say what it holds
     ./certs issue certs.toml site        # obtain the certificate "site" now
     ./certs renew certs.toml             # renew every certificate that is due
-    ./certs show certs.toml              # what is kept, and the days each has left
+    ./certs show certs.toml              # what is kept, the days each has left, what OCSP says
     ./certs revoke certs.toml site       # revoke "site" for its key's compromise
+    ./certs export certs.toml site site.p12 < password   # "site" and its key as PKCS #12
     ./certs respond certs.toml           # serve the webroot for HTTP-01, until Ctrl-C
     ./certs serve certs.toml             # serve HTTPS with [serve]'s certificate, until Ctrl-C
     ./certs secret certs.toml tsig < key # keep the TSIG secret, base 64, in the key store
@@ -37,6 +39,11 @@ Rebel's packages, and what for:
   CA's check of every request's JWS;
 - `x509`: requests and certificates read back, chains verified, a
   request's signature checked by the stand-in CA;
+- `x509/ocsp`: whether a certificate is revoked, asked of its issuer's
+  OCSP responder before each renewal and by `show`, the answer checked;
+  and the stand-in CA's responder, its answers signed;
+- `x509/pkcs12`: a certificate and its key exported as one `.p12` under a
+  password, and read back from the disk before it is answered;
 - `asn1`, `pem`, `crypto/keypairs`, `crypto`, `big`: certificate requests
   and the stand-in CA's certificates written in DER and signed, keys made,
   TSIG's HMAC;
@@ -63,25 +70,25 @@ A line `main.varies` names is printed in another form where another machine deci
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 25 faces on its `packages` line, each linked here to its reference: [`acme`](https://heroes-lang.org/rebel/acme/), [`asn1`](https://heroes-lang.org/rebel/asn1/), [`big`](https://heroes-lang.org/rebel/big/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`crypto/keypairs`](https://heroes-lang.org/rebel/crypto/keypairs/), [`dns`](https://heroes-lang.org/rebel/dns/), [`errors`](https://heroes-lang.org/rebel/errors/), [`fs`](https://heroes-lang.org/rebel/fs/), [`http`](https://heroes-lang.org/rebel/http/), [`io`](https://heroes-lang.org/rebel/io/), [`jose`](https://heroes-lang.org/rebel/jose/), [`json`](https://heroes-lang.org/rebel/json/), [`keyring`](https://heroes-lang.org/rebel/keyring/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`pem`](https://heroes-lang.org/rebel/pem/), [`random`](https://heroes-lang.org/rebel/random/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`tls`](https://heroes-lang.org/rebel/tls/), [`toml`](https://heroes-lang.org/rebel/toml/), [`x509`](https://heroes-lang.org/rebel/x509/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 27 faces on its `packages` line, each linked here to its reference: [`acme`](https://heroes-lang.org/rebel/acme/), [`asn1`](https://heroes-lang.org/rebel/asn1/), [`big`](https://heroes-lang.org/rebel/big/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`crypto/keypairs`](https://heroes-lang.org/rebel/crypto/keypairs/), [`dns`](https://heroes-lang.org/rebel/dns/), [`errors`](https://heroes-lang.org/rebel/errors/), [`fs`](https://heroes-lang.org/rebel/fs/), [`http`](https://heroes-lang.org/rebel/http/), [`io`](https://heroes-lang.org/rebel/io/), [`jose`](https://heroes-lang.org/rebel/jose/), [`json`](https://heroes-lang.org/rebel/json/), [`keyring`](https://heroes-lang.org/rebel/keyring/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`pem`](https://heroes-lang.org/rebel/pem/), [`random`](https://heroes-lang.org/rebel/random/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`tls`](https://heroes-lang.org/rebel/tls/), [`toml`](https://heroes-lang.org/rebel/toml/), [`x509`](https://heroes-lang.org/rebel/x509/), [`x509/ocsp`](https://heroes-lang.org/rebel/x509/ocsp/), [`x509/pkcs12`](https://heroes-lang.org/rebel/x509/pkcs12/).
 
 ## Its folders
 
-11 folders, 42 files and 7,415 lines, this page aside; of them 37 modules, `.hero` files, of 7,282 lines.
+11 folders, 45 files and 8,238 lines, this page aside; of them 40 modules, `.hero` files, of 8,099 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 6 | 443 | 1 | 310 |
+| `./` | 6 | 493 | 1 | 354 |
 | `challenges/` | 5 | 942 | 5 | 942 |
 | `config/` | 2 | 530 | 2 | 530 |
 | `core/` | 2 | 149 | 2 | 149 |
-| `demo/` | 4 | 975 | 4 | 975 |
+| `demo/` | 4 | 1,026 | 4 | 1,026 |
 | `issue/` | 2 | 301 | 2 | 301 |
-| `pki/` | 3 | 303 | 3 | 303 |
-| `renew/` | 2 | 294 | 2 | 294 |
+| `pki/` | 4 | 491 | 4 | 491 |
+| `renew/` | 2 | 415 | 2 | 415 |
 | `serve/` | 1 | 195 | 1 | 195 |
-| `standins/` | 12 | 2,772 | 12 | 2,772 |
-| `store/` | 3 | 511 | 3 | 511 |
+| `standins/` | 13 | 2,950 | 13 | 2,950 |
+| `store/` | 4 | 746 | 4 | 746 |
 
 ---
 

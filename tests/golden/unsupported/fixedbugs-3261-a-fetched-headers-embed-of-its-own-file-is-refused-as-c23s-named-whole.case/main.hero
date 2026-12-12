@@ -1,0 +1,25 @@
+# fixedbugs, defect 3261, lane r-3261, 2026-12-11.
+#
+# The twin of defect 2555's case of the same package, named whole: its
+# `pk.h` writes `#embed "data.bin"` of the file beside it, and the case's
+# `directory` starts its compiler in a copy of this folder with every path
+# of the case written whole (`tests/harness/case_setting.hero`).
+# Symptom: from defect 3251's repair, named either way, it was refused
+# `shadowed_header`, told the package's `data.bin` stands in for the
+# system's `<data.bin>`, its note saying a header asks after it with
+# `__has_include`, which no header wrote.
+# Cause: clang's `-M` lists an `#embed` target and `-H` never enters it, so
+# the file is one a header only asks after; the reader of a header's
+# questions read `__has_include` and `__has_embed` and not the `#embed`
+# directive, so no question found the file and the landed rule refused it
+# wherever a named folder held it, and since defect 3251 a row clang writes
+# whole is placed under the folder that holds it.
+# Fix: `#embed` is read as a question whose search is `__has_embed`'s, its
+# own folder for a quoted name, never an `-I` folder, so a file it finds
+# stands in for none of the system's and refuses nothing
+# (`compiler/cli/shadowed_asked.hero`). The refusal stands for its true
+# reason, as in 2555's case: `#embed` is C23's. Needs clang 19 or later.
+use <pk>/pk
+
+function main()
+    print(pk.first())

@@ -1,0 +1,6 @@
+extern "fixedbugs-3249-local-b.h"
+    function local_b_bump() -> i64
+
+# Bumps the object inside the second header's function.
+function bump() -> i64
+    return local_b_bump()

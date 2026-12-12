@@ -52,18 +52,83 @@
 #endif
 #endif
 
-/* The argument list being built. Bounded rather than grown: the longest line
- * this compiler writes is a clang invocation, and overflow is a panic, not a
- * truncation. It said 256 words was "an order of magnitude above it" until
- * 2026-09-25, when the link line of the compiler itself, one object per
- * module, reached 233 words and the 234th module could not be added (found by
- * the landing review of M-agreed-retention step 11). A line is one word per
- * module plus the flags, and the kernel's own ceiling is megabytes, so the
- * bound is set where no program this compiler builds will meet it. */
-#define HERO_RUN_MAX_ARGS 4096
-
-static _Thread_local char *hero_run_words[HERO_RUN_MAX_ARGS + 1];
+/* **THE ARGUMENT LIST BEING BUILT GROWS, AND NO COUNT OF WORDS BOUNDS IT**
+ * (defect 3267, 2026-12-12). What bounds a command line is the system that
+ * starts it, and in bytes, never in words: on POSIX `sysconf(_SC_ARG_MAX)`
+ * for a program's words and its environment together, 1,048,576 on this Mac
+ * (`getconf ARG_MAX`, read that day), and on Linux also any one word past 32
+ * pages, both answered E2BIG (measured by lane b41-proctable,
+ * `platform/hero_proc.c`'s E2BIG row); on Windows `CreateProcessW`'s 32,767
+ * characters, the line's closing NUL among them (Microsoft's page on it, read
+ * that day). A launch the system refuses for its length is told, with the
+ * system's limit, never a panic (`hero_run_line_refused`).
+ *
+ * Until that day the list was bounded, `HERO_RUN_MAX_ARGS` words and a panic
+ * past them, on the premise that *the longest line this compiler writes is a
+ * clang invocation*: 256 words, then 4,096 from 2026-09-25, when the link line
+ * of the compiler itself, one object per module, reached 233 words and the
+ * 234th module could not be added (found by the landing review of
+ * M-agreed-retention step 11). The premise was never this file's to make:
+ * `heroes run <file> -- <words>` hands its program every word its caller
+ * gives, and 4,096 of them panicked the compiler, *a command line reached 4096
+ * arguments*, where the system would have started the program; and a program
+ * launching one through these calls met the same panic. The list holds one
+ * pointer more than its words, for the NULL `hero_run_go` ends it with, and is
+ * given back with them by `hero_run_reset`. */
+static _Thread_local char **hero_run_words = NULL;
 static _Thread_local int64_t hero_run_count = 0;
+static _Thread_local int64_t hero_run_room = 0;
+
+/* Every block of pointers every thread's lists hold, the words' and the
+ * variables', counted apart so the exit check tells a list left standing by
+ * its words and its variables, never as a runtime call that kept what it
+ * borrowed (defect 573's rule). */
+static _Atomic int64_t hero_run_blocks_held = 0;
+
+static int64_t hero_run_blocks_held_at_exit(void) {
+    return atomic_load(&hero_run_blocks_held);
+}
+
+/* `list`, with room for one more entry and the NULL that may follow it: where
+ * it is full, a block twice its room, the entries moved and the old block given
+ * back. A list past what this process can address is a panic, which no launch
+ * reaches before the system refuses its line. */
+static char **hero_run_room_for(char **list, int64_t count, int64_t *room) {
+    if (count + 2 <= *room) return list;
+    if (*room > INT64_MAX / 2 / (int64_t)sizeof(char *)) {
+        hero_panic("a launch's list of words or variables outgrew what this process can address");
+    }
+    int64_t wanted = *room == 0 ? 64 : *room * 2;
+    char **grown = hero_alloc((size_t)wanted * sizeof *grown);
+    atomic_fetch_add(&hero_run_blocks_held, 1);
+    for (int64_t i = 0; i < count; i += 1) grown[i] = list[i];
+    if (list != NULL) {
+        hero_release(list);
+        atomic_fetch_sub(&hero_run_blocks_held, 1);
+    }
+    *room = wanted;
+    return grown;
+}
+
+/* The line the last launch on this thread handed the system, measured for
+ * `hero_run_line_refused` (defect 3267), whose comment says what each holds,
+ * and Windows' limit on it. */
+#if defined(_WIN32)
+#define HERO_RUN_WIN_LINE_MOST 32767
+#endif
+static _Thread_local int64_t hero_run_line_words = 0;
+static _Thread_local int64_t hero_run_line_size = 0;
+static _Thread_local int64_t hero_run_line_longest = 0;
+static _Thread_local int64_t hero_run_line_environment = 0;
+
+/* A list's block given back, its room none. */
+static void hero_run_drop_list(char ***list, int64_t *room) {
+    if (*list == NULL) return;
+    hero_release(*list);
+    atomic_fetch_sub(&hero_run_blocks_held, 1);
+    *list = NULL;
+    *room = 0;
+}
 
 /* Every word every thread's list holds, so the exit check can tell a list the
  * program never gave back from a runtime call that kept what it borrowed
@@ -89,12 +154,14 @@ static int64_t hero_run_words_held_at_exit(void) {
  *
  * A name staged twice is one variable, the later value its own, decided where
  * the child's environment is built: by bytes on POSIX, and without case on
- * Windows, as each system compares two names. Bounded as the words are, the
- * bound being far above any launch (the net's largest stages six). */
-#define HERO_RUN_MAX_VARIABLES 1024
-
-static _Thread_local char *hero_run_variables[HERO_RUN_MAX_VARIABLES];
+ * Windows, as each system compares two names. Grown as the words are, since
+ * defect 3267: until then bounded at 1,024 and a panic past them, *the bound
+ * being far above any launch (the net's largest stages six)*, a premise about
+ * the callers of the kind the words' bound died of, where the system's own
+ * bound is the bytes of the words and the environment together. */
+static _Thread_local char **hero_run_variables = NULL;
 static _Thread_local int64_t hero_run_variable_count = 0;
+static _Thread_local int64_t hero_run_variable_room = 0;
 
 /* Every pair every thread's launch holds, told apart from the words at exit
  * (defect 573's rule): a variable staged and never given back is the
@@ -182,12 +249,14 @@ void hero_run_reset(void) {
         atomic_fetch_sub(&hero_run_words_held, 1);
     }
     hero_run_count = 0;
+    hero_run_drop_list(&hero_run_words, &hero_run_room);
     for (int64_t i = 0; i < hero_run_variable_count; i += 1) {
         hero_release(hero_run_variables[i]);
         hero_run_variables[i] = NULL;
         atomic_fetch_sub(&hero_run_variables_held, 1);
     }
     hero_run_variable_count = 0;
+    hero_run_drop_list(&hero_run_variables, &hero_run_variable_room);
     hero_run_drop_folder();
     hero_run_drop_found();
 }
@@ -199,13 +268,11 @@ void hero_run_reset(void) {
  * authoritative (spec § 3 Types) and `execve` reads to the first NUL, so the two
  * disagree exactly when an argument would silently become a shorter one. */
 void hero_run_arg(HeroStr word) {
-    if (hero_run_count >= HERO_RUN_MAX_ARGS) {
-        hero_panic("a command line reached 4096 arguments");
-    }
     size_t length = (size_t)hero_str_len(word);
     if (strlen(word.ptr) != length) {
         hero_panic("an argument contains a NUL byte");
     }
+    hero_run_words = hero_run_room_for(hero_run_words, hero_run_count, &hero_run_room);
     char *copy = hero_alloc(length + 1);
     memcpy(copy, word.ptr, length);
     copy[length] = '\0';
@@ -225,9 +292,6 @@ void hero_run_arg(HeroStr word) {
  * `""`, on Windows too, whose `_wputenv_s` would have removed it (the
  * ffi-pragmatist's measurement on the box, panel 242). */
 void hero_run_env(HeroStr name, HeroStr value) {
-    if (hero_run_variable_count >= HERO_RUN_MAX_VARIABLES) {
-        hero_panic("a launch reached 1024 variables of its own");
-    }
     size_t n = (size_t)hero_str_len(name);
     size_t v = (size_t)hero_str_len(value);
     if (n == 0) {
@@ -247,6 +311,7 @@ void hero_run_env(HeroStr name, HeroStr value) {
     pair[n] = '=';
     memcpy(pair + n + 1, value.ptr, v);
     pair[n + v + 1] = '\0';
+    hero_run_variables = hero_run_room_for(hero_run_variables, hero_run_variable_count, &hero_run_variable_room);
     hero_run_variables[hero_run_variable_count] = pair;
     hero_run_variable_count += 1;
     atomic_fetch_add(&hero_run_variables_held, 1);
@@ -686,6 +751,24 @@ static char **hero_run_child_environment(void) {
     }
     out[at] = NULL;
     return out;
+}
+
+/* The line this launch hands `execve`, measured for `hero_run_line_refused`
+ * (defect 3267): the words' bytes and the longest word, the environment's
+ * bytes, each string's NUL counted as the system counts it. */
+static void hero_run_measure_line(char *const *environment) {
+    int64_t size = 0;
+    int64_t longest = 0;
+    for (int64_t i = 0; i < hero_run_count; i += 1) {
+        int64_t n = (int64_t)strlen(hero_run_words[i]);
+        size += n + 1;
+        if (n > longest) longest = n;
+    }
+    int64_t held = 0;
+    for (char *const *e = environment; e != NULL && *e != NULL; e += 1) held += (int64_t)strlen(*e) + 1;
+    hero_run_line_size = size;
+    hero_run_line_longest = longest;
+    hero_run_line_environment = held;
 }
 
 /* **THE PROGRAM IS FOUND THROUGH THIS PROCESS'S `PATH`, never the child's**
@@ -2224,6 +2307,79 @@ int64_t hero_run_stream(void) {
     return hero_run_stream_code;
 }
 
+/* **A LINE THE SYSTEM REFUSES FOR ITS LENGTH IS TOLD, AND WITH THE SYSTEM'S
+ * LIMIT** (defect 3267, 2026-12-12). Each launch measures the line it hands
+ * the system, kept until the next on this thread as the why is: on POSIX its
+ * words and their bytes, each word's NUL counted, its longest word, and the
+ * bytes of the child's environment, each entry's NUL counted; on Windows its
+ * words and the characters of the line `CreateProcessW` is handed, the NUL
+ * among them. POSIX's `execve` answers E2BIG for a line past its limit, which
+ * comes back as a start that failed (HERO_OS_NOT_FOUND, `hero_run_why` E2BIG).
+ * Microsoft's page names Windows' limit and no answer for a line past it, so
+ * the launch refuses such a line itself, before the system is asked, its
+ * reason the runtime's own (defect 346): ERROR_FILENAME_EXCED_RANGE, *the
+ * filename or extension is too long*, negated, under HERO_OS_NOT_FOUND as
+ * POSIX's is. */
+/* The longest line this system starts a program with: on POSIX the bytes of
+ * its words and its environment together, `sysconf(_SC_ARG_MAX)`, -1 where
+ * the system names none; on Windows the characters of its one command line,
+ * the closing NUL among them. */
+int64_t hero_run_line_limit(void) {
+#if defined(_WIN32)
+    return HERO_RUN_WIN_LINE_MOST;
+#else
+    return (int64_t)sysconf(_SC_ARG_MAX);
+#endif
+}
+
+/* Where `why` is this system's refusal of the last launch's line for its
+ * length, the clause that says so, the system's limit and the line's measure
+ * named; "" for any other reason. A caller reads it as it reads `why`, before
+ * this thread's next launch. */
+HeroStr hero_run_line_refused(int64_t why) {
+    char said[768];
+    int wrote = 0;
+#if defined(_WIN32)
+    if (why != -(int64_t)ERROR_FILENAME_EXCED_RANGE) return hero_str_from_bytes("", 0);
+    wrote = snprintf(said, sizeof said,
+                     "Windows starts a program with one command line of at most %d characters, its closing NUL "
+                     "among them (`CreateProcessW`), and this one, its %lld words quoted for the program to read "
+                     "back, held %lld",
+                     HERO_RUN_WIN_LINE_MOST, (long long)hero_run_line_words, (long long)hero_run_line_size);
+#else
+    if (why != (int64_t)E2BIG) return hero_str_from_bytes("", 0);
+    long most = sysconf(_SC_ARG_MAX);
+    char limit[192];
+    if (most > 0) {
+        snprintf(limit, sizeof limit,
+                 "this system takes at most %ld bytes of a program's words and its environment together "
+                 "(`sysconf(_SC_ARG_MAX)`)",
+                 most);
+    } else {
+        snprintf(limit, sizeof limit,
+                 "this system refused the line for its length (E2BIG) and names no limit "
+                 "(`sysconf(_SC_ARG_MAX)` answers %ld)",
+                 most);
+    }
+    char one[160] = "";
+#if defined(__linux__)
+    long page = sysconf(_SC_PAGESIZE);
+    if (page > 0) {
+        snprintf(one, sizeof one, " and at most %ld bytes, 32 pages, in any one word (`MAX_ARG_STRLEN`)",
+                 32 * page);
+    }
+#endif
+    wrote = snprintf(said, sizeof said,
+                     "%s%s, and this launch handed it %lld words of %lld bytes, the longest %lld, and %lld bytes "
+                     "of environment (system error %d)",
+                     limit, one, (long long)hero_run_line_words, (long long)hero_run_line_size,
+                     (long long)hero_run_line_longest, (long long)hero_run_line_environment, E2BIG);
+#endif
+    if (wrote < 0) wrote = 0;
+    if ((size_t)wrote >= sizeof said) wrote = (int)(sizeof said - 1);
+    return hero_str_from_bytes(said, (int64_t)wrote);
+}
+
 /* Run the program with the words pushed so far, `hero_run_words[0]` included as
  * argv[0] by convention. Returns the exit code; `*status` is HERO_OS_OK when the
  * program ran at all, HERO_OS_NOT_FOUND when it could not be started,
@@ -2242,6 +2398,10 @@ int64_t hero_run_go(const char *program, const char *in_path,
     hero_run_why_code = 0;
     hero_run_signal_code = 0;
     hero_run_stream_code = -1;
+    hero_run_line_words = hero_run_count;
+    hero_run_line_size = 0;
+    hero_run_line_longest = 0;
+    hero_run_line_environment = 0;
     hero_run_drop_found();
 
     /* A refusal of the runtime's own, before the system is asked, carries
@@ -2298,6 +2458,16 @@ int64_t hero_run_go(const char *program, const char *in_path,
     if (wide_line == NULL) {
         hero_run_why_code = (int64_t)GetLastError();
         *status = HERO_OS_FAILED;
+        return -1;
+    }
+    /* A line past the characters `CreateProcessW` takes is refused here, by
+     * the runtime, with the system's limit (defect 3267; the measure's
+     * comment, above `hero_run_line_limit`, says why here). */
+    hero_run_line_size = (int64_t)wcslen(wide_line) + 1;
+    if (hero_run_line_size > HERO_RUN_WIN_LINE_MOST) {
+        hero_run_why_code = -(int64_t)ERROR_FILENAME_EXCED_RANGE;
+        hero_release(wide_line);
+        *status = HERO_OS_NOT_FOUND;
         return -1;
     }
     DWORD block_failed = 0;
@@ -2623,6 +2793,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * cannot build them). */
     HeroRunLaunch launch;
     launch.environment = hero_run_child_environment();
+    hero_run_measure_line(launch.environment != NULL ? launch.environment : environ);
     launch.words = hero_run_words;
     launch.candidates = NULL;
     launch.shell = NULL;

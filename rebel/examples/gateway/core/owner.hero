@@ -13,7 +13,10 @@
 # share. A gRPC call is relayed here too, since its answers stream from an
 # upstream channel the owner opens into the client's HTTP/2 connection: the
 # worker hands the connection over with the call (`m.send(@v)`) and has it
-# back once the call is relayed.
+# back once the call is relayed. A connection a pass route takes is
+# served by its worker through `web/proxy` (`listen/passing`), which asks the
+# owner only for the reverse proxy of its route, its instances found by the
+# owner's directory, and tells it what the connection served.
 #
 # The owner ends when it is told to stop, which the listener does once
 # every worker has ended, or when the program's stop finds its mailbox
@@ -22,12 +25,14 @@
 use <rebel>/errors
 use <rebel>/http
 use <rebel>/http2
+use <rebel>/web/proxy
 
 use config/settings
 use core/clock
 use core/state
 use core/telemetry
 use listen/calls
+use proxy/passes
 use route/pipeline
 
 ## Asking
@@ -57,6 +62,19 @@ variant Ask
         conn: http2.Conn
         # Where the connection comes back.
         back: (mailbox Returned)
+    # A connection a pass route took: the reverse proxy its requests go
+    # through, answered on `back`.
+    plan
+        # The pass route's name.
+        route: str
+        # Where the plan goes.
+        back: (mailbox passes.Planned)
+    # A pass route's connection ended: what it served, counted.
+    passed
+        # The pass route's name.
+        route: str
+        # What `proxy.serve_stream` answered.
+        served: proxy.Served
     # Every worker has ended: the owner ends.
     stop
 
@@ -123,6 +141,8 @@ function served(@gw: state.Gateway, asks: (mailbox Ask)) -> i64
                 match ask
                     .stop        => break
                     .connected c => telemetry.connected(@gw.registry, protocol: c.protocol)
+                    .plan p      => errors.ignore(p.back.send(passes.planned(@gw, route: p.route)))
+                    .passed p    => passes.counted(@gw, route: p.route, served: p.served)
                     .request q =>
                         answered @ answered + 1
                         errors.ignore(q.back.send(pipeline.handle(@gw, r: q.r, protocol: q.protocol)))
@@ -185,6 +205,28 @@ function relayed(owner: (mailbox Ask), @conn: http2.Conn, r: http2.Request, remo
                     conn @ given.conn
                     return true
                 .err _ => return false
+
+# The reverse proxy of the pass route `route`, as the owner makes it now.
+#
+# - `owner`: the owner's mailbox of asks.
+# - `route`: the pass route's name.
+#
+# Fails `stopped` or `closed` where the owner no longer answers: the
+# program is stopping.
+function planned(owner: (mailbox Ask), route: str) -> passes.Planned?
+    back: (mailbox passes.Planned) = mailbox()
+    ask: Ask @= .plan(route: route, back: back)
+    owner.send(@ask)?
+    return back.receive(within_ms: -1)
+
+# Tells the owner what one connection of the pass route `route` served.
+#
+# - `owner`: the owner's mailbox of asks.
+# - `route`: the pass route's name.
+# - `tally`: what `proxy.serve_stream` answered.
+function passed(owner: (mailbox Ask), route: str, tally: proxy.Served)
+    ask: Ask @= .passed(route: route, served: tally)
+    errors.ignore(owner.send(@ask))
 
 # Tells the owner a connection of `protocol` was handed to a worker.
 #

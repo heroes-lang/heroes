@@ -1,7 +1,8 @@
 # What the preview pane shows of the entry chosen: a folder's count of
-# entries, an image's picture and its facts, an archive's members, a text
-# file's first lines in its own encoding with its line breaks named, and
-# the first bytes of anything else as a hexadecimal dump; and for each, its
+# entries, an image's picture and its facts, an archive's members, a
+# property list's values in either of Apple's two forms, a text file's
+# first lines in its own encoding with its line breaks named, and the
+# first bytes of anything else as a hexadecimal dump; and for each, its
 # size and when it was last written, in the person's locale, with how long
 # ago by the explorer's clock.
 #
@@ -22,6 +23,7 @@ use model/entry
 use preview/archives
 use preview/decoding
 use preview/pictures
+use preview/properties
 
 # The most bytes of a file the preview reads whole.
 constant MOST_BYTES: i64
@@ -123,6 +125,17 @@ function of_entry(f: formats.Formats, folder: str, e: entry.Entry, now: time.Ins
             text: shown.lines.join("\n"),
             pictures: none
         )
+
+    if properties.might_be(data)
+        match properties.shown_of(f, data: data)
+            .ok shown =>
+                return Preview(
+                    title: e.name,
+                    facts: joined(xs: shown.facts, then: [size_line, stamp]),
+                    text: shown.lines.join("\n"),
+                    pictures: none
+                )
+            .err _ => _ = 0
 
     if decoding.is_binary(data)
         return Preview(

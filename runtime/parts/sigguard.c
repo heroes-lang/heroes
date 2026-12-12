@@ -1324,11 +1324,10 @@ __attribute__((unused)) static bool hero_signal_on_another(const HeroSignalStack
  * frame) no record is kept, and the range is read by its life alone, as
  * before. A record that comes back unchanged though its frame returned (the
  * same call made again at the same depth, lane stalerange's ABA probes, this
- * Mac and Linux arm64 at `-O0`) is answered by the coroutine's own outermost
- * frame, kept when the runtime sees it leave (`hero_sig_range_leaving`), and
- * on glibc by the thread's own frames found standing in the range
- * (`hero_sig_ranges_seen`); and every hook that sees the thread run on its own
- * stack above a carved range ends it. */
+ * Mac and Linux arm64 at `-O0`) is answered by the coroutine's base, 16 bytes
+ * the runtime writes at the range's top as the coroutine first runs
+ * (`hero_stack_base_make`, defect 3259); and every hook that sees the thread
+ * run on its own stack above a carved range ends it. */
 #if defined(__aarch64__)
 static bool hero_stack_called(uintptr_t ret) {
     if ((ret & 3) != 0 || ret < 8) return false;
@@ -1370,10 +1369,83 @@ static bool hero_stack_called(uintptr_t ret) {
 }
 #endif
 
+/* A RECORD IS BELIEVED ONLY WHERE THE UNWINDER AGREES (defect 3259). A word
+ * pair the climb meets is a frame record only if a frame wrote it, and a C
+ * function built without records (`-fomit-frame-pointer`, and x86-64's
+ * default at `-O2`: Apple clang 21, `-target x86_64-linux-gnu`, names rbp on
+ * no line of such a function) leaves in the frame register whatever its
+ * caller left there, or a value of its own where the register is free: a
+ * pointer to two words of a live frame, the second a saved return address,
+ * passes every test the climb puts (16-aligned, rising, the second word after
+ * a call). Kept as the carving frame's record, the pair's change while the
+ * coroutine lived read the range as ended, and a callback 20,000 deep in a
+ * 256 KiB coroutine ran past the block at exit 0 (task 3012's item 5: this Mac
+ * at the four builds, the library at `-O2` and `-O0`, and Linux arm64).
+ *
+ * So the record is asked of the C library's unwinder, which steps a frame by
+ * its unwind tables and not by the frame register, and is that frame's only
+ * where the frame holding its address returns to the record's second word. A pair a frame did not write names no frame's return
+ * address there: a stale one names a call long returned, a forged one a call
+ * of its writer's choosing. A record a live caller wrote (item 1's helpers,
+ * built without records, below a caller that keeps them) agrees, and its
+ * witness stays. A frame with no unwind table ends the walk (this Mac's
+ * libunwind, `_URC_END_OF_STACK` at a function of assembly with none: lane
+ * r-3259's probe), and the range is then read by its life alone, as one with
+ * no record is: the side that never reads a live range as ended.
+ *
+ * The unwinder is libunwind's on Darwin (`_Unwind_Backtrace`, libSystem,
+ * re-exported from `/usr/lib/system/libunwind.dylib`) and libgcc's on Linux.
+ * It is called from `makecontext`'s hook, never inside a signal, with every
+ * signal held but the faults (`hero_signal_hold_all`), so no handler of this
+ * thread runs while it holds whatever lock its tables' search takes; and a
+ * fault's handler asks no name of the loader while it walks
+ * (`hero_stack_unwinding`, `parts/stack.c`). */
+#if defined(__aarch64__) || defined(__x86_64__)
+typedef struct {
+    uintptr_t at;
+    uintptr_t ret;
+    uintptr_t last;
+    int frames;
+    bool agreed;
+} HeroStackAgreed;
+
+/* `_Unwind_GetCFA` reads a frame's own stack pointer at its call, on
+ * Darwin's unwinder and GNU's alike (`parts/unwind.c`): a frame spans from
+ * its own to its caller's. So the first frame met whose stack pointer lies
+ * above the record is the caller of the frame holding it, and its resume, the
+ * address `_Unwind_GetIP` reads, is that frame's return address. The first
+ * frame met is this walk's own, never the caller asked of. */
+static _Unwind_Reason_Code hero_stack_agreed_step(struct _Unwind_Context *ctx, void *arg) {
+    HeroStackAgreed *walk = (HeroStackAgreed *)arg;
+    uintptr_t ip = (uintptr_t)_Unwind_GetIP(ctx), sp = (uintptr_t)_Unwind_GetCFA(ctx);
+    if (walk->frames > 0 && sp > walk->at) {
+        walk->agreed = ip == walk->ret;
+        return _URC_NORMAL_STOP;
+    }
+    walk->frames += 1;
+    if (walk->frames > 4096 || (walk->frames > 1 && sp <= walk->last)) return _URC_NORMAL_STOP;
+    walk->last = sp;
+    return _URC_NO_REASON;
+}
+
+__attribute__((noinline)) static bool hero_stack_agreed(uintptr_t at, uintptr_t ret) {
+    HeroStackAgreed walk = {.at = at, .ret = ret, .last = 0, .frames = 0, .agreed = false};
+    sigset_t was;
+    hero_signal_hold_all(&was);
+    hero_stack_unwinding = 1;
+    _Unwind_Backtrace(hero_stack_agreed_step, &walk);
+    hero_stack_unwinding = 0;
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    return walk.agreed;
+}
+#endif
+
 /* The record above `[range_lo, range_hi)` in the chain from `fp`, on the
  * stack `[lo, hi)`: true with its address and its two words where every
- * record on the way is believed. Called by `makecontext`'s hook, never inside
- * a signal; the words below `hi` and above the calling frame are mapped. */
+ * record on the way is believed and the unwinder agrees the record is a
+ * frame's (`hero_stack_agreed`, defect 3259). Called by `makecontext`'s hook,
+ * never inside a signal; the words below `hi` and above the calling frame are
+ * mapped. */
 __attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t range_lo,
                                                            uintptr_t range_hi, uintptr_t *at, uintptr_t *w0,
                                                            uintptr_t *w1) {
@@ -1384,6 +1456,7 @@ __attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr
         uintptr_t next = hero_stack_word(fp), ret = hero_stack_word(fp + sizeof(uintptr_t));
         if (!hero_stack_called(ret)) return false;
         if (fp >= range_hi) {
+            if (!hero_stack_agreed(fp, ret)) return false;
             *at = fp;
             *w0 = next;
             *w1 = ret;
@@ -1892,6 +1965,12 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
     hero_signal_stop(said, sizeof said / sizeof said[0]);
 }
 
+#if defined(HERO_SIG_WRAPS)
+static void hero_sig_ranges_seen(const HeroSignalStack *own, uintptr_t sp);
+#elif defined(HERO_SIG_REBIND)
+static void hero_rebind_ranges_seen(const HeroSignalStack *own, uintptr_t sp);
+#endif
+
 /* The question at a return from C (panel 264's R3), asked only once
  * `hero_c_watched` reads 1: any entry of this thread standing refuses, as at
  * a callback (`hero_callback_asked`), told in the words of the state of the
@@ -1902,7 +1981,20 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
 void hero_c_returned(const HeroPlace *here, const char *name) {
     if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2) return;
     HeroSignalStack *own = pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed));
-    if (own == NULL || (own->depth == 0 && own->lost == 0)) return;
+    if (own == NULL) return;
+    /* THE PROGRAM'S OWN CODE RUNS HERE (defect 3259): a range carved from the
+     * thread's own stack that lies wholly below this frame, which is the
+     * thread's own, is gone (`hero_sig_ranges_seen`); where a range is carved
+     * `hero_c_watched` reads 1, so every return from C asks. Until then only C's
+     * stack pointer was read, at a hook or a callback, and a helper that
+     * carved a block and returned into the program before C called back over
+     * the block left its range alive wherever no unwind table agreed. */
+#if defined(HERO_SIG_WRAPS)
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+#elif defined(HERO_SIG_REBIND)
+    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+#endif
+    if (own->depth == 0 && own->lost == 0) return;
 #if defined(HERO_SIG_WRAPS)
     int inside = hero_sig_inside(own);
 #elif defined(HERO_SIG_REBIND)

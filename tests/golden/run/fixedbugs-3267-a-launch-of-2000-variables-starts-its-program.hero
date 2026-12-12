@@ -1,0 +1,61 @@
+# fixedbugs, defect 3267, 2026-12-12: the shape beside the defect's. The
+# variables a launch stages for its child (`hero_run_env`) were a fixed
+# array of 1,024 and a panic past them, *a launch reached 1024 variables of
+# its own*, the bound resting on the premise that no launch stages many (the
+# net's largest staged six), of the kind the words' bound died of. They grow
+# as the words do now (`runtime/parts/run.c`). The program starts itself
+# with 2,000 variables staged, each named by its place and given it as its
+# value; the child says what it holds of the first, the last and one between.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_env(name: str, value: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+    function hero_env_shown(name: cstr lent, @status: i64, @marks: i64) -> str
+    constant HERO_OS_NOT_FOUND: i64
+
+constant STAGED: i64
+    2000
+
+function itself() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    return hero_exe_path_shown(status: @status, marks: @marks)
+
+function name_at(at: i64) -> str
+    return "HEROES_3267_" + at.to_str()
+
+# What this process holds of the variable of place `at`: its value between
+# brackets, or `unset`.
+function held(at: i64) -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    value = hero_env_shown(name: name_at(at: at).cstr(), status: @status, marks: @marks)
+
+    if status == HERO_OS_NOT_FOUND
+        return "unset"
+    return "[" + value + "]"
+
+# The variable of place `at`, named, and what this process holds of it.
+function shown(at: i64) -> str
+    return name_at(at: at) + " " + held(at: at)
+
+function main()
+    if args().len() > 0
+        print("the child holds ", shown(at: 0), ", ", shown(at: 1024), ", ", shown(at: STAGED - 1))
+        return
+    print("the first run's own: ", name_at(at: 0), " ", held(at: 0))
+    program = itself()
+    hero_run_arg(word: program)
+    hero_run_arg(word: "show")
+
+    for at in range(from: 0, to: STAGED)
+        hero_run_env(name: name_at(at: at), value: at.to_str())
+
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    hero_run_reset()
+    print("started: ", status == 0, ", child exit ", code)

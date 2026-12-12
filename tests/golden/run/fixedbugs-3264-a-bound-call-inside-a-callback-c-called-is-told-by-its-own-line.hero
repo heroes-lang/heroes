@@ -1,0 +1,26 @@
+# fixedbugs, defect 3264, 2026-12-12: the shape beside the defect's, the
+# bound call made inside a callback C called, so the door takes its other
+# branch and makes the call on the stack C entered the callback on. At `-O2`
+# atos reading the binary's debug map left out the door's level in `rejoin`
+# and the header's C function's in `main`, and told `called from s4.c:211,
+# in s4.rejoin` and `called from ./s4.h:4, in s4.main`, where `-O0` told
+# both by their own lines. The line tables `dsymutil` links are read now
+# (`cli/abort_symbolized.hero`).
+extern "fixedbugs-3264-a-bound-call-inside-a-callback-c-called-is-told-by-its-own-line.h"
+    function fixedbugs_3264_through(f: (function(i64) -> i64), x: i64) -> i64
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function body(x: i64) -> i64
+    return x * 2
+
+function rejoin(h: i64) -> i64
+    first = hero_thread_join(handle: h)
+    print(first)
+    return first + hero_thread_join(handle: h)
+
+function main()
+    h = hero_thread_spawn(body: body, arg: 21)
+    print(fixedbugs_3264_through(f: rejoin, x: h))

@@ -219,6 +219,22 @@ test "listen: an empty path, a permission past 0o777 and a pipe's bad name are t
             assert close(@first, where: label(path, space: hero_ipc.HERO_IPC_SPACE_PATH)) == ok()
             assert close(@first, where: "x").is_err()
 
+test "listen and connect: a path past the room a socket's address holds is told by the floor's reason (defect 3243)"
+    path = "build/" + "x".repeat(120)
+    room = "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps for one in a socket's address"
+
+    match listen(path, space: hero_ipc.HERO_IPC_SPACE_PATH, permission: 0o600)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == failure.INVALID
+            assert e.msg == "listening on \"" + path + "\": " + room
+
+    match connect(path, space: hero_ipc.HERO_IPC_SPACE_PATH, within: time.seconds(1))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == failure.INVALID
+            assert e.msg == "connecting to \"" + path + "\": " + room
+
 test "connect: nothing at the path is file_not_found, a bound of -5 is invalid, and accept, peer, close_write and set_deadline answer on a channel"
     path = test_path("conn")
 

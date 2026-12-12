@@ -349,6 +349,7 @@ static void hero_lend_audit_given(const char *when);
  * program gives back by `hero_run_reset()` and `hero_dir_release()` (defect
  * 573). */
 static int64_t hero_run_words_held_at_exit(void);
+static int64_t hero_run_blocks_held_at_exit(void);
 static int64_t hero_run_variables_held_at_exit(void);
 static int64_t hero_run_folders_held_at_exit(void);
 static int64_t hero_run_found_held_at_exit(void);
@@ -425,7 +426,10 @@ void hero_runtime_check_leaks(void) {
         int64_t found = hero_run_found_held_at_exit();
         int64_t names = hero_dir_names_held_at_exit();
         int64_t listing = names + hero_dir_blocks_held_at_exit();
-        int64_t rest = scratch - words - variables - folders - found - listing;
+        /* A launch's lists of pointers, told by the words and variables they
+         * hold, never apart (defect 3267). */
+        int64_t lists = hero_run_blocks_held_at_exit();
+        int64_t rest = scratch - words - variables - folders - found - listing - lists;
         hero_report_begin();
         if (words > 0) {
             hero_report_printf("panic: a launch's argument list still holds %lld word(s) at exit — "

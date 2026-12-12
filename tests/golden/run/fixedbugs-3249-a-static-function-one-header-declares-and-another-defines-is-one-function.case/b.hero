@@ -1,0 +1,6 @@
+extern "fixedbugs-3249-fn-b.h"
+    function fn_b_two() -> i64
+
+# Two, from the header that defines the helper.
+function two() -> i64
+    return fn_b_two()

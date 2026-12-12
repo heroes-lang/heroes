@@ -25,6 +25,7 @@
 
 extern "hero_os.h"
     function hero_fs_why() -> i64
+    function hero_run_line_refused(why: i64) -> str
 
 # The numbers this system gives a path that cannot be followed, from its own
 # `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect 3087).
@@ -32,6 +33,15 @@ extern "errno.h"
     constant ENOTDIR: i64
     constant ELOOP: i64
     constant ENAMETOOLONG: i64
+
+# **A launch's line the system refused for its length, told with the
+# system's limit** (defect 3267): where `why`, a run's, is that refusal, the
+# clause naming the limit and the line's measure, "" for any other reason.
+# Asked as a run's `why` is, before this thread's next launch
+# (`process.ran_of`), since the measure is the last launch's
+# (`runtime/parts/run.c`).
+function line_refused(why: i64) -> str
+    return hero_run_line_refused(why: why)
 
 # The clause a refusal of a filesystem call ends with, asked on the line
 # after the call that failed.

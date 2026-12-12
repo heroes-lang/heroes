@@ -587,6 +587,8 @@
 #pragma push_macro("hero_run_go")
 #pragma push_macro("hero_run_limit")
 #pragma push_macro("hero_run_limit_writes")
+#pragma push_macro("hero_run_line_limit")
+#pragma push_macro("hero_run_line_refused")
 #pragma push_macro("hero_run_reset")
 #pragma push_macro("hero_run_serial")
 #pragma push_macro("hero_run_signal")

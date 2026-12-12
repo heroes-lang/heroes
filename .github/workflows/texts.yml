@@ -153,8 +153,8 @@ jobs:
   # THE TEXTS' JOB, on Linux x86-64, ci.yml's cheapest leg, with the ground its
   # `test` job gives the net's own tests there, step for step, why each is
   # there being that job's comments: clang, lldb, pkg-config, sqlite and curl
-  # from apt, SDL3 built from its source, stage 1 from the seed, stage 2 from
-  # this commit's source, and bubblewrap. Then the net's own tests, since the
+  # from apt, SDL3 built from its source, stage 1 from the seed, the judge
+  # from this commit's source, and bubblewrap. Then the net's own tests, since the
   # thesis instrument's read `docs/metrics/first-try.md` from the tree and no
   # suite reads it (1172 s on the `test` job's Linux x86-64 leg of run
   # 46813044611); and the four suites the map gives the texts,
@@ -199,10 +199,15 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
           ./heroes-from-seed --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
       - name: Bubblewrap, the sandbox a model's program runs in on Linux
@@ -225,7 +230,7 @@ jobs:
         run: ./heroes test tests/harness/main.hero
 
       # ci.yml's parts' loop, one harness process per suite, built by stage 1
-      # and judging stage 2, every suite run whatever the one before read, the
+      # and judging stage 3, every suite run whatever the one before read, the
       # step ending with the worst exit. `GH_TOKEN` is the job's own, read-only
       # by `permissions` above, which `records` reads the issues with.
       - name: The net, the suites that read the texts

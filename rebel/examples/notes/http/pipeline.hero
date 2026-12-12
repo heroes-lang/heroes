@@ -12,6 +12,7 @@
 # 500 for a handler's failure, the request id copied, an entity tag and its
 # 304, the security headers, gzip, the counters and the log line.
 
+use <rebel>/config
 use <rebel>/errors
 use <rebel>/http
 use <rebel>/metrics
@@ -25,7 +26,9 @@ use api/accounts_api
 use api/api_doc
 use api/notes_api
 use app/state
+use auth/tokens
 use auth/visit
+use config/settings
 use domain/clock
 use domain/model
 use http/dispatch
@@ -33,6 +36,7 @@ use http/pages_account
 use http/replies
 use http/routes
 use ops/ops
+use store/user_store
 
 ## What the loop does next
 
@@ -365,3 +369,58 @@ function socket(@app: state.App, r: http.Request, v: visit.Visit, now: time.Inst
 test "is_unsafe: the four safe methods and three that change"
     assert !is_unsafe("GET") && !is_unsafe("HEAD") && !is_unsafe("OPTIONS") && !is_unsafe("TRACE")
     assert is_unsafe("POST") && is_unsafe("PATCH") && is_unsafe("DELETE")
+
+test "handle: an admin's POST /api/admin/stop answered 202 and the state's stop set, a reader's refused 403"
+    text = settings.sample_config(
+        cookie_key: repeat("11", 32),
+        token_key: repeat("22", 32),
+        changes: [
+            settings.Change(path: ["storage", "database"], value: .text(v: ":memory:"))
+            settings.Change(path: ["log", "level"], value: .text(v: "error"))
+        ]
+    ).must()
+    s = settings.settings_of([config.parse_layer(name: "notes.toml", text: text, format: .toml).must()]).must()
+    app @= state.open(s, business: .wall).must()
+    now = time.now().must()
+    ttl = time.seconds(3_600)
+    _ = user_store.insert(
+        @app.db,
+        name: "alice",
+        email: "alice@example.org",
+        password: "$argon2id$x",
+        role: .admin,
+        at: now
+    ).must()
+    _ = user_store.insert(
+        @app.db,
+        name: "bob",
+        email: "bob@example.org",
+        password: "$argon2id$x",
+        role: .reader,
+        at: now
+    ).must()
+    alice_token = tokens.issue(s.token_key, name: "alice", role: model.role_name(.admin), now: now, ttl: ttl).must()
+    bob_token = tokens.issue(s.token_key, name: "bob", role: model.role_name(.reader), now: now, ttl: ttl).must()
+    stop = http.request(method: http.METHOD_POST, target: "/api/admin/stop").must()
+
+    by_bob = handle(@app, r: http.with_bearer_auth(stop, token: bob_token))
+    stopping_after_bob = app.stopping
+    by_alice = handle(@app, r: http.with_bearer_auth(stop, token: alice_token))
+    stopping_after_alice = app.stopping
+    closed = state.close(@app)
+
+    bob_status = match by_bob
+        .respond rs => rs.response.status
+        .upgrade _  => 0
+
+    alice_status = match by_alice
+        .respond rs => rs.response.status
+        .upgrade _  => 0
+
+    alice_closing = match by_alice
+        .respond rs => rs.response.closing
+        .upgrade _  => false
+
+    assert !closed.is_err()
+    assert bob_status == http.STATUS_FORBIDDEN && !stopping_after_bob
+    assert alice_status == http.STATUS_ACCEPTED && alice_closing && stopping_after_alice

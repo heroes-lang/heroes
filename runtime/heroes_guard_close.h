@@ -580,6 +580,8 @@
 #pragma pop_macro("hero_run_go")
 #pragma pop_macro("hero_run_limit")
 #pragma pop_macro("hero_run_limit_writes")
+#pragma pop_macro("hero_run_line_limit")
+#pragma pop_macro("hero_run_line_refused")
 #pragma pop_macro("hero_run_reset")
 #pragma pop_macro("hero_run_serial")
 #pragma pop_macro("hero_run_signal")

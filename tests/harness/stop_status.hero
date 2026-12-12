@@ -1,0 +1,340 @@
+# The status a program's stop ends with, held to what its report says
+# (defect 3255, 2026-12-11).
+#
+# A `!panic:` case was held to its words and to any status but 0
+# (`expectation.unmet`), so a run that said the words and then died of
+# something else passed. Defect 3252 was that shape on Windows: the stack
+# guard's handler said `panic: stack exhausted` on a fibre C made, then
+# faulted on the one page left to it, and the process ended at 0xC0000005,
+# an access violation, where the runtime's own stop ends at abort's
+# 0xC0000409. The case written for that defect passed against the runtime
+# before its repair, 1 passed and 0 failed on the box (2026-12-11), so it
+# could not tell the repair from no repair.
+#
+# So the status is read against the report: the stderr from its first line
+# opening `panic: ` to the next such line, of one of three kinds, as the
+# runtime writes them.
+#
+# - **A report that says the process `is dying of` a signal or an exception
+#   the runtime did not raise** (`runtime/parts/stack.c`'s
+#   `hero_stack_pass_on` and `hero_stack_last_chance`, `parts/os.c`'s
+#   handlers) ends by that death: 128 and the signal's number on POSIX, as
+#   `shell.run` answers, and the exception's own number on Windows. SIGABRT's
+#   death is the abort's, below.
+# - **A report that the process `died with` leases still live**
+#   (`parts/os.c`) ends by one of the deaths whose handlers say it, which it
+#   does not name: SIGABRT, SIGTRAP or SIGILL on POSIX, and on Windows
+#   abort's fail-fast, a corrupted heap, an illegal or a privileged
+#   instruction, or a breakpoint.
+# - **Every other report is the runtime's own stop**, `abort()`
+#   (`runtime/parts/panic.c`'s `hero_abort_said`): 134 on POSIX, SIGABRT's,
+#   and 0xC0000409 on Windows, the C runtime's fail-fast. A run whose stderr
+#   holds no report at all is held to the same.
+#
+# No status of one platform is another's: the POSIX ones are under 256 and
+# the Windows ones above 2^31. So each kind holds both platforms' statuses,
+# and no run asks which platform it is on. SIGBUS is 7 on Linux and 10 on
+# Darwin, so its death is either 135 or 138. A death this file does not know
+# is refused by its name, so the judge learns a new word of the runtime's
+# before it passes a run that says it.
+
+use strings
+
+# What a report promises about how its process ends.
+record Promise
+    # The promise in words, for a failure's message.
+    said: str
+    # The statuses that keep it.
+    statuses: [i64]
+
+# `abort()` on POSIX: 128 and SIGABRT's 6.
+constant ABORT_POSIX: i64
+    134
+
+# `abort()` on Windows: the C runtime's `__fastfail`, STATUS_STACK_BUFFER_OVERRUN.
+constant ABORT_WINDOWS: i64
+    0xc0000409
+
+# What the runtime says before a death it did not raise, on POSIX and on
+# Windows alike (`The process is dying of`, `the process is dying of`).
+constant DYING: str
+    "process is dying of "
+
+# The first line of the report of a death with leases still live.
+constant LEASES: str
+    "panic: the process died with "
+
+# The opening of every report.
+constant REPORT: str
+    "panic: "
+
+# The statuses the report in `err` promises; the failure names a death this
+# file does not know.
+function promised(err: str) -> Promise?
+    report = first_report(err)
+
+    for line in report
+        at = strings.index_of(text: line, needle: DYING)
+
+        if !at.is_err()
+            return death_promised(line.slice(from: at.must() + DYING.len(), to: line.len()))
+
+    if report.len() > 0 && strings.has_prefix(s: report[0], prefix: LEASES)
+        return ok(
+            Promise(
+                said: "one of the deaths a report of leases still live is said under, which it does not name",
+                statuses: [ABORT_POSIX, 133, 132, ABORT_WINDOWS, 0xc0000374, 0xc000001d, 0xc0000096, 0x80000003]
+            )
+        )
+    return ok(abort_promised())
+
+# Whether the run that wrote `err` ended at a status its report promises: the
+# failure where it did, and where it did not the sentence that says so.
+function unmet(err: str, code: i64) -> str?
+    p = promised(err)
+
+    match p
+        .ok promise =>
+            for status in promise.statuses
+                if status == code
+                    return fail(code: "met", msg: "the run ended as its report says")
+
+            return ok(
+                "must end as " + promise.said + ", " + statuses_named(promise.statuses) + ", and ended with " + named(code) + ": its words were said and then the process died otherwise (defect 3255)\n  its stderr was:\n" + err
+            )
+        .err e => return ok(e.msg + ", and ended with " + named(code) + "\n  its stderr was:\n" + err)
+
+# Whether the run that wrote `err` and ended at `code` is the runtime's own
+# stop: a first report that names no death of another's and no leases, and
+# abort's status. The thesis grader's `abort` (`thesis_grade.hero`), which
+# took any status of 128 and above with `panic:` on stderr for it until
+# defect 3255, so words said before a fault graded as the stop.
+function own_stop(err: str, code: i64) -> bool
+    report = first_report(err)
+
+    if report.len() == 0 || strings.has_prefix(s: report[0], prefix: LEASES)
+        return false
+
+    for line in report
+        if strings.contains(s: line, substr: DYING)
+            return false
+
+    return code == ABORT_POSIX || code == ABORT_WINDOWS
+
+# A status in words: the number, and beside it its hexadecimal where it is
+# one of Windows' numbers, above 2^31.
+function named(code: i64) -> str
+    if code >= 0x80000000
+        return code.to_str() + " (" + hex(code) + ")"
+    return code.to_str()
+
+# The statuses in words, joined by `or`.
+function statuses_named(statuses: [i64]) -> str
+    words: [str] @= []
+
+    for status in statuses
+        if status >= 0x80000000
+            words @ words.push(hex(status))
+        else
+            words @ words.push(status.to_str())
+
+    return words.join(" or ")
+
+# The runtime's own stop.
+function abort_promised() -> Promise
+    return Promise(said: "the runtime's own stop, `abort()`", statuses: [ABORT_POSIX, ABORT_WINDOWS])
+
+# What follows `is dying of ` names the death: a signal's name, or
+# `exception 0x` and the exception's number.
+function death_promised(words: str) -> Promise?
+    name = leading(text: words)
+
+    if name == "SIGABRT"
+        return ok(abort_promised())
+
+    if name == "SIGSEGV"
+        return ok(Promise(said: "the death its report names, SIGSEGV", statuses: [139]))
+
+    if name == "SIGBUS"
+        return ok(Promise(said: "the death its report names, SIGBUS (7 on Linux, 10 on Darwin)", statuses: [135, 138]))
+
+    if name == "SIGILL"
+        return ok(Promise(said: "the death its report names, SIGILL", statuses: [132]))
+
+    if name == "SIGTRAP"
+        return ok(Promise(said: "the death its report names, SIGTRAP", statuses: [133]))
+
+    if name == "exception" && strings.has_prefix(s: words, prefix: "exception 0x")
+        number = hex_number(words.slice(from: 12, to: words.len()))
+
+        if !number.is_err()
+            return ok(
+                Promise(said: "the death its report names, exception " + hex(number.must()), statuses: [number.must()])
+            )
+
+    return fail(
+        code: "unknown_death",
+        msg: "must end as its report says, and the report names a death this judge does not know, `" + DYING + words + "` (tests/harness/stop_status.hero)"
+    )
+
+# The lines of `err`'s first report, from its first line opening `panic: ` to
+# the next such line; none where no line opens so.
+function first_report(err: str) -> [str]
+    out: [str] @= []
+
+    for line in strings.lines(err)
+        opens = strings.has_prefix(s: line, prefix: REPORT)
+
+        if opens && out.len() > 0
+            return out
+
+        if opens || out.len() > 0
+            out @ out.push(line)
+
+    return out
+
+# The letters `text` opens with.
+function leading(text: str) -> str
+    at: i64 @= 0
+
+    while at < text.len() && (text[at] >= 'A' && text[at] <= 'Z' || text[at] >= 'a' && text[at] <= 'z')
+        at @ at + 1
+
+    return text.slice(from: 0, to: at)
+
+# The number the hexadecimal digits `text` opens with write, one to eight of them.
+function hex_number(text: str) -> i64?
+    total: i64 @= 0
+    at: i64 @= 0
+
+    while at < text.len() && digit_of(text[at]) >= 0
+        total @ total * 16 + digit_of(text[at])
+        at @ at + 1
+
+    if at == 0 || at > 8
+        return fail(code: "not_hex", msg: "no exception number of one to eight hexadecimal digits")
+    return ok(total)
+
+function digit_of(byte: u8) -> i64
+    if byte >= '0' && byte <= '9'
+        return (byte - '0').to_i64().must()
+
+    if byte >= 'a' && byte <= 'f'
+        return (byte - 'a').to_i64().must() + 10
+
+    if byte >= 'A' && byte <= 'F'
+        return (byte - 'A').to_i64().must() + 10
+    return -1
+
+# Eight hexadecimal digits, as Windows writes an exception's number.
+function hex(code: i64) -> str
+    digits = "0123456789ABCDEF"
+    out: str @= "0x"
+    shift: i64 @= 28
+
+    while shift >= 0
+        d = code >> shift & 15
+        out @ out + digits.slice(from: d, to: d + 1)
+        shift @ shift - 4
+
+    return out
+
+test "the runtime's own stop ends at abort's status, on either platform"
+    said = "panic: integer overflow\n  at m.hero:3:5, in m.main\n"
+    assert unmet(err: said, code: 134).is_err()
+    assert unmet(err: said, code: 3221226505).is_err()
+
+    # Defect 3255's shape: the words, then a fault.
+    assert !unmet(err: said, code: 139).is_err()
+    assert !unmet(err: said, code: 138).is_err()
+    assert !unmet(err: said, code: 3221225477).is_err()
+    assert !unmet(err: "panic: stack exhausted\n", code: 3221225477).is_err()
+
+    # And the words, then an exit of its own or a kill.
+    assert !unmet(err: said, code: 1).is_err()
+    assert !unmet(err: said, code: 137).is_err()
+    assert strings.contains(
+        s: unmet(err: said, code: 3221225477).must(),
+        substr: "must end as the runtime's own stop, `abort()`, 134 or 0xC0000409, and ended with 3221225477 (0xC0000005)"
+    )
+
+    # No report at all is held as the runtime's own stop.
+    assert unmet(err: "hero: index 5 is out of bounds\n", code: 134).is_err()
+    assert !unmet(err: "", code: 139).is_err()
+
+test "a death the runtime did not raise ends by the death its report names"
+    segv = "panic: an access to memory was refused at address 0x10\n  The process is dying of SIGSEGV, and this runtime did not raise it.\n"
+    assert unmet(err: segv, code: 139).is_err()
+    assert !unmet(err: segv, code: 134).is_err()
+    bus = "panic: an access to memory was refused at address 0x10\n  The process is dying of SIGBUS, and this runtime did not raise it.\n"
+    assert unmet(err: bus, code: 138).is_err() && unmet(err: bus, code: 135).is_err()
+    assert !unmet(err: bus, code: 139).is_err()
+    trap = "before\npanic: the process is dying of SIGTRAP, raised by this process, and this runtime did not raise it.\n"
+    assert unmet(err: trap, code: 133).is_err()
+    assert !unmet(err: trap, code: 132).is_err()
+    ill = "panic: the process is dying of SIGILL, and this runtime did not raise it.\n"
+    assert unmet(err: ill, code: 132).is_err()
+    abrt = "panic: the process is dying of SIGABRT, raised by this process, and this runtime did not raise it.\n"
+    assert unmet(err: abrt, code: 134).is_err() && unmet(err: abrt, code: 3221226505).is_err()
+    av = "panic: an access to memory was refused at address 0x10\n  The process is dying of exception 0xC0000005, an access violation, and this runtime did not raise it.\n"
+    assert unmet(err: av, code: 3221225477).is_err()
+    assert !unmet(err: av, code: 3221226505).is_err()
+    heap = "panic: the process is dying of exception 0xC0000374, the heap manager's report\n"
+    assert unmet(err: heap, code: 0xc0000374).is_err()
+
+    # A name this file does not know is refused by its name.
+    other = "panic: the process is dying of SIGXCPU, and this runtime did not raise it.\n"
+    assert strings.contains(s: unmet(err: other, code: 152).must(), substr: "`process is dying of SIGXCPU, and")
+
+test "the report is the first one: a death named by a later report does not hold the first"
+    # C said a stop's words, then a fault the runtime told as not its own:
+    # the first report names no death, so it is held to the abort.
+    twice = "panic: stack exhausted\npanic: an access to memory was refused at address 0x10\n  The process is dying of SIGSEGV, and this runtime did not raise it.\n"
+    assert !unmet(err: twice, code: 139).is_err()
+    assert unmet(err: twice, code: 134).is_err()
+
+    # And what C printed before the report is not the report.
+    assert unmet(
+        err: "malloc: pointer being freed was not allocated\n" + "panic: the process is dying of SIGABRT, raised by this process\n",
+        code: 134
+    ).is_err()
+
+test "a report of leases still live ends by a death its handlers say it under"
+    leases = "panic: the process died with 1 lease(s) still live\n  `end_lease` is the only thing that may free a `.lease()`.\n"
+    assert unmet(err: leases, code: 133).is_err()
+    assert unmet(err: leases, code: 132).is_err()
+    assert unmet(err: leases, code: 134).is_err()
+    assert unmet(err: leases, code: 0xc0000374).is_err()
+    assert unmet(err: leases, code: 0x80000003).is_err()
+    assert !unmet(err: leases, code: 139).is_err()
+    assert !unmet(err: leases, code: 3221225477).is_err()
+
+test "the runtime's own stop is a report naming no death of another's and abort's status, and nothing else"
+    said = "panic: integer overflow\n  at m.hero:3:5, in m.main\n"
+    assert own_stop(err: said, code: 134)
+    assert own_stop(err: said, code: 3221226505)
+
+    # Defect 3255's shape: the words, then a fault, a kill or an exit.
+    assert !own_stop(err: said, code: 139)
+    assert !own_stop(err: said, code: 138)
+    assert !own_stop(err: said, code: 3221225477)
+    assert !own_stop(err: said, code: 137)
+    assert !own_stop(err: said, code: 1)
+    twice = "panic: integer overflow\npanic: an access to memory was refused at address 0x10\n  The process is dying of SIGBUS, and this runtime did not raise it.\n"
+    assert !own_stop(err: twice, code: 138)
+
+    # A death the runtime did not raise is not its stop, even at abort's
+    # status, nor one with leases still live, nor a run with no report.
+    abrt = "panic: the process is dying of SIGABRT, raised by this process, and this runtime did not raise it.\n"
+    assert !own_stop(err: abrt, code: 134)
+    assert !own_stop(err: "panic: the process died with 1 lease(s) still live\n", code: 134)
+    assert !own_stop(err: "", code: 134)
+    assert !own_stop(err: "hero: index 5 is out of bounds\n", code: 134)
+
+test "a status is named with its hexadecimal where it is Windows'"
+    assert named(134) == "134"
+    assert named(3221225477) == "3221225477 (0xC0000005)"
+    assert named(0x80000003) == "2147483651 (0x80000003)"
+    assert hex_number("C0000005, an access violation").must() == 3221225477
+    assert hex_number("xyz").is_err()
+    assert hex_number("123456789").is_err()

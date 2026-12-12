@@ -458,6 +458,20 @@ int64_t hero_run_signal(void);
  * (defect 2858). `parts/run.c` carries why. */
 int64_t hero_run_stream(void);
 
+/* THE LONGEST LINE THIS SYSTEM STARTS A PROGRAM WITH, AND WHETHER THE LAST
+ * LAUNCH'S WAS REFUSED FOR ITS LENGTH (defect 3267). No count of words bounds
+ * a launch, the list growing as it is pushed; the system's limit does, in its
+ * own unit. `hero_run_line_limit`: on POSIX the bytes of a program's words and
+ * its environment together, `sysconf(_SC_ARG_MAX)`, -1 where the system names
+ * none; on Windows the characters of its one command line, the closing NUL
+ * among them, 32,767. `hero_run_line_refused(why)`: where `why`, read after a
+ * launch that answered HERO_OS_NOT_FOUND, is this system's refusal of that
+ * launch's line for its length, the clause that says so, the limit and the
+ * line's measure named; "" for any other reason. Read before this thread's
+ * next launch. `parts/run.c` carries why each is so. */
+int64_t hero_run_line_limit(void);
+HeroStr hero_run_line_refused(int64_t why);
+
 /* The file the last `hero_run_go` on this thread found where it searched and
  * could not start, where it answered HERO_OS_NOT_FOUND and a file stood at one
  * of the paths it tried: POSIX's `execve` answers ENOENT, 2, for a file whose

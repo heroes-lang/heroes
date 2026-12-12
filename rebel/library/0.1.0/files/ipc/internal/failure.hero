@@ -153,13 +153,15 @@ function said(why: i64, number: i64) -> str
 # The failure the floor's last call on a path named, as `last` reads it, a
 # path that names nothing being `file_not_found`, the language's own code
 # for it, where a name of another space names nothing as `not_found`.
+#
+# Every other failure is `last`'s, the reason the floor names told in its
+# words: until defect 3243 this read the kind alone, so a socket's path past
+# the room its address holds was told "the layer refuses the argument" and
+# never what to shorten.
 function last_at_path<T>(asked: str) -> T?
-    kind = hero_ipc.last_error()
-
-    if kind == hero_ipc.HERO_IPC_NOT_FOUND
+    if hero_ipc.last_error() == hero_ipc.HERO_IPC_NOT_FOUND
         return fail(code: FILE_NOT_FOUND, msg: f"{asked}: nothing is at the path")
-    t = told(kind: kind, os_error: hero_ipc.last_os_error())
-    return fail(code: t.code, msg: f"{asked}: {t.why}")
+    return last(asked: asked)
 
 # A failure of `code` the package finds before the floor is asked, its
 # message `asked` then `why`.

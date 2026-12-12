@@ -32,5 +32,7 @@ packages = [
     "toml",
     "web",
     "web/chain",
+    "web/proxy",
+    "websocket",
     "x509",
 ]

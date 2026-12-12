@@ -1467,14 +1467,18 @@ static bool hero_ipc_space_valid(int64_t space) {
 
 /* -- channels on Windows ----------------------------------------------------- */
 
-/* A socket's address for `name`, a path; false with the failure named. */
+/* A socket's address for `name`, a path; false with the failure named. A
+ * path past the room the address keeps, or an empty one, fails with the
+ * reason the POSIX door gives it, `HERO_IPC_WHY_PATH_ROOM` (defect 3243):
+ * the kind alone told the package only that the argument was refused, never
+ * what to shorten. */
 static bool hero_ipc_address(const char *name, SOCKADDR_UN *address) {
     size_t length = name == NULL ? 0 : strlen(name);
 
     memset(address, 0, sizeof *address);
     address->sun_family = AF_UNIX;
     if (length == 0 || length >= sizeof address->sun_path) {
-        hero_ipc_fail(HERO_IPC_INVALID, 0);
+        hero_ipc_fail_why(HERO_IPC_WHY_PATH_ROOM, 0);
         return false;
     }
     memcpy(address->sun_path, name, length + 1);

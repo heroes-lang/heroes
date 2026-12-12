@@ -1,0 +1,34 @@
+# DEFECT 3259 (2026-12-11, the runtime lane of round 274, from task 3012's
+# item 5), the shapes beside it: a C function that keeps no frame record
+# holds in the frame register whatever it chose, and where it calls back
+# from inside a live coroutine, a callback's decision reads that register
+# (`runtime/parts/cbstack.c`, `hero_sig_ranges_seen` in
+# `runtime/parts/sigentries.c`). The function is assembly in the header, its
+# register set by the case; a callback 200 deep fits the coroutine's 256 KiB,
+# one 20,000 deep must end as a stack exhausted.
+# The register holds 0, where glibc's `makecontext` starts a coroutine's
+# chain.
+# Read in Linux arm64, turn 3 of 2026-12-12 (r-3259 at 02372fe98 under
+# 3259's first route, key 55fb28bd1bca5213), and on the runtime before
+# 3259 alike: 200, then a stack exhausted at -O0 and at -O2; under
+# --sanitize at -O0 and -O2, AddressSanitizer's stack-overflow.
+# Read again in turn 5 (r-3259 over round-274 at dbd137bac, the repair
+# whole, key 57cfa3f543c5acc1): right at the four builds of the net's `run`
+# and at both levels of the MemorySanitizer leg.
+extern "fixedbugs-3259-a-forged-frame-register-where-c-calls-back.h"
+    function fx59_go(cb: (function(i64) -> i64), n: i64, shape: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function main()
+    print(
+        "a frame register of 0 where C calls back, a callback 200 deep in the coroutine: ",
+        fx59_go(cb: deep, n: 200, shape: 3)
+    )
+    print(
+        "a frame register of 0 where C calls back, a callback 20,000 deep in the coroutine: ",
+        fx59_go(cb: deep, n: 20000, shape: 3)
+    )

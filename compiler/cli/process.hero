@@ -92,6 +92,8 @@ record Ran
     # The file the search found and could not start, "" where none stood: a
     # `why` of 2 is no program only where this is "" (`cli/shown_answer`).
     found: str
+    # A line refused for its length, told; "" otherwise (`cli/os_reason`).
+    refused: str
 
 # The runtime's status words. `0` is OK; `1` is "could not be started".
 constant RUN_OK: i64
@@ -173,7 +175,8 @@ function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
         signal: hero_run_signal(),
         stream: stream,
         unopened: unopened,
-        found: shown_answer.found()
+        found: shown_answer.found(),
+        refused: os_reason.line_refused(hero_run_why())
     )
 
 # Where a stream goes to be thrown away, spelled the way this machine

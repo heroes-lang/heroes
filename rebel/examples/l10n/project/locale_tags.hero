@@ -7,9 +7,12 @@
 # catalogues. A reader's `Accept-Language` is matched against the
 # catalogues first by RFC 4647's lookup, then by the script each language is
 # most likely written in, which is how `zh-TW` finds a `zh-Hant` catalogue.
+# A language is named in words as a translator reads it, in English and in
+# its own language: `de` is "German, Deutsch".
 
 use <rebel>/i18n
 use <rebel>/i18n/locales
+use <rebel>/i18n/names
 use <rebel>/i18n/numbers
 
 ## Codes
@@ -53,6 +56,30 @@ function read_tag(text: str) -> i18n.Locale?
 # - `locale`: the locale, as `read_tag` answers it.
 function tag_of(locale: i18n.Locale) -> str
     return i18n.format_locale(locale)
+
+# The locale `tag` names in words, as the status table shows it: its name in
+# English, the tool's own language, then in the locale's own words where those
+# differ, "German, Deutsch", "Japanese, 日本語"; CLDR's display names, a part
+# CLDR names in neither written as its code. A tag `read_tag` refuses is
+# written as it stands.
+#
+# - `tag`: a locale of the project, as `l10n.yaml` lists it.
+function language_words(tag: str) -> str
+    locale = match read_tag(tag)
+        .ok l  => l
+        .err _ => return tag
+
+    english = match i18n.parse_locale("en")
+        .ok l  => l
+        .err _ => return tag
+
+    in_english = names.locale_name(locale: locale, written_in: english, how: names.standard_naming())
+    own = names.locale_name(locale: locale, written_in: locale, how: names.standard_naming())
+
+    if own == in_english
+        return in_english
+
+    return f"{in_english}, {own}"
 
 # The tag `text` names in canonical form, for a catalogue's file name.
 #
@@ -142,6 +169,12 @@ function by_script(language_range: str, tags: [str]) -> str?
     return fail(code: NOT_FOUND, msg: f"no catalogue in the language and script of {language_range}")
 
 ## Tests
+
+test "language_words: in English and in its own words, once where they agree, a refused tag as it stands"
+    assert language_words("de") == "German, Deutsch"
+    assert language_words("ja") == "Japanese, 日本語"
+    assert language_words("en") == "English"
+    assert language_words("not a tag") == "not a tag"
 
 test "read_tag: a tag, a POSIX name, an old code, and refusals"
     assert tag_of(read_tag("de-ch").must()) == "de-CH"

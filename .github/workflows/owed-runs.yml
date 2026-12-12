@@ -17,6 +17,15 @@
 # group is the workflow and the ref, so a dispatch of it on `main` would cancel
 # the push's run there, and the next push would cancel hours of these runs.
 # This one's group names the task, and a run is never cancelled by another.
+#
+# **A step that reads exits turns `-e` off** (defect 3262): GitHub runs a step
+# whose `shell:` is `bash` as `bash --noprofile --norc -e -o pipefail {0}`, the
+# command line its log prints, and `set -uo pipefail` turns nothing off, so
+# until 2026-12-11 each loop below stopped at its first run that did not exit
+# 0, before its summary: task 3013's Darwin job read one run of a thousand
+# (run 48887925504, `Abort trap: 6`, the step's exit 134). Each step whose runs
+# end otherwise than 0 on purpose opens `set +e -uo pipefail`, every exit there
+# a reading; the steps that build keep `-e`, where a failure stops the job.
 
 name: owed runs
 
@@ -127,7 +136,7 @@ jobs:
       - name: A thousand rounds of the four
         shell: bash
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           w=$RUNNER_TEMP/gt
           mkdir -p "$w/cores" "$w/told"
           ulimit -c unlimited
@@ -214,7 +223,7 @@ jobs:
       - name: A thousand runs
         shell: bash
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           w=$RUNNER_TEMP/gt
           words='naming a context that the code the signal interrupted was itself switching from or to'
           printf 'run\texit\tending\tlast line of stderr\n' > "$w/runs.tsv"
@@ -293,7 +302,10 @@ jobs:
         run: |
           set -euo pipefail
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          # The judge, as `ci.yml`'s step of that name builds it (defect 3265).
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
           w=$RUNNER_TEMP/alt/w
           mkdir -p "$w"
@@ -308,9 +320,9 @@ jobs:
       - name: Each program's deepest, then one, two and fifty past it
         shell: bash
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           w=$RUNNER_TEMP/alt/w
-          cd "$w"
+          cd "$w" || exit 1
           mkdir -p readings
           line_of() { if [ "$1" = alt ]; then echo "depth reached: $2"; else echo "depth reached: $2, wrong: 0"; fi; }
           one() {
@@ -412,20 +424,25 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
           ./heroes-from-seed --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
-      # Built by stage 1 and judging stage 2, as the net's parts are. The
+      # Built by stage 1 and judging stage 3, as the net's parts are. The
       # leg's every line is kept, and its counts, every reading told apart,
       # every skip and every failure go to the run's summary; the job ends as
       # the leg does.
       - name: The run cases under MemorySanitizer
         shell: bash
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           mkdir -p "$RUNNER_TEMP/msan"
           ./heroes-from-seed run tests/harness/msan.hero -- ./heroes > "$RUNNER_TEMP/msan/leg.out" 2> "$RUNNER_TEMP/msan/leg.err"
           code=$?
