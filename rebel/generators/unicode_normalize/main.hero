@@ -305,18 +305,85 @@ function module_text(folder: str) -> str?
     blocks = [
         head.join("\n")
         tablekit.strings_constant(comment: ["# The kinds of a decomposition, in the order `DECOMPOSITIONS` numbers them:", "# the canonical one first, then the tags of `UnicodeData.txt`."], name: "KINDS", items: data.kinds)?
-        tablekit.numbers_constant(comment: ["# The code points whose canonical combining class is not 0, as runs", "# `first << 29 | last << 8 | class`, ascending."], name: "COMBINING", items: combining)
-        tablekit.numbers_constant(comment: ["# The one-step decomposition of every code point that has one but the Hangul", "# syllables, `code point << 32 | kind << 27 | length << 22 | offset`,", "# ascending: the kind indexes `KINDS`, and the mapping is `length` code points", "# of `DECOMPOSED` from `offset`."], name: "DECOMPOSITIONS", items: decompositions)
-        tablekit.numbers_constant(comment: ["# The code points the decompositions map to, one after another."], name: "DECOMPOSED", items: decomposed)
-        tablekit.numbers_constant(comment: ["# The pairs that compose canonically, `first << 21 | second`, ascending: the", "# canonical decompositions of two code points whose source is not excluded", "# from composition."], name: "COMPOSE_PAIRS", items: pairs)
-        tablekit.numbers_constant(comment: ["# The primary composite of each pair of `COMPOSE_PAIRS`, beside it."], name: "COMPOSED", items: composed)
-        tablekit.numbers_constant(comment: ["# The code points NFC_Quick_Check does not answer yes for, as runs", "# `first << 23 | last << 2 | answer`, ascending: 1 maybe, 2 no."], name: "NFC_QUICK", items: quick_nfc)
+        tablekit.numbers_constant(
+            comment: [
+                "# The code points whose canonical combining class is not 0, as runs"
+                "# `first << 29 | last << 8 | class`, ascending."
+            ],
+            name: "COMBINING",
+            items: combining
+        )
+        tablekit.numbers_constant(
+            comment: [
+                "# The one-step decomposition of every code point that has one but the Hangul"
+                "# syllables, `code point << 32 | kind << 27 | length << 22 | offset`,"
+                "# ascending: the kind indexes `KINDS`, and the mapping is `length` code points"
+                "# of `DECOMPOSED` from `offset`."
+            ],
+            name: "DECOMPOSITIONS",
+            items: decompositions
+        )
+        tablekit.numbers_constant(
+            comment: ["# The code points the decompositions map to, one after another."],
+            name: "DECOMPOSED",
+            items: decomposed
+        )
+        tablekit.numbers_constant(
+            comment: [
+                "# The pairs that compose canonically, `first << 21 | second`, ascending: the"
+                "# canonical decompositions of two code points whose source is not excluded"
+                "# from composition."
+            ],
+            name: "COMPOSE_PAIRS",
+            items: pairs
+        )
+        tablekit.numbers_constant(
+            comment: ["# The primary composite of each pair of `COMPOSE_PAIRS`, beside it."],
+            name: "COMPOSED",
+            items: composed
+        )
+        tablekit.numbers_constant(
+            comment: [
+                "# The code points NFC_Quick_Check does not answer yes for, as runs"
+                "# `first << 23 | last << 2 | answer`, ascending: 1 maybe, 2 no."
+            ],
+            name: "NFC_QUICK",
+            items: quick_nfc
+        )
         tablekit.numbers_constant(comment: ["# The same for NFKC_Quick_Check."], name: "NFKC_QUICK", items: quick_nfkc)
-        tablekit.numbers_constant(comment: ["# The code points NFKC_Casefold maps to something else, as ranges", "# `first << 21 | last`, ascending; every code point of a range maps alike."], name: "CASEFOLD_RANGES", items: derived.fold_ranges)
-        tablekit.numbers_constant(comment: ["# What each range of `CASEFOLD_RANGES` maps to, beside it: `offset << 5 |", "# length`, the code points of `CASEFOLD_POINTS`; a length of 0 takes the", "# code point away."], name: "CASEFOLD_TARGETS", items: targets)
-        tablekit.numbers_constant(comment: ["# The code points NFKC_Casefold maps to, one after another."], name: "CASEFOLD_POINTS", items: fold_points)
-        tablekit.numbers_constant(comment: ["# The code points whose dot goes when an accent stands above them, Unicode's", "# Soft_Dotted, as ranges `first << 21 | last`, ascending."], name: "SOFT_DOTTED", items: soft_dotted)
-        ["## Tests", "", "test \"tables: every table ascends, and each pair of tables is as long as the other\"", "    for table in [COMBINING, DECOMPOSITIONS, COMPOSE_PAIRS, NFC_QUICK, NFKC_QUICK, CASEFOLD_RANGES, SOFT_DOTTED]", "        at: i64 @= 1", "", "        while at < table.len()", "            assert table[at - 1] < table[at]", "            at @ at + 1", "", "    assert COMPOSE_PAIRS.len() == COMPOSED.len()", "    assert CASEFOLD_RANGES.len() == CASEFOLD_TARGETS.len()", "    assert KINDS[0] == \"canonical\""].join("\n")
+        tablekit.numbers_constant(
+            comment: [
+                "# The code points NFKC_Casefold maps to something else, as ranges"
+                "# `first << 21 | last`, ascending; every code point of a range maps alike."
+            ],
+            name: "CASEFOLD_RANGES",
+            items: derived.fold_ranges
+        )
+        tablekit.numbers_constant(
+            comment: [
+                "# What each range of `CASEFOLD_RANGES` maps to, beside it: `offset << 5 |"
+                "# length`, the code points of `CASEFOLD_POINTS`; a length of 0 takes the"
+                "# code point away."
+            ],
+            name: "CASEFOLD_TARGETS",
+            items: targets
+        )
+        tablekit.numbers_constant(
+            comment: ["# The code points NFKC_Casefold maps to, one after another."],
+            name: "CASEFOLD_POINTS",
+            items: fold_points
+        )
+        tablekit.numbers_constant(
+            comment: [
+                "# The code points whose dot goes when an accent stands above them, Unicode's"
+                "# Soft_Dotted, as ranges `first << 21 | last`, ascending."
+            ],
+            name: "SOFT_DOTTED",
+            items: soft_dotted
+        )
+        ["## Tests", "", "test \"tables: every table ascends, and each pair of tables is as long as the other\"", "    for table in [COMBINING, DECOMPOSITIONS, COMPOSE_PAIRS, NFC_QUICK, NFKC_QUICK, CASEFOLD_RANGES, SOFT_DOTTED]", "        at: i64 @= 1", "", "        while at < table.len()", "            assert table[at - 1] < table[at]", "            at @ at + 1", "", "    assert COMPOSE_PAIRS.len() == COMPOSED.len()", "    assert CASEFOLD_RANGES.len() == CASEFOLD_TARGETS.len()", "    assert KINDS[0] == \"canonical\""].join(
+            "\n"
+        )
     ]
     return ok(blocks.join("\n\n") + "\n")
 
@@ -324,7 +391,11 @@ function module_text(folder: str) -> str?
 #
 # Fails as `module_text` fails and as writing or reading the module fails.
 function run(command: str, folder: str) -> i64?
-    return tablekit.settle(command: command, path: TABLE, text: module_text(folder)?)
+    return tablekit.settle(
+        command: command,
+        path: TABLE,
+        text: tablekit.noticed(text: module_text(folder)?, notice: tablekit.ucd_notice(source: "the Unicode Character Database 17.0.0", url: UCD_URL))?
+    )
 
 function main()
     words = tablekit.command_words("unicode_normalize")

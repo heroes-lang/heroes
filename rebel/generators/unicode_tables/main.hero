@@ -76,7 +76,46 @@ function sets(characters: data.Characters lent, props: str, core: str) -> [table
         at @ at + 1
 
     return ok(
-        [tables.Set(name: "WHITE_SPACE", comment: ["# The code points of Unicode's White_Space property."], members: ucdkit.property_set(text: props, name: "White_Space")?), tables.Set(name: "OTHER_LOWERCASE", comment: ["# The code points that are lower case, Unicode's Lowercase property, and whose", "# general category is not `Ll`."], members: other_lower), tables.Set(name: "OTHER_UPPERCASE", comment: ["# The code points that are upper case, Unicode's Uppercase property, and whose", "# general category is not `Lu`."], members: other_upper), tables.Set(name: "OTHER_ALPHABETIC", comment: ["# The code points that are alphabetic, Unicode's Alphabetic property, and", "# whose general category is neither a letter's nor `Nl`."], members: other_alpha), tables.Set(name: "OTHER_CASE_IGNORABLE", comment: ["# The code points passed over in casing, Unicode's Case_Ignorable property,", "# whose general category is none of `Mn`, `Me`, `Cf`, `Lm` and `Sk`, which are", "# all passed over."], members: other_ignorable)]
+        [
+            tables.Set(
+                name: "WHITE_SPACE",
+                comment: ["# The code points of Unicode's White_Space property."],
+                members: ucdkit.property_set(text: props, name: "White_Space")?
+            )
+            tables.Set(
+                name: "OTHER_LOWERCASE",
+                comment: [
+                    "# The code points that are lower case, Unicode's Lowercase property, and whose"
+                    "# general category is not `Ll`."
+                ],
+                members: other_lower
+            )
+            tables.Set(
+                name: "OTHER_UPPERCASE",
+                comment: [
+                    "# The code points that are upper case, Unicode's Uppercase property, and whose"
+                    "# general category is not `Lu`."
+                ],
+                members: other_upper
+            )
+            tables.Set(
+                name: "OTHER_ALPHABETIC",
+                comment: [
+                    "# The code points that are alphabetic, Unicode's Alphabetic property, and"
+                    "# whose general category is neither a letter's nor `Nl`."
+                ],
+                members: other_alpha
+            )
+            tables.Set(
+                name: "OTHER_CASE_IGNORABLE",
+                comment: [
+                    "# The code points passed over in casing, Unicode's Case_Ignorable property,"
+                    "# whose general category is none of `Mn`, `Me`, `Cf`, `Lm` and `Sk`, which are"
+                    "# all passed over."
+                ],
+                members: other_ignorable
+            )
+        ]
     )
 
 # Every code point, itself.
@@ -97,14 +136,47 @@ function case_text(characters: data.Characters lent, special: str) -> str?
     none: {i64: [i64]} = {}
     same = identity()
     maps = [
-        tables.named(tables.deltas_where(mapped: characters.upper, against: same, skip: none), name: "UPPER", ranges_comment: ["# The ranges of code points that have an upper case of one code point other", "# than themselves."])
-        tables.named(tables.deltas_where(mapped: characters.lower, against: same, skip: none), name: "LOWER", ranges_comment: ["# The ranges of code points that have a lower case of one code point other", "# than themselves."])
-        tables.named(tables.deltas_where(mapped: characters.title, against: characters.upper, skip: none), name: "TITLE", ranges_comment: ["# The ranges of code points whose title case of one code point is not their", "# upper case."])
+        tables.named(
+            tables.deltas_where(mapped: characters.upper, against: same, skip: none),
+            name: "UPPER",
+            ranges_comment: [
+                "# The ranges of code points that have an upper case of one code point other"
+                "# than themselves."
+            ]
+        )
+        tables.named(
+            tables.deltas_where(mapped: characters.lower, against: same, skip: none),
+            name: "LOWER",
+            ranges_comment: [
+                "# The ranges of code points that have a lower case of one code point other"
+                "# than themselves."
+            ]
+        )
+        tables.named(
+            tables.deltas_where(mapped: characters.title, against: characters.upper, skip: none),
+            name: "TITLE",
+            ranges_comment: [
+                "# The ranges of code points whose title case of one code point is not their"
+                "# upper case."
+            ]
+        )
     ]
     specials = [
-        tables.Special(name: "UPPER", from_comment: ["# The code points whose upper case is several characters, in ascending order."], mapped: data.special(text: special, field: 3)?)
-        tables.Special(name: "LOWER", from_comment: ["# The code points whose lower case is several characters, in ascending order."], mapped: data.special(text: special, field: 1)?)
-        tables.Special(name: "TITLE", from_comment: ["# The code points whose title case is several characters, in ascending order."], mapped: data.special(text: special, field: 2)?)
+        tables.Special(
+            name: "UPPER",
+            from_comment: ["# The code points whose upper case is several characters, in ascending order."],
+            mapped: data.special(text: special, field: 3)?
+        )
+        tables.Special(
+            name: "LOWER",
+            from_comment: ["# The code points whose lower case is several characters, in ascending order."],
+            mapped: data.special(text: special, field: 1)?
+        )
+        tables.Special(
+            name: "TITLE",
+            from_comment: ["# The code points whose title case is several characters, in ascending order."],
+            mapped: data.special(text: special, field: 2)?
+        )
     ]
     head: [str] @= [
         "# The case of every code point, in Unicode 17.0.0: the one-to-one mappings to"
@@ -185,12 +257,37 @@ function fold_text(characters: data.Characters lent, folding: str) -> str?
     up_points = orbit(up)
     down_points = orbit(down)
     maps = [
-        tables.named(tables.deltas_where(mapped: folded, against: characters.lower, skip: full), name: "FOLD", ranges_comment: ["# The ranges of code points whose folded form is one code point and not their", "# lower case."])
-        tables.named(tables.deltas_where(mapped: up_points, against: identity(), skip: none), name: "ORBIT_UP", ranges_comment: ["# The ranges of code points whose next code point of the same letter, ignoring", "# case, is above them."])
-        tables.named(tables.deltas_where(mapped: down_points, against: identity(), skip: none), name: "ORBIT_DOWN", ranges_comment: ["# The ranges of code points whose next code point of the same letter, ignoring", "# case, is below them: the last of each set, which goes back to the first."])
+        tables.named(
+            tables.deltas_where(mapped: folded, against: characters.lower, skip: full),
+            name: "FOLD",
+            ranges_comment: [
+                "# The ranges of code points whose folded form is one code point and not their"
+                "# lower case."
+            ]
+        )
+        tables.named(
+            tables.deltas_where(mapped: up_points, against: identity(), skip: none),
+            name: "ORBIT_UP",
+            ranges_comment: [
+                "# The ranges of code points whose next code point of the same letter, ignoring"
+                "# case, is above them."
+            ]
+        )
+        tables.named(
+            tables.deltas_where(mapped: down_points, against: identity(), skip: none),
+            name: "ORBIT_DOWN",
+            ranges_comment: [
+                "# The ranges of code points whose next code point of the same letter, ignoring"
+                "# case, is below them: the last of each set, which goes back to the first."
+            ]
+        )
     ]
     specials = [
-        tables.Special(name: "FOLD", from_comment: ["# The code points whose folded form is several characters, in ascending order."], mapped: full)
+        tables.Special(
+            name: "FOLD",
+            from_comment: ["# The code points whose folded form is several characters, in ascending order."],
+            mapped: full
+        )
     ]
     head: [str] @= [
         "# How every code point folds, in Unicode 17.0.0: the folded form texts are"
@@ -251,18 +348,19 @@ function run(command: str, folder: str) -> i64?
     property = tables.property_text(property_sets, fetched: FETCHED)?
     casing = case_text(characters, special: source(folder: folder, name: "SpecialCasing.txt", sha256: SPECIAL_CASING_SHA256)?)?
     folding = fold_text(characters, folding: source(folder: folder, name: "CaseFolding.txt", sha256: CASE_FOLDING_SHA256)?)?
-    code @= tablekit.settle(command: command, path: TABLES + "category_table.hero", text: category)?
+    notice = tablekit.ucd_notice(source: "the Unicode Character Database 17.0.0", url: UCD_URL)
+    code @= tablekit.settle(command: command, path: TABLES + "category_table.hero", text: tablekit.noticed(text: category, notice: notice)?)?
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "property_tables.hero", text: property)?
+        b: tablekit.settle(command: command, path: TABLES + "property_tables.hero", text: tablekit.noticed(text: property, notice: notice)?)?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "case_tables.hero", text: casing)?
+        b: tablekit.settle(command: command, path: TABLES + "case_tables.hero", text: tablekit.noticed(text: casing, notice: notice)?)?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "fold_tables.hero", text: folding)?
+        b: tablekit.settle(command: command, path: TABLES + "fold_tables.hero", text: tablekit.noticed(text: folding, notice: notice)?)?
     )
     return ok(code)
 

@@ -1,6 +1,7 @@
 [dependencies.rebel]
 path = "../../library/0.1.0/files"
 packages = [
+    "barcode",
     "bson",
     "bytes",
     "config",
@@ -9,6 +10,7 @@ packages = [
     "csv",
     "errors",
     "fs",
+    "image",
     "io",
     "json",
     "lists",

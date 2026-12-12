@@ -83,7 +83,7 @@ function session(d: Driven) -> ()?
 
     print("-- writing")
     steps_writing.write_api(@script, token: alice_token, title: "Hello, Heroes", body: hello_body(), tags: ["heroes", "Intro"])?
-    steps_writing.write_api(@script, token: alice_token, title: "Notes on Rebel", body: "Rebel's `web` routes, *renders* and answers.\n\nIt holds templates, sessions and CSRF tokens.", tags: ["rebel", "web"])?
+    steps_writing.write_api(@script, token: alice_token, title: "Notes on Rebel", body: "Rebel's `web` routes, *renders* and answers.\n\nIt holds templates, sessions and CSRF tokens.\n\n![Rebel's layers](https://example.org/rebel.png)", tags: ["rebel", "web"])?
     steps_writing.write_api(@script, token: alice_token, title: "Hello, Heroes", body: "A second note of the same title.", tags: [])?
     steps_writing.write_wrong_kind(@script, token: alice_token)?
     steps_writing.write_empty(@script, token: alice_token)?
@@ -109,8 +109,9 @@ function session(d: Driven) -> ()?
     print(f"alice's WebSocket opens: {browse.shown(welcome, key: "type")} {browse.shown(welcome, key: "user")}")
     steps_live.comment_api(@script, token: bob_token, slug: "hello-heroes", body: "Welcome, **Heroes**.")?
     steps_live.told(@ws)?
-    steps_live.comment_form(@bob, slug: "notes-on-rebel", body: "Which steps does `web` hold?")?
+    steps_live.comment_form(@bob, slug: "notes-on-rebel", body: "Which steps does `web` hold? ![a chart](https://example.org/chart.png)")?
     steps_live.told(@ws)?
+    steps_live.comment_shown(@bob, slug: "notes-on-rebel")?
     steps_live.read_comments(@script, token: alice_token, slug: "hello-heroes")?
 
     print("-- the site")

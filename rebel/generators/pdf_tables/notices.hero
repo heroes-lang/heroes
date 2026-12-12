@@ -12,9 +12,13 @@
 # https://www.unicode.org/Public/ under the Unicode License V3 unless the file
 # names another licence, and its folder of vendors' mappings says the same.
 # `CP1252.TXT` names none and holds no notice; `ROMAN.TXT` names none, and
-# its header carries Apple's copyright and a disclaimer, both kept.
+# its header carries Apple's copyright and a disclaimer, both kept. The
+# licence's text is `tablekit.UNICODE_LICENSE`, its one home among the
+# generators, which a test holds to the SHA-256 of
+# https://www.unicode.org/license.txt as served on 2026-12-12 (defect 3279).
 
 use <rebel>/strings
+use <tablekit>/tablekit
 
 # The line that opens and closes the notice at the head of each glyph list.
 constant RULE: str
@@ -111,28 +115,11 @@ function paragraph_of(text: str, opening: str) -> [str]?
         return fail(code: "invalid", msg: f"no line begins with \"{opening}\"")
     return ok(out)
 
-# The lines of a licence's text, each a comment, an empty line `#`.
-#
-# - `text`: the licence's whole text.
-function comment_lines(text: str) -> [str]
-    out: [str] @= []
-
-    for line in strings.split(s: strings.trim_suffix(s: text, suffix: "\n"), sep: "\n")
-        if line == ""
-            out @ out.push("#")
-        else
-            out @ out.push("# " + line)
-
-    return out
-
 # The mapping files' licence, as `encodings.hero` carries it after the glyph
 # lists': what unicode.org's Terms of Use say of the two files, then the
-# Unicode License V3's text, each line a comment. The licence's text has
-# this one home in the generator.
-#
-# - `licence`: the whole of the Unicode License V3, as
-#   `https://www.unicode.org/license.txt` serves it.
-function unicode_notice(licence: str) -> [str]
+# Unicode License V3's text, `tablekit.unicode_license`, each line a
+# comment as `tablekit.comment_lines` writes it.
+function unicode_notice() -> [str]
     out: [str] @= [
         "#"
         "# unicode.org serves `CP1252.TXT` and `ROMAN.TXT` under its Terms of Use"
@@ -143,7 +130,7 @@ function unicode_notice(licence: str) -> [str]
         "#"
     ]
 
-    for line in comment_lines(licence)
+    for line in tablekit.comment_lines(tablekit.unicode_license())
         out @ out.push(line)
 
     return out
@@ -154,12 +141,10 @@ function unicode_notice(licence: str) -> [str]
 #
 # - `glyph_lists`: what `glyph_lists_notice` answers.
 # - `roman`: the whole of `ROMAN.TXT`.
-# - `unicode_licence`: the whole of the Unicode License V3, as
-#   `https://www.unicode.org/license.txt` serves it.
 #
 # Fails `invalid` where `ROMAN.TXT`'s header does not hold its copyright or
 # its disclaimer.
-function encodings_notice(glyph_lists: [str], roman: str, unicode_licence: str) -> [str]?
+function encodings_notice(glyph_lists: [str], roman: str) -> [str]?
     out: [str] @= ["#"]
 
     for line in afm_notice()
@@ -173,7 +158,7 @@ function encodings_notice(glyph_lists: [str], roman: str, unicode_licence: str) 
     for line in glyph_lists
         out @ out.push(line)
 
-    for line in unicode_notice(unicode_licence)
+    for line in unicode_notice()
         out @ out.push(line)
 
     out @ out.push("#")
@@ -202,24 +187,24 @@ test "list_notice and glyph_lists_notice: the lines between the rules, two lists
     assert list_notice(RULE + "\n# Copyright.\nA;0041\n").is_err()
     assert list_notice(RULE + "\n# Copyright.\n").is_err()
 
-test "paragraph_of and comment_lines: a paragraph to its `#` line or the comments' end, none found refused, and a licence's empty lines as `#`"
+test "paragraph_of: a paragraph to its `#` line or the comments' end, and none found refused"
     text = "#===\n#   Copyright:  (c) 1994 by Apple,\n#               reserved.\n#\n#   Apple makes no warranty\n#   at all.\n0x20\t0x0020\n"
     assert paragraph_of(text: text, opening: "#   Copyright:").must() == ["#   Copyright:  (c) 1994 by Apple,", "#               reserved."]
     assert paragraph_of(text: text, opening: "#   Apple makes").must() == ["#   Apple makes no warranty", "#   at all."]
     assert paragraph_of(text: text, opening: "#   Nobody").is_err()
-    assert comment_lines("LICENCE\n\nUse it.\n") == ["# LICENCE", "#", "# Use it."]
 
-test "unicode_notice: what the Terms of Use say of the two files, then the licence's lines"
-    notice = unicode_notice("UNICODE LICENSE V3\n\nCopyright.\n")
+test "unicode_notice: what the Terms of Use say of the two files, then tablekit's Unicode License V3, each line a comment"
+    notice = unicode_notice()
     assert notice[0] == "#" && notice[1] == "# unicode.org serves `CP1252.TXT` and `ROMAN.TXT` under its Terms of Use"
-    assert notice[notice.len() - 3] == "# UNICODE LICENSE V3" && notice[notice.len() - 2] == "#" && notice[notice.len() - 1] == "# Copyright."
+    assert notice.len() == 7 + tablekit.UNICODE_LICENSE.len()
+    assert notice[6] == "#" && notice[7] == "# UNICODE LICENSE V3" && notice[8] == "#"
+    assert notice[notice.len() - 1] == "# authorization of the copyright holder."
 
 test "encodings_notice: the AFM files', the glyph lists' and the mapping files' notices, in that order"
     roman = "#   Copyright:  (c) 1994 by Apple,\n#               reserved.\n#\n#   Apple Computer, Inc. (\"Apple\") makes no warranty\n#   at all.\n#\n"
     notice = encodings_notice(
         glyph_lists: ["# The lists' licence."],
-        roman: roman,
-        unicode_licence: "UNICODE LICENSE V3\n\nCopyright.\n"
+        roman: roman
     ).must()
     assert notice[0] == "#" && notice[1] == afm_notice()[0]
     afm_end @= 0
@@ -244,4 +229,4 @@ test "encodings_notice: the AFM files', the glyph lists' and the mapping files' 
 
     assert afm_end > 0 && lists > afm_end && unicode > lists && apple > unicode
     assert notice[notice.len() - 1] == "#   at all."
-    assert encodings_notice(glyph_lists: [], roman: "#   nothing\n", unicode_licence: "").is_err()
+    assert encodings_notice(glyph_lists: [], roman: "#   nothing\n").is_err()

@@ -202,7 +202,7 @@ void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     hero_rebind_watch_end(link);
     hero_rebind_range_entered(hero_rebind_ctx_sp(link), link);
     hero_fiber_jump(hero_rebind_ctx_sp(link));
-    hero_rebind_range_moved(sp, hero_rebind_ctx_sp(link));
+    hero_rebind_range_moved(hero_rebind_own(), sp, hero_rebind_ctx_sp(link));
 }
 
 /* Whether `setcontext` would jump to `uc`: it refuses a context whose size
@@ -289,7 +289,7 @@ static void hero_cb_hook_left(void);
 __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL) {
-        hero_rebind_range_moved(here, 0);
+        hero_rebind_range_moved(own, here, 0);
         return 0;
     }
     hero_rebind_ranges_seen(own, here);
@@ -310,7 +310,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
         }
         hero_cb_jumped(t, here);
         hero_rebind_reenter_at(own, t, here);
-        hero_rebind_range_moved(here, t);
+        hero_rebind_range_moved(own, here, t);
     } else {
         uintptr_t t = 0;
         bool back = false;
@@ -327,10 +327,10 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
             }
             hero_cb_jumped(t, here);
             hero_rebind_landed_at(own, t, back, here);
-            hero_rebind_range_moved(here, t);
+            hero_rebind_range_moved(own, here, t);
         } else {
             hero_rebind_unfollowed(own, env, standing);
-            hero_rebind_range_moved(here, 0);
+            hero_rebind_range_moved(own, here, 0);
         }
     }
     if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
@@ -344,7 +344,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
 __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || !hero_rebind_ctx_valid(uc)) {
-        hero_rebind_range_moved((uintptr_t)__builtin_frame_address(0), 0);
+        hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
         return 0;
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
@@ -361,7 +361,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         if (!hero_rebind_switch_target(own, uc, made, &t, &back)) {
             hero_rebind_unfollowed(own, uc, standing);
             if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
-            hero_rebind_range_moved((uintptr_t)__builtin_frame_address(0), 0);
+            hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
             return 0;
         }
     }
@@ -411,7 +411,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         hero_rebind_landed(own, t, back);
     }
     if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
-    hero_rebind_range_moved(here, t);
+    hero_rebind_range_moved(own, here, t);
     return t;
 }
 
@@ -535,7 +535,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
     }
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(to)) hero_rebind_watch_end(to);
     hero_fiber_jump(toward);
-    hero_rebind_range_moved((uintptr_t)__builtin_frame_address(0), toward);
+    hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), toward);
     int r = hero_rebind_swap_masked(from, to);
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));

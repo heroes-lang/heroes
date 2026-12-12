@@ -1,0 +1,222 @@
+# Shelf labels for one location: one SVG for each variant the location
+# keeps a level of, as a label printer prints it. The product's name, the
+# variant's label and its price are for the person at the shelf, and the
+# SKU as a Code 128 barcode (ISO/IEC 15417, made by `barcode`) is for the
+# till's scanner, with the SKU written again under the bars for whoever
+# types it. Code 128 is the symbology because a SKU is upper-case letters,
+# digits and `-`, all in its code sets; an EAN would need a GTIN, which the
+# catalogue does not keep.
+#
+# The bars are printed at `DOTS` dots a module, as a label printer of 203
+# dpi prints a module of a quarter of a millimetre, and the label is as wide
+# as its bars and margins, `LEAST_WIDTH` at least.
+
+use <rebel>/barcode
+use <rebel>/fs
+use <rebel>/strings
+
+use model/books
+use model/catalog
+use model/money
+use report/account
+
+## Codes
+
+# The code of a location the store does not hold.
+constant NOT_FOUND: str
+    "not_found"
+
+## Sizes
+
+# How many dots a module of the bars is printed.
+constant DOTS: i64
+    2
+
+# The narrowest label, in dots.
+constant LEAST_WIDTH: i64
+    240
+
+# The margin around everything on a label, in dots.
+constant MARGIN: i64
+    8
+
+# Where the bars start below the label's top, in dots: under the two lines
+# of the product, the variant and the price.
+constant BARS_TOP: i64
+    50
+
+## Labels
+
+# One shelf label.
+record Label
+    # The variant's SKU, which the barcode holds.
+    sku: str
+    # The product's name, `Heroes tee`.
+    product: str
+    # What tells the variant from the product's others, `black / M`.
+    variant_label: str
+    # Its selling price, as the account writes an amount: `18.00`.
+    price: str
+    # The SKU's Code 128.
+    symbol: barcode.Symbol
+
+# The labels of the shelves at the location whose code is `location`, one
+# for each variant it keeps a level of, in the account's order.
+#
+# - `held`: the catalogue and its levels.
+# - `location`: the location's code, `SHOP-S`.
+#
+# Fails `not_found` where no location has the code, and as `barcode`
+# refuses a SKU, which a SKU checked by `catalog.code_of` never is.
+function labels_of(held: books.Snapshot, location: str) -> [Label]?
+    where: str @= ""
+
+    for l in held.locations
+        if l.code == location
+            where @ l.id
+
+    if where == ""
+        return fail(code: NOT_FOUND, msg: f"no location {location} in the store")
+    out: [Label] @= []
+
+    for level in account.ordered_levels(held)
+        if level.location_id != where
+            continue
+        v = books.variant_by_id(held, id: level.variant_id)?
+
+        product = match books.product_by_id(held, id: v.product_id)
+            .ok p  => p.name
+            .err _ => "?"
+
+        out @ out.push(
+            Label(
+                sku: v.sku,
+                product: product,
+                variant_label: v.label,
+                price: money.format_amount(v.price_cents),
+                symbol: barcode.code128(v.sku)?
+            )
+        )
+
+    return ok(out)
+
+# `text` as SVG's character data and attribute values hold it: `&`, `<`,
+# `>` and `"` written as entities.
+#
+# - `text`: the text.
+function escaped(text: str) -> str
+    out @= strings.replace_all(s: text, old: "&", new: "&amp;")
+    out @ strings.replace_all(s: out, old: "<", new: "&lt;")
+    out @ strings.replace_all(s: out, old: ">", new: "&gt;")
+    return strings.replace_all(s: out, old: "\"", new: "&quot;")
+
+# The label `l` as an SVG document of one line, ending with "\n": a white
+# ground with a border, the product's name and the variant's label on the
+# left, the price on the right, the bars below them, centred, and the SKU
+# under the bars.
+#
+# - `l`: the label.
+#
+# Fails as `barcode.to_svg` fails, which it does only for options this
+# function never gives.
+function svg_of(l: Label) -> str?
+    options = barcode.SvgOptions(scale: DOTS, dark: "#000", light: "#fff", captions: false, font_family: "monospace")
+    bars = strings.trim_suffix(s: barcode.to_svg(l.symbol, options: options)?, suffix: "\n")
+
+    # The bars' document is as wide and as tall as its modules and its quiet
+    # zone, times the scale, its captions left off (`barcode.to_svg`).
+    q = l.symbol.quiet
+    bars_width = (l.symbol.rows[0].len() + q.left + q.right) * DOTS
+    bars_height = (l.symbol.rows.len() * l.symbol.row_height + q.top + q.bottom) * DOTS
+
+    width = if bars_width + 2 * MARGIN > LEAST_WIDTH
+        bars_width + 2 * MARGIN
+    else
+        LEAST_WIDTH
+    under = BARS_TOP + bars_height + 14
+    height = under + MARGIN
+    left = (width - bars_width) / 2
+    return ok(
+        f"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{height}\" viewBox=\"0 0 {width} {height}\">" + f"<rect x=\"0.5\" y=\"0.5\" width=\"{width - 1}\" height=\"{height - 1}\" fill=\"#fff\" stroke=\"#000\"/>" + f"<text x=\"{MARGIN}\" y=\"22\" font-family=\"sans-serif\" font-size=\"14\" font-weight=\"bold\">{escaped(l.product)}</text>" + f"<text x=\"{MARGIN}\" y=\"40\" font-family=\"sans-serif\" font-size=\"12\">{escaped(l.variant_label)}</text>" + f"<text x=\"{width - MARGIN}\" y=\"24\" font-family=\"sans-serif\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"end\">{escaped(l.price)}</text>" + f"<g transform=\"translate({left} {BARS_TOP})\">{bars}</g>" + f"<text x=\"{width / 2}\" y=\"{under}\" font-family=\"monospace\" font-size=\"12\" text-anchor=\"middle\">{escaped(l.sku)}</text>" + "</svg>\n"
+    )
+
+# Writes each of `labels` into `folder` as `<SKU>.svg`, made or replaced,
+# the folder made where it is not there, and answers the files' names in
+# the labels' order.
+#
+# - `labels`: the labels.
+# - `folder`: where they go.
+#
+# Fails as the folder or a file cannot be written.
+function write_labels(labels: [Label], folder: str) -> [str]?
+    fs.make_dir_all(folder)?
+    names: [str] @= []
+
+    for l in labels
+        name = l.sku + ".svg"
+        write_file(path: folder + "/" + name, text: svg_of(l)?)?
+        names @ names.push(name)
+
+    return ok(names)
+
+## Tests
+
+# A catalogue of one shop holding two variants and a warehouse holding
+# one, its product's name holding `&`.
+function sample() -> books.Snapshot
+    return books.Snapshot(
+        locations: [
+            catalog.Location(id: "l1", code: "SHOP-S", name: "Shop South")
+            catalog.Location(id: "l2", code: "WH", name: "Warehouse")
+        ],
+        products: [catalog.Product(id: "p1", code: "MUG", name: "Mug & saucer", category: "homeware")],
+        variants: [
+            catalog.Variant(
+                id: "v1",
+                product_id: "p1",
+                sku: "MUG-RED",
+                label: "red",
+                price_cents: 950,
+                units: 2,
+                value_cents: 640,
+                applied_seq: 0
+            )
+            catalog.Variant(
+                id: "v2",
+                product_id: "p1",
+                sku: "MUG-BLU",
+                label: "blue <large>",
+                price_cents: 1050,
+                units: 1,
+                value_cents: 310,
+                applied_seq: 0
+            )
+        ],
+        levels: [
+            catalog.Level(variant_id: "v1", location_id: "l1", on_hand: 2, reorder_point: 4, reorder_quantity: 6)
+            catalog.Level(variant_id: "v2", location_id: "l1", on_hand: 0, reorder_point: 0, reorder_quantity: 0)
+            catalog.Level(variant_id: "v2", location_id: "l2", on_hand: 1, reorder_point: 0, reorder_quantity: 0)
+        ]
+    )
+
+test "labels_of: a label for each variant a location keeps a level of, and a location the store does not hold"
+    shop = labels_of(sample(), location: "SHOP-S").must()
+    assert shop.len() == 2
+    assert shop[0].sku == "MUG-RED" && shop[0].product == "Mug & saucer" && shop[0].price == "9.50"
+    assert shop[0].symbol.text == "MUG-RED"
+    assert shop[1].sku == "MUG-BLU" && shop[1].price == "10.50"
+    assert labels_of(sample(), location: "WH").must().len() == 1
+
+    match labels_of(sample(), location: "SHOP-X")
+        .ok _  => assert false
+        .err e => assert e.code == NOT_FOUND
+
+test "svg_of: the label's texts escaped, its price, its SKU under the bars, one line"
+    shop = labels_of(sample(), location: "SHOP-S").must()
+    svg = svg_of(shop[1]).must()
+    assert strings.has_prefix(s: svg, prefix: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"")
+    assert strings.contains(s: svg, substr: ">Mug &amp; saucer</text>")
+    assert strings.contains(s: svg, substr: ">blue &lt;large&gt;</text>")
+    assert strings.contains(s: svg, substr: ">10.50</text>")
+    assert strings.contains(s: svg, substr: ">MUG-BLU</text>")
+    assert strings.has_suffix(s: svg, suffix: "</svg>\n") && strings.index_of(s: svg, substr: "\n").must() == svg.len() - 1

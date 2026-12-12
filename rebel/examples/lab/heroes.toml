@@ -16,6 +16,7 @@ packages = [
     "math",
     "math/complex",
     "math/linear",
+    "math/matrix",
     "numbers",
     "path",
     "random",

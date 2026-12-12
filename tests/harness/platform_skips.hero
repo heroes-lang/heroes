@@ -1701,6 +1701,14 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-3259-two-carvers-a-callback-on-the-upper-block-keeps-the-lower-coroutines-bound.hero",
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-coroutine-moved-onto-a-heap-stack-by-cs-own-call-and-back-keeps-its-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-coroutine-moved-onto-a-carved-stack-by-cs-own-call-and-back-keeps-its-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -2381,7 +2389,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # their three headers refused at `ucontext.h` not found by `zig cc` 0.15.2
     # for both Windows targets, the header alone, on 2026-12-12
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 341
+    # Then the 2 of defect 3259's costs (lane r-3259), a coroutine moved off
+    # its stack by C's own call and back: their one header refused at
+    # `alloca.h` not found by `zig cc` 0.15.2 for both Windows targets, the
+    # header alone, on 2026-12-12 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 343
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

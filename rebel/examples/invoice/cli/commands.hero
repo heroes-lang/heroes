@@ -10,6 +10,7 @@
 #     invoice credit CONFIG INVOICE DAY [SKU=QUANTITY...]
 #     invoice render CONFIG NUMBER
 #     invoice mail CONFIG NUMBER
+#     invoice print CONFIG NUMBER
 #     invoice export CONFIG YEAR FILE.csv
 #     invoice report CONFIG YEAR
 #     invoice archive CONFIG YEAR
@@ -19,7 +20,9 @@
 # company's: how many of the customer's units one of the company's buys.
 # A credit with no SKU credits everything the invoice has left. The
 # configuration's environment is the process's own, so
-# `INVOICE_SMTP__PASSWORD` gives the mail server's password.
+# `INVOICE_SMTP__PASSWORD` gives the mail server's password. `print` sends a
+# document's PDF as kept to the configuration's print queue and waits for
+# the job to end (`ops/printed`).
 
 use <rebel>/errors
 use <rebel>/fs
@@ -33,6 +36,7 @@ use billing/issue
 use model/documents
 use money/amount
 use ops/imports
+use ops/printed
 use ops/workspace
 
 ## Exit codes
@@ -60,7 +64,7 @@ function run(words: [str]) -> i64
     verb = words[0]
     known @= false
 
-    for k in ["init", "import", "issue", "credit", "render", "mail", "export", "report", "archive"]
+    for k in ["init", "import", "issue", "credit", "render", "mail", "print", "export", "report", "archive"]
         if k == verb
             known @ true
 
@@ -117,6 +121,16 @@ function dispatched(@ws: workspace.Workspace, verb: str, rest: [str]) -> i64
                         print(f"{rest[0]}: {r.code} {r.enhanced} {r.lines.join(" ")}")
                         return DONE
                     .err e => return failed(f"{rest[0]}: {e.msg}")
+
+    if verb == "print"
+        if rest.len() != 1
+            return usage("print takes a document's number")
+
+        match printed.print_document(@ws, number: rest[0])
+            .ok p =>
+                print(f"{rest[0]}: printed on {p.printer}, job {p.job}, {printed.told(p.status)}")
+                return DONE
+            .err e => return failed(f"{rest[0]}: {e.msg}")
 
     year = match year_of(rest)
         .ok y  => y
@@ -252,7 +266,10 @@ function quantities(words: [str]) -> [issue.Ordered]?
         match strings.split_once(s: w, sep: "=")
             .err _ => return fail(code: "invalid", msg: f"\"{w}\" is no SKU=QUANTITY")
             .ok h  => found @ found.push(
-                issue.Ordered(sku: h.before, quantity: amount.parse_quantity(text: h.after, what: f"the quantity of {h.before}")?)
+                issue.Ordered(
+                    sku: h.before,
+                    quantity: amount.parse_quantity(text: h.after, what: f"the quantity of {h.before}")?
+                )
             )
 
     return ok(found)
@@ -305,7 +322,7 @@ function usage(message: str) -> i64
         errors.ignore(io.write_line(io.stderr(), line: "invoice: " + message))
     _ = io.write_line(
         io.stderr(),
-        line: "usage: invoice init|import|issue|credit|render|mail|export|report|archive CONFIG ..., or invoice demo"
+        line: "usage: invoice init|import|issue|credit|render|mail|print|export|report|archive CONFIG ..., or invoice demo"
     ).is_err()
     return USAGE
 

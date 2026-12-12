@@ -131,7 +131,7 @@ function settle(command: str, spec: cases.Spec lent, every: [str] lent) -> i64?
     return tablekit.settle(
         command: command,
         path: spec.path,
-        text: cases.module_text(spec, cases: every, generated: generated_lines())?
+        text: tablekit.noticed(text: cases.module_text(spec, cases: every, generated: generated_lines())?, notice: tablekit.ucd_notice(source: "the Unicode Character Database 17.0.0", url: UCD_URL))?
     )
 
 # Does what `command` asks with every module, reading the files in
@@ -179,7 +179,15 @@ function run(command: str, folder: str) -> i64?
     spec = cases.Spec(
         path: NORMALIZE + "normalization_cases.hero",
         name: "normalization_cases",
-        intro: ["# The conformance cases of UAX #15 for Unicode 17.0.0, run through", f"# `forms`: every line of `{normalization.name}` of", f"# {UCD_URL} (SHA-256 {normalization.sha256.slice(from: 0, to: 16)}), each", "# five columns of code points in hexadecimal as the file writes them, held", "# to the file's own five invariants: c2 is NFC of c1, c2 and c3; c3 is NFD", "# of c1, c2 and c3; c4 is NFKC of all five; c5 is NFKD of all five; and", "# each form is in its form by `forms.is_normalized`."],
+        intro: [
+            "# The conformance cases of UAX #15 for Unicode 17.0.0, run through"
+            f"# `forms`: every line of `{normalization.name}` of"
+            f"# {UCD_URL} (SHA-256 {normalization.sha256.slice(from: 0, to: 16)}), each"
+            "# five columns of code points in hexadecimal as the file writes them, held"
+            "# to the file's own five invariants: c2 is NFC of c1, c2 and c3; c3 is NFD"
+            "# of c1, c2 and c3; c4 is NFKC of all five; c5 is NFKD of all five; and"
+            "# each form is in its form by `forms.is_normalized`."
+        ],
         runner: "use unicode/normalize/internal/conform",
         file: "NormalizationTest",
         kind: "",

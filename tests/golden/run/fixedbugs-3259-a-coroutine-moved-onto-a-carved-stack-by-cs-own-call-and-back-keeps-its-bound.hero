@@ -1,0 +1,30 @@
+# DEFECT 3259'S COSTS (2026-12-12, the runtime lane of round 274): a switch
+# the runtime sees asks the thread's own hints which carved range it leaves,
+# and believes one only where its range, read as it stands, holds the frame
+# the switch is made from (`runtime/parts/sigentries.c`,
+# `hero_sig_range_moved`). A coroutine carved from the thread's own stack and
+# entered by a switch the runtime saw moves by C's own means, an assembly call
+# that sets the stack pointer, onto a second carved stack, switches home from there, is
+# switched back, and returns by the same call to its own stack, where C calls
+# `deep` back. A callback 200 deep fits the coroutine's 256 KiB, one 20,000
+# deep must end as a stack exhausted. Symptom with the hint believed unchecked
+# (the slot 0c82021be refused, a scratch runtime): the coroutine's range
+# marked left by the switch home, read as gone while its coroutine ran, and
+# the callback 20,000 deep given the thread's room, past the block.
+extern "fixedbugs-3259-a-coroutine-left-by-hand.h"
+    function lh59_go(cb: (function(i64) -> i64), n: i64, shape: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function main()
+    print(
+        "a coroutine moved onto a second carved stack by C's own call and back, a callback 200 deep: ",
+        lh59_go(cb: deep, n: 200, shape: 1)
+    )
+    print(
+        "a coroutine moved onto a second carved stack by C's own call and back, a callback 20,000 deep: ",
+        lh59_go(cb: deep, n: 20000, shape: 1)
+    )

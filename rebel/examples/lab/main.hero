@@ -32,6 +32,8 @@
 # - `math`, `math/complex`: the functions of a float and of a complex number;
 # - `math/linear`: the determinant and inverse of the small float matrices,
 #   rotations of the plane and of space, the cross product;
+# - `math/matrix`: the decompositions in floats, LU, QR, Cholesky's, the
+#   eigenvalues and eigenvectors of a symmetric matrix, and least squares;
 # - `numbers`: numbers written as text and read from it;
 # - `graphs`: the cells' dependencies, their order, their circles, and the
 #   cells an edit reaches;

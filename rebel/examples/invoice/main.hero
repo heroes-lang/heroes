@@ -18,6 +18,7 @@
 #     ./invoice issue invoice.toml HARBOR today BOOK-ATLAS=40 --rate 1.0850
 #     ./invoice credit invoice.toml INV-2026-0001 today BOOK-ATLAS=1
 #     ./invoice mail invoice.toml INV-2026-0001
+#     ./invoice print invoice.toml INV-2026-0001
 #     ./invoice export invoice.toml 2026 accounts-2026.csv
 #     ./invoice report invoice.toml 2026
 #     ./invoice archive invoice.toml 2026
@@ -34,10 +35,12 @@
 # server it carries (`standins/smtp_server`), which checks each message and
 # its PDF before it takes it, and runs a month of a publisher's invoicing
 # under a fixed clock: three customers in Italy, France and the United
-# States, three invoices and a credit note, two requests refused, every
+# States, one of them with a Polish name drawn in the font the company
+# names, three invoices and a credit note, two requests refused, every
 # document mailed and one login refused, the CSV, the totals and the
-# archive. Each document is told by digests of what its files hold read
-# back, never by a timestamp.
+# archive. It prints nothing on paper: it says what a print job would ask.
+# Each document is told by digests of what its files hold read back, never
+# by a timestamp.
 #
 # Rebel's packages, and what for:
 #
@@ -51,6 +54,13 @@
 # - `template`: the page's layout and the mail's subject and text;
 # - `pdf`, `image`, `image/png`, `qr`: the document drawn, the logo read and,
 #   in the demo, drawn, the payment code made and drawn;
+# - `font`: the company's TrueType font read, its face found by name and
+#   the characters it shows told, for the texts the standard fonts cannot
+#   show, which `pdf` embeds;
+# - `unicode`: the code point a refusal names, of a character no font of the
+#   document shows;
+# - `printing`: a document's PDF sent to a print queue and its job waited
+#   for, with the options the configuration keeps;
 # - `xlsx`: the spreadsheet of each document;
 # - `mail`, `mail/smtp`: the message built, sent, and read by the stand-in;
 # - `csv`: the imports and the accountant's export;
