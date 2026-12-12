@@ -324,7 +324,7 @@ function aliased_through_a_value(@c: state.Checker, a: ast.Ast, r: resolved.Reso
     position: i64 @= from
 
     for arg in given
-        if arg.mutable && position < modes.len() && modes[position] == "@"
+        if arg.mutable && position < modes.len() && (modes[position] == "@" || modes[position] == "@consumes")
             path = path_of(a, r, s, arg.value)
 
             if !path.is_err()

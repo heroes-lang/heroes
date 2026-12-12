@@ -209,14 +209,18 @@ function dead_crossing(f: Flow, path: [str]) -> flow_groups.Dead?
 # local's order, as a second end of it would have been written last. A place
 # a reference keeps is not ended, and its group goes back as it was.
 function ended(@f: Flow, path: [str], shown: str, callee: str, at: token.Span)
+    ending(@f, one: flow_groups.Dead(path: path, shown: shown, callee: callee, at: at, by_mark: false))
+
+# The end `one` records, whoever made it: an `extern`'s mark, a thread's
+# `wait`, or a Heroes function's `consumes` (`check/moved_mark.hero`).
+function ending(@f: Flow, one: flow_groups.Dead)
+    path = one.path
     h: flow_groups.Held @= flow_groups.taken(@f.groups, local: local_of(path))
 
     for k in h.kept
         if may_overlap(a: k, b: path)
             flow_groups.put(@f.groups, one: h)
             return
-
-    one = flow_groups.Dead(path: path, shown: shown, callee: callee, at: at)
 
     if holds(h.dead, path: path)
         ended_again(@h.dead, last: one)

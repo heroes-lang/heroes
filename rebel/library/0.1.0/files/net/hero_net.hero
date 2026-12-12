@@ -271,7 +271,7 @@ function recv(s: Socket, @buffer: [u8], n: u64) -> i64
 #
 # - `s`: the socket ended and given back; no connection made after the close
 #   is accepted, and no later call reaches it.
-function close(@s: Socket) -> i64
+function close(@s: Socket consumes) -> i64
     return hero_net_close(s)
 
 # The number `s` is given up for, or -1. Another thread takes it back with
@@ -280,7 +280,7 @@ function close(@s: Socket) -> i64
 #
 # - `s`: the socket given up; from this call no handle names it, and a call
 #   already waiting on it goes on.
-function number(@s: Socket) -> i64
+function number(@s: Socket consumes) -> i64
     return hero_net_number(s)
 
 # The socket number `n` names, taken back once, or `nullptr`. It has a handle

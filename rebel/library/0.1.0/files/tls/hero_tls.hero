@@ -269,7 +269,7 @@ function accept(l: Listener, ms: i64) -> hero_stream.Stream
 #
 # - `l`: the listener ended and given back; a wait another thread is in on it
 #   ends, `HERO_TLS_NOT_OPEN`.
-function close_listener(@l: Listener) -> i64
+function close_listener(@l: Listener consumes) -> i64
     return hero_tls_close_listener(l)
 
 # TLS as the client over `inner`, a stream connected to `host`, or `nullptr`.

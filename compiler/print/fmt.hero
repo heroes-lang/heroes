@@ -1587,6 +1587,16 @@ test "fmt keeps `lent` on a parameter of the program's own and beside the group'
     s = source.new_source(name: "t.hero", text: text)
     assert format_file(parsed.tree, s, parsed.comments, parsed.uses, parsed.decls) == text
 
+# Panel 271's R1: `consumes` after an `@` parameter's type and after an `@`
+# position's in a function type, beside a group's own `consumes` and an
+# unmarked `@`.
+test "fmt keeps `consumes` on a parameter of the program's own, in a function type and in a group"
+    text = "extern \"c.h\"\n    record Slot tag slot\n    function slot_close(s: Slot consumes)\n\nfunction close(@s: Slot consumes)\n    slot_close(s)\n\nfunction run(f: (function(@Slot consumes) -> ()), g: (function(@Slot) -> ()), @s: Slot)\n    g(@s)\n    f(@s)\n"
+    parsed = parse.parse(text)
+    assert parsed.diagnostics.len() == 0
+    s = source.new_source(name: "t.hero", text: text)
+    assert format_file(parsed.tree, s, parsed.comments, parsed.uses, parsed.decls) == text
+
 # Defect 095. A group member written one parameter per line with a comment
 # between two of them: the joined form expelled the comment after the
 # declaration, where a following member took it as documentation (the tree

@@ -105,7 +105,12 @@ function declared_modes(a: ast.Ast, s: source.Source, f: ast.FunctionDecl) -> [s
         return out
 
     for p in f.params
-        if p.mutable
+        # `consumes` on an `@` parameter is part of the type as the `@` is
+        # (panel 271's R1), so a value of the function ends what a call of
+        # it by name ends.
+        if p.mutable && p.consumes
+            out @ out.push("@consumes")
+        else if p.mutable
             out @ out.push("@")
         else if read_lend.read_only(f, p, a, s)
             out @ out.push("lent")

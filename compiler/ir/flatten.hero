@@ -645,7 +645,7 @@ function value_argument(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c:
     span = a.exprs[id].span
     none: i64? = fail(code: "none", msg: "a function value")
 
-    if mode == "@"
+    if mode == "@" || mode == "@consumes"
         if marked || !leasing.place_root(a, at: id).is_err()
             return inout.argument(
                 @b,

@@ -1,7 +1,8 @@
 # The words around one position of a function type, `(function(@app: App,
 # k: i64 lent) -> ())`: its name, read after the loop of
 # `parse/type.hero`'s `function_params` took it for a type, and its mark,
-# `@` before it and `lent` after it (spec § 3's `TypeArg`; panel 261's R1).
+# `@` before it and `lent` after it (spec § 3's `TypeArg`; panel 261's R1),
+# or `consumes` after an `@` one (panel 271's R1).
 # Each reads the cursor at one place and owns nothing of the loop's.
 
 use ast
@@ -12,7 +13,26 @@ use token
 
 # The `lent` after a position's type, read as its mode; beside an `@` it is
 # refused as a signature's `@p: T lent` is, the `@` already lending the place.
+# After an `@` position's type, `consumes` is its mode `@consumes`: the call
+# ends the caller's value, as a function the program marks so does (panel
+# 271's R1), and the type carries it so a call through a value is told what a
+# call by name is. After a position without `@` it is refused as a
+# signature's `p: T consumes` is (`check/moved_mark.hero`), by the same code:
+# only an `@` position is the caller's place, which a call can end.
 function mode_after(@c: cursor.Cursor, text: str, marked: bool) -> str
+    if cursor.at(c, .ident) && cursor.slice_of(text, cursor.current_span(c)) == keywords.WORD_CONSUMES
+        word = cursor.bump(@c).span
+
+        if marked
+            return "@consumes"
+        cursor.error(
+            @c,
+            code: "consumes_needs_at",
+            message: "`consumes` after a position without `@` — only an `@` position is the caller's place, which a call can end for it; write `@T consumes`, or take the word away",
+            span: word
+        )
+        return ""
+
     if !cursor.at(c, .ident) || cursor.slice_of(text, cursor.current_span(c)) != keywords.WORD_LENT
         if marked
             return "@"

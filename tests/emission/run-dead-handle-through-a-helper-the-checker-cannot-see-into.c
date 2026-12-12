@@ -219,7 +219,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 12 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
+#line 13 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_deadhandlethroughahelperthecheckercannotseeinto_obj_delete(Obj * hero_a0) { (void)(obj_delete)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_deadhandlethroughahelperthecheckercannotseeinto_obj_add(Obj * hero_a0, const char * hero_a1, Obj * hero_a2) { (void)(obj_add)(hero_a0, hero_a1, hero_a2); }
 #line 113 "<heroes library>"
@@ -251,21 +251,29 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_deadhandlethroughahelperthecheckercannotseeinto_finish(Obj * *ph0_j);
 void h_deadhandlethroughahelperthecheckercannotseeinto_main(void);
+void h_deadhandlethroughahelperthecheckercannotseeinto_end_if(Obj * *ph0_j, _Bool h1_really);
 
-#line 15 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
-void h_deadhandlethroughahelperthecheckercannotseeinto_finish(Obj * *ph0_j) { HERO_NODEBUG Obj *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_j); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.finish", 16, 5}; { hero_handle_alive_at(t1, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_j) == t1) (*ph0_j) = hero_handle_dead(); } } return;
-#line 259 "deadhandlethroughahelperthecheckercannotseeinto.c"
+#line 16 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
+void h_deadhandlethroughahelperthecheckercannotseeinto_finish(Obj * *ph0_j) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = true; h_deadhandlethroughahelperthecheckercannotseeinto_end_if(&(*ph0_j), t1); return;
+#line 260 "deadhandlethroughahelperthecheckercannotseeinto.c"
 }
 
-#line 18 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
+#line 19 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
 void h_deadhandlethroughahelperthecheckercannotseeinto_main(void) { Obj * h0_a; Obj * h1_b; HERO_NODEBUG Obj *t1, *t2, *t3, *t6, *t8; HERO_NODEBUG HeroStr t4; HERO_NODEBUG const char *t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 19, 9}; t1 = obj_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_new"); hero_handle_acquired_at(t1, "obj_delete", &hero_here); } h0_a = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 20, 16}; t2 = obj_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_new"); hero_handle_acquired_at(t2, "obj_delete", &hero_here); } h1_b = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 20, 9}; t1 = obj_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_new"); hero_handle_acquired_at(t1, "obj_delete", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 21, 16}; t2 = obj_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_new"); hero_handle_acquired_at(t2, "obj_delete", &hero_here); } h1_b = t2;
     h_deadhandlethroughahelperthecheckercannotseeinto_finish(&h1_b);
-    t3 = h0_a; t4 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 22, 36}; t5 = hero_str_lend_at(t4, &hero_here); } t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 22, 9}; { hero_handle_alive_at(t3, "the argument `object` of `obj_add`", &hero_here); hero_handle_alive_at(t6, "the argument `item` of `obj_add`", &hero_here); HERO_NODEBUG uint64_t hero_life_2_0 = hero_handle_ending_at(t6, "obj_add", ((void *)0), &hero_here); (void)obj_add(t3, hero_cstr_nonnull_at(t5, &hero_here), t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_add"); if (hero_handle_ended(t6, hero_life_2_0) && h1_b == t6) h1_b = hero_handle_dead(); } }
-    t8 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 23, 5}; { hero_handle_alive_at(t8, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t8, hero_life_0_0) && h0_a == t8) h0_a = hero_handle_dead(); } } return;
-#line 269 "deadhandlethroughahelperthecheckercannotseeinto.c"
+    t3 = h0_a; t4 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 23, 36}; t5 = hero_str_lend_at(t4, &hero_here); } t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 23, 9}; { hero_handle_alive_at(t3, "the argument `object` of `obj_add`", &hero_here); hero_handle_alive_at(t6, "the argument `item` of `obj_add`", &hero_here); HERO_NODEBUG uint64_t hero_life_2_0 = hero_handle_ending_at(t6, "obj_add", ((void *)0), &hero_here); (void)obj_add(t3, hero_cstr_nonnull_at(t5, &hero_here), t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_add"); if (hero_handle_ended(t6, hero_life_2_0) && h1_b == t6) h1_b = hero_handle_dead(); } }
+    t8 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.main", 24, 5}; { hero_handle_alive_at(t8, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t8, hero_life_0_0) && h0_a == t8) h0_a = hero_handle_dead(); } } return;
+#line 270 "deadhandlethroughahelperthecheckercannotseeinto.c"
+}
+
+#line 30 "tests/golden/run/dead-handle-through-a-helper-the-checker-cannot-see-into.hero"
+void h_deadhandlethroughahelperthecheckercannotseeinto_end_if(Obj * *ph0_j, _Bool h1_really) { HERO_NODEBUG _Bool t1; HERO_NODEBUG Obj *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h1_really; if (t1) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t2 = (*ph0_j); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-through-a-helper-the-checker-cannot-see-into.hero", "dead-handle-through-a-helper-the-checker-cannot-see-into.end_if", 32, 9}; { hero_handle_alive_at(t2, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t2, hero_life_0_0) && (*ph0_j) == t2) (*ph0_j) = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 277 "deadhandlethroughahelperthecheckercannotseeinto.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandlethroughahelperthecheckercannotseeinto_0Json_eq(Obj * const *hero_a, Obj * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

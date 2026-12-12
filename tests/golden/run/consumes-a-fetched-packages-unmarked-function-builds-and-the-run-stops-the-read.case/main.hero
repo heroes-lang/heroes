@@ -1,0 +1,14 @@
+# A FETCHED PACKAGE'S UNMARKED FUNCTION IS NOT REFUSED, AND THE RUN STOPS THE
+# READ IT LEAVES (panel 271's R1, task 2298, 2026-12-11). The mark is
+# required only where the program may write it: a package named by `version`
+# or `git`, a tree placed and pinned by its sum, only its publisher can edit,
+# so `slot.close` builds unmarked and the read after it is not refused here.
+# It never reaches the handle: the call emptied the binding, and the read
+# aborts before C. The same function in a `path` package is refused, the case
+# `consumes-a-path-packages-function-writes-the-mark` of `tests/golden/check/`.
+use <slots>/slot
+
+function main()
+    a: slot.Slot @= slot.open(n: 7)
+    slot.close(@a)
+    print(slot.value(s: a))

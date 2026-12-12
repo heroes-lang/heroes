@@ -22,7 +22,7 @@ function done(a: G5) -> i32
     return g5_close(a)  #~ consumed_borrowed_handle
 
 # Left alone: the wrapper the note writes, called with `@` on a cell.
-function done_well(@a: G5) -> i32
+function done_well(@a: G5 consumes) -> i32
     return g5_close(a)
 
 function main()

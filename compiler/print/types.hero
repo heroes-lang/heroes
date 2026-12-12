@@ -43,6 +43,8 @@ function render_type(tree: ast.Ast, id: i64, s: source.Source) -> str
                 # `lent` after it, as a signature writes them.
                 if at < fn_ty.modes.len() && fn_ty.modes[at] == "@"
                     one @ "@" + one
+                else if at < fn_ty.modes.len() && fn_ty.modes[at] == "@consumes"
+                    one @ "@" + one + " consumes"
                 else if at < fn_ty.modes.len() && fn_ty.modes[at] == "lent"
                     one @ one + " lent"
                 parts @ parts.push(one)

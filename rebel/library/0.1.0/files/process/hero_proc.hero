@@ -413,7 +413,7 @@ function cpu(p: Proc, @user_ns: i64, @system_ns: i64) -> i64
 #
 # - `p`: the handle given back; a process that still runs keeps running, and a
 #   call another thread is still in on it answers `HERO_PROC_NOT_OPEN`.
-function release(@p: Proc) -> i64
+function release(@p: Proc consumes) -> i64
     return hero_proc_release(p)
 
 # The kind of the last call's failure on this thread. It is `HERO_PROC_OK`
