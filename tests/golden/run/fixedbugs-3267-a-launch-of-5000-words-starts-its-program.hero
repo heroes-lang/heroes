@@ -1,0 +1,57 @@
+# fixedbugs, defect 3267, 2026-12-12: a launch through `runtime/hero_os.h`'s
+# argument list panicked at its 4,097th word, *a command line reached 4096
+# arguments*, where the system would have started the program: the list was
+# a fixed array, on the premise that the longest line is a clang invocation,
+# and `heroes run <file> -- <words>` builds its program's line through the
+# same calls. The list grows now (`runtime/parts/run.c`). The program starts
+# itself with 5,000 words after its own name, a digit each, so the line is
+# ten thousand characters on Windows, under its 32,767; the child says how
+# many words it was handed and whether each is the one its place was given.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+
+constant WORDS: i64
+    5000
+
+function itself() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    return hero_exe_path_shown(status: @status, marks: @marks)
+
+# The word the launch gives the place `at`, counted from 0 after the
+# program's name: `count` first, then a digit each.
+function word_at(at: i64) -> str
+    if at == 0
+        return "count"
+    return (at % 10).to_str()
+
+function child(words: [str])
+    in_order: bool @= true
+
+    for at in range(from: 0, to: words.len())
+        if words[at] != word_at(at: at)
+            in_order @ false
+
+    print("the child was handed ", words.len(), " words, each in its place: ", in_order)
+
+function main()
+    given = args()
+
+    if given.len() > 0
+        child(words: given)
+        return
+    program = itself()
+    hero_run_arg(word: program)
+
+    for at in range(from: 0, to: WORDS)
+        hero_run_arg(word: word_at(at: at))
+
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    hero_run_reset()
+    print("started: ", status == 0, ", child exit ", code)
