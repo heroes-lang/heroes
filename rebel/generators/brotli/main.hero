@@ -15,6 +15,9 @@
 # line that differs. Either exits 2 where its words are not these, where the
 # text's digest is not the pinned one, or where a table it holds is not the
 # length or the CRC-32 the RFC gives for it.
+#
+# Each table carries the RFC's licence for its Code Components at its head
+# (`notice_lines`, defect 3280).
 
 use <rebel>/bytes
 use <tablekit>/tablekit
@@ -52,6 +55,60 @@ function generated_lines() -> [str]
         f"# fetched {FETCHED}), held"
     ]
 
+# The notice both tables carry after the paragraph saying what made them
+# (defect 3280). The RFC's Copyright Notice says that Code Components
+# extracted from it must include the licence text section 4.e of the IETF
+# Trust's Legal Provisions Relating to IETF Documents describes, the
+# provisions in effect on the day it was published: version 5.0, effective
+# 2015-03-25 (https://trustee.ietf.org/license-info, read 2026-12-12). Its
+# section 4.a defines Code Components as the components meant to be
+# processed by a computer and points at the Trust's list of them, whose
+# version 3.0 names "tables of values", which the dictionary, the
+# transforms and the context tables are. Section 4.e lets the whole licence
+# of section 4.c travel with them, and this is that text, its year the
+# RFC's, after section 4.d's attribution. The Trust renamed it the Revised
+# BSD License on 2021-09-21, its text unchanged, so these lines name it as
+# the RFC does and say both. Every line is a comment.
+function notice_lines() -> [str]
+    return [
+        "#"
+        "# Taken from IETF RFC 7932, Brotli Compressed Data Format, by J. Alakuijala"
+        "# and Z. Szabadka (July 2016), whose Copyright Notice asks that Code"
+        "# Components extracted from it carry the licence of section 4.c of the IETF"
+        "# Trust's Legal Provisions Relating to IETF Documents: the Simplified BSD"
+        "# License, as the RFC names it, which the Trust calls the Revised BSD"
+        "# License since 2021. This code was derived from IETF RFC 7932. Please"
+        "# reproduce this note if possible."
+        "#"
+        "# Copyright (c) 2016 IETF Trust and the persons identified as authors of"
+        "# the code. All rights reserved."
+        "#"
+        "# Redistribution and use in source and binary forms, with or without"
+        "# modification, are permitted provided that the following conditions are"
+        "# met:"
+        "#"
+        "# - Redistributions of source code must retain the above copyright notice,"
+        "#   this list of conditions and the following disclaimer."
+        "# - Redistributions in binary form must reproduce the above copyright"
+        "#   notice, this list of conditions and the following disclaimer in the"
+        "#   documentation and/or other materials provided with the distribution."
+        "# - Neither the name of Internet Society, IETF or IETF Trust, nor the names"
+        "#   of specific contributors, may be used to endorse or promote products"
+        "#   derived from this software without specific prior written permission."
+        "#"
+        "# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS"
+        "# IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,"
+        "# THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR"
+        "# PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR"
+        "# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,"
+        "# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,"
+        "# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR"
+        "# PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF"
+        "# LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING"
+        "# NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS"
+        "# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
+    ]
+
 # The text of `tables`.
 #
 # - `text`: the RFC's whole text.
@@ -72,6 +129,10 @@ function tables_text(text: str) -> str?
     head @ head.push("# the tables to the lengths and CRC-32s the RFC gives (0x3d965f81;")
     head @ head.push("# 0x8e91efb7, 0xd01a32f4, 0x0dd7a0d6), and wrote this module whole; its")
     head @ head.push("# `check` command says whether this module is still what it writes.")
+
+    for line in notice_lines()
+        head @ head.push(line)
+
     parts = [
         head.join("\n")
         tablekit.string_constant(comment: ["# The 121 transforms, serialized as the appendix says: 648 bytes."], name: "TRANSFORMS", value: bytes.format_hex(rfc.transforms(text)?))?
@@ -113,11 +174,19 @@ function words_text(text: str) -> str?
     head @ head.push("# the bytes to the length and CRC-32 (0x5136cb04) the appendix gives, and")
     head @ head.push("# wrote this module whole; its `check` command says whether this module is")
     head @ head.push("# still what it writes.")
+
+    for line in notice_lines()
+        head @ head.push(line)
+
     parts = [
         head.join("\n")
         "use bytes"
         tablekit.strings_constant(comment: ["# The dictionary's bytes, as hexadecimal text in pieces."], name: "HEX", items: pieces)?
-        tablekit.number_constant(comment: ["# How many bytes the dictionary holds."], name: "SIZE", value: rfc.DICTIONARY_LENGTH)
+        tablekit.number_constant(
+            comment: ["# How many bytes the dictionary holds."],
+            name: "SIZE",
+            value: rfc.DICTIONARY_LENGTH
+        )
         reader_lines().join("\n")
     ]
     return ok(parts.join("\n\n") + "\n")
@@ -175,3 +244,21 @@ function main()
         .err e =>
             print("error: ", e.code, ": ", e.msg)
             exit(code: 2)
+
+## Tests
+
+test "notice_lines: a comment each, none past 80 bytes, the RFC named first, the IETF Trust's copyright of 2016, and the licence's disclaimer last"
+    notice = notice_lines()
+    assert notice[0] == "#"
+    assert notice[1] == "# Taken from IETF RFC 7932, Brotli Compressed Data Format, by J. Alakuijala"
+    copyrights @= 0
+
+    for line in notice
+        assert line == "#" || line.slice(from: 0, to: 2) == "# "
+        assert line.len() <= 80
+
+        if line == "# Copyright (c) 2016 IETF Trust and the persons identified as authors of"
+            copyrights @ copyrights + 1
+
+    assert copyrights == 1
+    assert notice[notice.len() - 1] == "# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
