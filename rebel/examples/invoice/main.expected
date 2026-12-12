@@ -91,5 +91,22 @@ archives/2026.tar.gz: 10 members, every one as its manifest says
   2026/CN-2026-0001.xlsx
   2026/accounts-2026.csv
   2026/MANIFEST.sha256
+== the customers as vCards
+customers.vcf: 3 cards of vCard 4.0, read back:
+  DUBOIS: Zofia Łęcka-Dubois, zofia.dubois@courriel.example, fr-FR, EUR in 15 days
+  HARBOR: Harbor Books, LLC, ap@harborbooks.example, en-US, USD in 45 days
+  ROSSI: Studio Rossi Architetti, amministrazione@studiorossi.example, it-IT, EUR in 30 days
+customers.vcf, imported again: 3 written, 0 refused
+address-book.vcf: 1 written, 1 refused
+  card 2 (Ana Costa): no X-INVOICE-KEY, the key the books name the customer by
+the books now keep 4 customers
+== the payments due on the invoices of 2026, as iCalendar
+due-2026.ics: 3 events, "Tessera Editions S.r.l.: payments due", read back and placed:
+  2026-03-20  INV-2026-0002 due: 1399.52 EUR from Zofia Łęcka-Dubois
+    INV-2026-0002@tessera.example
+  2026-04-01  INV-2026-0001 due: 757.04 EUR from Studio Rossi Architetti
+    INV-2026-0001@tessera.example
+  2026-04-23  INV-2026-0003 due: 2935.80 USD from Harbor Books, LLC
+    INV-2026-0003@tessera.example
 == the mail server, stopped
 smtp stand-in: 5 connections, 4 messages taken, 0 refused, 1 login refused

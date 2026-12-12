@@ -1,0 +1,307 @@
+# Customers as vCards (RFC 6350, `ical/vcard`): every customer of the books
+# written as a card a contacts program or a phone imports, and cards read
+# into the books beside the CSV import (`ops/imports`), so a customer kept
+# in an address book, or in the books of another installation, comes in
+# without being typed again. What vCard has a property for is written in
+# it: the name as `FN`, the mail address as `EMAIL`, the postal address as
+# `ADR` with its country as the ISO 3166 code, and the language documents
+# are written in as `LANG`. What only invoicing keeps is written in
+# properties of its own under vCard's `X-` names (RFC 6350 section 6.10),
+# which an address book keeps as it found them:
+#
+#     X-INVOICE-KEY, X-INVOICE-VAT-ID, X-INVOICE-CURRENCY, X-INVOICE-PAYMENT-DAYS
+#
+# A card read is checked as a CSV row is (`store/registry`), and one that
+# lacks what the books need is refused with its place and the property to
+# add, as a row is, so a file with one card the books cannot take still
+# brings in the others.
+
+use <rebel>/ical
+use <rebel>/ical/vcard
+use <rebel>/numbers
+use <rebel>/sql/sqlite
+use <rebel>/strings
+
+use model/parties
+use ops/imports
+use store/registry
+
+## Codes
+
+# The code of a card that lacks what the books need, or holds it in
+# another form.
+constant INVALID: str
+    "invalid"
+
+## Properties
+
+# The customer's key, `ROSSI`.
+constant KEY: str
+    "X-INVOICE-KEY"
+
+# The customer's VAT identification number; no line for a consumer.
+constant VAT_ID: str
+    "X-INVOICE-VAT-ID"
+
+# The currency the customer is invoiced in, an ISO 4217 code.
+constant CURRENCY: str
+    "X-INVOICE-CURRENCY"
+
+# The days the customer has to pay, a whole number.
+constant PAYMENT_DAYS: str
+    "X-INVOICE-PAYMENT-DAYS"
+
+## Writing
+
+# A line of `name` with no group and no parameter, holding `value` as text.
+#
+# - `name`: the property.
+# - `value`: the text, escaped here.
+#
+# Fails `invalid` where `value` holds a control character, which the books
+# never keep (`parties.clean_line`).
+function text_line(name: str, value: str) -> ical.Line?
+    return ok(
+        ical.Line(
+            group: fail(code: "not_found", msg: "no group"),
+            name: name,
+            params: [],
+            value: ical.escape_value(value)?
+        )
+    )
+
+# `text` as the values of one component of a structured property: none
+# where it is empty.
+#
+# - `text`: the text.
+function values_of(text: str) -> [str]
+    if text == ""
+        return []
+
+    return [text]
+
+# The card of customer `c`, of vCard 4.0.
+#
+# - `c`: the customer, as the books keep them.
+#
+# Fails as `text_line` fails.
+function card_of(c: parties.Customer) -> vcard.Card?
+    card @= vcard.card(c.name)
+    mail @= vcard.field(c.email)
+    mail.types @ ["work"]
+    card.emails @ [mail]
+    card.addresses @ [
+        vcard.Address(
+            group: fail(code: "not_found", msg: "no group"),
+            types: ["work"],
+            po_box: [],
+            extended: [],
+            street: values_of(c.street),
+            locality: values_of(c.city),
+            region: [],
+            postal_code: values_of(c.postcode),
+            country: values_of(c.country),
+            params: []
+        )
+    ]
+    extra: [ical.Line] @= [text_line(name: "LANG", value: c.locale)?, text_line(name: KEY, value: c.key)?]
+
+    if c.vat_id != ""
+        extra @ extra.push(text_line(name: VAT_ID, value: c.vat_id)?)
+    extra @ extra.push(text_line(name: CURRENCY, value: c.currency)?)
+    extra @ extra.push(text_line(name: PAYMENT_DAYS, value: f"{c.payment_days}")?)
+    card.extra @ extra
+    return ok(card)
+
+# The customers written as one vCard document, a card each, in order.
+#
+# - `customers`: the customers.
+#
+# Fails as `card_of` and `vcard.format_cards` fail.
+function cards_text(customers: [parties.Customer]) -> str?
+    made: [vcard.Card] @= []
+
+    for c in customers
+        made @ made.push(card_of(c)?)
+
+    return vcard.format_cards(made)
+
+## Reading
+
+# The text of the first line of `card` named `name` that the record does
+# not model, its escapes read, whatever its group and parameters.
+#
+# - `card`: the card.
+# - `name`: the property, in capitals.
+#
+# Fails `not_found` where the card has no such line.
+function property(card: vcard.Card, name: str) -> str?
+    for line in card.extra
+        if line.name == name
+            return ok(ical.unescape_value(line.value))
+
+    return fail(code: "not_found", msg: f"no {name}")
+
+# The text of the first line of `card` named `name`, or the refusal saying
+# what it is for.
+#
+# - `card`: the card.
+# - `name`: the property.
+# - `what`: what it holds, as the refusal says it.
+#
+# Fails `invalid` where the card has no such line.
+function required(card: vcard.Card, name: str, what: str) -> str?
+    match property(card, name: name)
+        .ok v  => return ok(v)
+        .err _ => return fail(code: INVALID, msg: f"no {name}, {what}")
+
+# The country of address `a`: its `CC` parameter where it has one
+# (RFC 8605), else its country component.
+#
+# - `a`: the address.
+function country_of(a: vcard.Address) -> str
+    for p in a.params
+        if p.name == "CC" && p.values.len() > 0
+            return p.values[0]
+
+    return a.country.join(" ")
+
+# The customer card `card` describes, not yet checked as the books check
+# one.
+#
+# - `card`: the card.
+#
+# Fails `invalid` naming the first property the books need that it lacks,
+# or the payment days where they are no whole number.
+function customer_of(card: vcard.Card) -> parties.Customer?
+    key = required(card, name: KEY, what: "the key the books name the customer by")?
+
+    if card.formatted_names.len() == 0
+        return fail(code: INVALID, msg: "no FN, the name documents are addressed to")
+
+    if card.emails.len() == 0
+        return fail(code: INVALID, msg: "no EMAIL, the address documents are mailed to")
+
+    if card.addresses.len() == 0
+        return fail(code: INVALID, msg: "no ADR, the postal address documents print")
+    a = card.addresses[0]
+    locale = required(card, name: "LANG", what: "the language documents are written in")?
+    currency = required(card, name: CURRENCY, what: "the currency the customer is invoiced in")?
+    days_text = required(card, name: PAYMENT_DAYS, what: "the days the customer has to pay")?
+
+    days = match numbers.parse_int(strings.trim(days_text))
+        .ok n  => n
+        .err _ => return fail(code: INVALID, msg: f"{PAYMENT_DAYS} \"{days_text}\" is no whole number")
+
+    return ok(
+        parties.Customer(
+            key: key,
+            name: card.formatted_names[0].value,
+            street: a.street.join(", "),
+            postcode: a.postal_code.join(" "),
+            city: a.locality.join(" "),
+            country: country_of(a),
+            vat_id: property(card, name: VAT_ID).default(""),
+            email: card.emails[0].value,
+            locale: locale,
+            currency: currency,
+            payment_days: days
+        )
+    )
+
+# The place of the card at `index` in a file, as a refusal names it: its
+# number counted from 1, and its formatted name where it has one.
+#
+# - `index`: the card's index, from 0.
+# - `card`: the card, where it was read.
+function place_of(index: i64, card: vcard.Card?) -> str
+    match card
+        .ok c =>
+            if c.formatted_names.len() > 0
+                return f"card {index + 1} ({c.formatted_names[0].value})"
+            return f"card {index + 1}"
+        .err _ => return f"card {index + 1}"
+
+# Reads the customers of the vCard document `data` into the books, a card
+# each, replacing the customer of the same key.
+#
+# - `db`: the books.
+# - `data`: the file's bytes, with or without a byte order mark.
+#
+# Fails as `ical.decode` fails on a document that is no content lines or
+# no components, and as `sqlite` fails; a card that is no vCard of version
+# 3.0 or 4.0, or that the books refuse, is told in the answer.
+function import_cards(@db: sqlite.Db, data: [u8]) -> imports.Imported?
+    parts = ical.decode(data)?
+    written @= 0
+    refused: [str] @= []
+
+    for i in range(from: 0, to: parts.len())
+        card = vcard.card_from(parts[i])
+        place = place_of(i, card: card)
+
+        match card
+            .err e => refused @ refused.push(f"{place}: {e.msg}")
+            .ok c =>
+                match customer_of(c)
+                    .err e => refused @ refused.push(f"{place}: {e.msg}")
+                    .ok customer =>
+                        match registry.put_customer(@db, c: customer)
+                            .ok _  => written @ written + 1
+                            .err e => refused @ refused.push(f"{place}: {e.msg}")
+
+    return ok(imports.Imported(written: written, refused: refused))
+
+## Tests
+
+# A customer of the tests, with a comma in its street and none in the rest.
+function sample() -> parties.Customer
+    return parties.Customer(
+        key: "HARBOR",
+        name: "Harbor Books, LLC",
+        street: "500 Pine Street, Suite 2",
+        postcode: "98101",
+        city: "Seattle",
+        country: "US",
+        vat_id: "",
+        email: "ap@harborbooks.example",
+        locale: "en-US",
+        currency: "USD",
+        payment_days: 45
+    )
+
+test "cards_text: a customer written as a card of vCard 4.0, and read back the same"
+    text = cards_text([sample()]).must()
+    assert strings.contains(s: text, substr: "FN:Harbor Books\\, LLC\r\n")
+    assert strings.contains(s: text, substr: "ADR;TYPE=work:;;500 Pine Street\\, Suite 2;Seattle;;98101;US\r\n")
+    assert strings.contains(s: text, substr: "X-INVOICE-KEY:HARBOR\r\n") && !strings.contains(s: text, substr: VAT_ID)
+    found = vcard.parse_cards(text).must()
+    assert found.len() == 1 && customer_of(found[0]).must() == sample()
+
+test "customer_of: a VAT number kept, a country in CC, and each property the books need"
+    with_vat @= sample()
+    with_vat.vat_id @ "US-0001"
+    c @= vcard.parse_cards(cards_text([with_vat]).must()).must()[0]
+    assert customer_of(c).must().vat_id == "US-0001"
+    a @= c.addresses[0]
+    a.params @ [ical.Param(name: "CC", values: ["CA"])]
+    c.addresses @ [a]
+    assert customer_of(c).must().country == "CA"
+    phone = vcard.parse_cards("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ana Costa\r\nEMAIL:ana@example.org\r\nEND:VCARD\r\n").must()[0]
+
+    match customer_of(phone)
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && strings.has_prefix(s: e.msg, prefix: "no X-INVOICE-KEY")
+
+    days @= c
+    days.extra @ [
+        text_line(name: KEY, value: "K").must()
+        text_line(name: "LANG", value: "en").must()
+        text_line(name: CURRENCY, value: "USD").must()
+        text_line(name: PAYMENT_DAYS, value: "soon").must()
+    ]
+    assert customer_of(days).is_err()
+
+test "place_of: a card's number and its name"
+    assert place_of(1, card: ok(vcard.card("Ana"))) == "card 2 (Ana)"
+    assert place_of(0, card: fail(code: INVALID, msg: "no VCARD")) == "card 1"

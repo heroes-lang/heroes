@@ -1,0 +1,150 @@
+# The demo's last scenes, the books handed to other programs: the
+# customers written as vCards (`ops/cards`), read back as an address book
+# reads them, and imported again with an address book's own file beside
+# them, one card complete and one a phone exported, which lacks what the
+# books need and is refused with the property to add; then the payments
+# due on the year's invoices written as an iCalendar (`books/due`), read
+# back as a calendar program reads it, its events placed on the days they
+# fall in.
+
+use <rebel>/fs
+use <rebel>/ical
+use <rebel>/ical/vcard
+use <rebel>/time
+
+use books/due
+use model/documents
+use ops/cards
+use ops/imports
+use ops/workspace
+use store/registry
+
+## The address book's file
+
+# An address book's file of two cards: a customer another installation of
+# the program exported, with every property the books need, and a contact
+# a phone exported in vCard 3.0, with a name, a telephone, a mail address
+# and an address whose country is written out, and nothing of invoicing.
+function address_book() -> str
+    parts = [
+        "BEGIN:VCARD"
+        "VERSION:4.0"
+        "FN:Buchhandlung Weber & Söhne"
+        "EMAIL;TYPE=work:rechnungen@weber.example"
+        "ADR;TYPE=work:;;Hauptstraße 5;Berlin;;10115;DE"
+        "LANG:de-DE"
+        "X-INVOICE-KEY:WEBER"
+        "X-INVOICE-VAT-ID:DE123456789"
+        "X-INVOICE-CURRENCY:EUR"
+        "X-INVOICE-PAYMENT-DAYS:14"
+        "END:VCARD"
+        "BEGIN:VCARD"
+        "VERSION:3.0"
+        "N:Costa;Ana;;;"
+        "FN:Ana Costa"
+        "TEL;TYPE=cell:+351 912 345 678"
+        "EMAIL;TYPE=home:ana.costa@example.org"
+        "ADR;TYPE=home:;;Rua Augusta 10;Lisboa;;1100-053;Portugal"
+        "END:VCARD"
+        ""
+    ]
+    return parts.join("\r\n")
+
+## The scenes
+
+# Prints what an import of cards did: the cards written, and each refused.
+#
+# - `name`: the file's name.
+# - `got`: what the import did.
+function told_import(name: str, got: imports.Imported)
+    print(f"{name}: {got.written} written, {got.refused.len()} refused")
+
+    for line in got.refused
+        print("  " + line)
+
+# One card read back, as the transcript says it: its formatted name, its
+# mail address, its language and the key, currency and payment days it
+# carries for the books.
+#
+# - `c`: the card.
+function card_line(c: vcard.Card) -> str
+    name = if c.formatted_names.len() > 0
+        c.formatted_names[0].value
+    else
+        "?"
+
+    mail = if c.emails.len() > 0
+        c.emails[0].value
+    else
+        "?"
+    key = cards.property(c, name: cards.KEY).default("?")
+    lang = cards.property(c, name: "LANG").default("?")
+    currency = cards.property(c, name: cards.CURRENCY).default("?")
+    days = cards.property(c, name: cards.PAYMENT_DAYS).default("?")
+    return f"{key}: {name}, {mail}, {lang}, {currency} in {days} days"
+
+# The customers written as vCards into `folder`, read back, and imported
+# again with the address book's file.
+#
+# - `ws`: the books.
+# - `folder`: the work folder.
+#
+# Fails as the books, the files and the cards fail.
+function cards_shown(@ws: workspace.Workspace, folder: str) -> ()?
+    print("== the customers as vCards")
+    file = folder + "/customers.vcf"
+    fs.write_atomic_text(path: file, text: cards.cards_text(registry.customers(@ws.db)?)?)?
+    found = vcard.parse_cards(read_file(path: file)?)?
+
+    version = if found.len() > 0
+        found[0].version
+    else
+        "?"
+    print(f"customers.vcf: {found.len()} cards of vCard {version}, read back:")
+
+    for c in found
+        print("  " + card_line(c))
+
+    told_import("customers.vcf, imported again", got: cards.import_cards(@ws.db, data: fs.read_bytes(file)?)?)
+    book = folder + "/address-book.vcf"
+    fs.write_atomic_text(path: book, text: address_book())?
+    told_import("address-book.vcf", got: cards.import_cards(@ws.db, data: fs.read_bytes(book)?)?)
+    print(f"the books now keep {registry.customers(@ws.db)?.len()} customers")
+    return ok()
+
+# The payments due on the invoices of `year` written as an iCalendar into
+# `folder`, read back, and its events placed in the months after the
+# year's first invoice.
+#
+# - `ws`: the books.
+# - `folder`: the work folder.
+# - `year`: the year.
+# - `stamp`: when the calendar is written.
+#
+# Fails as the books, the file and the calendar fail.
+function due_shown(@ws: workspace.Workspace, folder: str, year: i64, stamp: time.Instant) -> ()?
+    print(f"== the payments due on the invoices of {year}, as iCalendar")
+    name = f"due-{year}.ics"
+    file = folder + "/" + name
+    company = ws.settings.company
+    fs.write_atomic_text(path: file, text: due.calendar_text(@ws.db, year: year, company: company, stamp: stamp)?)?
+    cal = ical.parse_calendar(read_file(path: file)?)?
+    title @= "?"
+
+    for line in cal.extra
+        if line.name == "X-WR-CALNAME"
+            title @ ical.unescape_value(line.value)
+
+    print(f"{name}: {cal.events.len()} events, \"{title}\", read back and placed:")
+
+    # A customer pays in 365 days at most (`store/registry`), so every due
+    # day of the year's invoices falls before the start of the year after
+    # next.
+    after = time.from_date_time(time.DateTime(year: year, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0))?
+    before = time.from_date_time(time.DateTime(year: year + 2, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0))?
+
+    for o in ical.occurrences(cal, after: after, before: before, floating: time.utc_zone(), max: 1000)?
+        print(f"  {documents.day_text(o.start_at)}  {o.event.summary.default("?")}")
+        print(f"    {o.event.uid.default("?")}")
+
+    return ok()

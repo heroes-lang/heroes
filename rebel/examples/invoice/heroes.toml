@@ -13,6 +13,8 @@ packages = [
     "i18n",
     "i18n/dates",
     "i18n/numbers",
+    "ical",
+    "ical/vcard",
     "image",
     "image/png",
     "io",
