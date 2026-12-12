@@ -66,6 +66,7 @@
 # stands, as every build did before this module, under the key of what
 # stands there.
 
+use cli/cache_folder
 use cli/digest
 use cli/files
 use cli/process
@@ -125,9 +126,13 @@ function sealed(folder: str, key: str) -> bool
 
 # The runtime copied into a private folder under `build`, keyed, sealed and
 # renamed into place; its key. A copy another build put there first, under
-# the same key, is these bytes, and this one is removed.
+# the same key, is these bytes, and this one is removed. **The first write a
+# build makes into its cache**, so the cache itself is made here where it is
+# not yet, with the `.gitignore` that keeps it out of every repository
+# (`cli/cache_folder.hero`, defect 3274): a folder the copy finds sealed
+# stands under a cache already made.
 function copied(runtime: str, build: str) -> str?
-    process.mkdir_all(build)?
+    cache_folder.made(build)?
     private = publish.private_name(build + "/runtime-frozen")
     key = keyed_copy(runtime: runtime, copy: private)
 

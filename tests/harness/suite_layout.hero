@@ -758,9 +758,25 @@ constant DECIDED: [str]
 # line-end refusals share (`moved_up.hero`), R2's minus set apart from its
 # operand (`spaced_minus.hero`) and a map type's refused key
 # (`refused_key.hero`), 43 more, their module docs and `use` lines (9091).
+# **Raised 2026-12-12, 9091 -> 9113, at round 274 of M-homed-issues, for
+# panel 271's R1 and a comment defect 3267 owed; the red was defect 3276.**
+# `548f8385d` (task 2298, panel 271's R1) reads `consumes` after an `@`
+# parameter: `parse/members.hero`'s `read_marks` takes it outside a group
+# beside `lent` (+2), and `parse/type_arg.hero`'s `mode_after` reads it after
+# a function type's `@` position and refuses it after one without (+18, its
+# comments counted), 20 in this row's unit. `65331d80b` (defect 3267) says in
+# `parse/marks.hero` that the cap on a launch's words a comment there gave as
+# a reason is gone (+2). Measured by a mirror of this suite's counter at each
+# commit against its parent, 9091 -> 9111 and 9091 -> 9093, and read by this
+# suite as 9113 on round 274's `29dc27ab6` with three files of `docs/` added
+# (`0928c2950`, its directory the same bytes). Neither commit moved this
+# row, so the net's own tests' defect 215 case read `budgeted` 4 against 5.
+# Paying the 22 lines inside the directory would cut comments or code a
+# reader needs, for a form the panel adopted that needs them: the row moves
+# on purpose.
 constant BUDGETS: [str]
     [
-        "compiler/parse/ 9091"
+        "compiler/parse/ 9113"
     ]
 
 # The floor is the Rust's own idea —

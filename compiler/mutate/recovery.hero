@@ -23,6 +23,7 @@
 # holds anything is refused, so a run never mixes with another's records.
 
 use bytes
+use cli/cache_folder
 use cli/process
 use module/reading
 use mutate/child
@@ -53,6 +54,10 @@ function replay(compiler: str, plan_dir: str, out: str) -> Made?
         )
     p = plan.read_plan(plan_dir)?
     files = plan.files(p)
+
+    # The cache the job is written in, made first, so an `-o` under it finds
+    # it made with its `.gitignore` (`cli/cache_folder.hero`, defect 3274).
+    cache_folder.made("build")?
     process.mkdir_all(out + "/work")?
     version = child.bounded(program: compiler, words: [compiler, "--version"], capture: out + "/work/version")
 
