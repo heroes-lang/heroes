@@ -1,0 +1,114 @@
+# A client connection a pass route's listener accepted, served on a worker
+# thread through `web/proxy`'s `serve_stream`: the connection handed whole
+# to the reverse proxy, which reads its requests itself, passes each to an
+# instance of the route's upstream with the bodies both ways as they come,
+# relays a WebSocket byte for byte, and tells the upstream the client came
+# by `https`, the stream being TLS. The worker asks the thread that owns the
+# gateway's state (`core/owner`) for the route's reverse proxy at each
+# connection, so its instances follow DNS, and tells it what the connection
+# served before the connection is closed.
+#
+# Each worker keeps one balancer's counts per pass route from one connection
+# to the next, made again only where the proxy the owner answers differs
+# from the one they were made for: as nginx's workers each keep their own
+# round-robin where an upstream names no shared `zone`.
+
+use <rebel>/errors
+use <rebel>/http
+use <rebel>/io
+use <rebel>/net
+use <rebel>/web/proxy
+
+use core/owner
+use discovery/instances
+use proxy/passes
+use proxy/replies
+
+## The balancers a worker keeps
+
+# A pass route's balancer, as one worker keeps it.
+record Held
+    # The reverse proxy its counts were made for.
+    made_for: proxy.ReverseProxy
+    # The proxy and its counts, as `proxy.new_state` made them.
+    state: proxy.State
+
+## Serving
+
+# Serves the client on `conn` through the reverse proxy of the pass route
+# `route`, until its connection ends, and answers how many requests it read.
+#
+# - `asks`: the owner's mailbox of asks.
+# - `held`: this worker's balancers, by route; the route's is made, kept or
+#   made again.
+# - `route`: the pass route whose listener accepted `conn`.
+# - `conn`: the client's TLS connection, `http/1.1` chosen; its owner closes
+#   it, after this answers.
+function serve(asks: (mailbox owner.Ask), @held: {str: Held}, route: str, conn: net.Conn) -> i64
+    match owner.planned(asks, route: route)
+        .err _ => return 0
+        .ok plan =>
+            match plan
+                .refused r =>
+                    refused(conn, route: route, message: r.msg)
+                    return 1
+                .ready p =>
+                    match state_for(held, route: route, p: p.proxy)
+                        .err e =>
+                            refused(conn, route: route, message: f"the pass route {route}: {e.msg}")
+                            return 1
+                        .ok made =>
+                            state @= made
+                            served = proxy.serve_stream(
+                                @state,
+                                stream: conn.stream,
+                                remote: net.format_address(conn.remote)
+                            )
+                            held[route] @ Held(made_for: p.proxy, state: state)
+                            owner.passed(asks, route: route, tally: served)
+                            return served.requests
+
+# The balancer `held` keeps for `route` where it was made for `p`, else a
+# new one for `p`, nothing counted.
+#
+# - `held`: this worker's balancers.
+# - `route`: the pass route's name.
+# - `p`: the reverse proxy the owner answered.
+#
+# Fails as `proxy.new_state` fails.
+function state_for(held: {str: Held} lent, route: str, p: proxy.ReverseProxy) -> proxy.State?
+    match held[route]
+        .ok kept =>
+            if kept.made_for == p
+                return ok(kept.state)
+        .err _ => _ = 0
+
+    return proxy.new_state(p)
+
+# The client's first request answered 503 for a pass route with no proxy
+# to go through: its instances not found, or its plan not made. The
+# connection then ends.
+#
+# - `conn`: the client's connection; its owner closes it.
+# - `route`: the pass route's name.
+# - `message`: why.
+function refused(conn: net.Conn, route: str, message: str)
+    reader @= io.reader(conn.stream)
+
+    match http.next_request(@reader, limits: http.default_limits())
+        .err _ => _ = 0
+        .ok r =>
+            answer @= replies.problem(503, route: route, message: message)
+            answer.closing @ true
+            errors.ignore(http.write_answer(conn.stream, r: r, response: answer))
+
+test "state_for: a balancer kept for the proxy it was made for, a new one for another"
+    a = instances.Endpoint(target: "files-a.test", address: "127.0.0.1", port: 9001, priority: 10, weight: 2)
+    b = instances.Endpoint(target: "files-b.test", address: "127.0.0.1", port: 9002, priority: 10, weight: 1)
+    one = passes.reverse_proxy_of([a, b], choosing: .round_robin, tries: 2, connect_ms: 500).must()
+    other = passes.reverse_proxy_of([a], choosing: .round_robin, tries: 2, connect_ms: 500).must()
+    kept = proxy.new_state(one).must()
+    held: {str: Held} = {"files": Held(made_for: one, state: kept)}
+    assert state_for(held, route: "files", p: one).must() == kept
+    assert state_for(held, route: "files", p: other).must() != kept
+    assert state_for(held, route: "stream", p: one).must() != kept

@@ -1,9 +1,13 @@
-# The gateway's listener: the thread that owns the gateway's state
+# The gateway's listeners: the thread that owns the gateway's state
 # (`core/owner`) and `workers.WORKERS` workers started, then TLS connections
 # accepted one after another, each handed whole to the next free worker
 # with `m.send(@conn)` (`listen/workers`), until the program is asked to
 # stop (Ctrl-C, SIGTERM, or `os.ask_stop` from the demo's client), which
-# ends the wait for the next connection. The workers' mailbox is then
+# ends the wait for the next connection. A pass route has a listener of its
+# own, offering HTTP/1.1 alone since `web/proxy` speaks it: opened before
+# serving with the `[listener]`'s and handed to a thread of its own with
+# `m.send(@pass)`, which accepts on it the same way, each connection handed
+# to the same workers with the route's name. The workers' mailbox is then
 # closed, every worker waited for, and the owner told to stop and waited
 # for, so no thread outlives the serving (panel 254's R4: a stop drains
 # what was queued, then holds).
@@ -40,7 +44,88 @@ record Served
 function protocols() -> [str]
     return ["h2", "http/1.1"]
 
-# Serves every connection `listener` accepts until the program is asked to
+## The pass routes' listeners
+
+# A pass route's listener, opened before the gateway serves.
+record Pass
+    # The pass route's name.
+    route: str
+    # Its TLS listener, offering HTTP/1.1 alone; whoever holds it closes it.
+    listener: tls.Listener
+
+# Where a pass route listens, once its listener is open.
+record Opened
+    # The pass route's name.
+    route: str
+    # The port it listens on, the one the system chose where 0 was asked.
+    port: i64
+
+# What a pass route's accepting thread is handed, whole.
+record PassStart
+    # The listeners opened, one of which this thread takes.
+    passes: (mailbox Pass)
+    # The workers' mailbox of connections.
+    conns: (mailbox workers.Taken)
+
+# A listener for every pass route of `s`, each sent on `into` with
+# `m.send(@pass)` for `serve` to take, on the `[listener]`'s host and the
+# route's port.
+#
+# - `s`: the routing file.
+# - `chain`: the PEM of the certificate chain the listeners present.
+# - `key`: the PEM of its private key.
+# - `into`: where the listeners go; on a failure, the ones opened before it
+#   stay there for `close_passes`.
+#
+# Answers where each listens. Fails as `tls.listen` fails, naming the route.
+function open_passes(s: settings.Settings, chain: str, key: str, into: (mailbox Pass)) -> [Opened]?
+    out: [Opened] @= []
+
+    for r in s.routes
+        match r.kind
+            .pass p =>
+                server = tls.Server(chain: chain, key: key, protocols: ["http/1.1"])
+
+                match tls.listen(host: s.listener.host, port: p.port, server: server)
+                    .err e => return fail(code: e.code, msg: f"the pass route {r.name}'s listener: {e.msg}")
+                    .ok made =>
+                        one @= Pass(route: r.name, listener: made)
+                        out @ out.push(Opened(route: r.name, port: made.port))
+                        into.send(@one)?
+            .proxy | .grpc | .transcode _ | .graphql | .metrics => _ = 0
+
+    return ok(out)
+
+# Every listener still waiting on `passes` closed, and `passes` closed: what
+# a start that failed, or a thread that never took its listener, leaves.
+#
+# - `passes`: the listeners' mailbox.
+function close_passes(passes: (mailbox Pass))
+    passes.close()
+
+    while true
+        match passes.receive(within_ms: 0)
+            .err _ => break
+            .ok left =>
+                p @= left
+                errors.ignore(tls.close_listener(@p.listener))
+
+# A pass route's accepting thread: one listener taken from `start.passes`,
+# its connections handed to the workers with the route's name until the
+# program is asked to stop, and the listener closed.
+#
+# - `start`: the listeners' mailbox and the workers'.
+function passing(start: PassStart) -> Served
+    match start.passes.receive(within_ms: 0)
+        .err _ => return Served(connections: 0, requests: 0, failed: 0)
+        .ok taken =>
+            p @= taken
+            done = accepted(p.listener, conns: start.conns, route: p.route)
+            errors.ignore(tls.close_listener(@p.listener))
+            return done
+
+# Serves every connection `listener` accepts, and every connection the
+# pass routes' listeners on `passes` accept, until the program is asked to
 # stop or the listener is closed.
 #
 # - `s`: the routing file, read and checked; the owner makes the state from
@@ -49,10 +134,13 @@ function protocols() -> [str]
 # - `spread`: where a retry wait's spread comes from.
 # - `listener`: the TLS listener, offering `protocols()`; its owner closes
 #   it.
+# - `passes`: the pass routes' listeners, as `open_passes` sent them, one
+#   for each pass route of `s`; each is closed by the thread that takes it,
+#   and any left by `close_passes`.
 #
 # Fails where the owner could not make the state, or where no thread could
 # be started; every thread started is waited for before it answers.
-function serve(s: settings.Settings, ticks: clock.Clock, spread: clock.Chance, listener: tls.Listener) -> Served?
+function serve(s: settings.Settings, ticks: clock.Clock, spread: clock.Chance, listener: tls.Listener, passes: (mailbox Pass)) -> Served?
     asks: (mailbox owner.Ask) = mailbox()
     begun: (mailbox owner.Begun) = mailbox()
     holder = spawn(owner.own, owner.Start(settings: s, ticks: ticks, spread: spread, asks: asks, begun: begun))?
@@ -64,7 +152,7 @@ function serve(s: settings.Settings, ticks: clock.Clock, spread: clock.Chance, l
                 .ready    => ok()
                 .failed f => fail(code: settings.INVALID, msg: f.msg)
 
-    conns: (mailbox net.Conn) = mailbox()
+    conns: (mailbox workers.Taken) = mailbox()
     pool: [(thread i64)] @= []
     refused: ()? @= began
 
@@ -73,11 +161,25 @@ function serve(s: settings.Settings, ticks: clock.Clock, spread: clock.Chance, l
             .ok t  => pool @ pool.push(t)
             .err e => refused @ fail(code: e.code, msg: e.msg)
 
+    accepting: [(thread Served)] @= []
+
+    for r in s.routes
+        if !refused.is_err() && settings.is_pass(r.kind)
+            match spawn(passing, PassStart(passes: passes, conns: conns))
+                .ok t  => accepting @ accepting.push(t)
+                .err e => refused @ fail(code: e.code, msg: e.msg)
+
     done @= Served(connections: 0, requests: 0, failed: 0)
 
     if !refused.is_err()
-        done @ accepted(listener, conns: conns)
+        done @ accepted(listener, conns: conns, route: "")
 
+    for t in accepting
+        one = t.wait()
+        done.connections @ done.connections + one.connections
+        done.failed @ done.failed + one.failed
+
+    close_passes(passes)
     conns.close()
 
     for t in pool
@@ -95,7 +197,9 @@ function serve(s: settings.Settings, ticks: clock.Clock, spread: clock.Chance, l
 #
 # - `listener`: the TLS listener.
 # - `conns`: the workers' mailbox of connections.
-function accepted(listener: tls.Listener, conns: (mailbox net.Conn)) -> Served
+# - `route`: the pass route the listener is opened for, "" for the
+#   `[listener]`'s.
+function accepted(listener: tls.Listener, conns: (mailbox workers.Taken), route: str) -> Served
     done @= Served(connections: 0, requests: 0, failed: 0)
     handshake = time.seconds(HANDSHAKE_SECONDS)
 
@@ -105,17 +209,17 @@ function accepted(listener: tls.Listener, conns: (mailbox net.Conn)) -> Served
                 if e.code == tls.STOPPED || e.code == tls.CLOSED
                     break
                 done.failed @ done.failed + 1
-            .ok taken =>
-                conn @= taken
+            .ok made =>
+                taken @= workers.Taken(conn: made, route: route)
                 done.connections @ done.connections + 1
 
-                match conns.send(@conn)
+                match conns.send(@taken)
                     .ok _ => _ = 0
                     .err _ =>
                         # Not sent, the workers' mailbox having answered the
                         # program's stop: the connection is still this
                         # thread's, and it ends it.
-                        errors.ignore(io.close(@conn.stream))
+                        errors.ignore(io.close(@taken.conn.stream))
 
     return done
 

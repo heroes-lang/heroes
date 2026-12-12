@@ -3,8 +3,9 @@
 # the TLS connection handed over whole with `m.send(@conn)` and the
 # worker's from then on (spec § 11; panel 254's R3), and serves it in the
 # protocol ALPN chose (`listen/h1`, `listen/h2`), asking the thread that
-# owns the gateway's state (`core/owner`) for every answer. A slow client
-# holds its worker alone.
+# owns the gateway's state (`core/owner`) for every answer; a connection a
+# pass route's listener accepted is handed whole to `web/proxy` instead
+# (`listen/passing`). A slow client holds its worker alone.
 #
 # A worker ends when the mailbox is closed and empty, which the listener
 # does once it stops accepting, or when the program's stop finds it empty;
@@ -19,6 +20,7 @@ use <rebel>/tls
 use core/owner
 use listen/h1
 use listen/h2
+use listen/passing
 
 ## Bounds
 
@@ -29,10 +31,17 @@ constant WORKERS: i64
 
 ## The workers
 
+# A connection a listener accepted, as it reaches a worker.
+record Taken
+    # The connection, TLS, the worker's once taken.
+    conn: net.Conn
+    # The pass route whose listener accepted it; "" for the `[listener]`'s.
+    route: str
+
 # What a worker's thread is handed, whole.
 record Start
-    # The connections the listener accepted, each taken by one worker.
-    conns: (mailbox net.Conn)
+    # The connections the listeners accepted, each taken by one worker.
+    conns: (mailbox Taken)
     # The owner's mailbox of asks.
     asks: (mailbox owner.Ask)
 
@@ -43,16 +52,20 @@ record Start
 # - `start`: the connections' mailbox and the owner's.
 function work(start: Start) -> i64
     answered @= 0
+    held: {str: passing.Held} @= {}
 
     while true
         match start.conns.receive(within_ms: -1)
             .err _ => break
             .ok taken =>
-                conn @= taken
+                conn @= taken.conn
                 protocol = tls.protocol_of(conn.stream).default("http/1.1")
                 owner.connected(start.asks, protocol: protocol)
 
-                if protocol == "h2"
+                if taken.route != ""
+                    answered @ answered + passing.serve(start.asks, @held, route: taken.route, conn: conn)
+                    errors.ignore(io.close(@conn.stream))
+                else if protocol == "h2"
                     answered @ answered + h2.serve(start.asks, @conn)
                 else
                     answered @ answered + h1.serve(start.asks, conn: conn)
