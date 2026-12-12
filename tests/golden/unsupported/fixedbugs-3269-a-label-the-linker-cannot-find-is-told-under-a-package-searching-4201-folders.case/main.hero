@@ -1,0 +1,12 @@
+# fixedbugs, defect 3269, lane r-3269, 2026-12-12: a label a header gives a
+# bound function, which nothing defines, is read on the link's failure path
+# from clang's dump of the header list, under the words every probe compiles
+# with, and the package `pkg-config` answers for names 4,201 folders. On the
+# dump's line those words stopped the compiler, `panic: a command line
+# reached 4096 arguments` at exit 134. It is told on the binding.
+
+extern "rn3269.h" pkgconfig "p3269"
+    function fixedbugs_3269_twice(x: i64) -> i64  #~ ffi_missing_link
+
+function main()
+    print(fixedbugs_3269_twice(x: 21))

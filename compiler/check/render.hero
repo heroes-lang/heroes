@@ -172,6 +172,9 @@ function moded(mode: str, written: str) -> str
     if mode == "@"
         return "@" + written
 
+    if mode == "@consumes"
+        return "@" + written + " consumes"
+
     if mode == "lent"
         return written + " lent"
     return written

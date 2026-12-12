@@ -1,6 +1,6 @@
 # Rebel 0.1.0: every package, for a program that uses it
 
-Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 415 variants and 1,614 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
+Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,151 functions, 1,064 records, 415 variants and 1,614 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
 
 ## How to take Rebel
 
@@ -805,6 +805,7 @@ The process's world: its environment, its working folder, the folders the system
 - `function system_version() -> str?`, called `os.system_version()`: The system's version as the system writes it. Fails `not_text`.
 - `function user_name() -> str?`, called `os.user_name()`: The name of the user the process runs as. Fails `not_found`, `not_text`.
 - `function process_times() -> ProcessTimes?`, called `os.process_times()`: The processor time the process has spent so far, in its own code and in the system's on its behalf, every thread counted. Fails `does_not_fit`.
+- `function blocks_live() -> i64`, called `os.blocks_live()`: How many blocks of the heap the program's values hold at this moment, every thread's together: a text's bytes, a list's elements, a map's table, each a block.
 - `function load_average() -> LoadAverage?`, called `os.load_average()`: The system's load averages over the last one, five and fifteen minutes, in thousandths, in one reading. Fails `unsupported`.
 - `function memory() -> Memory?`, called `os.memory()`: The machine's memory, all of it and what is available now, in bytes, in one reading. Fails `unsupported`, `does_not_fit`.
 - `variant AccountId = .number(value: i64) | .sid(text: str)`: The id of a user or of a group as the system writes it: a number where the system numbers its accounts, a security identifier where it does not.

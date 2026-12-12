@@ -1,0 +1,55 @@
+# A `consumes` MARK IS HELD TO THE BODY IT STANDS ON (panel 271's R1, task
+# 2298, 2026-12-11). A caller is refused every read after the call of a
+# marked function, so a mark the body does not keep would refuse reads the
+# run allows: a mark whose parameter a way out of the body leaves alive is
+# refused at the parameter, and so is a mark without `@`, since only an `@`
+# parameter is the caller's place, which the call can end for it. A record
+# whose handle fields the body ends one by one is not a value ended whole,
+# and the mark is refused on it too (the open question of the sitting's
+# critic, § 7, asked with a run here).
+extern "consumes-a-mark-is-held-to-the-body.h"
+    record Node tag node
+    function node_new() -> Node acquires node_free
+    function node_free(n: Node consumes)
+    function node_peek(n: Node) -> i64
+
+record Pair
+    l: Node
+    r: Node
+
+# One branch ends it, the other way out does not.
+function maybe(@n: Node consumes, c: bool)  #~ consumes_not_ended
+    if c
+        node_free(n: n)
+
+# A `return` before the end.
+function early(@n: Node consumes, c: bool)  #~ consumes_not_ended
+    if c
+        return
+    node_free(n: n)
+
+# Ended, then given a new value: the caller's place holds a live one.
+function renewed(@n: Node consumes)  #~ consumes_not_ended
+    node_free(n: n)
+    n @ node_new()
+
+# No `@`: a copy, which no call ends for its caller.
+function copied(n: Node consumes)  #~ consumes_needs_at
+    print(node_peek(n: n))
+
+# Each handle field ended, never the record whole: a record has no life a
+# call ends, and the mark has no meaning on it.
+function both(@p: Pair consumes)  #~ consumes_not_ended
+    node_free(n: p.l)
+    node_free(n: p.r)
+
+# Kept: every way out ends it.
+function kept(@n: Node consumes, c: bool)
+    if c
+        node_free(n: n)
+        return
+    node_free(n: n)
+
+function main()
+    a: Node @= node_new()
+    kept(@a, c: true)

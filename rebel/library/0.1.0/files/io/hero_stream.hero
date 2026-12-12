@@ -299,7 +299,7 @@ function is_terminal(s: Stream) -> i64
 # - `s`: the stream closed and given back, one `open` or `pipe` handed out;
 #   no later call reaches it. A borrowed one, from `std`, aborts the program
 #   before C runs.
-function close(@s: Stream) -> i64
+function close(@s: Stream consumes) -> i64
     return hero_stream_close(s)
 
 # The kind of the last call's failure on this thread. It is `HERO_STREAM_OK`

@@ -99,9 +99,15 @@ function marks_of(c: state.Checker, ty: i64) -> [str]
         .array | .fixed | .map | .fallible | .named | .case_ty => []
         .failure | .generic | .error | .thread_ty | .mailbox_ty => []
 
+# A mark as a note names it; `@consumes` is an `@` position whose call ends
+# the caller's value (panel 271's R1), and is a mark of its own: until that
+# landing it read *unmarked (a copy)*, false of the type it named.
 function spelled(mark: str) -> str
     if mark == "@"
         return "marked `@`"
+
+    if mark == "@consumes"
+        return "marked `@` and `consumes`"
 
     if mark == "lent"
         return "marked `lent`"

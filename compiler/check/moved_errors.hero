@@ -44,9 +44,14 @@ function used_after_end(s: source.Source, read: token.Span, shown: str, ended: f
     d.notes @ d.notes.push(
         "on every path that reaches this line the value's life has ended, so what C would be handed is an address it has taken back. Give the name a new value with `@` before this line, or take a reference before the call that ends it, one a `borrows` call hands back or one a `retains` call adds, and read that instead"
     )
-    d.notes @ d.notes.push(
-        "this is decided one function at a time, and only where the life ended on every path to the read: an end on one branch, in an earlier turn of a loop, under `when`, through a copy or inside a helper is the runtime's to stop, before C"
-    )
+
+    # Beneath an end through a function's `consumes` mark the note would be
+    # false of the refusal it stands under: the end was decided from the
+    # callee's signature (panel 271's R1, the critic's § 9).
+    if !ended.by_mark
+        d.notes @ d.notes.push(
+            "this is decided one function at a time, and only where the life ended on every path to the read: an end on one branch, in an earlier turn of a loop, under `when`, through a copy or inside a helper whose `@` parameter is not marked `consumes` is the runtime's to stop, before C"
+        )
     return d
 
 # A thread waited for, and used again (feature 2647; panel 254's S3): `wait`
@@ -76,13 +81,50 @@ function where_it_ended(s: source.Source, read: token.Span, ended: flow_groups.D
 
 test "the message names the value, the call and its line, and the whole-record case says which part"
     s = source.new_source(name: "t.hero", text: "a\nclose(b)\nprint(b)\n")
-    ended = flow_groups.Dead(path: ["1"], shown: "b", callee: "close", at: token.Span(start: 2, end: 10))
+    ended = flow_groups.Dead(
+        path: ["1"],
+        shown: "b",
+        callee: "close",
+        at: token.Span(start: 2, end: 10),
+        by_mark: false
+    )
     later = used_after_end(s, read: token.Span(start: 17, end: 18), shown: "b", ended: ended, whole: false)
     assert later.code == "handle_used_after_end"
     assert later.message == "`b` was given to `close` at line 2, which ended its life, and this reads it again"
     assert later.notes.len() == 2
     same = used_after_end(s, read: token.Span(start: 8, end: 9), shown: "b", ended: ended, whole: false)
     assert same.message == "`b` was given to `close` on this line, which ended its life, and this reads it again"
-    part = flow_groups.Dead(path: ["1", ".cell"], shown: "x.cell", callee: "free", at: token.Span(start: 2, end: 10))
+    part = flow_groups.Dead(
+        path: ["1", ".cell"],
+        shown: "x.cell",
+        callee: "free",
+        at: token.Span(start: 2, end: 10),
+        by_mark: false
+    )
     crossing = used_after_end(s, read: token.Span(start: 17, end: 18), shown: "x", ended: part, whole: true)
     assert crossing.message == "`x` is handed to C whole here, and its `x.cell` was given to `free` at line 2, which ended its life"
+
+# Panel 271's R1: the note about what the runtime stops is false beneath an
+# end the callee's `consumes` mark decided, and says which helper it means
+# where it stays.
+test "an end through a marked function is told without the note about helpers"
+    s = source.new_source(name: "t.hero", text: "a\nclose(b)\nprint(b)\n")
+    extern_end = flow_groups.Dead(
+        path: ["1"],
+        shown: "b",
+        callee: "close",
+        at: token.Span(start: 2, end: 10),
+        by_mark: false
+    )
+    kept = used_after_end(s, read: token.Span(start: 17, end: 18), shown: "b", ended: extern_end, whole: false)
+    assert kept.notes[1] == "this is decided one function at a time, and only where the life ended on every path to the read: an end on one branch, in an earlier turn of a loop, under `when`, through a copy or inside a helper whose `@` parameter is not marked `consumes` is the runtime's to stop, before C"
+    marked = flow_groups.Dead(
+        path: ["1"],
+        shown: "b",
+        callee: "slot.close",
+        at: token.Span(start: 2, end: 10),
+        by_mark: true
+    )
+    told = used_after_end(s, read: token.Span(start: 17, end: 18), shown: "b", ended: marked, whole: false)
+    assert told.message == "`b` was given to `slot.close` at line 2, which ended its life, and this reads it again"
+    assert told.notes.len() == 1

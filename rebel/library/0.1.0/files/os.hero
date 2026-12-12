@@ -29,6 +29,7 @@ use os/internal/codes
 use os/internal/counters
 use os/internal/expansion
 use os/internal/filled
+use os/internal/fixture
 use os/internal/opening
 use os/internal/snapshot
 use os/internal/sys_whys
@@ -579,6 +580,23 @@ function process_times() -> ProcessTimes?
     if hero_sys.process_times(user_ns: @user_ns, system_ns: @system_ns) != 0
         return codes.sys_failed(asked: "the process's processor time")
     return ok(ProcessTimes(user_ns: user_ns, system_ns: system_ns))
+
+# How many blocks of the heap the program's values hold at this moment, every
+# thread's together: a text's bytes, a list's elements, a map's table, each a
+# block. It is the runtime's own count, `hero_blocks_live` in `hero_os.h`,
+# the one the end of `main` asks to be 0.
+#
+# Two readings compare where no other thread of the program runs at either,
+# before a stretch of work and once its threads are joined: they are equal
+# where the work kept nothing, and a count that grows by one with each request
+# is one block kept by each. A reading taken while another thread of the
+# program runs is a moment of work still moving, that thread's blocks counted
+# with the rest, and says nothing beside another. It counts no scratch a call
+# of the runtime borrows and gives back, no C handle and none of the platform
+# layer's own memory, which no count of the runtime weighs. See also
+# `process_usage`, the memory the system says a process holds.
+function blocks_live() -> i64
+    return hero_os.blocks_live()
 
 # The system's load averages over the last one, five and fifteen minutes, in
 # thousandths, in one reading.
@@ -1550,6 +1568,15 @@ test "process_times: at or above 0, and a second reading never below the first"
     second = process_times().must()
     assert second.user_ns >= first.user_ns && second.system_ns >= first.system_ns
 
+test "blocks_live: ten texts held are ten blocks more at least, dropped the count is what it was, and the same on a thread of its own"
+    before = blocks_live()
+    assert before >= 0
+    assert fixture.held_more(10) >= 10
+    assert blocks_live() == before
+    builder = spawn(fixture.held_more, 10).must()
+    assert builder.wait() >= 10
+    assert blocks_live() == before
+
 test "load_average: three averages at or above 0 on POSIX, unsupported on Windows"
     match load_average()
         .ok load =>
@@ -2187,6 +2214,14 @@ test "user_name: who runs the process"
 test "process_times: the time spent so far"
     times = process_times().must()
     assert (times.user_ns + times.system_ns) / 1000000 >= 0
+
+# What a stretch of work kept, from the count before it and after it on the
+# one thread that runs: none here, the work keeping nothing it makes.
+test "blocks_live: what a stretch of work kept"
+    before = blocks_live()
+    processors = processor_count().default(1)
+    assert processors >= 1
+    assert blocks_live() - before == 0
 
 # The load over the last minute, as `uptime` shows it, where the system keeps
 # one.

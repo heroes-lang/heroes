@@ -140,11 +140,10 @@ __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
                      "ret");
 }
 
-/* The return a coroutine's own function saves in its frame record, where
- * `hero_rebind_ctx_tramp` calls it (lane stalerange,
- * `hero_rebind_range_leaving`): no other frame returns there. */
+/* The return the coroutine's function finds, where `hero_rebind_ctx_tramp`
+ * calls it: the second word of the coroutine's base
+ * (`hero_rebind_watch_end`). */
 extern void hero_rebind_ctx_back(void) __asm__("_hero_rebind_ctx_back");
-static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_rebind_ctx_back; }
 
 /* Whether `uc` is the context `makecontext` was handed for the known range
  * holding `at`, a pointer compared, as a switch enters a range
@@ -174,6 +173,26 @@ static void hero_rebind_watch_end(const void *uc) {
     uintptr_t tramp = (uintptr_t)hero_rebind_ctx_tramp ^ token;
     memcpy(c + HERO_REBIND_CTX_X21, &fn, sizeof fn);
     memcpy(c + HERO_REBIND_CTX_X20, &tramp, sizeof tramp);
+    /* The coroutine's base (`hero_stack_base_make`, defect 3259), on a range
+     * carved from the thread's own stack: Darwin's `makecontext` puts the
+     * function's arguments at the stack pointer, which `_ctx_start` reads
+     * there, and its frame register at the range's top, from which
+     * `_ctx_start` takes its stack back once the function returned (this
+     * Mac, 2026-12-12: a context made with ten arguments, both moved down by
+     * 16, read every argument and left the two words above it as written).
+     * The frame register then names the base, whose first word, 0, ends the
+     * chain of records there. Only where both words carry no signature and
+     * the top is 16-aligned, as `makecontext` writes them. */
+    uintptr_t sp = hero_rebind_word(c, HERO_REBIND_CTX_SP), fp = hero_rebind_word(c, HERO_REBIND_CTX_FP);
+    uintptr_t lo = 0, hi = 0;
+    int at = hero_rebind_range_slot(sp, &lo, &hi);
+    if (at >= 0 && hero_rebind_base_wanted(at) && sp == hero_rebind_strip_d(sp) && fp == hero_rebind_strip_d(fp) &&
+        fp == hi && (hi & 15) == 0 && hero_stack_base_make(lo, hi, sp, 0, (uintptr_t)hero_rebind_ctx_back)) {
+        uintptr_t moved_sp = sp - 16, moved_fp = hi - 16;
+        memcpy(c + HERO_REBIND_CTX_SP, &moved_sp, sizeof moved_sp);
+        memcpy(c + HERO_REBIND_CTX_FP, &moved_fp, sizeof moved_fp);
+        hero_rebind_base_kept(at, hi - 16, 0, (uintptr_t)hero_rebind_ctx_back);
+    }
 }
 
 void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
@@ -183,6 +202,7 @@ void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     hero_rebind_watch_end(link);
     hero_rebind_range_entered(hero_rebind_ctx_sp(link), link);
     hero_fiber_jump(hero_rebind_ctx_sp(link));
+    hero_rebind_range_moved(sp, hero_rebind_ctx_sp(link));
 }
 
 /* Whether `setcontext` would jump to `uc`: it refuses a context whose size
@@ -268,9 +288,11 @@ static void hero_cb_hook_left(void);
 
 __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_rebind_own();
-    if (own == NULL || env == NULL) return 0;
+    if (own == NULL || env == NULL) {
+        hero_rebind_range_moved(here, 0);
+        return 0;
+    }
     hero_rebind_ranges_seen(own, here);
-    hero_rebind_range_leaving(own, here);
     uintptr_t judged = 0;
     hero_rebind_relived(own, here);
     bool standing = hero_rebind_standing(own);
@@ -288,6 +310,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
         }
         hero_cb_jumped(t, here);
         hero_rebind_reenter_at(own, t, here);
+        hero_rebind_range_moved(here, t);
     } else {
         uintptr_t t = 0;
         bool back = false;
@@ -304,8 +327,10 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
             }
             hero_cb_jumped(t, here);
             hero_rebind_landed_at(own, t, back, here);
+            hero_rebind_range_moved(here, t);
         } else {
             hero_rebind_unfollowed(own, env, standing);
+            hero_rebind_range_moved(here, 0);
         }
     }
     if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
@@ -318,9 +343,11 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
  * where none was. */
 __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     HeroSignalStack *own = hero_rebind_own();
-    if (own == NULL || !hero_rebind_ctx_valid(uc)) return 0;
+    if (own == NULL || !hero_rebind_ctx_valid(uc)) {
+        hero_rebind_range_moved((uintptr_t)__builtin_frame_address(0), 0);
+        return 0;
+    }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
-    hero_rebind_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
     bool standing = hero_rebind_standing(own);
     uintptr_t t = 0;
@@ -334,6 +361,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         if (!hero_rebind_switch_target(own, uc, made, &t, &back)) {
             hero_rebind_unfollowed(own, uc, standing);
             if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+            hero_rebind_range_moved((uintptr_t)__builtin_frame_address(0), 0);
             return 0;
         }
     }
@@ -383,6 +411,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         hero_rebind_landed(own, t, back);
     }
     if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+    hero_rebind_range_moved(here, t);
     return t;
 }
 
@@ -456,7 +485,6 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
         hero_signal_switch_none(&outer);
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
-    hero_rebind_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     uint64_t marks[HERO_SIG_DEPTH];
     unsigned gens[HERO_SIG_DEPTH];
     int n = 0;
@@ -507,6 +535,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
     }
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(to)) hero_rebind_watch_end(to);
     hero_fiber_jump(toward);
+    hero_rebind_range_moved((uintptr_t)__builtin_frame_address(0), toward);
     int r = hero_rebind_swap_masked(from, to);
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));

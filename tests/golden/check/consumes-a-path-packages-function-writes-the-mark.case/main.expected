@@ -1,0 +1,2 @@
+note: the package `slots` is read from the folder `tests/golden/check/consumes-a-path-packages-function-writes-the-mark.case/vendor/slots/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
+tests/golden/check/consumes-a-path-packages-function-writes-the-mark.case/vendor/slots/slot.hero:16:17: error[consumes_unwritten]: `close` ends its `@` parameter `s` on every path, and its signature does not say so: a caller that reads the value after the call is stopped only by the run

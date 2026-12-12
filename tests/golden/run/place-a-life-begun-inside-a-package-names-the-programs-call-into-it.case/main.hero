@@ -1,0 +1,16 @@
+# Panel 271's R2 (route (T), decision 3247): a life a package's function
+# begins and nobody ends is told at exit by the line inside the package that
+# began it, and beneath it by the program's call into the package that led
+# there. The two lives here begin at one line of the package, reached from two
+# calls of the program, and the gate names each call apart; until R2 both
+# were folded onto the package's line, `2 taken at`, and no line of the
+# program's own was named.
+use <slots>/slot
+
+function keep(n: i64) -> slot.Slot
+    return slot.open(n: n)
+
+function main()
+    a = slot.open(n: 1)
+    b = keep(n: 2)
+    print(slot.value(s: a) + slot.value(s: b))

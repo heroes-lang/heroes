@@ -38,7 +38,7 @@ function closed_inside(h: H)
 
 # Left alone: an `@` parameter says the value does not survive, which is
 # the repair the message names, whole or through a field.
-function closed_well(@h: H)
+function closed_well(@h: H consumes)
     h.h_close()
 
 function closed_field_well(@o: Holder)

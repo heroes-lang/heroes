@@ -174,6 +174,12 @@ function refuse_borrowed_dotted(@c: state.Checker, a: ast.Ast, r: resolved.Resol
 # group marked it, it says nothing of this call. A parameter lent read-only
 # drops its `lent` too, which no `@` parameter carries (`lent_shape`).
 #
+# **And the note writes `consumes` where every path ends the parameter**
+# (panel 271's R1): a function of the program that ends its `@` parameter on
+# every path says so in its signature (`check/moved_mark.hero`), so a note
+# naming the `@` alone wrote a signature the next check refuses,
+# `consumes_unwritten`, one mistake told twice.
+#
 # **The second note says what the runtime does with a copy made before the
 # call**, the half this rule does not reach: it aborts when the copy is handed
 # to C, unless C has handed the address out again or 1,048,576 more lives have
@@ -194,7 +200,8 @@ function refusal(borrowed: str, owner: str, lent: bool, callee: str, one: Consum
     mark: str @= "Write the parameter `@" + borrowed + "` in the signature of `" + owner + "`"
 
     if lent
-        mark @ mark + ", without its `lent`,"
+        mark @ mark + ", without its `lent`"
+    mark @ mark + ", with `consumes` after its type where every path of `" + owner + "` ends it,"
     stays: str @= ""
 
     if !one.marked
@@ -244,7 +251,7 @@ test "the note puts the `@` on the borrowing function and its calls"
         one: consuming_positions(p.decls[1])[0],
         span: span
     )
-    assert plain.notes[0] == "a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `done` and `@` before its argument at every call of `done`, which says on both lines that the value does not survive; this call stays as it is, since `h_close` takes this argument without `@`"
+    assert plain.notes[0] == "a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `done`, with `consumes` after its type where every path of `done` ends it, and `@` before its argument at every call of `done`, which says on both lines that the value does not survive; this call stays as it is, since `h_close` takes this argument without `@`"
     lent = refusal(
         borrowed: "h",
         owner: "done",
@@ -253,7 +260,7 @@ test "the note puts the `@` on the borrowing function and its calls"
         one: consuming_positions(p.decls[1])[0],
         span: span
     )
-    assert lent.notes[0] == "a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `done`, without its `lent`, and `@` before its argument at every call of `done`, which says on both lines that the value does not survive; this call stays as it is, since `h_close` takes this argument without `@`"
+    assert lent.notes[0] == "a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `done`, without its `lent`, with `consumes` after its type where every path of `done` ends it, and `@` before its argument at every call of `done`, which says on both lines that the value does not survive; this call stays as it is, since `h_close` takes this argument without `@`"
     marked = refusal(
         borrowed: "h",
         owner: "done",
@@ -262,4 +269,4 @@ test "the note puts the `@` on the borrowing function and its calls"
         one: consuming_positions(p.decls[2])[0],
         span: span
     )
-    assert marked.notes[0] == "a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `done` and `@` before its argument at every call of `done`, which says on both lines that the value does not survive"
+    assert marked.notes[0] == "a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `done`, with `consumes` after its type where every path of `done` ends it, and `@` before its argument at every call of `done`, which says on both lines that the value does not survive"
