@@ -3,9 +3,11 @@
 # so a mistake is told at start with the key that holds it and never met by
 # a request: a route naming no declared upstream or one of the wrong
 # protocol, two routes taking one host and prefix, a rate limit out of its
-# bounds, a GraphQL route with no schema.
+# bounds, a GraphQL route with no schema, a pass route writing a key it
+# would not read or taking a port another listener takes.
 
 use <rebel>/toml
+use <rebel>/web/proxy
 
 use config/fields
 use config/settings
@@ -27,7 +29,9 @@ function parse(text: str) -> settings.Settings?
     graph = read_graph(doc)?
     read = settings.Settings(
         listener: read_listener(doc)?,
-        discovery: settings.Discovery(servers: fields.texts_of(fields.section_of(doc, key: "discovery", place: "")?, key: "servers", place: "discovery")?),
+        discovery: settings.Discovery(
+            servers: fields.texts_of(fields.section_of(doc, key: "discovery", place: "")?, key: "servers", place: "discovery")?
+        ),
         cache: read_cache(doc)?,
         client_header: fields.text_or(fields.section_of(doc, key: "clients", place: "")?, key: "key", place: "clients", fallback: "x-api-key")?,
         upstreams: upstreams,
@@ -45,7 +49,12 @@ function parse(text: str) -> settings.Settings?
 function read_listener(doc: {str: toml.Value}) -> settings.Listener?
     t = fields.section_of(doc, key: "listener", place: "")?
     return ok(
-        settings.Listener(host: fields.text_or(t, key: "host", place: "listener", fallback: "127.0.0.1")?, port: fields.int_or(t, key: "port", place: "listener", fallback: 8443, least: 0, most: 65535)?, certificate: fields.text_or(t, key: "certificate", place: "listener", fallback: "")?, key: fields.text_or(t, key: "key", place: "listener", fallback: "")?)
+        settings.Listener(
+            host: fields.text_or(t, key: "host", place: "listener", fallback: "127.0.0.1")?,
+            port: fields.int_or(t, key: "port", place: "listener", fallback: 8443, least: 0, most: 65535)?,
+            certificate: fields.text_or(t, key: "certificate", place: "listener", fallback: "")?,
+            key: fields.text_or(t, key: "key", place: "listener", fallback: "")?
+        )
     )
 
 # The `[cache]` table.
@@ -56,7 +65,10 @@ function read_listener(doc: {str: toml.Value}) -> settings.Listener?
 function read_cache(doc: {str: toml.Value}) -> settings.CacheBounds?
     t = fields.section_of(doc, key: "cache", place: "")?
     return ok(
-        settings.CacheBounds(entries: fields.int_or(t, key: "entries", place: "cache", fallback: 256, least: 1, most: 1_000_000)?, longest_seconds: fields.int_or(t, key: "longest_seconds", place: "cache", fallback: 300, least: 1, most: 86_400)?)
+        settings.CacheBounds(
+            entries: fields.int_or(t, key: "entries", place: "cache", fallback: 256, least: 1, most: 1_000_000)?,
+            longest_seconds: fields.int_or(t, key: "longest_seconds", place: "cache", fallback: 300, least: 1, most: 86_400)?
+        )
     )
 
 # The `[[upstreams]]` tables.
@@ -91,7 +103,13 @@ function read_upstreams(doc: {str: toml.Value}) -> [settings.Upstream]?
                 )
 
         out @ out.push(
-            settings.Upstream(name: name, service: fields.text_of(t, key: "service", place: place)?, protocol: protocol, proto: fields.text_or(t, key: "proto", place: place, fallback: "")?, connect_ms: fields.int_or(t, key: "connect_ms", place: place, fallback: 1000, least: 1, most: 60_000)?)
+            settings.Upstream(
+                name: name,
+                service: fields.text_of(t, key: "service", place: place)?,
+                protocol: protocol,
+                proto: fields.text_or(t, key: "proto", place: place, fallback: "")?,
+                connect_ms: fields.int_or(t, key: "connect_ms", place: place, fallback: 1000, least: 1, most: 60_000)?
+            )
         )
 
     return ok(out)
@@ -116,7 +134,7 @@ function read_routes(doc: {str: toml.Value}) -> [settings.Route]?
         route = read_route(tables[i], place: f"routes[{i}]")?
 
         for earlier in out
-            if earlier.host == route.host && earlier.prefix == route.prefix
+            if !settings.is_pass(route.kind) && earlier.host == route.host && earlier.prefix == route.prefix
                 return fail(
                     code: settings.INVALID,
                     msg: f"routes[{i}] takes {route.host}{route.prefix}, which the route \"{earlier.name}\" takes already"
@@ -133,11 +151,14 @@ function read_routes(doc: {str: toml.Value}) -> [settings.Route]?
 #
 # Fails as `read_routes` fails.
 function read_route(t: {str: toml.Value}, place: str) -> settings.Route?
+    written = fields.text_or(t, key: "kind", place: place, fallback: "proxy")?
+
+    if written == "pass"
+        return read_pass(t, place: place)
     prefix = fields.text_of(t, key: "prefix", place: place)?
 
     if prefix[0] != '/'
         return fail(code: settings.INVALID, msg: f"{place}.prefix begins with /, and the file writes \"{prefix}\"")
-    written = fields.text_or(t, key: "kind", place: place, fallback: "proxy")?
 
     kind: settings.Kind = match written
         "proxy"   => .proxy
@@ -152,11 +173,76 @@ function read_route(t: {str: toml.Value}, place: str) -> settings.Route?
         _ =>
             return fail(
                 code: settings.INVALID,
-                msg: f"{place}.kind is proxy, grpc, transcode, graphql or metrics, and the file writes \"{written}\""
+                msg: f"{place}.kind is proxy, grpc, transcode, graphql, metrics or pass, and the file writes \"{written}\""
             )
 
     return ok(
-        settings.Route(name: fields.text_of(t, key: "name", place: place)?, host: fields.text_or(t, key: "host", place: place, fallback: "*")?, prefix: prefix, kind: kind, upstream: fields.text_or(t, key: "upstream", place: place, fallback: "")?, rewrite: fields.text_or(t, key: "rewrite", place: place, fallback: prefix)?, cache: fields.bool_or(t, key: "cache", place: place, fallback: false)?, retry: read_retry(t, place: place)?, rate: read_rate(t, place: place))
+        settings.Route(
+            name: fields.text_of(t, key: "name", place: place)?,
+            host: fields.text_or(t, key: "host", place: place, fallback: "*")?,
+            prefix: prefix,
+            kind: kind,
+            upstream: fields.text_or(t, key: "upstream", place: place, fallback: "")?,
+            rewrite: fields.text_or(t, key: "rewrite", place: place, fallback: prefix)?,
+            cache: fields.bool_or(t, key: "cache", place: place, fallback: false)?,
+            retry: read_retry(t, place: place)?,
+            rate: read_rate(t, place: place)
+        )
+    )
+
+# One `[[routes]]` table of kind `pass`: its port, its upstream, its
+# balancing and its tries. It takes connections by their port, so a key
+# that routes or answers a request (`host`, `prefix`, `rewrite`, `cache`,
+# `rate`, a retry's waits) is refused rather than left unread.
+#
+# - `t`: its members.
+# - `place`: where it stands, `routes[6]`.
+#
+# Fails `invalid` where it writes no port, a balancing other than
+# `round_robin` and `least_conn`, or a key it does not read.
+function read_pass(t: {str: toml.Value}, place: str) -> settings.Route?
+    for key in ["host", "prefix", "rewrite", "cache", "rate", "method", "field"]
+        if !t[key].is_err()
+            return fail(
+                code: settings.INVALID,
+                msg: f"{place} is of kind pass, which takes the connections of its port whole, and writes {key}, which it would not read"
+            )
+
+    waits = fields.section_of(t, key: "retry", place: place)?
+
+    for key in ["first_ms", "longest_ms"]
+        if !waits[key].is_err()
+            return fail(
+                code: settings.INVALID,
+                msg: f"{place}.retry.{key}: a pass route tries the next instance at once, and waits nothing between its tries"
+            )
+
+    port = fields.int_or(t, key: "port", place: place, fallback: -1, least: 0, most: 65535)?
+
+    if port < 0
+        return fail(code: settings.INVALID, msg: f"{place}.port is missing, and a route of kind pass must write it")
+    balance = fields.text_or(t, key: "balance", place: place, fallback: "round_robin")?
+
+    choosing: proxy.Choosing = match balance
+        "round_robin" => .round_robin
+        "least_conn"  => .least_connections
+        _ => return fail(
+            code: settings.INVALID,
+            msg: f"{place}.balance is \"round_robin\" or \"least_conn\", and the file writes \"{balance}\""
+        )
+
+    return ok(
+        settings.Route(
+            name: fields.text_of(t, key: "name", place: place)?,
+            host: "*",
+            prefix: "",
+            kind: .pass(port: port, choosing: choosing),
+            upstream: fields.text_of(t, key: "upstream", place: place)?,
+            rewrite: "",
+            cache: false,
+            retry: read_retry(t, place: place)?,
+            rate: fail(code: settings.NOT_FOUND, msg: f"{place} has no rate limit")
+        )
     )
 
 # A route's `retry` table; one try alone where the file writes none.
@@ -169,7 +255,11 @@ function read_retry(t: {str: toml.Value}, place: str) -> settings.Retry?
     r = fields.section_of(t, key: "retry", place: place)?
     at = f"{place}.retry"
     return ok(
-        settings.Retry(attempts: fields.int_or(r, key: "attempts", place: at, fallback: 1, least: 1, most: 10)?, first_ms: fields.int_or(r, key: "first_ms", place: at, fallback: 25, least: 1, most: 60_000)?, longest_ms: fields.int_or(r, key: "longest_ms", place: at, fallback: 1000, least: 1, most: 600_000)?)
+        settings.Retry(
+            attempts: fields.int_or(r, key: "attempts", place: at, fallback: 1, least: 1, most: 10)?,
+            first_ms: fields.int_or(r, key: "first_ms", place: at, fallback: 25, least: 1, most: 60_000)?,
+            longest_ms: fields.int_or(r, key: "longest_ms", place: at, fallback: 1000, least: 1, most: 600_000)?
+        )
     )
 
 # A route's `rate` table: a failure where the file writes none, so the field
@@ -185,7 +275,10 @@ function read_rate(t: {str: toml.Value}, place: str) -> settings.Rate?
             r = fields.section_of(t, key: "rate", place: place)?
             at = f"{place}.rate"
             return ok(
-                settings.Rate(burst: fields.int_or(r, key: "burst", place: at, fallback: 0, least: 1, most: 100_000)?, every_ms: fields.int_or(r, key: "every_ms", place: at, fallback: 0, least: 1, most: 3_600_000)?)
+                settings.Rate(
+                    burst: fields.int_or(r, key: "burst", place: at, fallback: 0, least: 1, most: 100_000)?,
+                    every_ms: fields.int_or(r, key: "every_ms", place: at, fallback: 0, least: 1, most: 3_600_000)?
+                )
             )
 
 # The `[graphql]` table, empty where the file writes none.
@@ -201,7 +294,12 @@ function read_graph(doc: {str: toml.Value}) -> settings.GraphSettings?
     for i in range(from: 0, to: tables.len())
         place = f"graphql.fields[{i}]"
         out @ out.push(
-            settings.GraphField(field: fields.text_of(tables[i], key: "field", place: place)?, upstream: fields.text_of(tables[i], key: "upstream", place: place)?, method: fields.text_or(tables[i], key: "method", place: place, fallback: "")?, path: fields.text_or(tables[i], key: "path", place: place, fallback: "/graphql")?)
+            settings.GraphField(
+                field: fields.text_of(tables[i], key: "field", place: place)?,
+                upstream: fields.text_of(tables[i], key: "upstream", place: place)?,
+                method: fields.text_or(tables[i], key: "method", place: place, fallback: "")?,
+                path: fields.text_or(tables[i], key: "path", place: place, fallback: "/graphql")?
+            )
         )
 
     return ok(
@@ -218,8 +316,23 @@ function read_graph(doc: {str: toml.Value}) -> settings.GraphSettings?
 #
 # Fails `invalid` at the first name that stands nowhere, saying where.
 function check_names(s: settings.Settings) -> ()?
+    ports: [i64] @= [s.listener.port]
+
     for route in s.routes
         check_rate(route)?
+
+        match route.kind
+            .pass p =>
+                for taken in ports
+                    if p.port != 0 && p.port == taken
+                        return fail(
+                            code: settings.INVALID,
+                            msg: f"the route \"{route.name}\" passes the connections of port {p.port}, which another listener of the file takes"
+                        )
+
+                ports @ ports.push(p.port)
+            .proxy | .grpc | .transcode _ | .graphql | .metrics => _ = 0
+
         needs = settings.needed_protocol(route.kind)
 
         match needs
@@ -241,7 +354,7 @@ function check_names(s: settings.Settings) -> ()?
                         msg: f"the route \"{route.name}\" answers GraphQL, and the file writes no [graphql] schema"
                     )
             .proxy | .grpc | .metrics => _ = 0
-            .transcode _              => _ = 0
+            .transcode _ | .pass _    => _ = 0
 
     for field in s.graphql.fields
         _ = settings.upstream_named(s.upstreams, name: field.upstream)?
@@ -292,6 +405,16 @@ test "parse: two routes taking one host and prefix are refused"
     head = "[[upstreams]]\nname = \"a\"\nservice = \"s\"\n"
     route = "[[routes]]\nname = \"r\"\nprefix = \"/a\"\nupstream = \"a\"\n"
     assert parse(head + route + route).is_err()
+
+test "parse: a pass route read, and one writing a prefix or a port taken refused"
+    head = "[[upstreams]]\nname = \"a\"\nservice = \"s\"\n[[routes]]\nname = \"r\"\nprefix = \"/a\"\nupstream = \"a\"\n"
+    passing = "[[routes]]\nname = \"p\"\nkind = \"pass\"\nupstream = \"a\"\nbalance = \"least_conn\"\n"
+    s = parse(head + passing + "port = 8444\nretry = { attempts = 2 }").must()
+    want: settings.Kind = .pass(port: 8444, choosing: .least_connections)
+    assert s.routes[1].kind == want && s.routes[1].retry.attempts == 2
+    assert parse(head + passing + "port = 8444\nprefix = \"/p\"").is_err()
+    assert parse(head + passing + "port = 8443").is_err()
+    assert parse(head + passing).is_err()
 
 test "parse: a prefix without its slash and an unknown kind are refused"
     head = "[[upstreams]]\nname = \"a\"\nservice = \"s\"\n"

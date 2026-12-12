@@ -1,0 +1,380 @@
+# The demo's SFTP half: an SSH server started on its own thread on
+# loopback (`standins/ssh_server`), its host key written into a
+# `known_hosts` file and the user's key into a key file, as a person sets
+# up `ssh` before naming `sftp:` to restic; the local repository copied to
+# a folder of the server; then one file of the folder given an extended
+# attribute and an access list granting this user read, the folder backed
+# up into the server's repository, and that snapshot restored from the
+# server and compared with the folder, the attribute and the list among
+# what is compared. Two clients are refused on the way: one signing in
+# with a key the server does not know, and one whose `known_hosts` holds
+# another key for the server, as it would where someone stood between.
+# The file is given back its own list and loses its attribute after, so
+# the S3 half finds the folder as the three runs left it. The server is
+# then stopped and tells what it saw.
+#
+# The snapshot this half saves is the only one whose name is not printed:
+# an access list names this machine's own ids of users, a number on
+# Linux, a UUID on macOS, a SID on Windows, so its trees, and its name,
+# differ from one machine to the next. No port, time, key or fingerprint is
+# printed.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/fs
+use <rebel>/fs/acl
+use <rebel>/fs/xattr
+use <rebel>/os
+use <rebel>/path
+use <rebel>/ssh
+use <rebel>/time
+
+use cli/report
+use demo/compare
+use engine/archiver
+use engine/restorer
+use engine/transfer
+use repo/repository
+use standins/ready
+use standins/ssh_server
+use store/location
+use store/server
+use store/storage
+
+## The server's world
+
+# The user the server lets in.
+constant USER: str
+    "demo"
+
+# The repository's folder on the server.
+constant FOLDER: str
+    "repos/demo-host"
+
+# The file given an attribute and a list, below the folder backed up.
+constant MARKED: str
+    "docs/guide.md"
+
+# The attribute it is given: a name in Linux's `user.` namespace, which
+# macOS and Windows' named streams take as it is.
+constant ATTRIBUTE: str
+    "user.backup.reviewed"
+
+# The time of the snapshot saved on the server.
+constant TAKEN: str
+    "2026-03-03T09:00:00Z"
+
+## Running
+
+# What the half is handed by the demo.
+record Scene
+    # The local repository's storage.
+    local: storage.Storage
+    # The folder backed up.
+    source: str
+    # Where the demo writes, the keys and the server's folder below it.
+    root: str
+    # The host the snapshots are of.
+    host: str
+    # The repository's password.
+    password: str
+
+# The keys the half uses: the server's, and two clients'.
+record Keys
+    # The server's host key, as a private key file holds it.
+    host: str
+    # Its public half, which `known_hosts` names.
+    host_public: ssh.PublicKey
+    # The user's public half, the server's `authorized_keys`.
+    user_public: ssh.PublicKey
+    # A key the server does not know: its public half.
+    stranger_public: ssh.PublicKey
+
+# The SFTP half of the demo: the keys made, the server started, the steps
+# run, the server stopped and its account printed. Answers 0 where every
+# step ran.
+#
+# - `scene`: the local repository, the folder, and where the demo writes.
+function run(scene: Scene) -> i64
+    dir = path.join_all([scene.root, "ssh"])
+
+    made = match keys_made(dir)
+        .ok k => k
+        .err e =>
+            print("demo: the SSH keys: " + e.msg)
+            return 1
+
+    served = path.join_all([scene.root, "sftp-server"])
+
+    if fs.make_dir_all(served).is_err()
+        print("demo: the server's folder could not be made")
+        return 1
+
+    setup = ssh_server.Setup(
+        folder: served,
+        user: USER,
+        host_key: made.host,
+        authorized: ssh.format_public_key(made.user_public) + "\n"
+    )
+    told: (mailbox ready.Ready) = mailbox()
+    stop: (mailbox bool) = mailbox()
+
+    stand_in = match spawn(ssh_server.run, ssh_server.Start(setup: setup, ready: told, stop: stop))
+        .ok t => t
+        .err e =>
+            print("demo: the SFTP stand-in's thread: " + e.msg)
+            return 1
+
+    print("== an SFTP server started on loopback: the demo's stand-in")
+
+    code = match ready.await_ready(told)
+        .err e =>
+            print("demo: the SFTP stand-in never said it was ready: " + e.msg)
+            1
+        .ok heard =>
+            print(f"{heard.service}: ready on loopback, signing in by public key alone")
+            with_server(scene, port: heard.port, dir: dir, made: made)
+
+    stop.close()
+    print("== what the SFTP server saw")
+    print(stand_in.wait())
+    return code
+
+# The keys of the half: the server's host key and the user's key made,
+# the user's written into `dir` as `id_ecdsa` and a stranger's as
+# `stranger_ecdsa`, ECDSA on P-256 each, which every system signs with.
+#
+# - `dir`: the folder the key files are written in.
+#
+# Fails as making, writing and the folder fail.
+function keys_made(dir: str) -> Keys?
+    fs.make_dir_all(dir)?
+    host = made_key("sftp stand-in")?
+    user = made_key(f"{USER}@demo-host")?
+    stranger = made_key("stranger")?
+    fs.write_bytes(path.join_all([dir, "id_ecdsa"]), data: bytes.from_text(user.text))?
+    fs.write_bytes(path.join_all([dir, "stranger_ecdsa"]), data: bytes.from_text(stranger.text))?
+    return ok(
+        Keys(host: host.text, host_public: host.public, user_public: user.public, stranger_public: stranger.public)
+    )
+
+# A key made: its private key file's text and its public half.
+record Made
+    # The private key file's text, as `ssh-keygen` writes one.
+    text: str
+    # Its public half.
+    public: ssh.PublicKey
+
+# A new ECDSA key on P-256 with `comment`, written as a private key file
+# and closed.
+#
+# - `comment`: the key's comment.
+#
+# Fails as the system's generator fails.
+function made_key(comment: str) -> Made?
+    key @= ssh.generate_key(.ecdsa_p256, comment: comment)?
+    text = ssh.format_private_key(key)
+    ssh.close_key(@key)?
+    return ok(Made(text: text?, public: key.public))
+
+# The steps on the server listening on `port`.
+#
+# - `scene`: what the demo handed.
+# - `port`: the server's port.
+# - `dir`: the folder of the key files.
+# - `made`: the keys.
+function with_server(scene: Scene, port: i64, dir: str, made: Keys) -> i64
+    known = path.join_all([dir, "known_hosts"])
+
+    match known_written(known, port: port, key: made.host_public)
+        .err e =>
+            print("demo: known_hosts: " + e.msg)
+            return 1
+        .ok _ => print("its host key written into known_hosts, the user's key into a key file")
+
+    where = location.parse_location(f"sftp://{USER}@127.0.0.1:{port}/{FOLDER}").must()
+    mine = server.Access(key_file: path.join_all([dir, "id_ecdsa"]), known_hosts: known, unknown: .refuse)
+
+    remote @= match storage.server_storage(where, access: mine)
+        .ok s => s
+        .err e =>
+            print("demo: the server: " + e.msg)
+            return 1
+
+    print(f"== the repository copied to {storage.describe(remote)}")
+    from @= scene.local
+
+    match transfer.copy_all(from: @from, to: @remote, shown: false)
+        .ok done => print(report.copy_line(done))
+        .err e =>
+            print("demo: the copy: " + e.msg)
+            errors.ignore(storage.close(@remote))
+            return 1
+
+    code = marked_and_kept(scene, store: remote)
+    print("== a client signing in with a key the server does not know")
+    stranger = server.Access(key_file: path.join_all([dir, "stranger_ecdsa"]), known_hosts: known, unknown: .refuse)
+
+    match storage.server_storage(where, access: stranger)
+        .ok s =>
+            closing @= s
+            errors.ignore(storage.close(@closing))
+            print("signed in, which it should not have been")
+            return 1
+        .err e => print(f"refused ({e.code}): the server takes the user's key alone")
+
+    print("== a known_hosts that holds another key for the server, as where someone stands between")
+    forged = path.join_all([dir, "known_hosts_forged"])
+
+    match known_written(forged, port: port, key: made.stranger_public)
+        .err e =>
+            print("demo: the forged known_hosts: " + e.msg)
+            return 1
+        .ok _ => _ = 0
+
+    match storage.server_storage(where, access: server.Access(key_file: mine.key_file, known_hosts: forged, unknown: .refuse))
+        .ok s =>
+            closing @= s
+            errors.ignore(storage.close(@closing))
+            print("connected, which it should not have")
+            return 1
+        .err e => print(f"refused ({e.code}): the server's host key is not the one known_hosts holds")
+
+    return code
+
+# Writes the `known_hosts` file `file` naming `key` for 127.0.0.1 at `port`.
+#
+# - `file`: the file.
+# - `port`: the server's port.
+# - `key`: the host key it names.
+#
+# Fails as the line and the write fail.
+function known_written(file: str, port: i64, key: ssh.PublicKey) -> ()?
+    line = ssh.known_host_line(host: "127.0.0.1", port: port, key: key, hashed: false)?
+    return fs.write_bytes(file, data: bytes.from_text(line + "\n"))
+
+# The marked file given its attribute and list, the folder backed up into
+# the server's repository, the snapshot restored from it and compared,
+# and the file given back what it had.
+#
+# - `scene`: what the demo handed.
+# - `store`: the server's storage; closed here, with the repository opened
+#   on it.
+function marked_and_kept(scene: Scene, store: storage.Storage) -> i64
+    marked = path.join_all([scene.source, "docs", "guide.md"])
+    print(
+        f"== {MARKED} given an extended attribute and an access list granting this user read, then the folder backed up into the server's repository"
+    )
+
+    before = match marking(marked)
+        .ok list => list
+        .err e =>
+            print(f"demo: marking {MARKED}: " + e.msg)
+            closing @= store
+            errors.ignore(storage.close(@closing))
+            return 1
+
+    code = match repository.open(store, password: scene.password)
+        .err e =>
+            print("demo: opening on the server: " + e.msg)
+            closing @= store
+            errors.ignore(storage.close(@closing))
+            1
+        .ok opened =>
+            r @= opened
+            steps = kept_and_restored(@r, scene: scene)
+            repository.close(@r)
+            steps
+
+    errors.ignore(xattr.remove(path: marked, name: ATTRIBUTE))
+
+    if acl.write(path: marked, acl: before).is_err()
+        print(f"demo: {MARKED} could not be given back its own list")
+        return 1
+    return code
+
+# `marked` given the attribute and an entry granting this user read, put
+# where the system judges entries in order: after a Linux list's owner,
+# before Windows' entries handed down. Answers the list it had.
+#
+# - `marked`: the file.
+#
+# Fails as the attribute, the list and the user's id fail.
+function marking(marked: str) -> acl.Acl?
+    xattr.write(path: marked, name: ATTRIBUTE, value: bytes.from_text("2026-03-03"))?
+    list = acl.read(marked)?
+    me = acl.user_id_of(os.user_name()?)?
+    granted = acl.Entry(who: .user, deny: false, rights: acl.READ_DATA, flags: 0, id: me, name: "")
+    entries: [acl.Entry] @= []
+    placed @= false
+
+    for e in list.entries
+        if !placed && e.who != .owner
+            entries @ entries.push(granted)
+            placed @ true
+        entries @ entries.push(e)
+
+    if !placed
+        entries @ entries.push(granted)
+    acl.write(path: marked, acl: acl.Acl(protected: list.protected, entries: entries))?
+    return ok(list)
+
+# The run into the server's repository, then its restore and comparison.
+#
+# - `r`: the repository on the server.
+# - `scene`: what the demo handed.
+function kept_and_restored(@r: repository.Repository, scene: Scene) -> i64
+    o = archiver.Options(
+        source: scene.source,
+        host: scene.host,
+        tags: ["run-4"],
+        taken: time.parse(TAKEN, layout: .rfc3339).must(),
+        shown: false
+    )
+
+    done = match archiver.run(@r, o: o)
+        .ok d => d
+        .err e =>
+            print("demo: the run on the server: " + e.msg)
+            return 1
+
+    parent = if done.saved.parent.len() > 8
+        done.saved.parent.slice(from: 0, to: 8)
+    else
+        done.saved.parent
+
+    lines = report.run_lines(done.saved, c: r.counts, parent: parent)
+    print("a snapshot saved, its name left out: its list names this machine's own ids of users")
+
+    for line in lines.slice(from: 1, to: lines.len())
+        print(line)
+
+    for line in report.kept_lines(lists: done.lists, attributes: done.attributes)
+        print(line)
+
+    print("== that snapshot restored from the server and compared, the attribute and the list included")
+    r.counts @ repository.no_counts()
+    target = path.join_all([scene.root, "restore-sftp"])
+
+    match restorer.restore(@r, s: done.saved, target: target, only: "", shown: false)
+        .err e =>
+            print("demo: restoring from the server: " + e.msg)
+            return 1
+        .ok put =>
+            for line in report.restore_lines(put, c: r.counts)
+                print(line)
+
+    return match compare.differences(expected: scene.source, actual: target, facts: true)
+        .err e =>
+            print("demo: comparing: " + e.msg)
+            1
+        .ok found =>
+            print(f"compared with the folder: {found.len()} differences")
+
+            for d in found
+                print("  " + d)
+
+            if found.len() == 0
+                0
+            else
+                1

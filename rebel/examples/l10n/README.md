@@ -32,6 +32,8 @@ Rebel's packages, and what for:
   (`catalog/*`, `plural/*`, `project/locale_tags`).
 - `i18n/locales`: canonical tags (`iw` is `he`), the likely script and
   region behind a currency and a page's direction (`project/locale_tags`).
+- `i18n/names`: each language of the status table named in English and in
+  its own words, "German, Deutsch" (`project/locale_tags`).
 - `i18n/numbers`, `i18n/dates`, `i18n/collate`: the previews' numbers,
   money, dates and relative times, and lists in each language's order
   (`preview/samples`); the reports' own numbers (`project/session`).
@@ -63,24 +65,24 @@ Run from the repository's root with the words of `main.args`, as the check of Re
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 26 faces on its `packages` line, each linked here to its reference: [`bytes`](https://heroes-lang.org/rebel/bytes/), [`csv`](https://heroes-lang.org/rebel/csv/), [`diff`](https://heroes-lang.org/rebel/diff/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/collate`](https://heroes-lang.org/rebel/i18n/collate/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/locales`](https://heroes-lang.org/rebel/i18n/locales/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`lists`](https://heroes-lang.org/rebel/lists/), [`maps`](https://heroes-lang.org/rebel/maps/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`regex`](https://heroes-lang.org/rebel/regex/), [`sets`](https://heroes-lang.org/rebel/sets/), [`time`](https://heroes-lang.org/rebel/time/), [`unicode`](https://heroes-lang.org/rebel/unicode/), [`unicode/encodings`](https://heroes-lang.org/rebel/unicode/encodings/), [`unicode/normalize`](https://heroes-lang.org/rebel/unicode/normalize/), [`unicode/segment`](https://heroes-lang.org/rebel/unicode/segment/), [`url/idna`](https://heroes-lang.org/rebel/url/idna/), [`xlsx`](https://heroes-lang.org/rebel/xlsx/), [`yaml`](https://heroes-lang.org/rebel/yaml/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 27 faces on its `packages` line, each linked here to its reference: [`bytes`](https://heroes-lang.org/rebel/bytes/), [`csv`](https://heroes-lang.org/rebel/csv/), [`diff`](https://heroes-lang.org/rebel/diff/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/collate`](https://heroes-lang.org/rebel/i18n/collate/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/locales`](https://heroes-lang.org/rebel/i18n/locales/), [`i18n/names`](https://heroes-lang.org/rebel/i18n/names/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`lists`](https://heroes-lang.org/rebel/lists/), [`maps`](https://heroes-lang.org/rebel/maps/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`regex`](https://heroes-lang.org/rebel/regex/), [`sets`](https://heroes-lang.org/rebel/sets/), [`time`](https://heroes-lang.org/rebel/time/), [`unicode`](https://heroes-lang.org/rebel/unicode/), [`unicode/encodings`](https://heroes-lang.org/rebel/unicode/encodings/), [`unicode/normalize`](https://heroes-lang.org/rebel/unicode/normalize/), [`unicode/segment`](https://heroes-lang.org/rebel/unicode/segment/), [`url/idna`](https://heroes-lang.org/rebel/url/idna/), [`xlsx`](https://heroes-lang.org/rebel/xlsx/), [`yaml`](https://heroes-lang.org/rebel/yaml/).
 
 ## Its folders
 
-11 folders, 43 files and 9,785 lines, this page aside; of them 40 modules, `.hero` files, of 9,441 lines.
+11 folders, 43 files and 9,829 lines, this page aside; of them 40 modules, `.hero` files, of 9,484 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 4 | 438 | 1 | 94 |
+| `./` | 4 | 441 | 1 | 96 |
 | `catalog/` | 4 | 1,318 | 4 | 1,318 |
 | `check/` | 4 | 883 | 4 | 883 |
-| `commands/` | 5 | 1,102 | 5 | 1,102 |
+| `commands/` | 5 | 1,110 | 5 | 1,110 |
 | `demo/` | 2 | 476 | 2 | 476 |
 | `extract/` | 5 | 1,413 | 5 | 1,413 |
 | `formats/` | 6 | 1,251 | 6 | 1,251 |
 | `plural/` | 2 | 735 | 2 | 735 |
 | `preview/` | 5 | 955 | 5 | 955 |
-| `project/` | 3 | 682 | 3 | 682 |
+| `project/` | 3 | 715 | 3 | 715 |
 | `review/` | 3 | 532 | 3 | 532 |
 
 ---

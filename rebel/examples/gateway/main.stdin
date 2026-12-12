@@ -1,7 +1,8 @@
 # The gateway's routing file for the demo: what `gateway demo` reads on its
 # standard input, and the shape of one for `gateway serve`. The demo listens
-# on a port the system chooses and asks its own DNS stand-in, so it sets
-# [listener]'s port to 0 and [discovery]'s servers to the stand-in's address.
+# on ports the system chooses and asks its own DNS stand-in, so it sets
+# [listener]'s port and every pass route's to 0, and [discovery]'s servers
+# to the stand-in's address.
 
 [listener]
 host = "127.0.0.1"
@@ -44,6 +45,11 @@ message Movement { string sku = 1; int32 change = 2; string reason = 3; int32 ba
 [[upstreams]]
 name = "reviews"
 service = "_http._tcp.reviews.shop.internal"
+protocol = "http"
+
+[[upstreams]]
+name = "files"
+service = "_http._tcp.files.shop.internal"
 protocol = "http"
 
 [[routes]]
@@ -94,6 +100,17 @@ name = "metrics"
 host = "admin.shop.test"
 prefix = "/metrics"
 kind = "metrics"
+
+# Uploads, downloads and a WebSocket, passed whole on a listener of their
+# own: the bodies stream both ways and are never held, so the route has no
+# cache and no rate limit, and its balancing is nginx's.
+[[routes]]
+name = "files"
+kind = "pass"
+port = 8444
+upstream = "files"
+balance = "round_robin"
+retry = { attempts = 2 }
 
 [graphql]
 schema = """

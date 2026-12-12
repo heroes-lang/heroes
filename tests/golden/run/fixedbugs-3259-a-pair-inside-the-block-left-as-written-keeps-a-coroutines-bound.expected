@@ -1,0 +1,3 @@
+the pair inside the block, left as written, a callback 200 deep in the coroutine: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

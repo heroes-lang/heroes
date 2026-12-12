@@ -81,6 +81,18 @@ function run_lines(s: snapshot.Snapshot, c: repository.Counts, parent: str) -> [
         f"  written: {counted(c.packs_written, word: "pack")}, {counted(c.trees_written, word: "tree")}"
     ]
 
+# The line a run adds where the snapshot keeps access lists or extended
+# attributes; none where it keeps neither.
+#
+# - `lists`: the access lists it keeps.
+# - `attributes`: the extended attributes it keeps.
+function kept_lines(lists: i64, attributes: i64) -> [str]
+    if lists + attributes == 0
+        return []
+    return [
+        f"  kept beside the bytes: {counted(lists, word: "access list")}, {counted(attributes, word: "extended attribute")}"
+    ]
+
 # The table of snapshots, newest first: name, time, host, folder, files
 # and size.
 #
@@ -90,22 +102,49 @@ function snapshot_table(found: [snapshot.Snapshot]) -> str
 
     for s in found
         rows @ rows.push(
-            [snapshot.short_id(s), time.format(s.taken, layout: .date_time), s.host, s.source, to_str(s.totals.files), size(s.totals.bytes)]
+            [
+                snapshot.short_id(s)
+                time.format(s.taken, layout: .date_time)
+                s.host
+                s.source
+                to_str(s.totals.files)
+                size(s.totals.bytes)
+            ]
         )
 
     return term.format_table(
-        term.Table(header: ["id", "time (UTC)", "host", "folder", "files", "size"], rows: rows, align: [], border: .simple)
+        term.Table(
+            header: ["id", "time (UTC)", "host", "folder", "files", "size"],
+            rows: rows,
+            align: [],
+            border: .simple
+        )
     )
 
 # The lines a restore prints.
 #
 # - `done`: what it wrote.
 # - `c`: what it asked of the repository.
+#
+# A third line counts the access lists and extended attributes put back,
+# where the snapshot kept any, and one line follows for each the system
+# refused here.
 function restore_lines(done: restorer.Restored, c: repository.Counts) -> [str]
-    return [
+    lines: [str] @= [
         f"restored {counted(done.files, word: "file")}, {counted(done.dirs, word: "folder")}, {counted(done.links, word: "link")}, {size(done.bytes)}"
         f"  chunks checked: {c.chunks_checked}, packs read: {c.packs_read}"
     ]
+    p = done.put
+
+    if p.lists + p.attributes + p.refused.len() > 0
+        lines @ lines.push(
+            f"  put back: {counted(p.lists, word: "access list")}, {counted(p.attributes, word: "extended attribute")}"
+        )
+
+    for words in p.refused
+        lines @ lines.push("  not put back here: " + words)
+
+    return lines
 
 # The lines a forget prints.
 #
@@ -172,3 +211,7 @@ test "counted: one is singular, the rest plural"
 
 test "size: bytes, then KiB with one decimal"
     assert size(999) == "999 B" && size(1536) == "1.5 KiB"
+
+test "kept_lines: none where a snapshot keeps neither, one line counting both where it keeps either"
+    assert kept_lines(lists: 0, attributes: 0) == []
+    assert kept_lines(lists: 1, attributes: 2) == ["  kept beside the bytes: 1 access list, 2 extended attributes"]
