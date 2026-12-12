@@ -110,7 +110,7 @@ int64_t h_1jsonparse_value(void);
 
 #line 9 "tests/golden/run/fixedbugs-2455-an-index-line-spelt-another-way-reads-the-tree-placed-from-the-first.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1jsonparse_value(); hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 10, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1jsonparse_value(); hero_entered = hero_was; } hero_print_int(t1); hero_print_end(); return;
 #line 115 "main.c"
 }
 

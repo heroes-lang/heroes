@@ -114,7 +114,7 @@ int64_t h_1kittextinternalscan_first_at(HeroStr h0_line, uint8_t h1_mark);
 
 #line 6 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_5f3ae4b4); t2 = h_1kitcsv_first(t1); t3 = h0_own0; h0_own0 = t2; hero_str_decref(t3); hero_print_str(t2); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_5f3ae4b4); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 7, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1kitcsv_first(t1); hero_entered = hero_was; } t3 = h0_own0; h0_own0 = t2; hero_str_decref(t3); hero_print_str(t2); hero_print_end();
 #line 119 "main.c"
     hero_str_release_at(&h0_own0);
     return;

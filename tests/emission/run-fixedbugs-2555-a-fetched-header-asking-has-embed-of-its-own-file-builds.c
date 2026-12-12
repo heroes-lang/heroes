@@ -237,8 +237,8 @@ int64_t h_1pkpk_missing(void);
 
 #line 13 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1pkpk_found(); hero_print_int(t1); hero_print_end();
-    t2 = h_1pkpk_missing(); hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 14, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1pkpk_found(); hero_entered = hero_was; } hero_print_int(t1); hero_print_end();
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 15, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1pkpk_missing(); hero_entered = hero_was; } hero_print_int(t2); hero_print_end(); return;
 #line 243 "main.c"
 }
 

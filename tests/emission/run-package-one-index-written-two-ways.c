@@ -113,7 +113,7 @@ int64_t h_1textwords_count(HeroStr h0_s);
 
 #line 11 "tests/golden/run/package-one-index-written-two-ways.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_74f162a4); t2 = h_1jsonparse_count(t1); hero_print_int(t2); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_74f162a4); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 12, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1jsonparse_count(t1); hero_entered = hero_was; } hero_print_int(t2); hero_print_end(); return;
 #line 118 "main.c"
 }
 

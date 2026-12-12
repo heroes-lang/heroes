@@ -111,7 +111,7 @@ int64_t h_1innerdeep_pick_one(int64_t h0_at);
 
 #line 9 "tests/golden/run/fixedbugs-3244-a-packages-call-of-another-package-names-both.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)9); t2 = h_1relayrelay_into_inner(t1); hero_print_int(t2); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)9); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 10, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1relayrelay_into_inner(t1); hero_entered = hero_was; } hero_print_int(t2); hero_print_end(); return;
 #line 116 "main.c"
 }
 

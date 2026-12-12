@@ -254,11 +254,11 @@ int64_t h_1pkpk_witnessed(void);
 
 #line 14 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t4, t5, t6; HERO_NODEBUG uint64_t t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1pkpk_limit(); hero_print_int(t1); hero_print_end();
-    t2 = h_1pkpk_top(); hero_print_uint(t2); hero_print_end();
-    t3 = h_1pkpk_on(); hero_print_bool(t3); hero_print_end();
-    t4 = ((__INT64_TYPE__)21); t5 = h_1pkpk_twice(t4); hero_print_int(t5); hero_print_end();
-    t6 = h_1pkpk_witnessed(); hero_print_int(t6); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 15, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1pkpk_limit(); hero_entered = hero_was; } hero_print_int(t1); hero_print_end();
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 16, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1pkpk_top(); hero_entered = hero_was; } hero_print_uint(t2); hero_print_end();
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 17, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t3 = h_1pkpk_on(); hero_entered = hero_was; } hero_print_bool(t3); hero_print_end();
+    t4 = ((__INT64_TYPE__)21); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 18, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t5 = h_1pkpk_twice(t4); hero_entered = hero_was; } hero_print_int(t5); hero_print_end();
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 19, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t6 = h_1pkpk_witnessed(); hero_entered = hero_was; } hero_print_int(t6); hero_print_end(); return;
 #line 263 "main.c"
 }
 

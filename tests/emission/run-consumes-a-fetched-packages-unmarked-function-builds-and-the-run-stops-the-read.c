@@ -252,9 +252,9 @@ void h_1slotsslot_close(Slot * *ph0_s);
 
 #line 11 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/main.hero"
 void h_main_main(void) { Slot * h0_a; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot *t2, *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); t2 = h_1slotsslot_open(t1); h0_a = t2;
-    h_1slotsslot_close(&h0_a);
-    t3 = h0_a; t4 = h_1slotsslot_value(t3); hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 12, 21}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1slotsslot_open(t1); hero_entered = hero_was; } h0_a = t2;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 13, 5}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; h_1slotsslot_close(&h0_a); hero_entered = hero_was; }
+    t3 = h0_a; { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 14, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t4 = h_1slotsslot_value(t3); hero_entered = hero_was; } hero_print_int(t4); hero_print_end(); return;
 #line 259 "main.c"
 }
 

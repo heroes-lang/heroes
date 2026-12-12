@@ -232,7 +232,7 @@ _Bool h_1stopwatchstopwatch_forward(void);
 
 #line 8 "tests/golden/run/the-platform-layer-is-reached-from-a-fetched-packages-group.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1stopwatchstopwatch_forward(); hero_print_bool(t1); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 9, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1stopwatchstopwatch_forward(); hero_entered = hero_was; } hero_print_bool(t1); hero_print_end(); return;
 #line 237 "main.c"
 }
 

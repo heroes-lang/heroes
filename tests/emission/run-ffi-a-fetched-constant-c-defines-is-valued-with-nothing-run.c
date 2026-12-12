@@ -375,8 +375,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    h_1pkpk_report();
-    t1 = h_1pkpk_witnessed(); hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 16, 5}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; h_1pkpk_report(); hero_entered = hero_was; }
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 17, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1pkpk_witnessed(); hero_entered = hero_was; } hero_print_int(t1); hero_print_end(); return;
 #line 381 "main.c"
 }
 
