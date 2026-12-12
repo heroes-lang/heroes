@@ -217,35 +217,36 @@ function note_page(@app: state.App, v: visit.Visit, n: model.Note, draft: str, e
         .ok u  => permissions.is_allowed(permissions.decide(u, action: .delete_note(owner_id: n.author_id)))
         .err _ => false
 
+    thread: [json.Value] @= []
+
+    for cm in comments
+        thread @ thread.push(
+            jsonv.object(
+                {
+                    "author": jsonv.text(cm.author)
+                    "date": jsonv.text(locales.date_of(app.locales, tag: v.language, t: cm.created_at))
+                    "html": jsonv.text(markup.comment_markup(cm.body))
+                }
+            )
+        )
+
     extra: {str: json.Value} = {
         "t": layout.labels(app.locales, lang: v.language)
         "csrf": jsonv.text(c.token)
         "user": jsonv.text(visit.user_name(v))
         "may_delete": jsonv.flag(may_delete)
         "comments": jsonv.text(locales.comments_count(app.locales, tag: v.language, n: comments.len()))
+        "thread": jsonv.list(thread)
+        "html": jsonv.text(markup.note_markup(n.body))
         "draft": jsonv.text(draft)
         "error": jsonv.text(error)
     }
 
     value = jsonv.with_members(layout.note_value(app.locales, lang: v.language, n: n), extra: extra)
-    pieces: [templates.Piece] @= [
-        .rendered(name: "note_top", value: value)
-        .trusted(html: markup.note_html(n.body))
-        .rendered(name: "note_bottom", value: value)
+    pieces: [templates.Piece] = [
+        .cleaned(name: "note", value: value, policy: markup.note_policy())
+        .cleaned(name: "comments", value: value, policy: markup.comment_policy())
     ]
-
-    for cm in comments
-        meta = jsonv.object(
-            {
-                "author": jsonv.text(cm.author)
-                "date": jsonv.text(locales.date_of(app.locales, tag: v.language, t: cm.created_at))
-            }
-        )
-        pieces @ pieces.push(.rendered(name: "comment_top", value: meta))
-        pieces @ pieces.push(.trusted(html: markup.comment_html(cm.body)))
-        pieces @ pieces.push(.rendered(name: "comment_bottom", value: jsonv.object({})))
-
-    pieces @ pieces.push(.rendered(name: "comments_end", value: value))
     html = layout.whole(app, v: v, title: n.title, query: "", token: c.token, pieces: pieces)?
     return ok(layout.reply_with(v, c: c, response: replies.page(status, html: html)))
 
