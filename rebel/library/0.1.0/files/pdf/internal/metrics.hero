@@ -22,8 +22,10 @@
 # file; that all modifications to this file or any of the AFM files are
 # prominently noted in the modified file(s); and that this paragraph is not
 # modified. Adobe Systems has no responsibility or obligation to support the
-# use of the AFM files." This module holds no AFM file: it holds the widths
-# and the global metrics read from them, a modification noted here.
+# use of the AFM files."
+#
+# This module holds no AFM file: it holds the widths and the global metrics
+# read from them, a modification noted here.
 
 # What an AFM file says of a font as a whole, in thousandths of its size.
 record Global

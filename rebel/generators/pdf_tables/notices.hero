@@ -1,0 +1,247 @@
+# The notices `pdf`'s tables carry at their head, after the paragraph saying
+# what made them (defect 3281). `metrics.hero` carries the AFM files' notice;
+# `glyph_list.hero` the glyph lists' BSD 3-Clause License; `encodings.hero`,
+# made from three AFM files, the glyph lists and two mapping files of
+# unicode.org, all three sources' notices. A notice an input carries is read
+# from that input, which its SHA-256 pins; the AFM files' is written here, as
+# `metrics.hero` carried it before, since the folder of the AFM files gives
+# it in a file this program does not read.
+#
+# The mapping files' terms, read 2026-12-12: unicode.org's Terms of Use
+# (https://www.unicode.org/copyright.html) put every data file under
+# https://www.unicode.org/Public/ under the Unicode License V3 unless the file
+# names another licence, and its folder of vendors' mappings says the same.
+# `CP1252.TXT` names none and holds no notice; `ROMAN.TXT` names none, and
+# its header carries Apple's copyright and a disclaimer, both kept.
+
+use <rebel>/strings
+
+# The line that opens and closes the notice at the head of each glyph list.
+constant RULE: str
+    "# -----------------------------------------------------------"
+
+# The AFM files' notice, as `metrics.hero` has carried it since its
+# generator was written, from the line that introduces it to the end of
+# Adobe's paragraph; the module that carries it says after it what it holds
+# of the files.
+function afm_notice() -> [str]
+    return [
+        "# The AFM files carry this notice, kept as their licence asks: Copyright (c)"
+        "# 1985, 1987, 1989, 1990, 1991, 1992, 1993, 1997 Adobe Systems Incorporated."
+        "# All Rights Reserved. Helvetica and Times are trademarks of Linotype-Hell AG"
+        "# and/or its subsidiaries. \"This file and the 14 PostScript(R) AFM files it"
+        "# accompanies may be used, copied, and distributed for any purpose and"
+        "# without charge, with or without modification, provided that all copyright"
+        "# notices are retained; that the AFM files are not distributed without this"
+        "# file; that all modifications to this file or any of the AFM files are"
+        "# prominently noted in the modified file(s); and that this paragraph is not"
+        "# modified. Adobe Systems has no responsibility or obligation to support the"
+        "# use of the AFM files.\""
+    ]
+
+# The notice at the head of a glyph list, `glyphlist.txt` or
+# `zapfdingbats.txt`: its lines between the two lines `RULE`, as the file
+# writes them, each a comment.
+#
+# Fails `invalid` where the file does not open with `RULE`, or no second
+# `RULE` closes the notice.
+function list_notice(text: str) -> [str]?
+    lines = strings.split(s: text, sep: "\n")
+
+    if lines.len() == 0 || lines[0] != RULE
+        return fail(code: "invalid", msg: "the glyph list does not open with its notice")
+    out: [str] @= []
+    at @= 1
+
+    while at < lines.len()
+        if lines[at] == RULE
+            return ok(out)
+
+        if lines[at] != "#" && !strings.has_prefix(s: lines[at], prefix: "# ")
+            return fail(
+                code: "invalid",
+                msg: f"the glyph list's notice holds a line that is not a comment, \"{lines[at]}\""
+            )
+        out @ out.push(lines[at])
+        at @ at + 1
+
+    return fail(code: "invalid", msg: "the glyph list's notice does not close")
+
+# The glyph lists' licence, introduced, as the two modules made from them
+# carry it.
+#
+# - `glyphlist`: the whole of `glyphlist.txt`.
+# - `dingbats`: the whole of `zapfdingbats.txt`.
+#
+# Fails `invalid` as `list_notice` does, and where the two lists' notices
+# are not the same lines.
+function glyph_lists_notice(glyphlist: str, dingbats: str) -> [str]?
+    first = list_notice(glyphlist)?
+
+    if list_notice(dingbats)? != first
+        return fail(code: "invalid", msg: "the two glyph lists carry different notices")
+    out: [str] @= [
+        "# Taken from Adobe's Glyph List and its ITC Zapf Dingbats Glyph List, whose"
+        "# licence travels with them here, as the head of each states it:"
+        "#"
+    ]
+
+    for line in first
+        out @ out.push(line)
+
+    return ok(out)
+
+# The lines of `text`, a whole file whose comments open with `#`, from the
+# first that begins with `opening` to the last before a line that is `#`
+# alone or the file's end, as the file writes them.
+#
+# Fails `invalid` where no line begins with `opening`.
+function paragraph_of(text: str, opening: str) -> [str]?
+    out: [str] @= []
+
+    for line in strings.split(s: text, sep: "\n")
+        if out.len() > 0
+            if line == "#" || !strings.has_prefix(s: line, prefix: "#")
+                return ok(out)
+            out @ out.push(line)
+        else if strings.has_prefix(s: line, prefix: opening)
+            out @ out.push(line)
+
+    if out.len() == 0
+        return fail(code: "invalid", msg: f"no line begins with \"{opening}\"")
+    return ok(out)
+
+# The lines of a licence's text, each a comment, an empty line `#`.
+#
+# - `text`: the licence's whole text.
+function comment_lines(text: str) -> [str]
+    out: [str] @= []
+
+    for line in strings.split(s: strings.trim_suffix(s: text, suffix: "\n"), sep: "\n")
+        if line == ""
+            out @ out.push("#")
+        else
+            out @ out.push("# " + line)
+
+    return out
+
+# The mapping files' licence, as `encodings.hero` carries it after the glyph
+# lists': what unicode.org's Terms of Use say of the two files, then the
+# Unicode License V3's text, each line a comment. The licence's text has
+# this one home in the generator.
+#
+# - `licence`: the whole of the Unicode License V3, as
+#   `https://www.unicode.org/license.txt` serves it.
+function unicode_notice(licence: str) -> [str]
+    out: [str] @= [
+        "#"
+        "# unicode.org serves `CP1252.TXT` and `ROMAN.TXT` under its Terms of Use"
+        "# (https://www.unicode.org/copyright.html), which put every data file under"
+        "# https://www.unicode.org/Public/ under the Unicode License V3 where the file"
+        "# names no other licence; neither names one. The licence, as"
+        "# https://www.unicode.org/license.txt states it:"
+        "#"
+    ]
+
+    for line in comment_lines(licence)
+        out @ out.push(line)
+
+    return out
+
+# The notices `encodings.hero` carries: the AFM files', the glyph lists',
+# and the mapping files' under the Unicode License V3 with `ROMAN.TXT`'s
+# own, each after a line `#`.
+#
+# - `glyph_lists`: what `glyph_lists_notice` answers.
+# - `roman`: the whole of `ROMAN.TXT`.
+# - `unicode_licence`: the whole of the Unicode License V3, as
+#   `https://www.unicode.org/license.txt` serves it.
+#
+# Fails `invalid` where `ROMAN.TXT`'s header does not hold its copyright or
+# its disclaimer.
+function encodings_notice(glyph_lists: [str], roman: str, unicode_licence: str) -> [str]?
+    out: [str] @= ["#"]
+
+    for line in afm_notice()
+        out @ out.push(line)
+
+    out @ out.push("#")
+    out @ out.push("# This module holds no AFM file: it holds the encodings read from three of")
+    out @ out.push("# them, a modification noted here.")
+    out @ out.push("#")
+
+    for line in glyph_lists
+        out @ out.push(line)
+
+    for line in unicode_notice(unicode_licence)
+        out @ out.push(line)
+
+    out @ out.push("#")
+    out @ out.push("# `ROMAN.TXT`'s own header carries Apple's copyright and its disclaimer:")
+    out @ out.push("#")
+
+    for line in paragraph_of(text: roman, opening: "#   Copyright:")?
+        out @ out.push(line)
+
+    out @ out.push("#")
+
+    for line in paragraph_of(text: roman, opening: "#   Apple Computer, Inc. (\"Apple\") makes no warranty")?
+        out @ out.push(line)
+
+    return ok(out)
+
+## Tests
+
+test "list_notice and glyph_lists_notice: the lines between the rules, two lists alike, and lists that differ, open bare or never close refused"
+    list = RULE + "\n# Copyright 2002-2019 Adobe.\n#\n# Use it.\n" + RULE + "\n# Name: x\nA;0041\n"
+    assert list_notice(list).must() == ["# Copyright 2002-2019 Adobe.", "#", "# Use it."]
+    both = glyph_lists_notice(glyphlist: list, dingbats: list).must()
+    assert both.len() == 6 && both[3] == "# Copyright 2002-2019 Adobe."
+    assert glyph_lists_notice(glyphlist: list, dingbats: RULE + "\n# Other.\n" + RULE + "\n").is_err()
+    assert list_notice("A;0041\n").is_err()
+    assert list_notice(RULE + "\n# Copyright.\nA;0041\n").is_err()
+    assert list_notice(RULE + "\n# Copyright.\n").is_err()
+
+test "paragraph_of and comment_lines: a paragraph to its `#` line or the comments' end, none found refused, and a licence's empty lines as `#`"
+    text = "#===\n#   Copyright:  (c) 1994 by Apple,\n#               reserved.\n#\n#   Apple makes no warranty\n#   at all.\n0x20\t0x0020\n"
+    assert paragraph_of(text: text, opening: "#   Copyright:").must() == ["#   Copyright:  (c) 1994 by Apple,", "#               reserved."]
+    assert paragraph_of(text: text, opening: "#   Apple makes").must() == ["#   Apple makes no warranty", "#   at all."]
+    assert paragraph_of(text: text, opening: "#   Nobody").is_err()
+    assert comment_lines("LICENCE\n\nUse it.\n") == ["# LICENCE", "#", "# Use it."]
+
+test "unicode_notice: what the Terms of Use say of the two files, then the licence's lines"
+    notice = unicode_notice("UNICODE LICENSE V3\n\nCopyright.\n")
+    assert notice[0] == "#" && notice[1] == "# unicode.org serves `CP1252.TXT` and `ROMAN.TXT` under its Terms of Use"
+    assert notice[notice.len() - 3] == "# UNICODE LICENSE V3" && notice[notice.len() - 2] == "#" && notice[notice.len() - 1] == "# Copyright."
+
+test "encodings_notice: the AFM files', the glyph lists' and the mapping files' notices, in that order"
+    roman = "#   Copyright:  (c) 1994 by Apple,\n#               reserved.\n#\n#   Apple Computer, Inc. (\"Apple\") makes no warranty\n#   at all.\n#\n"
+    notice = encodings_notice(
+        glyph_lists: ["# The lists' licence."],
+        roman: roman,
+        unicode_licence: "UNICODE LICENSE V3\n\nCopyright.\n"
+    ).must()
+    assert notice[0] == "#" && notice[1] == afm_notice()[0]
+    afm_end @= 0
+    lists @= 0
+    unicode @= 0
+    apple @= 0
+    at @= 0
+
+    while at < notice.len()
+        if notice[at] == "# use of the AFM files.\""
+            afm_end @ at
+
+        if notice[at] == "# The lists' licence."
+            lists @ at
+
+        if notice[at] == "# UNICODE LICENSE V3"
+            unicode @ at
+
+        if notice[at] == "#   Copyright:  (c) 1994 by Apple,"
+            apple @ at
+        at @ at + 1
+
+    assert afm_end > 0 && lists > afm_end && unicode > lists && apple > unicode
+    assert notice[notice.len() - 1] == "#   at all."
+    assert encodings_notice(glyph_lists: [], roman: "#   nothing\n", unicode_licence: "").is_err()
