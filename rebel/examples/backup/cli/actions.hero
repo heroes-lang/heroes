@@ -11,9 +11,12 @@
 # secret.
 
 use <rebel>/bytes
+use <rebel>/errors
 use <rebel>/flags
+use <rebel>/fs
 use <rebel>/numbers
 use <rebel>/os
+use <rebel>/path
 use <rebel>/s3
 use <rebel>/time
 
@@ -27,6 +30,7 @@ use repo/records
 use repo/repository
 use repo/settings
 use store/location
+use store/server
 use store/storage
 use vault/kdf
 use vault/keyfile
@@ -50,30 +54,88 @@ constant ATTEMPTS: i64
 
 ## Opening
 
-# The storage `text` names: a folder, or a bucket signed with the keys
-# the environment or the shared AWS files hold.
+# The storage `text` names: a folder, a bucket signed with the keys the
+# environment or the shared AWS files hold, or a folder of an SFTP server
+# signed in to with the key `access_of` finds.
 #
 # - `text`: a location, as `location.parse_location` reads it.
+# - `f`: the command's arguments, for an SFTP server's key and hosts.
 #
-# Fails as the location, the credentials and the storage fail.
-function storage_for(text: str) -> storage.Storage?
+# The storage is the caller's to close with `storage.close`. Fails as the
+# location, the credentials and the storage fail.
+function storage_for(text: str, f: flags.Found) -> storage.Storage?
     l = location.parse_location(text)?
     none = s3.Credentials(access_key_id: "", secret_access_key: "", session_token: "")
 
     return match l
         .folder _ => storage.storage_of(l, credentials: none, region: "", attempts: ATTEMPTS)
+        .server _ => storage.server_storage(l, access: access_of(f)?)
         .bucket _ =>
             region = os.env("AWS_REGION").default(os.env("AWS_DEFAULT_REGION").default(""))
             storage.storage_of(l, credentials: s3.default_credentials()?, region: region, attempts: ATTEMPTS)
+
+# How an SFTP server is reached: the key `--key-file` names, else the
+# first of `id_ed25519` and `id_ecdsa` in `~/.ssh`, as OpenSSH tries its
+# own; the hosts `--known-hosts` names, else `~/.ssh/known_hosts`; a host
+# the file does not name refused, as `StrictHostKeyChecking yes` refuses
+# it.
+#
+# - `f`: the command's arguments.
+#
+# Fails `invalid` where no key is named and neither file is there, and as
+# `os.home_dir` fails where a file is left to the home folder.
+function access_of(f: flags.Found) -> server.Access?
+    key = match flags.value_of(f, "key-file")
+        .ok k  => k
+        .err _ => default_key(path.join_all([os.home_dir()?, ".ssh"]))?
+
+    known = match flags.value_of(f, "known-hosts")
+        .ok k  => k
+        .err _ => path.join_all([os.home_dir()?, ".ssh", "known_hosts"])
+
+    return ok(server.Access(key_file: key, known_hosts: known, unknown: .refuse))
+
+# The first private key file of `dir` OpenSSH would sign in with:
+# `id_ed25519`, then `id_ecdsa`.
+#
+# - `dir`: the user's `.ssh` folder.
+#
+# Fails `invalid` where neither is there.
+function default_key(dir: str) -> str?
+    for name in ["id_ed25519", "id_ecdsa"]
+        file = path.join_all([dir, name])
+
+        if fs.exists(file).default(false)
+            return ok(file)
+
+    return fail(
+        code: INVALID,
+        msg: f"no key to sign in to an SFTP server with: give --key-file, or keep id_ed25519 or id_ecdsa in {dir}"
+    )
 
 # The repository the arguments name, opened with the password found.
 #
 # - `f`: the command's arguments.
 #
-# The repository is the caller's to close. Fails as the storage, the
-# password and `repository.open` fail.
+# The repository, and the storage it holds, are the caller's to close with
+# `repository.close`; the storage is closed here where the repository does
+# not open. Fails as the storage, the password and `repository.open` fail.
 function opened(f: flags.Found) -> repository.Repository?
-    store = storage_for(repo_of(f)?)?
+    store @= storage_for(repo_of(f)?, f: f)?
+
+    match unlocked(store, f: f)
+        .ok r => return ok(r)
+        .err e =>
+            errors.ignore(storage.close(@store))
+            return fail(code: e.code, msg: e.msg)
+
+# The repository in `store`, opened with the password the arguments find.
+#
+# - `store`: the storage.
+# - `f`: the command's arguments.
+#
+# Fails as the password and `repository.open` fail.
+function unlocked(store: storage.Storage, f: flags.Found) -> repository.Repository?
     pw = secrets.password(flags.value_of(f, "password-file").default(""), confirm: false)?
     return repository.open(store, password: pw)
 
@@ -103,7 +165,33 @@ function say(lines: [str])
 # Fails as the storage, the password and `making.init` fail, `invalid`
 # for a size that is not one.
 function init(f: flags.Found) -> ()?
-    store = storage_for(repo_of(f)?)?
+    store @= storage_for(repo_of(f)?, f: f)?
+
+    match made_in(store, f: f)
+        .err e =>
+            errors.ignore(storage.close(@store))
+            return fail(code: e.code, msg: e.msg)
+        .ok made =>
+            r @= made
+            say(
+                [
+                    f"made a repository in {storage.describe(r.store)}"
+                    f"  chunks of 2^{r.config.cutting.bits} bytes on average, packs of {report.size(r.config.pack_bytes)}"
+                ]
+            )
+            repository.close(@r)
+            return ok()
+
+# A new repository made in `store`: its password asked twice, its
+# settings read from the arguments, its keys and names drawn from the
+# system's generator.
+#
+# - `store`: the storage.
+# - `f`: the arguments.
+#
+# Fails as the password and `making.init` fail, `invalid` for a size that
+# is not one.
+function made_in(store: storage.Storage, f: flags.Found) -> repository.Repository?
     pw = secrets.password(flags.value_of(f, "password-file").default(""), confirm: true)?
     average = parse_size(flags.value_of(f, "chunk-size").default("1 MiB"))?
     pack_bytes = parse_size(flags.value_of(f, "pack-size").default("16 MiB"))?
@@ -123,12 +211,7 @@ function init(f: flags.Found) -> ()?
         params: kdf.calibrated(time.milliseconds(DERIVE_MS)),
         config: config
     )
-    r @= making.init(store, password: pw, setup: setup)?
-    say(
-        [f"made a repository in {storage.describe(r.store)}", f"  chunks of 2^{bits} bytes on average, packs of {report.size(pack_bytes)}"]
-    )
-    repository.close(@r)
-    return ok()
+    return making.init(store, password: pw, setup: setup)
 
 # The bytes `text` writes, `16 MiB` or `1048576`, counted in powers of
 # 1024.
@@ -186,6 +269,7 @@ function backup_with(@r: repository.Repository, f: flags.Found) -> ()?
     )
     done = archiver.run(@r, o: o)?
     say(report.run_lines(done.saved, c: r.counts, parent: short_of(done.saved.parent)))
+    say(report.kept_lines(lists: done.lists, attributes: done.attributes))
 
     for p in done.skipped
         print(f"  left out, neither a file, a folder nor a link: {p}")

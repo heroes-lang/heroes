@@ -58,6 +58,12 @@ constant GRAPHQL: str
 constant CONNECTIONS: str
     "gateway_connections_total"
 
+# Requests a pass route's reverse proxy read, by route and result:
+# `relayed` (an upstream's answer passed back), `refused` (answered by the
+# proxy itself), `switched` (a WebSocket relayed both ways).
+constant PASSED: str
+    "gateway_passed_requests_total"
+
 # The size of the bodies answered, by route, in bytes.
 constant RESPONSE_BYTES: str
     "gateway_response_bytes"
@@ -72,13 +78,31 @@ function new() -> metrics.Registry
         metrics.counter(name: CACHE, help: "Response cache lookups, by route and result.", labels: ["route", "result"])
         metrics.gauge(name: CACHE_ENTRIES, help: "Answers held in the response cache.", labels: [])
         metrics.counter(name: RATE_LIMITED, help: "Requests refused by a rate limit, by route.", labels: ["route"])
-        metrics.counter(name: ATTEMPTS, help: "Tries of an upstream instance, by upstream and outcome.", labels: ["upstream", "outcome"])
+        metrics.counter(
+            name: ATTEMPTS,
+            help: "Tries of an upstream instance, by upstream and outcome.",
+            labels: ["upstream", "outcome"]
+        )
         metrics.counter(name: RETRIES, help: "Forwards tried again after a failed try, by route.", labels: ["route"])
         metrics.counter(name: GRPC_MESSAGES, help: "gRPC messages relayed to clients, by method.", labels: ["method"])
-        metrics.counter(name: GRPC_CALLS, help: "gRPC calls answered, by method and status.", labels: ["method", "status"])
+        metrics.counter(
+            name: GRPC_CALLS,
+            help: "gRPC calls answered, by method and status.",
+            labels: ["method", "status"]
+        )
         metrics.counter(name: GRAPHQL, help: "GraphQL operations, by result.", labels: ["result"])
         metrics.counter(name: CONNECTIONS, help: "Client connections accepted, by protocol.", labels: ["protocol"])
-        metrics.histogram(name: RESPONSE_BYTES, help: "Bytes of the bodies answered, by route.", labels: ["route"], buckets: [64.0, 256.0, 1024.0, 4096.0, 16384.0])
+        metrics.counter(
+            name: PASSED,
+            help: "Requests a pass route's reverse proxy read, by route and result.",
+            labels: ["route", "result"]
+        )
+        metrics.histogram(
+            name: RESPONSE_BYTES,
+            help: "Bytes of the bodies answered, by route.",
+            labels: ["route"],
+            buckets: [64.0, 256.0, 1024.0, 4096.0, 16384.0]
+        )
     ]
 
     for d in descriptions
@@ -163,6 +187,22 @@ function graphql_ran(@registry: metrics.Registry, result: str)
 function connected(@registry: metrics.Registry, protocol: str)
     metrics.inc(@registry, name: CONNECTIONS, labels: [protocol]).must()
 
+# What one connection of a pass route came to: its requests counted by
+# result, a result with none left out.
+#
+# - `registry`: the gateway's registry.
+# - `route`: the pass route's name.
+# - `passed_back`: the answers an upstream gave, passed back.
+# - `refused`: the requests the reverse proxy answered itself.
+# - `switched`: the requests switched to a WebSocket.
+function passed(@registry: metrics.Registry, route: str, passed_back: i64, refused: i64, switched: i64)
+    counts = [passed_back, refused, switched]
+    results = ["relayed", "refused", "switched"]
+
+    for i in range(from: 0, to: counts.len())
+        if counts[i] > 0
+            metrics.add(@registry, name: PASSED, labels: [route, results[i]], amount: to_f64(counts[i])).must()
+
 test "new: every family registered, and each recorder takes its labels"
     r @= new()
     answered(@r, route: "catalog", response: http.respond_text(200, text: "hi"))
@@ -173,7 +213,10 @@ test "new: every family registered, and each recorder takes its labels"
     relayed(@r, method: "/a.B/C", status: "OK", count: 3)
     graphql_ran(@r, result: "executed")
     connected(@r, protocol: "h2")
+    passed(@r, route: "files", passed_back: 2, refused: 0, switched: 1)
     assert metrics.value_of(r, name: REQUESTS, labels: ["catalog", "200"]).must() == 1.0
     assert metrics.value_of(r, name: CACHE_ENTRIES, labels: []).must() == 3.0
     assert metrics.value_of(r, name: GRPC_MESSAGES, labels: ["/a.B/C"]).must() == 3.0
     assert metrics.count_of(r, name: RESPONSE_BYTES, labels: ["catalog"]).must() == 1
+    assert metrics.value_of(r, name: PASSED, labels: ["files", "relayed"]).must() == 2.0
+    assert metrics.value_of(r, name: PASSED, labels: ["files", "refused"]).is_err()

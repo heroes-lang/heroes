@@ -10,6 +10,7 @@ packages = [
     "i18n/collate",
     "i18n/dates",
     "i18n/locales",
+    "i18n/names",
     "i18n/numbers",
     "io",
     "json",

@@ -137,9 +137,10 @@ record Repository
 # - `store`: the storage.
 # - `password`: a password one of its key files opens with.
 #
-# The repository is the caller's to close. Fails `not_found` where the
-# storage holds no repository, `permission` where the password opens no
-# key file, and as the storage and the objects fail.
+# The repository is the caller's to close, with the storage it holds;
+# where it does not open, `store` is the caller's to close. Fails
+# `not_found` where the storage holds no repository, `permission` where
+# the password opens no key file, and as the storage and the objects fail.
 function open(store: storage.Storage, password: str) -> Repository?
     s @= store
     files = storage.list(@s, prefix: layout.KEYS)?
@@ -163,7 +164,7 @@ function open(store: storage.Storage, password: str) -> Repository?
 
                     match read_filter(@r)
                         .err e =>
-                            close(@r)
+                            errors.ignore(master.close(@r.key))
                             return fail(code: e.code, msg: e.msg)
                         .ok _ => return ok(r)
 
@@ -195,11 +196,13 @@ function opened(store: storage.Storage, key: master.Master, config: settings.Set
         counts: no_counts()
     )
 
-# Closes `r`'s master key. What is not flushed is lost.
+# Closes `r`'s master key and its storage, a server's connection among
+# them. What is not flushed is lost.
 #
 # - `r`: the repository.
 function close(@r: Repository)
     errors.ignore(master.close(@r.key))
+    errors.ignore(storage.close(@r.store))
 
 # The master key a key file of `files` opens with `password`.
 #

@@ -1,0 +1,213 @@
+# What a backup keeps of a path beyond its bytes, its permission bits and
+# its times, read from the system and put back by a restore: who may do
+# what to it, its access list (`fs/acl`), and its extended attributes
+# (`fs/xattr`), a macOS file's tags and quarantine, a Linux file's SELinux
+# label, what a program stored beside a file of its own.
+#
+# A list is read only where it says more than the permission bits
+# (`extended.is_kept`), and a volume that keeps no list or no attribute, a
+# FAT drive, a Linux file system mounted without them, is no failure: it
+# has none to keep. A link keeps its own attributes, never a list, since
+# Linux keeps none on a link and macOS's APFS writes none (`acl.link_write`).
+# Linux lists a file's access list among its attributes too, as
+# `system.posix_acl_access` and `system.posix_acl_default`: those two are
+# left to the list, which keeps them in a form every system reads.
+#
+# A restore puts each back where the system takes it. One the system
+# refuses here, a list naming an id this machine does not know, a
+# `security.` attribute a user who is not root may not write, a volume
+# that keeps none, is told by name and the restore goes on, as restic and
+# tar go on; a failure of the file itself stops it.
+
+use <rebel>/errors
+use <rebel>/fs
+use <rebel>/fs/acl
+use <rebel>/fs/xattr
+use <rebel>/os
+use <rebel>/strings
+
+use model/extended
+
+## What a path keeps
+
+# The access list and the attributes of one path.
+record Facts
+    # Its list, `extended.no_list()` where it keeps none.
+    acl: acl.Acl
+    # Its attributes, sorted by name.
+    xattrs: [extended.Attribute]
+
+# The facts of a path that keeps nothing beyond its bits.
+function none() -> Facts
+    found: [extended.Attribute] = []
+    return Facts(acl: extended.no_list(), xattrs: found)
+
+# The facts of what `path` names: of a file or a folder, or of the link
+# itself where `link`.
+#
+# - `path`: the path.
+# - `link`: whether it names a link, whose own attributes are read and no
+#   list.
+#
+# Fails as `acl.read`, `xattr.names` and `xattr.read` fail, but
+# `unsupported`, a volume or a system that keeps none, and an attribute
+# removed between its listing and its reading.
+function read_facts(path: str, link: bool) -> Facts?
+    list @= extended.no_list()
+
+    if !link
+        match acl.read(path)
+            .ok read =>
+                if extended.is_kept(read)
+                    list @ read
+            .err e =>
+                if e.code != acl.UNSUPPORTED
+                    return fail(code: e.code, msg: e.msg)
+
+    listed = if link
+        xattr.link_names(path)
+    else
+        xattr.names(path)
+
+    names: [str] = match listed
+        .ok found => found
+        .err e =>
+            if e.code != xattr.UNSUPPORTED
+                return fail(code: e.code, msg: e.msg)
+            []
+
+    found: [extended.Attribute] @= []
+
+    for name in names
+        if is_left(name)
+            continue
+
+        value = if link
+            xattr.link_read(path: path, name: name)
+        else
+            xattr.read(path: path, name: name)
+
+        match value
+            .ok bytes => found @ found.push(extended.Attribute(name: name, value: bytes))
+            .err e =>
+                if e.code != xattr.NOT_FOUND
+                    return fail(code: e.code, msg: e.msg)
+
+    return ok(Facts(acl: list, xattrs: extended.sorted_attributes(found)))
+
+# Whether the attribute `name` is left to the access list: Linux's own
+# form of a file's list, which `acl.read` reads.
+#
+# - `name`: the attribute's name.
+function is_left(name: str) -> bool
+    return name == "system.posix_acl_access" || name == "system.posix_acl_default"
+
+## Putting back
+
+# What a restore put back, and what the system refused it here.
+record PutBack
+    # The access lists written.
+    lists: i64
+    # The attributes written.
+    attributes: i64
+    # Each list or attribute the system refused here, in words: the path,
+    # which, and the system's reason.
+    refused: [str]
+
+# Nothing put back yet.
+function nothing() -> PutBack
+    told: [str] = []
+    return PutBack(lists: 0, attributes: 0, refused: told)
+
+# Writes `facts` on `path`, its attributes first and its list last, since
+# a list may deny this user the right to write attributes.
+#
+# - `done`: what was put back so far; it grows.
+# - `path`: the path written, a file, a folder, or a link where `link`.
+# - `rel`: the path as the snapshot names it, for the words of a refusal.
+# - `facts`: what the snapshot kept of it.
+# - `link`: whether `path` is a link, whose own attributes are written.
+#
+# Fails where the path itself fails: `file_not_found`, `not_a_directory`,
+# `failed`. A list or an attribute the system refuses here is told in
+# `done.refused` and the next is written.
+function put_back(@done: PutBack, path: str, rel: str, facts: Facts, link: bool) -> ()?
+    for a in facts.xattrs
+        match xattr.write_with(path: path, name: a.name, value: a.value, when: .always, follow: !link)
+            .ok _ => done.attributes @ done.attributes + 1
+            .err e =>
+                if !is_refusal(e.code)
+                    return fail(code: e.code, msg: e.msg)
+                done.refused @ done.refused.push(f"{rel}: the extended attribute {a.name}: {reason_of(e.msg)}")
+
+    if facts.acl == extended.no_list() || link
+        return ok()
+
+    match acl.write(path: path, acl: facts.acl)
+        .ok _ => done.lists @ done.lists + 1
+        .err e =>
+            if !is_refusal(e.code)
+                return fail(code: e.code, msg: e.msg)
+            done.refused @ done.refused.push(f"{rel}: the access list: {reason_of(e.msg)}")
+
+    return ok()
+
+# Whether `code` says the system will not hold a list or an attribute
+# here, rather than that the path failed.
+#
+# - `code`: the failure's code, `fs/acl`'s or `fs/xattr`'s, which share
+#   their words.
+function is_refusal(code: str) -> bool
+    return code == acl.UNSUPPORTED || code == acl.PERMISSION || code == acl.INVALID || code == acl.NOT_TEXT || code == acl.LIMIT
+
+# The system's reason in `msg`: what follows the last `": "`, the part a
+# person reads after the path the message opens with.
+#
+# - `msg`: a failure's message.
+function reason_of(msg: str) -> str
+    return match strings.split_once_last(s: msg, sep: ": ")
+        .ok h  => h.after
+        .err _ => msg
+
+test "is_left: Linux's two attributes of a list are left to it, and another system's attribute is kept"
+    assert is_left("system.posix_acl_access") && is_left("system.posix_acl_default")
+    assert !is_left("user.backup.reviewed") && !is_left("com.apple.quarantine")
+
+test "is_refusal: a volume, a right, an id and a size the system will not hold here are refusals; a path that is not there is not"
+    assert is_refusal(acl.UNSUPPORTED) && is_refusal(xattr.PERMISSION) && is_refusal(acl.INVALID) && is_refusal(xattr.LIMIT)
+    assert !is_refusal(acl.FILE_NOT_FOUND) && !is_refusal(xattr.FAILED) && !is_refusal(acl.NOT_A_DIRECTORY)
+
+test "reason_of: the reason after the path, and a message with none"
+    assert reason_of("writing the access list of \"a\": this system's lists name a user or a group alone") == "this system's lists name a user or a group alone"
+    assert reason_of("no colon") == "no colon"
+
+test "read_facts and put_back: a file's attribute and the list granting this user read put on another file read back the same"
+    dir = "build/backup-tests/facts"
+    errors.ignore(fs.remove_all(dir))
+    fs.make_dir_all(dir).must()
+    first = dir + "/first"
+    second = dir + "/second"
+    fs.write_bytes(first, data: [1]).must()
+    fs.write_bytes(second, data: [2]).must()
+    assert read_facts(first, link: false).must() == none()
+
+    match xattr.write(path: first, name: "user.backup.test", value: [7, 0, 9])
+        .ok _ => _ = 0
+        .err e =>
+            fs.remove_all(dir).must()
+            skip_test(reason: "this volume keeps no user. extended attribute: " + e.code)
+
+    match acl.read(first)
+        .err _ => _ = 0
+        .ok list =>
+            me = acl.user_id_of(os.user_name().must()).must()
+            granted = acl.Entry(who: .user, deny: false, rights: acl.READ_DATA, flags: 0, id: me, name: "")
+            acl.write(path: first, acl: acl.Acl(protected: false, entries: list.entries.push(granted))).must()
+
+    kept = read_facts(first, link: false).must()
+    assert kept.xattrs == [extended.Attribute(name: "user.backup.test", value: [7, 0, 9])]
+    done @= nothing()
+    put_back(@done, path: second, rel: "second", facts: kept, link: false).must()
+    assert done.attributes == 1 && done.refused == []
+    assert read_facts(second, link: false).must() == kept
+    fs.remove_all(dir).must()

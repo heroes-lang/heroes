@@ -46,9 +46,10 @@ record Setup
 #   key file.
 # - `setup`: the master key, the salt, the costs and the settings.
 #
-# The repository is the caller's to close. Fails `exists` where the
-# storage holds a repository already, and as the storage, the sealing and
-# `settings.checked` fail.
+# The repository is the caller's to close, with the storage it holds;
+# where it is not made, `store` is the caller's to close. Fails `exists`
+# where the storage holds a repository already, and as the storage, the
+# sealing and `settings.checked` fail.
 function init(store: storage.Storage, password: str, setup: Setup) -> repository.Repository?
     s @= store
 
@@ -78,5 +79,11 @@ function init(store: storage.Storage, password: str, setup: Setup) -> repository
                             errors.ignore(master.close(@key))
                             return fail(code: e.code, msg: e.msg)
                         .ok _ => return ok(
-                            repository.opened(store: s, key: key, config: config, index_files: [], bloom: summary.sized(0))
+                            repository.opened(
+                                store: s,
+                                key: key,
+                                config: config,
+                                index_files: [],
+                                bloom: summary.sized(0)
+                            )
                         )

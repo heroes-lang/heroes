@@ -1,10 +1,12 @@
 # The command line of `backup`: every command declared with `flags`, so
 # `-h` on any of them prints its own help made from the declaration, the
-# arguments read with the environment's `BACKUP_REPOSITORY` and
-# `BACKUP_PASSWORD_FILE` standing in for `--repo` and `--password-file`,
-# and each command handed to `cli/actions`. A failure is written on the
-# standard error with the command's name, and the exit code says which
-# kind it was: 0 done, 1 failed, 2 the arguments were not understood.
+# arguments read with the environment's `BACKUP_REPOSITORY`,
+# `BACKUP_PASSWORD_FILE`, `BACKUP_KEY_FILE` and `BACKUP_KNOWN_HOSTS`
+# standing in for `--repo`, `--password-file`, `--key-file` and
+# `--known-hosts`, and each command handed to `cli/actions`. A failure is
+# written on the standard error with the command's name, and the exit code
+# says which kind it was: 0 done, 1 failed, 2 the arguments were not
+# understood.
 
 use <rebel>/errors
 use <rebel>/flags
@@ -20,25 +22,43 @@ use demo/script
 # Every command and its arguments.
 function declaration() -> flags.Command
     c @= flags.with_version(
-        flags.command(name: "backup", about: "Deduplicating, encrypted backups of folders, kept in a folder or an S3 bucket."),
+        flags.command(
+            name: "backup",
+            about: "Deduplicating, encrypted backups of folders, kept in a folder, an S3 bucket or an SFTP server's folder."
+        ),
         version: "0.1.0"
     )
     init @= with_common(flags.command(name: "init", about: "Makes a repository, its first password asked twice."))
     flags.add(
         @init,
-        flags.with_default(flags.option(long: "chunk-size", short: "", value_name: "SIZE", help: "the average chunk, a power of two"), "1 MiB")
+        flags.with_default(
+            flags.option(long: "chunk-size", short: "", value_name: "SIZE", help: "the average chunk, a power of two"),
+            "1 MiB"
+        )
     )
     flags.add(
         @init,
-        flags.with_default(flags.option(long: "pack-size", short: "", value_name: "SIZE", help: "the size a pack grows to"), "16 MiB")
+        flags.with_default(
+            flags.option(long: "pack-size", short: "", value_name: "SIZE", help: "the size a pack grows to"),
+            "16 MiB"
+        )
     )
     flags.add(
         @init,
-        flags.with_default(flags.with_kind(flags.option(long: "level", short: "", value_name: "N", help: "the Zstandard level, 1 to 22"), .integer), "3")
+        flags.with_default(
+            flags.with_kind(
+                flags.option(long: "level", short: "", value_name: "N", help: "the Zstandard level, 1 to 22"),
+                .integer
+            ),
+            "3"
+        )
     )
     flags.add_command(c: @c, sub: init)
     backup @= with_common(
-        flags.command(name: "run", about: "Backs a folder up as a new snapshot, storing only what the repository lacks.")
+        flags.command(
+            name: "run",
+            about: "Backs a folder up as a new snapshot, storing only what the repository lacks."
+        )
     )
     flags.add(@backup, flags.positional(name: "FOLDER", help: "the folder backed up"))
     flags.add(
@@ -47,7 +67,12 @@ function declaration() -> flags.Command
     )
     flags.add(
         @backup,
-        flags.option(long: "host", short: "", value_name: "HOST", help: "the host recorded, this machine's name by default")
+        flags.option(
+            long: "host",
+            short: "",
+            value_name: "HOST",
+            help: "the host recorded, this machine's name by default"
+        )
     )
     flags.add_command(c: @c, sub: backup)
     flags.add_command(
@@ -55,7 +80,10 @@ function declaration() -> flags.Command
         sub: with_common(flags.command(name: "snapshots", about: "Lists the snapshots, newest first."))
     )
     restore @= with_common(
-        flags.command(name: "restore", about: "Writes a snapshot, or one path of it, into a folder, checking every chunk.")
+        flags.command(
+            name: "restore",
+            about: "Writes a snapshot, or one path of it, into a folder, checking every chunk."
+        )
     )
     flags.add(@restore, flags.positional(name: "SNAPSHOT", help: "the snapshot's first digits, or latest"))
     flags.add(
@@ -74,7 +102,10 @@ function declaration() -> flags.Command
     for kind in ["last", "hourly", "daily", "weekly", "monthly", "yearly"]
         flags.add(
             @forget,
-            flags.with_kind(flags.option(long: "keep-" + kind, short: "", value_name: "N", help: f"keep {kind} N"), .integer)
+            flags.with_kind(
+                flags.option(long: "keep-" + kind, short: "", value_name: "N", help: f"keep {kind} N"),
+                .integer
+            )
         )
 
     flags.add(@forget, flags.flag(long: "prune", short: "", help: "prune after forgetting"))
@@ -88,16 +119,24 @@ function declaration() -> flags.Command
         sub: with_common(flags.command(name: "check", about: "Reads every chunk and checks it against its name."))
     )
     export @= with_common(
-        flags.command(name: "export", about: "Writes a snapshot as a tar archive, gzip for a name ending in .gz or .tgz.")
+        flags.command(
+            name: "export",
+            about: "Writes a snapshot as a tar archive, gzip for a name ending in .gz or .tgz."
+        )
     )
     flags.add(@export, flags.positional(name: "SNAPSHOT", help: "the snapshot's first digits, or latest"))
     flags.add(
         @export,
-        flags.with_required(flags.option(long: "output", short: "o", value_name: "FILE", help: "the archive, - for the standard output"))
+        flags.with_required(
+            flags.option(long: "output", short: "o", value_name: "FILE", help: "the archive, - for the standard output")
+        )
     )
     flags.add_command(c: @c, sub: export)
     copy @= with_common(
-        flags.command(name: "copy", about: "Copies the repository's objects another storage lacks, still sealed, needing no password.")
+        flags.command(
+            name: "copy",
+            about: "Copies the repository's objects another storage lacks, still sealed, needing no password."
+        )
     )
     flags.add(
         @copy,
@@ -117,11 +156,51 @@ function with_common(sub: flags.Command) -> flags.Command
     c @= sub
     flags.add(
         @c,
-        flags.with_env(flags.option(long: "repo", short: "r", value_name: "REPO", help: "the repository: a folder, s3:<endpoint>/<bucket>[/<prefix>] or s3://<bucket>[/<prefix>]"), "BACKUP_REPOSITORY")
+        flags.with_env(
+            flags.option(
+                long: "repo",
+                short: "r",
+                value_name: "REPO",
+                help: "the repository: a folder, s3:<endpoint>/<bucket>[/<prefix>], s3://<bucket>[/<prefix>] or sftp:[<user>@]<host>:<folder>"
+            ),
+            "BACKUP_REPOSITORY"
+        )
     )
     flags.add(
         @c,
-        flags.with_env(flags.option(long: "password-file", short: "p", value_name: "FILE", help: "a file whose first line is the password"), "BACKUP_PASSWORD_FILE")
+        flags.with_env(
+            flags.option(
+                long: "password-file",
+                short: "p",
+                value_name: "FILE",
+                help: "a file whose first line is the password"
+            ),
+            "BACKUP_PASSWORD_FILE"
+        )
+    )
+    flags.add(
+        @c,
+        flags.with_env(
+            flags.option(
+                long: "key-file",
+                short: "",
+                value_name: "FILE",
+                help: "the private key an SFTP server is signed in to with, ~/.ssh/id_ed25519 or id_ecdsa by default"
+            ),
+            "BACKUP_KEY_FILE"
+        )
+    )
+    flags.add(
+        @c,
+        flags.with_env(
+            flags.option(
+                long: "known-hosts",
+                short: "",
+                value_name: "FILE",
+                help: "the hosts an SFTP server's key is checked against, ~/.ssh/known_hosts by default"
+            ),
+            "BACKUP_KNOWN_HOSTS"
+        )
     )
     flags.add(@c, flags.flag(long: "quiet", short: "q", help: "draw no progress bar"))
     return c
@@ -189,6 +268,15 @@ test "declaration: run takes a folder and tags; restore needs a target"
     assert flags.name_of(sub) == "run" && flags.values_of(sub, "tag") == ["daily", "home"]
     assert flags.value_of(sub, "FOLDER").must() == "/home/ada"
     assert flags.parse(c, ["restore", "-r", "repo", "latest"]).is_err()
+
+test "declaration: a repository on an SFTP server takes its key and its known hosts"
+    sub = flags.subcommand(
+        flags.parse(
+            declaration(),
+            ["snapshots", "-r", "sftp:ada@host:repo", "--key-file", "k", "--known-hosts", "h"]
+        ).must()
+    ).must()
+    assert flags.value_of(sub, "key-file").must() == "k" && flags.value_of(sub, "known-hosts").must() == "h"
 
 test "declaration: forget reads its counts as integers"
     sub = flags.subcommand(
