@@ -97,6 +97,13 @@ stock.csv: 10 rows under its header, its lines ending CR LF as RFC 4180 writes t
   TEE-WHT-M,TEE,white / M,WH,17,10,24,6.80,115.60
 stock.xlsx: sheets Stock and Valuation; Stock 10 rows under its header
   Valuation's total 973.99, from =SUM(D2:D9)
+== shelf labels for SHOP-S, printed and scanned at its till
+labels: 2 written, MUG-RED.svg and TEE-WHT-M.svg
+  MUG-RED.svg: Mug 350 ml, red, 9.50; 112 modules of Code 128, scanned as MUG-RED
+  the till sells one: movement 22: sale of 1 MUG-RED at SHOP-S, value -3.20
+  TEE-WHT-M.svg: Heroes tee, white / M, 18.00; 134 modules of Code 128, scanned as TEE-WHT-M
+  the till sells one: movement 23: sale of 1 TEE-WHT-M at SHOP-S, value -6.80
+  a scuffed copy of MUG-RED.svg: the scanner refuses it, 59 bars and spaces, where a Code 128 symbol has 6 a character, 3 characters at least, and 7 for its stop
 == the stand-ins, stopped
-mysql stand-in: 2 connections served, 755 requests answered
+mysql stand-in: 2 connections served, 805 requests answered
 mongodb stand-in: 1 connections served, 212 commands answered
