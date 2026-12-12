@@ -1,0 +1,23 @@
+# fixedbugs, defect 3266, lane r-3261, 2026-12-12.
+#
+# A fetched package's `pk.h` writes `#embed <data.bin>` of the file beside
+# it. An angled `#embed` searches the `--embed-dir` folders alone, never the
+# header's own folder or one an `-I` names, and this compiler names none, so
+# clang's listing of the package's unit, made before anything of it compiles
+# (panel 235's R9, its C2), stops at `'data.bin' file not found`.
+# Symptom: told `ffi_missing_header`, `data.bin` not found where a unit of
+# the package looks for a header, the package's own root among those places,
+# which holds the file: a false message, and the file is no header.
+# Cause: C2 told every name its listing did not find as a header the
+# package's unit looks for.
+# Fix: a name clang did not find at a line of an `#embed` directive of a
+# header under the package's root is told as that directive, C23's, which a
+# unit compiled as C11 refuses in a header's own code wherever its file is,
+# as the program's own header is told; its note names the directive's search
+# and the route, the bytes written into the header
+# (`compiler/cli/embed_unfound.hero`, asked by `cli/package_units.hero`'s
+# `read_within`). Needs clang 19 or later.
+use <pk>/pk
+
+function main()
+    print(pk.first())

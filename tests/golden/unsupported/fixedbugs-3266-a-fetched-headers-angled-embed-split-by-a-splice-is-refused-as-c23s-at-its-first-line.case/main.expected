@@ -1,0 +1,6 @@
+error[ffi_header_refused]: `tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-split-by-a-splice-is-refused-as-c23s-at-its-first-line.case/heroes.packages/pk@1.0.0-40312fce194549fc/pk.h`, a header of the fetched package at `tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-split-by-a-splice-is-refused-as-c23s-at-its-first-line.case/heroes.packages/pk@1.0.0-40312fce194549fc`, writes `#embed` at its line 6, C23's directive, which clang refuses in a header's own code, every unit of a Heroes program being compiled as C11; and clang found no `data.bin` for it
+  at tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-split-by-a-splice-is-refused-as-c23s-at-its-first-line.case/heroes.packages/pk@1.0.0-40312fce194549fc/pk.hero:4:5
+    |
+  4 |     function pk_first() -> i64  #~ ffi_header_refused
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `#embed` reads its file from the asking header's own folder by a quoted name, then from the `--embed-dir` folders, which this compiler never names, and from those alone by an angled one; the directive is C23's, refused in a header's own code wherever its file is: write the bytes into the header as the array's initialiser instead, as `xxd -i <file>` prints them
