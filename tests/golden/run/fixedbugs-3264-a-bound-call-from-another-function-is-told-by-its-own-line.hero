@@ -1,0 +1,27 @@
+# fixedbugs, defect 3264, 2026-12-12: the shape beside the defect's, the
+# bound call made from a function other than `main`, a frame of its own at
+# `-O2`. Its door inlined there was left out by atos reading the binary's
+# debug map, and the frame was told at the door's C line, `called from
+# s2.c:71, in s2.join_all`, where `-O0` told the loop's own line. The line
+# tables `dsymutil` links are read now (`cli/abort_symbolized.hero`).
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function body(x: i64) -> i64
+    return x * 2
+
+function join_all(handles: [i64]) -> i64
+    total: i64 @= 0
+
+    for h in handles
+        total @ total + hero_thread_join(handle: h)
+        print(total)
+
+    return total
+
+function main()
+    h = hero_thread_spawn(body: body, arg: 21)
+    k = hero_thread_spawn(body: body, arg: 1)
+    print(join_all(handles: [h, k, h]))
+    print(join_all(handles: [k]))
