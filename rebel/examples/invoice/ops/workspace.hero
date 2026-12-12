@@ -26,6 +26,7 @@ use conf/settings
 use l10n/catalogs
 use mailing/message
 use model/documents
+use render/fallback
 use render/files
 use render/layout
 use store/database
@@ -62,8 +63,9 @@ record Workspace
 # - `env`: the environment's variables the configuration is read under.
 #
 # The books are the caller's to close with `close`. Fails as
-# `settings.load`, `database.open_books` and `files.kit_of` fail, and as
-# `load_logo` fails on the company's logo.
+# `settings.load`, `database.open_books` and `files.kit_of` fail, as
+# `load_logo` fails on the company's logo, and as `fallback.load` fails on
+# the font the configuration names.
 function open(config: str, env: {str: str}) -> Workspace?
     s = settings.load(config, env: env)?
     fs.make_dir_all(s.data_dir)?
@@ -73,7 +75,12 @@ function open(config: str, env: {str: str}) -> Workspace?
     else
         read_file(path: s.layout_file)?
     logo = load_logo(s.logo_file)?
-    kit = files.kit_of(s.company, layout_text: layout_text, logo: logo)?
+
+    font: fallback.Fallback? = if s.font_file == ""
+        fail(code: fallback.NOT_FOUND, msg: "the configuration names no font")
+    else
+        ok(fallback.load(file: s.font_file, face: s.font_face)?)
+    kit = files.kit_of(s.company, layout_text: layout_text, logo: logo, font: font)?
     db = database.open_books(path.join_all([s.data_dir, "books.db"]))?
     return ok(Workspace(settings: s, db: db, kit: kit))
 

@@ -10,6 +10,8 @@
 #     data = "books"                  # the folder of the books and documents
 #     layout = ""                     # the company's own layout, a template
 #     translations = ""               # a folder of <language>.po files
+#     font = ""                       # a TrueType file, "" for none
+#     font_face = ""                  # its face's full name, "" for the first
 #
 #     [company]
 #     name = "Tessera Editions S.r.l."
@@ -37,14 +39,23 @@
 #     user = "billing@tessera.example"
 #     password = ""                   # or INVOICE_SMTP__PASSWORD
 #
+#     [print]
+#     printer = ""                    # a print queue, "" for the default
+#     options = "copies=2\nsides=two-sided-long-edge"
+#
 # A rate is written as text, `"5.5"`, so that no rate passes through a
-# binary float on its way to an exact decimal.
+# binary float on its way to an exact decimal. `font` names the font a text
+# is drawn in where the layout's standard font cannot show it, a Polish,
+# Czech or Greek name among them (`render/fallback`). `print.options` holds
+# a print job's settings as `printing.format_settings` writes them, one
+# `<key>=<value>` a line, each checked when the file is read.
 
 use <rebel>/big
 use <rebel>/config
 use <rebel>/fs
 use <rebel>/i18n
 use <rebel>/mail/smtp
+use <rebel>/printing
 use <rebel>/strings
 
 use bank/iban
@@ -73,6 +84,16 @@ record Mail
     # The user's password.
     password: str
 
+# How a document is printed, as the configuration says it: kept as text until
+# a job is sent, since a `printing.Settings` always names its printer and the
+# system's default one is known only then.
+record Print
+    # The print queue, "" for the system's default.
+    printer: str
+    # The job's options as `printing.format_settings` writes them, "" for
+    # `printing.default_settings`' own.
+    options: str
+
 # What the configuration says.
 record Settings
     # The folder the books and the documents are kept in.
@@ -83,12 +104,19 @@ record Settings
     translations_dir: str
     # The company's logo, a PNG, "" for none.
     logo_file: str
+    # The font a text the standard fonts cannot show is drawn in, a
+    # TrueType file, "" for none.
+    font_file: str
+    # The face of `font_file` by its full name, "" for its first.
+    font_face: str
     # The company.
     company: parties.Company
     # The rates of every country it sells in.
     rates: pricing.RateTable
     # How its mail is sent.
     mail: Mail
+    # How a document is printed.
+    print: Print
 
 # The settings' paths the program reads; any other is a mistake in the
 # file. `taxes` takes every country and class under it.
@@ -97,6 +125,8 @@ function known_paths() -> [str]
         "data"
         "layout"
         "translations"
+        "font"
+        "font_face"
         "company.name"
         "company.street"
         "company.postcode"
@@ -116,6 +146,8 @@ function known_paths() -> [str]
         "smtp.security"
         "smtp.user"
         "smtp.password"
+        "print.printer"
+        "print.options"
     ]
 
 # The settings of the file at `path`, under the variables of `env`.
@@ -135,8 +167,71 @@ function load(path: str, env: {str: str}) -> Settings?
     config.require(s, ["data", "company.name", "company.street", "company.postcode", "company.city", "company.country", "company.vat_id", "company.email", "company.iban", "company.currency", "company.locale"])?
     company = company_of(s)?
     return ok(
-        Settings(data_dir: config.path_of(s, "data")?, layout_file: optional_path(s, key: "layout")?, translations_dir: optional_path(s, key: "translations")?, logo_file: optional_path(s, key: "company.logo")?, company: company, rates: rates_of(s)?, mail: mail_of(s)?)
+        Settings(
+            data_dir: config.path_of(s, "data")?,
+            layout_file: optional_path(s, key: "layout")?,
+            translations_dir: optional_path(s, key: "translations")?,
+            logo_file: optional_path(s, key: "company.logo")?,
+            font_file: optional_path(s, key: "font")?,
+            font_face: text_or(s, key: "font_face", otherwise: "")?,
+            company: company,
+            rates: rates_of(s)?,
+            mail: mail_of(s)?,
+            print: print_of(s)?
+        )
     )
+
+# How a document is printed: the queue `print.printer` names, or the one the
+# options' own `printer=` line names, "" for the system's default, found when
+# a document is printed; and the job's options `print.options` holds, each
+# checked now as a job would read it.
+#
+# - `s`: the settings.
+#
+# Fails `invalid` where an option is none of `printing`'s eight, is given
+# twice or is outside its values, the message naming it, and where the two
+# keys name two printers.
+function print_of(s: config.Settings) -> Print?
+    printer = text_or(s, key: "print.printer", otherwise: "")?
+    options = text_or(s, key: "print.options", otherwise: "")?
+
+    match printer_named(options)
+        .ok named =>
+            if named != "" && printer != "" && named != printer
+                return fail(
+                    code: INVALID,
+                    msg: f"print.options name the printer `{named}` and print.printer `{printer}`: name it in one of them"
+                )
+
+            if printer == ""
+                return ok(Print(printer: named, options: options))
+            return ok(Print(printer: printer, options: options))
+        .err e => return fail(code: INVALID, msg: f"print.options: {e.msg}")
+
+# The printer the options `options` name on their own `printer=` line, ""
+# for none: `printing` reads them for two printers in turn, and options that
+# name none give each one back. Every option is checked on the way.
+#
+# - `options`: the options, as `printing.format_settings` writes them.
+#
+# Fails as `printing.parse_settings` fails.
+function printer_named(options: str) -> str?
+    one = printing.parse_settings(s: options, printer: "one")?
+    two = printing.parse_settings(s: options, printer: "two")?
+
+    if one.printer == two.printer
+        return ok(one.printer)
+    return ok("")
+
+# The settings a job on `printer` is sent with: `p`'s options read for it.
+#
+# - `p`: the configuration's print settings.
+# - `printer`: the queue the job goes to, `p.printer` or the system's
+#   default one where that is "".
+#
+# Fails `invalid` as `printing.parse_settings` does, where `printer` is "".
+function job_settings(p: Print, printer: str) -> printing.Settings?
+    return printing.parse_settings(s: p.options, printer: printer)
 
 # The company the settings describe, each field checked.
 #
@@ -159,7 +254,20 @@ function company_of(s: config.Settings) -> parties.Company?
     else
         iban.parse_bic(bic)?
     return ok(
-        parties.Company(name: parties.required_line(what: "company.name", value: config.text_of(s, "company.name")?, most: parties.MAX_LINE)?, street: parties.required_line(what: "company.street", value: config.text_of(s, "company.street")?, most: parties.MAX_LINE)?, postcode: parties.required_line(what: "company.postcode", value: config.text_of(s, "company.postcode")?, most: parties.MAX_LINE)?, city: parties.required_line(what: "company.city", value: config.text_of(s, "company.city")?, most: parties.MAX_LINE)?, country: parties.parse_country(config.text_of(s, "company.country")?)?, vat_id: parties.required_line(what: "company.vat_id", value: config.text_of(s, "company.vat_id")?, most: parties.MAX_LINE)?, email: parties.required_line(what: "company.email", value: config.text_of(s, "company.email")?, most: parties.MAX_LINE)?, iban: iban.parse_iban(config.text_of(s, "company.iban")?)?, bic: checked_bic, currency: amount.parse_currency(config.text_of(s, "company.currency")?)?, locale: i18n.format_locale(i18n.parse_locale(config.text_of(s, "company.locale")?)?), oss: oss)
+        parties.Company(
+            name: parties.required_line(what: "company.name", value: config.text_of(s, "company.name")?, most: parties.MAX_LINE)?,
+            street: parties.required_line(what: "company.street", value: config.text_of(s, "company.street")?, most: parties.MAX_LINE)?,
+            postcode: parties.required_line(what: "company.postcode", value: config.text_of(s, "company.postcode")?, most: parties.MAX_LINE)?,
+            city: parties.required_line(what: "company.city", value: config.text_of(s, "company.city")?, most: parties.MAX_LINE)?,
+            country: parties.parse_country(config.text_of(s, "company.country")?)?,
+            vat_id: parties.required_line(what: "company.vat_id", value: config.text_of(s, "company.vat_id")?, most: parties.MAX_LINE)?,
+            email: parties.required_line(what: "company.email", value: config.text_of(s, "company.email")?, most: parties.MAX_LINE)?,
+            iban: iban.parse_iban(config.text_of(s, "company.iban")?)?,
+            bic: checked_bic,
+            currency: amount.parse_currency(config.text_of(s, "company.currency")?)?,
+            locale: i18n.format_locale(i18n.parse_locale(config.text_of(s, "company.locale")?)?),
+            oss: oss
+        )
     )
 
 # The rates under `taxes`, every country and class read.
@@ -208,7 +316,13 @@ function mail_of(s: config.Settings) -> Mail?
     if port < 1 || port > 65535
         return fail(code: INVALID, msg: f"smtp.port is from 1 to 65535, and the configuration says {port}")
     return ok(
-        Mail(host: host, port: port, security: security, user: text_or(s, key: "smtp.user", otherwise: "")?, password: text_or(s, key: "smtp.password", otherwise: "")?)
+        Mail(
+            host: host,
+            port: port,
+            security: security,
+            user: text_or(s, key: "smtp.user", otherwise: "")?,
+            password: text_or(s, key: "smtp.password", otherwise: "")?
+        )
     )
 
 # The security `name` names: `starttls`, `implicit` or `plain`.
@@ -307,6 +421,33 @@ test "load: a misspelt key, a rate written as a number, and a bad IBAN are refus
     assert load(file, env: {}).is_err()
     write_file(path: file, text: strings.replace_all(s: test_toml(""), old: "4567 89", new: "4567 88")).must()
     assert load(file, env: {}).is_err()
+    fs.remove_all(dir).must()
+
+test "load: the print options read and written back as they were, a wrong one refused, none the defaults"
+    dir = fs.make_temp_dir(dir: "build", pattern: "invoice-conf-*").must()
+    file = dir + "/invoice.toml"
+    write_file(
+        path: file,
+        text: test_toml("[print]\nprinter = \"Office\"\noptions = \"copies=2\\nsides=two-sided-long-edge\"\n")
+    ).must()
+    p = load(file, env: {}).must().print
+    assert p.printer == "Office"
+    job = job_settings(p, printer: p.printer).must()
+    assert job.printer == "Office" && job.copies == 2 && job.sides == .two_sided_long_edge && job.collate
+    assert printing.parse_settings(s: printing.format_settings(job).must(), printer: "").must() == job
+    write_file(path: file, text: test_toml("[print]\noptions = \"printer=Lab\\ncopies=3\"\n")).must()
+    assert load(file, env: {}).must().print.printer == "Lab"
+    write_file(path: file, text: test_toml("[print]\nprinter = \"Office\"\noptions = \"printer=Lab\"\n")).must()
+    assert load(file, env: {}).is_err()
+    write_file(path: file, text: test_toml("[print]\noptions = \"copies=0\"\n")).must()
+    assert load(file, env: {}).is_err()
+    write_file(path: file, text: test_toml("[print]\noptions = \"colour=mono\"\n")).must()
+    assert load(file, env: {}).is_err()
+    write_file(path: file, text: test_toml("")).must()
+    none = load(file, env: {}).must().print
+    assert none == Print(printer: "", options: "")
+    assert job_settings(none, printer: "Lab").must() == printing.default_settings("Lab")
+    assert job_settings(none, printer: "").is_err()
     fs.remove_all(dir).must()
 
 test "load: no mail server named, and the port of STARTTLS by default"
