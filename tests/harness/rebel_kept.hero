@@ -37,7 +37,10 @@
 # modules `llm/internal/canned`, `failure_text`, `fields` and `clients`, of
 # what `llm/anthropic` and `llm/openai` wrote alike, and took out the thirteen
 # rows that kept their bodies twice for a reason README § A2 no longer holds,
-# with the pairs the move left nothing to share.
+# with the pairs the move left nothing to share. Lane r-3283 (2026-12-12,
+# defect 3283) kept the scratch folder under `build/` that the tests of
+# `fs`, `service` and `syslog` each make, sweep and name, and the step that
+# walks one reason in `service`'s walk and `syslog`'s.
 
 # A finding the review keeps: the instrument's check, the key it is kept
 # under (what the readout prints after `under`), and the reason.
@@ -116,7 +119,7 @@ constant RETRIES_OF_THEIR_OWN: str
 
 # A test fixture of a package's own tests.
 constant TEST_FIXTURES: str
-    "a fixture of each package's own tests (a canned server and the starter that reads its port, a loopback listener, a port where nothing listens) that no program reaches, and that no package below them may hold on its face, which declares only what a program writes (README § A2); one home for test fixtures is the readers' question"
+    "a fixture of each package's own tests (a canned server and the starter that reads its port, a loopback listener, a port where nothing listens; the folder under `build/` a test of `fs`, `service` or `syslog` makes, named by its process's number, and the sweep that removes what ended runs left there, defect 3283) that no program reaches, and that no package below them may hold on its face, which declares only what a program writes, nor in a private module, which only the modules under its own folder may use (README § A2); one home for test fixtures is the readers' question"
 
 # A clock and a sleep a package's tests bind beside `time`'s own.
 constant TESTS_CLOCK: str
@@ -162,9 +165,9 @@ constant MAKER_SINCE_THE_SPLIT: str
 constant EACH_STORE_ITS_CALLS: str
     "the same steps over each store's own functions of one name, `set` and `reserve_at` of `jobs/postgres_store`'s buckets and of `jobs/redis_store`'s, which the two stores keep alike so that their tests read alike: what the steps reserve, when the rate changes and what they answer is one copy in `jobs/internal/gcra`, which both use; the calls stay in each store, since a function with an `@` parameter is no value (spec § 9), so no module both may use can make them"
 
-# A walk's step over the tables of its own platform.
+# A walk's step over the tables or the functions of its own package.
 constant EACH_WALK_ITS_TABLES: str
-    "the step of a walk of a floor's one table of reasons (batch 41) that answers the reasons, the codes or the words owed on the system the test runs on from three tables of the walk's own, `ipc`'s walk naming its tables as `net`'s does, whose shape it took: one text over each package's own functions; made one, the tables would be handed as values to a step in a module both may use, and there is none, since `ipc` and `net` share no folder whose private module both may use, and `net`'s face declares only what a program writes (README § A2)"
+    "the step of a walk of a floor's one table of reasons (batch 41) that answers the reasons, the codes or the words owed on the system the test runs on from three tables of the walk's own, `ipc`'s walk naming its tables as `net`'s does, whose shape it took; and the step of `service`'s walk and `syslog`'s that walks one reason, made where the machine makes it and fed to the classifier always, alike since defect 3253 (defect 3283): one text over each package's own functions; made one, the tables or the functions would be handed as values to a step in a module both may use, and there is none, since neither pair shares a folder whose private module both may use, and a face declares only what a program writes (README § A2)"
 
 # Every finding kept, in the order the readout prints them.
 function kept() -> [Kept]
@@ -383,6 +386,11 @@ function kept() -> [Kept]
         )
         Kept(
             check: "bodies",
+            key: "fs/internal/fixture.number_of, service/internal/fixture.number_of, syslog/internal/fixture.number_of",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
             key: "graphql/internal/lexer.hex_digit, grpc/internal/texts.value_of_digit, i18n/internal/po_file.hex_value, ldap/internal/dn.hex_value, pdf/internal/parse.hex_value, protobuf/internal/lexer.hex_value, xlsx/internal/text.hex_value",
             why: NO_PUBLIC_HOME
         )
@@ -506,6 +514,22 @@ function kept() -> [Kept]
             key: "search/internal/store.take_low, vectors/internal/store.take_low",
             why: NO_PUBLIC_HOME
         )
+        Kept(
+            check: "bodies",
+            key: "service/internal/activation_whys.walked, syslog/internal/whys.walked",
+            why: EACH_WALK_ITS_TABLES
+        )
+        Kept(
+            check: "bodies",
+            key: "service/internal/fixture.folder, syslog/internal/fixture.folder",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "service/internal/fixture.opened, syslog/internal/fixture.opened",
+            why: TEST_FIXTURES
+        )
+        Kept(check: "bodies", key: "service/internal/fixture.sweep, syslog/internal/fixture.sweep", why: TEST_FIXTURES)
         Kept(check: "bodies", key: "sql/mysql.options, sql/postgres.options", why: NO_PUBLIC_HOME)
         Kept(
             check: "bodies",
