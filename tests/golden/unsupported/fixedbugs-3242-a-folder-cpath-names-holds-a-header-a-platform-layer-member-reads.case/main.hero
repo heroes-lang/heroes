@@ -1,0 +1,13 @@
+#~ shadowed_header
+# fixedbugs, defect 3242 (panel 272's R8): `CPATH` names a folder holding a
+# `termios.h` that reads the library's and moves `TCSANOW` to 2,
+# `TCSAFLUSH`, and clang searches it before the platform's for every
+# compile, the platform layer's members' own included, so every `tcsetattr`
+# of `hero_serial` passed 2 where its member says 0, at exit 0 and with no
+# word. Refused at the program's first byte, the members that read it and
+# the variable named; this line is its mark.
+extern "hero_serial.h" layer
+    function hero_serial_last_error() -> i64
+
+function main()
+    print(hero_serial_last_error())

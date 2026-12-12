@@ -152,6 +152,8 @@ function traced(j: Judging) -> [str]
             seen[need.name] @ true
             out @ out.push(need.name)
 
+    # ORDER: by the name, as `sort` orders a `str`: the list is the order the
+    # link line and the probes ask the names in, the same every build.
     for name in sort(keys(j.layer_names))
         if seen[name].is_err()
             seen[name] @ true

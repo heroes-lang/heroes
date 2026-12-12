@@ -1,0 +1,6 @@
+error[shadowed_header]: `tests/golden/unsupported/fixedbugs-3242-a-folder-c-include-path-names-holds-a-header-a-platform-layer-member-reads.case/envdir/termios.h` stands in for the C library's `<termios.h>`, which each of the platform layer's members `hero_serial` and `hero_term` includes: a folder this build names is searched before the system's, so its file is read in the library's place
+  at tests/golden/unsupported/fixedbugs-3242-a-folder-c-include-path-names-holds-a-header-a-platform-layer-member-reads.case/main.hero:1:1
+    |
+  1 | #~ shadowed_header
+    | ^
+  note: rename the file, or move it out of `tests/golden/unsupported/fixedbugs-3242-a-folder-c-include-path-names-holds-a-header-a-platform-layer-member-reads.case/envdir`: `C_INCLUDE_PATH` names that folder for every clang this build runs, and every `#include <termios.h>` of the build reads what it holds

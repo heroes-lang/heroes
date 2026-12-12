@@ -1,0 +1,12 @@
+#~ shadowed_header
+# fixedbugs, defect 3242 (panel 272's R8), its shape beside: the folder
+# holding the `termios.h` that moves `TCSANOW` to 2 named by
+# `C_INCLUDE_PATH`, which clang searches before the platform's for every C
+# compile as it does `CPATH`'s, the platform layer's members' own included.
+# Refused at the program's first byte, the variable named; this line is its
+# mark.
+extern "hero_serial.h" layer
+    function hero_serial_last_error() -> i64
+
+function main()
+    print(hero_serial_last_error())

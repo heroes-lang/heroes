@@ -1,0 +1,104 @@
+# The lines the probes of `cli/supplied_probe.hero` link (design.md §4.19,
+# §1.12; defect 2363; panel 239's R1.2), out of that module along its seam
+# when defect 3263's words took it past §11's ceiling: this writes each
+# probe's line from the program's own link line, that one runs it and reads
+# what it said. Each moves the line's `-l` words and leaves every other word
+# where it stood:
+#
+# - **the libraries in the other order** (`reversed`), where the program
+#   names two or more;
+# - **every library file loaded whole** (`whole_line`), unresolved names
+#   allowed;
+# - **the platform alone** (`platform_only`), no library of the program's.
+
+use cli/strings
+
+# The line with its `-l` words in the other order, every other word where it
+# stood, the group words of GNU ld included.
+function reversed(line: [str]) -> [str]
+    at: [i64] @= []
+
+    for index in range(from: 0, to: line.len())
+        if strings.starts_with(text: line[index], prefix: "-l")
+            at @ at.push(index)
+
+    out: [str] @= line
+    k: i64 @= 0
+
+    while k < at.len()
+        out[at[k]] @ line[at[at.len() - 1 - k]]
+        k @ k + 1
+
+    return out
+
+# The line with every library file of objects loaded whole and unresolved
+# names allowed: GNU ld's and lld's `--whole-archive` around the `-l` words,
+# which leaves a shared library as it was, Apple's `-all_load`, and on Windows
+# `/WHOLEARCHIVE:` of each `<name>.lib`, which the link finds as it finds the
+# `-l` word (measured on the Windows box, lld-link and link.exe, 2026-11-09;
+# a DLL's import library loaded whole duplicates only its own descriptors,
+# names no group binds).
+function whole_line(line: [str], apple: bool, msvc: bool) -> [str]
+    out: [str] @= []
+    first: i64 @= -1
+    last: i64 @= -1
+
+    for index in range(from: 0, to: line.len())
+        if strings.starts_with(text: line[index], prefix: "-l")
+            if first < 0
+                first @ index
+            last @ index
+
+    for index in range(from: 0, to: line.len())
+        if index == first && !apple && !msvc
+            out @ out.push("-Wl,--whole-archive")
+        out @ out.push(line[index])
+
+        if index == last && !apple && !msvc
+            out @ out.push("-Wl,--no-whole-archive")
+
+    if msvc
+        for word in line
+            if strings.starts_with(text: word, prefix: "-l") && word.len() > 2
+                out @ out.push("-Wl,/WHOLEARCHIVE:" + word.slice(from: 2, to: word.len()) + ".lib")
+
+        return out.push("-Wl,/FORCE:UNRESOLVED").push("-Wl,/errorlimit:0")
+
+    if apple
+        return out.push("-Wl,-all_load").push("-Wl,-undefined,dynamic_lookup")
+    return out.push("-Wl,--unresolved-symbols=ignore-all")
+
+# The line with no library of the program's and its unresolved names allowed.
+function platform_only(line: [str], apple: bool, msvc: bool) -> [str]
+    out: [str] @= []
+    skip: bool @= false
+
+    for word in line
+        if skip
+            skip @ false
+            continue
+
+        if word == "-framework"
+            skip @ true
+            continue
+
+        if !strings.starts_with(text: word, prefix: "-l")
+            out @ out.push(word)
+
+    if msvc
+        return out.push("-Wl,/FORCE:UNRESOLVED")
+
+    if apple
+        return out.push("-Wl,-undefined,dynamic_lookup")
+    return out.push("-Wl,--unresolved-symbols=ignore-all")
+
+## Tests
+
+test "the reversed, the whole and the platform's lines move the -l words alone (panel 239)"
+    line = ["clang", "-L", "d", "x.o", "-Wl,--start-group", "-la", "-lb", "-lc", "-Wl,--end-group"]
+    assert reversed(line) == ["clang", "-L", "d", "x.o", "-Wl,--start-group", "-lc", "-lb", "-la", "-Wl,--end-group"]
+    assert whole_line(["clang", "x.o", "-la", "-lb"], apple: false, msvc: false) == ["clang", "x.o", "-Wl,--whole-archive", "-la", "-lb", "-Wl,--no-whole-archive", "-Wl,--unresolved-symbols=ignore-all"]
+    assert whole_line(["clang", "x.o", "-la"], apple: true, msvc: false) == ["clang", "x.o", "-la", "-Wl,-all_load", "-Wl,-undefined,dynamic_lookup"]
+    assert platform_only(["clang", "x.o", "-lm", "-framework", "Cocoa"], apple: true, msvc: false) == ["clang", "x.o", "-Wl,-undefined,dynamic_lookup"]
+    assert whole_line(["clang", "x.obj", "-la", "-lb"], apple: false, msvc: true) == ["clang", "x.obj", "-la", "-lb", "-Wl,/WHOLEARCHIVE:a.lib", "-Wl,/WHOLEARCHIVE:b.lib", "-Wl,/FORCE:UNRESOLVED", "-Wl,/errorlimit:0"]
+    assert platform_only(["clang", "x.obj", "-la"], apple: false, msvc: true) == ["clang", "x.obj", "-Wl,/FORCE:UNRESOLVED"]

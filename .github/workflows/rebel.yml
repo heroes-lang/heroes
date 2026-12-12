@@ -6,7 +6,8 @@
 #
 # What it runs, each on Linux x86-64, Linux arm64, Darwin arm64 and Windows
 # x86-64, with the compiler built as `ci.yml` builds it (stage 1 from the seed
-# by `seed/README.md`'s line, then stage 2, this commit's source, which judges):
+# by `seed/README.md`'s line, then the judge, stage 3, this commit's source
+# built by stage 2, which stage 1 builds):
 #
 #   - **the `rebel` suite of the net** (`tests/harness/suite_rebel.hero`), the
 #     coherence review's instruments over `rebel/library` and its rules page,
@@ -148,14 +149,19 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c $STACK -o heroes-from-seed${{ matrix.leg.exe }}
           ./heroes-from-seed${{ matrix.leg.exe }} --version
 
-      - name: Stage 2, the compiler this commit's source builds
-        id: stage2
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
+        id: judge
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
+          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes-next${{ matrix.leg.exe }}
+          ./heroes-next${{ matrix.leg.exe }} --version
+          ./heroes-next${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
           ./heroes${{ matrix.leg.exe }} --version
 
-      # The harness built by stage 1 and judging stage 2, as `ci.yml`'s net is
+      # The harness built by stage 1 and judging stage 3, as `ci.yml`'s net is
       # (panel 231's R2). The suite reads files, and runs the compiler it
       # judges for one thing, its `docs` check (`tests/harness/rebel_docs.hero`,
       # since step 86g): `heroes doc <rebel>/<module>` over every face and
@@ -205,10 +211,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang
 
-      - name: Build the compiler from the seed, then stage 2
+      # The seed's compiler, then the judge as `ci.yml`'s step of that name
+      # builds it, its script line for line (defect 3265).
+      - name: Build the compiler from the seed, then the judge
+        shell: bash
         run: |
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
       # `rebel/generators/i18n_units/cldr.hero`'s `SOURCE_URL`; the generator holds
@@ -788,10 +799,15 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c $STACK -o heroes-from-seed${{ matrix.leg.exe }}
           ./heroes-from-seed${{ matrix.leg.exe }} --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
+          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes-next${{ matrix.leg.exe }}
+          ./heroes-next${{ matrix.leg.exe }} --version
+          ./heroes-next${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
           ./heroes${{ matrix.leg.exe }} --version
 
       # Each driver of the part, in each of the leg's configurations: `heroes
@@ -1027,7 +1043,7 @@ jobs:
       # coverage's line and does not fail the step. It goes when the last of
       # them lands, and a face unlisted then fails the step.
       #
-      # The harness is built by stage 1 and judges stage 2, as the `rebel`
+      # The harness is built by stage 1 and judges stage 3, as the `rebel`
       # suite's step does. Every build and every run of the check is bounded by
       # the check itself (an hour a build, five minutes a demo), and its output by
       # `BYTES`; its lines go to the job's summary.

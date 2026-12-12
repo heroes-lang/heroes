@@ -48,6 +48,7 @@ use cli/process
 use cli/publish
 use cli/reach_ask
 use cli/read_back
+use cli/response_file
 use cli/shadowed_words
 use cli/stand_in
 use cli/strings
@@ -218,6 +219,12 @@ record Searched
 # Asked of clang's `-###` of the line, its link job's `-L` words read as
 # `cli/clang_added.hero` reads a compile's. A Windows linker is asked
 # nothing: lld-link reads no `LIBRARY_PATH` (design.md §4.19; unrun there).
+# **The line's words are handed to clang in a private file**
+# (`response_file.through`), as the real link's are (defect 583): the line
+# names every object of the program and every library, and the runtime
+# starts no line past 4,096 words, the probe beside it having stopped the
+# compiler there (defect 3263). A file that cannot be written is answered as
+# a clang that did not start.
 function searched(t: toolchain.Toolchain, line: [str]) -> Searched
     out: Searched @= Searched(named: [], environment: [], own: [])
 
@@ -227,9 +234,17 @@ function searched(t: toolchain.Toolchain, line: [str]) -> Searched
     if link_flags.msvc(t.target)
         return out
     err = publish.private_name(t.build + "/paired-link.txt")
-    ran = process.run(program: line[0], words: line.push("-###"), out: process.discard(), err: err)
+    words_at = publish.private_name(t.build + "/paired-link.rsp")
+    carried = response_file.through(line: line, at: words_at, keyed: false)
+
+    if carried.is_err()
+        publish.discard(words_at)
+        return out
+    run = carried.must()
+    ran = process.run(program: run[0], words: run.push("-###"), out: process.discard(), err: err)
     said = read_back.words(err)
     publish.discard(err)
+    publish.discard(words_at)
 
     if !ran.started || ran.code != 0 || said.is_err()
         return out
@@ -391,3 +406,29 @@ test "a name the program's own folder declares first is judged by its next decla
     assert judged_file(name: "mine", decl: 5, files: ["./mine.h"], where: where, group: "").is_err()
     assert folder_of("./libcurl.dylib") == "." && folder_of("/opt/keg/lib/libcurl.dylib") == "/opt/keg/lib"
     assert folder_of("/w/lib/liba.a") == "/w/lib"
+
+# **A link line past 4,096 words is asked through a file** (defect 3263):
+# `searched` reads the job of a line naming five thousand objects as it reads
+# the job of one, where the runtime stopped the compiler at the 4,097th word,
+# and leaves no file of its own behind. One object named again and again,
+# since `-###` refuses an object that is not there.
+test "the library folders of a link line past 4,096 words are asked through a file (defect 3263)"
+    dir = "build/selftest-paired-words"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/lib").is_err()
+    assert !write_file(path: dir + "/a.o", text: "").is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ dir + "/build"
+    assert !process.mkdir_all(t.build).is_err()
+    crowded: [str] @= ["clang"]
+
+    for _ in range(from: 0, to: 5000)
+        crowded @ crowded.push(dir + "/a.o")
+
+    crowded @ crowded.push("-L" + dir + "/lib")
+    one = searched(t, line: ["clang", dir + "/a.o", "-L" + dir + "/lib"])
+    many = searched(t, line: crowded)
+    assert many.named == one.named && many.own == one.own && many.environment == one.environment
+    assert supplied_names.named_in(many.named, name: package_reads.lexical(dir + "/lib"))
+    assert process.files_under(t.build).must() == []
+    assert !process.remove_tree(dir).is_err()

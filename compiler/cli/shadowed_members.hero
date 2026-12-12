@@ -1,0 +1,188 @@
+# A header of the C library that a member of the platform layer reads is the
+# C library's, never a file of a folder the environment names (design.md
+# §4.19, §1.12; defect 3242; panel 272's R8, ratified, decision 3245).
+#
+# **What it closes, measured on this Mac and in Linux arm64.** `CPATH` naming
+# a folder whose `termios.h` read the system's with `#include_next` and then
+# moved `TCSANOW` to 2, `TCSAFLUSH`, which drops the input waiting at a
+# port: a program binding the serial member built at exit 0 with no word,
+# and every `tcsetattr` call of `hero_serial.o` passed 2 where the member
+# says 0 (5 of 5 on this Mac, 3 of 3 in Linux arm64; the sitting's
+# `ffi-pragmatist.md` § 6). `cli/shadowed.hero` refuses that very folder for
+# a header the runtime's opening or a group reads (defect 2333, panel 237's
+# R2), and asked neither of a member's own compile, which reads the C
+# library's headers its own `.c` names.
+#
+# **Asked of the listing every build already makes** of what each member
+# reads (`reached_each.of_members`, before any member compiles), and of each
+# member's own `-MD` rows where that listing could not be made: a file a
+# member reads from a folder the environment adds to every clang
+# (`CPATH`'s, `C_INCLUDE_PATH`'s, `.` from an empty element of either, one
+# `CCC_OVERRIDE_OPTIONS` or clang's own configuration adds), read as
+# `cli/shadowed.hero` reads the opening's (`named_folders.of_environment`,
+# `stand_in.shadows`), stands in for a header of the library, and the build
+# is **refused whole, as the opening is**, the file, the folder, the variable
+# and the member named: the search is polluted for every member and every
+# unit, not for one. A member's compile names no folder of the program's, so
+# the environment's are the only ones that reach it.
+
+use cli/build_stops
+use cli/clang_added
+use cli/deps
+use cli/named_folders
+use cli/package_reads
+use cli/shadowed_words
+use cli/stand_in
+use cli/strings
+use cli/supplied_names
+use cli/toolchain
+use diag
+
+# The code a refused archive carries up to the build (`layer_reach.for_build`),
+# its message `found`'s lines.
+constant CODE: str
+    "shadowed_member"
+
+# One line per file of a folder the environment names that a member read,
+# `members[i]` having read `rows[i]` (a listing's rows, `<digest> <path>` a
+# line): the member, the path, the folder, the name of the library's header
+# it stands in for, and the origin's kind and name, a tab between each; none
+# where the environment adds no folder.
+function found(t: toolchain.Toolchain, members: [str], rows: [str]) -> [str]
+    out: [str] @= []
+    asked = clang_added.edits(t.asked_answer)
+    runtime = package_reads.lexical(t.runtime)
+    environment = named_folders.of_environment(platform: asked.platform, compilers: [runtime], both: [asked])
+
+    # ORDER: by the folder, as `sort` orders a `str`, the order
+    # `stand_in.finder` reads them in: it keeps the longest folder holding a
+    # path, `package_reads.holds` testing the path's leading parts, so two
+    # folders of one length hold one path only where one is `.`, which holds
+    # every relative path, and the other is one byte long; that tie goes to
+    # the first here. The lines of `out` follow `members` and their rows.
+    named = sort(keys(environment))
+
+    if named.len() == 0
+        return out
+    others = strings.with_all(list: [runtime], more: asked.platform)
+
+    for at in range(from: 0, to: members.len())
+        if at >= rows.len()
+            break
+
+        for one in stand_in.shadows(paths: paths_of(rows[at]), named: named, others: others)
+            origin = environment[one.folder].must()
+            out @ out.push(
+                [members[at], one.path, one.folder, one.named, origin.kind, origin.name].join("\t")
+            )
+
+    return out
+
+# The build stopped where `found` holds a line, those lines its message, the
+# code `CODE` that `cli/layer_reach.hero` tells by `told`.
+function stopped(t: toolchain.Toolchain, members: [str], rows: [str]) -> ()?
+    lines = found(t, members: members, rows: rows)
+
+    if lines.len() > 0
+        return fail(code: CODE, msg: lines.join("\n"))
+    return ok()
+
+# The paths of a listing's rows, each row's text after its first blank.
+function paths_of(rows: str) -> [str]
+    out: [str] @= []
+
+    for row in deps.lines(rows)
+        cs = row.chars()
+
+        for i in range(from: 0, to: cs.len())
+            if cs[i] == " "
+                out @ out.push(cs.slice(from: i + 1, to: cs.len()).join(""))
+                break
+
+    return out
+
+# The refusals `found`'s lines carry, one per file, every member reading it
+# named, at the program's first byte, since no line of it reads the file:
+# told by `shadowed_words.header`, the members its reader.
+function told(carried: str) -> [diag.Diagnostic]
+    none: [str] = []
+    readers: {str: [str]} @= {}
+    first: {str: [str]} @= {}
+    order: [str] @= []
+
+    for line in deps.lines(carried)
+        f = supplied_names.split_on(field: line, separator: "\t")
+
+        if f.len() != 6
+            continue
+
+        if readers[f[1]].is_err()
+            order @ order.push(f[1])
+            first[f[1]] @ f
+        held = readers[f[1]].default(none)
+        name = "`" + member_name(f[0]) + "`"
+
+        if !supplied_names.named_in(held, name: name)
+            readers[f[1]] @ held.push(name)
+
+    out: [diag.Diagnostic] @= []
+
+    for path in order
+        f = first[path].must()
+        named = readers[path].must()
+        reader: str @= "the platform layer's member " + named[0]
+
+        if named.len() > 1
+            reader @ "each of the platform layer's members " + build_stops.listed(named)
+        one = stand_in.Shadow(
+            path: f[1],
+            folder: f[2],
+            named: f[3],
+            reader: reader,
+            quoted: "",
+            written: "",
+            asked: false,
+            operator: ""
+        )
+        out @ out.push(
+            shadowed_words.header(one, origin: shadowed_words.Origin(kind: f[4], name: f[5]), runtime: false)
+        )
+
+    return out
+
+# A member's name without its folder or its suffix: `hero_serial`.
+function member_name(member: str) -> str
+    cut: i64 @= member.len()
+
+    while cut > 0 && member[cut - 1] != '/'
+        cut @ cut - 1
+
+    stem = member.slice(from: cut, to: member.len())
+
+    for suffix in [".c", ".swift"]
+        if strings.ends_with(text: stem, suffix: suffix)
+            return stem.slice(from: 0, to: stem.len() - suffix.len())
+
+    return stem
+
+## Tests
+
+# Defect 3242: a member reading a header of the library from a folder the
+# environment names is told with the member, the folder and the variable;
+# a row of the platform's folders, of the runtime's, or of a member whose
+# listing holds none, is told nothing.
+test "a member reading a header of the C library from a folder the environment names is told whole (defect 3242)"
+    rows = ["0a1b /foreign/termios.h\n0a1c /sdk/usr/include/termios.h", "0a1d /sdk/usr/include/time.h"]
+    assert paths_of(rows[0]) == ["/foreign/termios.h", "/sdk/usr/include/termios.h"]
+    assert paths_of("") == []
+    shadows = stand_in.shadows(paths: paths_of(rows[0]), named: ["/foreign"], others: ["/rt", "/sdk/usr/include"])
+    assert shadows.len() == 1 && shadows[0].named == "termios.h"
+    carried = ["/rt/platform/hero_serial.c", "/foreign/termios.h", "/foreign", "termios.h", shadowed_words.VARIABLE, "CPATH"].join(
+        "\t"
+    )
+    said = told(carried)
+    assert said.len() == 1 && said[0].code == shadowed_words.CODE
+    assert said[0].message == "`/foreign/termios.h` stands in for the C library's `<termios.h>`, which the platform layer's member `hero_serial` includes: a folder this build names is searched before the system's, so its file is read in the library's place"
+    assert strings.holds(text: said[0].notes[0], needle: "`CPATH` names that folder for every clang this build runs")
+    assert told("not a line").len() == 0
+    assert member_name("/rt/platform/hero_crypto_cryptokit.swift") == "hero_crypto_cryptokit"

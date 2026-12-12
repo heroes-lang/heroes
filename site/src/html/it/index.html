@@ -226,7 +226,7 @@ function name_of(t: Token) -&gt; str
         </p>
         </div>
         <p>
-          Con il terzo comando crei il primo compilatore dal C generato da Heroes. Per questo passaggio <mark>ti basta clang</mark> e ci vogliono meno di dodici secondi su un MacBook Air. Con il quarto ricompili Heroes dai suoi sorgenti in pochi minuti. L&rsquo;ultimo comando esegue l&rsquo;esempio. La riga <code>failed</code> compare quando il programma incontra un carattere che non è una cifra.
+          Con il terzo comando crei il primo compilatore dal C generato da Heroes. Per questo passaggio <mark>ti basta clang</mark> e ci vogliono meno di dodici secondi su un MacBook Air. Con il quarto e il quinto ricompili Heroes dai suoi sorgenti, in pochi minuti ciascuno: il quarto con il compilatore nato dal C, il quinto con quello costruito dal quarto, così il compilatore che hai in mano porta con sé la libreria di oggi oltre al codice di oggi. L&rsquo;ultimo comando esegue l&rsquo;esempio. La riga <code>failed</code> compare quando il programma incontra un carattere che non è una cifra.
         </p>
         <p>
           Con lo stesso compilatore, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> esegue la dimostrazione di minidb, il database SQL scritto con Rebel, e stampa byte per byte quello che mostra <a href="/it/examples/rebel/minidb/">la sua pagina</a>. La prima esecuzione compila minidb e i pacchetti di Rebel che usa, quindi è la più lenta; le successive riusano <code>build/</code>.
@@ -237,7 +237,8 @@ function name_of(t: Token) -&gt; str
         <pre class="term"><code>$ git clone https://github.com/heroes-lang/heroes
 $ cd heroes
 $ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed
-$ ./heroes-seed build compiler/main.hero -o heroes
+$ ./heroes-seed build compiler/main.hero -o heroes-next
+$ ./heroes-next build compiler/main.hero -o heroes
 $ ./heroes run examples/gallery/03-fallible.hero
 read 42
 failed: not_a_digit (expected 0-9)
