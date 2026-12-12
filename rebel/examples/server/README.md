@@ -10,13 +10,30 @@ is this one's test too.
 
 Run with no words it is the loopback shape: server and client in one
 process, the client on a thread of its own sending two requests on one
-connection and printing each answer, then asking the program's stop
-(`os.ask_stop`), the server taking that connection on a thread of its own
-until the stop ends its accepts, so it prints the same on every run. Run as
-`serve <port>` it listens on 127.0.0.1 at that port, 0 for one the system
-chooses, until Ctrl-C or a request to end (SIGINT, SIGTERM), then lets every
-connection finish what it holds, says what it served, and returns from
-`main`, so the runtime's count of what was never freed is asked at its end.
+connection and printing each answer, then the long run below, then asking
+the program's stop (`os.ask_stop`), the server taking each connection on a
+thread of its own until the stop ends its accepts, so it prints the same on
+every run. Run as `serve <port>` it listens on 127.0.0.1 at that port, 0 for
+one the system chooses, until Ctrl-C or a request to end (SIGINT, SIGTERM),
+then lets every connection finish what it holds, says what it served, and
+returns from `main`, so the runtime's count of what was never freed is asked
+at its end.
+
+THE LONG RUN, the original's (task 1072; defect 3268, which found this
+program printing the shape before it). After its two printed requests the
+client opens `LONG_CONNECTIONS` connections more, one after another, sending
+`LONG_REQUESTS` requests on each and holding every answer to what `answer`
+gives, printing nothing unless one differs. The program reads how many
+blocks its values hold, `os.blocks_live`, before the client starts and again
+once every thread is joined, two moments when nothing else of the program
+runs, so the two readings are equal on every run where no request kept a
+block, Rebel's code serving and asking included; and the count's check at
+the end of `main` runs after the long run and not after a short one. The
+work between the two readings is one function, `long_run`, so that every
+value it makes is dropped at its return, before the second reading, and the
+client's thread and every connection's are joined inside it. Why so few
+connections and so many requests on each, and what the count does not see,
+is the original's opening comment.
 
 What Rebel does here that `examples/server/` writes for itself:
 
@@ -31,7 +48,8 @@ What Rebel does here that `examples/server/` writes for itself:
   its `net.hero` (the sockets, the number a connection crosses to a thread
   as, the deadline and the stop);
 - `threads.start` and `threads.wait` start and join a thread, every one
-  started owed its wait, in place of its own `extern "hero_os.h"` group;
+  started owed its wait, and `os.blocks_live` reads the blocks the
+  program's values hold, in place of its own `extern "hero_os.h"` group;
 - `net.parse_port` reads the port, in place of its `numbers.hero` (`atoi`);
   `strings.trim` trims an answer's body, in place of its `strings.hero`.
 
@@ -56,11 +74,11 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-1 folder, 2 files and 316 lines, this page aside; of them 1 module, `.hero` files, of 313 lines.
+1 folder, 2 files and 475 lines, this page aside; of them 1 module, `.hero` files, of 472 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 2 | 316 | 1 | 313 |
+| `./` | 2 | 475 | 1 | 472 |
 
 ---
 

@@ -40,6 +40,9 @@ extern "hero_os.h"
     # - `path`: the file, the link or the empty folder removed; nothing there
     #   is `HERO_OS_OK` too.
     function hero_fs_remove(path: cstr lent) -> i64
+    # The blocks of the heap the program's values hold, every thread's
+    # together (task 1072).
+    function hero_blocks_live() -> i64
     # A signal counted (panel 247's G), and its number from a name the same on
     # every platform (feature 2669).
     constant HERO_SIGNAL_HANGUP: i32
@@ -152,6 +155,11 @@ function fs_link(existing: str, name: str) -> i64
 function fs_symlink(target: str, name: str) -> i64
     return hero_fs_symlink(target: target.cstr(), name: name.cstr())
 
+# How many blocks of the heap the program's values hold at this moment, every
+# thread's together: the count the end of `main` asks to be 0.
+function blocks_live() -> i64
+    return hero_blocks_live()
+
 # 0 once each `sig` that comes is counted by the runtime's own handler and
 # does nothing else, or -1: for a fault's signal, SIGKILL, SIGSTOP, SIGINT and
 # SIGTERM (the platform layer's, `os/hero_stop`), a number no signal has, or
@@ -239,6 +247,12 @@ test "fs_mode, fs_set_mode, fs_link and fs_symlink: bits set and read back, a se
 
     if linked == HERO_OS_OK
         assert hero_fs_remove(path: (dir + "-l").cstr()) == HERO_OS_OK
+
+test "blocks_live: at or above 0, the same twice with nothing made between, and a text made one block more at least"
+    first = blocks_live()
+    assert first >= 0 && blocks_live() == first
+    made = "text " + first.to_str()
+    assert blocks_live() >= first + 1 && made.len() > 5
 
 test "signal_number: every name told apart, a number below 0 where the platform has none, and a name out of range"
     names = [
