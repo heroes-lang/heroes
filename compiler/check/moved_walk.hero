@@ -6,53 +6,37 @@
 # from it along that seam because the two are read for different questions,
 # what is decided and how. One knot: a statement holds expressions, an `if`
 # holds blocks, a block holds statements, so no module boundary passes
-# between them (`grammar_expr.hero`).
+# between them (`grammar_expr.hero`). What the walk carries is
+# `check/moved_state.hero`'s, and what a call of a function the program
+# marks `consumes` ends is `check/moved_mark.hero`'s (panel 271's R1).
 
 use ast
 use check/flow
 use check/moved_calls as calls
 use check/moved_errors as errors
+use check/moved_mark as mark
+use check/moved_state as ms
 use check/state
-use diag
+use check/table
 use resolved
 use source
 use token
 
-record Frame
-    base: flow.Flow
-    breaks: flow.Flow
-    continues: flow.Flow
-
-record Pass
-    base: flow.Flow
-    head: flow.Flow
-    # The end of the body met with every `continue`: what a turn leaves.
-    turned: flow.Flow
-    breaks: flow.Flow
-
-record Walk
-    flow: flow.Flow
-    frames: [Frame]
-    loud: bool
-    by_start: {i64: i64}
-    found: [diag.Diagnostic]
-    handed: {i64: bool}
-
-# One body, from an empty state, aloud: what it refuses.
-function run(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], body: ast.Block, by_start: {i64: i64}, handed: {i64: bool}) -> [diag.Diagnostic]
-    frames: [Frame] = []
-    found: [diag.Diagnostic] = []
-    w @= Walk(flow: flow.start(), frames: frames, loud: true, by_start: by_start, found: found, handed: handed)
+# One body, from an empty state, aloud: what it refuses, and what it ends of
+# each of `params` on every way out, which `check/moved_mark.hero` holds the
+# function's marks to.
+function run(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], body: ast.Block, params: [ast.Param], by_start: {i64: i64}, handed: {i64: bool}, types: table.Types, expr_types: [i64]) -> ms.Ran
+    w @= ms.fresh(by_start: by_start, handed: handed, types: types, expr_types: expr_types)
     block(@w, a, r, s, decls, body: body)
-    return w.found
+    return ms.Ran(found: w.found, ends: ms.param_ends(w, params))
 
 ## Statements
 
-function block(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], body: ast.Block)
+function block(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], body: ast.Block)
     for id in body.stmts
         statement(@w, a, r, s, decls, id: id)
 
-function statement(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function statement(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     match a.stmts[id].kind
         .bind b =>
             expr(@w, a, r, s, decls, id: b.value)
@@ -66,6 +50,7 @@ function statement(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source,
         .return_stmt rv =>
             if !rv.value.is_err()
                 expr(@w, a, r, s, decls, id: rv.value.must())
+            ms.way_out(@w)
             w.flow @ flow.unreachable()
         .assert_stmt v => expr(@w, a, r, s, decls, id: v.value)
         .expr_stmt v   => expr(@w, a, r, s, decls, id: v.value)
@@ -98,7 +83,7 @@ function statement(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source,
 # the entry met with that, aloud. Two turns reach the fixpoint because each
 # place's fate through the body is one of three monotone functions of its
 # fate at the head: always ended, always alive, or unchanged.
-function looped(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], cond: i64?, body: ast.Block, bound: token.Span?)
+function looped(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], cond: i64?, body: ast.Block, bound: token.Span?)
     loud = w.loud
     w.loud @ false
     once = pass(@w, a, r, s, decls, cond: cond, body: body, bound: bound)
@@ -107,7 +92,7 @@ function looped(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, de
     last = pass(@w, a, r, s, decls, cond: cond, body: body, bound: bound)
     w.flow @ flow.meet(base: last.base, one: last.head, two: last.breaks)
 
-function pass(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], cond: i64?, body: ast.Block, bound: token.Span?) -> Pass
+function pass(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], cond: i64?, body: ast.Block, bound: token.Span?) -> ms.Pass
     base = flow.split(w.flow)
     w.flow @ base
 
@@ -117,16 +102,16 @@ function pass(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decl
     if !bound.is_err()
         revive(@w, name: bound.must())
     head = w.flow
-    w.frames @ w.frames.push(Frame(base: base, breaks: flow.unreachable(), continues: flow.unreachable()))
+    w.frames @ w.frames.push(ms.Frame(base: base, breaks: flow.unreachable(), continues: flow.unreachable()))
     block(@w, a, r, s, decls, body: body)
     top = w.frames[w.frames.len() - 1]
     w.frames @ w.frames.slice(from: 0, to: w.frames.len() - 1)
     turned = flow.meet(base: base, one: w.flow, two: top.continues)
-    return Pass(base: base, head: head, turned: turned, breaks: top.breaks)
+    return ms.Pass(base: base, head: head, turned: turned, breaks: top.breaks)
 
 # A binding declared here holds a new value: on a loop's next turn, the one
 # it held before is gone.
-function revive(@w: Walk, name: token.Span)
+function revive(@w: ms.Walk, name: token.Span)
     local = w.by_start[name.start]
 
     if !local.is_err()
@@ -134,7 +119,7 @@ function revive(@w: Walk, name: token.Span)
         flow.written(@w.flow, path: one)
 
 # The left of `@`, or an `@` argument: whatever it names holds a new value.
-function write(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function write(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     indices(@w, a, r, s, decls, id: id)
     path = calls.place_of(a, r, s, id: id)
 
@@ -143,7 +128,7 @@ function write(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, dec
 
 ## Expressions
 
-function expr(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function expr(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     match a.exprs[id].kind
         .name | .field | .index => place_read(@w, a, r, s, decls, id: id)
         .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .null_ptr | .hole | .error | .field_name => return
@@ -172,13 +157,15 @@ function expr(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decl
             for e in en.entries
                 expr(@w, a, r, s, decls, id: e.key)
                 expr(@w, a, r, s, decls, id: e.value)
-        .try_expr t   => expr(@w, a, r, s, decls, id: t.value)
+        .try_expr t =>
+            expr(@w, a, r, s, decls, id: t.value)
+            ms.way_out(@w)
         .if_expr br   => branches(@w, a, r, s, decls, arms: br.branches, otherwise: br.otherwise)
         .match_expr m => matched(@w, a, r, s, decls, scrutinee: m.scrutinee, arms: m.arms)
 
 # A place rooted at a local is one read, however many fields and elements
 # deep; anything else is read part by part.
-function place_read(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function place_read(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     path = calls.place_of(a, r, s, id: id)
 
     if path.is_err()
@@ -187,7 +174,7 @@ function place_read(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source
     indices(@w, a, r, s, decls, id: id)
     refuse_if_dead(@w, a, s, id: id, path: path.must(), crossing: false)
 
-function parts(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function parts(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     match a.exprs[id].kind
         .field f =>
             match r.uses[f.base]
@@ -201,7 +188,7 @@ function parts(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, dec
         .try_expr | .if_expr | .match_expr                                                            => return
 
 # The index expressions inside a place are reads of their own.
-function indices(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function indices(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     match a.exprs[id].kind
         .field f => indices(@w, a, r, s, decls, id: f.base)
         .index i =>
@@ -211,7 +198,7 @@ function indices(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, d
         .field_name | .interp | .unary | .binary | .call | .method | .variant_case | .array | .map    => return
         .try_expr | .if_expr | .match_expr                                                            => return
 
-function refuse_if_dead(@w: Walk, a: ast.Ast, s: source.Source, id: i64, path: [str], crossing: bool)
+function refuse_if_dead(@w: ms.Walk, a: ast.Ast, s: source.Source, id: i64, path: [str], crossing: bool)
     if !w.loud
         return
     told = errors.refusal(w.flow, s, read: a.exprs[id].span, path: path, crossing: crossing)
@@ -219,7 +206,7 @@ function refuse_if_dead(@w: Walk, a: ast.Ast, s: source.Source, id: i64, path: [
     if !told.is_err()
         state.append_diagnostic(@w.found, told.must())
 
-function arguments(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], given: [ast.Arg])
+function arguments(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], given: [ast.Arg])
     for arg in given
         if arg.mutable
             write(@w, a, r, s, decls, id: arg.value)
@@ -228,19 +215,20 @@ function arguments(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source,
 
 ## Calls
 
-function call(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, callee: i64, given: [ast.Arg])
+function call(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, callee: i64, given: [ast.Arg])
     none: i64? = fail(code: "none", msg: "no receiver")
 
     match r.uses[callee]
-        .top t => named(@w, a, r, s, decls, at: t.at, receiver: none, given: given, span: a.exprs[id].span)
+        .top t => named(@w, a, r, s, decls, at: t.at, receiver: none, given: given, site: id)
         .local | .builtin | .module | .unresolved =>
             expr(@w, a, r, s, decls, id: callee)
             arguments(@w, a, r, s, decls, given: given)
+            mark.through_a_value(@w.flow, a, r, s, w.types, w.expr_types, callee: callee, given: given, site: id)
 
 # UFCS: the receiver is the first argument (§4.11), unless it is a module; a
 # thread's or a mailbox's operation is the language's, chosen by the receiver's
 # type, even where the program declares a function of its name.
-function method(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, receiver: i64, given: [ast.Arg])
+function method(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, receiver: i64, given: [ast.Arg])
     qualified = match r.uses[receiver]
         .module                                => true
         .local | .top | .builtin | .unresolved => false
@@ -252,7 +240,7 @@ function method(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, de
             if calls.is_operation(w.handed, at: id)
                 dotted(@w, a, r, s, decls, id: id, receiver: receiver, given: given)
             else
-                named(@w, a, r, s, decls, at: t.at, receiver: first, given: given, span: a.exprs[id].span)
+                named(@w, a, r, s, decls, at: t.at, receiver: first, given: given, site: id)
         .local | .builtin | .module | .unresolved =>
             if qualified
                 arguments(@w, a, r, s, decls, given: given)
@@ -262,15 +250,16 @@ function method(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, de
 # A dotted call on a value: the receiver read, the arguments, then what a
 # thread's `wait` ends (`calls.after_operation`, chosen by the receiver's
 # type).
-function dotted(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, receiver: i64, given: [ast.Arg])
+function dotted(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, receiver: i64, given: [ast.Arg])
     expr(@w, a, r, s, decls, id: receiver)
     arguments(@w, a, r, s, decls, given: given)
     calls.after_operation(@w.flow, a, r, s, w.handed, at: id, receiver: receiver)
 
-# A call to a declaration. Reads first, against the state before the call;
-# then what the call ends and keeps; then the `@` arguments, which hold
-# whatever the callee left in them.
-function named(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64, receiver: i64?, given: [ast.Arg], span: token.Span)
+# A call to a declaration, `site` the call. Reads first, against the state
+# before the call; then what the call ends and keeps; then the `@` arguments,
+# which hold whatever the callee left in them, and last what a `consumes` on
+# a function of the program's own ends of them.
+function named(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64, receiver: i64?, given: [ast.Arg], site: i64)
     handed = calls.all_arguments(receiver, given: given)
 
     match decls[at].kind
@@ -284,15 +273,27 @@ function named(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, dec
                     expr(@w, a, r, s, decls, id: arg.value)
 
             if fd.value.is_extern
-                calls.ends(@w.flow, a, r, s, fd: fd.value, handed: handed, callee: decls[at].name, span: span)
+                calls.ends(
+                    @w.flow,
+                    a,
+                    r,
+                    s,
+                    fd: fd.value,
+                    handed: handed,
+                    callee: decls[at].name,
+                    span: a.exprs[site].span
+                )
 
             for arg in handed
                 if arg.mutable
                     write(@w, a, r, s, decls, id: arg.value)
+
+            if !fd.value.is_extern
+                mark.by_name(@w.flow, a, r, s, decls, at: at, handed: handed, site: site)
         .constant_decl | .record_decl | .variant_decl | .test_decl => arguments(@w, a, r, s, decls, given: handed)
 
 # An argument crossing into C, whole: a dead part of it is a dead crossing.
-function crossed(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
+function crossed(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64)
     path = calls.place_of(a, r, s, id: id)
 
     if path.is_err()
@@ -303,7 +304,7 @@ function crossed(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, d
 
 ## Where control splits
 
-function branches(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], arms: [ast.Branch], otherwise: ast.Block?)
+function branches(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], arms: [ast.Branch], otherwise: ast.Block?)
     base = flow.split(w.flow)
     w.flow @ base
     out: flow.Flow @= flow.unreachable()
@@ -319,7 +320,7 @@ function branches(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, 
         block(@w, a, r, s, decls, body: otherwise.must())
     w.flow @ flow.meet(base: base, one: out, two: w.flow)
 
-function matched(@w: Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], scrutinee: i64, arms: [ast.Arm])
+function matched(@w: ms.Walk, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], scrutinee: i64, arms: [ast.Arm])
     expr(@w, a, r, s, decls, id: scrutinee)
     base = flow.split(w.flow)
     out: flow.Flow @= flow.unreachable()

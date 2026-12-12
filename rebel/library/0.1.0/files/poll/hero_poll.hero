@@ -228,7 +228,7 @@ function wait(set: Set, limit_ns: i64, @events: [i64], n: u64) -> i64
 #
 # - `set`: the set ended and given back; every stream and socket in it is let
 #   go and none closed.
-function close(@set: Set) -> i64
+function close(@set: Set consumes) -> i64
     return hero_poll_close(set)
 
 # The kind of the last call's failure on this thread.

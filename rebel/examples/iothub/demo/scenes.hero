@@ -1,14 +1,28 @@
 # The demo's scenes: each device speaks, and what the hub made of it is
 # printed as its observers saw it, the dashboard first, then the brokers'
-# subscribers in a fixed order. Each scene knows how many lines the feed
-# owes it, so it reads exactly those, and a line that does not come ends
-# the demo with a failure rather than a transcript out of step.
+# subscribers in a fixed order; and the operator's log reads the hub's event
+# stream, stops, and comes back for what it missed. Each scene knows how
+# many lines the feed owes it, so it reads exactly those, and a line that
+# does not come ends the demo with a failure rather than a transcript out
+# of step.
 
 use <rebel>/time
 
 use demo/devices
 use demo/observers
 use demo/world
+use feed/follow
+
+# The messages the scenes before the operator's log made the hub tell, every
+# reading and every event the dashboard printed: the hub numbers them 1 to
+# 14 on its event stream.
+constant BEFORE_THE_LOG: i64
+    14
+
+# The messages the AMQP broker's restart made the hub tell, the seven lines
+# the dashboard printed in it.
+constant IN_THE_RESTART: i64
+    7
 
 # A device's moment, on the morning of the demo, as text read back as an
 # instant. Each device measures two seconds before the hub receives, and
@@ -167,4 +181,56 @@ function restart(w: world.World lent, @f: devices.Fleet, @o: observers.Observers
     devices.press_says(@f, payload: calm)?
     dashboard(@o, n: 1)?
     historian(@o)?
+    return ok()
+
+# The operator's log, a follower of the hub's event stream: it asks for every
+# message the hub keeps, reads the ones the scenes before made, and closes,
+# keeping the number of the last, as a log that stops for the night does.
+#
+# - `w`: the world.
+# - `o`: the observers.
+#
+# Answers the number kept. Fails as the log's reads fail.
+function operator_log(w: world.World lent, @o: observers.Observers) -> str?
+    print("")
+    print("== the operator's log, an event stream ==")
+    print("the operator's log opens /events?after=0, asking for every message the hub keeps")
+    observers.open_log(@o, w: w, after: "0")?
+    readings @= 0
+    first @= ""
+
+    for i in range(from: 0, to: BEFORE_THE_LOG)
+        e = observers.log_reads(@o)?
+
+        if i == 0
+            first @ e.id
+
+        if e.name == "reading"
+            readings @ readings + 1
+
+    kept = observers.close_log(@o)
+    print(
+        f"the operator's log reads {BEFORE_THE_LOG} messages, {readings} readings and {BEFORE_THE_LOG - readings} events, numbered {first} to {kept}"
+    )
+    print(f"the operator's log closes, keeping {kept}, the number of the last it read")
+    return ok(kept)
+
+# The operator's log comes back after the broker's restart, asking for what
+# came after the number it kept, and is told the messages it missed, each
+# with its number; it then follows the stream until the demo ends.
+#
+# - `w`: the world.
+# - `o`: the observers.
+# - `kept`: the number the log kept.
+#
+# Fails as the log's reads fail, and `invalid` where a message is no feed's.
+function log_comes_back(w: world.World lent, @o: observers.Observers, kept: str) -> ()?
+    print("")
+    print("== the operator's log comes back ==")
+    print(f"the operator's log opens /events?after={kept} and is told the {IN_THE_RESTART} messages it missed")
+    observers.open_log(@o, w: w, after: kept)?
+
+    for _ in range(from: 0, to: IN_THE_RESTART)
+        print(f"operator's log: {follow.line_of(observers.log_reads(@o)?)?}")
+
     return ok()

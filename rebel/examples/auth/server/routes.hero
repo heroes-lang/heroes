@@ -18,6 +18,7 @@ use <rebel>/web/chain
 use api/accounts_api
 use api/factors_api
 use api/oauth_api
+use api/saml_api
 use api/service_api
 use core/clock
 use server/answers
@@ -65,6 +66,9 @@ function bind(@st: state.State, logged: bool) -> ()?
     chain.on(@rt, @st.answers, method: post, pattern: "/service/token", name: "service_token", answer: service_api.service_token)?
     chain.on(@rt, @st.answers, method: post, pattern: "/admin/import", name: "import", answer: service_api.import_now)?
     chain.on(@rt, @st.answers, method: get, pattern: "/admin/users", name: "users", answer: service_api.list_users)?
+    chain.on(@rt, @st.answers, method: get, pattern: "/saml/login", name: "saml_login", answer: saml_api.login)?
+    chain.on(@rt, @st.answers, method: post, pattern: "/saml/acs", name: "saml_acs", answer: saml_api.acs)?
+    chain.on(@rt, @st.answers, method: get, pattern: "/saml/metadata", name: "saml_metadata", answer: saml_api.metadata)?
 
     for route in SIGNED_IN_ROUTES
         chain.add_route_step(@rt, @st.steps, route: route, name: "signed_in", step: signed_in)?

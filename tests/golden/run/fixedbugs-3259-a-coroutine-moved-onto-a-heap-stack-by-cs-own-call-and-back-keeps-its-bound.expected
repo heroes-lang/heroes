@@ -1,0 +1,3 @@
+a coroutine moved onto a heap stack by C's own call and back, a callback 200 deep: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

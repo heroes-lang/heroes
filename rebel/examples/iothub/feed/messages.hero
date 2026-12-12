@@ -1,9 +1,9 @@
-# What the hub's WebSocket feed carries, one JSON text a message: every
-# reading as the hub re-publishes it, and every event a person watching the
-# hub needs to see (a payload refused, a device nobody registered, a rule
-# that sent a reading, a broker lost and made again, a publish held for it).
-# A dashboard reads the feed with `message_of`; the hub writes it with
-# `message_text`.
+# What the hub's WebSocket feed and its event stream carry, one JSON text a
+# message: every reading as the hub re-publishes it, and every event a person
+# watching the hub needs to see (a payload refused, a device nobody
+# registered, a rule that sent a reading, a broker lost and made again, a
+# publish held for it). A dashboard or a follower reads one with
+# `message_of`; the hub writes it with `message_text`.
 #
 #     {"kind": "reading", "reading": {"device": "fridge-07", ...}}
 #     {"kind": "event", "topic": "amqp", "text": "lost: 320 ..."}
@@ -46,6 +46,17 @@ function message_text(m: Message) -> str
     # failure of `json.format`, a NaN or an infinity, cannot come.
     return json.format(message_json(m)).default("{}")
 
+# The kind `m` is told under: `reading` or `event`, its JSON's `kind`, and
+# the name of the event the hub's event stream carries it in, so a follower
+# that listens for one kind alone (`addEventListener("event", ...)`) is sent
+# nothing else.
+#
+# - `m`: the message.
+function kind_of(m: Message) -> str
+    return match m
+        .reading _ => "reading"
+        .event _   => "event"
+
 # The message `text` holds.
 #
 # - `text`: a feed's text, as `message_text` writes it.
@@ -77,3 +88,8 @@ test "message_text, message_of: an event written and read back, and texts that a
     assert message_of("{\"kind\": \"chat\"}").is_err()
     assert message_of("nope").is_err()
     assert message_of("{\"kind\": \"reading\"}").is_err()
+
+test "kind_of: a reading's kind and an event's, as their JSON names them"
+    m: Message = .event(topic: "amqp", text: "lost")
+    assert kind_of(m) == "event"
+    assert kind_of(message_of("{\"kind\": \"event\", \"topic\": \"t\", \"text\": \"x\"}").must()) == "event"

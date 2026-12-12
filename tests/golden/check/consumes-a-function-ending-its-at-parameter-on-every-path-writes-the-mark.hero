@@ -1,0 +1,59 @@
+# A FUNCTION THAT ENDS ITS `@` PARAMETER ON EVERY PATH WRITES `consumes`
+# (panel 271's R1, task 2298, 2026-12-11). Its caller's read after the call
+# is decided from the signature, so a signature that hides the end leaves
+# that read to the run: the missing mark is refused, at the parameter, with
+# the certain fix that writes it after the type. Each function below ends
+# `n` on every way out, through the fall off the end, through a `return`,
+# and through a helper that is itself marked.
+#
+# The shapes beside them owe nothing and are accepted: an end on one branch
+# only, a parameter the body gives a new value before it returns, and a
+# parameter without `@`, which a call cannot end for its caller.
+extern "consumes-a-function-ending-its-at-parameter-on-every-path-writes-the-mark.h"
+    record Node tag node
+    function node_new() -> Node acquires node_free
+    function node_free(n: Node consumes)
+    function node_peek(n: Node) -> i64
+
+# The fall off the end.
+function finish(@n: Node)  #~ consumes_unwritten
+    node_free(n: n)
+
+# A `return` and the fall off the end, both after the end.
+function finish_early(@n: Node, c: bool)  #~ consumes_unwritten
+    if c
+        node_free(n: n)
+        return
+    node_free(n: n)
+
+function finish_marked(@n: Node consumes)
+    node_free(n: n)
+
+# A marked helper ends it, so this one does too.
+function finish_through(@n: Node)  #~ consumes_unwritten
+    finish_marked(@n)
+
+# One branch: the other way out leaves `n` alive.
+function maybe(@n: Node, c: bool)
+    if c
+        node_free(n: n)
+
+# A new value before the way out.
+function renew(@n: Node)
+    node_free(n: n)
+    n @ node_new()
+
+# No `@`: the caller's value is not this function's to end.
+function peek(n: Node) -> i64
+    return node_peek(n: n)
+
+function main()
+    a: Node @= node_new()
+    maybe(@a, c: false)
+    renew(@a)
+    print(peek(n: a))
+    finish(@a)
+    b: Node @= node_new()
+    finish_early(@b, c: true)
+    c: Node @= node_new()
+    finish_through(@c)

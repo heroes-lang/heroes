@@ -143,7 +143,7 @@
       }
     },
     "declaration": {
-      "comment": "`function dist2(…)` / `record Point` — the kind opens the line, the name follows (panel 018). Since 2026-10-12 the kind is painted here, before #keyword reaches it, and the name by its kind: a function, a type, a constant. The `extern` prefix this rule allowed is gone: an `extern` line opens a group and its members are indented declarations (spec § 13). Since panel 217 (M-readonly-lend) a function's line runs to its end here, so `lent` after a parameter's type, the next character a `,` or a `)`, is painted the contextual word the parser reads there; a parameter named `lent` is followed by `:` and stays a name.",
+      "comment": "`function dist2(…)` / `record Point` — the kind opens the line, the name follows (panel 018). Since 2026-10-12 the kind is painted here, before #keyword reaches it, and the name by its kind: a function, a type, a constant. The `extern` prefix this rule allowed is gone: an `extern` line opens a group and its members are indented declarations (spec § 13). Since panel 217 (M-readonly-lend) a function's line runs to its end here, so `lent` after a parameter's type, the next character a `,` or a `)`, is painted the contextual word the parser reads there, and so is `consumes` since panel 271's R1, `@s: Slot consumes`; a parameter named `lent` or `consumes` is followed by `:` and stays a name.",
       "patterns": [
         {
           "begin": "^\\s*(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
@@ -153,7 +153,7 @@
           },
           "end": "$",
           "patterns": [
-            { "match": "\\b(lent)\\b(?=\\s*[,)])", "name": "keyword.other.contextual.hero" },
+            { "match": "\\b(lent|consumes)\\b(?=\\s*[,)])", "name": "keyword.other.contextual.hero" },
             { "include": "$self" }
           ]
         },
@@ -186,8 +186,8 @@
       }
     },
     "lent-position": {
-      "comment": "spec § 3's `TypeArg` (panel 261): `lent` after a function type's position, `(function(App lent) -> i64)`, wherever a type stands, a binding's, a field's or a list's as well as a signature's. Painted where the parser reads it, after a type's last character and one space and before the position's `,` or `)`; two words side by side are no expression, so a name `lent` in one is never painted.",
-      "match": "(?<=[A-Za-z0-9_\\])?] )\\b(lent)\\b(?=\\s*[,)])",
+      "comment": "spec § 3's `TypeArg` (panel 261): `lent` after a function type's position, `(function(App lent) -> i64)`, and since panel 271's R1 `consumes` after an `@` one, `(function(@App consumes) -> ())`, wherever a type stands, a binding's, a field's or a list's as well as a signature's. Painted where the parser reads it, after a type's last character and one space and before the position's `,` or `)`; two words side by side are no expression, so a name `lent` or `consumes` in one is never painted.",
+      "match": "(?<=[A-Za-z0-9_\\])?] )\\b(lent|consumes)\\b(?=\\s*[,)])",
       "captures": {
         "1": { "name": "keyword.other.contextual.hero" }
       }

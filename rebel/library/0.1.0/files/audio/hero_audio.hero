@@ -211,7 +211,7 @@ function bell_socket(s: Stream) -> hero_net.Socket
 #
 # - `s`: the stream ended and given back, its bell with it; a wait another
 #   thread is in on it answers `HERO_AUDIO_NOT_OPEN`.
-function close(@s: Stream) -> i64
+function close(@s: Stream consumes) -> i64
     return hero_audio_close(s)
 
 # 1 where this program may record, or -1.

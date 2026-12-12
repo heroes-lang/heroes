@@ -2,6 +2,8 @@
 # `fixedbugs-2258-eq-on-a-handle-given-back-names-its-place`, `!=`.
 # Symptom and cause the same: no place under the stop. The `!=` hands its
 # place as the `==` does.
+# Panel 271's R1 (2026-12-11) moved the helper's body into `end_if`, which
+# ends `x` on one path only, so the read after `closed(@a)` is still the run's.
 
 extern "fixedbugs-2258-slots.h"
     record Outer tag outer
@@ -9,10 +11,18 @@ extern "fixedbugs-2258-slots.h"
     function release(o: Outer consumes)
 
 function closed(@x: Outer)
-    release(o: x)
+    end_if(@x, really: true)
 
 function main()
     a: Outer @= make_at(i: 0)
     kept = a
     closed(@a)
     print("kept != a: ", kept != a)
+
+# Ends `x` only where `really` holds, so no path of `closed` is sure to end it
+# and its signature carries no `consumes`: the read after the call is the
+# run's to stop (panel 271's R1 refuses a helper that ends its `@` parameter
+# on every path unmarked, and a read after a marked one).
+function end_if(@x: Outer, really: bool)
+    if really
+        release(o: x)

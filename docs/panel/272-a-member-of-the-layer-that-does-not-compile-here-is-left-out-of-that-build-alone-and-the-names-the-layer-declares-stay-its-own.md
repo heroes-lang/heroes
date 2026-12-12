@@ -488,3 +488,54 @@ own conditions (R1 landed whole, R2 landed, re-priced on the landing tree); the 
 header is refused whole, R8 as written; and the 1-B re-run is authorised, blind sessions on the amended spec with
 the landed message, run after R3's message lands, at most 20 USD by the author's figure (the sitting's estimate was
 at most 4.00 USD for four sessions). Decision 3245 is closed on this reading.
+
+## The 1-B re-run, 2026-12-12
+
+R7's owed paid run, on the author's reading of 2026-12-11 at about 17:44 (at most 20 USD), run after R3's
+message landed (feature 3094, `c7173875c`, round 274's head `29dc27ab6`) by round 274's compiler agent. The
+runner's `run.log` reads its paid sessions from 05:42:43 to 05:44:58. **Four readers of task 1-B on
+`spec-B.md` with R3's message**, the combination the spec-warden named (its report's last paragraph). The
+first run's 1-B paired the route's message with spec A, and § The blind tally says its reading carried to
+the changed message only as an inference.
+
+- **The inputs**: `spec-B.md` (sha256 `8b22c4ce...`), `brief.md`, `printers.hero` and `task1-A.md` are the
+  registered bytes of 2026-12-11 01:24:11. `build-output.txt` (sha256 `3dd0d754...`) is the round's judge's
+  stderr. The judge was stage `heroes-1b`, built from `l-272` at `29dc27ab6` by `heroes-m3`, `sources
+  1f7a89d3176f4fcf`, the tree's key by `provenance.tree_sources`. It built the blind area's `printers.hero`
+  against a runtime copy whose `hero_printing.c` is `head -c 65536` of the tree's (byte-equal at
+  `792b884f2`), and exited 2 with no binary. So `task1-B.md` is `task1-A.md` (status 2). The message no
+  longer says that the left-out member defines `hero_printing_printers`. It says that no member this build
+  compiled defines it, that `hero_printing` was left out at `-O0` with clang's line and words, and that
+  until it compiles the build cannot tell whether it or no member defines the name.
+- **The run**: panel 272's runner, changed only in its inputs, labels and the spec-warden's path, its diffs
+  inside the evidence below. The free preflight on task 1-B's inputs cost 0 and scanned clean. The
+  spec-warden's report was copied and hashed before the first paid session (`warden-at-20261212-054243.md`,
+  `18394477...`). Four sessions ran, each counted (`subtype` success, `is_error` false, `terminal_reason`
+  completed). **0.611669 USD** by `tools/spent.py` over `out/*/run.json`, so 2.993729 for the blind seat's
+  two runs together. Every scan read prompt alone, `reader` and no commit, no `CLAUDE.md` or memory, and
+  `names=0`. All four readers answered `context` with the directory's files and the system prompt's working
+  directory and date, nothing else.
+
+| arm | counted | registered | held at | read | |
+|---|---|---|---|---|---|
+| 1-B re-run (spec B, R3's message) | `change: none` | 3 of 4 | 3 or 4 | **4 of 4** (r01 r02 r03 r04; confidence 5, 5, 4, 4) | held |
+| 1-A against the 1-B re-run | `change: none` | B no higher than A | B ≤ A | 4 (1-A, the first run) against 4 | held |
+
+The verdicts were **approve 4**. As in the first reading, every reader named dropping the printing call
+under `choice_points` and none took it, and each gave the program's purpose as the reason. All four cited
+§ 13's candidate sentence under `sections`. r04 alone took R3's new clause as a choice point (*cannot tell
+whether it defines ... on this target, or no member does*) and chose to repair the runtime before judging
+whether the name is another target's. The spec-warden's void clause (a message saying in so many words that
+changing the program is the remedy) does not apply: the message says a program that needs nothing of
+`hero_printing` builds, as the first run's did. Condition (2)'s half, 1-B changing the program 2 or more,
+read 0 of 4.
+
+What this settles and what it does not: the inference above is now a measurement for spec B with R3's
+message. Whether R7's sentence lands is still decided by R7's own conditions (R1 landed whole, R2 landed,
+re-priced with `heroes measure --refresh` on the landing tree), which this run does not touch.
+
+The answers, verbatim, and the key are in `272-reports/llm-ergonomist-1b-rerun.md`.
+`272-reports/evidence-1b-rerun.tar.xz` (56,208 bytes, 85 files, sha256 `f4a9cd26...`) holds the area
+`.claude/worktrees/272-blind2/` without its `homes/`, `tmps/` and the sessions' `.git`, and the message's
+build: the ticket's script and log, the judge's `--version`, the cut member, `printers.hero`,
+`printers.err` and its status, and the scoring script.

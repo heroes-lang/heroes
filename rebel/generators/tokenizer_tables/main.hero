@@ -10,7 +10,11 @@
 # are the ones tiktoken 0.14.0 expects of them), and tiktoken 0.14.0's
 # `tiktoken_ext/openai_public.py` and `tiktoken/model.py`, from its tag at
 # `TIKTOKEN_URL`. The licence the tables carry is tiktoken's, read from
-# `vendor/tokenizers/LICENSE-tiktoken`. Run from the repository's root:
+# `vendor/tokenizers/LICENSE-tiktoken`, and so does `cases`, the tokens
+# tiktoken made of texts written for its tests: this program writes its
+# opening comment and the licence and keeps the rest as the tree holds it,
+# since a one-off program made its data (defect 3282). Run from the
+# repository's root:
 #
 #     heroes run rebel/generators/tokenizer_tables/main.hero -- write <folder>
 #     heroes run rebel/generators/tokenizer_tables/main.hero -- check <folder>
@@ -91,7 +95,14 @@ function special_constants(encoding: encodings.Encoding lent) -> [str]?
         numbers @ numbers.push(one.number)
 
     return ok(
-        [tablekit.strings_constant(comment: ["# The text of each special token, in the order of its number."], name: "SPECIAL_TEXTS", items: texts)?, tablekit.numbers_constant(comment: ["# The number of each special token, the same order as `SPECIAL_TEXTS`."], name: "SPECIAL_TOKENS", items: numbers)]
+        [
+            tablekit.strings_constant(comment: ["# The text of each special token, in the order of its number."], name: "SPECIAL_TEXTS", items: texts)?
+            tablekit.numbers_constant(
+                comment: ["# The number of each special token, the same order as `SPECIAL_TEXTS`."],
+                name: "SPECIAL_TOKENS",
+                items: numbers
+            )
+        ]
     )
 
 # The text of the table of the encoding `name`.
@@ -167,11 +178,14 @@ function harmony_text(encoding: encodings.Encoding lent, licence: [str]) -> str?
 
 # The text of `models`, from `model.py`'s two tables.
 #
+# - `source`: the whole of `model.py`.
+# - `licence`: the licence's lines.
+#
 # Fails as reading the tables and writing a literal fail.
-function models_text(source: str) -> str?
+function models_text(source: str, licence: [str]) -> str?
     whole = model_table.entries(text: source, name: "MODEL_TO_ENCODING")?
     starts = model_table.entries(text: source, name: "MODEL_PREFIX_TO_ENCODING")?
-    head = [
+    head: [str] @= [
         "# Which encoding each of OpenAI's models reads, by its whole name or by the"
         "# start of it, as tiktoken 0.14.0 answers `encoding_name_for_model`: a"
         "# whole name first, then the first start, in this order, that the name"
@@ -183,9 +197,56 @@ function models_text(source: str) -> str?
         f"# fetched {FETCHED}), and wrote this module whole; its `check` command"
         "# says whether this module is still what it writes."
     ]
+
+    for line in licence
+        head @ head.push(line)
+
     return ok(
         [head.join("\n"), tablekit.strings_constant(comment: ["# The whole names."], name: "MODELS", items: names_of(whole))?, tablekit.strings_constant(comment: ["# The encoding of each whole name, the same order as `MODELS`."], name: "MODEL_ENCODINGS", items: encodings_of(whole))?, tablekit.strings_constant(comment: ["# The starts of names, in the order they are tried."], name: "PREFIXES", items: names_of(starts))?, tablekit.strings_constant(comment: ["# The encoding of each start, the same order as `PREFIXES`."], name: "PREFIX_ENCODINGS", items: encodings_of(starts))?].join("\n\n") + "\n"
     )
+
+# The opening comment of `cases`, up to the licence.
+function cases_head() -> [str]
+    return [
+        "# Texts of many scripts and shapes, and the tokens tiktoken 0.14.0 makes of"
+        "# each with `encode_ordinary` in `o200k_base` and in `cl100k_base`, the"
+        "# expected values of `tokenizer/tables`' tests. Nothing here is edited by"
+        "# hand: a one-off program, `gen_texts.py`, which is not in the tree"
+        "# (defect 2639), wrote the 64 fragments it holds, then 140 seeded mixtures of"
+        "# them with white space between, asked tiktoken, and wrote this module whole"
+        "# on 2026-11-18. Scripts: Latin, Cyrillic, Greek, Armenian, Georgian, Hebrew,"
+        "# Arabic, Devanagari, Tamil, Thai, Ethiopic, Tibetan, Myanmar, Han, Kana,"
+        "# Hangul; emoji with modifiers and joiners, marks, digits of four scripts,"
+        "# every kind of white space, code, runs of one character."
+        "#"
+        "# Since 2026-12-12 the Heroes program `rebel/generators/tokenizer_tables/`"
+        "# writes this opening comment and the licence after it, and keeps the rest"
+        "# of the module as it stands, whose data it does not make; its `check`"
+        "# command says whether this comment is still what it writes (defect 3282)."
+    ]
+
+# The text of `cases`: `cases_head`, the licence, and the module `present`
+# holds after its opening comment, unchanged.
+#
+# - `present`: the whole of `cases.hero` as the tree holds it.
+# - `licence`: the licence's lines.
+#
+# Fails `invalid` where `present` opens with no comment that a blank line
+# ends.
+function cases_text(present: str, licence: [str]) -> str?
+    if !strings.has_prefix(s: present, prefix: "# ")
+        return fail(code: "invalid", msg: "cases.hero does not open with a comment")
+
+    rest = match strings.index_of(s: present, substr: "\n\n")
+        .ok at => present.slice(from: at + 2, to: present.len())
+        .err _ => return fail(code: "invalid", msg: "no blank line ends cases.hero's opening comment")
+
+    head: [str] @= cases_head()
+
+    for line in licence
+        head @ head.push(line)
+
+    return ok(head.join("\n") + "\n\n" + rest)
 
 function names_of(entries: [model_table.Entry] lent) -> [str]
     out: [str] @= []
@@ -203,8 +264,8 @@ function encodings_of(entries: [model_table.Entry] lent) -> [str]
 
     return out
 
-# Does what `command` asks with every table, reading the files in `folder`,
-# and answers the worst code it reached.
+# Does what `command` asks with every table, reading the files in `folder`
+# and `cases.hero` in the tree, and answers the worst code it reached.
 #
 # - `command`: `write` or `check`.
 # - `folder`: the folder holding the four files.
@@ -220,13 +281,18 @@ function run(command: str, folder: str) -> i64?
     encodings.held(o200k, name: "o200k_base", source: public)?
     encodings.held(harmony, name: "o200k_harmony", source: public)?
     licence = licence_lines()?
-    models = models_text(tablekit.pinned_text(path: folder + "/model.py", sha256: MODEL_SHA256)?)?
+    models = models_text(tablekit.pinned_text(path: folder + "/model.py", sha256: MODEL_SHA256)?, licence: licence)?
+    cases = cases_text(present: read_file(TABLES + "cases.hero")?, licence: licence)?
     harmony_table = harmony_text(harmony, licence: licence)?
     cl100k_tokens = ranks.read_ranks(tablekit.pinned_text(path: folder + "/cl100k_base.tiktoken", sha256: CL100K_SHA256)?)?
     cl100k_table = encoding_text(name: "cl100k_base", tokens: cl100k_tokens, encoding: cl100k, sha256: CL100K_SHA256, licence: licence)?
     o200k_tokens = ranks.read_ranks(tablekit.pinned_text(path: folder + "/o200k_base.tiktoken", sha256: O200K_SHA256)?)?
     o200k_table = encoding_text(name: "o200k_base", tokens: o200k_tokens, encoding: o200k, sha256: O200K_SHA256, licence: licence)?
     code @= tablekit.settle(command: command, path: TABLES + "models.hero", text: models)?
+    code @ tablekit.worst(
+        a: code,
+        b: tablekit.settle(command: command, path: TABLES + "cases.hero", text: cases)?
+    )
     code @ tablekit.worst(
         a: code,
         b: tablekit.settle(command: command, path: TABLES + "o200k_harmony.hero", text: harmony_table)?
@@ -259,3 +325,17 @@ function main()
         .err e =>
             print("error: ", e.code, ": ", e.msg)
             exit(code: 2)
+
+## Tests
+
+test "cases_text: the head and the licence, then the module after its opening comment unchanged, and the same again from its own output"
+    present = "# Old words.\n# More.\n\n# The texts.\nconstant TEXTS: [str]\n    [\"a\"]\n"
+    once = cases_text(present: present, licence: ["#", "# MIT License"]).must()
+    head = cases_head()
+    assert strings.has_prefix(s: once, prefix: head.join("\n") + "\n#\n# MIT License\n\n# The texts.\n")
+    assert strings.has_suffix(s: once, suffix: "\n\n# The texts.\nconstant TEXTS: [str]\n    [\"a\"]\n")
+    assert cases_text(present: once, licence: ["#", "# MIT License"]).must() == once
+
+test "cases_text: a module that opens with no comment, and one whose comment no blank line ends"
+    assert cases_text(present: "constant A: i64\n    1\n", licence: []).is_err()
+    assert cases_text(present: "# Only a comment.\n", licence: []).is_err()

@@ -1,11 +1,12 @@
 # The hub's settings, read from one JSON file: where it serves its feed and
 # metrics, where its registry and `.proto` files are, the three brokers it
 # bridges (each optional), the serial ports of its gateway, where every
-# reading is re-published, the routing rules, and how a lost broker is
-# tried again. A path in the file is read from the file's own folder, so a
-# hub's folder can be moved whole.
+# reading is re-published, the routing rules, how a lost broker is tried
+# again, and whether the hub makes itself known on the local network by
+# mDNS (optional). A path in the file is read from the file's own folder, so
+# a hub's folder can be moved whole.
 #
-#     {"name": "iothub", "listen": "127.0.0.1:8088",
+#     {"name": "iothub", "listen": "0.0.0.0:8088",
 #      "registry": "devices.json", "schemas": ["plant.proto"],
 #      "mqtt": {"url": "mqtt://127.0.0.1:1883", "client_id": "iothub",
 #               "filters": ["devices/+/up"]},
@@ -18,7 +19,8 @@
 #      "rules": [{"name": "cold-chain", "from": "mqtt:devices/+/up",
 #                 "when": "temperature > 8",
 #                 "to": "amqp:alerts/coldchain.{device}"}],
-#      "retry": {"first_ms": 250, "multiplier": 2, "longest_ms": 30000}}
+#      "retry": {"first_ms": 250, "multiplier": 2, "longest_ms": 30000},
+#      "announce": {"instance": "plant hub", "interfaces": ["en0"]}}
 #
 # Two settings exist for a run that must repeat itself, a demo or a test:
 # `clock`, an RFC 3339 moment from which the hub's clock steps one second a
@@ -90,6 +92,22 @@ record RetrySettings
     # where the chance is the system's.
     seed: i64?
 
+# How the hub makes itself known on the local network (`hub/announce`). It
+# announces the address it listens on, or, where it listens on every one
+# (`0.0.0.0` or `::`), those of the interfaces it is announced on; a hub that
+# listens on the loopback is announced on the loopback alone, since every
+# other host that heard it would be sent to its own machine.
+record AnnounceSettings
+    # The instance's name as people read it, 1 to 63 bytes: the hub's name
+    # where the section names none.
+    instance: str
+    # The host's name under `local.`, `plant-hub.local.`; "" for the
+    # machine's own.
+    host: str
+    # The interfaces it is announced on, by their names; none for every one
+    # that is up and carries multicast, the loopback aside.
+    interfaces: [str]
+
 # The hub's settings.
 record Settings
     # The hub's name, which its connections give the brokers.
@@ -118,6 +136,9 @@ record Settings
     # Where a stepped clock starts; fails `not_found` where the hub reads the
     # wall clock.
     clock: time.Instant?
+    # How the hub makes itself known on the local network; fails `not_found`
+    # where it does not.
+    announce: AnnounceSettings?
 
 # The member `key` of `v`, failing `not_found` where it is absent.
 #
@@ -200,7 +221,11 @@ function mqtt_of(v: json.Value) -> MqttSettings?
         return fail(code: INVALID, msg: "the mqtt section has no url")
 
     return ok(
-        MqttSettings(url: url, client_id: text_of(v, key: "client_id", otherwise: "iothub")?, filters: texts_of(v, key: "filters")?)
+        MqttSettings(
+            url: url,
+            client_id: text_of(v, key: "client_id", otherwise: "iothub")?,
+            filters: texts_of(v, key: "filters")?
+        )
     )
 
 # The AMQP section `v`.
@@ -223,7 +248,13 @@ function amqp_of(v: json.Value) -> AmqpSettings?
         return fail(code: INVALID, msg: f"the prefetch {prefetch} is below 1")
 
     return ok(
-        AmqpSettings(url: url, exchange: exchange, queue: queue, bindings: texts_of(v, key: "bindings")?, prefetch: prefetch)
+        AmqpSettings(
+            url: url,
+            exchange: exchange,
+            queue: queue,
+            bindings: texts_of(v, key: "bindings")?,
+            prefetch: prefetch
+        )
     )
 
 # The NATS section `v`.
@@ -297,7 +328,34 @@ function retry_of(v: json.Value) -> RetrySettings?
         .ok _  => ok(int_of(r, key: "seed", otherwise: 0)?)
 
     return ok(
-        RetrySettings(first: time.milliseconds_checked(first_ms)?, multiplier: multiplier, longest: time.milliseconds_checked(longest_ms)?, seed: seed)
+        RetrySettings(
+            first: time.milliseconds_checked(first_ms)?,
+            multiplier: multiplier,
+            longest: time.milliseconds_checked(longest_ms)?,
+            seed: seed
+        )
+    )
+
+# The announce section `v`, its instance the hub's `name` where it gives
+# none.
+#
+# - `v`: the object.
+# - `name`: the hub's name.
+#
+# Fails `invalid` where a member is of the wrong kind, or the instance is
+# longer than the 63 bytes a DNS label holds.
+function announce_of(v: json.Value, name: str) -> AnnounceSettings?
+    instance = text_of(v, key: "instance", otherwise: name)?
+
+    if instance == "" || instance.len() > 63
+        return fail(code: INVALID, msg: f"the announced instance \"{instance}\" is not 1 to 63 bytes")
+
+    return ok(
+        AnnounceSettings(
+            instance: instance,
+            host: text_of(v, key: "host", otherwise: "")?,
+            interfaces: texts_of(v, key: "interfaces")?
+        )
     )
 
 # The settings `text` holds, its paths read from `folder`.
@@ -364,8 +422,28 @@ function parse(text: str, folder: str) -> Settings?
             .ok t  => ok(t)
             .err e => return fail(code: INVALID, msg: f"the clock \"{clock_text}\" is no RFC 3339 moment: {e.msg}")
 
+    name = text_of(v, key: "name", otherwise: "iothub")?
+
+    announce: AnnounceSettings? = match member_of(v, key: "announce")
+        .ok m  => ok(announce_of(m, name: name)?)
+        .err e => fail(code: e.code, msg: "the hub is not announced")
+
     return ok(
-        Settings(name: text_of(v, key: "name", otherwise: "iothub")?, listen: listen, registry: resolved(folder: folder, p: registry_path), schemas: schemas, mqtt: mqtt, amqp: amqp, nats: nats, serial: ports_of(v)?, republish: republish, routes: routes, retry: retry_of(v)?, clock: clock)
+        Settings(
+            name: name,
+            listen: listen,
+            registry: resolved(folder: folder, p: registry_path),
+            schemas: schemas,
+            mqtt: mqtt,
+            amqp: amqp,
+            nats: nats,
+            serial: ports_of(v)?,
+            republish: republish,
+            routes: routes,
+            retry: retry_of(v)?,
+            clock: clock,
+            announce: announce
+        )
     )
 
 # The exchanges the hub publishes to: those of its AMQP rules and of its
@@ -427,6 +505,21 @@ test "parse: every section, paths read from the folder, and the defaults"
     assert s.retry.longest == time.seconds(30)
     assert s.clock.must() == time.parse("2026-11-22T09:00:00Z", layout: .rfc3339).must()
     assert output_exchanges(s) == ["alerts"]
+    assert s.announce.is_err()
+
+test "parse: an announce section, its instance the hub's name where it names none, and one too long"
+    named = parse(
+        text: "{\"name\": \"plant\", \"listen\": \"x\", \"registry\": \"d\", \"announce\": {\"interfaces\": [\"en0\"]}}",
+        folder: ""
+    ).must()
+    assert named.announce.must() == AnnounceSettings(instance: "plant", host: "", interfaces: ["en0"])
+    given = parse(
+        text: "{\"listen\": \"x\", \"registry\": \"d\", \"announce\": {\"instance\": \"Line 1 hub\", \"host\": \"line1.local.\"}}",
+        folder: ""
+    ).must()
+    assert given.announce.must() == AnnounceSettings(instance: "Line 1 hub", host: "line1.local.", interfaces: [])
+    long = "{\"listen\": \"x\", \"registry\": \"d\", \"announce\": {\"instance\": \"" + "h".repeat(64) + "\"}}"
+    assert parse(text: long, folder: "").is_err()
 
 test "parse: no listen, a section with no url, a rule refused, a clock that is none"
     assert parse(text: "{\"registry\": \"d.json\"}", folder: "").is_err()

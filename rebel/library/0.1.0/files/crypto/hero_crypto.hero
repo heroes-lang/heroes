@@ -216,7 +216,7 @@ function write_public(k: Key, @buffer: [u8], count: u64) -> i64
 #
 # - `k`: the key ended and given back, its secret overwritten with zeros; a
 #   call using it on another thread finishes first.
-function close(@k: Key) -> i64
+function close(@k: Key consumes) -> i64
     return hero_crypto_close(k)
 
 # The length of the sealed text, a drawn nonce, the ciphertext and the tag,

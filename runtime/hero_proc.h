@@ -97,9 +97,9 @@ typedef struct hero_proc hero_proc;
  * nothing of that name there is `HERO_PROC_NOT_FOUND`. */
 #define HERO_PROC_IS_A_DIRECTORY 7
 /* The process or the machine has no process, descriptor, handle or memory
- * left; the layer holds as many processes as it can (4,096); a list is longer
- * than the layer takes (4,096 arguments or variables); or the arguments and
- * variables are more bytes than the system takes for a start. */
+ * left, a start's lists among them; the layer holds as many processes as it
+ * can (4,096); or the arguments and variables are more than the system takes
+ * for a start. */
 #define HERO_PROC_LIMIT 8
 /* The platform, or the stream, has no such thing: a request to end on
  * Windows (`hero_proc_terminate`), or a stream that stands on no descriptor
@@ -350,14 +350,17 @@ typedef struct hero_proc hero_proc;
  * child is handed one line, which the layer writes by the rule
  * `CommandLineToArgvW` and the C runtime undo, so a child that reads its
  * line that way gets each argument back whole; the arguments must be UTF-8.
- * At most 4,096 arguments.
+ * As many as the system takes, the layer counting none itself (defect 3271):
+ * on POSIX E2BIG, told with `sysconf(_SC_ARG_MAX)`, and on Windows a line
+ * past 32,767 characters, are `HERO_PROC_LIMIT`.
  *
  * THE ENVIRONMENT: `HERO_PROC_ENV_PARENT`, and `environment` is not read; or
  * `HERO_PROC_ENV_GIVEN`, and it is `environment_count` bytes holding each
  * variable as `NAME=value` followed by one zero byte: a `=` after the first
  * byte, the value any bytes but a zero, an empty one included. A count of 0
  * is a child with no variable. The search for the program reads this
- * process's `PATH` either way. At most 4,096 variables.
+ * process's `PATH` either way. As many as the system takes, as the
+ * arguments are.
  *
  * THE FOLDER: the child's working folder, or "" for this process's own. This
  * process's folder never changes. One the child cannot start in is
@@ -584,8 +587,8 @@ int64_t hero_proc_why_at(int64_t row);
 int64_t hero_proc_why_of(int64_t stage, int64_t number);
 
 /* The kind of the reason `why` on this platform, and its stage, its number
- * (the system's, or the layer's bound at `HERO_PROC_AT_LAYER`; -1 where the
- * row is its stage's last, for every number) and 1 or 0 for whether a call
+ * (the system's, or at `HERO_PROC_AT_LAYER` the bound its words name, 0 for
+ * none; -1 where the row is its stage's last, for every number) and 1 or 0 for whether a call
  * of this layer can meet it, each set where its pointer is not NULL; -1 and
  * nothing set where this platform holds no row for it. */
 int64_t hero_proc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);

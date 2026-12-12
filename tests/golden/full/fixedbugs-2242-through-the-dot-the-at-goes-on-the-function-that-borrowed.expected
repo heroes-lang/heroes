@@ -3,7 +3,7 @@ error[consumed_borrowed_handle]: `g5_close` ends the life of what it is given, a
      |
   18 |     return h.g5_close()  #~ consumed_borrowed_handle
      |            ^
-  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `closed` and `@` before its argument at every call of `closed`, which says on both lines that the value does not survive; this call stays as it is, since `g5_close` takes this argument without `@`
+  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@h` in the signature of `closed`, with `consumes` after its type where every path of `closed` ends it, and `@` before its argument at every call of `closed`, which says on both lines that the value does not survive; this call stays as it is, since `g5_close` takes this argument without `@`
   note: this refuses the call, not the copy: a copy made BEFORE the call still holds the freed address, and the program aborts when that copy is handed to C, before C reads or frees it, unless C has handed the same address out again or 1,048,576 more lives have ended since, and then the copy reaches C. design.md Part 8 wart 20 states that bound and what stays past it
 
 error[consumed_borrowed_handle]: `g5_close` ends the life of what it is given, and `o` was borrowed — this function promised not to change it
@@ -11,5 +11,5 @@ error[consumed_borrowed_handle]: `g5_close` ends the life of what it is given, a
      |
   21 |     return o.g.g5_close()  #~ consumed_borrowed_handle
      |            ^^^
-  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@o` in the signature of `closed_field` and `@` before its argument at every call of `closed_field`, which says on both lines that the value does not survive; this call stays as it is, since `g5_close` takes this argument without `@`
+  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@o` in the signature of `closed_field`, with `consumes` after its type where every path of `closed_field` ends it, and `@` before its argument at every call of `closed_field`, which says on both lines that the value does not survive; this call stays as it is, since `g5_close` takes this argument without `@`
   note: this refuses the call, not the copy: a copy made BEFORE the call still holds the freed address, and the program aborts when that copy is handed to C, before C reads or frees it, unless C has handed the same address out again or 1,048,576 more lives have ended since, and then the copy reaches C. design.md Part 8 wart 20 states that bound and what stays past it

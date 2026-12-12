@@ -20,6 +20,7 @@ use bytes
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/response_file
 use cli/strings
 
 # THE CLANG FLOOR: 18 (author instruction 2026-09-03, panel 103 — *"if you
@@ -101,12 +102,23 @@ function text_after(text: str, marker: str) -> str?
 # writes cannot be substituted), and the file is removed once read. Absent,
 # with what was said, when clang cannot be started or refuses the words; the
 # build's own compile then says why in clang's words.
+#
+# **The words go in a file** by the rule every compile's do
+# (`response_file.carried`, defect 586): `clang_jobs.added` asks this of a
+# unit's whole search, every package's folders among them, and on the line
+# words past the runtime's 4,096 stopped the compiler (defect 3269). Clang
+# reads the file before `CCC_OVERRIDE_OPTIONS` edits the words, and its
+# answer names no file: measured 2026-12-12 on this Mac, Apple clang 21, an
+# `s/` and an `x` edit took a word inside the file, and `-###` with
+# `-std=gnu11 -O0 -g` over the runtime answered the same 4,312 bytes from the
+# line and from a file holding `-###` and the three. Unrun on Linux and
+# Windows.
 function identity(build_dir: str, runtime: str, words: [str]) -> str?
     process.mkdir_all(build_dir)?
     said_path = publish.private_name(build_dir + "/clang-identity.txt")
-    line: [str] @= strings.with_all(list: ["clang", "-###"], more: words)
+    line: [str] @= response_file.carried(line: strings.with_all(list: ["clang", "-###"], more: words), dir: build_dir)
     line @ strings.with_all(list: line, more: ["-c", runtime + "/runtime.c", "-o", "identity.o"])
-    ran = process.run(program: "clang", words: line, out: process.discard(), err: said_path)
+    ran = process.run(program: line[0], words: line, out: process.discard(), err: said_path)
 
     # **Read back with every word kept** (`cli/read_back.hero`, defect 337).
     # The answer names the working directory (`-fdebug-compilation-dir`), and
@@ -238,3 +250,34 @@ test "the target is the banner's own line of it, and this clang names one (defec
     assert target("") == ""
     here = identity(build_dir: "build", runtime: "runtime", words: ["-std=gnu11"]).must()
     assert target(here).len() > 0
+
+# **The identity of more words than a line holds is asked through a file**
+# (defect 3269): `clang_jobs.added` asks it of a unit's whole search, and
+# 5,000 macro definitions more answer, the last in the job clang would run,
+# where the runtime stopped the compiler at the 4,097th word. No word, one,
+# and a word holding a space, a quote, a backslash and an apostrophe answer
+# as they do on the line, and a word clang refuses is still an absent
+# identity.
+test "the identity of more words than a line holds is clang's answer, through a file (defect 3269)"
+    dir = "build/selftest-identity-words"
+    assert !process.remove_tree(dir).is_err()
+    words: [str] @= ["-std=gnu11", "-O0"]
+
+    for i in range(from: 0, to: 5000)
+        words @ words.push("-DHEROES_WORD_" + i.to_str() + "=1")
+
+    answer = identity(build_dir: dir, runtime: "runtime", words: words).must()
+    assert strings.holds(text: answer, needle: "\"HEROES_WORD_4999=1\"")
+    assert identity(build_dir: dir, runtime: "runtime", words: words.push("--heroes-no-such-flag")).is_err()
+    said = dir + "/line.txt"
+
+    for few in [[], ["-std=gnu11"], ["-std=gnu11", "-DHEROES_TEXT=a b\"c\\d'e\\"]]
+        line = strings.with_all(
+            list: strings.with_all(list: ["clang", "-###"], more: few),
+            more: ["-c", "runtime/runtime.c", "-o", "identity.o"]
+        )
+        ran = process.run(program: "clang", words: line, out: process.discard(), err: said)
+        assert ran.started && ran.code == 0
+        assert identity(build_dir: dir, runtime: "runtime", words: few).must() == read_back.words(said).must()
+
+    assert !process.remove_tree(dir).is_err()

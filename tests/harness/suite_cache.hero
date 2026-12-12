@@ -79,6 +79,13 @@
 #    program, a `conf.h` in an `--include` directory and a file a
 #    `__has_include` now finds must each move the build as they move a cold
 #    one.
+# 10. **A cache made in a fresh folder ignores itself** (defect 3274). A
+#    build in a folder with no `build/` makes its cache there, and the
+#    cache holds a `.gitignore` of `*`, so no repository the folder stands
+#    in shows it as untracked work: a `heroes test` of a Rebel example
+#    left 95 MB of it untracked beside the example. A later build keeps
+#    what the file says, and a `build/` that stood before the first build,
+#    an author's own perhaps, gains no file.
 #
 # THE PROGRAM IS WRITTEN HERE rather than kept under
 # `tests/golden/surface-fixtures/`, and the header is why: the case is
@@ -253,6 +260,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     a_header_edit_reaches_the_value_probes(@r, scratch: scratch, compiler: compiler)
     a_header_found_ahead_is_seen(@r, scratch: scratch, compiler: compiler)
     builds_started_together_all_succeed(@r, scratch: scratch, compiler: compiler)
+    a_cache_made_in_a_fresh_folder_ignores_itself(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # **A header found ahead of the one a build read is seen** (defect 2289). A
@@ -897,6 +905,119 @@ function objects_newer_than(scratch: str, marker: str, words: [str], objects: st
                 out @ out.push(row)
 
     return ok(out.sort())
+
+# Pin 10's folders, under the run's scratch, so the repository's root
+# `build/`, which every other case here shares, is never the one asked; and
+# what the compiler writes in the file (`compiler/cli/cache_folder.hero`'s
+# `IGNORED`), held here byte for byte.
+constant IGNORED_HOME: str
+    "cache-ignored"
+
+constant IGNORED_TEXT: str
+    "# The build cache of heroes: nothing in this folder is a source.\n*\n"
+
+constant IGNORED_PROGRAM: str
+    "function main()\n    print(\"cached\")\n"
+
+# **A cache made in a fresh folder ignores itself** (pin 10, defect 3274).
+# A build in a folder holding only its program, and the program's binary
+# run; then the file the build made, read back whole; then the file given
+# other words and the program built again, warm, which must leave them;
+# then `--emit-c` in a folder whose `build/` stood empty before it, which
+# makes the cache there through the same toolchain and must write nothing.
+function a_cache_made_in_a_fresh_folder_ignores_itself(@r: report.Report, scratch: str, compiler: str)
+    label = "cache/a cache made in a fresh folder ignores itself"
+    home = shell.whole_path(scratch + "/" + IGNORED_HOME)
+    fresh = home + "/fresh"
+    standing = home + "/standing"
+    laid: ()? @= shell.remove_tree(home)
+
+    for dir in [fresh, standing + "/build"]
+        if !laid.is_err()
+            laid @ shell.mkdir_all(dir)
+
+    for dir in [fresh, standing]
+        if !laid.is_err()
+            laid @ write_file(path: dir + "/prog.hero", text: IGNORED_PROGRAM)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: label, detail: "  cannot lay the programs out under " + home)
+        return
+    whole = shell.whole_path(compiler)
+    wrong: [str] @= []
+    ignore = fresh + "/build/.gitignore"
+    first = built(scratch: scratch, compiler: whole, words: ["build", "prog.hero", "-o", "prog"], folder: fresh)
+
+    if first != ""
+        wrong @ wrong.push("    the first build in " + fresh + " " + first)
+    else if read_file(ignore).default("") != IGNORED_TEXT
+        wrong @ wrong.push(
+            "    the first build in " + fresh + " left " + ignore + " holding `" + read_file(ignore).default("nothing, no such file") + "`, where `# ...` and `*` are written"
+        )
+    else if write_file(path: ignore, text: "mine\n").is_err()
+        wrong @ wrong.push("    cannot write " + ignore)
+    else
+        again = built(scratch: scratch, compiler: whole, words: ["build", "prog.hero", "-o", "prog"], folder: fresh)
+
+        if again != ""
+            wrong @ wrong.push("    the second build in " + fresh + " " + again)
+        else if read_file(ignore).default("") != "mine\n"
+            wrong @ wrong.push(
+                "    the second build in " + fresh + " wrote " + ignore + " again, over the words its owner put there"
+            )
+    emitted = built(
+        scratch: scratch,
+        compiler: whole,
+        words: ["build", "prog.hero", "--emit-c", "-o", "prog.c"],
+        folder: standing
+    )
+
+    if emitted != ""
+        wrong @ wrong.push("    `--emit-c` in " + standing + " " + emitted)
+    else if shell.exists(standing + "/build/.gitignore")
+        wrong @ wrong.push(
+            "    `--emit-c` in " + standing + " wrote a .gitignore into the build/ that stood there before it"
+        )
+    else if !shell.exists(standing + "/prog.c")
+        wrong @ wrong.push("    `--emit-c` in " + standing + " exited 0 and wrote no prog.c")
+
+    if wrong.len() > 0
+        report.keep_failure(
+            @r,
+            label: label,
+            detail: wrong.join("\n") + "\n  The cache a command makes where nothing stands holds a `.gitignore` of `*`, written before the folder is renamed into place, and a folder that stands is never written into (`compiler/cli/cache_folder.hero`)."
+        )
+    else
+        report.keep_pass(@r)
+
+# What a build of `words` run in `folder` went wrong by, "" where it exited
+# 0; where `words` built a binary, `build <file> -o <name>`, that binary
+# also ran and printed the program's line.
+function built(scratch: str, compiler: str, words: [str], folder: str) -> str
+    line: [str] @= [compiler]
+
+    for w in words
+        line @ line.push(w)
+
+    ran = shell.run_in(scratch: scratch, program: compiler, words: line, given: [], folder: folder)
+
+    if ran.is_err()
+        return "could not start: " + shell.refusal(ran)
+
+    if ran.must().code != 0
+        return "exited " + ran.must().code.to_str() + shell.said_on_stderr(ran.must().err)
+
+    if words.len() != 4 || words[2] != "-o"
+        return ""
+    binary = folder + "/" + words[3] + shell.exe_suffix()
+    program = shell.run(scratch: scratch, program: binary, words: [binary])
+
+    if program.is_err()
+        return "built " + binary + ", which could not start: " + shell.refusal(program)
+
+    if program.must().code != 0 || program.must().out != "cached\n"
+        return "built " + binary + ", which exited " + program.must().code.to_str() + " printing `" + program.must().out + "`"
+    return ""
 
 ## Tests
 

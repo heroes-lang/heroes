@@ -9,7 +9,10 @@
 # table be made again. The HTML Standard is © WHATWG (Apple, Google, Mozilla,
 # Microsoft), under the Creative Commons Attribution 4.0 International License
 # (https://creativecommons.org/licenses/by/4.0/), which lets the file be
-# copied with that notice.
+# copied with that notice; the portions of it in source code, as the table
+# this program writes, are under the BSD 3-Clause License instead, as the
+# standard's section Intellectual property rights says, and the table
+# carries both at its head (`tablekit.whatwg_notice`, defect 3275).
 #
 # Run from the repository's root:
 #
@@ -120,7 +123,7 @@ function module_text(references: [Reference] lent, digest: str) -> str?
         names @ names.push(one.name)
         points @ points.push(one.points)
 
-    head = [
+    head: [str] @= [
         f"# The named character references of the HTML Living Standard, {thousands(references.len())} names,"
         "# each to the one or two code points it stands for. `refs.hero` reads them."
         "#"
@@ -134,11 +137,20 @@ function module_text(references: [Reference] lent, digest: str) -> str?
         "# `NAMES[i]` is written as the table writes it, `&` left off: `amp;`, and the"
         "# old `amp` that the standard reads without its `;`. `POINTS[i]` holds its"
         "# characters as `first << 21 | second`, `second` 0 where there is one."
+        "#"
     ]
+
+    for line in tablekit.whatwg_notice(standard: "HTML Standard", url: "https://html.spec.whatwg.org/")
+        head @ head.push(line)
+
     parts = [
         head.join("\n")
         tablekit.strings_constant(comment: ["# Every name, in the order of its bytes."], name: "NAMES", items: names)?
-        tablekit.numbers_constant(comment: ["# The characters of `NAMES[i]`, `first << 21 | second`."], name: "POINTS", items: points)
+        tablekit.numbers_constant(
+            comment: ["# The characters of `NAMES[i]`, `first << 21 | second`."],
+            name: "POINTS",
+            items: points
+        )
     ]
     return ok(parts.join("\n\n") + "\n")
 

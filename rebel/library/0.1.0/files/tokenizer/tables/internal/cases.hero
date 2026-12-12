@@ -8,6 +8,36 @@
 # Arabic, Devanagari, Tamil, Thai, Ethiopic, Tibetan, Myanmar, Han, Kana,
 # Hangul; emoji with modifiers and joiners, marks, digits of four scripts,
 # every kind of white space, code, runs of one character.
+#
+# Since 2026-12-12 the Heroes program `rebel/generators/tokenizer_tables/`
+# writes this opening comment and the licence after it, and keeps the rest
+# of the module as it stands, whose data it does not make; its `check`
+# command says whether this comment is still what it writes (defect 3282).
+#
+# Taken from OpenAI's tiktoken, whose licence travels with it here, as its
+# LICENSE states it:
+#
+# MIT License
+#
+# Copyright (c) 2022 OpenAI, Shantanu Jain
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 
 # The texts.
 constant TEXTS: [str]

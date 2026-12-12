@@ -15,8 +15,11 @@
 # Fix: a range carved from the thread's own stack keeps the record of the
 # frame it lies in and, once seen leaving it, the record of the coroutine's
 # own outermost frame; either moving, or the thread seen running above the
-# range, ends it (`runtime/parts/sigguard.c`, `hero_stack_anchor_find`;
-# `runtime/parts/sigentries.c`, `hero_sig_range_gone`, and their twins).
+# range, ends it (`runtime/parts/sigentries.c`, `hero_sig_range_gone`, and
+# its twin). Since defect 3259's costs (2026-12-12) neither record is kept:
+# the range ends by the coroutine's base, which the runtime writes at its top,
+# and by the thread's stack pointer seen above it or inside it once left
+# (`runtime/parts/sigentries.c`, `hero_sig_stack_gone`).
 # Its depth is the header's since 2026-12-11 (task 3171): 20,000 levels, but
 # under MemorySanitizer at `-O0`, whose frames hold fewer in the thread's
 # 8 MiB (`co_deep_n`); each call back prints whether `deep` answered it.

@@ -1,0 +1,3 @@
+# The case's own library, found by pkg-config alone.
+PKG_CONFIG_PATH=tests/golden/unsupported/fixedbugs-3269-a-label-the-linker-cannot-find-is-told-under-a-package-searching-4201-folders.case/pc
+PKG_CONFIG_LIBDIR=tests/golden/unsupported/fixedbugs-3269-a-label-the-linker-cannot-find-is-told-under-a-package-searching-4201-folders.case/pc

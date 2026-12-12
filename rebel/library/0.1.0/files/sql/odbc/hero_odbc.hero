@@ -271,7 +271,7 @@ function connect_dsn(dsn: str, user: str, password: str, login_seconds: i64) -> 
 #
 # - `c`: the connection ended and given back, its statements closed and a
 #   transaction still open rolled back.
-function disconnect(@c: Connection) -> i64
+function disconnect(@c: Connection consumes) -> i64
     return hero_odbc_disconnect(c)
 
 # The length of `SQLGetInfo`'s answer for `which`, a number as its digits,
@@ -322,7 +322,7 @@ function statement_open(c: Connection) -> Statement
 # 0, or -1 where `s` was not open; `s` is given back either way.
 #
 # - `s`: the statement ended and given back.
-function statement_close(@s: Statement) -> i64
+function statement_close(@s: Statement consumes) -> i64
     return hero_odbc_statement_close(s)
 
 # 1 where `s` is a statement of `c`, 0 where it is another's, -1 where

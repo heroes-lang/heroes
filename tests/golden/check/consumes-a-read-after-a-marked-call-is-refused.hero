@@ -1,0 +1,73 @@
+# A READ AFTER A CALL OF A MARKED FUNCTION IS REFUSED (panel 271's R1, task
+# 2298, 2026-12-11). `consumes` on an `@` parameter says every call ends the
+# caller's value, so the read after it, on every path, is refused as one
+# after an `extern`'s `consumes` call is: called by name, through a second
+# marked function, through a value whose type carries the mark, and on a
+# field handed with `@`. The verdict is read from the callee's signature,
+# never its body, so the refusal carries no note about helpers.
+#
+# The shapes beside them are accepted: an unmarked function that ends its
+# parameter on one branch only, and a value given a new one after the call.
+extern "consumes-a-read-after-a-marked-call-is-refused.h"
+    record Node tag node
+    function node_new() -> Node acquires node_free
+    function node_free(n: Node consumes)
+    function node_peek(n: Node) -> i64
+
+record Pair
+    l: Node
+    r: Node
+
+function close(@n: Node consumes)
+    node_free(n: n)
+
+function shut(@n: Node consumes)
+    close(@n)
+
+function close_if(@n: Node, really: bool)
+    if really
+        node_free(n: n)
+
+function by_name()
+    a: Node @= node_new()
+    close(@a)
+    print(node_peek(n: a))  #~ handle_used_after_end
+
+function through_two()
+    a: Node @= node_new()
+    shut(@a)
+    print(node_peek(n: a))  #~ handle_used_after_end
+
+function through_a_value()
+    a: Node @= node_new()
+    f: (function(@Node consumes) -> ()) = close
+    f(@a)
+    print(node_peek(n: a))  #~ handle_used_after_end
+
+function a_field()
+    p: Pair @= Pair(l: node_new(), r: node_new())
+    close(@p.l)
+    print(node_peek(n: p.r))
+    print(node_peek(n: p.l))  #~ handle_used_after_end
+    close(@p.r)
+
+function one_branch()
+    a: Node @= node_new()
+    close_if(@a, really: false)
+    print(node_peek(n: a))
+    close(@a)
+
+function renewed()
+    a: Node @= node_new()
+    close(@a)
+    a @ node_new()
+    print(node_peek(n: a))
+    close(@a)
+
+function main()
+    by_name()
+    through_two()
+    through_a_value()
+    a_field()
+    one_branch()
+    renewed()

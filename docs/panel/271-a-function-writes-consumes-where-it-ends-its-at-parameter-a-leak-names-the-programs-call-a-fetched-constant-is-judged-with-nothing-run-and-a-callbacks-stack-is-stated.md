@@ -504,6 +504,8 @@ quoted sentence found on its page.
 | historian | at M-homed-issues' close, the census shows no program newly refused by the `consumes` rule that ran to exit 0 under `heroes run` before it | the milestone's close. It holds only with Rebel's 20 marks in the same landing; an unmarked `path` package outside Rebel would be refused (`consumes_unwritten`) and falsify it |
 | this synthesis | the landing's spec reads real **above 14,679**, outside the warden's band. 2B at § 13:438 costs about 14 more than 2Bw341, by the warden's own sums (+130, 14,683), before the fibre and R1's scope clause. An inference from summed estimates, not a measurement | the landing commit, the same command, whose count binds |
 
+**The historian's row, scored on the census of 2026-12-11 (written 2026-12-12): falsified as worded.** That census, every tracked `.hero` file of lane l-271-r1 (10,438) checked by round-274's compiler and the lane's from 22:57:53 to 23:18:19, found two programs outside Rebel that ran to exit 0 under `heroes run` newly refused `consumes_unwritten`: `tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case`, which prints `55` and `101`, through `counters.finish`; and `tests/golden/surface-fixtures/structtag`, which the `surface` suite runs to code 0, through `net.close`. R1's commit marks both, `finish(@c: Counter consumes, by: i64)` and `close(@p: Probe consumes)`. Every other `run` case the census found newly refused expects a panic.
+
 ## The decision
 
 Filed by the coordinator at 14:30:14 on 2026-12-11 (`date`), open, as decision 3247,

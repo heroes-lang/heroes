@@ -15,7 +15,8 @@
 # link or unit that is the compiler's (`whose.tell`). And the runtime clang
 # refused (`runtime_refused.told`). A refusal not printed yet is the failure's
 # own message, code `failed`, which the verb prints once: the clang floor's,
-# and a platform layer member's (`layer_refused.told`).
+# and a link needing a member of the platform layer the build left out
+# (`layer_left.told_at_link`, panel 272's R3).
 #
 # Until defect 3236 each printed failure went up as `failed` with a message
 # of its own, `no platform layer`, `clang is below the floor`, `no runtime

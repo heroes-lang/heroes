@@ -301,7 +301,7 @@ function prepare(connection: Connection, sql: str, @compiled: Compiled, @rest: s
 #
 # - `compiled`: the statement ended, whatever is answered; `nullptr` is taken
 #   and does nothing.
-function finalize(@compiled: Compiled) -> i64
+function finalize(@compiled: Compiled consumes) -> i64
     return sqlite3_finalize(compiled)
 
 # What `sqlite3_step` answers: `SQLITE_ROW`, `SQLITE_DONE` or a failure's code.
@@ -592,7 +592,7 @@ function backup_step(backup: Backup, pages: i64) -> i64
 #
 # - `backup`: the backup ended, whatever is answered; `nullptr` is taken and
 #   does nothing.
-function backup_finish(@backup: Backup) -> i64
+function backup_finish(@backup: Backup consumes) -> i64
     return sqlite3_backup_finish(backup)
 
 ## Tests

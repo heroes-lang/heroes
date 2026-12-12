@@ -10,7 +10,7 @@ function made(n: i64) -> Counter
     return counter_new(n: n)
 
 # Adds `by` to the counter and gives it back to C, answering its last count.
-function finish(@c: Counter, by: i64) -> i64
+function finish(@c: Counter consumes, by: i64) -> i64
     n = counter_add(c: c, by: by)
     counter_free(c: c)
     return n

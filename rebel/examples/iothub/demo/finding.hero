@@ -1,0 +1,53 @@
+# How the demo's dashboard reaches the hub: found by mDNS, as `iothub find`
+# finds a hub, where the machine's loopback carries multicast, the hub
+# announced there alone so nothing the demo sends leaves the machine; and at
+# the address the demo started it on where no loopback does, as Linux makes
+# its `lo`. One line of the transcript says which, a line `main.varies`
+# declares in both its forms.
+
+use <rebel>/time
+
+use demo/world
+use hub/announce
+
+# How long the dashboard listens for hubs, in milliseconds: the hub's
+# responder answers at once, and a browse waits the whole time.
+constant LISTEN_MS: i64
+    1_500
+
+# Where the dashboard opens the feed, and the line that says how it got
+# there.
+record Found
+    # The feed's URL.
+    url: str
+    # The transcript's line.
+    line: str
+
+# Where the dashboard of `w` opens the hub's feed: the URL the TXT record of
+# the hub found on the loopback names, the hub told from any other by the
+# port it serves on; or the address it was started at, where no loopback
+# carries multicast.
+#
+# - `w`: the world, its hub started.
+#
+# Fails `not_found` where no hub on the hub's port answered in
+# `LISTEN_MS`, and as `announce.browse_hubs` and `announce.url_of` fail.
+function dashboard_feed(w: world.World lent) -> Found?
+    if w.loopback == ""
+        return ok(
+            Found(
+                url: f"ws://127.0.0.1:{w.hub_port}/feed",
+                line: "the dashboard opens the hub's feed, a WebSocket, at the address it was given: no loopback interface carries multicast on this system"
+            )
+        )
+
+    for s in announce.browse_hubs(wait: time.milliseconds(LISTEN_MS), interfaces: [w.loopback])?
+        if s.port == w.hub_port
+            return ok(
+                Found(
+                    url: announce.url_of(s, key: "feed", scheme: "ws")?,
+                    line: f"the dashboard finds the hub by mDNS, browsing {announce.TYPE} on the loopback, and opens the feed its TXT record names, a WebSocket"
+                )
+            )
+
+    return fail(code: "not_found", msg: f"no hub of {announce.TYPE} answered on the loopback in {LISTEN_MS} ms")

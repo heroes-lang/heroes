@@ -1,0 +1,5 @@
+tests/golden/check/consumes-a-mark-is-held-to-the-body.hero:21:17: error[consumes_not_ended]: `maybe` marks `n` `consumes`, and a way out of its body leaves `n` alive, so a caller would be refused a read the run allows
+tests/golden/check/consumes-a-mark-is-held-to-the-body.hero:26:17: error[consumes_not_ended]: `early` marks `n` `consumes`, and a way out of its body leaves `n` alive, so a caller would be refused a read the run allows
+tests/golden/check/consumes-a-mark-is-held-to-the-body.hero:32:19: error[consumes_not_ended]: `renewed` marks `n` `consumes`, and a way out of its body leaves `n` alive, so a caller would be refused a read the run allows
+tests/golden/check/consumes-a-mark-is-held-to-the-body.hero:37:17: error[consumes_needs_at]: `n` is marked `consumes`, and only an `@` parameter is the caller's place, which the call can end for it: write `@n`
+tests/golden/check/consumes-a-mark-is-held-to-the-body.hero:42:16: error[consumes_not_ended]: `both` marks `p` `consumes`, and its body ends parts of `p` on every way out, never `p` whole: `consumes` says a call ends the caller's whole value, as giving a handle back or waiting for a thread does

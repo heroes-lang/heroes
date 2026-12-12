@@ -1,0 +1,6 @@
+# The case's own library, found by pkg-config alone.
+PKG_CONFIG_PATH=tests/golden/run/fixedbugs-3269-a-package-searching-4201-folders-builds-under-an-edit-of-ccc-override-options.case/pc
+PKG_CONFIG_LIBDIR=tests/golden/run/fixedbugs-3269-a-package-searching-4201-folders-builds-under-an-edit-of-ccc-override-options.case/pc
+# An edit that takes away a word no line holds: set, so every job's words
+# are asked of clang (`clang_jobs.added`), and changing nothing.
+CCC_OVERRIDE_OPTIONS=#x-heroes-3269-none

@@ -49,6 +49,17 @@ Third-party material the runtime carries, its licence with its files:
 
 Third-party material Rebel carries, each file with its notice at its head:
 
+  rebel/library/0.1.0/files/compress/brotli/internal/tables.hero
+  rebel/library/0.1.0/files/compress/brotli/internal/words.hero
+      The static dictionary, the transforms and the context tables of IETF
+      RFC 7932, Brotli Compressed Data Format (July 2016), Code Components
+      of the RFC, made modules of Rebel's `compress/brotli`. Copyright (c)
+      2016 IETF Trust and the persons identified as authors of the code,
+      under the licence of section 4.c of the IETF Trust's Legal Provisions
+      Relating to IETF Documents (the Simplified BSD License, as the RFC
+      names it, called the Revised BSD License since 2021); its text travels
+      at the head of each file.
+
   rebel/library/0.1.0/files/http/suffixes/internal/rules.hero
       The rules of the Public Suffix List, as publicsuffix.org served it on
       2026-11-18, version 2026-11-17_06-40-19_UTC, made a module of Rebel's
@@ -56,10 +67,55 @@ Third-party material Rebel carries, each file with its notice at its head:
       (https://mozilla.org/MPL/2.0/); the list's own notice travels at the
       head of the file.
 
+  rebel/library/0.1.0/files/pdf/internal/encodings.hero
+  rebel/library/0.1.0/files/pdf/internal/glyph_list.hero
+  rebel/library/0.1.0/files/pdf/internal/metrics.hero
+      Adobe's Glyph List 2.0 and its ITC Zapf Dingbats Glyph List, Copyright
+      2002-2019 Adobe, under the BSD 3-Clause License; the metrics and the
+      built-in encodings of Adobe's Core 14 AFM files, Copyright (c) 1985,
+      1987, 1989, 1990, 1991, 1992, 1993, 1997 Adobe Systems Incorporated,
+      under the notice their distribution carries; and unicode.org's
+      mappings of Windows code page 1252 and Mac OS Roman, under the Unicode
+      License V3, the second (c) 1994-2002, 2005 Apple Computer, Inc.; made
+      modules of Rebel's `pdf`. Each file carries at its head the notices of
+      the sources it is made from: glyph_list.hero the glyph lists',
+      metrics.hero the AFM files', encodings.hero all three.
+
+  rebel/library/0.1.0/files/tokenizer/tables/internal/cases.hero
   rebel/library/0.1.0/files/tokenizer/tables/internal/cl100k_base.hero
+  rebel/library/0.1.0/files/tokenizer/tables/internal/models.hero
   rebel/library/0.1.0/files/tokenizer/tables/internal/o200k_base.hero
   rebel/library/0.1.0/files/tokenizer/tables/internal/o200k_harmony.hero
       The `cl100k_base`, `o200k_base` and `o200k_harmony` tables of OpenAI's
-      `tiktoken` 0.14.0, made modules of Rebel's `tokenizer/tables`.
+      `tiktoken` 0.14.0, its table of the encoding each model reads, and the
+      tokens it makes of the texts of the face's tests, made modules of
+      Rebel's `tokenizer/tables`.
       MIT License, Copyright (c) 2022 OpenAI, Shantanu Jain; its text travels
       at the head of each file.
+
+  rebel/library/0.1.0/files/html/internal/entities.hero
+  rebel/library/0.1.0/files/html/internal/tables.hero
+      The named character references of the WHATWG's HTML Standard
+      (https://html.spec.whatwg.org/), as its `entities.json` served them on
+      2026-11-22, and tables of its tree construction, as its `source` gave
+      them at the commit efcc0bcdec596651e2cb316ab076c0bdc7c4d120, made
+      modules of Rebel's `html`. Copyright © WHATWG (Apple, Google, Mozilla,
+      Microsoft). The standard is under the Creative Commons Attribution 4.0
+      International License, and the portions of it in source code, which
+      these files are, under the BSD 3-Clause License, as its section
+      Intellectual property rights says; that statement and the BSD 3-Clause
+      License's text travel at the head of each file.
+
+  rebel/library/0.1.0/files/unicode/encodings/internal/big5_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/euc_kr_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/gb18030_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/jis0208_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/jis0212_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/names_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/single_byte_table.hero
+      The encodings, their labels and their indexes of the WHATWG's Encoding
+      Standard (https://encoding.spec.whatwg.org/), as its resources served
+      them on 2026-11-22, made modules of Rebel's `unicode/encodings`.
+      Copyright © WHATWG (Apple, Google, Mozilla, Microsoft), under the same
+      terms as the HTML Standard above; the statement and the BSD 3-Clause
+      License's text travel at the head of each file.

@@ -30,6 +30,7 @@ use cli/declared_by
 use cli/input
 use cli/io
 use cli/kept
+use cli/layer_left
 use cli/layer_reach
 use cli/libraries
 use cli/pointee_ask
@@ -60,8 +61,15 @@ record Produced
 # directory, the C written beside its object, the runtime object, the
 # link — and on a link failure, THE ONE DECISION §7 names: emit_ffi
 # explains the stderr, and a verdict about the author's extern exits 1
-# on their line where everything else stays internal error at 2.
+# on their line where everything else stays internal error at 2. A platform layer that left a member out goes once the build has linked or stopped (panel 272's R5).
 function produce(path: str, s: source.Source, options: compile.Options, t: toolchain.Toolchain, version: str) -> Produced?
+    layer: [str] @= []
+    made = produced(path: path, s: s, options: options, t: t, version: version, layer: @layer)
+    layer_left.release(layer)
+    return made
+
+# The pipeline whole, `layer` the platform layer's link words once asked.
+function produced(path: str, s: source.Source, options: compile.Options, t: toolchain.Toolchain, version: str, @layer: [str]) -> Produced?
     # The clang floor, once per build and before anything is emitted
     # (panel 103, author instruction): an older clang is exit 2 with the
     # version found and the floor, not a wrong verdict later. Checked on the
@@ -142,7 +150,7 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
         return fail(code: "failed", msg: failure_note(object))
 
     # The platform layer's archive, on every link after the objects, with the Swift members the program reaches (panel 234's R6, defect 2625); none for `--emit-c`, which links nothing.
-    layer_words = layer_reach.for_build(t, level: options.level, sanitize: options.sanitize, s: s, decls: art.must().decls, links: !art.must().emit_c)?
+    layer @ layer_reach.for_build(t, level: options.level, sanitize: options.sanitize, s: s, decls: art.must().decls, links: !art.must().emit_c)?
 
     # What the header said each `@` parameter points at (defect 010): filled
     # by the pointee check inside the round, empty for the package failure
@@ -194,7 +202,7 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
         source_dir @ "."
     site = settled.Site(
         object: object.must(),
-        layer: layer_words,
+        layer: layer,
         output: options.output,
         link: !art.must().emit_c,
         source_dir: source_dir,

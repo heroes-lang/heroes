@@ -507,7 +507,11 @@ provisional, author ratification pending), and whose members the linker takes in
 only where a module it reaches binds them, measured, never only where the program calls them
 (`compiler/cli/layer.hero`, `compiler/cli/layer_reach.hero`). A program none of whose groups says
 it asks the layer nothing and links none of it, and there is no fallback: a group that binds the
-layer without the word is refused, where it is defined.
+layer without the word is refused, where it is defined. A member of the layer that does not compile
+where a program is built is left out of that build alone, nothing of its refusal kept, and stops only
+a build whose link needs it, told the member, where clang stopped and at which level, as the
+machine's (panel 272's R1, R3 and R6, ratified by the author's reading of 2026-12-11, amending panel
+260's R5 and narrowing panel 266's R2).
 
 **Three levels of interoperability exist, and Heroes deliberately targets only the first:**
 
