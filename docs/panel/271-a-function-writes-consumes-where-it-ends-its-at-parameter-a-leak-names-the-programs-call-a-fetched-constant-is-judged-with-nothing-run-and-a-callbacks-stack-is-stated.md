@@ -521,3 +521,94 @@ answer arrived), to the coordinator's batch of the open decisions, in the author
 R6 are adopted as the synthesis writes them, and none of § The conservative resolution, item by item, is taken;
 R4's 8 MiB clause is run in the landing lane or struck, as R4 says, never stated as measured. Decision 3247 is
 closed on this reading.
+
+## R4's landing, 2026-12-12
+
+Landed by lane l-3006 (round 274's compiler agent) over `2214c65a6`, with task 3006. § 13, after
+*"`atexit(f: (function() -> ())) -> i32`."* and before *"Where C leaves a callback's frames"*, now reads R4's
+sentence, one word of it the author's answer of 2026-12-12:
+
+> A callback's frames run on a stack this runtime gives it, as large as the room left on the stack C called it on (the
+> thread's own, a Windows fibre's, or one given to `makecontext`) but never under 64 KiB, and 8 MiB where that room is
+> not known; running out of it aborts.
+
+**One word, *Windows*, is the author's answer *1a* of 2026-12-12**, read by the round's coordinator at 14:43:35, on
+the coordinator's recommendation, which took the compiler agent's proposal of 13:34: R4's parenthesis reads *a Windows
+fibre's*, +3 real over the ratified words, because it is the one wording true on the three platforms measured. R4
+adopted *a fibre's*. This runtime knows a fibre's range on Windows alone, from the thread information block, whose
+bounds `SwitchToFiber` puts there (`cbstack.c`). On this Mac and on Linux it knows the thread's own range and
+`makecontext`'s, and nothing else. A fibre switched there by hand is what `sp8` is, a stack C moved to with no range
+given, and it took the 8 MiB arm at every `SIZE` (below). So *a fibre's* is measured false for such a fibre, and *a
+Windows fibre's* is true on every platform as measured. The robust reading wins at the spec's cost (the author's rule
+of 2026-11-22).
+
+**The 8 MiB clause, run on three platforms.** The probe is `sp8.h`, a C header that moves the stack pointer by hand
+onto a block of its own (`malloc`'d, `SIZE` bytes from the environment) and calls the callback there, so this runtime
+knows no range of the stack C called it on. `sp8.hero` binds it, and its callback recurses through `eat.hero`'s
+`down`. The largest `DEPTH` each binary reaches is bisected, every run under `timeout` with its output discarded.
+The binaries were built by the round's compiler at the key `62aec8c807b8a25f`, at -O0 and -O2. `down`'s frame was
+read from the binary with `otool` on this Mac, and on the box from the slope of `eatw`'s depth against the bytes it
+ate (116,519 frames for 16 MiB at -O0, 349,525 at -O2).
+
+- **This Mac** (AArch64, Darwin, `ulimit -s` 8176): `down` takes 128 bytes at -O0 and 16 at -O2. sp8 reaches
+  **65,532 frames at -O0 and 524,275 at -O2 at every `SIZE`** from 64 KiB to 128 MiB: 8,388,096 and 8,388,400
+  bytes, 512 and 208 under 8 MiB, whatever block C gave. `eat.hero` on the thread's own stack reaches 65,343 frames
+  at -O0 with nothing eaten and 32,575 with 4 MiB eaten (8,363,904 and 4,169,600 bytes), and 522,770 and 260,625 at
+  -O2 (8,364,320 and 4,170,000), so the stack follows the room left. A `DEPTH` of 10,000,000 exits 134, *"panic:
+  stack exhausted in sp8.down"*, at both levels.
+- **Linux arm64** (the `heroes-linux-arm64` container, `--cpus 3`, `--pull never`, Debian clang 22.1.8, `ulimit -s`
+  8192, its judge built there from the seed to the same key): sp8 reaches **65,532 frames at -O0 and 524,275 at -O2
+  at every `SIZE`** from 64 KiB to 128 MiB, this Mac's figures to the frame. The depths are measured on Linux; the
+  byte figures there, 8,388,096 and 8,388,400, are an inference from this Mac's `otool`. A `DEPTH` of 10,000,000
+  exits 134, *"panic: stack exhausted in sp8.down"*, at both levels.
+- **Windows x64** (the box): `down` takes 144 bytes at -O0 and 48 at -O2. sp8w (the same probe in x86-64 assembly)
+  reaches **59,557 frames at -O0 and 178,676 at -O2 at every `SIZE`** from 64 KiB to 128 MiB: 8,576,208 and
+  8,576,448 bytes, which is 8 MiB plus 187,600 and 187,840. The extra is the reserve below, never a shortfall.
+  A `DEPTH` of 100,000,000 exits 127, *"panic: stack exhausted"*, at both levels.
+
+**The fibre and `eat.hero` on the box**, which R4 owed. `fib.hero` calls the callback on a fibre made by
+`CreateFiberEx` with a reserve of `SIZE`. At every `SIZE`, the thread information block's StackBase less its
+DeallocationStack equals the reserve. At 256 KiB, 1, 4 and 16 MiB the callback reaches 3,511, 8,977, 30,817 and
+118,200 frames at -O0, and 10,551, 26,926, 92,462 and 354,604 at -O2: the reserve plus 243,344 to 244,304 bytes.
+`eatw` (`eat.hero` eating with `_alloca`) runs on the thread's own stack, 64 MiB (`compiler/cli/link_flags.hero`'s
+`/STACK`). With 0, 1 and 16 MiB eaten it reaches 467,329, 460,047 and 350,810 frames at -O0, and 1,401,992,
+1,380,113 and 1,052,467 at -O2. With nothing eaten that is 186,512 and 186,752 bytes past 64 MiB. At -O0 a `DEPTH`
+of 100,000,000 exits 127, *"panic: stack exhausted"*, on fibres of 256 KiB and 16 MiB and on the thread's own stack;
+at -O2 only sp8w's was run past its end.
+
+**The reserve, recorded** (the round's coordinator, 2026-12-12 12:23, the round's standing default): the sentence
+stays. On Windows a callback runs on past the size the sentence states, into `HERO_CB_WIN_LOW`, the 256 KiB reserved
+below a stack for the system's growth and its guarantee, before EXCEPTION_STACK_OVERFLOW is raised. It is never given
+less, so *"never under"* and *"aborts"* stay true. The extra is 186,512 to 187,840 bytes on the thread's own stack
+with none of it used and where no range is known, and 243,344 to 244,304 on a fibre. What a fibre has beyond the
+thread, about 56,000 bytes, is its own guarantee: an inference, unrun.
+
+**`runtime/parts/cbstack.c`'s head, repaired** (the compiler-engineer's `adjacent` item). Rule 1 said the stack was
+sized as *"the thread's own stack's size, a known range's (`makecontext`'s)"*, a sentence R17 had already made
+stale. It now says *"the room left on the stack C called it on"*, down to the lowest byte of C's known range, and
+names the fibre, `hero_cb_size_wanted`, this sentence and the reserve with the numbers above.
+
+**R2's (T) on the box**, one of § What is open and unrun's items, run beside: the `run` cases
+`place-a-life-begun` (through a function value, after a C jump, by `map`, inside a package, on a spawned thread)
+read 5 passed, 0 failed on Windows x64, with the box's compiler at `62aec8c807b8a25f`. (T)'s cost by the clock stays
+owed, as R2's commit `6db3fcf61` says.
+
+**The price.** On the tree R4 lands on (round 274 at `2214c65a6`, R7 in it), `heroes measure spec/heroes-spec.md
+--refresh` on 2026-12-12 read 14,677 on the unchanged text at 13:32 and 14,769 with the sentence at 13:34: **+92
+real**. The vendored maximum went from 11161 to 11233, **+72**, past `DELTA_GATE`; legacy from 10974 to 11043, +69.
+Each reading of the parenthesis's middle word was counted on the real path between 13:32 and 13:34: with no fibre
+14,760 (+83), *a fibre's* 14,766 (+89), *a Windows fibre's* 14,769 (+92). R4 alone, on R1's text before R7 (14,641),
+reads 14,730 with *a fibre's* and 14,733 with *a Windows fibre's*. Paid by the author's ratification of R4 (decision
+3247, *4a*), by the blind reading, 2-B `c1` right 5 of 5 against 2-A's 2 (§ The blind reading), and, for *Windows*, by
+the author's answer *1a* and the author's rule of 2026-11-22 (CLAUDE.md § Precedence); the ledger's row 11233.
+
+**The predictions, scored.** The spec-warden's band, real 14,659 to 14,679, was registered for a text R4 does not
+adopt: 2Bw341 at § 9:341, with (M), `TypeArg` and 3B. The re-registration critic § 10 asked for was not made, because
+no seat is started before m-homed-issues's tag (the author, 2026-12-11). So the row is scored as registered, and its
+score says only how far that text was from the adopted one; the measurement is the real count of the adopted words.
+Two things differ from what it was registered for. 2B lands at § 13:438 in place of 2Bw341. And 3B, R3's -30 real by
+the warden's measurement, has not landed in round 274 at `2214c65a6`. The nearest text measured is R1's and R4's
+adopted words without R7. It reads 14,733, or 14,730 with the ratified *a fibre's*. That is **54 above the band's top,
+or 51: falsified as registered**. With 3B's -30 taken off it would read about 14,703, still 24 above. That figure is
+an inference from the warden's number, unrun on this text. **The synthesis's row, *above 14,679*, holds**: 14,733 for
+R1 and R4 alone, and 14,769 on the tree R4 lands on.
