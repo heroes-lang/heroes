@@ -1,0 +1,99 @@
+# The colour a page shows where an image's thumbnail stands until the
+# thumbnail has loaded, as Gatsby's `DOMINANT_COLOR` placeholder and the
+# image results of a search engine show one: the thumbnail's mean colour,
+# written as CSS's `hsl()` writes a colour, so whoever reads the page or
+# restyles it sees which colour it is, how light and how much of it.
+#
+# The page sets it as the `img` element's background, so a thumbnail with a
+# pixel that is not wholly opaque has none: its colour would show through
+# the picture once the picture has loaded.
+
+use <rebel>/image
+use <rebel>/image/colorspace
+use <rebel>/math
+
+## Tints
+
+# The tint of the thumbnail `small`: its mean colour as `css_of` writes it.
+# Empty where a pixel of `small` is not wholly opaque or `small` has none.
+#
+# - `small`: the thumbnail, a valid image.
+#
+# Aborts where `small` is not valid, which a thumbnail `image.thumbnail`
+# made always is.
+function tint_of(small: image.Image) -> str
+    if !opaque(small)
+        return ""
+
+    # `palette_of` fails only where its count is outside 1 to 256, and 1 is
+    # not; asked for one colour it answers the mean of every pixel's.
+    mean = image.palette_of(small, most: 1).must()
+
+    if mean.len() == 0
+        return ""
+
+    return css_of(colorspace.to_hls(mean[0]))
+
+# Whether every pixel of `img` is wholly opaque as `image.color_at` reads
+# it; an image of no alpha channel always is.
+#
+# - `img`: a valid image.
+function opaque(img: image.Image) -> bool
+    if !image.has_alpha(img.format)
+        return true
+
+    for y in range(from: 0, to: img.height)
+        for x in range(from: 0, to: img.width)
+            if image.color_at(img, x: x, y: y).a != 255
+                return false
+
+    return true
+
+# `hls` as CSS writes it, `hsl(210, 50%, 40%)`: the hue in whole degrees, 360
+# written 0, and the saturation and lightness in whole percents, each
+# rounded half away from zero.
+#
+# - `hls`: a colour as `colorspace.to_hls` answers it, its hue 0 up to 360
+#   and its lightness and saturation 0 to 1.
+#
+# Aborts where a component is not a number, which `to_hls` never answers.
+function css_of(hls: colorspace.Hls) -> str
+    hue = whole(hls.hue) % 360
+    saturation = whole(hls.saturation * 100.0)
+    lightness = whole(hls.lightness * 100.0)
+    return f"hsl({hue}, {saturation}%, {lightness}%)"
+
+# `x` rounded to the nearest whole number, a half away from zero.
+#
+# - `x`: a finite float inside i64's range.
+function whole(x: f64) -> i64
+    return to_i64(math.round(x)).must()
+
+## Tests
+
+function filled(format: image.Format, color: image.Color) -> image.Image
+    img @= image.blank(width: 4, height: 2, format: format).must()
+    image.fill_rect(@img, x: 0, y: 0, width: 4, height: 2, color: color)
+    return img
+
+test "tint_of: one colour written as CSS's hsl(), the hue of a gray 0"
+    red = filled(.rgb, image.Color(r: 255, g: 0, b: 0, a: 255))
+    assert tint_of(red) == "hsl(0, 100%, 50%)"
+    navy = filled(.rgb, image.Color(r: 0, g: 0, b: 128, a: 255))
+    assert tint_of(navy) == "hsl(240, 100%, 25%)"
+    paper = filled(.gray, image.Color(r: 236, g: 236, b: 236, a: 255))
+    assert tint_of(paper) == "hsl(0, 0%, 93%)"
+
+test "tint_of: the mean of the pixels, each counted once"
+    img @= filled(.rgb, image.Color(r: 0, g: 0, b: 0, a: 255))
+    image.fill_rect(@img, x: 0, y: 0, width: 2, height: 2, color: image.Color(r: 0, g: 0, b: 200, a: 255))
+    assert tint_of(img) == "hsl(240, 100%, 20%)"
+
+test "tint_of: none where a pixel lets the page show through, one where an alpha channel is all opaque"
+    clear @= filled(.rgba, image.Color(r: 0, g: 128, b: 0, a: 255))
+    assert tint_of(clear) == "hsl(120, 100%, 25%)"
+    image.set_color(@clear, x: 3, y: 1, color: image.Color(r: 0, g: 128, b: 0, a: 254))
+    assert tint_of(clear) == ""
+
+test "css_of: a hue that rounds to 360 written 0, halves rounded up"
+    assert css_of(colorspace.Hls(hue: 359.6, lightness: 0.505, saturation: 0.125)) == "hsl(0, 13%, 51%)"

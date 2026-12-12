@@ -4,10 +4,11 @@
 # its output folder as a site: each page in each of its languages, with its
 # dates and numbers written as the language writes them; a home page, a list
 # for each section, an A to Z index ordered as the language orders text, and
-# a page for each tag; the images scaled to thumbnails and converted to a
-# kind a browser shows; a sitemap and an Atom feed for each language; and a
-# Brotli copy beside every text file. Its watch mode builds again after each
-# change, running only the jobs the changed files feed.
+# a page for each tag; the images scaled to thumbnails, each shown on its
+# mean colour until it loads, and converted to a kind a browser shows; a
+# sitemap and an Atom feed for each language; and a Brotli copy beside every
+# text file. Its watch mode builds again after each change, running only the
+# jobs the changed files feed.
 #
 #     sitegen build <dir>    write the site of <dir> once
 #     sitegen watch <dir>    write it, then again after every change, until Ctrl-C
@@ -37,14 +38,15 @@
 #   `image/jpeg` (its EXIF orientation applied), `image/gif` (an animated
 #   thumbnail), `image/webp` (lossless), `image/bmp`, `image/netpbm`,
 #   `image/tiff` (its page's orientation applied) and `image/ico` (an
-#   icon's largest image).
+#   icon's largest image); `image/colorspace` writes a thumbnail's mean
+#   colour as CSS's `hsl()`, the background its page shows until it loads.
 # - `xml` writes the sitemap and the feeds; `compress/brotli` the
 #   precompressed copies; `crypto` fingerprints sources and outputs so only
 #   changed files are rebuilt and written.
 # - `fs` and `path` find, read and write the files; `fs/watch` tells the
 #   watch mode what changed; `os` catches Ctrl-C; `time` reads dates in the
-#   site's zone; `flags` reads the command line; `strings`, `bytes`, `lists`
-#   and `json` hold the rest together.
+#   site's zone; `flags` reads the command line; `strings`, `bytes`, `lists`,
+#   `math` and `json` hold the rest together.
 
 use <rebel>/flags
 
@@ -78,7 +80,10 @@ constant DEMO_FOLDER: str
 # The command line `sitegen` reads.
 function command_line() -> flags.Command
     top @= flags.with_version(
-        flags.command(name: "sitegen", about: "A static site generator: Markdown pages in several languages, a theme, images, a sitemap and feeds."),
+        flags.command(
+            name: "sitegen",
+            about: "A static site generator: Markdown pages in several languages, a theme, images, a sitemap and feeds."
+        ),
         VERSION
     )
     build @= flags.command(name: "build", about: "Write the site of a folder to its output folder, once.")
@@ -91,7 +96,10 @@ function command_line() -> flags.Command
     show @= flags.command(name: "demo", about: "Write the bundled site Harbour Notes, build it, and watch three edits.")
     flags.add(
         @show,
-        flags.with_default(flags.with_arity(flags.positional(name: "dir", help: "the folder to write the bundled site to"), .optional), DEMO_FOLDER)
+        flags.with_default(
+            flags.with_arity(flags.positional(name: "dir", help: "the folder to write the bundled site to"), .optional),
+            DEMO_FOLDER
+        )
     )
     flags.add_command(c: @top, sub: build)
     flags.add_command(c: @top, sub: watch)

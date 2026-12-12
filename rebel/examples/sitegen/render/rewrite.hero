@@ -213,7 +213,8 @@ function external_link(href: str, parsed: url.Url) -> Written?
 ## Images
 
 # The image `node` shown as its thumbnail, with its width and height so the
-# page does not move as it loads, loaded lazily, inside a link to the image
+# page does not move as it loads, loaded lazily, its tint as its background
+# until it loads unless the author styled it, inside a link to the image
 # itself unless a link holds it already; its title says the image's size in
 # pixels and bytes, in the page's numbers, so a reader knows what the link
 # will load.
@@ -230,6 +231,10 @@ function show_thumbnail(@doc: html.Document, node: i64, facts: model.ImageFacts,
     html.set_attribute(@doc, node, name: "width", value: to_str(facts.thumb_width))
     html.set_attribute(@doc, node, name: "height", value: to_str(facts.thumb_height))
     html.set_attribute(@doc, node, name: "loading", value: "lazy")
+
+    if facts.tint != "" && !html.has_attribute(doc, node, "style")
+        html.set_attribute(@doc, node, name: "style", value: f"background-color: {facts.tint}")
+
     width = localized.count_text(words.language, facts.width)
     height = localized.count_text(words.language, facts.height)
     html.set_attribute(
@@ -327,7 +332,8 @@ test "rewrite: an image shown as its thumbnail inside a link to it, its size in 
         height: 800,
         thumb_width: 48,
         thumb_height: 32,
-        size: 1234
+        size: 1234,
+        tint: ""
     )
     targets = Targets(urls: {}, keys: {}, images: {"content/images/x.png": facts}, files: {})
     r = rewrite(
@@ -345,3 +351,29 @@ test "rewrite: an image shown as its thumbnail inside a link to it, its size in 
         substr: "width=\"48\" height=\"32\" loading=\"lazy\" title=\"1.200 × 800, 1,2 kB\""
     )
     assert r.warnings.len() == 0
+
+test "rewrite: a thumbnail's tint as its background, an author's own style kept"
+    facts = model.ImageFacts(
+        source: "content/images/x.png",
+        url: "/images/x.png",
+        thumb_url: "/images/x.thumb.png",
+        width: 40,
+        height: 80,
+        thumb_width: 24,
+        thumb_height: 48,
+        size: 120,
+        tint: "hsl(205, 47%, 72%)"
+    )
+    targets = Targets(urls: {}, keys: {}, images: {"content/images/x.png": facts}, files: {})
+    r = rewrite(
+        "<p><img src=\"../images/x.png\" alt=\"X\"> <img src=\"../images/x.png\" alt=\"Y\" style=\"border: 0\"></p>",
+        page: test_page(source: "content/posts/a.md", lang: "en"),
+        targets: targets,
+        words: test_words("en")
+    )
+    assert strings.contains(
+        s: r.html,
+        substr: "loading=\"lazy\" style=\"background-color: hsl(205, 47%, 72%)\" title=\"40 × 80"
+    )
+    assert strings.contains(s: r.html, substr: "alt=\"Y\" style=\"border: 0\" width=\"24\"")
+    assert strings.count_of(s: r.html, substr: "background-color") == 1

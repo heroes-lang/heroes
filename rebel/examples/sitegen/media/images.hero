@@ -3,7 +3,7 @@
 # as its camera's EXIF orientation or its TIFF page's says, written in a
 # kind a browser shows where it is not one (`site.toml`'s
 # `[images.convert]`), and shown on its pages as a thumbnail that fits the
-# site's bound.
+# site's bound, its colour behind it until it loads (`tints`).
 #
 # An image whose kind a browser shows is copied as it is, so its metadata
 # and its quality stay the author's; only a converted image and the
@@ -29,6 +29,7 @@ use <rebel>/path
 use <rebel>/url
 
 use media/gifs
+use media/tints
 use site/model
 
 ## Codes
@@ -146,11 +147,6 @@ function build(source: str, data: [u8], settings: model.ImageSettings, base_path
 
     built = errors.context(made(data, kind: kind, target: target, settings: settings), what: f"{source}")?
 
-    full = if target == read
-        data
-    else
-        built.full
-
     facts = model.ImageFacts(
         source: source,
         url: url_of(base_path: base_path, output: places.full),
@@ -159,15 +155,15 @@ function build(source: str, data: [u8], settings: model.ImageSettings, base_path
         height: built.height,
         thumb_width: built.thumb_width,
         thumb_height: built.thumb_height,
-        size: full.len()
+        size: built.full.len(),
+        tint: built.tint
     )
-    outputs = [model.Output(path: places.full, data: full), model.Output(path: places.thumb, data: built.thumb)]
+    outputs = [model.Output(path: places.full, data: built.full), model.Output(path: places.thumb, data: built.thumb)]
     return ok(Built(facts: facts, outputs: outputs))
 
-# The pixels made from a file: the image converted where it must be, and
-# its thumbnail.
+# What a file makes: the image as written, its thumbnail and its tint.
 record Made
-    # The image written as its target kind; empty where it is copied as it is.
+    # The image as written: the file's own bytes where it is copied as it is.
     full: [u8]
     # The thumbnail's bytes.
     thumb: [u8]
@@ -179,13 +175,15 @@ record Made
     thumb_width: i64
     # The thumbnail's height.
     thumb_height: i64
+    # The colour its pages show until the thumbnail loads (`tints`).
+    tint: str
 
 function made(data: [u8], kind: image.Kind, target: str, settings: model.ImageSettings) -> Made?
     limits = image.default_limits()
     img = decoded(data, kind: kind, limits: limits)?
 
     full: [u8] = if target == kind_name(kind)
-        []
+        data
     else
         encoded(img, kind: target, settings: settings)?
 
@@ -195,12 +193,28 @@ function made(data: [u8], kind: image.Kind, target: str, settings: model.ImageSe
         if animation.frames.len() > 1
             moving = gifs.thumbnail(animation, max_width: settings.thumb_width, max_height: settings.thumb_height, limits: limits)?
             return ok(
-                Made(full: full, thumb: moving.data, width: img.width, height: img.height, thumb_width: moving.width, thumb_height: moving.height)
+                Made(
+                    full: full,
+                    thumb: moving.data,
+                    width: img.width,
+                    height: img.height,
+                    thumb_width: moving.width,
+                    thumb_height: moving.height,
+                    tint: tints.tint_of(img)
+                )
             )
 
     small = image.thumbnail(img, max_width: settings.thumb_width, max_height: settings.thumb_height, resampling: .bicubic)?
     return ok(
-        Made(full: full, thumb: encoded(small, kind: target, settings: settings)?, width: img.width, height: img.height, thumb_width: small.width, thumb_height: small.height)
+        Made(
+            full: full,
+            thumb: encoded(small, kind: target, settings: settings)?,
+            width: img.width,
+            height: img.height,
+            thumb_width: small.width,
+            thumb_height: small.height,
+            tint: tints.tint_of(small)
+        )
     )
 
 # The pixels of `data`, a file of the kind `kind`, turned upright where it is
