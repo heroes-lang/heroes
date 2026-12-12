@@ -34,6 +34,8 @@ The packages of Rebel it uses, and what for:
 - `math`, `math/complex`: the functions of a float and of a complex number;
 - `math/linear`: the determinant and inverse of the small float matrices,
   rotations of the plane and of space, the cross product;
+- `math/matrix`: the decompositions in floats, LU, QR, Cholesky's, the
+  eigenvalues and eigenvectors of a symmetric matrix, and least squares;
 - `numbers`: numbers written as text and read from it;
 - `graphs`: the cells' dependencies, their order, their circles, and the
   cells an edit reaches;
@@ -57,21 +59,21 @@ Run from the repository's root with the words of `main.args` and `main.stdin` on
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 24 faces on its `packages` line, each linked here to its reference: [`bench`](https://heroes-lang.org/rebel/bench/), [`big`](https://heroes-lang.org/rebel/big/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`graphs`](https://heroes-lang.org/rebel/graphs/), [`hash`](https://heroes-lang.org/rebel/hash/), [`image`](https://heroes-lang.org/rebel/image/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`lists`](https://heroes-lang.org/rebel/lists/), [`maps`](https://heroes-lang.org/rebel/maps/), [`math`](https://heroes-lang.org/rebel/math/), [`math/complex`](https://heroes-lang.org/rebel/math/complex/), [`math/linear`](https://heroes-lang.org/rebel/math/linear/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`path`](https://heroes-lang.org/rebel/path/), [`random`](https://heroes-lang.org/rebel/random/), [`regex`](https://heroes-lang.org/rebel/regex/), [`scanner`](https://heroes-lang.org/rebel/scanner/), [`stats`](https://heroes-lang.org/rebel/stats/), [`strings`](https://heroes-lang.org/rebel/strings/), [`term`](https://heroes-lang.org/rebel/term/), [`time`](https://heroes-lang.org/rebel/time/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 25 faces on its `packages` line, each linked here to its reference: [`bench`](https://heroes-lang.org/rebel/bench/), [`big`](https://heroes-lang.org/rebel/big/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`graphs`](https://heroes-lang.org/rebel/graphs/), [`hash`](https://heroes-lang.org/rebel/hash/), [`image`](https://heroes-lang.org/rebel/image/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`lists`](https://heroes-lang.org/rebel/lists/), [`maps`](https://heroes-lang.org/rebel/maps/), [`math`](https://heroes-lang.org/rebel/math/), [`math/complex`](https://heroes-lang.org/rebel/math/complex/), [`math/linear`](https://heroes-lang.org/rebel/math/linear/), [`math/matrix`](https://heroes-lang.org/rebel/math/matrix/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`path`](https://heroes-lang.org/rebel/path/), [`random`](https://heroes-lang.org/rebel/random/), [`regex`](https://heroes-lang.org/rebel/regex/), [`scanner`](https://heroes-lang.org/rebel/scanner/), [`stats`](https://heroes-lang.org/rebel/stats/), [`strings`](https://heroes-lang.org/rebel/strings/), [`term`](https://heroes-lang.org/rebel/term/), [`time`](https://heroes-lang.org/rebel/time/).
 
 ## Its folders
 
-11 folders, 45 files and 10,240 lines, this page aside; of them 41 modules, `.hero` files, of 9,854 lines.
+11 folders, 45 files and 9,971 lines, this page aside; of them 41 modules, `.hero` files, of 9,584 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 5 | 525 | 1 | 139 |
+| `./` | 5 | 528 | 1 | 141 |
 | `bench/` | 1 | 116 | 1 | 116 |
 | `cli/` | 1 | 139 | 1 | 139 |
 | `demo/` | 2 | 144 | 2 | 144 |
 | `eval/` | 13 | 3,435 | 13 | 3,435 |
 | `lang/` | 4 | 1,044 | 4 | 1,044 |
-| `linalg/` | 4 | 1,414 | 4 | 1,414 |
+| `linalg/` | 4 | 1,142 | 4 | 1,142 |
 | `notebook/` | 4 | 961 | 4 | 961 |
 | `numbers/` | 5 | 1,381 | 5 | 1,381 |
 | `plot/` | 4 | 776 | 4 | 776 |
