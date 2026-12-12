@@ -123,7 +123,7 @@ h_1ringlibshapes_Rect h_1ringlibshapesinternalcalc_wider(h_1ringlibshapes_Rect h
 #line 9 "tests/golden/run/a-ring-of-modules-a-packages-face-and-its-private-module.case/main.hero"
 void h_main_main(void) { h_1ringlibshapes_Rect h0_r; HERO_NODEBUG int64_t t1, t2, t5, t9; HERO_NODEBUG h_1ringlibshapes_Rect t3, t4, t7, t8; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); t2 = ((__INT64_TYPE__)6); t3 = (h_1ringlibshapes_Rect){.f_w = t1, .f_h = t2}; h0_r = t3;
-    t4 = h0_r; t5 = h_1ringlibshapes_area(t4); t6 = HERO_STR_LIT(hero_str_20); t7 = h0_r; t8 = h_1ringlibshapes_doubled(t7); t9 = t8.f_w; hero_print_int(t5); hero_print_str(t6); hero_print_int(t9); hero_print_end(); return;
+    t4 = h0_r; { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 11, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t5 = h_1ringlibshapes_area(t4); hero_entered = hero_was; } t6 = HERO_STR_LIT(hero_str_20); t7 = h0_r; { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 11, 35}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t8 = h_1ringlibshapes_doubled(t7); hero_entered = hero_was; } t9 = t8.f_w; hero_print_int(t5); hero_print_str(t6); hero_print_int(t9); hero_print_end(); return;
 #line 128 "main.c"
 }
 

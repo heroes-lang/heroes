@@ -264,8 +264,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 11 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1asum_sum(); hero_print_int(t1); hero_print_end();
-    t2 = h_1cproduct_product(); hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 12, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1asum_sum(); hero_entered = hero_was; } hero_print_int(t1); hero_print_end();
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 13, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1cproduct_product(); hero_entered = hero_was; } hero_print_int(t2); hero_print_end(); return;
 #line 270 "main.c"
 }
 

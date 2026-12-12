@@ -351,27 +351,27 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_1slotsslot_slot_through(h_
 
 #line 14 "tests/golden/run/fixedbugs-3244-a-packages-function-whose-name-holds-an-underscore-is-named-whole.case/main.hero"
 void h_main_main(void) { Slot * h0_a; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot *t2, *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); t2 = h_1slotsslot_open(t1); h0_a = t2;
-    h_1slotsslot_close(&h0_a);
-    t3 = h0_a; t4 = h_1slotsslot_read_via(t3); hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 15, 10}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t2 = h_1slotsslot_open(t1); hero_entered = hero_was; } h0_a = t2;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 16, 5}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; h_1slotsslot_close(&h0_a); hero_entered = hero_was; }
+    t3 = h0_a; { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 17, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t4 = h_1slotsslot_read_via(t3); hero_entered = hero_was; } hero_print_int(t4); hero_print_end(); return;
 #line 358 "main.c"
 }
 
 #line 11 "tests/golden/run/fixedbugs-3244-a-packages-function-whose-name-holds-an-underscore-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
 Slot * h_1slotsslot_open(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG Slot *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.open", 12, 12}; t2 = hero_ccd_h_1slotsslot_slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t2, "slot_close", &hero_here); } return t2;
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.open", 12, 12}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t2 = hero_ccd_h_1slotsslot_slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t2, "slot_close", &hero_here); } return t2;
 #line 364 "main.c"
 }
 
 #line 14 "tests/golden/run/fixedbugs-3244-a-packages-function-whose-name-holds-an-underscore-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
 int64_t h_1slotsslot_value(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.value", 15, 12}; hero_handle_alive_at(t1, "the argument `s` of `slot_value`", &hero_here); t2 = hero_ccd_h_1slotsslot_slot_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
+    t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.value", 15, 12}; hero_handle_alive_at(t1, "the argument `s` of `slot_value`", &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t2 = hero_ccd_h_1slotsslot_slot_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t2;
 #line 370 "main.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-3244-a-packages-function-whose-name-holds-an-underscore-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
 void h_1slotsslot_close(Slot * *ph0_s) { HERO_NODEBUG Slot *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_s); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.close", 18, 5}; { hero_handle_alive_at(t1, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "slot_close", ((void *)0), &hero_here); (void)hero_ccd_h_1slotsslot_slot_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_s) == t1) (*ph0_s) = hero_handle_dead(); } } return;
+    t1 = (*ph0_s); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.close", 18, 5}; { hero_handle_alive_at(t1, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "slot_close", ((void *)0), &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; (void)hero_ccd_h_1slotsslot_slot_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_s) == t1) (*ph0_s) = hero_handle_dead(); } } return;
 #line 376 "main.c"
 }
 
@@ -427,7 +427,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 35 "tests/golden/run/fixedbugs-3244-a-packages-function-whose-name-holds-an-underscore-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
 int64_t h_1slotsslot_through(int64_t h0_x) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1slotsslot_pick_at; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.through", 36, 12}; t3 = hero_ccd_h_1slotsslot_slot_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_through"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
+    t1 = h_1slotsslot_pick_at; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.through", 36, 12}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t3 = hero_ccd_h_1slotsslot_slot_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_through"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 432 "main.c"
 }
 
@@ -461,7 +461,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 43 "tests/golden/run/fixedbugs-3244-a-packages-function-whose-name-holds-an-underscore-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
 int64_t h_1slotsslot_through_down(int64_t h0_x) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1slotsslot_go_deep; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.through_down", 44, 12}; t3 = hero_ccd_h_1slotsslot_slot_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_through"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
+    t1 = h_1slotsslot_go_deep; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.through_down", 44, 12}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t3 = hero_ccd_h_1slotsslot_slot_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_through"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 466 "main.c"
 }
 HERO_TU_LOCAL _Bool h_1slotsslot_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {

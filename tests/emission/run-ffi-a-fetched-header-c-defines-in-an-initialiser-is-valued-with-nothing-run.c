@@ -307,7 +307,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/main.hero"
 void h_main_main(void) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    h_1pkpk_report(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 16, 5}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; h_1pkpk_report(); hero_entered = hero_was; } return;
 #line 312 "main.c"
 }
 

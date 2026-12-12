@@ -263,7 +263,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/main.hero"
 void h_main_main(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, t5, t6, t7; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)4); t3 = h_1ptpt_make(t1, t2); h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_1, hero_pad_n_1);
+    t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)4); { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 16, 19}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t3 = h_1ptpt_make(t1, t2); hero_entered = hero_was; } h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_1, hero_pad_n_1);
     t4 = h0_p.x; t5 = h0_p.y; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("main.hero", "main.main", 17, 11); hero_print_int(t6); hero_print_end();
     t7 = h_geoshape_sum(); hero_print_int(t7); hero_print_end(); return;
 #line 270 "main.c"
@@ -277,7 +277,7 @@ struct pt_point h_1ptpt_make(int64_t h0_x, int64_t h1_y) { HERO_NODEBUG int64_t 
 
 #line 6 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/geo/shape.hero"
 int64_t h_geoshape_sum(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, t5, t6; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)5); t2 = ((__INT64_TYPE__)6); t3 = h_1ptpt_make(t1, t2); h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_1, hero_pad_n_1);
+    t1 = ((__INT64_TYPE__)5); t2 = ((__INT64_TYPE__)6); { HERO_NODEBUG static const HeroPlace hero_entry = {"geo/shape.hero", "shape.sum", 7, 19}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t3 = h_1ptpt_make(t1, t2); hero_entered = hero_was; } h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_1, hero_pad_n_1);
     t4 = h0_p.x; t5 = h0_p.y; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("geo/shape.hero", "shape.sum", 8, 12); return t6;
 #line 283 "main.c"
 }
