@@ -1,0 +1,188 @@
+# A loopback stand-in for an IMAP server (RFC 9051, IMAP4rev2), so the
+# demo's mail bridge reads a mailbox from something on this machine and the
+# demo's mail desk files mail into it. It runs on a thread of its own and
+# serves every connection on one poll loop, its one account's mailboxes in
+# `imap_boxes`: the greeting names its capabilities; CAPABILITY, NOOP and
+# LOGOUT are taken in every state, LOGIN before a login, ENABLE, SELECT and
+# APPEND after one, and UID SEARCH, UID FETCH and UID STORE with a mailbox
+# selected. Every other command is refused `BAD` as one it does not serve.
+#
+# What RFC 9051 refuses it refuses: a command that breaks the grammar
+# (`imap_frames`, `imap_words`) or comes in the wrong state is answered
+# `BAD`; a wrong password `NO [AUTHENTICATIONFAILED]`; a mailbox that does
+# not exist `NO [NONEXISTENT]` to SELECT and `NO [TRYCREATE]` to APPEND,
+# which must never make it (section 6.3.12); ENABLE once a mailbox is
+# selected, a search key, a fetch item or a flag no client may set, `BAD`.
+# A line or a literal past what it reads is answered `BAD` and the
+# connection closed, since what follows can no longer be read as commands.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/io
+use <rebel>/net
+use <rebel>/numbers
+use <rebel>/poll
+use <rebel>/time
+
+use standins/imap_boxes
+use standins/imap_commands
+use standins/imap_frames
+use standins/imap_peers
+use standins/imap_words
+use standins/told
+
+## Serving
+
+# Acts on the commands peer `i` has sent, as many as are whole; sends a `+`
+# where the client waits for one before a literal.
+#
+# - `s`: the server.
+# - `set`: the poll set.
+# - `i`: the peer's index.
+function on_held(@s: imap_peers.Server, set: poll.Set, i: i64)
+    while s.peers[i].open
+        match imap_frames.frame(s.peers[i].held, continued: s.peers[i].continued)
+            .partial => return
+            .owed o =>
+                s.peers[i].continued @ o.literals
+                _ = imap_peers.say(s.peers[i], text: "+ Ready for literal data\r\n")
+                return
+            .broken b =>
+                imap_peers.bad(@s, i: i, tag: b.tag, why: b.why)
+                imap_peers.drop_peer(@s, set: set, i: i)
+                return
+            .whole w =>
+                held = s.peers[i].held
+                s.peers[i].held @ held.slice(from: w.end, to: held.len())
+                s.peers[i].continued @ 0
+
+                match imap_words.parse(held.slice(from: 0, to: w.end))
+                    .refused r => imap_peers.bad(@s, i: i, tag: r.tag, why: r.why)
+                    .read r    => imap_commands.on_command(@s, set: set, i: i, c: r.command)
+
+# The index of the open peer whose key is `key`, -1 where none.
+function peer_of(s: imap_peers.Server lent, key: i64) -> i64
+    for i in range(from: 0, to: s.peers.len())
+        if s.peers[i].open && s.peers[i].key == key
+            return i
+
+    return -1
+
+# Accepts the connection `l` holds, greets it, and adds it to the set.
+function accept(@s: imap_peers.Server, set: poll.Set, l: net.Listener lent)
+    conn @= match net.accept(l, deadline_ms: net.FOREVER)
+        .ok c  => c
+        .err _ => return
+
+    greeted = !io.write_text(conn.stream, text: f"* OK [CAPABILITY {imap_peers.CAPABILITIES}] the chat's IMAP stand-in is ready\r\n").is_err()
+
+    key = match poll.add_stream(set, s: conn.stream, interest: .read)
+        .ok k  => k
+        .err _ => -1
+
+    if !greeted || key < 0
+        # A connection that cannot be greeted or waited on is closed unserved.
+        errors.ignore(io.close(@conn.stream))
+        return
+
+    peers @= s.peers
+    peers @ peers.push(
+        imap_peers.Peer(
+            key: key,
+            stream: conn.stream,
+            held: [],
+            continued: 0,
+            state: imap_peers.NOT_AUTHENTICATED,
+            selected: -1,
+            enabled: false,
+            open: true
+        )
+    )
+    s.peers @ peers
+
+# Reads what peer `i` sent and acts on it.
+function on_readable(@s: imap_peers.Server, set: poll.Set, i: i64)
+    data = match io.read(s.peers[i].stream, n: 65_536)
+        .ok d => d
+        .err _ =>
+            imap_peers.drop_peer(@s, set: set, i: i)
+            return
+
+    if data.len() == 0
+        imap_peers.drop_peer(@s, set: set, i: i)
+        return
+
+    bytes.push_all(to: @s.peers[i].held, from: data)
+    on_held(@s, set: set, i: i)
+
+# Listens on the loopback, tells the starter at `told_port` where, and
+# serves until the program's stop; answers what it carried.
+#
+# - `told_port`: the port of the starter's socket.
+function serve_on(told_port: i64) -> str?
+    l @= match net.listen(host: "127.0.0.1", port: 0)
+        .ok got => got
+        .err e =>
+            told.failed(port: told_port, why: e.msg)?
+            return fail(code: e.code, msg: e.msg)
+
+    set @= match poll.make(256)
+        .ok got => got
+        .err e =>
+            errors.ignore(net.close_listener(@l))
+            errors.ignore(told.failed(port: told_port, why: e.msg))
+            return fail(code: e.code, msg: e.msg)
+
+    listening = match poll.add_listener(set, l: l)
+        .ok key => key
+        .err e  => return told.give_up(@set, @l, port: told_port, why: e.msg)
+
+    match told.ready(port: told_port, listening: l.address.port)
+        .ok _  => _ = 0
+        .err e => return told.give_up(@set, @l, port: told_port, why: e.msg)
+
+    s @= imap_peers.Server(
+        peers: [],
+        account: imap_boxes.new_account(
+            user: imap_peers.USER,
+            password: imap_peers.PASSWORD,
+            names: [imap_peers.INBOX, "Archive"]
+        ),
+        filed: 0,
+        refused: 0,
+        fetched: 0,
+        marked: 0
+    )
+
+    while true
+        events = match poll.wait(set, limit: time.hours(1))
+            .ok got => got
+            .err _  => break
+
+        for e in events
+            if e.key == listening
+                accept(@s, set: set, l: l)
+            else
+                i = peer_of(s, key: e.key)
+
+                if i >= 0
+                    on_readable(@s, set: set, i: i)
+
+    for i in range(from: 0, to: s.peers.len())
+        imap_peers.drop_peer(@s, set: set, i: i)
+
+    poll.close(@set)?
+    net.close_listener(@l)?
+    return ok(f"imap stand-in: {s.filed} filed, {s.refused} refused, {s.fetched} fetched, {s.marked} marked")
+
+# The body of the stand-in's thread: serves until the program's stop.
+#
+# - `arg`: the port of the starter's socket, in decimal.
+function run(arg: str) -> str
+    told_port = match numbers.parse_int(arg)
+        .ok p  => p
+        .err _ => return f"imap stand-in: \"{arg}\" is no port"
+
+    return match serve_on(told_port)
+        .ok said => said
+        .err e   => f"imap stand-in failed: {e.msg}"

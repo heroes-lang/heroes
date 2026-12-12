@@ -1,9 +1,10 @@
 # The demo's scenes after the sign-in: an edit across a grapheme cluster,
-# a direct message, the two mirrored rooms with their outside speakers, and
-# the HTTP API beside the WebSocket. Each prints what a person would notice,
+# a direct message, the two mirrored rooms with their outside speakers, the
+# room that reads a mailbox, and the HTTP API beside the WebSocket. Each prints what a person would notice,
 # never a port, an id or a time of the machine's clock.
 
 use <rebel>/http
+use <rebel>/mail/imap
 use <rebel>/mqtt
 use <rebel>/nats
 use <rebel>/time
@@ -16,6 +17,7 @@ use core/model
 use demo/hands
 use demo/outside
 use protocol/objects
+use standins/imap_peers
 
 # The topic the room `iot` is mirrored to.
 constant TOPIC: str
@@ -24,6 +26,10 @@ constant TOPIC: str
 # The subject the room `ops` is mirrored to.
 constant SUBJECT: str
     "chat.rooms.ops"
+
+# The mailbox the room `support` reads, the mail server's inbox.
+constant MAILBOX: str
+    "INBOX"
 
 # alice types a line holding a family, sends it, then calls it back and
 # edits it across that one grapheme of seven code points; bob sees her
@@ -121,6 +127,41 @@ function bridged(@alice: app.App, mqtt_port: i64, nats_port: i64, now: time.Inst
     hands.print_screen(alice, who: "alice", now: now)
     return ok()
 
+# The room that reads a mailbox: a mail desk outside the chat files Dana's
+# mail in the mailbox #support reads, and alice finds it in the room; the
+# desk then files one in a mailbox nobody made, which IMAP refuses rather
+# than make it (RFC 9051, section 6.3.12).
+#
+# - `alice`: alice's client.
+# - `imap_port`: the mail stand-in's port.
+# - `now`: the clients' time.
+function mailed(@alice: app.App, imap_port: i64, now: time.Instant) -> ()?
+    print("")
+    print(f"== #support, reading the IMAP mailbox {MAILBOX} ==")
+    hands.type_line(@alice, line: "/join support", now: now)?
+    session.sync(@alice.s, now: now)?
+    desk @= outside.mail_desk(imap_port, user: imap_peers.USER, password: imap_peers.PASSWORD)?
+    filed = outside.file_mail(@desk, box_name: MAILBOX, sender: "Dana <dana@example.org>", subject: "Printer on floor 2", text: "The printer on floor 2 jams\non every page.\n\nThanks, Dana\n")?
+    print(f"the mail desk filed Dana's mail in {MAILBOX}: UID {filed.uid}")
+
+    lost = outside.file_mail(
+        @desk,
+        box_name: "Sales",
+        sender: "Eve <eve@example.org>",
+        subject: "A quote",
+        text: "Please send a quote.\n"
+    )
+
+    match lost
+        .ok _  => print("the mail desk filed a mail in Sales, a mailbox nobody made: filed")
+        .err e => print(f"the mail desk files one in Sales, a mailbox nobody made: refused, {e.code}: {e.msg}")
+
+    imap.logout(@desk)?
+    m = session.until_posted(@alice.s, room: "support", now: now)?
+    print(f"the mail came in; alice's client got from {m.author} by {mirrored_by(m.origin)}: {m.text}")
+    hands.print_screen(alice, who: "alice", now: now)
+    return ok()
+
 # The broker a message came through, in words.
 #
 # - `origin`: where it came from.
@@ -129,6 +170,7 @@ function mirrored_by(origin: model.Origin) -> str
         .chat => "the chat itself"
         .mqtt => "MQTT"
         .nats => "NATS"
+        .mail => "IMAP"
 
 # The HTTP API beside the WebSocket: a page of history with alice's token,
 # the same without one, and the server's health.

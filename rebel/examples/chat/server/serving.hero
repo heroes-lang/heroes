@@ -11,16 +11,17 @@
 # request slowly, holds its reader alone, never the loop. The bridge's
 # clients are in the loop too, so a device's message reaches the room as
 # soon as its broker sends it, and a timer links the bridge again where a
-# broker went away. The loop ends at the program's stop (Ctrl-C, SIGTERM, or
-# `os.ask_stop` in the demo); then the readers are waited for, and every
+# broker went away. A mailbox a room is mirrored to is read by the mail desk
+# on a thread of its own (`bridge/mailroom`), which hands each mail through
+# a mailbox the set waits on too (`server/bridged`). The loop ends at the program's stop
+# (Ctrl-C, SIGTERM, or `os.ask_stop` in the demo); then the readers and the
+# desk are waited for, the mail the desk handed is posted, and every
 # connection, the bridge and the database are closed.
 
 use <rebel>/bytes
 use <rebel>/errors
 use <rebel>/http
 use <rebel>/io
-use <rebel>/mqtt
-use <rebel>/nats
 use <rebel>/net
 use <rebel>/poll
 use <rebel>/sql/sqlite
@@ -34,6 +35,7 @@ use core/clocks
 use protocol/wire
 use server/actions
 use server/api
+use server/bridged
 use server/hashing
 use server/hub
 use server/readers
@@ -55,19 +57,6 @@ constant REQUEST_MS: i64
 # The name the bridge's clients give the brokers.
 constant BRIDGE_NAME: str
     "chat-bridge"
-
-# The poll keys of the bridge's streams, and the streams they were added
-# for: a client made again reads a new stream, which `watch` adds in place
-# of the old, and a client closed is taken out.
-record Watch
-    # The MQTT client's key, -1 for none.
-    mqtt_key: i64
-    # The stream the MQTT key was added for.
-    mqtt_streams: [io.Stream]
-    # The NATS client's key, -1 for none.
-    nats_key: i64
-    # The stream the NATS key was added for.
-    nats_streams: [io.Stream]
 
 # The first stamp of the demo's fixed clock: 2026-11-21 at 14:00 UTC, each
 # message a minute after the one before.
@@ -118,7 +107,20 @@ function open_rest(@db: sqlite.Db, s: settings.Settings) -> state.Server?
             return fail(code: e.code, msg: e.msg)
 
     return ok(
-        state.Server(settings: s, db: db, clock: clock, signer: signer, router: api.new_router(), routing: hub.new_hub(), conns: [], links: links, jobs: hashing.new_jobs(hasher.address.port), hasher: hasher, requests: 0, commands: 0)
+        state.Server(
+            settings: s,
+            db: db,
+            clock: clock,
+            signer: signer,
+            router: api.new_router(),
+            routing: hub.new_hub(),
+            conns: [],
+            links: links,
+            jobs: hashing.new_jobs(hasher.address.port),
+            hasher: hasher,
+            requests: 0,
+            commands: 0
+        )
     )
 
 # Writes `response` as the answer to `r` and closes the connection: the API
@@ -325,67 +327,6 @@ function sweep(@srv: state.Server, set: poll.Set)
         state.deliver(@srv, told: hub.close_session(@srv.routing, key: gone.key))
         i @ 0
 
-# Takes the messages the bridge's MQTT client has, and posts each in its
-# room.
-#
-# - `srv`: the server.
-function take_mqtt(@srv: state.Server)
-    match mirroring.take_mqtt(@srv.links)
-        .ok got =>
-            for inbound in got
-                state.deliver(@srv, told: actions.bring_in(@srv, inbound: inbound))
-        # A broker gone is reconnected by its client; the room goes on.
-        .err _ => _ = 0
-
-# Takes the messages the bridge's NATS client has, and posts each in its
-# room.
-#
-# - `srv`: the server.
-function take_nats(@srv: state.Server)
-    match mirroring.take_nats(@srv.links)
-        .ok got =>
-            for inbound in got
-                state.deliver(@srv, told: actions.bring_in(@srv, inbound: inbound))
-        .err _ => _ = 0
-
-# Adds each bridge client's stream to the set where it is not there yet, in
-# place of the one a client made again replaced; takes out the stream of a
-# client closed, whose hang-up would otherwise be told at every wait.
-#
-# - `srv`: the server.
-# - `set`: the poll set.
-# - `w`: the bridge's keys.
-function watch(srv: state.Server lent, set: poll.Set, @w: Watch)
-    mqtt_live: [io.Stream] @= []
-
-    if srv.links.mqtt_clients.len() == 1 && !mqtt.is_closed(srv.links.mqtt_clients[0])
-        mqtt_live @ [mqtt.stream_of(srv.links.mqtt_clients[0]).must()]
-
-    if mqtt_live != w.mqtt_streams
-        if w.mqtt_key >= 0
-            errors.ignore(poll.remove(set, key: w.mqtt_key))
-        w.mqtt_key @ -1
-
-        if mqtt_live.len() == 1
-            w.mqtt_key @ poll.add_stream(set, s: mqtt_live[0], interest: .read).default(-1)
-
-        w.mqtt_streams @ mqtt_live
-
-    nats_live: [io.Stream] @= []
-
-    if srv.links.nats_clients.len() == 1 && !nats.is_closed(srv.links.nats_clients[0])
-        nats_live @ [nats.stream_of(srv.links.nats_clients[0]).must()]
-
-    if nats_live != w.nats_streams
-        if w.nats_key >= 0
-            errors.ignore(poll.remove(set, key: w.nats_key))
-        w.nats_key @ -1
-
-        if nats_live.len() == 1
-            w.nats_key @ poll.add_stream(set, s: nats_live[0], interest: .read).default(-1)
-
-        w.nats_streams @ nats_live
-
 # Serves until the program's stop.
 #
 # - `srv`: the server.
@@ -395,8 +336,8 @@ function watch(srv: state.Server lent, set: poll.Set, @w: Watch)
 # - `hashed`: the key of the socket the hashing threads tell.
 # - `crew`: the readers' mailboxes and the key of the one of requests read.
 function run_loop(@srv: state.Server, set: poll.Set, l: net.Listener lent, listening: i64, hashed: i64, crew: Crew lent)
-    w @= Watch(mqtt_key: -1, mqtt_streams: [], nats_key: -1, nats_streams: [])
-    watch(srv, set: set, @w)
+    w @= bridged.Watch(mqtt_key: -1, mqtt_streams: [], nats_key: -1, nats_streams: [])
+    bridged.watch(srv, set: set, @w)
     every = time.seconds(RELINK_SECONDS)
     relinking = poll.add_timer(set, first: every, every: every).default(-1)
 
@@ -404,10 +345,10 @@ function run_loop(@srv: state.Server, set: poll.Set, l: net.Listener lent, liste
         # What a client read while a publish waited is in no stream to wait
         # on: it is taken before the wait.
         if mirroring.held_mqtt(srv.links) > 0
-            take_mqtt(@srv)
+            bridged.take_mqtt(@srv)
 
         if mirroring.held_nats(srv.links) > 0
-            take_nats(@srv)
+            bridged.take_nats(@srv)
 
         events = match poll.wait(set, limit: time.hours(1))
             .ok got => got
@@ -423,9 +364,11 @@ function run_loop(@srv: state.Server, set: poll.Set, l: net.Listener lent, liste
             else if e.key == hashed
                 on_hashed(@srv)
             else if e.key == w.mqtt_key
-                take_mqtt(@srv)
+                bridged.take_mqtt(@srv)
             else if e.key == w.nats_key
-                take_nats(@srv)
+                bridged.take_nats(@srv)
+            else if e.key == crew.desk.key
+                bridged.take_mail(@srv, d: crew.desk)
             else
                 i = state.conn_of(srv, key: e.key)
 
@@ -434,7 +377,7 @@ function run_loop(@srv: state.Server, set: poll.Set, l: net.Listener lent, liste
 
             sweep(@srv, set: set)
 
-        watch(srv, set: set, @w)
+        bridged.watch(srv, set: set, @w)
 
 # Closes every connection, the sign-ins waiting, the bridge and the
 # database, at the stop.
@@ -507,7 +450,7 @@ function serve_ready(s: settings.Settings) -> str?
     closed?
     return ok(said)
 
-# The readers and what the loop reaches them by.
+# The readers and the mail desk, and what the loop reaches them by.
 record Crew
     # The connections accepted, each taken by one reader.
     conns: (mailbox net.Conn)
@@ -515,24 +458,29 @@ record Crew
     reads: (mailbox readers.Read)
     # Its key in the poll set.
     reads_key: i64
+    # The mail desk.
+    desk: bridged.Desk
 
 # How many readers read new connections' requests at once: each holds one
 # connection for its request's deadline at most.
 constant READERS: i64
     8
 
-# Waits on the listener, the bridge, the hashing socket and the readers'
-# mailbox of requests read in a poll set, starts the readers, tells the starter where the
-# server listens, and serves until the program's stop; then closes the
-# readers' mailbox, closes what they had handed over unanswered, and waits
-# for every reader.
+# Waits on the listener, the bridge, the hashing socket, the readers'
+# mailbox of requests read and the desk's of mail in a poll set, starts the
+# readers and the desk, tells the starter where the server listens, and
+# serves until the program's stop; then closes the readers' mailbox, closes
+# what they had handed over unanswered, waits for every reader and the
+# desk, and posts the mail the desk handed before it stopped, which its
+# server holds as read.
 #
 # - `srv`: the server, started.
 # - `s`: the settings, which name the starter's socket.
 # - `l`: the listener.
 #
-# Fails as `poll.make`, `poll.add_listener`, `poll.add_mailbox` and
-# `told.ready` fail; the set is closed whatever it answers.
+# Fails as `poll.make`, `poll.add_listener`, `poll.add_mailbox`,
+# `bridged.open_desk` and `told.ready` fail; the set is closed whatever it
+# answers.
 function serve_started(@srv: state.Server, s: settings.Settings, l: net.Listener lent) -> ()?
     set @= poll.make(4096)?
 
@@ -558,7 +506,14 @@ function with_readers(@srv: state.Server, set: poll.Set, s: settings.Settings, l
     conns: (mailbox net.Conn) = mailbox()
     reads: (mailbox readers.Read) = mailbox()
     reads_key = poll.add_mailbox(set, m: reads)?
-    listening = tell_ready(set, s: s, l: l)?
+    desk = bridged.open_desk(set, s: s)?
+
+    listening = match tell_ready(set, s: s, l: l)
+        .ok key => key
+        .err e =>
+            bridged.close_desk(@srv, d: desk)
+            return fail(code: e.code, msg: e.msg)
+
     pool: [(thread i64)] @= []
     handed = readers.Start(conns: conns, reads: reads)
 
@@ -567,10 +522,11 @@ function with_readers(@srv: state.Server, set: poll.Set, s: settings.Settings, l
             .ok t  => pool @ pool.push(t)
             .err _ => break
 
-    crew = Crew(conns: conns, reads: reads, reads_key: reads_key)
+    crew = Crew(conns: conns, reads: reads, reads_key: reads_key, desk: desk)
     run_loop(@srv, set: set, l: l, listening: listening, hashed: hashed, crew: crew)
     conns.close()
     reads.close()
+    bridged.close_desk(@srv, d: crew.desk)
 
     # A request handed over at the stop is not answered: its connection is
     # closed, as a sign-in waiting for its hash is (`shut`).

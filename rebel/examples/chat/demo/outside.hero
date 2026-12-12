@@ -1,12 +1,15 @@
-# The demo's world outside the chat: a sensor that speaks MQTT and a
-# deployment bot that speaks NATS, each a plain client of its broker, never a
-# client of the chat. What they publish reaches a mirrored room only through
-# the chat's bridge, and what they hear of a room came through it too, so the
-# demo shows the bridge from the side a real device or service stands on.
+# The demo's world outside the chat: a sensor that speaks MQTT, a
+# deployment bot that speaks NATS, and a mail desk that files mail over IMAP,
+# each a plain client of its server, never a client of the chat. What they
+# publish or file reaches a mirrored room only through the chat's bridge, and
+# what they hear of a room came through it too, so the demo shows the bridge
+# from the side a real device, service or sender stands on.
 
 use <rebel>/bytes
 use <rebel>/errors
 use <rebel>/json
+use <rebel>/mail
+use <rebel>/mail/imap
 use <rebel>/mqtt
 use <rebel>/nats
 use <rebel>/time
@@ -122,6 +125,45 @@ function bot_says(@c: nats.Client, subject: str, author: str, text: str) -> ()?
 function bot_hears(@c: nats.Client) -> str?
     m = nats.next_message(@c, wait: time.seconds(WAIT_SECONDS))?
     return heard_of(m.data)
+
+# A mail desk: a client of the mail server on the loopback at `port`,
+# logged in as `user`.
+#
+# - `port`: the server's port.
+# - `user`: the account's user.
+# - `password`: its password.
+#
+# The program owes it an `imap.logout`.
+function mail_desk(port: i64, user: str, password: str) -> imap.Client?
+    opts @= imap.options("127.0.0.1", security: .plain)
+    opts.port @ port
+    opts.deadline @ time.seconds(WAIT_SECONDS)
+    c @= imap.connect(opts)?
+
+    match imap.login(@c, user: user, password: password)
+        .ok _ => return ok(c)
+        .err e =>
+            errors.ignore(imap.close(@c))
+            return fail(code: e.code, msg: e.msg)
+
+# Files a mail from `sender` to the support desk in the mailbox `box_name`,
+# and answers where the server put it.
+#
+# - `c`: the mail desk.
+# - `box_name`: the mailbox.
+# - `sender`: who it is from, `Dana <dana@example.org>`.
+# - `subject`: its subject.
+# - `text`: its plain text.
+#
+# Fails as `mail.compose` and `imap.append` fail: `not_found` where the
+# mailbox does not exist, which the server does not make.
+function file_mail(@c: imap.Client, box_name: str, sender: str, subject: str, text: str) -> imap.Appended?
+    m @= mail.compose(text: text, html: "", attachments: [])?
+    m @ mail.with_field(m, name: "From", value: sender)
+    m @ mail.with_field(m, name: "To", value: "Support <support@example.org>")
+    m @ mail.with_field(m, name: "Subject", value: subject)
+    m @ mail.with_field(m, name: "Date", value: "Sat, 21 Nov 2026 14:00:00 +0000")
+    return imap.append(@c, to: box_name, message: mail.encode_message(m, options: mail.standard_options())?, flags: [])
 
 test "heard_of: the bridge's payload, and bytes that are none"
     assert heard_of(bytes.from_text("{\"origin\":\"chat\",\"author\":\"alice\",\"text\":\"fan on\"}")).must() == "alice: fan on"
