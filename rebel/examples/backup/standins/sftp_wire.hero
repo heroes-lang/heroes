@@ -1,0 +1,154 @@
+# The words of SFTP version 3 (draft-ietf-secsh-filexfer-02 §§ 3, 5 and
+# 7) the demo's SFTP stand-in answers in: the packet types it reads, the
+# statuses it gives, and an answer's first bytes, a status and a file's
+# attributes as the protocol writes them. `standins/sftp_folder` decides
+# what each request is answered.
+
+use standins/ssh_wire
+
+## Packet types and statuses (§§ 3 and 7)
+
+# The client's first packet, and the server's answer.
+constant INIT: u8
+    1
+
+# Opens a file.
+constant OPEN: u8
+    3
+
+# Closes a handle.
+constant CLOSE: u8
+    4
+
+# Reads bytes of a file.
+constant READ: u8
+    5
+
+# Writes bytes of a file.
+constant WRITE: u8
+    6
+
+# A path's attributes, a link not followed.
+constant LSTAT: u8
+    7
+
+# An open file's attributes.
+constant FSTAT: u8
+    8
+
+# Opens a folder to list.
+constant OPENDIR: u8
+    11
+
+# The next names of an open folder.
+constant READDIR: u8
+    12
+
+# Removes a file.
+constant REMOVE: u8
+    13
+
+# Makes a folder.
+constant MKDIR: u8
+    14
+
+# A path's attributes, links followed.
+constant STAT: u8
+    17
+
+# Gives a path another name.
+constant RENAME: u8
+    18
+
+# A request an extension defines.
+constant EXTENDED: u8
+    200
+
+# The status of success.
+constant FX_OK: i64
+    0
+
+# The end of a file or of a folder's names.
+constant FX_EOF: i64
+    1
+
+# A path that names nothing.
+constant FX_NO_SUCH_FILE: i64
+    2
+
+# A path outside the served folder.
+constant FX_PERMISSION_DENIED: i64
+    3
+
+# A failure the other statuses do not name: a name taken, a folder where a
+# file was owed.
+constant FX_FAILURE: i64
+    4
+
+# A request that is not the protocol's.
+constant FX_BAD_MESSAGE: i64
+    5
+
+# A request this server does not answer.
+constant FX_OP_UNSUPPORTED: i64
+    8
+
+# The file-type bits of a folder and of a file, in the permissions.
+constant DIRECTORY_BITS: i64
+    0o040000
+
+# The file-type bits of a file.
+constant FILE_BITS: i64
+    0o100000
+
+## Answers
+
+# An answer's first bytes: its type and the request's number.
+#
+# - `kind`: the answer's type.
+# - `id`: the request's number.
+function header(kind: u8, id: i64) -> [u8]
+    out: [u8] @= [kind]
+    ssh_wire.put_u32(@out, n: id)
+    return out
+
+# A `STATUS` answer.
+#
+# - `id`: the request's number.
+# - `code`: the status.
+# - `words`: its message.
+function status(id: i64, code: i64, words: str) -> [u8]
+    out @= header(101, id: id)
+    ssh_wire.put_u32(@out, n: code)
+    ssh_wire.put_text(@out, text: words)
+    ssh_wire.put_text(@out, text: "")
+    return out
+
+# Attributes added to `out`: the size, the permissions and the two times,
+# in seconds held to 0 to 2^32 - 1.
+#
+# - `out`: the answer so far; it grows.
+# - `size`: the size in bytes.
+# - `bits`: the permissions, the type's bits included.
+# - `seconds`: the last write, in seconds since 1970.
+function put_attributes(@out: [u8], size: i64, bits: i64, seconds: i64)
+    held = if seconds < 0
+        0
+    else if seconds > 4294967295
+        4294967295
+    else
+        seconds
+
+    ssh_wire.put_u32(@out, n: 1 | 4 | 8)
+    ssh_wire.put_u64(@out, n: size)
+    ssh_wire.put_u32(@out, n: bits)
+    ssh_wire.put_u32(@out, n: held)
+    ssh_wire.put_u32(@out, n: held)
+
+test "status: the number, the code, the words and an empty language, after the type and the request's number"
+    assert status(id: 7, code: FX_EOF, words: "") == [101, 0, 0, 0, 7, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+
+test "put_attributes: the size, the permissions and the two times, a time past 2^32 - 1 held to it"
+    out: [u8] @= []
+    put_attributes(@out, size: 3, bits: FILE_BITS | 0o644, seconds: 1 << 40)
+    assert out == [0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0x81, 0xa4, 255, 255, 255, 255, 255, 255, 255, 255]

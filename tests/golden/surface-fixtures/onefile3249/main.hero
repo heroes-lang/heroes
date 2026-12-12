@@ -1,0 +1,15 @@
+# Defect 3249, lane r-3249, 2026-12-11: two modules each name a header
+# holding its own `static int64_t n;`. `build` compiles each module's unit
+# apart and prints 1, 10, 2 and 20; the one file `--emit-c` wrote read both
+# headers, where C makes the two tentative definitions one object, and
+# compiled, printed 1, 11, 12 and 22 at exit 0.
+use tens
+
+extern "onefile3249-ones.h"  #~ ffi_one_file
+    function ones_bump() -> i64
+
+function main()
+    print(ones_bump())
+    print(tens.bump())
+    print(ones_bump())
+    print(tens.bump())

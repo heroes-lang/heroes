@@ -1,0 +1,158 @@
+# The reverse proxy of a pass route, as the thread that owns the gateway's
+# state (`core/owner`) makes it for each connection the route takes: the
+# route's upstream found by its SRV records through the gateway's own
+# directory (`discovery/instances`), its instances of the lowest priority
+# made the upstreams of a `web/proxy` reverse proxy, each given its SRV
+# weight, and the proxy's settings read from the routing file. The worker
+# serving the connection (`listen/passing`) then passes its requests through
+# that proxy, so the instances a pass route reaches move with DNS as the
+# other routes' do, a TTL at a time.
+#
+# What `web/proxy` then does is its own: nginx's smooth weighted round-robin
+# or `least_conn`, an instance that failed kept out for `fail_timeout`, a
+# request that reached none tried on the next, the hop-by-hop fields
+# removed, `Forwarded`, `X-Forwarded-*` and `Via` written, a WebSocket
+# relayed. The gateway's own steps (the cache, the rate limits, the
+# breakers, `X-Gateway-*`) are those of the routes it reads request by
+# request, which a pass route is not.
+
+use <rebel>/math
+use <rebel>/net
+use <rebel>/time
+use <rebel>/web/proxy
+
+use core/state
+use core/telemetry
+use discovery/instances
+use proxy/replies
+
+## Codes
+
+# The code of a route that is no pass route.
+constant INVALID: str
+    "invalid"
+
+## Bounds
+
+# How long an upstream may stay silent, and a write to it or to the client
+# may wait, in milliseconds: as long as one exchange of the other routes
+# may take (`forwarding.EXCHANGE_MS`).
+constant EXCHANGE_MS: i64
+    10_000
+
+# How long a client's connection may wait for its next request, in seconds:
+# as long as a kept-alive connection of the `[listener]` (`h1.IDLE_SECONDS`).
+constant IDLE_SECONDS: i64
+    5
+
+## The plan
+
+# What the owner answers a worker for a pass route's connection.
+variant Planned
+    # The reverse proxy its requests go through.
+    ready
+        # The proxy, its upstreams the route's instances now.
+        proxy: proxy.ReverseProxy
+    # None can be made: the connection is refused.
+    refused
+        # Why, the route named.
+        msg: str
+
+# The reverse proxy of the pass route named `route`, or why there is none.
+#
+# - `gw`: the state; its directory may ask DNS, and its clock moves.
+# - `route`: the route's name, as the listener that took the connection
+#   was opened for it.
+function planned(@gw: state.Gateway, route: str) -> Planned
+    return match made(@gw, route: route)
+        .ok p  => .ready(proxy: p)
+        .err e => .refused(msg: f"the pass route {route}: {e.msg}")
+
+# `planned`'s work, every failure handed on.
+#
+# - `gw`: the state.
+# - `route`: the route's name.
+#
+# Fails `invalid` where no pass route is named so, and as
+# `instances.endpoints_of` and `reverse_proxy_of` fail.
+function made(@gw: state.Gateway, route: str) -> proxy.ReverseProxy?
+    for r in gw.settings.routes
+        if r.name == route
+            match r.kind
+                .pass p =>
+                    upstream = state.upstream_named(gw, name: r.upstream)?
+                    now = state.now(@gw)?
+                    found = instances.endpoints_of(@gw.directory, service: upstream.service, now: now)?
+                    return reverse_proxy_of(
+                        found,
+                        choosing: p.choosing,
+                        tries: r.retry.attempts,
+                        connect_ms: upstream.connect_ms
+                    )
+                .proxy | .grpc | .transcode _ | .graphql | .metrics => _ = 0
+
+    return fail(code: INVALID, msg: f"no route of kind pass is named {route}")
+
+# A reverse proxy over the instances `found` of the lowest priority, as RFC
+# 2782 asks a client to try them, each its SRV weight's share of the turns.
+#
+# - `found`: the instances, by priority from the lowest, as
+#   `instances.endpoints_of` answers them, one at least.
+# - `choosing`: the route's balancing.
+# - `tries`: the most instances one request is tried on, 1 or more.
+# - `connect_ms`: how long a connection to an instance may take.
+#
+# An SRV weight of 0, the least share RFC 2782 writes, is given 1, the
+# least `web/proxy` takes. Fails as `proxy.upstream` fails, and `invalid`
+# where `found` is empty.
+function reverse_proxy_of(found: [instances.Endpoint], choosing: proxy.Choosing, tries: i64, connect_ms: i64) -> proxy.ReverseProxy?
+    if found.len() == 0
+        return fail(code: INVALID, msg: "the upstream names no instance")
+    ups: [proxy.Upstream] @= []
+
+    for e in found
+        if e.priority == found[0].priority
+            target = "http://" + net.join_host_port(host: e.address, port: e.port)
+            ups @ ups.push(proxy.upstream(target, weight: math.max_i64(a: e.weight, b: 1))?)
+
+    exchange = time.milliseconds(EXCHANGE_MS)
+    p @= proxy.reverse_proxy(ups)
+    p.choosing @ choosing
+    p.connect_timeout @ time.milliseconds(connect_ms)
+    p.read_timeout @ exchange
+    p.send_timeout @ exchange
+    p.client_timeout @ exchange
+    p.idle_timeout @ time.seconds(IDLE_SECONDS)
+    p.tries @ tries
+    p.keep_host @ true
+    p.via @ replies.VIA_NAME
+    return ok(p)
+
+## Counting
+
+# What one connection of the pass route `route` served, counted in the
+# gateway's metrics.
+#
+# - `registry`: the gateway's registry, held by `gw`.
+# - `route`: the route's name.
+# - `served`: what `proxy.serve_stream` answered.
+function counted(@gw: state.Gateway, route: str, served: proxy.Served)
+    telemetry.passed(
+        @gw.registry,
+        route: route,
+        passed_back: served.relayed,
+        refused: served.refused,
+        switched: served.switched
+    )
+
+test "reverse_proxy_of: the lowest priority's instances, each weighted, the client's Host kept"
+    found = [
+        instances.Endpoint(target: "files-a.test", address: "127.0.0.1", port: 9001, priority: 10, weight: 200)
+        instances.Endpoint(target: "files-b.test", address: "::1", port: 9002, priority: 10, weight: 0)
+        instances.Endpoint(target: "files-c.test", address: "127.0.0.1", port: 9003, priority: 20, weight: 100)
+    ]
+    p = reverse_proxy_of(found, choosing: .least_connections, tries: 2, connect_ms: 500).must()
+    assert p.upstreams.len() == 2 && p.upstreams[0].weight == 200 && p.upstreams[1].weight == 1
+    assert p.upstreams[1].url.host == "::1" && p.upstreams[1].url.port == "9002"
+    assert p.choosing == .least_connections && p.tries == 2 && p.keep_host && p.via == "gateway"
+    assert reverse_proxy_of([], choosing: .round_robin, tries: 1, connect_ms: 500).is_err()

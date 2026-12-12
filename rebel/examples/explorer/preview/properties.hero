@@ -1,0 +1,272 @@
+# A property list previewed as the values it holds: Apple's two forms, the
+# XML one and the binary `bplist00` a hexadecimal dump would otherwise show,
+# read by `plist` and listed a key a line, a dictionary's or an array's
+# members indented under it. An application's `Info.plist` also names the
+# application, its version and its identifier among the facts, as a Get Info
+# window does.
+#
+# The listing is walked with a list of the values still to show rather than
+# by recursion, so a deep document costs no stack: past `MOST_DEPTH` levels
+# a container is shown by its count alone, and past `MOST_LINES` lines the
+# listing says how many more lines the rest would take.
+
+use <rebel>/bytes
+use <rebel>/plist
+
+use locale/formats
+
+# The most lines a property list's listing shows.
+constant MOST_LINES: i64
+    40
+
+# The levels of nesting the listing opens; a container deeper than this is
+# shown by its count.
+constant MOST_DEPTH: i64
+    4
+
+# What a preview shows of a property list.
+record Shown
+    # The facts a person reads: `Property list, binary form`, `6 keys`, and
+    # an application's name, version and identifier.
+    facts: [str]
+    # The values, one a line, indented by their depth.
+    lines: [str]
+
+# One value still to list: what it is called and how deep it stands.
+record Pending
+    # Its key, or its index in an array; empty for the root.
+    label: str
+    # The value.
+    value: plist.Value
+    # Its depth: 0 for the root's members.
+    depth: i64
+
+# Whether `data` may be a property list: the binary form by its header, or a
+# document opening with `<`, which `shown_of` reads to find out.
+#
+# - `data`: the file's bytes.
+function might_be(data: [u8]) -> bool
+    return !plist.format_of(data).is_err()
+
+# What the preview shows of the property list `data`.
+#
+# - `f`: the formats, for numbers, dates and sizes.
+# - `data`: the file's whole bytes, read by the caller.
+#
+# Fails as `plist.decode` fails, where `data` is no property list of the form
+# it opens as: an XML document of another kind among them.
+function shown_of(f: formats.Formats, data: [u8]) -> Shown?
+    format = plist.format_of(data)?
+    root = plist.decode(data)?
+
+    form = match format
+        .xml    => "Property list, XML form"
+        .binary => "Property list, binary form"
+
+    facts @= [form, summary_of(f, v: root)]
+
+    match application_of(root)
+        .ok line => facts @ facts.push(line)
+        .err _   => _ = 0
+
+    return ok(Shown(facts: facts, lines: lines_of(f, root: root)))
+
+# The line naming the application whose `Info.plist` `root` is:
+# `Application: Notes 2.4 (org.example.notes)`.
+#
+# - `root`: the list's root value.
+#
+# Fails `not_found` where `root` names no bundle.
+function application_of(root: plist.Value) -> str?
+    name = text_of(plist.member(root, key: "CFBundleName")?)?
+
+    version = match plist.member(root, key: "CFBundleShortVersionString")
+        .ok v  => f" {text_of(v).default("")}"
+        .err _ => ""
+
+    id = match plist.member(root, key: "CFBundleIdentifier")
+        .ok v  => f" ({text_of(v).default("")})"
+        .err _ => ""
+
+    return ok(f"Application: {name}{version}{id}")
+
+# The string a value holds.
+#
+# - `v`: the value.
+#
+# Fails `invalid` where `v` is no string.
+function text_of(v: plist.Value) -> str?
+    match v
+        .text t => return ok(t.v)
+        .nil_value | .boolean | .unsigned | .negative | .real | .date | .data | .uid | .list | .dictionary =>
+            return fail(code: plist.INVALID, msg: "not a string")
+
+# The values under `root`, a line each, its members first at no indent.
+#
+# - `f`: the formats.
+# - `root`: the list's root value.
+function lines_of(f: formats.Formats, root: plist.Value) -> [str]
+    out: [str] @= []
+    pending: [Pending] @= children_of(root, depth: 0)
+    listed @= 0
+
+    while pending.len() > 0
+        if listed == MOST_LINES
+            return out.push(f"… and {lines_left(pending)} more")
+
+        p = pending[pending.len() - 1]
+        pending @ pending.slice(from: 0, to: pending.len() - 1)
+        out @ out.push(f"{repeat("  ", to_u64(p.depth).must())}{p.label}: {summary_of(f, v: p.value)}")
+        listed @ listed + 1
+
+        if p.depth + 1 < MOST_DEPTH
+            for child in children_of(p.value, depth: p.depth + 1)
+                pending @ pending.push(child)
+
+    return out
+
+# How many lines the values still to list would take, as `lines_of` would list
+# them: a line each, and a container's members under it while they stand above
+# `MOST_DEPTH`. Each value is visited once, from the front, so nothing is
+# taken off the list.
+#
+# - `pending`: the values still to list.
+function lines_left(pending: [Pending]) -> i64
+    walk @= pending
+    at @= 0
+
+    while at < walk.len()
+        p = walk[at]
+        at @ at + 1
+
+        if p.depth + 1 < MOST_DEPTH
+            for child in children_of(p.value, depth: p.depth + 1)
+                walk @ walk.push(child)
+
+    return walk.len()
+
+# The members of a container as values still to list, the first last, so
+# the list taken from its end gives them in order; none for a value that
+# holds no others.
+#
+# - `v`: the value.
+# - `depth`: the depth its members stand at.
+function children_of(v: plist.Value, depth: i64) -> [Pending]
+    out: [Pending] @= []
+
+    match v
+        .dictionary d =>
+            at @= d.entries.len() - 1
+
+            while at >= 0
+                out @ out.push(Pending(label: d.entries[at].key, value: d.entries[at].value, depth: depth))
+                at @ at - 1
+        .list l =>
+            at @= l.items.len() - 1
+
+            while at >= 0
+                out @ out.push(Pending(label: f"{at}", value: l.items[at], depth: depth))
+                at @ at - 1
+        .nil_value | .boolean | .unsigned | .negative | .real | .text | .date | .data | .uid => _ = 0
+
+    return out
+
+# One value as a line shows it: a string quoted, a number in the locale's
+# digits, a date in its words, data by its size, a container by its count.
+#
+# - `f`: the formats.
+# - `v`: the value.
+function summary_of(f: formats.Formats, v: plist.Value) -> str
+    return match v
+        .nil_value    => "null"
+        .boolean b    => truth_of(b.v)
+        .unsigned u   => number_of(f, n: u.v)
+        .negative n   => formats.int_text(f, n: n.v)
+        .real r       => f"{r.v}"
+        .text t       => f"\"{t.v}\""
+        .date d       => formats.date_text(f, t: d.v)
+        .data d       => f"data, {formats.size_text(f, size: d.v.len())}"
+        .uid u        => f"reference {u.v}"
+        .list l       => formats.count_text(f, n: l.items.len(), one: "item", other: "items")
+        .dictionary d => formats.count_text(f, n: d.entries.len(), one: "key", other: "keys")
+
+# A truth value as `plutil -p` writes it.
+#
+# - `v`: the truth value.
+function truth_of(v: bool) -> str
+    if v
+        return "true"
+
+    return "false"
+
+# An unsigned integer in the locale's digits where it fits an `i64`, and as
+# its digits otherwise.
+#
+# - `f`: the formats.
+# - `n`: the integer.
+function number_of(f: formats.Formats, n: u64) -> str
+    return match to_i64(n)
+        .ok i  => formats.int_text(f, n: i)
+        .err _ => f"{n}"
+
+test "shown_of: an application's Info.plist in the binary form, its facts and its keys in order"
+    f = formats.german()
+    root: plist.Value = .dictionary(
+        entries: [
+            plist.Entry(key: "CFBundleName", value: .text(v: "Notes"))
+            plist.Entry(key: "CFBundleShortVersionString", value: .text(v: "2.4"))
+            plist.Entry(key: "CFBundleIdentifier", value: .text(v: "org.example.notes"))
+            plist.Entry(key: "LSMinimumSystemVersion", value: .text(v: "13.0"))
+            plist.Entry(key: "NSHighResolutionCapable", value: .boolean(v: true))
+            plist.Entry(
+                key: "CFBundleDocumentTypes",
+                value: .list(
+                    items: [.dictionary(entries: [plist.Entry(key: "CFBundleTypeName", value: .text(v: "Note"))])]
+                )
+            )
+            plist.Entry(key: "Build", value: plist.from_int(12345))
+        ]
+    )
+    s = shown_of(f, data: plist.encode_binary(root).must()).must()
+    assert s.facts == ["Property list, binary form", "7 keys", "Application: Notes 2.4 (org.example.notes)"]
+    assert s.lines == ["CFBundleName: \"Notes\"", "CFBundleShortVersionString: \"2.4\"", "CFBundleIdentifier: \"org.example.notes\"", "LSMinimumSystemVersion: \"13.0\"", "NSHighResolutionCapable: true", "CFBundleDocumentTypes: 1 item", "  0: 1 key", "    CFBundleTypeName: \"Note\"", "Build: 12.345"]
+
+test "shown_of: the XML form read as the binary one is, and a document of another kind refused"
+    f = formats.german()
+    xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\">\n<dict>\n\t<key>Label</key>\n\t<string>org.example.job</string>\n</dict>\n</plist>\n"
+    s = shown_of(f, data: bytes.from_text(xml)).must()
+    assert s.facts == ["Property list, XML form", "1 key"] && s.lines == ["Label: \"org.example.job\""]
+    assert might_be(bytes.from_text("<html><body>hi</body></html>"))
+    assert shown_of(f, data: bytes.from_text("<html><body>hi</body></html>")).is_err()
+    assert !might_be(bytes.from_text("# Zebra\n"))
+
+test "lines_of: past the most lines, the rest counted"
+    f = formats.german()
+    items: [plist.Value] @= []
+    n @= 0
+
+    while n < MOST_LINES + 5
+        items @ items.push(plist.from_int(n))
+        n @ n + 1
+
+    lines = lines_of(f, root: .list(items: items))
+    assert lines.len() == MOST_LINES + 1 && lines[MOST_LINES] == "… and 5 more"
+
+test "lines_of: past the most lines, the members of a container still to list counted with it"
+    f = formats.german()
+    items: [plist.Value] @= []
+    n @= 0
+
+    while n < 20
+        items @ items.push(
+            .dictionary(
+                entries: [
+                    plist.Entry(key: "a", value: plist.from_int(n))
+                    plist.Entry(key: "b", value: .boolean(v: true))
+                ]
+            )
+        )
+        n @ n + 1
+
+    lines = lines_of(f, root: .list(items: items))
+    assert lines.len() == MOST_LINES + 1 && lines[MOST_LINES - 1] == "13: 2 keys" && lines[MOST_LINES] == "… and 20 more"

@@ -853,7 +853,7 @@ export function checkClaims(html: string, pagePath: string): void {
   problems.push(...checkSpecLinesThreshold(html, pagePath));
   problems.push(...checkReadmePromise(html, pagePath));
   problems.push(...checkBannerLabel(html, pagePath));
-  problems.push(...checkTwoStageBuild(html, pagePath));
+  problems.push(...checkBuildLines(html, pagePath));
   if (NAME_EVERY_VERB.includes(pagePath)) {
     markVisited(pagePath);
     for (const verb of verbs()) {
@@ -1127,7 +1127,7 @@ function checkBannerLabel(text: string, pagePath: string): string[] {
 }
 
 /**
- * The two lines that build the compiler, and the release the README checks
+ * The three lines that build the compiler, and the release the README checks
  * the fixpoint on (defect 2352). `seed/heroes.c` is refreshed at a release and
  * at a red two-stage build (`seed/README.md` § When this file must be
  * regenerated), so between two the compiler clang makes from it is an earlier
@@ -1142,10 +1142,19 @@ function checkBannerLabel(text: string, pagePath: string): string[] {
  * in the checkout and in the fetch a `--depth 1` clone needs first, since such
  * a clone holds no tags (a fresh one refused `git checkout v0.6.0` until
  * `git fetch --depth 1 origin tag v0.6.0`, 2026-11-08).
+ *
+ * **Three lines since defect 3265** (2026-12-12): a compiler compiles its own
+ * library into every program it builds, so the compiler the second line made
+ * carries the seed's and its `--version` named another source than the tree's
+ * once `compiler/library_source.hero` had moved since the refresh, where the
+ * README said it named the tree's (79357b3ae: the two lines gave `sources
+ * 03ff68db66a095bf`, a third build `69b9a2c02bc8244a`, the tree's). The third
+ * line has today's compiler build itself, and a page that drops it is red here.
  */
 const STAGE_ONE = 'clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed';
-const STAGE_TWO = './heroes-seed build compiler/main.hero -o heroes';
-const TWO_STAGE_PAGES = [
+const STAGE_TWO = './heroes-seed build compiler/main.hero -o heroes-next';
+const STAGE_THREE = './heroes-next build compiler/main.hero -o heroes';
+const BUILD_PAGES = [
   README,
   'site/src/html/start.html',
   'site/src/html/it/start.html',
@@ -1157,19 +1166,23 @@ function literally(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function checkTwoStageBuild(text: string, pagePath: string): string[] {
-  if (!TWO_STAGE_PAGES.includes(pagePath)) return [];
+function checkBuildLines(text: string, pagePath: string): string[] {
+  if (!BUILD_PAGES.includes(pagePath)) return [];
   markVisited(pagePath);
   const out: string[] = [];
-  // The two lines in order, on consecutive lines, each ending where its last
-  // name ends (`heroes-seed.exe` is the Windows spelling, taught beside it),
-  // a `$ ` prompt before the second or a `#` comment after the first allowed.
-  const both = new RegExp(`${literally(STAGE_ONE)}(?![\\w.])[^\\n]*\\n(?:\\$ )?${literally(STAGE_TWO)}(?![\\w.])`);
-  if (!both.test(text)) {
+  // The three lines in order, on consecutive lines, each ending where its last
+  // name ends (`heroes-seed.exe` is the Windows spelling, taught beside it,
+  // and `-o heroes` is not `-o heroes-next`), a `$ ` prompt before the second
+  // and the third or a `#` comment after the first and the second allowed.
+  const all = new RegExp(
+    `${literally(STAGE_ONE)}(?![\\w.-])[^\\n]*\\n(?:\\$ )?${literally(STAGE_TWO)}(?![\\w.-])[^\\n]*\\n(?:\\$ )?${literally(STAGE_THREE)}(?![\\w.-])`
+  );
+  if (!all.test(text)) {
     out.push(
-      `${pagePath}: does not teach the two lines that build the compiler, one after the other:\n` +
-        `      ${STAGE_ONE}\n      ${STAGE_TWO}\n` +
-        `    Between two refreshes the seed's compiler alone is an earlier day's (defect 2352).`
+      `${pagePath}: does not teach the three lines that build the compiler, one after the other:\n` +
+        `      ${STAGE_ONE}\n      ${STAGE_TWO}\n      ${STAGE_THREE}\n` +
+        `    Between two refreshes the seed's compiler alone is an earlier day's (defect 2352), and the compiler it\n` +
+        `    builds carries the seed's library, so its sources are not the tree's once that library has moved (defect 3265).`
     );
   }
   if (pagePath === README) {
@@ -1202,7 +1215,7 @@ export function assertEveryClaimVisited(): number {
   const file = absolute(VISITED_FILE);
   const visited = new Set(existsSync(file) ? readFileSync(file, 'utf-8').split('\n').filter(Boolean) : []);
   if (existsSync(file)) unlinkSync(file);
-  const named = new Set([...CLAIMS.map((c) => c.page), ...NAME_EVERY_VERB, ...TWO_STAGE_PAGES]);
+  const named = new Set([...CLAIMS.map((c) => c.page), ...NAME_EVERY_VERB, ...BUILD_PAGES]);
   const missed = [...named].filter((p) => !visited.has(p)).sort();
   if (missed.length > 0) {
     throw new Error(

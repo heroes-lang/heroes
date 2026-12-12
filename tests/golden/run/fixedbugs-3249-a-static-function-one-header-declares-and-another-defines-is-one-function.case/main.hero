@@ -1,0 +1,15 @@
+# fixedbugs, defect 3249, lane r-3249, 2026-12-11.
+#
+# One header declares a `static` function no code of its module calls, and
+# another module's header defines it: one function in the one file `--emit-c`
+# writes as in the units, since a function holds no state of its own
+# reading. Its one file is written, where two headers' `static` objects of
+# one name are refused (`surface-fixtures/onefile3249/`).
+use b
+
+extern "fixedbugs-3249-fn-a.h"
+    function fn_a_one() -> i64
+
+function main()
+    print(fn_a_one())
+    print(b.two())

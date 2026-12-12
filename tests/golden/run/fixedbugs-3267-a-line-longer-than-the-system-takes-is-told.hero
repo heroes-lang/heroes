@@ -1,0 +1,67 @@
+# fixedbugs, defect 3267, 2026-12-12: with no count of words bounding a
+# launch, the system's own limit is the one a line meets, and it is told:
+# `hero_run_line_refused` names the limit and the line's measure where the
+# system refused the line for its length, E2BIG from POSIX's `execve`, or on
+# Windows the runtime's own refusal of a line past `CreateProcessW`'s 32,767
+# characters, and says nothing of any other reason. The program asks the
+# system's limit, builds a line one past it of words of a thousand bytes,
+# and starts itself with it: the start is refused, never a panic, and the
+# refusal names the limit. A system naming no limit, or one past 16 MiB, has
+# the line built to 16 MiB; whether a leg of the CI names one is unrun.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_run_why() -> i64
+    function hero_run_line_limit() -> i64
+    function hero_run_line_refused(why: i64) -> str
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+    constant HERO_OS_NOT_FOUND: i64
+
+constant MOST: i64
+    16777216
+
+function itself() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    return hero_exe_path_shown(status: @status, marks: @marks)
+
+# Whether `part` stands anywhere in `text`.
+function holds(text: str, part: str) -> bool
+    for at in range(from: 0, to: text.len() - part.len() + 1)
+        if text.slice(from: at, to: at + part.len()) == part
+            return true
+
+    return false
+
+function main()
+    if args().len() > 0
+        print("the child started, which a line past the limit must not")
+        return
+    limit = hero_run_line_limit()
+    print("the system names a limit: ", limit > 0)
+    over: i64 @= MOST
+
+    if limit > 0 && limit < MOST
+        over @ limit + 1
+    program = itself()
+    piece = repeat("x", 1000)
+    hero_run_arg(word: program)
+    hero_run_arg(word: "child")
+    built: i64 @= 0
+
+    while built < over
+        hero_run_arg(word: piece)
+        built @ built + 1001
+
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    why = hero_run_why()
+    refused = hero_run_line_refused(why: why)
+    hero_run_reset()
+    print("not started: ", status == HERO_OS_NOT_FOUND, ", answered ", code)
+    print("the refusal is told: ", refused != "")
+    print("it names the limit: ", holds(text: refused, part: limit.to_str()))
+    print("another reason is told as none: ", hero_run_line_refused(why: 2) == "")

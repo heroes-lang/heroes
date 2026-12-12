@@ -72,6 +72,31 @@ function file_named(place: str, at: Naming) -> str
 
     return place
 
+# Whether a symbolizer's `<file>:<line>` names a file the build read, a
+# module's, a package's or the library's, as its `#line` named it or after
+# any folder: never C the compiler wrote, the unit's own `.c` its `#line`s
+# name where code no line of the program wrote stands (a door, a thunk, a
+# release), nor a header's (defect 3264). A level of a Heroes function
+# placed in one is a call the symbolizer left out, its line told under the
+# caller's name. A folder ends at `/` or, as Windows writes one, `\`.
+function read_by_build(place: str, at: Naming) -> bool
+    colon = symbolized.last_byte(text: place, byte: ':')
+
+    if colon <= 0
+        return false
+    file = place.slice(from: 0, to: colon)
+
+    if !at.names[file].is_err()
+        return true
+    at_byte: i64 @= 0
+
+    while at_byte < file.len()
+        if (file[at_byte] == '/' || file[at_byte] == '\\') && !at.names[file.slice(from: at_byte + 1, to: file.len())].is_err()
+            return true
+        at_byte @ at_byte + 1
+
+    return false
+
 # The folders a symbolizer's file may begin with: the root's, as written or
 # after the compile's folder where it is relative, and the compile's alone.
 function prefixes(at: Naming) -> [str]
@@ -140,3 +165,16 @@ test "a package's frame is named by its alias as the report's place names it, ne
     assert file_named("/abs/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: whole) == "<slots>/slot.hero:21"
     assert file_named("/abs/mod/main.hero:4", at: whole) == "main.hero:4"
     assert file_named("/abs/mod/sub/helper.hero:3", at: whole) == "sub/helper.hero:3"
+
+test "a place in a file the build read is the program's, one in C the compiler wrote or in a header is not"
+    at = naming_of(placed_build("mod/"), here: "/w")
+    assert read_by_build("mod/main.hero:11", at: at)
+    assert read_by_build("/w/mod/main.hero:11", at: at)
+    assert read_by_build("/w/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: at)
+    assert read_by_build("C:\\w\\mod/sub/helper.hero:3", at: at)
+    assert read_by_build("/w/<heroes library>:120", at: at)
+    assert !read_by_build("/w/mod/main.c:86", at: at)
+    assert !read_by_build("/w/mod/./s4.h:4", at: at)
+    assert !read_by_build("heroes_runtime.h:300", at: at)
+    assert !read_by_build("main.hero", at: at)
+    assert !read_by_build("", at: at)

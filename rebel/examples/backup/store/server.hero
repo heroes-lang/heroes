@@ -1,0 +1,250 @@
+# A repository kept in a folder of an SFTP server, reached over SSH, as
+# restic's `sftp:` backend keeps one: each key a file under the folder, its
+# `/`-joined parts the folders on its way, made as they are first needed.
+#
+# The server is reached by `ssh`: its host key checked against a
+# `known_hosts` file before anything is sent under the keys agreed, a host
+# the file does not name refused with its key's fingerprint, as OpenSSH's
+# `StrictHostKeyChecking yes` refuses it; then the user signed in with a
+# private key file, and one session of `sftp` opened on the connection,
+# which every call of the repository goes through.
+#
+# An object is written whole or not at all, as the folder storage writes
+# one: under its name and `.partial` first, then renamed into its place,
+# replacing what stands there where the server announces OpenSSH's
+# `posix-rename@openssh.com`, and else after removing it, since SFTP 3's own
+# rename never replaces. A listing passes over such a name, so an object
+# a run stopped writing is never read as one.
+
+use <rebel>/sftp
+use <rebel>/ssh
+use <rebel>/strings
+
+use store/objects
+
+## Bounds
+
+# The end of the name an object is written under before it is renamed into
+# its place.
+constant PARTIAL: str
+    ".partial"
+
+## The connection
+
+# How a client reaches a server: the key it signs in with and the hosts it
+# trusts.
+record Access
+    # The path of the private key file, OpenSSH's own or PKCS #8, under no
+    # passphrase.
+    key_file: str
+    # The path of the `known_hosts` file the server's key is checked against.
+    known_hosts: str
+    # What a host the file does not name meets: refused, or trusted on first
+    # use and added.
+    unknown: ssh.UnknownHosts
+
+# A folder of an SFTP server, its connection open.
+record Server
+    # The client, signed in.
+    client: ssh.Client
+    # The session of SFTP on it.
+    session: sftp.Session
+    # The repository's folder on the server, as the location wrote it.
+    folder: str
+    # The user signed in as.
+    user: str
+    # The server's name or address.
+    host: str
+    # The folders known to stand, so each is made, or asked for, once.
+    made: {str: bool}
+
+# The folder `folder` of the server at `host` and `port`, signed in to as
+# `user` with `access`'s key.
+#
+# - `user`: the user.
+# - `host`: the server's name or address.
+# - `port`: its port.
+# - `folder`: the repository's folder on the server.
+# - `access`: the key and the hosts trusted.
+#
+# The server is the caller's to close with `close`. Fails `not_found` for a
+# host `access.known_hosts` does not name, `invalid` for a host key that
+# changed, `permission` where the server refuses the key or a session of
+# SFTP, and as reading the key file and `ssh.connect` fail.
+function connect(user: str, host: str, port: i64, folder: str, access: Access) -> Server?
+    opts @= ssh.options(host: host, user: user, known_hosts: access.known_hosts)
+    opts.port @ port
+    opts.unknown_hosts @ access.unknown
+    c @= ssh.connect(opts)?
+
+    match opened(@c, key_file: access.key_file)
+        .ok session => return ok(Server(client: c, session: session, folder: folder, user: user, host: host, made: {}))
+        .err e =>
+            _ = ssh.close(@c).is_err()
+            return fail(code: e.code, msg: e.msg)
+
+# `c` signed in with the key in `key_file`, and a session of SFTP opened
+# on it.
+#
+# - `c`: the client, connected; the caller closes it.
+# - `key_file`: the private key's file.
+function opened(@c: ssh.Client, key_file: str) -> sftp.Session?
+    key @= ssh.parse_private_key(read_file(key_file)?)?
+    signed = ssh.sign_in_with_key(@c, key: key)
+    ssh.close_key(@key)?
+    signed?
+    return sftp.start(@c)
+
+# Ends `s`'s session and closes its connection, both tried.
+#
+# - `s`: the server, closed.
+#
+# Fails as the first of the two fails.
+function close(@s: Server) -> ()?
+    ended = sftp.close(@s.client, @s.session)
+    closed = ssh.close(@s.client)
+    ended?
+    return closed
+
+## Objects
+
+# The path of `key` on the server.
+#
+# - `s`: the server.
+# - `key`: the repository's key, as `objects.is_key` takes it.
+#
+# Fails `invalid` for a key that is not one.
+function path_of(s: Server lent, key: str) -> str?
+    if !objects.is_key(key)
+        return fail(code: objects.INVALID, msg: f"\"{key}\" is not a key of a repository")
+    return ok(joined(folder: s.folder, rest: key))
+
+# `rest` under `folder`, `folder` being "" for the session's own.
+#
+# - `folder`: the folder.
+# - `rest`: a path below it.
+function joined(folder: str, rest: str) -> str
+    if folder == ""
+        return rest
+
+    if strings.has_suffix(s: folder, suffix: "/")
+        return folder + rest
+    return folder + "/" + rest
+
+# Writes `data` as the object `key`: under its partial name first, then
+# renamed into its place.
+#
+# - `s`: the server.
+# - `key`: the key.
+# - `data`: the bytes.
+#
+# Fails `invalid` for a key that is not one, and as the server refuses.
+function put(@s: Server, key: str, data: [u8]) -> ()?
+    file = path_of(s, key: key)?
+
+    match strings.split_once_last(s: file, sep: "/")
+        .err _ => _ = 0
+        .ok h =>
+            if h.before != "" && !s.made[h.before].default(false)
+                sftp.make_dir_all(@s.client, @s.session, path: h.before)?
+                s.made[h.before] @ true
+
+    partial = file + PARTIAL
+    sftp.write_bytes(@s.client, @s.session, path: partial, data: data)?
+
+    if sftp.has_extension(s.session, name: "posix-rename@openssh.com")
+        return sftp.posix_rename(@s.client, @s.session, from: partial, to: file)
+
+    match sftp.remove(@s.client, @s.session, path: file)
+        .ok _ => _ = 0
+        .err e =>
+            if e.code != sftp.FILE_NOT_FOUND
+                return fail(code: e.code, msg: e.msg)
+
+    return sftp.rename(@s.client, @s.session, from: partial, to: file)
+
+# The bytes of the object `key`.
+#
+# - `s`: the server.
+# - `key`: the key.
+#
+# Fails `not_found` where no such object is there, `invalid` for a key that
+# is not one, and as the server refuses.
+function get(@s: Server, key: str) -> [u8]?
+    file = path_of(s, key: key)?
+
+    return match sftp.read_bytes(@s.client, @s.session, path: file)
+        .ok data => ok(data)
+        .err e =>
+            if e.code == sftp.FILE_NOT_FOUND
+                fail(code: objects.NOT_FOUND, msg: f"the repository holds no {key}")
+            else
+                fail(code: e.code, msg: e.msg)
+
+# Every object whose key begins with `prefix`, sorted by key: the folders
+# below it walked from a list of their own, so no depth runs the program
+# out of stack; a name a write left partial passed over.
+#
+# - `s`: the server.
+# - `prefix`: a folder of the layout with its `/`, or "" for every object.
+#
+# A folder that is not there holds nothing. Fails as the server refuses.
+function list(@s: Server, prefix: str) -> [objects.Item]?
+    start = strings.trim_suffix(s: prefix, suffix: "/")
+    found: [objects.Item] @= []
+    folders: [str] @= [start]
+    next @= 0
+
+    while next < folders.len()
+        rel = folders[next]
+        next @ next + 1
+
+        entries = match sftp.read_dir(@s.client, @s.session, path: joined(folder: s.folder, rest: rel))
+            .ok listed => listed
+            .err e =>
+                if e.code == sftp.FILE_NOT_FOUND
+                    continue
+                return fail(code: e.code, msg: e.msg)
+
+        for entry in entries
+            key = joined(folder: rel, rest: entry.name)
+
+            match entry.attributes.kind.default(.other)
+                .directory => folders @ folders.push(key)
+                .file =>
+                    if !strings.has_suffix(s: entry.name, suffix: PARTIAL) && objects.is_key(key)
+                        found @ found.push(objects.Item(key: key, size: entry.attributes.size.default(0)))
+                .link | .other => _ = 0
+
+    return ok(objects.sorted_items(found))
+
+# Removes the object `key`; one that is not there is no failure.
+#
+# - `s`: the server.
+# - `key`: the key.
+#
+# Fails `invalid` for a key that is not one, and as the server refuses for
+# another reason than absence.
+function delete(@s: Server, key: str) -> ()?
+    file = path_of(s, key: key)?
+
+    return match sftp.remove(@s.client, @s.session, path: file)
+        .ok _ => ok()
+        .err e =>
+            if e.code == sftp.FILE_NOT_FOUND
+                ok()
+            else
+                fail(code: e.code, msg: e.msg)
+
+test "joined: a key under a folder, under the root, and under the session's own folder"
+    assert joined(folder: "repos/a", rest: "data/ab/x") == "repos/a/data/ab/x"
+    assert joined(folder: "/", rest: "config") == "/config"
+    assert joined(folder: "", rest: "config") == "config"
+
+test "connect: a server nobody listens for is refused before any key is read"
+    access = Access(
+        key_file: "build/backup-tests/no-such-key",
+        known_hosts: "build/backup-tests/no-known-hosts",
+        unknown: .refuse
+    )
+    assert connect(user: "ada", host: "127.0.0.1", port: 1, folder: "repo", access: access).is_err()

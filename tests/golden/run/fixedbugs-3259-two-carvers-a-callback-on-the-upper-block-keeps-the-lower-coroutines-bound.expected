@@ -1,0 +1,3 @@
+two carvers, a callback on the upper block, then 200 deep on the lower: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

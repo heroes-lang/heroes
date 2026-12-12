@@ -12,9 +12,13 @@
 #                  proto (the `.proto` text a gRPC upstream serves)
 #     [[routes]]   name, host, prefix, kind, upstream, rewrite, cache,
 #                  retry = { attempts, first_ms, longest_ms },
-#                  rate = { burst, every_ms }, method, field
+#                  rate = { burst, every_ms }, method, field; a route of
+#                  kind `pass` writes name, port, upstream, balance
+#                  ("round_robin" or "least_conn") and retry = { attempts }
 #     [graphql]    schema (SDL), and [[graphql.fields]] naming which upstream
 #                  answers each root field
+
+use <rebel>/web/proxy
 
 ## Codes
 
@@ -95,6 +99,19 @@ variant Kind
     graphql
     # Answers the gateway's own metrics in Prometheus's text format.
     metrics
+    # Passes every connection its own listener accepts, whole, to an HTTP
+    # upstream through `web/proxy`: each request on it sent to an instance
+    # chosen by nginx's balancing, the bodies both ways as they come and
+    # never held whole, a WebSocket relayed byte for byte. It is routed by
+    # the port the client came to, as Kong's stream routes are by their
+    # `destinations`, since the proxy reads the connection's requests
+    # itself; it takes no request of the `[listener]`'s port.
+    pass
+        # The port its listener takes on the `[listener]`'s host, 0 for one
+        # the system chooses.
+        port: i64
+        # How each request's instance is chosen.
+        choosing: proxy.Choosing
 
 # How a failed forward is tried again on another instance.
 record Retry
@@ -185,7 +202,7 @@ record Settings
 # their own.
 function needed_protocol(kind: Kind) -> Protocol?
     return match kind
-        .proxy               => ok(.http)
+        .proxy | .pass _     => ok(.http)
         .grpc | .transcode _ => ok(.grpc)
         .graphql | .metrics  => fail(code: NOT_FOUND, msg: "the gateway answers this kind itself")
 
@@ -221,3 +238,21 @@ function kind_name(kind: Kind) -> str
         .transcode _ => "transcode"
         .graphql     => "graphql"
         .metrics     => "metrics"
+        .pass _      => "pass"
+
+# Whether a route of `kind` takes whole connections by their port, and so
+# stands in no table of hosts and paths.
+#
+# - `kind`: the route's kind.
+function is_pass(kind: Kind) -> bool
+    return match kind
+        .pass _                                             => true
+        .proxy | .grpc | .transcode _ | .graphql | .metrics => false
+
+# How a pass route's balancing is written in the routing file.
+#
+# - `choosing`: the balancing.
+function balance_name(choosing: proxy.Choosing) -> str
+    return match choosing
+        .round_robin       => "round_robin"
+        .least_connections => "least_conn"

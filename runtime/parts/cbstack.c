@@ -1242,22 +1242,25 @@ _Static_assert(__builtin_offsetof(HeroCbDoor, r_regs) == 64, "the door's switch 
 /* A JUMP'S HOOK AT WORK ON THE THREAD'S DECISION STACK (`hero_cb_hook_run`,
  * defect d-lane-r29measure-3): the switch's frame record on the stack the
  * jump was made on, which the switch writes (`hero_cb_hook_switch`), the work
- * and its argument, and under the sanitizer that stack's range as the
- * sanitizer knew it, kept while the work runs. Those fields stand where the
- * hook is built, not on Windows, whose C library has no `sigset_t` and no
- * jump's hook (push 5's CI, Windows, the runtime sanitised). */
+ * and its argument, the hold it keeps until the jump stands on its landing,
+ * and under the sanitizer that stack's range as the sanitizer knew it, kept
+ * while the work runs. Those fields stand where the hook is built, not on
+ * Windows, whose C library has no `sigset_t` and no jump's hook (push 5's CI,
+ * Windows, the runtime sanitised). */
 typedef struct HeroCbHook {
     uintptr_t rec;
     void (*fn)(void *);
     void *arg;
+#if !defined(_WIN32)
+    /* the signals a held hook held, and under the sanitizer those held from C's stack told again, until the stack
+     * pointer stands on the stack the jump lands on (`hero_cb_hook_unmask`), in every build since defect 3248 */
+    sigset_t mask;
+    bool masked;
+#endif
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     const void *c_bottom;
     size_t c_size;
     bool told;
-    /* the signals held from C's stack told again until the stack pointer stands where the sanitizer is told it
-     * does (`hero_cb_hook_unmask`) */
-    sigset_t mask;
-    bool masked;
     /* the signals held from C's stack, before the switch, until the decision stack is told */
     sigset_t mask_in;
     /* made while a handler stands or from the alternate stack: none let in on the decision stack, the hold kept
@@ -2656,16 +2659,18 @@ __attribute__((noinline, no_sanitize("address"))) static void hero_cb_hook_body(
 #endif
 }
 
-/* The signals a hook's way back held, let in where the stack pointer stands
- * on the stack the sanitizer was told last: on C's stack once the switch has
- * returned, or on the stack a jump lands on (`parts/sigfiber.c`'s leap). */
+/* The signals a hook held, let in where the stack pointer stands on the stack
+ * the sanitizer was told last: on C's stack once the switch has returned, or
+ * on the stack a jump lands on (`parts/sigfiber.c`'s leap, `parts/
+ * rebind_jump.c`'s move off the alternate stack). In every build since defect
+ * 3248: a held hook's hold, given back where its work ended, let a signal in
+ * on the handler's stack before the jump left it, and its handler nested
+ * below the one jumping (below, `hero_cb_hook_hold`). */
 __attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_unmask(void) {
-#if defined(HERO_CB_ASAN)
     HeroCbHook *h = &hero_cb_thread.hook_space;
     if (!h->masked) return;
     h->masked = false;
     hero_cb_let_all(&h->mask);
-#endif
 }
 
 void hero_cb_hook_switch(void *arg, void (*fn)(void *), uintptr_t top);
@@ -2726,72 +2731,62 @@ static bool hero_cb_in_handler(void) {
 #endif
 }
 
-/* A held jump's hook working where it is called: every signal but a fault's
- * held from here, under the sanitizer until the jump stands on its landing
- * (`hero_cb_hook_unmask`, from the leap), the mask kept in `hook_space`,
- * which a hook this jump abandons (one whose work a handler interrupted)
- * shares: its hold, if it took one, stands for both. Without the sanitizer
- * `was` holds the mask, given back by the caller once the work is done. */
-__attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_hold(sigset_t *was) {
-#if defined(HERO_CB_ASAN)
-    (void)was;
+/* A held jump's hook: every signal but a fault's held from here until the
+ * jump stands on its landing (`hero_cb_hook_unmask`, from the leap), the mask
+ * kept in `hook_space`, which a hook this jump abandons (one whose work a
+ * handler interrupted) shares: its hold, if it took one, stands for both.
+ * THE SAME IN EVERY BUILD SINCE DEFECT 3248. Until then, without the
+ * sanitizer, the hook gave the mask back once its work was done, on the
+ * stack of the handler making the jump, before the leap moved below the
+ * landing: an alarm taken there ran its handler below the one jumping, and
+ * where every jump outlasted the period they nested to the stack's end. With
+ * the leap's own give-back already moved below the landing, this one was
+ * left: MemorySanitizer at `-O0`, Linux arm64, lane r-3248's run of the leg,
+ * 2 of the 6 cases of the class red 2 runs of 2 each,
+ * `run/fixedbugs-a-watchdog-on-main-beside-two-threads-...` and
+ * `run/fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-...`, by
+ * *stack-overflow*, the chain the hook's give-back (`hero_cb_hook_let`, gone
+ * since), `hero_cb_let_all`, the next alarm's handler, its jump's hook again.
+ * Both install their handler `SA_NODEFER`, so the mask given back let the
+ * alarm in. */
+__attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_hold(void) {
     HeroCbHook *h = &hero_cb_thread.hook_space;
     if (h->masked) return;
     hero_cb_hold_all(&h->mask);
     h->masked = true;
-#else
-    hero_cb_hold_all(was);
-#endif
-}
-
-__attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_let(bool held, const sigset_t *was) {
-#if defined(HERO_CB_ASAN)
-    (void)held;
-    (void)was;
-#else
-    if (held) hero_cb_let_all(was);
-#endif
 }
 
 /* `fn(arg)`, a jump's hook's work: on this thread's decision stack where it
  * is free, else where it is called. A jump made while a handler stands, or
  * from the alternate stack, is HELD (defect d-lane-ci17triage-3): every
  * signal but a fault's held from here until the jump stands on its landing,
- * where the sanitizer's leap gives the mask back (`parts/sigfiber.c`), or,
- * without it, until the work is done and the C library's own jump follows. */
+ * where the leap gives the mask back (`parts/sigfiber.c`, in every build
+ * since defect 3248, `hero_cb_hook_hold`). */
 __attribute__((unused, noinline, no_sanitize("address"))) static void hero_cb_hook_run(void *arg, void (*fn)(void *)) {
     HeroCbThread *t = &hero_cb_thread;
     uintptr_t top = t->decide_top, here = (uintptr_t)__builtin_frame_address(0);
     bool held = hero_cb_in_handler() || hero_cb_on_alt(here);
-#if defined(HERO_CB_ASAN)
-    sigset_t *was = NULL;
-#else
-    sigset_t was_kept;
-    sigset_t *was = &was_kept;
-#endif
     if (t->hook != NULL) {
-        if (held) hero_cb_hook_hold(was);
+        if (held) hero_cb_hook_hold();
         fn(arg);
         hero_cb_hook_left();
-        hero_cb_hook_let(held, was);
         return;
     }
     if (top == 0 || (here < top && here >= top - t->decide_size) || !hero_cb_decide_free()) {
-        if (held) hero_cb_hook_hold(was);
+        if (held) hero_cb_hook_hold();
         fn(arg);
-        hero_cb_hook_let(held, was);
         return;
     }
     HeroCbHook *h = &t->hook_space;
     h->rec = 0;
     h->fn = fn;
     h->arg = arg;
+    h->masked = false;
 #if defined(HERO_CB_ASAN)
     h->held = held;
     h->c_bottom = NULL;
     h->c_size = 0;
     h->told = false;
-    h->masked = false;
     /* The shadow of the stack the work and the unwinder run on cleared of
      * what frames left there before, as a jump's own leaving clears the
      * window below it (`hero_rebind_leaving`): the unwinder is not
@@ -2810,7 +2805,7 @@ __attribute__((unused, noinline, no_sanitize("address"))) static void hero_cb_ho
      * stack is told (`hero_cb_hook_body`), as the stub holds them. */
     hero_cb_hold_all(&h->mask_in);
 #else
-    if (held) hero_cb_hold_all(was);
+    if (held) hero_cb_hook_hold();
 #endif
     /* Below the decision's record and 16 bytes more: no frame of the work
      * stands where a walk of records reads a decision's (`hero_cb_from`'s
@@ -2822,7 +2817,6 @@ __attribute__((unused, noinline, no_sanitize("address"))) static void hero_cb_ho
     hero_cb_hook_switch(h, hero_cb_hook_body, top - HERO_CB_DECIDED_BYTES - 16);
     hero_cb_hook_left();
     if (!held) hero_cb_hook_unmask();
-    hero_cb_hook_let(held, was);
 }
 
 /* For the walk of frame records before an unwind (`parts/unwind.c`,
@@ -2983,7 +2977,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     /* C runs at its stack pointer where it called: a range carved from the
      * thread's own stack below it is gone (lane stalerange). */
 #if defined(HERO_SIG_WRAPS)
-    hero_sig_ranges_seen(t->own, b->c_sp, b->fp);
+    hero_sig_ranges_seen(t->own, b->c_sp);
 #elif defined(HERO_SIG_REBIND)
     hero_rebind_ranges_seen(t->own, b->c_sp);
 #endif

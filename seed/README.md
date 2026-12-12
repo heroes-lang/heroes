@@ -95,6 +95,23 @@ it and the site's start, home and FAQ pages, have taught the two stages since,
 heroes`, so the compiler a reader holds is the tree's; this file's rhythm is
 unchanged.
 
+**Corrected 2026-12-12** (defect 3265): *its `sources` line, the tree's* and
+*the compiler a reader holds is the tree's* above hold only while
+`compiler/library_source.hero` is as this file's last refresh left it. A
+compiler compiles its own library into every program it builds, so stage 2
+carries this file's, and once that library has moved stage 2's `sources` is
+not the tree's: the CI's Darwin leg read `sources 27306505327f225f` at
+792b884f2, where the tree's was `0d8e35f037428249`. Stage 3, which stage 2
+builds, carries the tree's. So the pages teach three lines since, the third
+`./heroes-next build compiler/main.hero -o heroes`, and the CI judges with
+stage 3 on every push, its step *The judge*:
+
+```sh
+./heroes build compiler/main.hero -o heroes-next
+./heroes-next build compiler/main.hero -o heroes-3
+./heroes-3 --version        # its `sources` line, the tree's
+```
+
 ## What it needs beside itself
 
 Twenty-two files on 2026-09-03, and they are all in the checkout:
@@ -138,6 +155,10 @@ the refresh whose seed knows it**, since stage 1 must read the source it builds.
 The CI checks both at every push: where stage 1 and stage 2 say they were
 compiled from the same sources, this file must be what stage 2 emits; where
 they differ, stage 2 must reproduce itself one stage later.
+**Corrected 2026-12-12** (defect 3265): the CI judges with stage 3, which
+stage 2 builds, on every push; the two checks above read stage 3's `sources`
+and emission where they say stage 2's, and the step that makes them also
+holds the key stage 3 carries to the one its emission writes.
 
 **And a module of `compiler/` renamed or deleted refreshes this file in the
 same round** (2026-11-10, task 2401's lane, the first rename since the rhythm
