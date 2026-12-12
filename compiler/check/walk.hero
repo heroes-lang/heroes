@@ -1421,7 +1421,7 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
                 position = index + offset
                 markers.through_a_value(@c, a, r, s, arg, mode: modes[position], callee: callee_text.written(s, callee))
 
-                if arg.mutable && modes[position] == "@"
+                if arg.mutable && (modes[position] == "@" || modes[position] == "@consumes")
                     access.refuse_str_element(@c, a, place: arg.value)
 
                 # §4.9 through a VALUE (defect 026), and it is §4.9's rule

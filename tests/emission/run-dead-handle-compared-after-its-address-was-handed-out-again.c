@@ -215,7 +215,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 16 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
+#line 17 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_deadhandlecomparedafteritsaddresswashandedoutagain_f_close(hh * hero_a0) { (void)(f_close)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -246,22 +246,30 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_deadhandlecomparedafteritsaddresswashandedoutagain_closed(hh * *ph0_x);
 void h_deadhandlecomparedafteritsaddresswashandedoutagain_main(void);
+void h_deadhandlecomparedafteritsaddresswashandedoutagain_end_if(hh * *ph0_x, _Bool h1_really);
 
-#line 18 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
-void h_deadhandlecomparedafteritsaddresswashandedoutagain_closed(hh * *ph0_x) { HERO_NODEBUG hh *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.closed", 19, 5}; { hero_handle_alive_at(t1, "the argument `x` of `f_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "f_close", ((void *)0), &hero_here); (void)f_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_x) == t1) (*ph0_x) = hero_handle_dead(); } } return;
-#line 254 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+#line 19 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
+void h_deadhandlecomparedafteritsaddresswashandedoutagain_closed(hh * *ph0_x) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = true; h_deadhandlecomparedafteritsaddresswashandedoutagain_end_if(&(*ph0_x), t1); return;
+#line 255 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
 }
 
-#line 21 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
+#line 22 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
 void h_deadhandlecomparedafteritsaddresswashandedoutagain_main(void) { hh * h0_a; hh * h1_b; HERO_NODEBUG hh *t1, *t2, *t3, *t4, *t6; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroStr t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 22, 13}; t1 = f_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_open"); hero_handle_acquired_at(t1, "f_close", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 23, 13}; t1 = f_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_open"); hero_handle_acquired_at(t1, "f_close", &hero_here); } h0_a = t1;
     h_deadhandlecomparedafteritsaddresswashandedoutagain_closed(&h0_a);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 24, 9}; t2 = f_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_open"); hero_handle_acquired_at(t2, "f_close", &hero_here); } h1_b = t2;
-    t3 = h0_a; t4 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 25, 11}; t5 = hero_handle_eq_at(t3, t4, &hero_here); } hero_print_bool(t5); hero_print_end();
-    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 26, 5}; { hero_handle_alive_at(t6, "the argument `x` of `f_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "f_close", ((void *)0), &hero_here); (void)f_close(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_close"); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 25, 9}; t2 = f_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_open"); hero_handle_acquired_at(t2, "f_close", &hero_here); } h1_b = t2;
+    t3 = h0_a; t4 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 26, 11}; t5 = hero_handle_eq_at(t3, t4, &hero_here); } hero_print_bool(t5); hero_print_end();
+    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.main", 27, 5}; { hero_handle_alive_at(t6, "the argument `x` of `f_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "f_close", ((void *)0), &hero_here); (void)f_close(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_close"); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
     t7 = HERO_STR_LIT(hero_str_3615c7bd); hero_print_str(t7); hero_print_end(); return;
-#line 265 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+#line 266 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
+}
+
+#line 34 "tests/golden/run/dead-handle-compared-after-its-address-was-handed-out-again.hero"
+void h_deadhandlecomparedafteritsaddresswashandedoutagain_end_if(hh * *ph0_x, _Bool h1_really) { HERO_NODEBUG _Bool t1; HERO_NODEBUG hh *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h1_really; if (t1) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t2 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-compared-after-its-address-was-handed-out-again.hero", "dead-handle-compared-after-its-address-was-handed-out-again.end_if", 36, 9}; { hero_handle_alive_at(t2, "the argument `x` of `f_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "f_close", ((void *)0), &hero_here); (void)f_close(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_close"); if (hero_handle_ended(t2, hero_life_0_0) && (*ph0_x) == t2) (*ph0_x) = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 273 "deadhandlecomparedafteritsaddresswashandedoutagain.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandlecomparedafteritsaddresswashandedoutagain_0H_eq(hh * const *hero_a, hh * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

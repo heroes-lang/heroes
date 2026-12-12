@@ -12,5 +12,5 @@ function open(n: i64) -> Probe
 function value(p: Probe) -> i64
     return probe_value(p)
 
-function close(@p: Probe)
+function close(@p: Probe consumes)
     probe_close(p)

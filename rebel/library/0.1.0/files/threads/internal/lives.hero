@@ -18,5 +18,5 @@ function begin() -> Life
     return malloc(1)
 
 # Ends `life`, which may not be read again.
-function end(@life: Life)
+function end(@life: Life consumes)
     free(life)

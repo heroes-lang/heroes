@@ -15,7 +15,7 @@ function ended(h: G5 lent) -> i32
     return g5_close(h)  #~ consumed_borrowed_handle
 
 # Left alone: `@` in the place of `lent`.
-function ended_well(@h: G5) -> i32
+function ended_well(@h: G5 consumes) -> i32
     return g5_close(h)
 
 function main()

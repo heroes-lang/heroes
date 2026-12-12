@@ -125,7 +125,7 @@ function ufcs_hides_the_marker(decls: [ast.Decl], decl: i64) -> bool
 # mode (panel 261): the TYPE decides as a declaration does by name, so an `@`
 # is owed exactly where the type carries one, and refused elsewhere.
 function through_a_value(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, arg: ast.Arg, mode: str, callee: str)
-    wants = mode == "@"
+    wants = mode == "@" || mode == "@consumes"
 
     # A cell handed bare where the type asks `@` is one the certain `@`
     # re-binds, so its never-re-bound verdict, left here by the resolver

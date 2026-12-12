@@ -407,7 +407,7 @@ function open(backend: i64) -> App
 # 0 once `app` is closed and every native widget it held destroyed, or -1.
 #
 # - `app`: the app closed; its life ends whatever the answer.
-function close(@app: App) -> i64
+function close(@app: App consumes) -> i64
     return hero_ui_close(app)
 
 # The app's number, from 1 and never given twice in one process, or -1.

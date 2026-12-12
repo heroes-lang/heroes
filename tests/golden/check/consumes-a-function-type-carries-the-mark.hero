@@ -1,0 +1,27 @@
+# A FUNCTION TYPE CARRIES `consumes` AS IT CARRIES `@` (panel 271's R1, task
+# 2298, 2026-12-11). `(function(@Node consumes) -> ())` is a type of its
+# own: a value of it ends its `@` argument as a call by name does, so a
+# function that does not mark its parameter does not fit it, and a marked
+# function does not fit `(function(@Node) -> ())`, whose calls would read
+# the value after the end unrefused. Both directions are refused, the note
+# naming each side's mark.
+extern "consumes-a-function-type-carries-the-mark.h"
+    record Node tag node
+    function node_new() -> Node acquires node_free
+    function node_free(n: Node consumes)
+    function node_peek(n: Node) -> i64
+
+function close(@n: Node consumes)
+    node_free(n: n)
+
+# Ends `n` and gives it a new value: an `@` parameter no call ends.
+function renew(@n: Node)
+    node_free(n: n)
+    n @ node_new()
+
+function main()
+    a: Node @= node_new()
+    f: (function(@Node) -> ()) = close  #~ type_mismatch
+    g: (function(@Node consumes) -> ()) = renew  #~ type_mismatch
+    f(@a)
+    g(@a)

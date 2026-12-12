@@ -1,0 +1,5 @@
+# The package of the case beside it, a folder of the author's own read by a
+# `path` entry, where the mark is required (panel 271's R1).
+
+[dependencies.slots]
+path = "vendor/slots"

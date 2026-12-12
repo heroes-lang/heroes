@@ -8,8 +8,9 @@
 # runs, because `a` no longer holds an address at all: `closed(@a)` ended the
 # life and the runtime emptied the cell, `@`'s copy-out carried the dead value
 # back, and the crossing is asked first. `b` is then given back correctly,
-# which this program never reaches. The helper is what keeps the read out of
-# the checker's half (item 3).
+# which this program never reaches. The helper, which ends the life on one
+# path only and so carries no `consumes` (panel 271's R1), is what keeps the
+# read out of the checker's half (item 3).
 
 extern "dead-handle-given-back-after-its-address-was-handed-out-again.h"
     record Node tag node
@@ -18,7 +19,7 @@ extern "dead-handle-given-back-after-its-address-was-handed-out-again.h"
     function node_value(n: Node) -> i64
 
 function closed(@n: Node)
-    node_free(n: n)
+    end_if(@n, really: true)
 
 function main()
     a: Node @= node_new()
@@ -28,3 +29,11 @@ function main()
     node_free(n: a)
     print("the stale one was given back, and nothing said")
     node_free(n: b)
+
+# Ends `n` only where `really` holds, so no path of `closed` is sure to end it
+# and its signature carries no `consumes`: the read after the call is the
+# run's to stop (panel 271's R1 refuses a helper that ends its `@` parameter
+# on every path unmarked, and a read after a marked one).
+function end_if(@n: Node, really: bool)
+    if really
+        node_free(n: n)

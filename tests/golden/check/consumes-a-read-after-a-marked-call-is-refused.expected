@@ -1,0 +1,4 @@
+tests/golden/check/consumes-a-read-after-a-marked-call-is-refused.hero:34:24: error[handle_used_after_end]: `a` was given to `close` at line 33, which ended its life, and this reads it again
+tests/golden/check/consumes-a-read-after-a-marked-call-is-refused.hero:39:24: error[handle_used_after_end]: `a` was given to `shut` at line 38, which ended its life, and this reads it again
+tests/golden/check/consumes-a-read-after-a-marked-call-is-refused.hero:45:24: error[handle_used_after_end]: `a` was given to `f` at line 44, which ended its life, and this reads it again
+tests/golden/check/consumes-a-read-after-a-marked-call-is-refused.hero:51:24: error[handle_used_after_end]: `p.l` was given to `close` at line 49, which ended its life, and this reads it again

@@ -647,7 +647,7 @@ function map_flush(m: Mapping) -> i64
 # - `m`: the map ended, its file closed; one not open is `HERO_DISK_NOT_OPEN`.
 #   A read, a write or a flush another thread is still in runs to its end
 #   first.
-function map_close(@m: Mapping) -> i64
+function map_close(@m: Mapping consumes) -> i64
     return hero_disk_map_close(m)
 
 ## Tests
