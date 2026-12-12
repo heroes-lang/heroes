@@ -1,0 +1,34 @@
+# Task 3012, item 3: the same helper called twice from one call site at one
+# depth, the first carving a coroutine's stack and abandoning the coroutine,
+# the second writing the helper's record again with the same words and never
+# writing over the block's top, where the coroutine's outermost frame stood;
+# then the program called back 64 KiB over the block: 20,000 calls deep, and
+# a thousand times left by C's `longjmp`.
+extern "t3012-aba.h"
+    function ab_twice(mode: i64, cb: (function(i64) -> i64), n: i64) -> i64
+    function ab_live() -> i64
+    function uw_throw()
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function down(n: i64) -> i64
+    return deep(n: n)
+
+function thrown(n: i64) -> i64
+    kept = f"thrown {n}, a string the callback's frame holds"
+    words: [str] = [f"w{n}", f"x{n}"]
+    uw_throw()
+    return kept.len() + words.len()
+
+function main()
+    print("the second call, 64 KiB over the block, C calls back 20,000 deep: ", ab_twice(mode: 0, cb: down, n: 20000))
+    before = ab_live()
+    print(
+        "the second call, C jumped over the callback: ",
+        ab_twice(mode: 1, cb: thrown, n: 0),
+        " times, blocks still live: ",
+        ab_live() - before
+    )
