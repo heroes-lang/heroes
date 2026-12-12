@@ -1,0 +1,77 @@
+# The cases of `tests/golden/run/` the MemorySanitizer leg (`msan.hero`, task
+# 3171) runs at one of its two levels alone, each named whole with the level
+# it is not run at and the measurement that found why (round 274's
+# coordinator, 2026-12-11, on lane c-ci's reproductions in Linux arm64, the
+# leg's own route).
+#
+# **A skip here is a fact about MemorySanitizer's own build of C at that
+# level, never about the program**: the case still runs at the other level
+# under the sanitizer, and the `run` form judges it whole at both. It is told
+# on every run as a skip of that level (`msan.hero`), and a renamed case stops
+# being skipped and is judged, loudly, rather than skipped in silence (the test
+# below holds each name to a case that exists).
+#
+# **A case fitted without changing what it is, is fitted instead**: a header's
+# depth taken from the sanitizer's own frames, as `fixedbugs-2913-counting-canary.h`
+# and `fixedbugs-carved-once.h` take theirs. A skip is for the case a header
+# would change: a depth that is the program's own subject, or a header's premise
+# that C itself breaks under the instrumentation.
+
+use shell
+
+record Skip
+    name: str
+    level: str
+    why: str
+
+# Why the case `name` is not run at `level` under the sanitizer: absent, the
+# case is run there.
+function unrun_at(name: str, level: str) -> str?
+    for one in skipped()
+        if one.name == name && one.level == level
+            return ok(one.why)
+
+    return fail(code: "run", msg: "run at " + level)
+
+function skipped() -> [Skip]
+    return [
+        Skip(
+            name: "fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level",
+            level: "-O0",
+            why: DEPTH_508
+        )
+        Skip(
+            name: "fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-that-leaves-runs",
+            level: "-O0",
+            why: SHADOW_ZEROED_3214
+        )
+        Skip(
+            name: "fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-is-refused",
+            level: "-O0",
+            why: SHADOW_ZEROED_3214
+        )
+    ]
+
+constant DEPTH_508: str
+    "MemorySanitizer at `-O0` gives a level of `sum_to` a frame of 560 bytes, where plain `-O0` gives it 144 (`-fstack-usage`), so the thread's 8 MiB held 14,972 levels and the 15,048th stopped in *stack exhausted*, where the case asks 20,000 at every level; 16 MiB ran them (Linux arm64, the leg's own route, Debian clang 22.1.8, 2026-12-11). The case is a program of Heroes alone whose depth is its subject (defect 508, one meaning at every level), so no header can fit it without changing what it is; under the sanitizer at `-O2` it ran at 8 MiB, and is judged there"
+
+constant SHADOW_ZEROED_3214: str
+    "MemorySanitizer at `-O0` makes the handler's own prologue keep in its frame the shadow addresses of the globals it reads once its swap returns (`zr_h`, `zr_pre`, `zr_call` and `zr_got`, each address XOR 0xb00000000000), and the runner zeroes that frame by design, so the handler, resumed, reads `zr_call`'s shadow through a null pointer: SEGV on address 0 at the header's line 57 (lldb: `ldr w8, [x8]` with x8 = 0, after a reload from the frame). The header's premise, that the handler reads nothing of its own frame once resumed, is false for C itself under that instrumentation: the header driven by C alone, no runtime of Heroes, faults the same at MemorySanitizer `-O0` whether it calls back or leaves, and runs at plain `-O0` and `-O2` and at MemorySanitizer `-O2` (Linux arm64, the leg's own route, Debian clang 22.1.8, 2026-12-11), where the case is judged (defect 3214)"
+
+## Tests
+
+test "every case skipped at a level is a case of run/ that exists, named once, at a level the leg runs"
+    seen: {str: bool} @= {}
+
+    for one in skipped()
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
+        assert one.level == "-O0" || one.level == "-O2"
+        assert one.why != ""
+        assert seen[one.name].is_err()
+        seen[one.name] @ true
+
+test "unrun_at: the level named, and none at the other"
+    name = "fixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level"
+    assert unrun_at(name: name, level: "-O0").must() == DEPTH_508
+    assert unrun_at(name: name, level: "-O2").is_err()
+    assert unrun_at(name: "fixedbugs-no-such-case", level: "-O0").is_err()

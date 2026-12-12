@@ -58,16 +58,24 @@ function status_command(s: session.Session, _: flags.Found) -> i64?
             "no catalogue"
 
         body @ body.push(
-            [tag, session.count_text(s, n: coverage.count_of(c.translated)), session.count_text(s, n: coverage.count_of(c.fuzzy)), session.count_text(s, n: coverage.count_of(c.untranslated)), session.count_text(s, n: c.stale), share]
+            [
+                tag
+                locale_tags.language_words(tag)
+                session.count_text(s, n: coverage.count_of(c.translated))
+                session.count_text(s, n: coverage.count_of(c.fuzzy))
+                session.count_text(s, n: coverage.count_of(c.untranslated))
+                session.count_text(s, n: c.stale)
+                share
+            ]
         )
 
     lines: [str] @= [
         f"{session.counted(s, n: order.len(), noun: "message", nouns: "messages")} in the template, {session.counted(s, n: p.locales.len(), noun: "language", nouns: "languages")}"
         ""
     ]
-    titles = ["locale", "translated", "guessed", "untranslated", "stale", "share"]
+    titles = ["locale", "language", "translated", "guessed", "untranslated", "stale", "share"]
 
-    for line in table.lines_of(titles, align: [.left, .right, .right, .right, .right, .right], body: body)
+    for line in table.lines_of(titles, align: [.left, .left, .right, .right, .right, .right, .right], body: body)
         lines @ lines.push(line)
 
     a = coverage.across(order, locales: all_coverage)

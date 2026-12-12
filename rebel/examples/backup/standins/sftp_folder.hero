@@ -1,0 +1,540 @@
+# The demo's SFTP service: version 3 of the protocol
+# (draft-ietf-secsh-filexfer-02) as OpenSSH's `sftp-server` answers it,
+# served from one folder of this machine, which is the whole of what a
+# session sees, `/` included, as `sftp-server` under a `ChrootDirectory`; a
+# path that climbs out of it with `..` is refused.
+#
+# It answers what a repository asks: a path's attributes, a folder made
+# and listed, a file opened, read and written, closed, removed and renamed,
+# with OpenSSH's `posix-rename@openssh.com` announced, which replaces the
+# file at its target. A file open to write keeps its bytes here and is
+# written whole when it is closed; one open to read is read whole when it
+# is opened: a stand-in's files are a repository's objects, small. Every
+# other request is answered `OP_UNSUPPORTED`. It counts what it did, for
+# the demo to print.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/path
+use <rebel>/strings
+
+use standins/sftp_wire
+use standins/ssh_wire
+
+## The folder
+
+# A handle the server gave: a file open to read or to write, or a folder
+# open to list.
+record Open
+    # The path on this machine.
+    place: str
+    # Whether it is a file open to write.
+    writing: bool
+    # Whether it is a folder open to list.
+    folder: bool
+    # A file's bytes: read whole at its opening, or written so far.
+    data: [u8]
+    # Whether a folder's names were given already.
+    listed: bool
+
+# What the service holds and has done.
+record Folder
+    # The folder served.
+    root: str
+    # The handles open, by their text.
+    handles: {str: Open}
+    # The number the next handle takes.
+    next: i64
+    # The files written and closed.
+    written: i64
+    # The files read and closed.
+    read: i64
+    # The folders listed.
+    listed: i64
+    # The folders made.
+    made: i64
+    # The renames.
+    renamed: i64
+    # The files removed.
+    removed: i64
+
+# The service of `root`, which has done nothing.
+#
+# - `root`: the folder served.
+function folder_of(root: str) -> Folder
+    return Folder(
+        root: root,
+        handles: {},
+        next: 0,
+        written: 0,
+        read: 0,
+        listed: 0,
+        made: 0,
+        renamed: 0,
+        removed: 0
+    )
+
+# The counts as one line.
+#
+# - `f`: the service.
+function account(f: Folder lent) -> str
+    return f"{counted(f.written, word: "file")} written, {f.read} read, {counted(f.listed, word: "folder")} listed, {f.made} made, {counted(f.renamed, word: "rename")}, {counted(f.removed, word: "file")} removed"
+
+# `n` and `word`, the word made plural where `n` is not one.
+#
+# - `n`: the count.
+# - `word`: the word for one.
+function counted(n: i64, word: str) -> str
+    if n == 1
+        return f"{n} {word}"
+    return f"{n} {word}s"
+
+## Answering
+
+# The answer to the request `packet`, a packet without its length: a
+# request that cannot be read is answered `BAD_MESSAGE`.
+#
+# - `f`: the service.
+# - `packet`: the request, its type first.
+function answer(@f: Folder, packet: [u8]) -> [u8]
+    r @= ssh_wire.reader(packet)
+
+    kind = match ssh_wire.read_byte(@r, what: "a request's type")
+        .ok k  => k
+        .err _ => return sftp_wire.status(id: 0, code: sftp_wire.FX_BAD_MESSAGE, words: "an empty packet")
+
+    if kind == sftp_wire.INIT
+        out: [u8] @= [2]
+        ssh_wire.put_u32(@out, n: 3)
+        ssh_wire.put_text(@out, text: "posix-rename@openssh.com")
+        ssh_wire.put_text(@out, text: "1")
+        return out
+
+    id = match ssh_wire.read_u32(@r, what: "a request's number")
+        .ok n  => n
+        .err _ => return sftp_wire.status(id: 0, code: sftp_wire.FX_BAD_MESSAGE, words: "a request with no number")
+
+    return match served(@f, kind: kind, id: id, r: r)
+        .ok reply => reply
+        .err e    => sftp_wire.status(id: id, code: sftp_wire.FX_BAD_MESSAGE, words: e.msg)
+
+# The answer to the request `kind` numbered `id`, its fields in `r`.
+#
+# - `f`: the service.
+# - `kind`: the request's type.
+# - `id`: its number.
+# - `r`: its fields.
+#
+# Fails `invalid` where its fields cannot be read.
+function served(@f: Folder, kind: u8, id: i64, r: ssh_wire.Reader) -> [u8]?
+    rest @= r
+
+    if kind == sftp_wire.STAT || kind == sftp_wire.LSTAT
+        return ok(
+            attributes_of(f, id: id, asked: ssh_wire.read_text(@rest, what: "a path")?, follow: kind == sftp_wire.STAT)
+        )
+
+    if kind == sftp_wire.MKDIR
+        return ok(made(@f, id: id, asked: ssh_wire.read_text(@rest, what: "a path")?))
+
+    if kind == sftp_wire.OPEN
+        asked = ssh_wire.read_text(@rest, what: "a path")?
+        return ok(opened(@f, id: id, asked: asked, flags: ssh_wire.read_u32(@rest, what: "the open's flags")?))
+
+    if kind == sftp_wire.OPENDIR
+        return ok(opened_folder(@f, id: id, asked: ssh_wire.read_text(@rest, what: "a path")?))
+
+    if kind == sftp_wire.REMOVE
+        return ok(removed(@f, id: id, asked: ssh_wire.read_text(@rest, what: "a path")?))
+
+    if kind == sftp_wire.RENAME
+        from = ssh_wire.read_text(@rest, what: "a path")?
+        return ok(renamed(@f, id: id, from: from, to: ssh_wire.read_text(@rest, what: "a path")?, replacing: false))
+
+    if kind == sftp_wire.EXTENDED
+        if ssh_wire.read_text(@rest, what: "an extension's name")? != "posix-rename@openssh.com"
+            return ok(sftp_wire.status(id: id, code: sftp_wire.FX_OP_UNSUPPORTED, words: "no such extension here"))
+        from = ssh_wire.read_text(@rest, what: "a path")?
+        return ok(renamed(@f, id: id, from: from, to: ssh_wire.read_text(@rest, what: "a path")?, replacing: true))
+
+    if kind != sftp_wire.CLOSE && kind != sftp_wire.READ && kind != sftp_wire.WRITE && kind != sftp_wire.FSTAT && kind != sftp_wire.READDIR
+        return ok(
+            sftp_wire.status(
+                id: id,
+                code: sftp_wire.FX_OP_UNSUPPORTED,
+                words: f"this server answers no request of type {kind}"
+            )
+        )
+    handle = bytes.to_text_lossy(ssh_wire.read_string(@rest, what: "a handle")?)
+
+    held = match f.handles[handle]
+        .ok h  => h
+        .err _ => return ok(sftp_wire.status(id: id, code: sftp_wire.FX_FAILURE, words: "no such handle"))
+
+    if kind == sftp_wire.CLOSE
+        return ok(closed(@f, id: id, handle: handle, held: held))
+
+    if kind == sftp_wire.READ
+        offset = ssh_wire.read_u64(@rest, what: "an offset")?
+        return ok(read_from(held, id: id, offset: offset, n: ssh_wire.read_u32(@rest, what: "a length")?))
+
+    if kind == sftp_wire.WRITE
+        offset = ssh_wire.read_u64(@rest, what: "an offset")?
+        data = ssh_wire.read_string(@rest, what: "the bytes written")?
+        f.handles[handle] @ written_into(held, offset: offset, data: data)
+        return ok(sftp_wire.status(id: id, code: sftp_wire.FX_OK, words: ""))
+
+    if kind == sftp_wire.FSTAT
+        out @= sftp_wire.header(105, id: id)
+        sftp_wire.put_attributes(@out, size: held.data.len(), bits: sftp_wire.FILE_BITS | 0o644, seconds: 0)
+        return ok(out)
+
+    if held.listed
+        return ok(sftp_wire.status(id: id, code: sftp_wire.FX_EOF, words: ""))
+    f.handles[handle] @ Open(place: held.place, writing: false, folder: true, data: held.data, listed: true)
+    return ok(names_of(held.place, id: id))
+
+## The requests
+
+# A path's attributes, or why there are none.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `asked`: the path the client named.
+# - `follow`: whether a link at its end is followed.
+function attributes_of(f: Folder lent, id: i64, asked: str, follow: bool) -> [u8]
+    place = match place_of(f, asked: asked)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    found = if follow
+        fs.info(place)
+    else
+        fs.link_info(place)
+
+    return match found
+        .ok info =>
+            out @= sftp_wire.header(105, id: id)
+            sftp_wire.put_attributes(
+                @out,
+                size: info.size,
+                bits: bits_of(info),
+                seconds: info.written.unix_nanoseconds / 1_000_000_000
+            )
+            out
+        .err _ => sftp_wire.status(id: id, code: sftp_wire.FX_NO_SUCH_FILE, words: "no such file")
+
+# A folder made.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `asked`: the path the client named.
+function made(@f: Folder, id: i64, asked: str) -> [u8]
+    place = match place_of(f, asked: asked)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    return match fs.make_dir(place)
+        .ok _ =>
+            f.made @ f.made + 1
+            sftp_wire.status(id: id, code: sftp_wire.FX_OK, words: "")
+        .err e => sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+
+# A file opened, as `flags` asks: to read, or to write, made where
+# `SSH_FXF_CREAT` asks and emptied where `SSH_FXF_TRUNC` does.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `asked`: the path the client named.
+# - `flags`: the open's flags: 1 read, 2 write, 8 create, 16 truncate, 32
+#   exclusive.
+function opened(@f: Folder, id: i64, asked: str, flags: i64) -> [u8]
+    place = match place_of(f, asked: asked)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    there = fs.info(place)
+
+    if flags & 2 == 0
+        data = match fs.read_bytes(place)
+            .ok d  => d
+            .err e => return sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+
+        return given(@f, id: id, held: Open(place: place, writing: false, folder: false, data: data, listed: false))
+
+    if flags & 32 != 0 && !there.is_err()
+        return sftp_wire.status(id: id, code: sftp_wire.FX_FAILURE, words: "a file is there already")
+
+    if flags & 8 == 0 && there.is_err()
+        return sftp_wire.status(id: id, code: sftp_wire.FX_NO_SUCH_FILE, words: "no such file")
+
+    kept: [u8] = if flags & 16 != 0 || there.is_err()
+        []
+    else
+        fs.read_bytes(place).default([])
+
+    match fs.write_bytes(place, data: kept)
+        .err e => return sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+        .ok _ => return given(
+            @f,
+            id: id,
+            held: Open(place: place, writing: true, folder: false, data: kept, listed: false)
+        )
+
+# A folder opened to list.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `asked`: the path the client named.
+function opened_folder(@f: Folder, id: i64, asked: str) -> [u8]
+    place = match place_of(f, asked: asked)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    match fs.info(place)
+        .err _ => return sftp_wire.status(id: id, code: sftp_wire.FX_NO_SUCH_FILE, words: "no such folder")
+        .ok info =>
+            if info.kind != .directory
+                return sftp_wire.status(id: id, code: sftp_wire.FX_FAILURE, words: "not a folder")
+            f.listed @ f.listed + 1
+            return given(@f, id: id, held: Open(place: place, writing: false, folder: true, data: [], listed: false))
+
+# The handle given to `held`.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `held`: what the handle names.
+function given(@f: Folder, id: i64, held: Open) -> [u8]
+    name = f"h{f.next}"
+    f.next @ f.next + 1
+    f.handles[name] @ held
+    out @= sftp_wire.header(102, id: id)
+    ssh_wire.put_text(@out, text: name)
+    return out
+
+# A handle closed: a file open to write written whole.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `handle`: the handle's text.
+# - `held`: what it names.
+function closed(@f: Folder, id: i64, handle: str, held: Open) -> [u8]
+    kept: {str: Open} @= {}
+
+    for name in keys(f.handles)
+        if name != handle
+            kept[name] @ f.handles[name].must()
+
+    f.handles @ kept
+
+    if held.writing
+        match fs.write_bytes(held.place, data: held.data)
+            .err e => return sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+            .ok _  => f.written @ f.written + 1
+    else if !held.folder
+        f.read @ f.read + 1
+
+    return sftp_wire.status(id: id, code: sftp_wire.FX_OK, words: "")
+
+# The bytes of `held` from `offset`, at most `n`: `EOF` at or past its end.
+#
+# - `held`: a file open to read.
+# - `id`: the request's number.
+# - `offset`: where they begin.
+# - `n`: how many at most.
+function read_from(held: Open lent, id: i64, offset: i64, n: i64) -> [u8]
+    if offset >= held.data.len()
+        return sftp_wire.status(id: id, code: sftp_wire.FX_EOF, words: "")
+
+    end = if n > held.data.len() - offset
+        held.data.len()
+    else
+        offset + n
+
+    out @= sftp_wire.header(103, id: id)
+    ssh_wire.put_string(out: @out, data: held.data.slice(from: offset, to: end))
+    return out
+
+# `held` with `data` written at `offset`: where it is past the end, the gap
+# filled with zeros, as a file system fills it.
+#
+# - `held`: a file open to write.
+# - `offset`: where the bytes go.
+# - `data`: the bytes.
+function written_into(held: Open, offset: i64, data: [u8]) -> Open
+    now @= held
+
+    if offset == now.data.len()
+        now.data @ bytes.concat([now.data, data])
+        return now
+
+    if offset > now.data.len()
+        now.data @ bytes.concat([now.data, bytes.repeated([0], n: to_u64(offset - now.data.len()).must())])
+
+    tail: [u8] = if offset + data.len() < now.data.len()
+        now.data.slice(from: offset + data.len(), to: now.data.len())
+    else
+        []
+
+    now.data @ bytes.concat([now.data.slice(from: 0, to: offset), data, tail])
+    return now
+
+# A file removed.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `asked`: the path the client named.
+function removed(@f: Folder, id: i64, asked: str) -> [u8]
+    place = match place_of(f, asked: asked)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    match fs.link_info(place)
+        .err _ => return sftp_wire.status(id: id, code: sftp_wire.FX_NO_SUCH_FILE, words: "no such file")
+        .ok info =>
+            if info.kind == .directory
+                return sftp_wire.status(
+                    id: id,
+                    code: sftp_wire.FX_FAILURE,
+                    words: "a folder, which sftp_wire.REMOVE leaves"
+                )
+
+    return match fs.remove(place)
+        .ok _ =>
+            f.removed @ f.removed + 1
+            sftp_wire.status(id: id, code: sftp_wire.FX_OK, words: "")
+        .err e => sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+
+# `from` given the name `to`: where something is at `to`, refused unless
+# `replacing`, which replaces a file as `posix-rename@openssh.com` does.
+#
+# - `f`: the service.
+# - `id`: the request's number.
+# - `from`: the path that changes name.
+# - `to`: its new name.
+# - `replacing`: whether a file at `to` is replaced.
+function renamed(@f: Folder, id: i64, from: str, to: str, replacing: bool) -> [u8]
+    source = match place_of(f, asked: from)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    target = match place_of(f, asked: to)
+        .ok p  => p
+        .err e => return sftp_wire.status(id: id, code: sftp_wire.FX_PERMISSION_DENIED, words: e.msg)
+
+    if !replacing && !fs.link_info(target).is_err()
+        return sftp_wire.status(id: id, code: sftp_wire.FX_FAILURE, words: "a file is there already")
+
+    return match fs.rename(from: source, to: target)
+        .ok _ =>
+            f.renamed @ f.renamed + 1
+            sftp_wire.status(id: id, code: sftp_wire.FX_OK, words: "")
+        .err e => sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+
+# The names of the folder `place`, all in one answer, each with the line
+# `ls -l` would print and its attributes, a link's own.
+#
+# - `place`: the folder on this machine.
+# - `id`: the request's number.
+function names_of(place: str, id: i64) -> [u8]
+    entries = match fs.read_dir(place)
+        .ok found => found
+        .err e    => return sftp_wire.status(id: id, code: code_of(e.code), words: e.msg)
+
+    body: [u8] @= []
+    count @= 0
+
+    for e in entries
+        match fs.link_info(path.join_all([place, e.name]))
+            .err _ => _ = 0
+            .ok info =>
+                bits = bits_of(info)
+
+                kind = if info.kind == .directory
+                    "d"
+                else
+                    "-"
+
+                ssh_wire.put_text(@body, text: e.name)
+                ssh_wire.put_text(@body, text: f"{kind}rw-r--r-- 1 0 0 {info.size} {e.name}")
+                sftp_wire.put_attributes(
+                    @body,
+                    size: info.size,
+                    bits: bits,
+                    seconds: info.written.unix_nanoseconds / 1_000_000_000
+                )
+                count @ count + 1
+
+    out @= sftp_wire.header(104, id: id)
+    ssh_wire.put_u32(@out, n: count)
+    return bytes.concat([out, body])
+
+## Paths and words
+
+# The path on this machine of `asked`, a path the client named: absolute or
+# from the session's folder, both under the folder served.
+#
+# - `f`: the service.
+# - `asked`: the path.
+#
+# Fails `permission` where a part of it is `..`.
+function place_of(f: Folder lent, asked: str) -> str?
+    parts: [str] @= [f.root]
+
+    for part in strings.split(s: asked, sep: "/")
+        if part == ".."
+            return fail(code: "permission", msg: f"\"{asked}\" climbs out of the folder served")
+
+        if part != "" && part != "."
+            parts @ parts.push(part)
+
+    return ok(path.join_all(parts))
+
+# The permissions SFTP gives `info`: its type's bits and its own.
+#
+# - `info`: what a path names.
+function bits_of(info: fs.Info) -> i64
+    type_bits = if info.kind == .directory
+        sftp_wire.DIRECTORY_BITS
+    else
+        sftp_wire.FILE_BITS
+
+    return type_bits | info.permission
+
+# The status SFTP gives a failure of `fs` whose code is `code`.
+#
+# - `code`: the failure's code.
+function code_of(code: str) -> i64
+    if code == fs.FILE_NOT_FOUND
+        return sftp_wire.FX_NO_SUCH_FILE
+
+    if code == fs.PERMISSION
+        return sftp_wire.FX_PERMISSION_DENIED
+    return sftp_wire.FX_FAILURE
+
+test "place_of: a path from the session's folder and from the root both stand under the folder served, and one climbing out is refused"
+    f = folder_of("served")
+    assert place_of(f, asked: "repos/a").must() == path.join_all(["served", "repos", "a"])
+    assert place_of(f, asked: "/repos//a/./b").must() == path.join_all(["served", "repos", "a", "b"])
+    assert place_of(f, asked: "repos/../../etc").is_err()
+
+test "answer: the version announces posix-rename, and an unknown request is OP_UNSUPPORTED"
+    f @= folder_of("served")
+    version: [u8] @= [2]
+    ssh_wire.put_u32(@version, n: 3)
+    ssh_wire.put_text(@version, text: "posix-rename@openssh.com")
+    ssh_wire.put_text(@version, text: "1")
+    assert answer(@f, packet: [sftp_wire.INIT, 0, 0, 0, 3]) == version
+    assert answer(@f, packet: [16, 0, 0, 0, 7, 0, 0, 0, 0]) == sftp_wire.status(id: 7, code: sftp_wire.FX_OP_UNSUPPORTED, words: "this server answers no request of type 16")
+
+test "account: every count with its word, one singular"
+    f @= folder_of("served")
+    f.written @ 1
+    f.renamed @ 2
+    assert account(f) == "1 file written, 0 read, 0 folders listed, 0 made, 2 renames, 0 files removed"
+
+test "written_into: at the end, inside and past the end, the gap filled with zeros"
+    held = Open(place: "p", writing: true, folder: false, data: [1, 2, 3], listed: false)
+    assert written_into(held, offset: 3, data: [4]).data == [1, 2, 3, 4]
+    assert written_into(held, offset: 1, data: [9]).data == [1, 9, 3]
+    assert written_into(held, offset: 5, data: [7]).data == [1, 2, 3, 0, 0, 7]

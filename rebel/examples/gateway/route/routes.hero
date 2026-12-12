@@ -39,7 +39,8 @@ record Routed
     # The path forwarded: the route's rewrite, then `rest`, then the query.
     forward: str
 
-# The table of `routes`.
+# The table of `routes`, a route of kind `pass` left out: it takes the
+# connections of its own port, never a request routed here.
 #
 # - `routes`: the routes, whose host and prefix pairs are distinct, as
 #   `loader.parse` checks.
@@ -48,7 +49,8 @@ function table_of(routes: [settings.Route]) -> Table
     indices: [i64] @= []
 
     for i in range(from: 0, to: routes.len())
-        trie.put(@tree, @indices, key: key_of(host: routes[i].host, prefix: routes[i].prefix), value: i)
+        if !settings.is_pass(routes[i].kind)
+            trie.put(@tree, @indices, key: key_of(host: routes[i].host, prefix: routes[i].prefix), value: i)
 
     return Table(tree: tree, indices: indices, routes: routes)
 
@@ -85,7 +87,12 @@ function route(table: Table lent, host: str, target: str) -> Routed?
                 r = table.routes[index]
                 rest = path.slice(from: r.prefix.len(), to: path.len())
                 return ok(
-                    Routed(route: r, index: index, rest: rest, forward: joined_path(rewrite: r.rewrite, rest: rest) + query)
+                    Routed(
+                        route: r,
+                        index: index,
+                        rest: rest,
+                        forward: joined_path(rewrite: r.rewrite, rest: rest) + query
+                    )
                 )
 
     return fail(code: NOT_FOUND, msg: f"no route takes {bare}{path}")
@@ -179,7 +186,11 @@ function sample(name: str, host: str, prefix: str, rewrite: str) -> settings.Rou
 
 test "route: the longest prefix ending a segment wins, and the rewrite takes its place"
     t = table_of(
-        [sample(name: "all", host: "api.test", prefix: "/", rewrite: "/"), sample(name: "catalog", host: "api.test", prefix: "/catalog/", rewrite: "/v1/"), sample(name: "cat", host: "api.test", prefix: "/cat", rewrite: "/animals")]
+        [
+            sample(name: "all", host: "api.test", prefix: "/", rewrite: "/")
+            sample(name: "catalog", host: "api.test", prefix: "/catalog/", rewrite: "/v1/")
+            sample(name: "cat", host: "api.test", prefix: "/cat", rewrite: "/animals")
+        ]
     )
     assert route(t, host: "api.test", target: "/catalog/items?x=1").must().route.name == "catalog"
     assert route(t, host: "api.test", target: "/catalog/items?x=1").must().forward == "/v1/items?x=1"
@@ -189,7 +200,10 @@ test "route: the longest prefix ending a segment wins, and the rewrite takes its
 
 test "route: a host no route names falls to `*`, and none at all is not found"
     t = table_of(
-        [sample(name: "admin", host: "admin.test", prefix: "/metrics", rewrite: "/metrics"), sample(name: "any", host: "*", prefix: "/health", rewrite: "/health")]
+        [
+            sample(name: "admin", host: "admin.test", prefix: "/metrics", rewrite: "/metrics")
+            sample(name: "any", host: "*", prefix: "/health", rewrite: "/health")
+        ]
     )
     assert route(t, host: "other.test", target: "/health").must().route.name == "any"
     assert route(t, host: "admin.test", target: "/metrics").must().route.name == "admin"
@@ -197,6 +211,13 @@ test "route: a host no route names falls to `*`, and none at all is not found"
     match route(t, host: "other.test", target: "/metrics")
         .ok _  => assert false
         .err e => assert e.msg == "no route takes other.test/metrics"
+
+test "table_of: a pass route takes no request, its host and prefix whatever they are"
+    passing @= sample(name: "files", host: "*", prefix: "/", rewrite: "/")
+    passing.kind @ .pass(port: 8444, choosing: .round_robin)
+    t = table_of([passing, sample(name: "health", host: "*", prefix: "/health", rewrite: "/health")])
+    assert route(t, host: "files.test", target: "/health").must().route.name == "health"
+    assert route(t, host: "files.test", target: "/report.csv").is_err()
 
 test "without_port: a name, a name and a port, and a bracketed IPv6 address"
     assert without_port("api.test") == "api.test"

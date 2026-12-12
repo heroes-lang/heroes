@@ -24,6 +24,7 @@ use ast
 use cli/cpp_beside
 use cli/cpp_found
 use cli/cpp_reads
+use cli/embed_unfound
 use cli/package_units
 use cli/strings
 use diag
@@ -35,9 +36,11 @@ use token
 # whose modules' unit is `modules` and reads `reached` through other
 # packages' group records: told on the first binding of theirs a group names
 # a header for, which is where the build tells a header it could not open
-# (`ffi_missing_header`), or one that needs C++'s standard library
-# (`ffi_header_refused`, defect 3181). Never absent: a refusal nobody tells
-# would let the unit compile and read what was refused.
+# (`ffi_missing_header`), one that needs C++'s standard library
+# (`ffi_header_refused`, defect 3181), or an `#embed` whose file clang did
+# not find, which is no header (`ffi_header_refused`, defect 3266). Never
+# absent: a refusal nobody tells would let the unit compile and read what
+# was refused.
 function refusal(s: source.Source, decls: [ast.Decl], modules: [str], root: str, reached: [package_units.Reach], failed: ()?) -> diag.Diagnostic
     at = first_binding(s, decls, modules: modules)
     code = code_of(failed)
@@ -65,6 +68,17 @@ function refusal(s: source.Source, decls: [ast.Decl], modules: [str], root: str,
             span: at
         )
         d.notes @ d.notes.push(cpp_reads.ROUTE)
+        return d
+
+    if code == embed_unfound.CODE
+        # An `#embed` whose file clang did not find, the directive C23's
+        # and its file no header (defect 3266).
+        d @ diag.new_diagnostic(
+            code: "ffi_header_refused",
+            message: embed_unfound.message(kept: said, root: root),
+            span: at
+        )
+        d.notes @ d.notes.push(embed_unfound.NOTE)
         return d
 
     if code == "unread" && said.len() > 0

@@ -1,17 +1,17 @@
 # The demo, run by `gateway demo` with the routing file on its standard
 # input: everything a gateway stands among, started on loopback in one
 # process and stopped at the end. The supervisor makes the gateway's
-# certificate, starts the DNS stand-in and the three upstreams on threads of
-# their own (each tells its port on a mailbox, `notify`), registers the
-# upstreams' instances in DNS (one of the catalog's instances a port where
-# nothing listens, so the gateway meets a refused connection and retries),
-# then serves the gateway, its listener on this thread and its state's
-# owner and its workers on threads of their own, with a fixed clock and a
-# fixed chance while the client's thread runs its session. The transcript is the
+# certificate, starts the DNS stand-in, the three upstreams and the two
+# instances of the files service on threads of their own (each tells its
+# port on a mailbox, `notify`), registers the upstreams' instances in DNS
+# (one of the catalog's instances a port where nothing listens, so the
+# gateway meets a refused connection and retries), then serves the gateway,
+# its listener on this thread, the pass route's listener, its state's owner
+# and its workers on threads of their own, with a fixed clock and a fixed
+# chance while the client's thread runs its session. The transcript is the
 # client's lines, then what each service served, every one free of ports,
 # times and keys.
 
-use <rebel>/dns
 use <rebel>/errors
 use <rebel>/io
 use <rebel>/net
@@ -29,15 +29,12 @@ use demo/register
 use listen/accept
 use listen/certs
 use standins/catalog
+use standins/files
 use standins/inventory
 use standins/nameserver
 use standins/reviews
 
 ## The demo
-
-# The zone the services are registered in.
-constant ZONE: str
-    "shop.internal"
 
 # The fixed clock's first moment: 2026-01-01T00:00:00Z, in seconds since the
 # epoch. Nothing printed holds it; the cache's ages and the buckets' refills
@@ -104,7 +101,7 @@ function with_services(s: settings.Settings, identity: certs.Identity) -> i64
     started: [Started] @= []
     failed @= false
 
-    for service in ["dns", "catalog", "inventory", "reviews"]
+    for service in ["dns", "catalog", "inventory", "reviews", "files-a", "files-b"]
         match started_service(service)
             .err e =>
                 print(f"demo: {service}: {e.msg}")
@@ -134,7 +131,8 @@ function with_services(s: settings.Settings, identity: certs.Identity) -> i64
 # its port on, and its notification awaited: the port it said, or 0 where
 # none came or another service spoke, the thread owed its wait either way.
 #
-# - `service`: `dns`, `catalog`, `inventory` or `reviews`.
+# - `service`: `dns`, `catalog`, `inventory`, `reviews`, `files-a` or
+#   `files-b`.
 #
 # Fails where the thread cannot start.
 function started_service(service: str) -> Started?
@@ -142,6 +140,8 @@ function started_service(service: str) -> Started?
         "dns"       => nameserver.run
         "catalog"   => catalog.run
         "inventory" => inventory.run
+        "files-a"   => files.run_a
+        "files-b"   => files.run_b
         _           => reviews.run
 
     notices: (mailbox notify.Ready) = mailbox()
@@ -159,12 +159,19 @@ function started_service(service: str) -> Started?
 #
 # - `s`: the routing file.
 # - `identity`: the gateway's certificate.
-# - `started`: the services, `dns` first.
+# - `started`: the services, in `with_services`' order.
 function served(s: settings.Settings, identity: certs.Identity, started: [Started]) -> i64
     dns_address = f"127.0.0.1:{started[0].port}"
     print("== upstreams registered in DNS by RFC 2136 updates")
+    ports = register.Ports(
+        catalog: started[1].port,
+        inventory: started[2].port,
+        reviews: started[3].port,
+        files_a: started[4].port,
+        files_b: started[5].port
+    )
 
-    match registered(dns_address, catalog_port: started[1].port, inventory_port: started[2].port, reviews_port: started[3].port)
+    match register.registered(dns_address, ports: ports)
         .err e =>
             print("demo: " + e.msg)
             return 1
@@ -176,7 +183,7 @@ function served(s: settings.Settings, identity: certs.Identity, started: [Starte
         cache: s.cache,
         client_header: s.client_header,
         upstreams: s.upstreams,
-        routes: s.routes,
+        routes: on_any_port(s.routes),
         graphql: s.graphql
     )
     start = time.from_unix(whole_seconds: START_SECONDS, extra_nanoseconds: 0).default(time.epoch())
@@ -208,14 +215,27 @@ function gateway_served(local: settings.Settings, ticks: clock.Clock, spread: cl
             return 1
         .ok opened =>
             listener @= opened
+            passes: (mailbox accept.Pass) = mailbox()
 
-            match spawn(client.run, client.Start(port: listener.port, roots: identity.roots))
+            pass_port = match accept.open_passes(local, chain: identity.chain, key: identity.key, into: passes)
+                .ok ports => port_of(ports, route: "files")
                 .err e =>
+                    print("demo: " + e.msg)
+                    0
+
+            if pass_port == 0
+                accept.close_passes(passes)
+                errors.ignore(tls.close_listener(@listener))
+                return 1
+
+            match spawn(client.run, client.Start(port: listener.port, pass_port: pass_port, roots: identity.roots))
+                .err e =>
+                    accept.close_passes(passes)
                     errors.ignore(tls.close_listener(@listener))
                     print("demo: the client: " + e.msg)
                     return 1
                 .ok session =>
-                    outcome = accept.serve(local, ticks: ticks, spread: spread, listener: listener)
+                    outcome = accept.serve(local, ticks: ticks, spread: spread, listener: listener, passes: passes)
                     errors.ignore(tls.close_listener(@listener))
                     print(session.wait())
                     print("== what each service served")
@@ -230,46 +250,34 @@ function gateway_served(local: settings.Settings, ticks: clock.Clock, spread: cl
                             )
                             return 0
 
-# The three upstreams' instances registered with the DNS stand-in at
-# `dns_address`: the catalog's first instance a port nothing listens on, at a
-# lower priority than its live one; the reviews' two names one instance.
+# `routes` with every pass route's port 0, one the system chooses, as the
+# demo's `[listener]` is: the routing file's ports are those `gateway serve`
+# would take.
 #
-# - `dns_address`: the stand-in's address and port.
-# - `catalog_port`: the catalog's port.
-# - `inventory_port`: the inventory's port.
-# - `reviews_port`: the reviews' port.
-#
-# Fails as `register.register` and `dns.resolver` fail.
-function registered(dns_address: str, catalog_port: i64, inventory_port: i64, reviews_port: i64) -> ()?
-    resolver = dns.resolver([dns_address])?
-    dead = closed_port()?
-    catalog_instances = [
-        register.Instance(target: "catalog-0.shop.internal", port: dead, priority: 10, weight: 100)
-        register.Instance(target: "catalog-1.shop.internal", port: catalog_port, priority: 20, weight: 100)
-    ]
-    register.register(resolver, origin: ZONE, service: "_http._tcp.catalog.shop.internal", instances: catalog_instances)?
-    print(
-        "_http._tcp.catalog.shop.internal: catalog-0 (priority 10, a port where nothing listens), catalog-1 (priority 20)"
-    )
-    inventory_instances = [
-        register.Instance(target: "inventory-1.shop.internal", port: inventory_port, priority: 10, weight: 100)
-    ]
-    register.register(resolver, origin: ZONE, service: "_grpc._tcp.inventory.shop.internal", instances: inventory_instances)?
-    print("_grpc._tcp.inventory.shop.internal: inventory-1")
-    reviews_instances = [
-        register.Instance(target: "reviews-a.shop.internal", port: reviews_port, priority: 10, weight: 50)
-        register.Instance(target: "reviews-b.shop.internal", port: reviews_port, priority: 10, weight: 50)
-    ]
-    register.register(resolver, origin: ZONE, service: "_http._tcp.reviews.shop.internal", instances: reviews_instances)?
-    print("_http._tcp.reviews.shop.internal: reviews-a and reviews-b (weights 50 and 50)")
-    return ok()
+# - `routes`: the routing file's routes.
+function on_any_port(routes: [settings.Route]) -> [settings.Route]
+    out: [settings.Route] @= []
 
-# A port on 127.0.0.1 where nothing listens: one the system gave a listener,
-# which is then closed.
+    for r in routes
+        one @= r
+
+        match r.kind
+            .pass p                                             => one.kind @ .pass(port: 0, choosing: p.choosing)
+            .proxy | .grpc | .transcode _ | .graphql | .metrics => _ = 0
+
+        out @ out.push(one)
+
+    return out
+
+# The port the pass route `route` listens on, 0 where none of `opened` is
+# that route's.
 #
-# Fails as `net.listen` and `net.close_listener` fail.
-function closed_port() -> i64?
-    listener @= net.listen(host: "127.0.0.1", port: 0)?
-    port = listener.address.port
-    net.close_listener(@listener)?
-    return ok(port)
+# - `opened`: the pass routes' listeners, as `accept.open_passes` answered.
+# - `route`: the route's name.
+function port_of(opened: [accept.Opened], route: str) -> i64
+    for one in opened
+        if one.route == route
+            return one.port
+
+    print(f"demo: the routing file has no pass route {route}")
+    return 0

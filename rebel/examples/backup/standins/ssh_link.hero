@@ -1,0 +1,474 @@
+# The server's end of SSH's transport (RFC 4253) for the demo's SFTP
+# stand-in: the version lines, the binary packet protocol, and the one key
+# exchange a connection begins with, spoken far enough for the demo's own
+# client and in its real form.
+#
+# It offers one of each: the exchange `ecdh-sha2-nistp256` (RFC 5656 § 4),
+# the host key `ecdsa-sha2-nistp256`, the cipher `aes256-gcm@openssh.com`
+# (RFC 5647 § 7, as OpenSSH writes it), so it runs on every system the
+# client does, Windows included, whose system has no X25519 or Ed25519. The
+# exchange is real: an ephemeral key of `crypto/keypairs` agreed with the
+# client's, the exchange hash signed by the host key with `ssh.sign`, and the
+# keys of each direction derived (RFC 4253 § 7.2) into counted keys of
+# `crypto/seal`, so a client that checks the signature against its
+# `known_hosts` trusts this server and no other. OpenSSH's strict exchange
+# is announced, the sequence numbers starting again after NEWKEYS. Keys are
+# never exchanged again: a demo's session carries far less than a rekey's
+# gigabyte.
+
+use <rebel>/bytes
+use <rebel>/crypto
+use <rebel>/crypto/keypairs
+use <rebel>/crypto/seal
+use <rebel>/io
+use <rebel>/os
+use <rebel>/ssh
+
+use standins/ssh_wire
+
+## Codes
+
+# A packet, a version line or a message that is not what SSH allows here.
+constant INVALID: str
+    "invalid"
+
+# The client closed the connection.
+constant CLOSED: str
+    "closed"
+
+# The client speaks no algorithm this server does.
+constant UNSUPPORTED: str
+    "unsupported"
+
+## What it speaks
+
+# The server's version line, without its line end (RFC 4253 § 4.2).
+constant SERVER_VERSION: str
+    "SSH-2.0-BackupStandIn_0.1"
+
+# The key exchange it offers.
+constant KEX: str
+    "ecdh-sha2-nistp256"
+
+# The host key algorithm it offers.
+constant HOST_KEY: str
+    "ecdsa-sha2-nistp256"
+
+# The cipher it offers each way.
+constant CIPHER: str
+    "aes256-gcm@openssh.com"
+
+## Bounds
+
+# The most bytes a packet's length may say: OpenSSH's own bound, 256 KiB.
+constant MAX_PACKET: i64
+    262144
+
+# The most lines a client may send before its version line.
+constant MAX_LINES: i64
+    16
+
+## The link
+
+# One connection's transport, the server's end.
+record Link
+    # The connection's stream; the server that accepted it closes it.
+    stream: io.Stream
+    # Bytes read and not yet taken.
+    inbox: [u8]
+    # Whether the exchange installed the two keys below.
+    ciphered: bool
+    # The key that seals what the server sends.
+    sealing: seal.Key
+    # The key that opens what the client sends.
+    opening: seal.Key
+    # The client's version line.
+    client_version: str
+    # The exchange hash, the session's identifier; empty before it.
+    session_id: [u8]
+    # The packets the client has sent since its sequence began, as a
+    # `uint32` counts them: an UNIMPLEMENTED names its number.
+    received: i64
+
+# A link over `stream`, before its version lines.
+#
+# - `stream`: the accepted connection's stream.
+function over(stream: io.Stream) -> Link
+    none: [u8] = []
+    return Link(
+        stream: stream,
+        inbox: none,
+        ciphered: false,
+        sealing: seal.Key(handle: nullptr, algorithm: .aes_256_gcm),
+        opening: seal.Key(handle: nullptr, algorithm: .aes_256_gcm),
+        client_version: "",
+        session_id: none,
+        received: 0
+    )
+
+# Closes `l`'s two keys where the exchange installed them; the stream is
+# its accepter's to close.
+#
+# - `l`: the link.
+#
+# Fails as closing a key fails.
+function close_keys(@l: Link) -> ()?
+    if !l.ciphered
+        return ok()
+    l.ciphered @ false
+    sealed = seal.close(@l.sealing)
+    opened = seal.close(@l.opening)
+    sealed?
+    return opened
+
+## Bytes
+
+# Waits until `l`'s inbox holds `n` bytes.
+#
+# - `l`: the link.
+# - `n`: how many.
+#
+# Fails `closed` where the client closes first, and as the stream fails.
+function fill(@l: Link, n: i64) -> ()?
+    while l.inbox.len() < n
+        chunk = io.read(l.stream, n: 65536)?
+
+        if chunk.len() == 0
+            return fail(code: CLOSED, msg: "the client closed the connection")
+        l.inbox @ bytes.concat([l.inbox, chunk])
+
+    return ok()
+
+# The first `n` bytes of `l`'s inbox, taken.
+#
+# - `l`: the link.
+# - `n`: how many.
+#
+# Fails as `fill` fails.
+function take(@l: Link, n: i64) -> [u8]?
+    fill(@l, n: n)?
+    part = l.inbox.slice(from: 0, to: n)
+    l.inbox @ l.inbox.slice(from: n, to: l.inbox.len())
+    return ok(part)
+
+# The client's version line: the lines before it passed over, at most
+# `MAX_LINES` of at most 255 bytes.
+#
+# - `l`: the link.
+#
+# Fails `invalid` for a line too long, a line that is not UTF-8, another
+# version of SSH, or no version line, and as `fill` fails.
+function version_line(@l: Link) -> str?
+    for _ in range(from: 0, to: MAX_LINES)
+        at @= 0
+
+        while true
+            if at == l.inbox.len()
+                fill(@l, n: at + 1)?
+
+            if l.inbox[at] == '\n'
+                break
+
+            if at >= 255
+                return fail(code: INVALID, msg: "a line before the version longer than 255 bytes")
+            at @ at + 1
+
+        raw = bytes.trim_suffix(s: l.inbox.slice(from: 0, to: at), suffix: [13])
+        l.inbox @ l.inbox.slice(from: at + 1, to: l.inbox.len())
+
+        line = match bytes.to_text(raw)
+            .ok t  => t
+            .err _ => return fail(code: INVALID, msg: "a line before the version that is not UTF-8")
+
+        if bytes.has_prefix(s: raw, prefix: bytes.from_text("SSH-"))
+            if !bytes.has_prefix(s: raw, prefix: bytes.from_text("SSH-2.0-"))
+                return fail(code: INVALID, msg: f"the client speaks another version of SSH: {line}")
+            return ok(line)
+
+    return fail(code: INVALID, msg: f"the client sent {MAX_LINES} lines and no version line")
+
+## Packets
+
+# Sends `payload` as one packet, sealed once the exchange installed the
+# keys.
+#
+# - `l`: the link.
+# - `payload`: the message, its kind first.
+#
+# Fails as the system's generator, the seal and the stream fail.
+function send(l: Link lent, payload: [u8] lent) -> ()?
+    block = if l.ciphered
+        16
+    else
+        8
+
+    covered = if l.ciphered
+        1 + payload.len()
+    else
+        5 + payload.len()
+
+    padding @= block - covered % block
+
+    if padding < 4
+        padding @ padding + block
+    body = bytes.concat([[to_u8(padding).must()], payload, os.random_bytes(padding)?])
+    length = bytes.encode_u32_be(to_u32(body.len()).must())
+
+    packet = if l.ciphered
+        bytes.concat([length, seal.seal_counted(key: l.sealing, text: body, associated: length)?])
+    else
+        bytes.concat([length, body])
+
+    return io.write(l.stream, data: packet)
+
+# The payload of the client's next packet, opened once the exchange
+# installed the keys.
+#
+# - `l`: the link.
+#
+# Fails `invalid` for a length outside 5 to `MAX_PACKET`, a packet that
+# does not open or whose padding does not fit, and as `fill` fails.
+function receive(@l: Link) -> [u8]?
+    head = take(@l, n: 4)?
+    length = to_i64(bytes.decode_u32_be(head, at: 0)?).must()
+
+    if length > MAX_PACKET || length < 5
+        return fail(code: INVALID, msg: f"a packet of {length} bytes, outside 5 to {MAX_PACKET}")
+
+    body = if l.ciphered
+        if length % 16 != 0
+            return fail(code: INVALID, msg: f"a sealed packet of {length} bytes, no multiple of 16")
+
+        match seal.open_counted(key: l.opening, sealed: take(@l, n: length + 16)?, associated: head)
+            .ok opened => opened
+            .err _     => return fail(code: INVALID, msg: "a packet that does not open: changed on the way")
+    else
+        take(@l, n: length)?
+
+    padding = to_i64(body[0]).must()
+
+    if padding < 4 || padding + 2 > body.len()
+        return fail(code: INVALID, msg: f"a packet whose padding of {padding} bytes leaves no message")
+    l.received @ (l.received + 1) % 4294967296
+    return ok(body.slice(from: 1, to: body.len() - padding))
+
+## The key exchange
+
+# What the exchange agreed: the shared secret and the exchange hash.
+record Agreed
+    # The secret's bytes, big-endian.
+    secret: [u8]
+    # The exchange hash.
+    hash: [u8]
+
+# The version lines and the key exchange on `l`, signed by `host_key`: on
+# return both directions are sealed and `l.session_id` is the exchange
+# hash.
+#
+# - `l`: the link, just accepted.
+# - `host_key`: the server's host key, a P-256 key.
+#
+# Fails `unsupported` where the client offers none of what this server
+# speaks, `invalid` for a message out of its place, and as the packets and
+# the keys fail.
+function handshake(@l: Link, host_key: ssh.PrivateKey lent) -> ()?
+    io.write(l.stream, data: bytes.from_text(SERVER_VERSION + "\r\n"))?
+    l.client_version @ version_line(@l)?
+    mine = kexinit()?
+    send(l, payload: mine)?
+    theirs = receive(@l)?
+    offered(theirs)?
+    init = receive(@l)?
+    r @= ssh_wire.reader(init)
+
+    if ssh_wire.read_byte(@r, what: "the exchange's first message")? != 30
+        return fail(code: INVALID, msg: f"message {init[0]} where KEX_ECDH_INIT was due")
+    point = ssh_wire.read_string(@r, what: "the client's point")?
+    ephemeral @= keypairs.generate(.p256)?
+    replied = reply(l, ephemeral: ephemeral, host_key: host_key, mine: mine, theirs: theirs, point: point)
+    keypairs.close_private(@ephemeral)?
+    agreed = replied?
+    send(l, payload: [21])?
+
+    if receive(@l)? != [21]
+        return fail(code: INVALID, msg: "a message where the client's NEWKEYS was due")
+    l.session_id @ agreed.hash
+    l.received @ 0
+    return install(@l, agreed: agreed)
+
+# The server's KEXINIT (RFC 4253 § 7.1): one algorithm of each kind, the
+# strict exchange announced, a cookie drawn from the system's generator.
+#
+# Fails as the generator fails.
+function kexinit() -> [u8]?
+    out @= bytes.concat([[20], os.random_bytes(16)?])
+    none: [str] = []
+    ssh_wire.put_name_list(@out, names: [KEX, "kex-strict-s-v00@openssh.com"])
+    ssh_wire.put_name_list(@out, names: [HOST_KEY])
+    ssh_wire.put_name_list(@out, names: [CIPHER])
+    ssh_wire.put_name_list(@out, names: [CIPHER])
+    ssh_wire.put_name_list(@out, names: ["hmac-sha2-256"])
+    ssh_wire.put_name_list(@out, names: ["hmac-sha2-256"])
+    ssh_wire.put_name_list(@out, names: ["none"])
+    ssh_wire.put_name_list(@out, names: ["none"])
+    ssh_wire.put_name_list(@out, names: none)
+    ssh_wire.put_name_list(@out, names: none)
+    ssh_wire.put_bool(@out, v: false)
+    ssh_wire.put_u32(@out, n: 0)
+    return ok(out)
+
+# Fails where the client's KEXINIT `payload` offers none of the exchange,
+# the host key or the cipher this server speaks, or no `none` compression.
+#
+# - `payload`: the client's KEXINIT.
+function offered(payload: [u8]) -> ()?
+    r @= ssh_wire.reader(payload)
+
+    if ssh_wire.read_byte(@r, what: "the client's KEXINIT")? != 20
+        return fail(code: INVALID, msg: f"message {payload[0]} where the client's KEXINIT was due")
+    _ = ssh_wire.take(@r, n: 16, what: "a KEXINIT's cookie")?
+    lists: [[str]] @= []
+
+    for _ in range(from: 0, to: 8)
+        lists @ lists.push(ssh_wire.read_name_list(@r, what: "a KEXINIT's list")?)
+
+    wanted = [KEX, HOST_KEY, CIPHER, CIPHER, "", "", "none", "none"]
+
+    for i in range(from: 0, to: 8)
+        if wanted[i] != "" && !contains(lists[i], wanted[i])
+            return fail(
+                code: UNSUPPORTED,
+                msg: f"the client offers {join(lists[i], ",")}, and this server speaks {wanted[i]} alone"
+            )
+
+    return ok()
+
+# The exchange's reply sent: the client's point agreed with `ephemeral`,
+# the exchange hash computed (RFC 5656 § 4) and signed by `host_key`.
+#
+# - `l`: the link.
+# - `ephemeral`: this exchange's P-256 key; its caller closes it.
+# - `host_key`: the host key.
+# - `mine`: the server's KEXINIT.
+# - `theirs`: the client's KEXINIT.
+# - `point`: the client's public point.
+#
+# Fails `invalid` for a point that is not one on P-256, and as the keys and
+# the packet fail.
+function reply(l: Link lent, ephemeral: keypairs.PrivateKey lent, host_key: ssh.PrivateKey lent, mine: [u8], theirs: [u8], point: [u8]) -> Agreed?
+    public @= keypairs.public_of(ephemeral)?
+    encoded = keypairs.encode_public_raw(public)
+    keypairs.close_public(@public)?
+    server_point = encoded?
+    client_key @= keypairs.decode_public_raw(.p256, raw: point)?
+    agreed = keypairs.agree(mine: ephemeral, theirs: client_key)
+    keypairs.close_public(@client_key)?
+    secret = agreed?
+    hashed: [u8] @= []
+    ssh_wire.put_text(@hashed, text: l.client_version)
+    ssh_wire.put_text(@hashed, text: SERVER_VERSION)
+    ssh_wire.put_string(out: @hashed, data: theirs)
+    ssh_wire.put_string(out: @hashed, data: mine)
+    ssh_wire.put_string(out: @hashed, data: host_key.public.blob)
+    ssh_wire.put_string(out: @hashed, data: point)
+    ssh_wire.put_string(out: @hashed, data: server_point)
+    ssh_wire.put_mpint(out: @hashed, magnitude: secret)
+    hash = crypto.sha256(hashed)
+    message: [u8] @= [31]
+    ssh_wire.put_string(out: @message, data: host_key.public.blob)
+    ssh_wire.put_string(out: @message, data: server_point)
+    ssh_wire.put_string(out: @message, data: ssh.sign(host_key, data: hash)?)
+    send(l, payload: message)?
+    return ok(Agreed(secret: secret, hash: hash))
+
+# The two directions' keys derived from `agreed` and installed: the
+# server seals with the letters B and D and opens with A and C.
+#
+# - `l`: the link.
+# - `agreed`: the exchange's secret and hash.
+#
+# Fails as `seal.from_secret_counted` fails.
+function install(@l: Link, agreed: Agreed) -> ()?
+    k: [u8] @= []
+    ssh_wire.put_mpint(out: @k, magnitude: agreed.secret)
+    sealing @= seal.from_secret_counted(.aes_256_gcm, secret: derive(k: k, hash: agreed.hash, letter: 'D', session_id: l.session_id, n: 32), first_nonce: derive(k: k, hash: agreed.hash, letter: 'B', session_id: l.session_id, n: 12), counting: .incremented, way: .sealing)?
+    opening_key = derive(k: k, hash: agreed.hash, letter: 'C', session_id: l.session_id, n: 32)
+    opening_nonce = derive(k: k, hash: agreed.hash, letter: 'A', session_id: l.session_id, n: 12)
+
+    match seal.from_secret_counted(.aes_256_gcm, secret: opening_key, first_nonce: opening_nonce, counting: .incremented, way: .opening)
+        .ok opening =>
+            l.sealing @ sealing
+            l.opening @ opening
+            l.ciphered @ true
+            return ok()
+        .err e =>
+            seal.close(@sealing)?
+            return fail(code: e.code, msg: e.msg)
+
+# `n` bytes derived for `letter` (RFC 4253 § 7.2): SHA-256 of the secret,
+# the hash, the letter and the session's identifier, extended by SHA-256 of
+# what came before while short.
+#
+# - `k`: the secret as an `mpint`.
+# - `hash`: the exchange hash.
+# - `letter`: `A` to `F`.
+# - `session_id`: the first exchange's hash.
+# - `n`: how many bytes.
+function derive(k: [u8], hash: [u8], letter: u8, session_id: [u8], n: i64) -> [u8]
+    made @= crypto.sha256(bytes.concat([k, hash, [letter], session_id]))
+
+    while made.len() < n
+        made @ bytes.concat([made, crypto.sha256(bytes.concat([k, hash, made]))])
+
+    return made.slice(from: 0, to: n)
+
+# Whether `names` holds `name`.
+#
+# - `names`: the names.
+# - `name`: the name looked for.
+function contains(names: [str] lent, name: str) -> bool
+    for n in names
+        if n == name
+            return true
+
+    return false
+
+test "offered: a client offering the server's algorithms passes, one offering none of its ciphers is refused"
+    good: [u8] @= bytes.concat([[20], bytes.repeated([0], n: 16)])
+    lists = [
+        ["curve25519-sha256", KEX]
+        [HOST_KEY]
+        [CIPHER]
+        [CIPHER]
+        []
+        []
+        ["none"]
+        ["none"]
+        []
+        []
+    ]
+
+    for one in lists
+        ssh_wire.put_name_list(@good, names: one)
+
+    ssh_wire.put_bool(@good, v: false)
+    ssh_wire.put_u32(@good, n: 0)
+    offered(good).must()
+    bad: [u8] @= bytes.concat([[20], bytes.repeated([0], n: 16)])
+
+    for i in range(from: 0, to: 10)
+        names = if i == 2 || i == 3
+            ["aes128-ctr"]
+        else
+            lists[i]
+
+        ssh_wire.put_name_list(@bad, names: names)
+
+    assert offered(bad).is_err()
+
+test "derive: the first block is SHA-256 of the secret, the hash, the letter and the session, and a longer key extends it"
+    one = derive(k: [1], hash: [2], letter: 'A', session_id: [3], n: 12)
+    assert one == crypto.sha256([1, 2, 'A', 3]).slice(from: 0, to: 12)
+    long = derive(k: [1], hash: [2], letter: 'C', session_id: [3], n: 40)
+    first = crypto.sha256([1, 2, 'C', 3])
+    assert long == bytes.concat([first, crypto.sha256(bytes.concat([[1], [2], first]))]).slice(from: 0, to: 40)

@@ -1,0 +1,279 @@
+# What a node keeps beside its bytes and its permission bits, and how its
+# tree writes it: who may do what to it, its access list as `fs/acl` reads
+# it, and its extended attributes as `fs/xattr` reads them.
+#
+# A list is kept only where it says more than the permission bits and what
+# the folder above hands down (`is_kept`): on Linux every file reads the
+# three entries its bits are, and on Windows every file the entries its
+# folder handed down, and neither is worth a byte of the tree. A kept list
+# is written whole, as the system gave it, since `fs/acl` writes back on
+# that system the list it read; its ids are the system's own, so a list
+# restored on another machine names that machine's users of those ids.
+#
+# An attribute's value is bytes, written in base 64; the attributes are
+# sorted by name, so the same file always writes the same JSON.
+
+use <rebel>/bytes
+use <rebel>/fs/acl
+use <rebel>/json
+
+## Codes
+
+# The code of a list or an attribute that is not one.
+constant INVALID: str
+    "invalid"
+
+## Attributes
+
+# One extended attribute of a node: its name and its value.
+record Attribute
+    # Its name, a Linux one with its namespace: `user.backup.reviewed`.
+    name: str
+    # Its bytes, which may be none.
+    value: [u8]
+
+# `found` sorted by name, a name given twice kept once, the last.
+#
+# - `found`: the attributes, in any order.
+function sorted_attributes(found: [Attribute]) -> [Attribute]
+    by_name: {str: Attribute} @= {}
+
+    for a in found
+        by_name[a.name] @ a
+
+    out: [Attribute] @= []
+
+    for name in sort(keys(by_name))
+        out @ out.push(by_name[name].must())
+
+    return out
+
+## Lists
+
+# The list a node keeps where it keeps none: no entry, not protected.
+function no_list() -> acl.Acl
+    none: [acl.Entry] = []
+    return acl.Acl(protected: false, entries: none)
+
+# Whether `list` says more than the permission bits and what the folder
+# above hands down: it is protected, or an entry not handed down names a
+# user, a group or the mask, or is one of a Linux folder's default entries.
+#
+# - `list`: the list as `acl.read` gave it.
+function is_kept(list: acl.Acl lent) -> bool
+    if list.protected
+        return true
+
+    for e in list.entries
+        if e.flags & acl.INHERITED == 0 && (e.who == .user || e.who == .group || e.who == .mask || e.flags != 0)
+            return true
+
+    return false
+
+# The word `who` is written as.
+#
+# - `who`: whom an entry names.
+function who_name(who: acl.Who) -> str
+    return match who
+        .user         => "user"
+        .group        => "group"
+        .owner        => "owner"
+        .owning_group => "owning_group"
+        .others       => "others"
+        .mask         => "mask"
+
+# Whom `word` names.
+#
+# - `word`: a word `who_name` writes.
+#
+# Fails `invalid` for any other.
+function parse_who(word: str) -> acl.Who?
+    return match word
+        "user"         => ok(.user)
+        "group"        => ok(.group)
+        "owner"        => ok(.owner)
+        "owning_group" => ok(.owning_group)
+        "others"       => ok(.others)
+        "mask"         => ok(.mask)
+        _ => fail(
+            code: INVALID,
+            msg: f"an entry names a user, a group, the owner, the owning group, others or the mask, and \"{word}\" is none"
+        )
+
+## JSON
+
+# `list` as the JSON a node holds it in.
+#
+# - `list`: the list.
+#
+# Fails as `json.from_int` fails, which rights and flags never make it.
+function encode_list(list: acl.Acl lent) -> json.Value?
+    entries: [json.Value] @= []
+
+    for e in list.entries
+        members: {str: json.Value} = {
+            "who": .text(v: who_name(e.who))
+            "deny": .boolean(v: e.deny)
+            "rights": json.from_int(e.rights)?
+            "flags": json.from_int(e.flags)?
+            "id": .text(v: e.id)
+            "name": .text(v: e.name)
+        }
+        entries @ entries.push(.object(members: members))
+
+    return ok(.object(members: {"protected": .boolean(v: list.protected), "entries": .list(items: entries)}))
+
+# The list `v` holds, as `encode_list` writes it.
+#
+# - `v`: the node's `acl` member.
+#
+# Fails `invalid` where it is not such a list.
+function decode_list(v: json.Value) -> acl.Acl?
+    protected = match json.bool_of(json.member(v, "protected").default(.null_value))
+        .ok b  => b
+        .err _ => return fail(code: INVALID, msg: "an access list says whether it is protected")
+
+    items = match json.items_of(json.member(v, "entries").default(.null_value))
+        .ok found => found
+        .err _    => return fail(code: INVALID, msg: "an access list holds a list of entries")
+
+    entries: [acl.Entry] @= []
+
+    for item in items
+        deny = match json.bool_of(json.member(item, "deny").default(.null_value))
+            .ok b  => b
+            .err _ => return fail(code: INVALID, msg: "an entry says whether it denies")
+
+        entries @ entries.push(
+            acl.Entry(
+                who: parse_who(text_of(item, name: "who")?)?,
+                deny: deny,
+                rights: int_of(item, name: "rights")?,
+                flags: int_of(item, name: "flags")?,
+                id: text_of(item, name: "id")?,
+                name: text_of(item, name: "name")?
+            )
+        )
+
+    return ok(acl.Acl(protected: protected, entries: entries))
+
+# `found` as the JSON a node holds them in: each a name and its value in
+# base 64.
+#
+# - `found`: the attributes, sorted by name.
+function encode_attributes(found: [Attribute] lent) -> json.Value
+    items: [json.Value] @= []
+
+    for a in found
+        items @ items.push(
+            .object(members: {"name": .text(v: a.name), "value": .text(v: bytes.format_base64(a.value))})
+        )
+
+    return .list(items: items)
+
+# The attributes `v` holds, as `encode_attributes` writes them.
+#
+# - `v`: the node's `xattrs` member.
+#
+# Fails `invalid` where it is not such a list, or a value is not base 64.
+function decode_attributes(v: json.Value) -> [Attribute]?
+    items = match json.items_of(v)
+        .ok found => found
+        .err _    => return fail(code: INVALID, msg: "a node holds its extended attributes as a list")
+
+    out: [Attribute] @= []
+
+    for item in items
+        value = match bytes.parse_base64(text_of(item, name: "value")?)
+            .ok b  => b
+            .err _ => return fail(code: INVALID, msg: "an extended attribute's value is base 64")
+
+        out @ out.push(Attribute(name: text_of(item, name: "name")?, value: value))
+
+    return ok(out)
+
+# The text member `name` of `item`.
+#
+# - `item`: an entry's or an attribute's object.
+# - `name`: the member.
+#
+# Fails `invalid` where it is missing or not a text.
+function text_of(item: json.Value, name: str) -> str?
+    return match json.text_of(json.member(item, name).default(.null_value))
+        .ok s  => ok(s)
+        .err _ => fail(code: INVALID, msg: f"an entry or an attribute holds its {name} as a text")
+
+# The integer member `name` of `item`.
+#
+# - `item`: an entry's object.
+# - `name`: the member.
+#
+# Fails `invalid` where it is missing or not an integer.
+function int_of(item: json.Value, name: str) -> i64?
+    return match json.int_of(json.member(item, name).default(.null_value))
+        .ok n  => ok(n)
+        .err _ => fail(code: INVALID, msg: f"an entry holds its {name} as an integer")
+
+test "is_kept: Linux's three entries of the bits and Windows' handed-down entries are not kept; a user, a mask, a default entry and a protected list are"
+    owner = acl.Entry(who: .owner, deny: false, rights: acl.READ_DATA | acl.WRITE_DATA, flags: 0, id: "", name: "")
+    group = acl.Entry(who: .owning_group, deny: false, rights: acl.READ_DATA, flags: 0, id: "", name: "")
+    others = acl.Entry(who: .others, deny: false, rights: acl.READ_DATA, flags: 0, id: "", name: "")
+    bits = acl.Acl(protected: false, entries: [owner, group, others])
+    assert !is_kept(bits) && !is_kept(no_list())
+    handed = acl.Entry(who: .group, deny: false, rights: acl.READ, flags: acl.INHERITED, id: "S-1-5-32-545", name: "")
+    assert !is_kept(acl.Acl(protected: false, entries: [handed]))
+    one = acl.Entry(who: .user, deny: false, rights: acl.READ_DATA, flags: 0, id: "1001", name: "ada")
+    assert is_kept(acl.Acl(protected: false, entries: [owner, one, group, others]))
+    handed_down = acl.Entry(who: .owner, deny: false, rights: acl.READ_DATA, flags: acl.LINUX_DEFAULT, id: "", name: "")
+    assert is_kept(acl.Acl(protected: false, entries: [owner, group, others, handed_down]))
+    assert is_kept(acl.Acl(protected: true, entries: [handed]))
+
+test "encode_list: every kind of entry, a deny and a protected list read back as written"
+    entries = [
+        acl.Entry(who: .owner, deny: false, rights: 0x23, flags: 0, id: "", name: "")
+        acl.Entry(
+            who: .user,
+            deny: true,
+            rights: acl.WRITE_DATA,
+            flags: acl.FILE_INHERIT,
+            id: "ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C",
+            name: "everyone"
+        )
+        acl.Entry(who: .group, deny: false, rights: acl.GENERIC_READ, flags: acl.LINUX_DEFAULT, id: "20", name: "staff")
+        acl.Entry(who: .owning_group, deny: false, rights: 1, flags: 0, id: "", name: "")
+        acl.Entry(who: .mask, deny: false, rights: 3, flags: 0, id: "", name: "")
+        acl.Entry(who: .others, deny: false, rights: 0, flags: 0, id: "", name: "")
+    ]
+    list = acl.Acl(protected: true, entries: entries)
+    assert decode_list(json.parse(json.format(encode_list(list).must()).must()).must()).must() == list
+
+test "decode_list: a list with no entries, an entry naming nobody and a right that is a text are refused"
+    assert decode_list(json.parse("{\"protected\": false}").must()).is_err()
+    assert decode_list(
+        json.parse(
+            "{\"protected\": false, \"entries\": [{\"who\": \"world\", \"deny\": false, \"rights\": 1, \"flags\": 0, \"id\": \"\", \"name\": \"\"}]}"
+        ).must()
+    ).is_err()
+    assert decode_list(
+        json.parse(
+            "{\"protected\": false, \"entries\": [{\"who\": \"user\", \"deny\": false, \"rights\": \"1\", \"flags\": 0, \"id\": \"\", \"name\": \"\"}]}"
+        ).must()
+    ).is_err()
+
+test "encode_attributes: an empty value and every byte read back; a value not base 64 refused"
+    every: [u8] @= []
+
+    for b in range(from: 0, to: 256)
+        every @ every.push(b.to_u8().must())
+
+    found = [Attribute(name: "user.a", value: []), Attribute(name: "user.b", value: every)]
+    assert decode_attributes(json.parse(json.format(encode_attributes(found)).must()).must()).must() == found
+    assert decode_attributes(json.parse("[{\"name\": \"user.a\", \"value\": \"!!\"}]").must()).is_err()
+
+test "sorted_attributes: by name, a name given twice kept once"
+    found = [
+        Attribute(name: "user.b", value: [1])
+        Attribute(name: "user.a", value: [2])
+        Attribute(name: "user.b", value: [3])
+    ]
+    assert sorted_attributes(found) == [Attribute(name: "user.a", value: [2]), Attribute(name: "user.b", value: [3])]

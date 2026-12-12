@@ -43,6 +43,17 @@ constant SANITIZER_WORDS: [str]
 
 # The seconds a clang of this leg is given: the runtime's compile under the
 # sanitizer read 4 s at `-O0` and 9 s at `-O2` in Linux arm64 (2026-12-11).
+# Kept at 300 by round 274's coordinator the same day, after two cases' builds
+# ended at it in the leg's run at 98107a71c (container c-ci-leg3, four cases at
+# once): clang alone, one build at a time in a container given three CPUs, its
+# `real` within 0.3 s of its `user`, read 74.00 s for
+# `fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level`
+# at `-O0` and 78.90 s for `fixedbugs-539-records-a-thousand-deep-holding-a-str-build`
+# at `-O2` under the sanitizer, 6.85 s and 6.65 s without it, each binary
+# running as its case expects; so the bound is about 3.8 times either build
+# alone. That four builds at once took them past it is an inference, unmeasured:
+# the leg's run on the CI (task 3171's dispatch) reads it, and `clang_end` names
+# the bound wherever a build ends there.
 constant CLANG_SECONDS: i64
     300
 

@@ -22,6 +22,7 @@ packages = [
     "numbers",
     "os",
     "path",
+    "plist",
     "regex",
     "strings",
     "time",

@@ -11,7 +11,13 @@ schema composed of two upstreams, validating each query before any
 upstream is asked. Every client has a token bucket per route; a refused
 connection is tried again on the next instance, an idempotent call after a
 failure too, and an instance that refused is skipped by its circuit
-breaker for a while. The gateway serves its own metrics in Prometheus's
+breaker for a while. A route of kind `pass` takes the connections of a
+listener of its own and hands each whole to a reverse proxy in nginx's
+manner (`web/proxy`): its requests passed to the route's instances, found
+by SRV and chosen by nginx's weighted round-robin or `least_conn`, the
+bodies streamed both ways and never held, a WebSocket relayed byte for
+byte, for the uploads, downloads and live feeds the cache's whole
+messages cannot carry. The gateway serves its own metrics in Prometheus's
 format. Its connections are served by worker threads, each handed its TLS
 connection whole; its state, the cache, the buckets, the breakers and the
 metrics, is owned by one thread the workers ask by message
@@ -25,9 +31,10 @@ Run for real:
 
 `settings.hero` (in `config/`) documents the routing file; `main.stdin` is
 a whole one. The demo, `./gateway demo < main.stdin`, starts on loopback a
-DNS server and three upstreams it carries (a REST catalog over HTTP, an
-inventory over gRPC, reviews over GraphQL), registers them in DNS, serves
-the gateway, and runs a scripted client over TLS whose transcript is
+DNS server and the upstreams it carries (a REST catalog over HTTP, an
+inventory over gRPC, reviews over GraphQL, and two instances of a files
+service behind the pass route), registers them in DNS, serves the
+gateway, and runs a scripted client over TLS whose transcript is
 `main.expected`.
 
 Rebel's packages, and what for:
@@ -35,6 +42,9 @@ Rebel's packages, and what for:
 - `tls`, `x509`, `pem`, `asn1`, `crypto`, `crypto/keypairs`: the listener,
   and the demo's certificate made, written and verified;
 - `http`, `http2`, `io`, `net`: the protocols, both ways;
+- `web/proxy`: the pass routes, each connection handed whole to its
+  reverse proxy; `websocket`: the files service's live feed and the
+  demo's client of it, relayed by the pass route;
 - `grpc`, `protobuf`: relaying calls, transcoding, the inventory stand-in;
 - `graphql`, `json`: the composed endpoint and the reviews stand-in;
 - `containers/trie`: the route table; `containers/cache`: the response
@@ -54,26 +64,26 @@ Run from the repository's root with the words of `main.args` and `main.stdin` on
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 32 faces on its `packages` line, each linked here to its reference: [`asn1`](https://heroes-lang.org/rebel/asn1/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`containers/cache`](https://heroes-lang.org/rebel/containers/cache/), [`containers/trie`](https://heroes-lang.org/rebel/containers/trie/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`crypto/keypairs`](https://heroes-lang.org/rebel/crypto/keypairs/), [`dns`](https://heroes-lang.org/rebel/dns/), [`errors`](https://heroes-lang.org/rebel/errors/), [`graphql`](https://heroes-lang.org/rebel/graphql/), [`grpc`](https://heroes-lang.org/rebel/grpc/), [`hash`](https://heroes-lang.org/rebel/hash/), [`http`](https://heroes-lang.org/rebel/http/), [`http2`](https://heroes-lang.org/rebel/http2/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`maps`](https://heroes-lang.org/rebel/maps/), [`math`](https://heroes-lang.org/rebel/math/), [`metrics`](https://heroes-lang.org/rebel/metrics/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`pem`](https://heroes-lang.org/rebel/pem/), [`poll`](https://heroes-lang.org/rebel/poll/), [`protobuf`](https://heroes-lang.org/rebel/protobuf/), [`retries`](https://heroes-lang.org/rebel/retries/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`tls`](https://heroes-lang.org/rebel/tls/), [`toml`](https://heroes-lang.org/rebel/toml/), [`web`](https://heroes-lang.org/rebel/web/), [`web/chain`](https://heroes-lang.org/rebel/web/chain/), [`x509`](https://heroes-lang.org/rebel/x509/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 34 faces on its `packages` line, each linked here to its reference: [`asn1`](https://heroes-lang.org/rebel/asn1/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`containers/cache`](https://heroes-lang.org/rebel/containers/cache/), [`containers/trie`](https://heroes-lang.org/rebel/containers/trie/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`crypto/keypairs`](https://heroes-lang.org/rebel/crypto/keypairs/), [`dns`](https://heroes-lang.org/rebel/dns/), [`errors`](https://heroes-lang.org/rebel/errors/), [`graphql`](https://heroes-lang.org/rebel/graphql/), [`grpc`](https://heroes-lang.org/rebel/grpc/), [`hash`](https://heroes-lang.org/rebel/hash/), [`http`](https://heroes-lang.org/rebel/http/), [`http2`](https://heroes-lang.org/rebel/http2/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`maps`](https://heroes-lang.org/rebel/maps/), [`math`](https://heroes-lang.org/rebel/math/), [`metrics`](https://heroes-lang.org/rebel/metrics/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`pem`](https://heroes-lang.org/rebel/pem/), [`poll`](https://heroes-lang.org/rebel/poll/), [`protobuf`](https://heroes-lang.org/rebel/protobuf/), [`retries`](https://heroes-lang.org/rebel/retries/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`tls`](https://heroes-lang.org/rebel/tls/), [`toml`](https://heroes-lang.org/rebel/toml/), [`web`](https://heroes-lang.org/rebel/web/), [`web/chain`](https://heroes-lang.org/rebel/web/chain/), [`web/proxy`](https://heroes-lang.org/rebel/web/proxy/), [`websocket`](https://heroes-lang.org/rebel/websocket/), [`x509`](https://heroes-lang.org/rebel/x509/).
 
 ## Its folders
 
-12 folders, 40 files and 7,629 lines, this page aside; of them 36 modules, `.hero` files, of 7,382 lines.
+12 folders, 44 files and 8,945 lines, this page aside; of them 40 modules, `.hero` files, of 8,664 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 5 | 323 | 1 | 76 |
+| `./` | 5 | 367 | 1 | 86 |
 | `cache/` | 1 | 236 | 1 | 236 |
-| `config/` | 3 | 755 | 3 | 755 |
-| `core/` | 4 | 606 | 4 | 606 |
-| `demo/` | 5 | 927 | 5 | 927 |
+| `config/` | 3 | 913 | 3 | 913 |
+| `core/` | 4 | 691 | 4 | 691 |
+| `demo/` | 6 | 1,214 | 6 | 1,214 |
 | `discovery/` | 1 | 342 | 1 | 342 |
 | `graph/` | 1 | 275 | 1 | 275 |
 | `limits/` | 1 | 175 | 1 | 175 |
-| `listen/` | 8 | 1,180 | 8 | 1,180 |
-| `proxy/` | 4 | 970 | 4 | 970 |
-| `route/` | 2 | 550 | 2 | 550 |
-| `standins/` | 5 | 1,290 | 5 | 1,290 |
+| `listen/` | 9 | 1,431 | 9 | 1,431 |
+| `proxy/` | 5 | 1,128 | 5 | 1,128 |
+| `route/` | 2 | 579 | 2 | 579 |
+| `standins/` | 6 | 1,594 | 6 | 1,594 |
 
 ---
 

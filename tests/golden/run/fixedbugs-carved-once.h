@@ -93,3 +93,21 @@ __attribute__((noinline)) static int64_t co_twice_in(int64_t mode, co_cb_t cb, i
     return got;
 }
 static inline int64_t co_twice(int64_t mode, co_cb_t cb, int64_t n, int64_t above) { return co_twice_in(mode, cb, n, above); }
+
+/* How deep the callback recurses on `main`'s own stack in the two cases that ask for the thread's room
+ * (`run/fixedbugs-a-callback-c-calls-where-a-helper-...-has-the-threads-room`), which answers that depth: 20,000 levels
+ * at every build, but one. Under MemorySanitizer at `-O0` (task 3171's leg, `tests/harness/msan.hero`) a level of their
+ * `rec` takes 1,424 bytes, where plain `-O0` gives it 336 (`-fstack-usage`), and the thread's 8 MiB held 5,679 levels,
+ * the 5,755th stopping in *stack exhausted* (Linux arm64, the leg's own route, Debian clang 22.1.8, 2026-12-11), so the
+ * depth there is 4,000: 5.4 MiB of frames, where the 64 KiB floor the defect gave holds 46 such levels, and 1,679
+ * levels below the deepest, for Linux x86-64's frames, unmeasured. Under the sanitizer at `-O2` 20,000 ran at 8 MiB,
+ * and are kept. */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer) && !defined(__OPTIMIZE__)
+#define CO_DEEP_N 4000
+#endif
+#endif
+#if !defined(CO_DEEP_N)
+#define CO_DEEP_N 20000
+#endif
+static inline int64_t co_deep_n(void) { return CO_DEEP_N; }
