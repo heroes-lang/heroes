@@ -612,3 +612,24 @@ adopted words without R7. It reads 14,733, or 14,730 with the ratified *a fibre'
 or 51: falsified as registered**. With 3B's -30 taken off it would read about 14,703, still 24 above. That figure is
 an inference from the warden's number, unrun on this text. **The synthesis's row, *above 14,679*, holds**: 14,733 for
 R1 and R4 alone, and 14,769 on the tree R4 lands on.
+
+## R3's spec text, 3B, landed 2026-12-12
+
+R3's route landed with task 2358 at `01c71468a` (merged by `184d561fd`) and its spec text did not: § 13:464 went on
+saying a fetched package's `constant` is *"never a float, a record or one read through an enumerator or object"*, four
+kinds the route values, which R3 says is why the line takes **3B**. Found on 2026-12-12 at 14:58 by round 274's
+compiler agent while scoring the spec-warden's band, which was registered for a landing with 3B, and filed as defect
+3286. Landed by lane r-3b over `0c6826962` as `271-briefs/blind/variants/spec-3B.diff` has it: the sentence ends *"A
+group's `constant` has no body: the header holds the value."*
+
+**The price, measured.** `heroes measure spec/heroes-spec.md --refresh` read 14,769 on the unchanged text at 15:02 and
+14,739 with 3B: **-30 real**, the spec-warden's measurement to the token. The vendored maximum went from 11233 to
+11206 (-27) and legacy from 11043 to 11015 (-28), the warden's -27 / -28 to the token. Ledger row 11206.
+
+**C5's word.** R3 says C5's text owes a word, since the verdict is the front end's errors on spliced text, not the
+dump alone. The compiler's copy, the head of `compiler/cli/constant_dump.hero`, was corrected by `01c71468a`. Panel
+235's record had no note under its R9's C5 until this landing, which adds one, dated, at that record's end.
+
+**The spec-warden's band, read again.** With 3B in, the spec reads 14,739 on the tree it lands on (R7 in it), 60 above
+the band's top of 14,679. The band was registered for 2Bw341, and 2B landed at § 13:438, so the score written in §
+R4's landing stands: falsified as registered.
