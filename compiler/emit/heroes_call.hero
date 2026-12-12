@@ -39,6 +39,7 @@
 
 use ast
 use check/state
+use emit/entered
 use emit/signature
 use emit/stop_place
 use emit/writer
@@ -64,13 +65,24 @@ function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, s: source.
     called = p.program.functions[found.must()]
     named = signature.instance_name(called, c, s, decls)
 
-    if !signature.takes_caller(s, called)
+    # The program's call into a package, and its call of a library function
+    # handed a value the library calls, hold the call's place where a life
+    # begun inside can keep it (panel 271's R2, `emit/entered.hero`).
+    if !signature.takes_caller(s, called) && entered.into_package(s, f: f, callee: called)
+        call = assign + named + "(" + arguments.join(", ") + ");"
+        writer.line(@w, text: "    " + entered.around(s, f, offset: site, statement: call))
+    else if !signature.takes_caller(s, called)
         writer.line(@w, text: "    " + assign + named + "(" + arguments.join(", ") + ");")
     else if stop_place.in_library(s, f)
         writer.line(@w, text: "    " + assign + named + "(" + arguments.push(stop_place.passed(s, f)).join(", ") + ");")
     else
         call = assign + named + "(" + arguments.push(stop_place.passed(s, f)).join(", ") + ");"
-        writer.line(@w, text: "    " + stop_place.around(s, f, offset: site, statement: call))
+        placed = stop_place.around(s, f, offset: site, statement: call)
+
+        if entered.brackets(s, f) && entered.hands_a_value(c, called)
+            writer.line(@w, text: "    " + entered.around(s, f, offset: site, statement: placed))
+        else
+            writer.line(@w, text: "    " + placed)
     after(@w, s, decls, decl: callee)
 
 # The line after a call of declaration `decl`: where it is the library's own

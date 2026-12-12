@@ -212,15 +212,16 @@ extern "hero_proc.h" layer
 #   tried for a name with none. It aborts where it holds a zero byte.
 # - `arguments`: each argument's bytes followed by one zero byte, in order,
 #   any bytes but a zero, an empty argument included; no shell reads them. On
-#   Windows they must be UTF-8. At most 4,096, more `HERO_PROC_LIMIT`. Left
-#   as it was handed.
+#   Windows they must be UTF-8. As many as the system takes, the layer
+#   counting none itself (defect 3271); more than the system takes is
+#   `HERO_PROC_LIMIT`. Left as it was handed.
 # - `arguments_count`: the bytes of `arguments` read; 0 is no argument, any
 #   other count must end on a zero byte, else `HERO_PROC_INVALID`.
 # - `environment_kind`: `HERO_PROC_ENV_PARENT`, this process's environment as
 #   it stands, or `HERO_PROC_ENV_GIVEN`, exactly `environment`.
 # - `environment`: each variable as `NAME=value` followed by one zero byte,
-#   read only for `HERO_PROC_ENV_GIVEN`; at most 4,096, more
-#   `HERO_PROC_LIMIT`. Left as it was handed.
+#   read only for `HERO_PROC_ENV_GIVEN`; as many as the system takes, as the
+#   arguments are. Left as it was handed.
 # - `environment_count`: the bytes of `environment` read; 0 with
 #   `HERO_PROC_ENV_GIVEN` is a child with no variable.
 # - `folder`: the child's working folder, "" for this process's own; one the
@@ -413,7 +414,7 @@ function cpu(p: Proc, @user_ns: i64, @system_ns: i64) -> i64
 #
 # - `p`: the handle given back; a process that still runs keeps running, and a
 #   call another thread is still in on it answers `HERO_PROC_NOT_OPEN`.
-function release(@p: Proc) -> i64
+function release(@p: Proc consumes) -> i64
     return hero_proc_release(p)
 
 # The kind of the last call's failure on this thread. It is `HERO_PROC_OK`
@@ -606,24 +607,36 @@ test "what the layer refuses before any child: no program, a list with no zero a
     assert last_error() == HERO_PROC_INVALID
     assert last_error() != HERO_PROC_OK
 
-test "the largest list: one argument past 4,096 is HERO_PROC_LIMIT, and no child is started"
-    many: [u8] @= []
+# Defect 3271: a start of 4,097 arguments was `HERO_PROC_LIMIT`, and one of
+# 4,097 variables, bounds of the layer's own far below the system's; its
+# lists are as long as the start needs now.
+test "no list has a bound of the layer's: 5,000 arguments and 5,000 variables start a child (defect 3271)"
+    words: [str] @= fixture.shell_arguments(fixture.exit_script(0))
 
-    for _ in range(from: 0, to: 4097)
-        many @ many.push(0)
+    for _ in range(from: words.len(), to: 5000)
+        words @ words.push("")
 
-    none: [u8] = []
-    refused = fixture.begun(
-        program: fixture.copier(),
-        arguments: many,
-        environment_kind: HERO_PROC_ENV_PARENT,
-        environment: none,
+    variables: [str] @= []
+
+    for at in range(from: 0, to: 5000)
+        variables @ variables.push(f"HEROES_3271_{at}={at}")
+
+    p @= fixture.begun(
+        program: fixture.shell_program(),
+        arguments: fixture.packed(words),
+        environment_kind: HERO_PROC_ENV_GIVEN,
+        environment: fixture.packed(variables),
         folder: "",
         kinds: fixture.quiet()
     )
-    assert refused == nullptr
-    assert last_error() == HERO_PROC_LIMIT
-    assert last_os_error() == 0
+    assert p != nullptr
+    code: i64 @= -1
+    by: i64 @= -1
+    assert wait(p, code: @code, by_signal: @by) == 0
+
+    if !fixture.on_windows()
+        assert code == 0 && by == 0
+    assert release(@p) == 0
 
 test "a stream that is none, handed as the child's input: nullptr with HERO_PROC_NOT_OPEN, and no child is started"
     words: [u8] @= []

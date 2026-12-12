@@ -1,0 +1,9 @@
+# Panel 271's R2 (route (T), decision 3247): the library's `map` calls the
+# function it is handed, here a package's, through its value; the program's
+# call of `map` is the call into the package, and the lives begun inside name
+# it, both on one line beneath the package's.
+use <slots>/slot
+
+function main()
+    kept = [4, 5].map(slot.open)
+    print(kept.len())

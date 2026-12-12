@@ -41,13 +41,13 @@ function by_c(@n: i64)
 function by_lend(@s: Slot)
     slot_fill(p: s.nsap.ptr(), n: 8)
 
-function ended(@h: H)
+function ended(@h: H consumes)
     h_close(x: h)
 
-function ended_dotted(@h: H)
+function ended_dotted(@h: H consumes)
     h.h_close()
 
-function handed_on(@h: H, parent: H)
+function handed_on(@h: H consumes, parent: H)
     h.h_into(parent: parent)
 
 function dropped(@p: P)

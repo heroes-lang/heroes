@@ -317,16 +317,17 @@ test "begun: a program that is not there, by name and by path, and a folder that
     assert code_of_start(program: shell, arguments: none, dir: "build/rebel-process-no-such-folder") == codes.FILE_NOT_FOUND
     assert code_of_start(program: shell, arguments: none, dir: shell) == codes.NOT_A_DIRECTORY
 
-test "begun: the largest list, 4,096 arguments, starts; one past it is limit"
+# Defect 3271: the floor bounded a start at 4,096 arguments, one past them
+# `limit`, a bound of its own far below the system's; its lists are as long
+# as the start needs now.
+test "begun: 5,000 arguments start, the floor counting none itself (defect 3271)"
     shell = fixture.shell_program()
-    most: [str] @= fixture.shell_arguments(fixture.exit_script(0))
+    many: [str] @= fixture.shell_arguments(fixture.exit_script(0))
 
-    for _ in range(from: most.len(), to: 4096)
-        most @ most.push("")
+    for _ in range(from: many.len(), to: 5000)
+        many @ many.push("")
 
-    assert code_of_start(program: shell, arguments: most, dir: "") == ""
-    most @ most.push("")
-    assert code_of_start(program: shell, arguments: most, dir: "") == codes.LIMIT
+    assert code_of_start(program: shell, arguments: many, dir: "") == ""
 
 test "begun: a child of the system's shell starts and ends with its own code"
     p @= quiet(

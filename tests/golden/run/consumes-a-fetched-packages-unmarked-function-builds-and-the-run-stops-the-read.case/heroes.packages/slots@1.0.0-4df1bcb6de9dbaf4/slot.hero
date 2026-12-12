@@ -1,0 +1,17 @@
+# The package `slots` of the case two folders up, as `heroes fetch` places
+# it: a published version whose `close` ends its `@` parameter on every path
+# and does not write `consumes`, which only its publisher could write.
+extern "slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+
+function open(n: i64) -> Slot
+    return slot_open(n: n)
+
+function value(s: Slot) -> i64
+    return slot_value(s: s)
+
+function close(@s: Slot)
+    slot_close(s)

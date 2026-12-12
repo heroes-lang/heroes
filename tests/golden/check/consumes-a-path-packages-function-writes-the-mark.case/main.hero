@@ -1,0 +1,14 @@
+# A `path` PACKAGE'S FUNCTION WRITES `consumes` WHERE IT ENDS ITS `@`
+# PARAMETER (panel 271's R1, task 2298, 2026-12-11). A `path` entry is a
+# folder of the author's own, edited as the program's own modules, so the
+# mark is required there as here: `slot.close` ends `s` on every path and its
+# signature does not say so, refused in the package's file with the certain
+# fix. A package named by `version` or `git` is its publisher's, and what is
+# left to the run there is the case of `tests/golden/run/` named
+# `consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read`.
+use <slots>/slot
+
+function main()
+    a: slot.Slot @= slot.open(n: 7)
+    print(slot.value(s: a))
+    slot.close(@a)

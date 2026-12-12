@@ -1,0 +1,1 @@
+tests/golden/check/consumes-after-a-function-types-position-without-at-is-refused.hero:10:23: error[consumes_needs_at]: `consumes` after a position without `@` — only an `@` position is the caller's place, which a call can end for it; write `@T consumes`, or take the word away

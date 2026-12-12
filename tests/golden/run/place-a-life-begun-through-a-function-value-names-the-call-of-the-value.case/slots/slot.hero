@@ -1,0 +1,18 @@
+# The package `slots` of panel 271's R2 cases, read from the folder beside the
+# case by a `path` entry.
+extern "slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+
+function open(n: i64) -> Slot
+    return slot_open(n: n)
+
+function value(s: Slot) -> i64
+    return slot_value(s: s)
+
+# Opens a slot and keeps it open, its number the answer: a life nobody ends.
+function kept_open(n: i64) -> i64
+    s = slot_open(n: n)
+    return slot_value(s: s)

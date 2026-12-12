@@ -544,3 +544,13 @@ closed by the sitting's reading and is defect 2856, open. **What the landing mea
 a count and not a duration** (CL-025): a warm `print(1)` build 0.36 s before Rebel (`17c50eba6`) and 0.60 s now, cold
 0.81 s and 1.24 s; the latency instrument's `compare` on a still machine is owed. The blind reading, authorised up to
 20.00 USD, runs on the landed build and is scored beneath with its date.
+
+## Amended 2026-12-11 by panel 272's R6
+
+**Panel 272 was ratified by the author's reading, 2026-12-11 at about 17:44** (decision 3245;
+`docs/panel/272-a-member-of-the-layer-that-does-not-compile-here-is-left-out-of-that-build-alone-and-the-names-the-layer-declares-stay-its-own.md`),
+and its R6 amends R5 above to read: ***a declared build pays R6 for every member that compiles where it is
+built; a member that does not compile there is left out of that build alone, nothing of its refusal kept, and
+stops only a build whose link needs it, told the member and why; an undeclared build asks nothing of the
+layer.*** Landed with feature 3094 (`compiler/cli/layer_compiled.hero`, `compiler/cli/layer_member.hero`,
+`compiler/cli/layer_left.hero`); R5 above stands as the sitting wrote it.

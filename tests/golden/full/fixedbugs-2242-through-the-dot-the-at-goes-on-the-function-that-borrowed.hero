@@ -21,7 +21,7 @@ function closed_field(o: Holder) -> i32
     return o.g.g5_close()  #~ consumed_borrowed_handle
 
 # Left alone: an `@` parameter, whole or through a field.
-function closed_well(@h: G5) -> i32
+function closed_well(@h: G5 consumes) -> i32
     return h.g5_close()
 
 function closed_field_well(@o: Holder) -> i32

@@ -5,7 +5,9 @@
 # `called from slots/slot.hero:19`, beneath a place naming the same file
 # `<slots>/slot.hero` (`compiler/emit/stop_place.hero`'s `file_called`).
 # Each file is told by the name the report's place gives it now
-# (`compiler/cli/abort_files.hero`'s `naming_of`).
+# (`compiler/cli/abort_files.hero`'s `naming_of`). Panel 271's R1 (2026-12-11)
+# moved the body of `slot.close` into `slot.end_if`, which ends `s` on one
+# path only, so the read after `slot.close(@a)` is still the run's.
 use <slots>/slot
 
 function main()

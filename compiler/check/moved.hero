@@ -24,23 +24,28 @@
 #
 # **What it leaves to the run** (panel 177's items 1 and 2): an end on one
 # branch only, an earlier turn of a loop, a copy made before the call, a
-# helper that ends its `@` parameter, and an end under `when`, which happens
-# only on a value the run knows. The verdict is decided INSIDE the function:
-# a program-wide summary of which `@` parameters a function ends was
-# prototyped and refused, because one line was then refused or accepted
-# depending on a callee's body in another module (the sitting's critic,
-# `xmod`), the ground panel 176 refused the call-site rule on.
+# helper whose `@` parameter is not marked `consumes`, and an end under
+# `when`, which happens only on a value the run knows. The verdict is decided
+# INSIDE the function: a program-wide summary of which `@` parameters a
+# function ends was prototyped and refused, because one line was then
+# refused or accepted depending on a callee's body in another module (the
+# sitting's critic, `xmod`), the ground panel 176 refused the call-site rule
+# on. A helper's end reaches its caller through its SIGNATURE instead, the
+# `consumes` it writes and its own body is held to (panel 271's R1,
+# `check/moved_mark.hero`).
 #
 # **Ends.** A `consumes` or `transfers` position of an `extern` call without
 # `when`. A `retains` position or result keeps its argument alive for the
 # rest of the body: the count is above one and only the run knows by how
 # much, so `X509_free` twice after `X509_up_ref` is correct and not refused.
-# An `@` argument is a write, since the callee may rebind it. A call through
-# a function value carries no declaration and no mark, so it ends nothing.
+# An `@` argument is a write, since the callee may rebind it. A function of
+# the program's own ends the `@` arguments it marks `consumes`, called by
+# name or through a value whose type carries the mark.
 
 use ast
 use check/crossing
 use check/moved_calls as calls
+use check/moved_mark as mark
 use check/moved_walk as walk
 use check/state
 use parse
@@ -55,7 +60,9 @@ function not_read_after_its_end(@c: state.Checker, a: ast.Ast, r: resolved.Resol
     # 2647).
     handed = crossing.operations(c, a, s)
 
-    if !calls.ends_a_life(decls) && handed.len() == 0
+    # A function of the program that marks a parameter `consumes` is held to
+    # its body even where no `extern` ends a life (panel 271's R1).
+    if !calls.ends_a_life(decls) && handed.len() == 0 && !mark.any_marked(decls)
         return
     by_start: {i64: i64} @= {}
     index: i64 @= 0
@@ -64,16 +71,50 @@ function not_read_after_its_end(@c: state.Checker, a: ast.Ast, r: resolved.Resol
         by_start[l.name.start] @ index
         index @ index + 1
 
+    none: [ast.Param] = []
+    at: i64 @= 0
+
     for decl in decls
         match decl.kind
             .function_decl fd =>
                 if !fd.value.is_extern && !fd.value.body.is_err()
-                    for d in walk.run(a, r, s, decls, body: fd.value.body.must(), by_start: by_start, handed: handed)
+                    ran = walk.run(
+                        a,
+                        r,
+                        s,
+                        decls,
+                        body: fd.value.body.must(),
+                        params: fd.value.params,
+                        by_start: by_start,
+                        handed: handed,
+                        types: c.out.types,
+                        expr_types: c.out.expr_types
+                    )
+
+                    for d in ran.found
+                        state.push_diagnostic(@c, d)
+
+                    for d in mark.judged(a, s, decls, at: at, fd: fd.value, ends: ran.ends)
                         state.push_diagnostic(@c, d)
             .test_decl t =>
-                for d in walk.run(a, r, s, decls, body: t.body, by_start: by_start, handed: handed)
+                ran = walk.run(
+                    a,
+                    r,
+                    s,
+                    decls,
+                    body: t.body,
+                    params: none,
+                    by_start: by_start,
+                    handed: handed,
+                    types: c.out.types,
+                    expr_types: c.out.expr_types
+                )
+
+                for d in ran.found
                     state.push_diagnostic(@c, d)
-            .constant_decl | .record_decl | .variant_decl => continue
+            .constant_decl | .record_decl | .variant_decl => at @ at
+
+        at @ at + 1
 
 ## Tests
 
@@ -145,6 +186,25 @@ test "an element at a literal index is one place, and an index only the run know
     fixed = "extern \"cj.h\"\n    record Four\n        a: Json[4]\n    function four() -> Four acquires drop\n    function total(f: Four) -> i64\n\nfunction g(i: i64)\n    f = four()\n    drop(item: f.a[0])\n    print(peek(item: f.a[1]))\n    print(peek(item: f.a[0]))\n    print(peek(item: f.a[i]))\n    print(total(f: f))\n    drop(item: f.a[i])\n    print(peek(item: f.a[1]))\n    print(total(f: f))\n"
     assert refused(GROUP + fixed) == ["21:handle_used_after_end", "23:handle_used_after_end", "26:handle_used_after_end"]
 
-test "an @ argument is a write, so a helper that ends or renews its parameter is the runtime's"
-    helper = "function finish(@j: Json)\n    drop(item: j)\n\nfunction main()\n    b: Json @= make()\n    finish(@b)\n    print(peek(item: b))\n    drop(item: b)\n    finish(@b)\n"
-    assert refused(GROUP + helper) == []
+test "an @ argument is a write, so a helper that renews its parameter leaves it alive"
+    renewed = "function renew(@j: Json)\n    drop(item: j)\n    j @ make()\n\nfunction main()\n    b: Json @= make()\n    renew(@b)\n    print(peek(item: b))\n    drop(item: b)\n"
+    assert refused(GROUP + renewed) == []
+    half = "function finish(@j: Json, c: bool)\n    if c\n        drop(item: j)\n\nfunction main()\n    b: Json @= make()\n    finish(@b, c: true)\n    print(peek(item: b))\n"
+    assert refused(GROUP + half) == []
+
+# Panel 271's R1: the mark is required where the body ends an `@` parameter
+# on every way out, and decides its caller's read; held to the body, it is
+# refused where a way out leaves the parameter alive, and without `@`.
+test "a helper that ends its @ parameter on every path writes consumes, and the read after its call is refused"
+    unmarked = "function finish(@j: Json)\n    drop(item: j)\n\nfunction main()\n    b: Json @= make()\n    finish(@b)\n    print(peek(item: b))\n"
+    assert refused(GROUP + unmarked) == ["11:consumes_unwritten"]
+    marked = "function finish(@j: Json consumes)\n    drop(item: j)\n\nfunction main()\n    b: Json @= make()\n    finish(@b)\n    print(peek(item: b))\n"
+    assert refused(GROUP + marked) == ["17:handle_used_after_end"]
+    chained = "function finish(@j: Json consumes)\n    drop(item: j)\n\nfunction done(@k: Json consumes)\n    finish(@k)\n\nfunction main()\n    b: Json @= make()\n    done(@b)\n    b @ make()\n    drop(item: b)\n"
+    assert refused(GROUP + chained) == []
+    early = "function finish(@j: Json consumes, c: bool)\n    if c\n        return\n    drop(item: j)\n"
+    assert refused(GROUP + early) == ["11:consumes_not_ended"]
+    bare = "function finish(j: Json consumes)\n    drop(item: j)\n"
+    assert refused(GROUP + bare) == ["11:consumes_needs_at"]
+    parts = "record Pair\n    l: Json\n    r: Json\n\nfunction both(@p: Pair consumes)\n    drop(item: p.l)\n    drop(item: p.r)\n"
+    assert refused(GROUP + parts) == ["15:consumes_not_ended"]

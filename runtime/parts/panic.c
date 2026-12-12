@@ -517,6 +517,10 @@ static void hero_place_line(const HeroPlace *where);
 #define HERO_PLACES_SHOWN 8
 typedef struct {
     HeroPlace where;
+    /* The program's call into a package that stood open where the life began
+     * (panel 271's R2), a record of static storage or NULL: one place inside a
+     * package reached from two calls of the program is two lines. */
+    const HeroPlace *entered;
     uint64_t first; /* the order of the earliest taken there */
     size_t count;
 } HeroPlaceTally;
@@ -542,8 +546,8 @@ static HeroPlace hero_place_kept(const HeroPlace *where) {
 static bool hero_place_is_a_door(const HeroPlace *where) {
     return where->path != NULL && where->line < 1;
 }
-static void hero_places_see(HeroPlaces *t, const HeroPlace *where, uint64_t order);
-static void hero_places_count(HeroPlaces *t, const HeroPlace *where);
+static void hero_places_see(HeroPlaces *t, const HeroPlace *where, const HeroPlace *entered, uint64_t order);
+static void hero_places_count(HeroPlaces *t, const HeroPlace *where, const HeroPlace *entered);
 static void hero_places_write(HeroPlaces *t, size_t total);
 _Noreturn void hero_unreachable(void) {
     hero_panic("entered unreachable code — this is a compiler bug, please report it");
