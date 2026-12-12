@@ -17,10 +17,14 @@
 # own outermost frame; either moving, or the thread seen running above the
 # range, ends it (`runtime/parts/sigguard.c`, `hero_stack_anchor_find`;
 # `runtime/parts/sigentries.c`, `hero_sig_range_gone`, and their twins).
+# Its depth is the header's since 2026-12-11 (task 3171): 20,000 levels, but
+# under MemorySanitizer at `-O0`, whose frames hold fewer in the thread's
+# 8 MiB (`co_deep_n`); each call back prints whether `deep` answered it.
 extern "fixedbugs-carved-once.h"
     function co_carve(kind: i64) -> i64
     function co_at(cb: (function(i64) -> i64), n: i64, above: i64) -> i64
     function co_twice(mode: i64, cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+    function co_deep_n() -> i64
 
 function rec(n: i64, a: i64, b: i64, c: i64) -> i64
     if n == 0
@@ -32,9 +36,10 @@ function deep(n: i64) -> i64
     return rec(n: n, a: 0, b: 0, c: 0)
 
 function main()
+    n = co_deep_n()
     print("carved, its coroutine abandoned: ", co_carve(kind: 2))
-    print("C calls back over the block, 20,000 deep: ", co_at(cb: deep, n: 20000, above: 8192))
+    print("C calls back over the block, `co_deep_n()` deep, answering it: ", co_at(cb: deep, n: n, above: 8192) == n)
     print(
-        "the helper again, carving nothing, C calls back where the block was: ",
-        co_twice(mode: 0, cb: deep, n: 20000, above: 8192)
+        "the helper again, carving nothing, C calls back where the block was, answering it: ",
+        co_twice(mode: 0, cb: deep, n: n, above: 8192) == n
     )

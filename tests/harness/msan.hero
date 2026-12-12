@@ -24,7 +24,8 @@
 #   asking the floor of the whole directory (`cases.selected`). A case skipped
 #   is told and counted, and a third of them skipped is a failure, as in the
 #   `run` form; the cases are found by walking the folder, floored at the
-#   `run` form's floor.
+#   `run` form's floor. A level of a case skipped by name (`msan_skips.hero`)
+#   is told and counted apart, its case judged at the other level.
 # - **Four cases at once**, each on a thread of its own taking every fourth
 #   in name order (`hero_thread_spawn_str`, spec § 13), as
 #   `rebel_apps.hero` does.
@@ -44,6 +45,7 @@ use gen_cjudge
 use msan_build
 use msan_case
 use msan_controls
+use msan_skips
 use report
 use shell
 use strings
@@ -140,11 +142,20 @@ function main()
         "msan: " + found.len().to_str() + " cases of " + suite_run.RUN_DIR + "/ under MemorySanitizer at -O0 and -O2, " + AT_ONCE.to_str() + " at a time, built from the C " + compiler + " emits"
     )
     skipped: i64 @= 0
+    levels: i64 @= 0
     told: [str] @= []
 
     for v in all_judged(found: found, s: s.must())
         for line in v.told
             told @ told.push(line)
+
+        if v.outcome != "skipped"
+            for level in ["-O0", "-O2"]
+                why = msan_skips.unrun_at(name: v.name, level: level)
+
+                if !why.is_err()
+                    levels @ levels + 1
+                    report.keep_skip(@r, label: "run/" + v.name + " at " + level, detail: "  " + why.must())
 
         if v.outcome == "passed"
             report.keep_pass(@r)
@@ -172,7 +183,9 @@ function main()
 
     _ = shell.remove_tree(scratch).is_err()
     green = report.verdict(r: r, what: "msan")
-    print("msan: " + told.len().to_str() + " readings told apart, " + skipped.to_str() + " cases skipped")
+    print(
+        "msan: " + told.len().to_str() + " readings told apart, " + skipped.to_str() + " cases skipped, " + levels.to_str() + " levels of a case skipped"
+    )
 
     if !green
         exit(code: 1)

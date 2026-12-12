@@ -30,7 +30,10 @@
 # runs a setting this leg's clang line does not take (`case_setting.hero`), one
 # `--emit-c` writes no one file for, one a library this machine lacks, and one
 # whose C and the runtime alone leave a name undefined, a library's or the
-# platform layer's, which the sanitizer would not see into.
+# platform layer's, which the sanitizer would not see into. And a level of one
+# case skipped by name (`msan_skips.hero`), where MemorySanitizer's own build of
+# C at that level breaks what the case asks: the other level is judged, and
+# `msan.hero` tells the skipped one.
 
 use absence
 use case_setting
@@ -39,6 +42,7 @@ use expectation
 use gen_cjudge
 use msan_build
 use msan_report
+use msan_skips
 use platform_skips
 use shell
 use strings
@@ -152,6 +156,8 @@ function verdict_of(item: cases.Case, s: Setting) -> Verdict
     told: [str] @= []
 
     for level in ["-O0", "-O2"]
+        if !msan_skips.unrun_at(name: item.name, level: level).is_err()
+            continue
         binary = s.scratch + "/" + item.name + level
         built = build(s: s, level: level, dir: dir, c: c, binary: binary)
 
