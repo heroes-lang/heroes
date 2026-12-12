@@ -582,7 +582,7 @@ constant SHARED_BY_DECISION: [str]
 constant LEAST_SHARED_STATE: i64
     612
 
-function run_all(scratch: str) -> report.Report?
+function run_all(scratch: str, compiler: str) -> report.Report?
     nothing: [str] = []
     files = shell.list_tree(scratch: scratch, dir: RUNTIME, skip: nothing)?
     sources: [str] @= []
@@ -610,6 +610,7 @@ function run_all(scratch: str) -> report.Report?
     layer_compiles.keep_compiles(
         @r,
         scratch: scratch,
+        compiler: compiler,
         sources: sources,
         runtime: RUNTIME,
         layer: LAYER,

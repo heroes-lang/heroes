@@ -29,7 +29,7 @@ use cli/flags
 use cli/frozen
 use cli/io
 use cli/layer
-use cli/layer_refused
+use cli/layer_left
 use cli/layer_swift
 use cli/libraries
 use cli/link
@@ -50,16 +50,17 @@ use token
 
 # The platform layer's archive for a build of the program whose declarations
 # are `decls`, holding the Swift members its groups reach; its failure told as
-# the runtime object's is (`cli/produce.hero`, defect 134): a member clang
-# refused is the machine's, its member, where clang stopped and its words
-# told, at exit 2 (`cli/layer_refused.hero`, panel 266's R2; until then
-# *internal error* with clang's words); any other failure is the machine's,
-# said as itself by the caller, and a clang refusal no member carries is the
-# compiler's. Each is told once (defect 3236): the member's refusal is the
-# failure's own message, which the verb prints, as the Swift floor's refusal
-# is (defect 3220), and the compiler's internal error is printed here and goes
-# up `told_failure.CODE`. Until then each was printed here and went up as `no
-# platform layer`, which the verb printed as a second error.
+# the runtime object's is (`cli/produce.hero`, defect 134). A member whose
+# compile failed here is left out of this build's archive and told at the
+# link that needs it (`cli/layer_left.hero`, panel 272's R1 and R3; from
+# panel 266's R2 to then it stopped the build here, told as the machine's);
+# any other failure is the machine's, said as itself by the caller, and a
+# clang refusal no member carries is the compiler's. Each is told once
+# (defect 3236): the Swift floor's refusal is the failure's own message,
+# which the verb prints (defect 3220), and the compiler's internal error is
+# printed here and goes up `told_failure.CODE`. Until then each was printed
+# here and went up as `no platform layer`, which the verb printed as a second
+# error.
 #
 # **None where no group of the program says `layer`** (panel 260; design.md
 # §1.11): the layer is linked into a program that says it needs it, by a group
@@ -91,9 +92,6 @@ function for_build(t: toolchain.Toolchain, level: str, sanitize: bool, s: source
     match made
         .ok words => return ok(words)
         .err e =>
-            if e.code == layer_refused.CODE
-                return fail(code: "failed", msg: layer_refused.told(s, carried: e.msg))
-
             # A member reading the C library's header from a folder the
             # environment names: refused whole, as the opening is (defect 3242).
             if e.code == shadowed_members.CODE
@@ -300,9 +298,9 @@ function whole_words(target: str, path: str) -> [str]
     return ["-Wl,--whole-archive", path, "-Wl,--no-whole-archive"]
 
 # A `main` of nothing linked with the runtime's object and every member of the
-# layer, the C ones and on an Apple target the Swift ones, by the link every
-# build runs (`link.link_objects`), at `level`, sanitised or not, and then run:
-# "" where it linked and ran at exit 0, else what stopped it, its level named.
+# layer, C and on an Apple target Swift, by the link every build runs, at
+# `level`, sanitised or not, and run: "" where it linked and ran at exit 0, else
+# what stopped it at its level, a member left out among them (panel 272's R4).
 function whole_layer_linked(t: toolchain.Toolchain, dir: str, level: str, sanitize: bool) -> str
     words = flags.level_words(level: level, sanitize: sanitize)
     kind: str @= "whole"
@@ -322,6 +320,9 @@ function whole_layer_linked(t: toolchain.Toolchain, dir: str, level: str, saniti
     runtime = toolchain.runtime_object(t, level: level, sanitize: sanitize).must()
     archived = layer.archive(t, level: level, sanitize: sanitize, swift: layer_swift.members(t).must()).must()
     assert archived.len() == 1
+
+    if layer_left.read(archived[0]).len() > 0
+        return said + "left out " + layer_left.read(archived[0]).join("\n")
     none: [str] = []
     no_output: str? = fail(code: "none", msg: "no -o")
     binary = link.link_objects(

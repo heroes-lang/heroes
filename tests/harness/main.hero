@@ -644,7 +644,7 @@ function main()
     # R1) — and unlike every other suite here, its subject is `runtime/`
     # rather than `compiler/`, the goldens or the corpus.
     if only == "" || only == "runtime"
-        got = suite_runtime.run_all(scratch)
+        got = suite_runtime.run_all(scratch: scratch, compiler: compiler)
 
         if got.is_err()
             print("harness: the runtime invariants could not run" + why(got))

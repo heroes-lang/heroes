@@ -1,94 +1,178 @@
-# What a build says where a member of the platform layer did not compile on
-# the machine the program is built on: the machine's refusal told as the
-# machine's, at exit 2, the member named, where clang stopped and its own
-# words, and that nothing the program calls or leaves uncalled can change it,
-# only groups that no longer say `layer`; never `internal error` (design.md
-# §1.12, §4.17, §4.19; panel 266's R2, ratified by the author's reading of
-# 2026-12-06, decision 3066; defect 2865). As `cli/runtime_refused.hero`
-# tells clang's refusal of the runtime itself.
+# What a build says where its link needs a member of the platform layer that
+# did not compile on the machine the program is built on: the machine's refusal
+# told as the machine's, at exit 2, every member left out named once, where
+# clang stopped, the level it was compiled at and its own words; never
+# `internal error`, and never that a member it could not compile defines a name
+# (design.md §1.12, §4.17, §4.19; panel 272's R1 and R3, ratified by the
+# author's reading of 2026-12-11, decision 3245; until then panel 266's R2,
+# decision 3066, defect 2865). As `cli/runtime_refused.hero` tells clang's
+# refusal of the runtime itself.
 #
-# **Said exactly since defect 3097** (2026-12-08): the sentence said *nothing
-# `clock.hero` says can change this*, and three of panel 266's five blind
-# readers noted that taking `layer` out of the program's groups would let the
-# build pass. It names that way out now, as what makes another program, and
-# keeps the machine as what refused.
+# **A MEMBER THAT DOES NOT COMPILE HERE IS LEFT OUT OF THAT BUILD ALONE**
+# (panel 272's R1): every failure of a member's own compile, clang's or
+# `swiftc`'s refusal, a compiler that died on it or could not start, goes up
+# as the member's (`of`), and `cli/layer_compiled.hero` leaves the member out
+# of the archive this build links, keeping nothing of it past the build. A
+# program whose link needs nothing of it builds and runs; one whose link needs
+# a name only a member left out names is told here (`needed`, asked by
+# `cli/layer_left.hero` at the link). Until 2026-12-11 a member refused here
+# stopped every program whose groups say `layer`, told *nothing the program
+# calls or leaves uncalled can change this* (panel 266's R2), which R1 made
+# false.
 #
-# **What it replaces, measured on this Mac on 2026-12-04** with the round's
-# compiler: a member refused, by a `cups.h` foreign to the machine that
-# clang found under `CPATH`, by a `termios.h` the same way, or by an
-# `#error` planted in a copy of the runtime's `hero_printing.c` (the sitting's
-# reproduction), made every program whose groups say `layer` exit 2 with
-# *internal error: the platform layer did not compile*: the compiler blamed
-# for the machine's header, and a program that cannot fix it told nothing of
-# what can. Every member is compiled for such a program, the ones it never
-# calls included (panel 234's R6, panel 260's R5), and the project's CI
-# builds the layer on each platform it supports, so a member refused where a
-# program is built is refused by what that machine gives clang: a header
-# found ahead of the system's own, its SDK, its clang, the runtime's files as
-# they stand there, or the folder the build writes in.
+# **Never decided by where clang stopped** (panel 266's two builders' runs):
+# a header that disagrees with a member stops clang inside the runtime's own
+# text, and a broken one stops it in the header. So every member's refusal
+# is told so, its place named as where to look and never read to choose
+# between the machine and the compiler.
 #
-# **Never decided by where clang stopped** (both builders' runs at the
-# sitting): a header that disagrees with a member stops clang inside the
-# runtime's own text, at the member's line that holds it, and a broken one
-# stops it in the header. So every member's refusal is told so, its place
-# named as where to look and never read to choose between the machine and
-# the compiler. A refusal is a member's where clang, or `swiftc` for a member
-# written in Swift, ran and refused that member's compile (`of`, asked where
-# each member is compiled, `cli/layer.hero` and `cli/layer_swift.hero`); a
-# clang that could not start, or died, stays the failure it was, and one that
-# could not write its object, a full disk's shape, is a refusal clang words
-# itself, told as the machine's with those words.
+# **Never *defines*** (panel 272's R3, the compiler-engineer's condition 2): a
+# member that did not compile cannot say what its object would define on this
+# target, and the text of a member names every target's arms (309 names the
+# layer's headers declare that this Mac's archive defines none of, measured
+# by the sitting); so the build says the member names the name and cannot
+# tell whether it defines it here or the name is another target's.
 
 use bytes
+use cli/build_stops
 use cli/clang_first
 use cli/strings
+use cli/supplied_names
 use emit/ffi_lookup
-use source
 
-# The code a member's refusal goes up with, from where it was compiled to the
-# build that tells it (`cli/layer_reach.hero`).
+# The code a member's failure goes up with, from where it was compiled to the
+# archive that leaves it out (`cli/layer_compiled.hero`).
 constant CODE: str
     "member"
 
-# `failed`, the compile of `member`, as it goes up: as it came where it
-# compiled or failed otherwise; where the program `by` names, `clang` or
-# `swiftc`, ran and refused it, code `CODE`, its first line `by`, a tab and
-# the member's path, and its words after.
-function of(failed: ()?, member: str, by: str) -> ()?
+# `failed`, the compile of `member` at `level`, as it goes up: as it came
+# where it compiled or failed otherwise; where the program `by` names, `clang`
+# or `swiftc`, refused it, died on it or could not start (panel 272's R1, its
+# two corners), code `CODE`, its first line `by`, the member's path and the
+# level, a tab between each, and its words after.
+function of(failed: ()?, member: str, by: str, level: str) -> ()?
     match failed
         .ok => return ok()
         .err e =>
-            if e.code == "clang"
-                return fail(code: CODE, msg: by + "\t" + member + "\n" + e.msg)
+            if e.code == "clang" || e.code == "crashed" || e.code == "not_started"
+                return fail(code: CODE, msg: by + "\t" + member + "\t" + level + "\n" + e.msg)
             return fail(code: e.code, msg: e.msg)
 
-# What the build prints where a member did not compile here, `carried` the
-# message `of` sent up: the sentence, then the refusing program's words under
-# it. The failure's own message, which the verb prints after its `error: `,
-# the build's one error: printed by the build itself until defect 3236, it
-# went up as `no platform layer`, which the verb printed as a second error.
-function told(s: source.Source, carried: str) -> str
-    cut = bytes.locate(text: carried, needle: "\n", from: 0).default(carried.len())
-    first = carried.slice(from: 0, to: cut)
-    tab = bytes.locate(text: first, needle: "\t", from: 0)
-    by: str @= "clang"
-    member: str @= first
+# A member this build left out, as the link reads it (`cli/layer_left.hero`):
+# its refusal as `of` carried it, and the names the link misses that its
+# text names.
+record Left
+    carried: str
+    names: [str]
 
-    if !tab.is_err()
-        by @ first.slice(from: 0, to: tab.must())
-        member @ first.slice(from: tab.must() + 1, to: first.len())
+# The words a refusal opens with where the build's own link needs a member
+# left out, `program` the program built.
+function build_lead(program: str) -> str
+    return "cannot build `" + program + "` on this machine: its link needs"
+
+# Where the link of the run that reads a header's constants needs one
+# (`cli/value_layer.hero`): that run is the build's, so the build stops.
+constant PROBE_LEAD: str
+    "cannot build this program on this machine: the run that reads the values of its headers' constants (spec § 13) links the platform layer, and its link needs"
+
+# What the build prints where a link misses `names`, each declared by a
+# header of the layer, and `left` were left out of this build: `lead`, the
+# link that missed them (`build_lead`, `PROBE_LEAD`); `through` the members
+# of the layer the linker says need one of them, `` `hero_tls` needs
+# `hero_net_close` ``; `every` where no member of the layer compiled here.
+# One member: every name tied to it. Several: each named once, with the
+# names its text names.
+function needed(lead: str, names: [str], through: [str], left: [Left], every: bool) -> str
+    quoted: [str] @= []
+
+    for name in names
+        quoted @ quoted.push("`" + name + "`")
+
+    opening = lead + " " + build_stops.listed(quoted) + ", which no member of the platform layer this build compiled defines" + where_needed(through)
+
+    none_here = if every
+        " No member of the layer compiles here."
+    else
+        ""
+
+    if left.len() == 1
+        c = parts(left[0].carried)
+        m = "`" + name_of(c.member) + "`"
+        return opening + "; its member " + m + ", `" + c.member + "`, was left out of this build because it does not compile here at `" + c.level + "`: " + stopped(note: c.note, by: c.by) + ". Until " + m + " compiles here, this build cannot tell whether it defines " + them(quoted) + " on this target, or no member does, the name being another target's." + none_here + " A build leaves out a member that does not compile here and stops only where its link needs one, so a program whose link needs nothing of " + m + " builds: " + whose(c.by) + "`" + c.by + "` said:\n" + c.note
+    each: [str] @= []
+
+    for one in left
+        c = parts(one.carried)
+
+        named = if one.names.len() > 0
+            ", which names " + build_stops.listed(backticked(one.names))
+        else
+            ""
+        each @ each.push(
+            "the member `" + name_of(c.member) + "`, `" + c.member + "`, at `" + c.level + "`" + named + ": " + stopped(note: c.note, by: c.by) + ". `" + c.by + "` said:\n" + c.note
+        )
+
+    return opening + "; " + left.len().to_str() + " of the layer's members were left out of this build because they do not compile here, and until they do, this build cannot tell which of them defines each name on this target, or whether none does, the name being another target's." + none_here + " A build leaves out a member that does not compile here and stops only where its link needs one: " + whose(parts(left[0].carried).by) + "each member left out, in the order the build compiled them:\n" + each.join("\n")
+
+# `, where the member `hero_tls` needs `hero_net_close``, the members of the
+# layer the linker names as needing a missing name; "" where it names none.
+function where_needed(through: [str]) -> str
+    if through.len() == 0
+        return ""
+    return ", where " + build_stops.listed(through)
+
+function them(quoted: [str]) -> str
+    if quoted.len() == 1
+        return quoted[0]
+    return "any of them"
+
+function backticked(names: [str]) -> [str]
+    out: [str] @= []
+
+    for name in names
+        out @ out.push("`" + name + "`")
+
+    return out
+
+# Whose the refusal is: the machine's, and where to look.
+function whose(by: str) -> str
+    return "what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. "
+
+# A carried refusal's parts: the refusing program, the member, the level the
+# build compiled it at, and the program's words.
+record Carried
+    by: str
+    member: str
+    level: str
+    note: str
+
+function parts(carried: str) -> Carried
+    cut = bytes.locate(text: carried, needle: "\n", from: 0).default(carried.len())
+    first = supplied_names.split_on(field: carried.slice(from: 0, to: cut), separator: "\t")
 
     note = if cut < carried.len()
         carried.slice(from: cut + 1, to: carried.len())
     else
         ""
-    return "cannot build `" + s.name + "` on this machine: the platform layer's member `" + name_of(member) + "`, `" + member + "`, does not compile here, and " + stopped(note: note, by: by) + ". A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `" + s.name + "` calls or leaves uncalled can change this, and only a program whose groups do not say `layer` is built without them: what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. `" + by + "` said:\n" + note
+
+    if first.len() != 3
+        return Carried(by: "clang", member: carried.slice(from: 0, to: cut), level: "", note: note)
+    return Carried(by: first[0], member: first[1], level: first[2], note: note)
+
+# The member a carried refusal names.
+function member_of(carried: str) -> str
+    return parts(carried).member
 
 # Where `by` stopped, its first error with a place, and what it said there;
-# that it named none, where its words hold no such line.
+# that it named none, where its words hold no such line. An assembler's error
+# names no file, only the statement's own text, clang's `<inline asm>`: told
+# as the member's inline assembly, never as a file of that name.
 function stopped(note: str, by: str) -> str
     match clang_first.first_error(ffi_lookup.lines(note))
-        .ok first => return by + " stopped at `" + first.place.path + ":" + first.place.row.to_str() + "`: " + first.message
+        .ok first =>
+            if first.place.path == "<inline asm>"
+                return by + " stopped in the member's inline assembly, at its line " + first.place.row.to_str() + ": " + first.message
+            return by + " stopped at `" + first.place.path + ":" + first.place.row.to_str() + "`: " + first.message
         .err => return by + " named no place where it stopped"
 
 # A member's name without its folder or its kind: `hero_printing` for
@@ -110,71 +194,128 @@ function name_of(member: str) -> str
 
 ## Tests
 
-# Panel 266's R2, the sentence: the member, where clang or `swiftc` stopped and its words,
-# that the program cannot change it, and never the compiler's internal error,
+# Panel 272's R3: one member left out, every missing name tied to it, where
+# clang stopped, the level and its words, the machine's; never that it
+# defines a name, never the sentences R1 made false, never internal error;
 # whether clang stopped inside the runtime's text or in a header of the
-# machine's.
-test "a member refused here is told as the machine's, wherever clang stopped (panel 266's R2)"
-    s = source.new_source(name: "clock.hero", text: "")
-    inside = told(
-        s,
-        carried: "clang\truntime/platform/hero_printing.c\ncompiling the platform layer's hero_printing failed:\nruntime/platform/hero_printing.c:2599:2: error: \"planted\"\n 2599 | #error \"planted\"\n      |  ^\n1 error generated.\n"
+# machine's, or `swiftc` named no place.
+test "a link needing a member left out here is told the member, where it stopped, its level and its words, never that it defines the name (panel 272's R3)"
+    one = Left(
+        carried: "clang\truntime/platform/hero_time.c\t-O0\ncompiling the platform layer's hero_time failed:\nruntime/platform/hero_time.c:12:5: error: conflicting types for 'hero_time_monotonic_ns'\n1 error generated.\n",
+        names: ["hero_time_monotonic_ns"]
+    )
+    said = needed(build_lead("clock.hero"), names: ["hero_time_monotonic_ns"], through: [], left: [one], every: false)
+    assert strings.starts_with(
+        text: said,
+        prefix: "cannot build `clock.hero` on this machine: its link needs `hero_time_monotonic_ns`, which no member of the platform layer this build compiled defines; its member `hero_time`, `runtime/platform/hero_time.c`, was left out of this build because it does not compile here at `-O0`: clang stopped at `runtime/platform/hero_time.c:12`: conflicting types for 'hero_time_monotonic_ns'. Until `hero_time` compiles here, this build cannot tell whether it defines `hero_time_monotonic_ns` on this target, or no member does, the name being another target's."
     )
     assert strings.holds(
-        text: inside,
-        needle: "cannot build `clock.hero` on this machine: the platform layer's member `hero_printing`, `runtime/platform/hero_printing.c`, does not compile here"
+        text: said,
+        needle: "so a program whose link needs nothing of `hero_time` builds: what clang refused is this machine's"
     )
-    assert strings.starts_with(text: inside, prefix: "cannot build `")
-    assert strings.holds(text: inside, needle: "clang stopped at `runtime/platform/hero_printing.c:2599`: \"planted\"")
+    assert strings.holds(text: said, needle: "`clang` said:\ncompiling the platform layer's hero_time failed:\n")
+    assert !strings.holds(text: said, needle: "`hero_time_monotonic_ns`, which the platform layer's member")
+    assert !strings.holds(text: said, needle: "defines it nowhere")
+    assert !strings.holds(text: said, needle: "can change this")
+    assert !strings.holds(text: said, needle: "only a program whose groups do not say `layer`")
+    assert !strings.holds(text: said, needle: "internal error")
+    assert !strings.holds(text: said, needle: "No member of the layer compiles here")
+    outside = Left(
+        carried: "clang\truntime/platform/hero_serial.c\t-O2 --sanitize\ncompiling the platform layer's hero_serial failed:\nIn file included from runtime/platform/hero_serial.c:83:\n/elsewhere/termios.h:1:2: error: \"foreign\"\n1 error generated.\n",
+        names: ["hero_serial_open"]
+    )
+    told_out = needed(
+        PROBE_LEAD,
+        names: ["hero_serial_open"],
+        through: ["`hero_term` needs `hero_serial_open`"],
+        left: [outside],
+        every: true
+    )
+    assert strings.starts_with(
+        text: told_out,
+        prefix: "cannot build this program on this machine: the run that reads the values of its headers' constants (spec § 13) links the platform layer, and its link needs `hero_serial_open`, which no member of the platform layer this build compiled defines, where `hero_term` needs `hero_serial_open`; its member `hero_serial`"
+    )
     assert strings.holds(
-        text: inside,
-        needle: "nothing `clock.hero` calls or leaves uncalled can change this, and only a program whose groups do not say `layer` is built without them: what clang refused is this machine's"
+        text: told_out,
+        needle: "at `-O2 --sanitize`: clang stopped at `/elsewhere/termios.h:1`: \"foreign\""
     )
-    assert strings.holds(text: inside, needle: "`clang` said:\ncompiling the platform layer's hero_printing failed:\n")
-    assert !strings.holds(text: inside, needle: "internal error")
-    assert !strings.holds(text: inside, needle: "says can change this")
-    outside = told(
-        s,
-        carried: "clang\truntime/platform/hero_serial.c\ncompiling the platform layer's hero_serial failed:\nIn file included from runtime/platform/hero_serial.c:83:\n/elsewhere/termios.h:1:2: error: \"foreign\"\n1 error generated.\n"
+    assert strings.holds(text: told_out, needle: " No member of the layer compiles here. ")
+    bare = Left(
+        carried: "swiftc\truntime/platform/hero_crypto_cryptokit.swift\t-O0\ncompiling the platform layer's hero_crypto_cryptokit failed: swiftc exited 1\n",
+        names: ["hero_crypto_seal"]
     )
-    assert strings.holds(text: outside, needle: "member `hero_serial`")
-    assert strings.holds(text: outside, needle: "clang stopped at `/elsewhere/termios.h:1`: \"foreign\"")
-    assert !strings.holds(text: outside, needle: "internal error")
-    bare = told(
-        s,
-        carried: "swiftc\truntime/platform/hero_crypto_cryptokit.swift\ncompiling the platform layer's hero_crypto_cryptokit failed: swiftc exited 1\n"
-    )
-    assert strings.holds(text: bare, needle: "member `hero_crypto_cryptokit`")
-    assert strings.holds(text: bare, needle: "swiftc named no place where it stopped")
+    told_bare = needed(build_lead("clock.hero"), names: ["hero_crypto_seal"], through: [], left: [bare], every: false)
+    assert strings.holds(text: told_bare, needle: "member `hero_crypto_cryptokit`")
+    assert strings.holds(text: told_bare, needle: "swiftc named no place where it stopped")
     assert strings.holds(
-        text: bare,
+        text: told_bare,
         needle: "what swiftc refused is this machine's, a header it found ahead of the system's own, its SDK, its swiftc,"
     )
     assert strings.holds(
-        text: bare,
+        text: told_bare,
         needle: "`swiftc` said:\ncompiling the platform layer's hero_crypto_cryptokit failed: swiftc exited 1\n"
     )
 
-# Only clang's refusal of the member is the member's: a clang that died, or
-# never started, goes up as it came.
-test "a member's refusal goes up as the member's, and any other failure as it came (panel 266's R2)"
+# Several members left out: each named once, in the build's order, with the
+# names its text names; every name listed once at the head.
+test "a link needing names while several members are left out lists each member once (panel 272's R3)"
+    a = Left(
+        carried: "clang\truntime/platform/hero_net.c\t-O0\ncompiling the platform layer's hero_net failed:\nruntime/platform/hero_net.c:7:1: error: planted\n",
+        names: ["hero_net_close"]
+    )
+    b = Left(
+        carried: "clang\truntime/platform/hero_time.c\t-O0\ncompiling the platform layer's hero_time failed: clang exited 1 and said nothing",
+        names: []
+    )
+    said = needed(
+        build_lead("net.hero"),
+        names: ["hero_net_close", "hero_net_open"],
+        through: ["`hero_tls` needs `hero_net_close`"],
+        left: [a, b],
+        every: false
+    )
+    assert strings.starts_with(
+        text: said,
+        prefix: "cannot build `net.hero` on this machine: its link needs `hero_net_close` and `hero_net_open`, which no member of the platform layer this build compiled defines, where `hero_tls` needs `hero_net_close`; 2 of the layer's members were left out of this build because they do not compile here, and until they do, this build cannot tell which of them defines each name on this target, or whether none does, the name being another target's."
+    )
+    assert strings.holds(
+        text: said,
+        needle: "each member left out, in the order the build compiled them:\nthe member `hero_net`, `runtime/platform/hero_net.c`, at `-O0`, which names `hero_net_close`: clang stopped at `runtime/platform/hero_net.c:7`: planted. `clang` said:\n"
+    )
+    assert strings.holds(
+        text: said,
+        needle: "\nthe member `hero_time`, `runtime/platform/hero_time.c`, at `-O0`: clang named no place where it stopped."
+    )
+    assert member_of(a.carried) == "runtime/platform/hero_net.c"
+
+    # An assembler's slip names no file: the sitting's `.linker_optoin`, as
+    # Apple clang 21 said it on this Mac (2026-12-11).
+    assert stopped(note: "compiling the platform layer's hero_audio_coreaudio failed:\n<inline asm>:1:1: error: unknown directive\n    1 | .linker_optoin \"-framework\", \"AudioToolbox\"\n      | ^\n1 error generated.\n", by: "clang") == "clang stopped in the member's inline assembly, at its line 1: unknown directive"
+
+# Every failure of a member's own compile is the member's, so the archive
+# leaves it out (panel 272's R1, its corners): clang's refusal, a clang that
+# died or could not start; any other failure goes up as it came.
+test "a member's refusal, death or unstarted compile goes up as the member's, and any other failure as it came (panel 272's R1)"
     compiled: ()? = ok()
-    assert !of(compiled, member: "m.c", by: "clang").is_err()
-    refused: ()? = fail(code: "clang", msg: "compiling the platform layer's m failed:\nwords\n")
+    assert !of(compiled, member: "m.c", by: "clang", level: "-O0").is_err()
 
-    match of(refused, member: "runtime/platform/m.c", by: "clang")
+    for code in ["clang", "crashed", "not_started"]
+        failed: ()? = fail(code: code, msg: "compiling the platform layer's m failed:\nwords\n")
+
+        match of(failed, member: "runtime/platform/m.c", by: "clang", level: "-O2")
+            .ok => assert false
+            .err e =>
+                assert e.code == CODE
+                assert e.msg == "clang\truntime/platform/m.c\t-O2\ncompiling the platform layer's m failed:\nwords\n"
+                assert parts(e.msg).level == "-O2" && parts(e.msg).by == "clang"
+
+    other: ()? = fail(code: "failed", msg: "xcrun could not be started")
+
+    match of(other, member: "runtime/platform/m.swift", by: "swiftc", level: "-O0")
         .ok => assert false
         .err e =>
-            assert e.code == CODE
-            assert e.msg == "clang\truntime/platform/m.c\ncompiling the platform layer's m failed:\nwords\n"
-
-    died: ()? = fail(code: "crashed", msg: "clang died")
-
-    match of(died, member: "runtime/platform/m.c", by: "clang")
-        .ok => assert false
-        .err e =>
-            assert e.code == "crashed"
-            assert e.msg == "clang died"
+            assert e.code == "failed"
+            assert e.msg == "xcrun could not be started"
 
     assert name_of("runtime/platform/hero_printing.c") == "hero_printing"
     assert name_of("/a.b/platform/hero_crypto_cryptokit.swift") == "hero_crypto_cryptokit"

@@ -1,0 +1,58 @@
+# The platform layer in the link of the run that reads a header's constants
+# (design.md §4.19, §1.12; panel 260; panel 272's R1, R3 and R5, ratified by
+# the author's reading of 2026-12-11, decision 3245). Split out of
+# `cli/value_run.hero`, whose link holds it, when the members a build leaves
+# out took that file to its ceiling.
+#
+# The archive is the one a build's link holds: the members written in Swift
+# the probed unit's headers reach (`cli/layer_reach.hero`, defect 2625), and
+# the layer only where the program says `layer`, as its own link does (panel
+# 260). **A member this build left out is told where the probe's link needs
+# it**, in the words the build's own link would use (R3), so the probe's
+# verdict, which `cli/value_ask.hero` keeps under a key no member's compile
+# is part of, is never a machine's refusal kept as the header's (R1); and an
+# archive that left a member out goes with the link (R5).
+
+use cli/layer
+use cli/layer_left
+use cli/layer_reach
+use cli/layer_refused
+use cli/link
+use cli/toolchain
+
+# The link words of the layer a probe of `unit` links at `level`; none where
+# the program says no `layer`.
+function of_probe(t: toolchain.Toolchain, level: str, unit: str) -> [str]?
+    none: [str] = []
+
+    if !t.layered
+        return ok(none)
+    return layer.archive(
+        t,
+        level: level,
+        sanitize: false,
+        swift: layer_reach.reached(t, named: layer_reach.includes(unit))?
+    )
+
+# After the probe's link over `words`, `linker` what the linker said where it
+# `refused`: the build's failure where the link needs a name of a member this
+# build left out, else none; the archive released either way.
+function linked(t: toolchain.Toolchain, words: [str], refused: bool, linker: str) -> ()?
+    told: str? @= ok("")
+
+    if refused
+        told @ layer_left.told_at_link(
+            fail(code: link.REFUSED, msg: linker),
+            lead: layer_refused.PROBE_LEAD,
+            t: t,
+            layer: words
+        )
+    layer_left.release(words)
+
+    # A refusal no member left out explains is the probe's to read, as before.
+    match told
+        .ok => return ok()
+        .err e =>
+            if e.code == link.REFUSED
+                return ok()
+            return fail(code: e.code, msg: e.msg)
