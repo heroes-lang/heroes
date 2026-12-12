@@ -461,7 +461,7 @@ pointer to that type: `record Db tag sqlite3` is `sqlite3 *`, and `tag void` is
 `nullptr` is its null and `==` compares the address; a map key is an error. A
 parameter declared with it takes no other handle, and two records may not name
 one tag but `void`.
-A group's `constant` has no body: the header holds the value, in a package named by `version` or `git` never a float, a record or one read through an enumerator or object.
+A group's `constant` has no body: the header holds the value.
 
 `s.cstr()` lends a `str` to C and, like `s.lease()`, aborts on one holding a
 zero byte; outside a group nothing answers `cstr` and no record holds one, and a parameter or field C takes NULL at is a `ptr`. `c.validated()` copies one back as a `str?`, and a
