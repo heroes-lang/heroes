@@ -419,6 +419,7 @@
 #pragma pop_macro("hero_dir_remove_tree")
 #pragma pop_macro("hero_dir_scan")
 #pragma pop_macro("hero_direct")
+#pragma pop_macro("hero_entered")
 #pragma pop_macro("hero_env_shown")
 #pragma pop_macro("hero_exe_path_shown")
 #pragma pop_macro("hero_exit")

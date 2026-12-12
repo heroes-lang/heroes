@@ -1,0 +1,9 @@
+# Panel 271's R2 (route (T), decision 3247): a call through a function value
+# may enter a package, which no emitter can tell, so the program's own C holds
+# the call's place around every such call, and a life begun inside names it.
+use <slots>/slot
+
+function main()
+    opener = slot.open
+    a = opener(3)
+    print(slot.value(s: a))

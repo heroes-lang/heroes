@@ -1,0 +1,16 @@
+# Panel 271's R2 (route (T), decision 3247): a thread `spawn` begins runs
+# inside the spawn, so a life a package's function begins on it names the
+# program's `spawn`, which the runtime hands the thread it starts
+# (`runtime/parts/spawn.c`).
+use <slots>/slot
+
+function main()
+    t = slot_thread()
+    print(t)
+
+function slot_thread() -> i64
+    started = spawn(slot.kept_open, 6)
+
+    if started.is_err()
+        return -1
+    return started.must().wait()

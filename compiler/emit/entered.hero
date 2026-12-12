@@ -1,0 +1,214 @@
+# The program's last call into a package, held where a leak can name it
+# (panel 271's R2, route (T), ratified by the author's reading of 2026-12-11,
+# decision 3247; design.md §1.12, §4.19; spec § 13). The runtime's half is
+# `runtime/parts/alloc.c` and `parts/place.c`.
+#
+# **The fact.** A life a package's binding begins is told at exit by the line
+# inside the package that began it, `taken at <slots>/slot.hero:8:12`, and
+# every call of the program that reached that line was folded onto it: a leak
+# from two calls read `2` at one place the program's author cannot open, and
+# no line of their own (the sitting's `leak3.hero`, the ffi-pragmatist's
+# question 2). So the C of the program's own modules points a thread-local of
+# the runtime, `hero_entered`, at the call's record around every call that may
+# enter a package, and an acquisition keeps the pointer: the gate at exit
+# names the package's line and, beneath it, the program's.
+#
+# **Which calls carry the bracket**, every one of them in a function of the
+# program's own modules (`brackets`), never in the library's or a package's,
+# whose calls run inside the program's call that brought them there:
+#
+# - a call of a package's function (`into_package`);
+# - a call through a function value, whose target the emitter cannot tell
+#   (the sitting's critic, § 6.2): one thread-local read and two writes;
+# - a call of a library function handed a function value (`hands_a_value`),
+#   which the library calls through it: the library's own calls through a
+#   value carry none, since its caller's place is a package's where a package
+#   called it;
+# - a `spawn`, whose thread begins inside the call (`runtime/parts/spawn.c`
+#   copies the place into the thread it starts).
+#
+# **Only where the compilation reaches a package** (`held`), a fact of the
+# program in hand: with none, no call can enter one and the place stays NULL,
+# so the C of a program that names no package, the compiler's own and every
+# program of `examples/` among them, is what it was, byte for byte, and pays
+# nothing. A unit's key holds its emitted text (`cli/units.hero`), so an object
+# built before the program named a package is never served after it.
+#
+# **The record is `static const`**, so the pointer the runtime keeps outlives
+# the call; a copy on a stack, which the library's `hero_here` is, is never
+# what `hero_entered` points at. **A C jump over a bracket** leaves the place
+# pointing at a call it abandoned, a record that stays valid: every call of a
+# C library's group in a program a C library can jump in saves the place and
+# puts it back when the call returns (`emit/unwind_scope.hero`'s `before_call`
+# and `after_call`), since the jump lands inside such a call.
+#
+# THE FALSIFIABLE CLAIM the library's exemption rests on: *every call through
+# a function value in the library's own Heroes calls a value its function was
+# handed*, so a program's call that hands one is bracketed where it stands.
+# The test *the library's calls carry no bracket, and those through a value
+# are its parameters* fires the day a function of the library calls a value it
+# was not handed.
+
+use check/state
+use check/table
+use checker
+use cli/strings
+use emit/nodebug
+use emit/stop_place
+use ir/containers
+use ir/lower
+use library_source
+use module/placed
+use module/reached
+use parse
+use resolve
+use source
+
+# The runtime's thread-local (`runtime/heroes_runtime.h`).
+constant PLACE: str
+    "hero_entered"
+
+# The bracket's record and its saved place, inside the bracket's block.
+constant ENTRY: str
+    "hero_entry"
+
+constant WAS: str
+    "hero_was"
+
+# The place an extern call of a program that unwinds saves.
+constant SAVED: str
+    "hero_entered_was"
+
+# Whether the compilation reaches a package, which discovery found
+# (`module/reached.hero`).
+function held(s: source.Source) -> bool
+    return s.reached.packages.len() > 0
+
+# Whether `f`'s calls carry the bracket: a function of the program's own
+# modules, a `test` block's included, asked of the file that holds it, in a
+# compilation that reaches a package.
+function brackets(s: source.Source, f: containers.Function) -> bool
+    if !held(s) || source.is_library(s, f.span.start)
+        return false
+    return !placed.is_package(source.module_at(s, f.span.start))
+
+# Whether a call of `callee` from `f` is the program's call into a package.
+function into_package(s: source.Source, f: containers.Function, callee: containers.Function) -> bool
+    return brackets(s, f) && placed.is_package(source.module_at(s, callee.span.start))
+
+# Whether `callee` is handed a function value, which its body may call.
+function hands_a_value(c: state.Checked, callee: containers.Function) -> bool
+    for slot_id in callee.params
+        if table.is_function_ty(c.types, callee.slots[slot_id].ty)
+            return true
+
+    return false
+
+# The three statements that open the bracket for the site at `offset` in `f`.
+function opened(s: source.Source, f: containers.Function, offset: i64) -> str
+    entry = nodebug.MARK + "static const HeroPlace " + ENTRY + " = {" + stop_place.literals(s, f, offset: offset) + "};"
+    return entry + " " + nodebug.MARK + "const HeroPlace *" + WAS + " = " + PLACE + "; " + PLACE + " = &" + ENTRY + ";"
+
+# The statement that closes it.
+constant CLOSED: str
+    "hero_entered = hero_was;"
+
+# `statement` inside the bracket, a block of its own.
+function around(s: source.Source, f: containers.Function, offset: i64, statement: str) -> str
+    return "{ " + opened(s, f, offset: offset) + " " + statement + " " + CLOSED + " }"
+
+# `lines`, the statements of a block that starts a thread, inside the bracket
+# where `f` carries it; as they are where it does not.
+function spawned(s: source.Source, f: containers.Function, offset: i64, lines: [str]) -> [str]
+    if !brackets(s, f)
+        return lines
+    out: [str] @= [opened(s, f, offset: offset)]
+
+    for one in lines
+        out @ out.push(one)
+
+    return out.push(CLOSED)
+
+## Tests
+
+# A program beside the library, as every program is read.
+function program_of(user: str) -> source.Source
+    return source.with_library(name: "main.hero", user: user, library: library_source.text())
+
+# The same compilation as discovery leaves it where the program names the
+# package `slots`.
+function packaged(s: source.Source) -> source.Source
+    one = reached.Package(alias: "slots", root: "slots", opened: "slots", problem: "", code: "", unverified: true)
+    out: source.Source @= s
+    out.reached @ reached.Reached(packages: [one], aliases: [], listings: [])
+    return out
+
+test "the bracket's record is static and the saved place goes back"
+    plain = program_of("function main()\n    print(1)\n")
+    s = packaged(plain)
+    p = parse.parse_source(s)
+    out = resolve.resolve(p.tree, s, p.decls, p.uses)
+    c: state.Checked = checker.check(p.tree, out, s, p.decls)
+    assert c.diagnostics.len() == 0
+    low = lower.lower(p.tree, out, c, s, p.decls)
+    main: containers.Function @= low.program.functions[0]
+
+    for f in low.program.functions
+        if f.name == "main" && !source.is_library(s, f.span.start)
+            main @ f
+
+    assert brackets(s, main)
+
+    # A compilation that names no package carries none: no call can enter one.
+    assert !held(plain) && !brackets(plain, main)
+    assert spawned(plain, main, offset: main.span.start, lines: ["a;"]) == ["a;"]
+    said = around(s, main, offset: main.span.start, statement: "t1 = h_main_f();")
+    assert strings.starts_with(
+        text: said,
+        prefix: "{ HERO_NODEBUG static const HeroPlace hero_entry = {\"main.hero\", \"main.main\", 1, "
+    )
+    assert strings.ends_with(
+        text: said,
+        suffix: " HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_main_f(); hero_entered = hero_was; }"
+    )
+    assert CLOSED == PLACE + " = " + WAS + ";"
+
+    # A thread's block opens it first and closes it last.
+    lines = spawned(s, main, offset: main.span.start, lines: ["a;", "b;"])
+    assert lines.len() == 4
+    assert lines[1] == "a;" && lines[2] == "b;" && lines[3] == CLOSED
+
+test "the library's calls carry no bracket, and those through a value are its parameters"
+    s = packaged(program_of("function main()\n    print(1)\n"))
+    p = parse.parse_source(s)
+    out = resolve.resolve(p.tree, s, p.decls, p.uses)
+    c: state.Checked = checker.check(p.tree, out, s, p.decls)
+    assert c.diagnostics.len() == 0
+    low = lower.lower(p.tree, out, c, s, p.decls)
+    through: i64 @= 0
+
+    for f in low.program.functions
+        if !source.is_library(s, f.span.start)
+            continue
+        assert !brackets(s, f)
+        assert spawned(s, f, offset: f.span.start, lines: ["a;"]) == ["a;"]
+
+        # The premise the exemption rests on (the module's head): a function
+        # of the library that calls through a value was handed one.
+        for blk in f.blocks
+            for one in blk.insts
+                match one.op
+                    .call call =>
+                        match call.callee
+                            .indirect =>
+                                assert hands_a_value(c, f)
+                                through @ through + 1
+                            .heroes_fn | .extern_fn | .builtin_fn => continue
+                    .func_ref | .lit | .load | .store | .push_owned | .unary | .binary | .cast  => continue
+                    .field | .index | .map_get | .len_of | .tag_of | .payload | .construct      => continue
+                    .copy_out | .abort_op | .incref | .decref | .decref_slot | .hole | .missing => continue
+
+    # `map`, `filter`, `fold`, `find`, `any` and `all` call the value they
+    # are handed; a library that stopped calling any would leave this test
+    # asking nothing.
+    assert through >= 6
