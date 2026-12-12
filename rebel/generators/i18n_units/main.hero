@@ -18,6 +18,9 @@
 # zip's digest is not the pinned one, or where its data is not what the
 # generator reads.
 
+use <cldrkit>/cldrkit
+use <tablekit>/tablekit
+
 use cldr
 use table
 
@@ -39,10 +42,13 @@ constant REFUSED: i64
 # - `command`: `write` or `check`.
 # - `zip`: the path of CLDR 49's JSON zip.
 #
-# Fails as `cldr.read_locales` and `table.module_text` fail, and where the
-# table cannot be read or written.
+# Fails as `cldr.read_locales`, `table.module_text`, `cldrkit.open`,
+# `cldrkit.notice` and `tablekit.noticed` fail, and where the table cannot be
+# read or written.
 function run(command: str, zip: str) -> i64?
-    text = table.module_text(cldr.read_locales(zip)?)?
+    release = cldrkit.open(zip)?
+    notice = cldrkit.notice(release, source: "CLDR 49's JSON, `cldr-49.0.0-json-full.zip`", url: cldrkit.SOURCE_URL)?
+    text = tablekit.noticed(text: table.module_text(cldr.read_locales(zip)?)?, notice: notice)?
 
     if command == "write"
         write_file(path: table.TABLE_PATH, text: text)?

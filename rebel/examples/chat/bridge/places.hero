@@ -1,8 +1,10 @@
 # Where rooms are mirrored and what crosses: a mirror ties a room to an MQTT
-# topic or a NATS subject; a message of the room crosses as a JSON payload
-# marked as the chat's own, and a payload a device or a service publishes
-# comes in as a message for the room under the author it names. The bridge's
-# connections are `mirroring`'s; this module is what they carry.
+# topic, a NATS subject or an IMAP mailbox; a message of the room crosses to
+# a broker as a JSON payload marked as the chat's own, and a payload a device
+# or a service publishes comes in as a message for the room under the author
+# it names. A mailbox is read one way: its new mail comes in, and nothing the
+# room says is sent as mail. The bridge's connections are `mirroring`'s and
+# the mailboxes' desk `mailroom`'s; this module is what they carry.
 
 use <rebel>/bytes
 use <rebel>/json
@@ -32,6 +34,11 @@ variant Broker
     nats
         # The subject.
         subject: str
+    # An IMAP mailbox, read for new mail alone.
+    imap
+        # The mailbox's name, as the server writes it: `INBOX`,
+        # `Support/Printers`.
+        mailbox: str
 
 # One room tied to one place of a broker.
 record Mirror
@@ -51,17 +58,22 @@ record Inbound
     # Its text, not yet checked.
     text: str
 
-# The mirror `text` writes: `<room>=mqtt:<topic>` or `<room>=nats:<subject>`.
+# The mirror `text` writes: `<room>=mqtt:<topic>`, `<room>=nats:<subject>`
+# or `<room>=imap:<mailbox>`.
 #
 # - `text`: the setting, `iot=mqtt:chat/rooms/iot`.
 #
 # Fails `invalid` where it is not of that form, its room is no room's name,
-# or its topic or subject holds a wildcard.
+# its topic or subject holds a wildcard, or its mailbox is no mailbox's name
+# (`check_mailbox`).
 function parse_mirror(text: str) -> Mirror?
     halves = strings.split_n(s: text, sep: "=", n: 2)
 
     if halves.len() != 2
-        return fail(code: INVALID, msg: f"a mirror is written room=mqtt:topic or room=nats:subject, not \"{text}\"")
+        return fail(
+            code: INVALID,
+            msg: f"a mirror is written room=mqtt:topic, room=nats:subject or room=imap:mailbox, not \"{text}\""
+        )
 
     model.check_room(halves[0])?
     place = halves[1]
@@ -82,7 +94,43 @@ function parse_mirror(text: str) -> Mirror?
 
         return ok(Mirror(room: halves[0], broker: .nats(subject: subject)))
 
-    return fail(code: INVALID, msg: f"a mirror's broker is mqtt: or nats:, not \"{place}\"")
+    if strings.has_prefix(s: place, prefix: "imap:")
+        box_name = place.slice(from: 5, to: place.len())
+        check_mailbox(box_name)?
+        return ok(Mirror(room: halves[0], broker: .imap(mailbox: box_name)))
+
+    return fail(code: INVALID, msg: f"a mirror's broker is mqtt:, nats: or imap:, not \"{place}\"")
+
+# Fails `invalid` where `name` is no mailbox a mirror reads: empty, past 255
+# bytes, or holding a control character, `*` or `%`, which IMAP reads as
+# wildcards in a mailbox's name (RFC 9051, section 6.3.9).
+#
+# - `name`: the mailbox's name.
+function check_mailbox(name: str) -> ()?
+    if name == "" || name.len() > 255
+        return fail(code: INVALID, msg: f"a mailbox's name holds 1 to 255 bytes, and this one holds {name.len()}")
+
+    for c in name.chars()
+        if c == "*" || c == "%" || c.len() == 1 && (c[0] < ' ' || c[0] == 127)
+            return fail(
+                code: INVALID,
+                msg: f"\"{name}\" is no mailbox a mirror reads: no wildcard and no control character"
+            )
+
+    return ok()
+
+# The mirrors of `mirrors` that read an IMAP mailbox.
+#
+# - `mirrors`: the mirrors.
+function mailboxes_of(mirrors: [Mirror]) -> [Mirror]
+    out: [Mirror] @= []
+
+    for m in mirrors
+        match m.broker
+            .imap _           => out @ out.push(m)
+            .mqtt _ | .nats _ => _ = 0
+
+    return out
 
 # Whether a mirror of `mirrors` uses MQTT, or NATS where `of_nats`.
 #
@@ -97,6 +145,7 @@ function uses(mirrors: [Mirror], of_nats: bool) -> bool
             .nats _ =>
                 if of_nats
                     return true
+            .imap _ => _ = 0
 
     return false
 
@@ -115,6 +164,7 @@ function room_of(mirrors: [Mirror], place: str, of_nats: bool) -> str
             .nats s =>
                 if of_nats && s.subject == place
                     return m.room
+            .imap _ => _ = 0
 
     return ""
 
@@ -124,7 +174,14 @@ function room_of(mirrors: [Mirror], place: str, of_nats: bool) -> str
 # - `m`: the message.
 function payload_of(m: model.Message) -> [u8]
     v: json.Value = .object(
-        members: {"origin": objects.text("chat"), "id": objects.text(m.id), "room": objects.text(m.room), "author": objects.text(m.author), "text": objects.text(m.text), "at": objects.instant(m.at)}
+        members: {
+            "origin": objects.text("chat")
+            "id": objects.text(m.id)
+            "room": objects.text(m.room)
+            "author": objects.text(m.author)
+            "text": objects.text(m.text)
+            "at": objects.instant(m.at)
+        }
     )
     return bytes.from_text(json.format(v).must())
 
@@ -173,6 +230,14 @@ test "parse_mirror: an MQTT topic, a NATS subject, a wildcard, and no broker"
     assert parse_mirror("ops=nats:chat.>").is_err()
     assert parse_mirror("ops=kafka:x").is_err()
     assert parse_mirror("Ops=nats:x").is_err()
+
+test "parse_mirror: a mailbox, a wildcard in one, and none"
+    assert parse_mirror("support=imap:INBOX").must() == Mirror(room: "support", broker: .imap(mailbox: "INBOX"))
+    assert parse_mirror("desk=imap:Support/Printers").must().broker == .imap(mailbox: "Support/Printers")
+    assert parse_mirror("desk=imap:Support/*").is_err()
+    assert parse_mirror("desk=imap:").is_err()
+    assert parse_mirror("desk=imap:a\tb").is_err()
+    assert mailboxes_of([parse_mirror("a=imap:INBOX").must(), parse_mirror("b=nats:x").must()]).len() == 1
 
 test "inbound_of: JSON with an author, plain text, the chat's own, and an author that is no name"
     named = inbound_of(

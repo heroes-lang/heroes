@@ -1,0 +1,2 @@
+the second call, 64 KiB over the block, C calls back 20,000 deep: 20000
+the second call, C jumped over the callback: 1000 times, blocks still live: 0

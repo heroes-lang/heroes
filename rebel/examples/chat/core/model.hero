@@ -25,8 +25,8 @@ constant PAGE_SIZE: i64
 constant MOST_PAGE_SIZE: i64
     200
 
-# Where a message came from: a client of this server, or a broker a room is
-# mirrored to.
+# Where a message came from: a client of this server, or a broker or a
+# mailbox a room is mirrored to.
 variant Origin
     # A client signed in to this server.
     chat
@@ -34,6 +34,8 @@ variant Origin
     mqtt
     # A NATS subject a room is mirrored to.
     nats
+    # An IMAP mailbox a room is mirrored to, its mail come in.
+    mail
 
 # A message posted in a room, as it is stored and sent.
 record Message
@@ -82,6 +84,7 @@ function origin_name(origin: Origin) -> str
         .chat => "chat"
         .mqtt => "mqtt"
         .nats => "nats"
+        .mail => "mail"
 
 # The origin `name` writes, as `origin_name` writes it.
 #
@@ -93,6 +96,7 @@ function parse_origin(name: str) -> Origin?
         "chat" => ok(.chat)
         "mqtt" => ok(.mqtt)
         "nats" => ok(.nats)
+        "mail" => ok(.mail)
         _      => fail(code: INVALID, msg: f"no origin is named \"{name}\"")
 
 # Whether `c`, one character, is a lower-case ASCII letter.
@@ -214,7 +218,7 @@ test "check_text: trimmed, empty, a line break, past the bound, and an emoji kep
     assert check_text("ciao 🇮🇹").must() == "ciao 🇮🇹"
 
 test "parse_origin: every name read back, and a name of none"
-    origins: [Origin] = [.chat, .mqtt, .nats]
+    origins: [Origin] = [.chat, .mqtt, .nats, .mail]
 
     for o in origins
         assert parse_origin(origin_name(o)).must() == o

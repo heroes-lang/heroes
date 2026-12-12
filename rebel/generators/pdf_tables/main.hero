@@ -9,10 +9,10 @@
 # Copyright 2002-2019 Adobe), the 14 Core AFM files as Matplotlib
 # `MATPLOTLIB_TAG` ships them (Adobe's notice in each), and unicode.org's
 # mapping files of Windows code page 1252 and Mac OS Roman, `CP1252.TXT` and
-# `ROMAN.TXT`, under `MAPPINGS_URL`, with the Unicode License V3 those two
-# are under, `license.txt` at `UNICODE_LICENCE_URL`. Each table carries the
-# notices of the sources it is made from at its head (`notices`, defect
-# 3281). Run from the repository's root:
+# `ROMAN.TXT`, under `MAPPINGS_URL`. The Unicode License V3 those two are
+# under is `tablekit.UNICODE_LICENSE`, its one home among the generators
+# (defect 3279). Each table carries the notices of the sources it is made
+# from at its head (`notices`, defect 3281). Run from the repository's root:
 #
 #     heroes run rebel/generators/pdf_tables/main.hero -- write <folder>
 #     heroes run rebel/generators/pdf_tables/main.hero -- check <folder>
@@ -51,17 +51,11 @@ constant AFM_URL: str
 constant MAPPINGS_URL: str
     "https://www.unicode.org/Public/MAPPINGS/VENDORS/"
 
-# Where unicode.org serves the Unicode License V3, which its Terms of Use
-# put the two mapping files under.
-constant UNICODE_LICENCE_URL: str
-    "https://www.unicode.org/license.txt"
-
 # The folder of the tables, from the repository's root.
 constant TABLES: str
     tablekit.SOURCE + "/pdf/internal/"
 
-# Each input's name in the folder and its SHA-256, in lowercase hexadecimal;
-# `license.txt` as `UNICODE_LICENCE_URL` served it on 2026-12-12.
+# Each input's name in the folder and its SHA-256, in lowercase hexadecimal.
 constant INPUTS: [str]
     [
         "glyphlist.txt a3b2f61ced9f3644cc0d4ecde5c59df34ca286c689d9484a43a710a81c466789"
@@ -82,7 +76,6 @@ constant INPUTS: [str]
         "ZapfDingbats.afm 66e3a6b7d19c2a87e374eabc92a84f86d00884ec242f6ad3253999c408c56a40"
         "CP1252.TXT f607ae328b4dff5e9bfef725f5fff0ae23f38797f8a5b95998a0d2735c0e8fad"
         "ROMAN.TXT 18e571645be895e9553ed5c842ea8f65f9c5d3c9ccb43e66e0c33a132ed0d721"
-        "license.txt e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
     ]
 
 # The text of the input `name` in `folder`, held to its pinned SHA-256.
@@ -124,7 +117,7 @@ function run(command: str, folder: str) -> i64?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "encodings.hero", text: encodings.module_text(tables, notice: notices.encodings_notice(glyph_lists: lists_notice, roman: roman, unicode_licence: input(folder: folder, name: "license.txt")?)?)?)?
+        b: tablekit.settle(command: command, path: TABLES + "encodings.hero", text: encodings.module_text(tables, notice: notices.encodings_notice(glyph_lists: lists_notice, roman: roman)?)?)?
     )
     return ok(code)
 

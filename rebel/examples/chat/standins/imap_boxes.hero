@@ -1,0 +1,259 @@
+# The IMAP stand-in's one account: its mailboxes, each with its UIDVALIDITY,
+# its next UID and its messages, and what RFC 9051 makes of them: a message
+# appended with the flags it names, the UIDs a search finds, a message's
+# FETCH answer and the flags a STORE leaves. The account holds only what the
+# demo files into it and lives as long as the stand-in. `imap_server` reads
+# the commands; this module is what they read and change.
+
+use <rebel>/bytes
+use <rebel>/strings
+
+# The flags a message of the account may carry, `\*` aside: RFC 9051's
+# system flags, `\Recent` gone from IMAP4rev2.
+function system_flags() -> [str]
+    return ["\\Answered", "\\Flagged", "\\Deleted", "\\Seen", "\\Draft"]
+
+# One message of a mailbox.
+record Mail
+    # Its UID, never given again in its mailbox.
+    uid: i64
+    # Its flags, each as a system flag or a keyword is written.
+    flags: [str]
+    # Its bytes, as the APPEND that filed it sent them.
+    data: [u8]
+
+# One mailbox.
+record Box
+    # Its name, `INBOX` or another.
+    name: str
+    # Its UIDVALIDITY, which stays while it lives.
+    uid_validity: i64
+    # The UID the next message will have.
+    uid_next: i64
+    # Its messages in the order they came, a message's number its place.
+    mails: [Mail]
+
+# The account: who may log in, and its mailboxes.
+record Account
+    # The user's name.
+    user: str
+    # The password.
+    password: str
+    # The mailboxes.
+    boxes: [Box]
+
+# An account of `user` and `password` whose mailboxes are `names`, each
+# empty, their UIDVALIDITY counted from one fixed day so a run's answers are
+# the same on every run.
+#
+# - `user`: the user's name.
+# - `password`: the password.
+# - `names`: the mailboxes, `INBOX` among them.
+function new_account(user: str, password: str, names: [str]) -> Account
+    boxes: [Box] @= []
+
+    for name in names
+        boxes @ boxes.push(Box(name: name, uid_validity: 1_764_000_000 + boxes.len(), uid_next: 1, mails: []))
+
+    return Account(user: user, password: password, boxes: boxes)
+
+# The index of the mailbox `name` names, -1 where none: `INBOX` in any case
+# is the inbox, every other name as written (RFC 9051, section 5.1).
+#
+# - `a`: the account.
+# - `name`: the name a command gave.
+function box_of(a: Account lent, name: str) -> i64
+    for i in range(from: 0, to: a.boxes.len())
+        kept = a.boxes[i].name
+
+        if kept == name || strings.to_upper_ascii(kept) == "INBOX" && strings.to_upper_ascii(name) == "INBOX"
+            return i
+
+    return -1
+
+# Whether `flag` is one a client may set: a system flag in any case, or a
+# keyword, an atom with no `\`.
+#
+# - `flag`: the flag as written.
+function is_settable(flag: str) -> bool
+    if strings.has_prefix(s: flag, prefix: "\\")
+        for f in system_flags()
+            if strings.to_upper_ascii(f) == strings.to_upper_ascii(flag)
+                return true
+
+        return false
+
+    for b in bytes.from_text(flag)
+        if b <= 32 || b >= 127 || b == '(' || b == ')' || b == '{' || b == '%' || b == '*' || b == '"' || b == '\\' || b == ']'
+            return false
+
+    return flag != ""
+
+# `flag` as the account keeps it: a system flag as RFC 9051 writes it, a
+# keyword as given.
+#
+# - `flag`: a flag `is_settable` takes.
+function kept_flag(flag: str) -> str
+    for f in system_flags()
+        if strings.to_upper_ascii(f) == strings.to_upper_ascii(flag)
+            return f
+
+    return flag
+
+# Whether `xs` holds `text`.
+#
+# - `xs`: the texts.
+# - `text`: the text looked for.
+function has_text(xs: [str], text: str) -> bool
+    for x in xs
+        if x == text
+            return true
+
+    return false
+
+# Whether `xs` holds `n`.
+#
+# - `xs`: the numbers.
+# - `n`: the number looked for.
+function has_number(xs: [i64], n: i64) -> bool
+    for x in xs
+        if x == n
+            return true
+
+    return false
+
+# Whether `flags` holds `flag`, in any case.
+#
+# - `flags`: the flags.
+# - `flag`: the flag looked for.
+function has_flag(flags: [str], flag: str) -> bool
+    for f in flags
+        if strings.to_upper_ascii(f) == strings.to_upper_ascii(flag)
+            return true
+
+    return false
+
+# Files `data` into mailbox `i` with `flags`, and answers its UID.
+#
+# - `a`: the account.
+# - `i`: the mailbox's index.
+# - `data`: the message.
+# - `flags`: its flags, each one `is_settable` takes.
+function append(@a: Account, i: i64, data: [u8], flags: [str]) -> i64
+    uid = a.boxes[i].uid_next
+    kept: [str] @= []
+
+    for f in flags
+        if !has_flag(kept, flag: f)
+            kept @ kept.push(kept_flag(f))
+
+    mails @= a.boxes[i].mails
+    mails @ mails.push(Mail(uid: uid, flags: kept, data: data))
+    a.boxes[i].mails @ mails
+    a.boxes[i].uid_next @ uid + 1
+    return uid
+
+# The largest UID in use in `b`, what `*` stands for; 0 where it is empty.
+#
+# - `b`: the mailbox.
+function largest_uid(b: Box lent) -> i64
+    if b.mails.len() == 0
+        return 0
+
+    return b.mails[b.mails.len() - 1].uid
+
+# The message number of the message whose UID is `uid`, -1 where none.
+#
+# - `b`: the mailbox.
+# - `uid`: the UID.
+function seq_of(b: Box lent, uid: i64) -> i64
+    for i in range(from: 0, to: b.mails.len())
+        if b.mails[i].uid == uid
+            return i + 1
+
+    return -1
+
+# `flags` as a parenthesized list.
+#
+# - `flags`: the flags.
+function flag_list(flags: [str]) -> str
+    return "(" + flags.join(" ") + ")"
+
+# `numbers`, increasing, as a sequence set with each run written `a:b`:
+# `1:3,5`.
+#
+# - `numbers`: UIDs in increasing order, at least one.
+function set_text(numbers: [i64]) -> str
+    parts: [str] @= []
+    i @= 0
+
+    while i < numbers.len()
+        j @= i
+
+        while j + 1 < numbers.len() && numbers[j + 1] == numbers[j] + 1
+            j @ j + 1
+
+        if j == i
+            parts @ parts.push(to_str(numbers[i]))
+        else
+            parts @ parts.push(f"{numbers[i]}:{numbers[j]}")
+
+        i @ j + 1
+
+    return parts.join(",")
+
+# The UIDs of `b`'s messages whose `\Seen` is as `seen` says, or every one
+# where `every`.
+#
+# - `b`: the mailbox.
+# - `seen`: whether the messages found carry `\Seen`.
+# - `every`: whether every message is found.
+function uids_where(b: Box lent, seen: bool, every: bool) -> [i64]
+    out: [i64] @= []
+
+    for m in b.mails
+        if every || has_flag(m.flags, flag: "\\Seen") == seen
+            out @ out.push(m.uid)
+
+    return out
+
+# The header of `data`: its bytes up to and with the empty line that ends
+# it; the whole where there is none.
+#
+# - `data`: a message.
+function header_of(data: [u8]) -> [u8]
+    return match bytes.index_of(s: data, substr: [13, 10, 13, 10])
+        .ok at => data.slice(from: 0, to: at + 4)
+        .err _ => data
+
+# `data` as a literal of a FETCH answer: `{n}`, a line end, the bytes.
+#
+# - `data`: the bytes.
+function literal_of(data: [u8]) -> [u8]
+    out @= bytes.from_text(f"{{{data.len()}}}\r\n")
+    bytes.push_all(to: @out, from: data)
+    return out
+
+test "box_of: INBOX in any case, another name as written"
+    a = new_account(user: "chat", password: "p", names: ["INBOX", "Archive"])
+    assert box_of(a, name: "inbox") == 0 && box_of(a, name: "Archive") == 1
+    assert box_of(a, name: "archive") == -1
+
+test "append: UIDs counted, a flag kept once as RFC 9051 writes it"
+    a @= new_account(user: "chat", password: "p", names: ["INBOX"])
+    assert append(@a, i: 0, data: [65], flags: ["\\seen", "\\Seen"]) == 1
+    assert append(@a, i: 0, data: [66], flags: []) == 2
+    assert a.boxes[0].mails[0].flags == ["\\Seen"] && largest_uid(a.boxes[0]) == 2
+    assert uids_where(a.boxes[0], seen: false, every: false) == [2]
+
+test "is_settable: the system flags and a keyword, `\\Recent` and a wildcard refused"
+    assert is_settable("\\Seen") && is_settable("\\flagged") && is_settable("$Forwarded")
+    assert !is_settable("\\Recent") && !is_settable("a*") && !is_settable("")
+
+test "set_text: runs written as ranges"
+    assert set_text([1, 2, 3, 5, 7, 8]) == "1:3,5,7:8"
+    assert set_text([4]) == "4"
+
+test "header_of and literal_of: the header with its empty line, a literal's size"
+    assert header_of(bytes.from_text("A: b\r\n\r\nbody")) == bytes.from_text("A: b\r\n\r\n")
+    assert literal_of(bytes.from_text("hi")) == bytes.from_text("{2}\r\nhi")

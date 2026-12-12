@@ -165,6 +165,11 @@ record ImageFacts
     thumb_height: i64
     # The size of the image as written, in bytes.
     size: i64
+    # The colour its pages show where its thumbnail stands until the
+    # thumbnail has loaded, as CSS's `hsl()` writes it: the thumbnail's mean
+    # colour, an animation's taken from its first frame; empty where a pixel
+    # is not wholly opaque (`media/tints`).
+    tint: str
 
 # A file the build writes: its path under the output folder, slash
 # separated, and its bytes.

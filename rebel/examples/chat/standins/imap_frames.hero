@@ -1,0 +1,222 @@
+# How the IMAP stand-in finds a command in the bytes a connection sent,
+# held to RFC 9051's grammar (its section 9): `frame` says where a whole
+# command ends, its literals included, when the client waits for a `+`
+# before it sends a literal, and when the bytes break the grammar past
+# reading; and the classes of characters an atom, an astring and a tag hold.
+# `imap_words` reads a whole command into its arguments.
+
+use <rebel>/bytes
+use <rebel>/strings
+
+# The longest line of a command, its literals apart: RFC 9051 asks a server
+# to take at least 8,192 bytes (its section 4), and this one takes eight
+# times that.
+constant MOST_LINE_BYTES: i64
+    65_536
+
+# The most bytes of one literal: a message of 1 MiB, the largest the
+# stand-in keeps.
+constant MOST_LITERAL_BYTES: i64
+    1_048_576
+
+# The most bytes of a non-synchronizing literal, `{n+}`, under IMAP4rev2's
+# LITERAL- (RFC 7888, section 4).
+constant MOST_PLUS_BYTES: i64
+    4096
+
+## Framing
+
+# What the bytes a connection holds say of its next command.
+variant Framed
+    # Not all of it has come: wait for more.
+    partial
+    # The client waits for a `+` before it sends a literal: send one and wait.
+    owed
+        # How many literals of the command have their `+` already, this one
+        # included.
+        literals: i64
+    # The whole command has come.
+    whole
+        # The bytes it takes, its last line end included.
+        end: i64
+    # The bytes break the grammar where no command can be read past them:
+    # answer `BAD` and close the connection.
+    broken
+        # Why, as a `BAD` says it.
+        why: str
+        # The tag, where the line began with one; "" for none.
+        tag: str
+
+# The marker of a literal at the end of `line`: its size and whether it is
+# non-synchronizing, or none.
+record Marker
+    # Whether the line ends with `{n}`, `{n+}`, `~{n}` or `~{n+}`.
+    found: bool
+    # The literal's size in bytes.
+    size: i64
+    # Whether it is `{n+}`.
+    plus: bool
+    # The index of its `{` in the line.
+    start: i64
+
+# The literal `line` ends with, as `Marker` says. A marker whose number is
+# not a number of 1 to 19 digits is no marker, and the line is read as the
+# command's last.
+#
+# - `line`: one line of a command, its line end left out.
+function marker_of(line: [u8]) -> Marker
+    none = Marker(found: false, size: 0, plus: false, start: -1)
+
+    if line.len() < 3 || line[line.len() - 1] != '}'
+        return none
+
+    close = line.len() - 1
+    plus = line[close - 1] == '+'
+
+    digits_end = if plus
+        close - 1
+    else
+        close
+
+    open @= digits_end - 1
+
+    while open >= 0 && line[open] >= '0' && line[open] <= '9'
+        open @ open - 1
+
+    if open < 0 || line[open] != '{' || digits_end - open - 1 < 1 || digits_end - open - 1 > 19
+        return none
+
+    size @= 0
+
+    for i in range(from: open + 1, to: digits_end)
+        size @ size * 10 + to_i64(line[i] - '0').must()
+
+    return Marker(found: true, size: size, plus: plus, start: open)
+
+# The tag the line beginning at `held` writes: its bytes up to the first
+# space, "" where it is no tag.
+#
+# - `held`: the bytes held.
+function tag_of(held: [u8]) -> str
+    end = match bytes.index_of(s: held, substr: [32])
+        .ok at => at
+        .err _ => return ""
+
+    return match bytes.to_text(held.slice(from: 0, to: end))
+        .ok t =>
+            if is_tag(t)
+                t
+            else
+                ""
+        .err _ => ""
+
+# Where the next command of `held` ends, as `Framed` says.
+#
+# - `held`: the bytes a connection sent and the server has not read yet.
+# - `continued`: how many literals of this command have been sent their
+#   `+` already.
+function frame(held: [u8], continued: i64) -> Framed
+    at @= 0
+    seen @= 0
+
+    while true
+        end = match bytes.index_of_from(s: held, substr: [13, 10], from: at)
+            .ok e => e
+            .err _ =>
+                if held.len() - at > MOST_LINE_BYTES
+                    return .broken(why: "the line is longer than this server reads", tag: tag_of(held))
+
+                return .partial
+
+        if end - at > MOST_LINE_BYTES
+            return .broken(why: "the line is longer than this server reads", tag: tag_of(held))
+
+        m = marker_of(held.slice(from: at, to: end))
+
+        if !m.found
+            return .whole(end: end + 2)
+
+        if m.size > MOST_LITERAL_BYTES || m.plus && m.size > MOST_PLUS_BYTES
+            return .broken(why: "[TOOBIG] the literal is larger than this server takes", tag: tag_of(held))
+
+        seen @ seen + 1
+
+        if held.len() < end + 2 + m.size
+            if !m.plus && seen > continued
+                return .owed(literals: seen)
+
+            return .partial
+
+        at @ end + 2 + m.size
+
+    return .partial
+
+## Characters
+
+# Whether `t` is a tag: one or more characters an astring holds, `+` not
+# among them (RFC 9051's `tag`).
+#
+# - `t`: the text.
+function is_tag(t: str) -> bool
+    return t != "" && is_astring_atom(t) && !strings.contains(s: t, substr: "+")
+
+# Whether the byte `b` is an ATOM-CHAR: any CHAR but `(`, `)`, `{`, space, a
+# control, `%`, `*`, `"`, `\` and `]`.
+#
+# - `b`: the byte.
+function is_atom_char(b: u8) -> bool
+    if b <= 32 || b >= 127
+        return false
+
+    # `(`, `)`, `{`, `%`, `*`, `"`, `\` and `]`, by their codes.
+    specials: [u8] = [40, 41, 123, 37, 42, 34, 92, 93]
+
+    for special in specials
+        if b == special
+            return false
+
+    return true
+
+# Whether `t` is an atom: one or more ATOM-CHARs.
+#
+# - `t`: the text.
+function is_atom(t: str) -> bool
+    if t == ""
+        return false
+
+    for b in bytes.from_text(t)
+        if !is_atom_char(b)
+            return false
+
+    return true
+
+# Whether `t` is an astring written as an atom: one or more ATOM-CHARs or
+# `]`.
+#
+# - `t`: the text.
+function is_astring_atom(t: str) -> bool
+    if t == ""
+        return false
+
+    for b in bytes.from_text(t)
+        if !is_atom_char(b) && b != ']'
+            return false
+
+    return true
+
+## Tests
+
+test "frame: a command whole, one waiting for its line end, and one owing a `+`"
+    assert frame(bytes.from_text("a1 NOOP\r\n"), continued: 0) == .whole(end: 9)
+    assert frame(bytes.from_text("a1 NOOP"), continued: 0) == .partial
+    appended = bytes.from_text("a2 APPEND INBOX {5}\r\n")
+    assert frame(appended, continued: 0) == .owed(literals: 1)
+    assert frame(appended, continued: 1) == .partial
+    assert frame(bytes.from_text("a2 APPEND INBOX {5}\r\nhello\r\n"), continued: 1) == .whole(end: 28)
+
+test "frame: a non-synchronizing literal sent at once, one past LITERAL-'s 4,096 bytes refused"
+    assert frame(bytes.from_text("a3 APPEND INBOX {2+}\r\nhi\r\n"), continued: 0) == .whole(end: 26)
+
+    match frame(bytes.from_text("a3 APPEND INBOX {5000+}\r\n"), continued: 0)
+        .broken b                     => assert b.tag == "a3" && strings.contains(s: b.why, substr: "TOOBIG")
+        .partial | .owed _ | .whole _ => assert false

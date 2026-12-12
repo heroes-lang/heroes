@@ -131,7 +131,11 @@ function module_text(release: cldrkit.Release lent) -> str?
 # fail.
 function run(command: str, path: str) -> i64?
     release = cldrkit.open_common(path)?
-    return tablekit.settle(command: command, path: TABLE, text: module_text(release)?)
+    return tablekit.settle(
+        command: command,
+        path: TABLE,
+        text: tablekit.noticed(text: module_text(release)?, notice: cldrkit.notice(release, source: "CLDR 49's core data, `cldr-common-49.zip`", url: cldrkit.COMMON_URL)?)?
+    )
 
 function main()
     words = tablekit.command_words("encodings_letters")

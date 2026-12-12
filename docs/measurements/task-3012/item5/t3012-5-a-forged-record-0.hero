@@ -1,0 +1,21 @@
+# Task 3012, item 5: a word pair shaped as a frame record, x29 (rbp on
+# x86-64) pointing at it as `makecontext` is called from a helper keeping no
+# record, the pair above the block, left as written; then a callback inside the
+# coroutine 200 calls deep, and 20,000 deep, past its 256 KiB.
+extern "t3012-forged.h" link "nf5"
+    function f5_go(cb: (function(i64) -> i64), n: i64, move: i64, into: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function main()
+    print(
+        "the forged record above the block, left as written, a callback 200 deep in the coroutine: ",
+        f5_go(cb: deep, n: 200, move: 0, into: 0)
+    )
+    print(
+        "the forged record above the block, left as written, a callback 20,000 deep in the coroutine: ",
+        f5_go(cb: deep, n: 20000, move: 0, into: 0)
+    )

@@ -7,18 +7,20 @@ through a room's history kept in SQLite, write `:emoji_name:` shortcodes
 that turn into emoji by their Unicode names, and edit their lines and their
 last message by grapheme clusters, so a flag or a family is one step. A room
 may be mirrored to an MQTT topic or a NATS subject, both ways, so devices
-and services talk in it.
+and services talk in it, or to an IMAP mailbox, whose new mail it reads.
 
 Run for real:
 
     chat serve --listen 127.0.0.1:8080 --db chat.db \
         --mirror iot=mqtt:chat/rooms/iot --mqtt mqtt://127.0.0.1:1883 \
-        --mirror ops=nats:chat.rooms.ops --nats nats://127.0.0.1:4222
+        --mirror ops=nats:chat.rooms.ops --nats nats://127.0.0.1:4222 \
+        --mirror support=imap:INBOX --imap imaps://support@mail.example.org
     chat client http://127.0.0.1:8080 --user alice --register --lang en-US
 
 The server's token secret is `CHAT_SECRET` (32 bytes or more); without it a
-random one is made, and tokens end with the server. `chat demo` plays a
-whole session on this machine, the brokers replaced by stand-ins the
+random one is made, and tokens end with the server. The mail account's
+password is `CHAT_IMAP_PASSWORD`. `chat demo` plays a whole session on
+this machine, the brokers and the mail server replaced by stand-ins the
 program carries, and prints its transcript.
 
 The Rebel packages it uses, and for what:
@@ -32,6 +34,10 @@ The Rebel packages it uses, and for what:
   history; `uuid`: messages' version 7 identifiers.
 - `mqtt` and `nats`: the bridge's clients, and the stand-ins' packets;
   `json`: every frame and payload.
+- `mail/imap`: the mail desk's client, which reads a mirrored mailbox's new
+  mail and marks it read, and the demo's mail desk, which files mail; `mail`:
+  a mail composed, and read back into its subject, sender and first
+  paragraph.
 - `tui` and `term`: the terminal client's screen and keys;
   `unicode/segment`: the line editor's grapheme and word boundaries and the
   text's width; `unicode/names`: shortcodes resolved by character names.
@@ -49,23 +55,23 @@ Run from the repository's root with the words of `main.args`, as the check of Re
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 33 faces on its `packages` line, each linked here to its reference: [`bytes`](https://heroes-lang.org/rebel/bytes/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`http`](https://heroes-lang.org/rebel/http/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`io`](https://heroes-lang.org/rebel/io/), [`jose`](https://heroes-lang.org/rebel/jose/), [`json`](https://heroes-lang.org/rebel/json/), [`math`](https://heroes-lang.org/rebel/math/), [`mqtt`](https://heroes-lang.org/rebel/mqtt/), [`nats`](https://heroes-lang.org/rebel/nats/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`poll`](https://heroes-lang.org/rebel/poll/), [`sql`](https://heroes-lang.org/rebel/sql/), [`sql/sqlite`](https://heroes-lang.org/rebel/sql/sqlite/), [`strings`](https://heroes-lang.org/rebel/strings/), [`term`](https://heroes-lang.org/rebel/term/), [`threads`](https://heroes-lang.org/rebel/threads/), [`time`](https://heroes-lang.org/rebel/time/), [`tui`](https://heroes-lang.org/rebel/tui/), [`unicode`](https://heroes-lang.org/rebel/unicode/), [`unicode/names`](https://heroes-lang.org/rebel/unicode/names/), [`unicode/segment`](https://heroes-lang.org/rebel/unicode/segment/), [`url`](https://heroes-lang.org/rebel/url/), [`uuid`](https://heroes-lang.org/rebel/uuid/), [`web`](https://heroes-lang.org/rebel/web/), [`websocket`](https://heroes-lang.org/rebel/websocket/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 35 faces on its `packages` line, each linked here to its reference: [`bytes`](https://heroes-lang.org/rebel/bytes/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`http`](https://heroes-lang.org/rebel/http/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`io`](https://heroes-lang.org/rebel/io/), [`jose`](https://heroes-lang.org/rebel/jose/), [`json`](https://heroes-lang.org/rebel/json/), [`mail`](https://heroes-lang.org/rebel/mail/), [`mail/imap`](https://heroes-lang.org/rebel/mail/imap/), [`math`](https://heroes-lang.org/rebel/math/), [`mqtt`](https://heroes-lang.org/rebel/mqtt/), [`nats`](https://heroes-lang.org/rebel/nats/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`poll`](https://heroes-lang.org/rebel/poll/), [`sql`](https://heroes-lang.org/rebel/sql/), [`sql/sqlite`](https://heroes-lang.org/rebel/sql/sqlite/), [`strings`](https://heroes-lang.org/rebel/strings/), [`term`](https://heroes-lang.org/rebel/term/), [`threads`](https://heroes-lang.org/rebel/threads/), [`time`](https://heroes-lang.org/rebel/time/), [`tui`](https://heroes-lang.org/rebel/tui/), [`unicode`](https://heroes-lang.org/rebel/unicode/), [`unicode/names`](https://heroes-lang.org/rebel/unicode/names/), [`unicode/segment`](https://heroes-lang.org/rebel/unicode/segment/), [`url`](https://heroes-lang.org/rebel/url/), [`uuid`](https://heroes-lang.org/rebel/uuid/), [`web`](https://heroes-lang.org/rebel/web/), [`websocket`](https://heroes-lang.org/rebel/websocket/).
 
 ## Its folders
 
-10 folders, 40 files and 8,452 lines, this page aside; of them 37 modules, `.hero` files, of 8,283 lines.
+10 folders, 50 files and 11,092 lines, this page aside; of them 47 modules, `.hero` files, of 10,901 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 4 | 359 | 1 | 190 |
+| `./` | 4 | 447 | 1 | 256 |
 | `auth/` | 2 | 231 | 2 | 231 |
-| `bridge/` | 2 | 495 | 2 | 495 |
-| `client/` | 8 | 1,988 | 8 | 1,988 |
-| `core/` | 3 | 488 | 3 | 488 |
-| `demo/` | 4 | 616 | 4 | 616 |
+| `bridge/` | 4 | 1,024 | 4 | 1,024 |
+| `client/` | 8 | 1,998 | 8 | 1,998 |
+| `core/` | 3 | 492 | 3 | 492 |
+| `demo/` | 4 | 716 | 4 | 716 |
 | `protocol/` | 3 | 551 | 3 | 551 |
-| `server/` | 8 | 2,112 | 8 | 2,112 |
-| `standins/` | 5 | 1,239 | 5 | 1,239 |
+| `server/` | 9 | 2,281 | 9 | 2,281 |
+| `standins/` | 12 | 2,979 | 12 | 2,979 |
 | `store/` | 1 | 373 | 1 | 373 |
 
 ---

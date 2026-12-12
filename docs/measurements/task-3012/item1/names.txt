@@ -1,0 +1,5 @@
+t3012-1-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held
+t3012-1-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room
+t3012-1-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run
+t3012-1-a-jump-onto-mains-save-where-a-helper-abandoned-a-coroutine-is-refused-as-another-threads
+t3012-1-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back

@@ -1,0 +1,146 @@
+# A mail read into one line of the room its mailbox is mirrored to: its
+# subject and the first paragraph of its plain text, each run of white space
+# one space, cut to what a message holds (`model.MOST_TEXT_BYTES`). Its
+# author is the local part of its sender's address where that is a user's
+# name, else `mail`, and the screens show it `author@mail`: a sender's
+# address is checked by nobody, and the mark keeps a mail from passing for a
+# person of the chat. The desk that reads the mail is `mailroom`.
+
+use <rebel>/bytes
+use <rebel>/mail
+use <rebel>/strings
+
+use bridge/places
+use core/model
+
+# The most bytes of a mail fetched whole; a larger one gives its header
+# alone.
+constant MOST_MAIL_BYTES: i64
+    262_144
+
+# The message a mail of `size` bytes brings to `room`: from its whole bytes,
+# or its header alone where it is past `MOST_MAIL_BYTES`.
+#
+# - `data`: the mail's bytes, or its header's.
+# - `room`: the room.
+# - `size`: the mail's size.
+function inbound_of(data: [u8], room: str, size: i64) -> places.Inbound
+    m = mail.decode_message(data)
+    subject = one_line(mail.decoded_value_of(m, "Subject").default(""), most: model.MOST_TEXT_BYTES)
+
+    shown = if subject == ""
+        "(no subject)"
+    else
+        subject
+
+    said = if size > MOST_MAIL_BYTES
+        f"(a mail of {size} bytes, past the {MOST_MAIL_BYTES} the chat reads)"
+    else
+        excerpt_of(m)
+
+    text = if said == ""
+        shown
+    else
+        shown + ": " + said
+
+    return places.Inbound(
+        room: room,
+        author: author_of(m),
+        origin: .mail,
+        text: one_line(text, most: model.MOST_TEXT_BYTES)
+    )
+
+# The author a mail gives: the local part of its first sender's address
+# where that is a user's name, else `mail`.
+#
+# - `m`: the mail.
+function author_of(m: mail.Message) -> str
+    match mail.addresses_of(m, "From")
+        .ok found =>
+            if found.len() > 0 && !model.check_user(found[0].local).is_err()
+                return found[0].local
+        .err _ => _ = 0
+
+    return model.origin_name(.mail)
+
+# The first paragraph of a mail's plain text, its lines joined; "" where it
+# has none.
+#
+# - `m`: the mail.
+function excerpt_of(m: mail.Message) -> str
+    part = match mail.body_of(m, preferring: ["plain"])
+        .ok p  => p
+        .err _ => return ""
+
+    text = match mail.text_of(part)
+        .ok t  => t
+        .err _ => return ""
+
+    kept: [str] @= []
+    size @= 0
+
+    for line in strings.lines(text)
+        trimmed = strings.trim(line)
+
+        if trimmed == ""
+            if kept.len() > 0
+                break
+        else
+            kept @ kept.push(trimmed)
+            size @ size + trimmed.len() + 1
+
+            if size > model.MOST_TEXT_BYTES
+                break
+
+    return kept.join(" ")
+
+# `text` as one line of at most `most` bytes: each run of white space and
+# control characters one space, the ends trimmed, and a text past `most` cut
+# at a character's end, an ellipsis after it.
+#
+# - `text`: the text.
+# - `most`: the most bytes, 4 or more.
+function one_line(text: str, most: i64) -> str
+    pieces: [str] @= []
+    size @= 0
+    spaced @= false
+
+    for c in text.chars()
+        if c.len() == 1 && (c[0] <= ' ' || c[0] == 127)
+            spaced @ size > 0
+        else
+            piece = if spaced
+                " " + c
+            else
+                c
+            spaced @ false
+            pieces @ pieces.push(piece)
+            size @ size + piece.len()
+
+            if size > most
+                break
+
+    if size <= most
+        return pieces.join("")
+
+    while size + 3 > most
+        size @ size - pieces[pieces.len() - 1].len()
+        pieces @ pieces.slice(from: 0, to: pieces.len() - 1)
+
+    return strings.trim(pieces.join("")) + "…"
+
+test "inbound_of: the subject and first paragraph, the sender's name, and a mail past the bound"
+    data = "From: Dana <dana@example.org>\r\nSubject: Printer on floor 2\r\n\r\nIt jams\r\non every page.\r\n\r\nThanks, Dana\r\n"
+    m = inbound_of(bytes.from_text(data), room: "support", size: data.len())
+    assert m.author == "dana" && m.origin == .mail && m.room == "support"
+    assert m.text == "Printer on floor 2: It jams on every page."
+    odd = inbound_of(bytes.from_text("From: Big Boss <Boss@example.org>\r\n\r\nhi\r\n"), room: "support", size: 40)
+    assert odd.author == "mail" && odd.text == "(no subject): hi"
+    big = inbound_of(bytes.from_text("Subject: logs\r\n\r\n"), room: "support", size: 300_000)
+    assert big.text == "logs: (a mail of 300000 bytes, past the 262144 the chat reads)"
+
+test "one_line: runs of white space, the ends, and a cut at a character's end"
+    assert one_line("  a\tb \r\n c  ", most: 100) == "a b c"
+    assert one_line("abcdef", most: 6) == "abcdef"
+    assert one_line("abcdefg", most: 6) == "abc…"
+    assert one_line("aé日本", most: 7) == "aé…"

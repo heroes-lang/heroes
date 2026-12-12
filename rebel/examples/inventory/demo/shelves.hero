@@ -1,0 +1,106 @@
+# The demo's shelf labels: the labels of one shop's shelves written as
+# `inventory labels` writes them, each label's bars printed as a label
+# printer prints them and read back across their middle by the till's
+# scanner (`demo/scanner`), the till selling one unit of what it read, so
+# the sale's SKU is the one the bars hold. Last, a copy of a label scuffed
+# across one bar is refused by the scanner rather than misread.
+
+use <rebel>/barcode
+use <rebel>/image
+
+use demo/day
+use demo/scanner
+use exports/labels
+use model/requests
+use service/ledger
+use store/store
+
+# The shop whose shelves are labelled.
+constant SHOP: str
+    "SHOP-S"
+
+# The minute of the day, after eight, of the till's first sale.
+constant FIRST_SALE: i64
+    620
+
+# The bars of `l` printed as a label printer prints them: `labels.DOTS`
+# dots a module, black on white, the quiet zone included.
+#
+# - `l`: the label.
+#
+# Fails as `barcode.to_image` fails.
+function printed(l: labels.Label) -> image.Image?
+    options @= barcode.default_image_options()
+    options.scale @ labels.DOTS
+    return barcode.to_image(l.symbol, options: options)
+
+# What became of a sale at the till, as the transcript says it.
+#
+# - `sku`: what it sold.
+# - `outcome`: what the ledger answered.
+function told(sku: str, outcome: ledger.Outcome) -> str
+    return match outcome
+        .applied x => f"movement {x.seq}: sale of {x.movement.quantity} {sku} at {SHOP}, value {ledger.signed_amount(x.movement.value_cents)}"
+        .refused x   => "refused: " + x.reason
+        .confirmed x => x.note
+
+# The shop's labels written into `folder`'s `labels/`, each scanned and
+# sold once, and a scuffed copy of the first refused.
+#
+# - `s`: the store, open.
+# - `folder`: the work folder.
+#
+# Fails as the store, the labels, the files or the scanner fail.
+function labelled_and_scanned(@s: store.Store, folder: str) -> ()?
+    print(f"== shelf labels for {SHOP}, printed and scanned at its till")
+    made = labels.labels_of(store.snapshot(@s)?, location: SHOP)?
+    names = labels.write_labels(made, folder: folder + "/labels")?
+    print(f"labels: {names.len()} written, " + names.join(" and "))
+    minute @= FIRST_SALE
+
+    for l in made
+        img = printed(l)?
+        read = scanner.read_row(img, y: img.height / 2)?
+        print(
+            f"  {l.sku}.svg: {l.product}, {l.variant_label}, {l.price}; {l.symbol.rows[0].len()} modules of Code 128, scanned as {read}"
+        )
+        own_price: i64? = fail(code: "not_found", msg: "the variant's own price")
+        sale: requests.Request = .sale(
+            sku: read,
+            location: SHOP,
+            quantity: 1,
+            unit_price_cents: own_price,
+            reference: ""
+        )
+        print(
+            "  the till sells one: " + told(sku: read, outcome: ledger.submit(@s, r: sale, at: day.at_minute(minute), actor: "demo")?)
+        )
+        minute @ minute + 5
+
+    if made.len() == 0
+        return ok()
+
+    # One bar widened by a module into the space after it, across the whole
+    # label: the 13th run is a bar of the symbol's second data character.
+    first = made[0]
+    img @= printed(first)?
+    runs = scanner.runs_of(img, y: img.height / 2)
+    x: i64 @= first.symbol.quiet.left * labels.DOTS
+
+    for r in runs.slice(from: 0, to: 13)
+        x @ x + r
+
+    image.fill_rect(
+        @img,
+        x: x,
+        y: 0,
+        width: labels.DOTS,
+        height: img.height,
+        color: image.Color(r: 0, g: 0, b: 0, a: 255)
+    )
+
+    match scanner.read_row(img, y: img.height / 2)
+        .ok read => print(f"  a scuffed copy of {first.sku}.svg misread as {read}")
+        .err e   => print(f"  a scuffed copy of {first.sku}.svg: the scanner refuses it, {e.msg}")
+
+    return ok()

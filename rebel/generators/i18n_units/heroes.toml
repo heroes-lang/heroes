@@ -4,3 +4,6 @@ packages = ["archive", "bytes", "crypto", "fs", "json", "strings", "unicode"]
 
 [dependencies.tablekit]
 path = "../tablekit"
+
+[dependencies.cldrkit]
+path = "../cldrkit"

@@ -1,0 +1,136 @@
+# The IMAP stand-in's connections and its account's name and password: a
+# connection's state, what it has sent and not yet had acted on, and the
+# answers every command shares, `BAD` and `NO` counted as refusals so the
+# stand-in's summary says how many it made. The commands are
+# `imap_commands` and `imap_uid`; the loop that serves them is
+# `imap_server`.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/io
+use <rebel>/poll
+
+use standins/imap_boxes
+
+## The account
+
+# The user the account is logged in as.
+constant USER: str
+    "support"
+
+# The account's password.
+constant PASSWORD: str
+    "harbour desk"
+
+# The mailbox the chat mirrors.
+constant INBOX: str
+    "INBOX"
+
+# What the server says it can do: IMAP4rev2 alone.
+constant CAPABILITIES: str
+    "IMAP4rev2"
+
+## Connections
+
+# A connection's state before a login.
+constant NOT_AUTHENTICATED: i64
+    0
+
+# A connection's state once logged in, no mailbox selected.
+constant AUTHENTICATED: i64
+    1
+
+# A connection's state with a mailbox selected.
+constant SELECTED: i64
+    2
+
+# One connection.
+record Peer
+    # Its key in the poll set.
+    key: i64
+    # Its stream, the server's to close.
+    stream: io.Stream
+    # Bytes read and not yet acted on.
+    held: [u8]
+    # How many literals of the command being read have had their `+`.
+    continued: i64
+    # Its state: `NOT_AUTHENTICATED`, `AUTHENTICATED` or `SELECTED`.
+    state: i64
+    # The index of the mailbox selected, -1 for none.
+    selected: i64
+    # Whether its ENABLE has named IMAP4rev2.
+    enabled: bool
+    # Whether it is still connected.
+    open: bool
+
+# The server's connections, its account, and what it has carried: counts
+# that do not depend on how often a client polls, so its summary is the same
+# on every run.
+record Server
+    # Every connection, in the order accepted; a closed one stays with
+    # `open` false.
+    peers: [Peer]
+    # The account.
+    account: imap_boxes.Account
+    # Messages APPEND filed.
+    filed: i64
+    # Commands answered `NO` or `BAD`.
+    refused: i64
+    # Messages whose body a FETCH answered.
+    fetched: i64
+    # Messages whose flags a STORE changed.
+    marked: i64
+
+# Writes `data` to peer `i`, and answers whether it was written.
+#
+# - `peer`: the connection.
+# - `data`: the bytes.
+function send(peer: Peer lent, data: [u8]) -> bool
+    return !io.write(peer.stream, data: data).is_err()
+
+# Writes `text` to the peer, as `send` writes bytes.
+#
+# - `peer`: the connection.
+# - `text`: the protocol's text, its line ends included.
+function say(peer: Peer lent, text: str) -> bool
+    return send(peer, data: bytes.from_text(text))
+
+# Closes the connection of peer `i` and takes it out of the poll set.
+#
+# - `s`: the server.
+# - `set`: the poll set.
+# - `i`: the peer's index.
+function drop_peer(@s: Server, set: poll.Set, i: i64)
+    if !s.peers[i].open
+        return
+
+    # A connection ends here whatever its socket answers.
+    errors.ignore(poll.remove(set, key: s.peers[i].key))
+    errors.ignore(io.close(@s.peers[i].stream))
+    s.peers[i].open @ false
+
+# Answers `BAD` with `why` to the command tagged `tag`, or untagged where
+# no tag could be read.
+#
+# - `s`: the server.
+# - `i`: the peer's index.
+# - `tag`: the tag, "" for none.
+# - `why`: the words.
+function bad(@s: Server, i: i64, tag: str, why: str)
+    head = if tag == ""
+        "*"
+    else
+        tag
+
+    _ = say(s.peers[i], text: f"{head} BAD {why}\r\n")
+    s.refused @ s.refused + 1
+
+# Answers `NO` with `text` to the command tagged `tag`.
+#
+# - `s`: the server.
+# - `i`: the peer's index.
+# - `tag`: the tag.
+# - `text`: the response code, where there is one, and the words.
+function no(@s: Server, i: i64, tag: str, text: str)
+    _ = say(s.peers[i], text: f"{tag} NO {text}\r\n")
+    s.refused @ s.refused + 1

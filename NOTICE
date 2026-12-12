@@ -120,6 +120,53 @@ Third-party material Rebel carries, each file with its notice at its head:
       terms as the HTML Standard above; the statement and the BSD 3-Clause
       License's text travel at the head of each file.
 
+  rebel/library/0.1.0/files/json/schema/internal/idna_tables.hero
+  rebel/library/0.1.0/files/unicode/internal/case_tables.hero
+  rebel/library/0.1.0/files/unicode/internal/category_table.hero
+  rebel/library/0.1.0/files/unicode/internal/fold_tables.hero
+  rebel/library/0.1.0/files/unicode/internal/property_tables.hero
+  rebel/library/0.1.0/files/unicode/names/internal/name_table.hero
+  rebel/library/0.1.0/files/unicode/names/internal/property_tables.hero
+  rebel/library/0.1.0/files/unicode/normalize/internal/normalization_cases.hero
+  rebel/library/0.1.0/files/unicode/normalize/internal/tables.hero
+  rebel/library/0.1.0/files/unicode/segment/internal/grapheme_cases.hero
+  rebel/library/0.1.0/files/unicode/segment/internal/line_cases.hero
+  rebel/library/0.1.0/files/unicode/segment/internal/line_cases_more.hero
+  rebel/library/0.1.0/files/unicode/segment/internal/sentence_cases.hero
+  rebel/library/0.1.0/files/unicode/segment/internal/tables.hero
+  rebel/library/0.1.0/files/unicode/segment/internal/word_cases.hero
+  rebel/library/0.1.0/files/url/idna/internal/conformance_cases.hero
+  rebel/library/0.1.0/files/url/idna/internal/mapping_table.hero
+  rebel/library/0.1.0/files/url/idna/internal/property_table.hero
+      Tables and conformance cases made from the data files of Unicode
+      17.0.0 (https://www.unicode.org/Public/17.0.0/): the Unicode Character
+      Database and the IDNA data of UTS #46. Unicode's terms of use put every
+      Unicode data file under the Unicode License V3; its copyright and
+      permission notice, Copyright © 1991-2026 Unicode, Inc., as
+      https://www.unicode.org/license.txt served it on 2026-12-12, travels at
+      the head of each file.
+
+  rebel/library/0.1.0/files/i18n/collate/internal/collate_tables.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/letters_table.hero
+      Tables made from CLDR 49's core data, `cldr-common-49.zip` of
+      https://unicode.org/Public/cldr/49/. Copyright © 2001–2026 Unicode,
+      Inc.; the zip's `LICENSE`, the Unicode License V3 with the terms of
+      UTS #35, travels at the head of each file.
+
+  rebel/library/0.1.0/files/i18n/dates/internal/date_tables.hero
+  rebel/library/0.1.0/files/i18n/dates/internal/unit_tables.hero
+  rebel/library/0.1.0/files/i18n/internal/keyword_tables.hero
+  rebel/library/0.1.0/files/i18n/internal/locale_tables.hero
+  rebel/library/0.1.0/files/i18n/internal/plural_tables.hero
+  rebel/library/0.1.0/files/i18n/locales/internal/locale_data.hero
+  rebel/library/0.1.0/files/i18n/names/internal/name_tables.hero
+  rebel/library/0.1.0/files/i18n/numbers/internal/number_tables.hero
+      Tables made from CLDR 49's JSON, `cldr-49.0.0-json-full.zip` of the
+      release 49.0.0 of https://github.com/unicode-org/cldr-json.
+      Copyright © 2015-2024 and © 2001–2026 Unicode, Inc.; the zip's own
+      `LICENSE` and the one each of its packages holds, both the Unicode
+      License V3, travel at the head of each file.
+
   rebel/library/0.1.0/files/barcode/internal/samples.hero
   rebel/library/0.1.0/files/chart/internal/samples.hero
   rebel/library/0.1.0/files/font/internal/samples.hero

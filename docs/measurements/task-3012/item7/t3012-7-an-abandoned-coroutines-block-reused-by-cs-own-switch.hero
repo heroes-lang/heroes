@@ -1,0 +1,75 @@
+# Task 3012, item 7: an abandoned coroutine's `malloc`'d block reused by C's
+# own switch. Each round a coroutine on a fresh 256 KiB block is entered and
+# abandoned (mode 0: it switches back at once; mode 1: from inside a
+# callback, which stays suspended), its block freed; then a new coroutine is
+# made by C on a block of the same size, often the same address, and run to
+# its end: a callback 2,000 calls deep, then a callback C's `longjmp` leaves.
+# Mode 1 runs 200 rounds, under the 255 suspended callbacks the room holds
+# (case 2913). A control first: the new coroutine alone.
+extern "t3012-reused.h"
+    function rb_abandon(mode: i64, cb: (function(i64) -> i64)) -> i64
+    function rb_again(cb: (function(i64) -> i64), n: i64) -> i64
+    function rb_leave() -> i64
+    function rb_same() -> i64
+    function rb_live() -> i64
+    function uw_throw()
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function work(n: i64) -> i64
+    if n == -1
+        return rb_leave()
+    kept = f"work {n}, a string the callback's frame holds"
+
+    if n >= 1000000
+        uw_throw()
+    return deep(n: 2000) + kept.len() - kept.len()
+
+function rounds(mode: i64, count: i64) -> i64
+    right: i64 @= 0
+
+    for round in range(from: 0, to: count)
+        a = rb_abandon(mode: mode, cb: work)
+
+        if a == 0 && rb_again(cb: work, n: round) == 20001
+            right @ right + 1
+
+    return right
+
+# The control: the same new coroutine each round, with no coroutine abandoned
+# before it, so what its own run leaves live is told apart.
+function control(count: i64) -> i64
+    right: i64 @= 0
+
+    for round in range(from: 0, to: count)
+        if rb_again(cb: work, n: round) == 20001
+            right @ right + 1
+
+    return right
+
+function main()
+    first = rb_live()
+    print(
+        "control, no coroutine abandoned before: 1000 rounds, right ",
+        control(count: 1000),
+        ", blocks still live: ",
+        rb_live() - first
+    )
+    before = rb_live()
+    print(
+        "mode 0, abandoned at once: 1000 rounds, right ",
+        rounds(mode: 0, count: 1000),
+        ", blocks still live: ",
+        rb_live() - before
+    )
+    again = rb_live()
+    print(
+        "mode 1, abandoned inside a callback: 200 rounds, right ",
+        rounds(mode: 1, count: 200),
+        ", blocks still live: ",
+        rb_live() - again
+    )
+    print("the block handed back at its own address: ", rb_same(), " of 3400 blocks, the block before it freed")

@@ -1,0 +1,302 @@
+# The IMAP stand-in's commands with a mailbox selected, by UID (RFC 9051,
+# section 6.4.9): SEARCH with ALL, SEEN and UNSEEN answered by ESEARCH; FETCH
+# of a message's UID, flags, size and body sections, BODY setting `\Seen`
+# where BODY.PEEK does not; STORE of the flags a client may set. A search
+# key, a fetch item or a flag it does not serve is refused `BAD`, a charset
+# other than UTF-8 and US-ASCII `NO [BADCHARSET]`.
+
+use <rebel>/bytes
+use <rebel>/strings
+
+use standins/imap_boxes
+use standins/imap_peers
+use standins/imap_words
+
+# UID SEARCH, UID FETCH and UID STORE.
+function on_uid(@s: imap_peers.Server, i: i64, c: imap_words.Command)
+    if c.args.len() == 0
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "UID takes SEARCH, FETCH or STORE")
+        return
+
+    sub = match c.args[0]
+        .word w                    => strings.to_upper_ascii(w.text)
+        .string _ | .open | .close => ""
+
+    rest = c.args.slice(from: 1, to: c.args.len())
+
+    match sub
+        "SEARCH" => uid_search(@s, i: i, tag: c.tag, given: rest)
+        "FETCH"  => uid_fetch(@s, i: i, tag: c.tag, given: rest)
+        "STORE"  => uid_store(@s, i: i, tag: c.tag, given: rest)
+        _        => imap_peers.bad(@s, i: i, tag: c.tag, why: "UID takes SEARCH, FETCH or STORE here")
+
+# The words of `given`, each upper case; none where one is not a word.
+function words_of(given: [imap_words.Token]) -> [str]?
+    out: [str] @= []
+
+    for t in given
+        match t
+            .word w => out @ out.push(strings.to_upper_ascii(w.text))
+            .string _ | .open | .close => return fail(
+                code: "invalid",
+                msg: "a word where a string or a parenthesis stands"
+            )
+
+    return ok(out)
+
+# UID SEARCH with ALL, SEEN and UNSEEN, each of which must hold, after a
+# CHARSET of UTF-8 or US-ASCII; answered by ESEARCH (RFC 9051, section
+# 7.3.4), ALL left out where nothing is found.
+function uid_search(@s: imap_peers.Server, i: i64, tag: str, given: [imap_words.Token])
+    words = match words_of(given)
+        .ok w => w
+        .err _ =>
+            imap_peers.bad(@s, i: i, tag: tag, why: "a search key this stand-in does not serve")
+            return
+
+    asked @= words
+
+    if asked.len() >= 2 && asked[0] == "CHARSET"
+        if asked[1] != "UTF-8" && asked[1] != "US-ASCII"
+            imap_peers.no(@s, i: i, tag: tag, text: "[BADCHARSET (UTF-8 US-ASCII)] the charset is unknown")
+            return
+        asked @ asked.slice(from: 2, to: asked.len())
+
+    if asked.len() == 0
+        imap_peers.bad(@s, i: i, tag: tag, why: "SEARCH takes at least one key")
+        return
+
+    b = s.account.boxes[s.peers[i].selected]
+    found @= imap_boxes.uids_where(b, seen: false, every: true)
+
+    for k in asked
+        if k != "ALL" && k != "SEEN" && k != "UNSEEN"
+            imap_peers.bad(@s, i: i, tag: tag, why: f"{k} is no search key this stand-in serves")
+            return
+
+        kept: [i64] @= []
+        holding = imap_boxes.uids_where(b, seen: k == "SEEN", every: k == "ALL")
+
+        for u in found
+            if imap_boxes.has_number(holding, n: u)
+                kept @ kept.push(u)
+
+        found @ kept
+
+    listing = if found.len() > 0
+        " ALL " + imap_boxes.set_text(found)
+    else
+        ""
+
+    _ = imap_peers.say(s.peers[i], text: f"* ESEARCH (TAG \"{tag}\") UID{listing}\r\n{tag} OK SEARCH completed\r\n")
+
+# The UIDs of the selected mailbox `text` names as a set, in the mailbox's
+# order.
+function uids_named(s: imap_peers.Server lent, i: i64, text: str) -> [i64]?
+    b = s.account.boxes[s.peers[i].selected]
+    named = imap_words.sequence_of(text, largest: imap_boxes.largest_uid(b))?
+    out: [i64] @= []
+
+    for m in b.mails
+        if imap_boxes.has_number(named, n: m.uid)
+            out @ out.push(m.uid)
+
+    return ok(out)
+
+# UID FETCH of UID, FLAGS, RFC822.SIZE and the sections `[]`, `[HEADER]` and
+# `[TEXT]`, by BODY or BODY.PEEK; BODY sets `\Seen` and says the flags it
+# leaves (RFC 9051, section 6.4.5).
+function uid_fetch(@s: imap_peers.Server, i: i64, tag: str, given: [imap_words.Token])
+    if given.len() < 2
+        imap_peers.bad(@s, i: i, tag: tag, why: "UID FETCH takes a set and its items")
+        return
+
+    listed = given.len() > 2 && given[1] == .open && given[given.len() - 1] == .close
+
+    if given.len() > 2 && !listed
+        imap_peers.bad(@s, i: i, tag: tag, why: "UID FETCH's items are one, or a list in parentheses")
+        return
+
+    set_words = words_of([given[0]])
+
+    items = if listed
+        words_of(given.slice(from: 2, to: given.len() - 1))
+    else
+        words_of([given[1]])
+
+    if set_words.is_err() || items.is_err()
+        imap_peers.bad(@s, i: i, tag: tag, why: "UID FETCH takes a set and its items, each a word")
+        return
+
+    for item in items.must()
+        if !imap_boxes.has_text(fetch_items(), text: item)
+            imap_peers.bad(@s, i: i, tag: tag, why: f"{item} is no fetch item this stand-in serves")
+            return
+
+    uids = match uids_named(s, i: i, text: set_words.must()[0])
+        .ok u => u
+        .err e =>
+            imap_peers.bad(@s, i: i, tag: tag, why: e.msg)
+            return
+
+    box = s.peers[i].selected
+
+    for u in uids
+        _ = imap_peers.send(s.peers[i], data: fetched(@s, box: box, uid: u, items: items.must()))
+
+    _ = imap_peers.say(s.peers[i], text: f"{tag} OK FETCH completed\r\n")
+
+# The fetch items `uid_fetch` serves, upper case.
+function fetch_items() -> [str]
+    return [
+        "UID"
+        "FLAGS"
+        "RFC822.SIZE"
+        "BODY[]"
+        "BODY.PEEK[]"
+        "BODY[HEADER]"
+        "BODY.PEEK[HEADER]"
+        "BODY[TEXT]"
+        "BODY.PEEK[TEXT]"
+    ]
+
+# The FETCH answer for the message `uid` of mailbox `box`, UID first, then
+# each item asked, a body's section as a literal.
+function fetched(@s: imap_peers.Server, box: i64, uid: i64, items: [str]) -> [u8]
+    seq = imap_boxes.seq_of(s.account.boxes[box], uid: uid)
+    at = seq - 1
+    out @= bytes.from_text(f"* {seq} FETCH (UID {uid}")
+    flags_asked = imap_boxes.has_text(items, text: "FLAGS")
+    bodied @= false
+
+    for item in items
+        if item == "UID"
+            continue
+
+        m = s.account.boxes[box].mails[at]
+        bytes.push_text(to: @out, s: " ")
+
+        if item == "FLAGS"
+            bytes.push_text(to: @out, s: "FLAGS " + imap_boxes.flag_list(m.flags))
+        else if item == "RFC822.SIZE"
+            bytes.push_text(to: @out, s: f"RFC822.SIZE {m.data.len()}")
+        else
+            section = strings.between(s: item, prefix: "[", suffix: "]").default("")
+
+            data = if section == "HEADER"
+                imap_boxes.header_of(m.data)
+            else if section == "TEXT"
+                m.data.slice(from: imap_boxes.header_of(m.data).len(), to: m.data.len())
+            else
+                m.data
+
+            bytes.push_text(to: @out, s: f"BODY[{section}] ")
+            bytes.push_all(to: @out, from: imap_boxes.literal_of(data))
+            bodied @ true
+
+            if !strings.has_prefix(s: item, prefix: "BODY.PEEK") && !imap_boxes.has_flag(m.flags, flag: "\\Seen")
+                flags = m.flags
+                s.account.boxes[box].mails[at].flags @ flags.push("\\Seen")
+
+                if !flags_asked
+                    bytes.push_text(
+                        to: @out,
+                        s: " FLAGS " + imap_boxes.flag_list(s.account.boxes[box].mails[at].flags)
+                    )
+
+    if bodied
+        s.fetched @ s.fetched + 1
+
+    bytes.push_text(to: @out, s: ")\r\n")
+    return out
+
+# UID STORE of `+FLAGS`, `-FLAGS` or `FLAGS`, `.SILENT` or not, the flags in
+# a list or one after another; each message answered with its flags unless
+# silent, its UID among them (RFC 9051, section 6.4.6).
+function uid_store(@s: imap_peers.Server, i: i64, tag: str, given: [imap_words.Token])
+    words = match words_of(given.filter(is_word))
+        .ok w => w
+        .err _ =>
+            imap_peers.bad(@s, i: i, tag: tag, why: "UID STORE takes a set, its change and flags")
+            return
+
+    listed = given.len() > 2 && given[2] == .open && given[given.len() - 1] == .close
+
+    if words.len() < 2 || given.len() > 2 && given[2] == .open && !listed || given[0] == .open || given[1] == .open
+        imap_peers.bad(@s, i: i, tag: tag, why: "UID STORE takes a set, its change and flags")
+        return
+
+    change = words[1]
+    silent = strings.has_suffix(s: change, suffix: ".SILENT")
+    how = strings.trim_suffix(s: change, suffix: ".SILENT")
+
+    if how != "+FLAGS" && how != "-FLAGS" && how != "FLAGS"
+        imap_peers.bad(@s, i: i, tag: tag, why: f"{change} is no change of flags")
+        return
+
+    flags = words_as_written(given.slice(from: 2, to: given.len()))
+
+    for f in flags
+        if !imap_boxes.is_settable(f)
+            imap_peers.bad(@s, i: i, tag: tag, why: f"{f} is no flag a client may set")
+            return
+
+    uids = match uids_named(s, i: i, text: words[0])
+        .ok u => u
+        .err e =>
+            imap_peers.bad(@s, i: i, tag: tag, why: e.msg)
+            return
+
+    box = s.peers[i].selected
+
+    for u in uids
+        at = imap_boxes.seq_of(s.account.boxes[box], uid: u) - 1
+        before = s.account.boxes[box].mails[at].flags
+        after = changed_flags(before: before, how: how, flags: flags)
+
+        if after != before
+            s.account.boxes[box].mails[at].flags @ after
+            s.marked @ s.marked + 1
+
+        if !silent
+            _ = imap_peers.say(s.peers[i], text: f"* {at + 1} FETCH (UID {u} FLAGS {imap_boxes.flag_list(after)})\r\n")
+
+    _ = imap_peers.say(s.peers[i], text: f"{tag} OK STORE completed\r\n")
+
+# Whether `t` is a word.
+function is_word(t: imap_words.Token) -> bool
+    return match t
+        .word _                    => true
+        .string _ | .open | .close => false
+
+# The words of `given` as written, parentheses passed over.
+function words_as_written(given: [imap_words.Token]) -> [str]
+    out: [str] @= []
+
+    for t in given
+        match t
+            .word w                    => out @ out.push(w.text)
+            .string _ | .open | .close => _ = 0
+
+    return out
+
+# The flags `before` leaves once `how` changes them by `flags`.
+function changed_flags(before: [str], how: str, flags: [str]) -> [str]
+    out: [str] @= []
+
+    if how != "FLAGS"
+        for f in before
+            if how == "+FLAGS" || !imap_boxes.has_flag(flags, flag: f)
+                out @ out.push(f)
+
+    if how != "-FLAGS"
+        for f in flags
+            if !imap_boxes.has_flag(out, flag: f)
+                out @ out.push(imap_boxes.kept_flag(f))
+
+    return out
+
+test "changed_flags: added once, taken away, and put in place of all"
+    assert changed_flags(before: ["\\Seen"], how: "+FLAGS", flags: ["\\seen", "\\Flagged"]) == ["\\Seen", "\\Flagged"]
+    assert changed_flags(before: ["\\Seen", "\\Draft"], how: "-FLAGS", flags: ["\\draft"]) == ["\\Seen"]
+    assert changed_flags(before: ["\\Seen"], how: "FLAGS", flags: ["\\Deleted"]) == ["\\Deleted"]
