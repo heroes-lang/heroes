@@ -1,0 +1,414 @@
+# The hub made known on the local network by multicast DNS (RFC 6762) and
+# DNS-based service discovery (RFC 6763), as a printer or a home
+# automation server makes itself known: an instance of `_iothub._tcp` on the
+# port of the hub's HTTP server, whose TXT record names the paths of the
+# feed, the event stream, the metrics and the registry, so a dashboard finds
+# a hub by browsing (`iothub find`) rather than by an address typed in.
+#
+# The responder answers the network's questions on a thread of its own,
+# since `mdns.serve` waits for them while the hub's loop waits in its poll
+# set: the thread publishes the service, its names probed for and announced
+# (about a second and a half), tells the hub the names it settled on, then
+# serves in slices of `SLICE_MS` until the hub finishes it or the program's
+# stop is asked, and says goodbye, which tells every cache on the network to
+# forget the hub at once. Where another host takes the name later, the
+# responder publishes the hub again under another and says so in the
+# journal of a hub that serves in a terminal.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/mdns
+use <rebel>/net
+use <rebel>/random
+use <rebel>/strings
+use <rebel>/time
+
+use config/settings
+
+# The code of an announcement that could not be made.
+constant FAILED: str
+    "failed"
+
+# The code of an announcement that would send every host that heard it to
+# the wrong machine.
+constant INVALID: str
+    "invalid"
+
+# The service type every hub is an instance of.
+constant TYPE: str
+    "_iothub._tcp"
+
+# How long one slice of serving waits before the thread looks for the hub's
+# word to finish, in milliseconds.
+constant SLICE_MS: i64
+    250
+
+# How long the hub waits to be told its service is published, in
+# milliseconds: a publication probes for a name for about a second and a
+# half, and tries 16 names at most.
+constant PUBLISH_WAIT_MS: i64
+    30_000
+
+# What the responder's thread tells the hub once it has published, or
+# could not.
+variant Told
+    # The service is published.
+    published
+        # As published, its names as they were settled on.
+        service: mdns.Service
+    # It could not be.
+    failed
+        # Why.
+        why: str
+
+# What the responder's thread is handed, whole.
+record Job
+    # The settings' announce section.
+    a: settings.AnnounceSettings
+    # Where the hub's HTTP server listens.
+    at: net.Address
+    # Whether the hub serves without a journal, as the demo's does.
+    quiet: bool
+    # Where the thread tells how the publication went.
+    told: (mailbox Told)
+    # Where the hub tells the thread to finish.
+    ending: (mailbox bool)
+
+# A hub announced: its responder's thread and the service as published. The
+# hub owes it a `finish`.
+record Announcer
+    # The responder's thread, which answers what it says of itself.
+    thread: (thread str)
+    # Where the hub tells the thread to finish.
+    ending: (mailbox bool)
+    # The service, as it was first published.
+    service: mdns.Service
+
+# An attribute of the TXT record whose value is `value`.
+#
+# - `key`: its key.
+# - `value`: its value, as text.
+function attribute(key: str, value: str) -> mdns.Attribute
+    return mdns.Attribute(key: key, value: ok(bytes.from_text(value)))
+
+# The addresses a hub listening on `host` announces: that one, where it
+# listens on one address, as the demo's hub does on `127.0.0.1`; none where
+# it listens on every one (`0.0.0.0` or `::`), so the responder gives those
+# of the interfaces it answers on.
+#
+# - `host`: the address the hub's HTTP server listens on.
+function addresses_of(host: net.Host) -> [net.Host]
+    if net.is_unspecified(host)
+        return []
+
+    return [host]
+
+# The service a hub announced as `a` says publishes: `_iothub._tcp` on the
+# port and address its HTTP server listens on, the TXT record naming its
+# version and the paths of its feed, event stream, metrics and registry.
+#
+# - `a`: the settings' announce section.
+# - `at`: where the hub's HTTP server listens.
+function service_of(a: settings.AnnounceSettings, at: net.Address) -> mdns.Service
+    s @= mdns.service(instance: a.instance, type: TYPE, port: at.port)
+    s.host @ a.host
+    s.addresses @ addresses_of(at.host)
+    s.attributes @ [
+        attribute(key: "txtvers", value: "1")
+        attribute(key: "feed", value: "/feed")
+        attribute(key: "events", value: "/events")
+        attribute(key: "metrics", value: "/metrics")
+        attribute(key: "devices", value: "/devices")
+    ]
+    return s
+
+# How `s` is named in a line: `"plant hub" on plant-hub.local. port 8088`.
+#
+# - `s`: the service.
+function shown(s: mdns.Service) -> str
+    return f"\"{s.instance}\" on {s.host} port {s.port}"
+
+# Tells the hub that the publication could not be made, and why.
+#
+# - `job`: the thread's job.
+# - `why`: the failure's message.
+function told_failed(job: Job, why: str)
+    errors.ignore(job.told.send(.failed(why: why)))
+    job.told.close()
+
+# The body of the responder's thread: the responder made on the interfaces
+# the settings name, the service published and told to the hub, then served
+# until the hub finishes it or the stop is asked, and the responder closed,
+# which says goodbye. Answers what it says of itself.
+#
+# - `job`: what it is handed.
+function run(job: Job) -> str
+    r @= match mdns.responder(job.a.interfaces)
+        .ok got => got
+        .err e =>
+            told_failed(job, why: e.msg)
+            return f"the announcement could not begin: {e.msg}"
+
+    first = match mdns.publish(@r, s: service_of(job.a, at: job.at))
+        .ok got => got
+        .err e =>
+            errors.ignore(mdns.close_responder(@r))
+            told_failed(job, why: e.msg)
+            return f"the announcement could not be published: {e.msg}"
+
+    errors.ignore(job.told.send(.published(service: first)))
+    job.told.close()
+    name @= shown(first)
+    ended @= "goodbye said"
+
+    while true
+        match mdns.serve(@r, wait: time.milliseconds(SLICE_MS))
+            .ok again =>
+                for s in again
+                    name @ shown(s)
+
+                    if !job.quiet
+                        print(f"iothub: another host took the name; announced again as {name}")
+            .err e =>
+                if e.code != mdns.STOPPED
+                    ended @ f"serving ended ({e.msg}), goodbye said"
+                break
+
+        match job.ending.receive(within_ms: 0)
+            .ok _ => break
+            .err e =>
+                if e.code != "timeout"
+                    break
+
+    match mdns.close_responder(@r)
+        .ok _  => _ = 0
+        .err e => ended @ f"closing failed: {e.msg}"
+
+    return f"the announcement as {name}: {ended}"
+
+# Whether the hub listening at `at` may be announced on the interfaces `a`
+# names: a hub on a loopback address is reached from its own machine alone,
+# so it is announced on loopback interfaces alone, never on the network,
+# where every host that heard it would be sent to its own machine.
+#
+# - `a`: the settings' announce section.
+# - `at`: where the hub's HTTP server listens.
+#
+# Fails `invalid` where a loopback hub would be announced beyond the
+# loopback, or on every interface, and as `net.interfaces` fails.
+function reachable(a: settings.AnnounceSettings, at: net.Address) -> ()?
+    if !net.is_loopback(at.host)
+        return ok()
+
+    listening = net.format_address(at)
+
+    if a.interfaces.len() == 0
+        return fail(
+            code: INVALID,
+            msg: f"the hub listens on {listening}, which this machine alone reaches, and would be announced on every interface; name the loopback in announce.interfaces, or listen on an address the network reaches"
+        )
+
+    for i in net.interfaces()?
+        for name in a.interfaces
+            if i.name == name && !i.loopback
+                return fail(
+                    code: INVALID,
+                    msg: f"the hub listens on {listening}, which this machine alone reaches, and would be announced on {name}; listen on an address the network reaches"
+                )
+
+    return ok()
+
+# Announces the hub on the local network as `a` says, on a thread of its
+# own, and waits until the service is published.
+#
+# - `a`: the settings' announce section.
+# - `at`: where the hub's HTTP server listens, the port the system chose.
+# - `quiet`: whether the hub serves without a journal.
+#
+# The caller owes it a `finish`. Fails `invalid` as `reachable` does, `limit`
+# where no thread can be started, and `failed` where the responder could not
+# be made on the interfaces named, the service could not be published, or
+# nothing was told in `PUBLISH_WAIT_MS`.
+function start(a: settings.AnnounceSettings, at: net.Address, quiet: bool) -> Announcer?
+    reachable(a, at: at)?
+    told: (mailbox Told) = mailbox()
+    ending: (mailbox bool) = mailbox()
+    t = spawn(run, Job(a: a, at: at, quiet: quiet, told: told, ending: ending))?
+
+    match told.receive(within_ms: PUBLISH_WAIT_MS)
+        .ok said =>
+            match said
+                .published p => return ok(Announcer(thread: t, ending: ending, service: p.service))
+                .failed f =>
+                    _ = t.wait()
+                    return fail(code: FAILED, msg: f.why)
+        .err e =>
+            # The thread ends at its next slice, its publication bounded.
+            errors.ignore(ending.send(true))
+            _ = t.wait()
+            return fail(code: FAILED, msg: f"the responder told nothing in {PUBLISH_WAIT_MS} ms ({e.code})")
+
+# Finishes the announcement: its thread told to say goodbye, and waited for.
+# Answers what the thread says of itself.
+#
+# - `a`: the announcement.
+function finish(@a: Announcer) -> str
+    errors.ignore(a.ending.send(true))
+    return a.thread.wait()
+
+## Finding
+
+# The hubs that answer on the local network in `wait`, as browsing found
+# each.
+#
+# - `wait`: how long to listen; the whole of it is waited, since nothing
+#   says when the last hub has answered.
+# - `interfaces`: the interfaces to ask on, by their names; none for every
+#   one that is up and carries multicast, the loopback aside.
+#
+# Fails as `mdns.browse` fails.
+function browse_hubs(wait: time.Duration, interfaces: [str]) -> [mdns.Service]?
+    return mdns.browse(TYPE, wait: wait, interfaces: interfaces)
+
+# Where a client reaches the hub `s`: the first IPv4 address heard for its
+# host, else the first IPv6 one that is not link-local (which is reached
+# only with the zone of an interface, and a record of an address holds
+# none), else its host's name without its last dot, which the system's
+# resolver asks by mDNS where it speaks it.
+#
+# - `s`: the hub, as browsing found it.
+function address_of(s: mdns.Service) -> str
+    for h in s.addresses
+        if net.is_v4(h)
+            return net.format_host(h)
+
+    for h in s.addresses
+        if !net.is_link_local(h)
+            return net.format_host(h)
+
+    if strings.has_suffix(s: s.host, suffix: ".")
+        return s.host.slice(from: 0, to: s.host.len() - 1)
+
+    return s.host
+
+# The URL of the path the attribute `key` of the hub `s` names, under
+# `scheme`: `ws://192.0.2.7:8088/feed`.
+#
+# - `s`: the hub, as browsing found it.
+# - `key`: `feed`, `events`, `metrics` or `devices`.
+# - `scheme`: `ws` or `http`.
+#
+# Fails `not_found` where its TXT record names no such path, `not_text`
+# where the value is no text, and `invalid` where it does not open with `/`.
+function url_of(s: mdns.Service, key: str, scheme: str) -> str?
+    path = bytes.to_text(mdns.attribute_of(s.attributes, key: key)?)?
+
+    if !strings.has_prefix(s: path, prefix: "/")
+        return fail(code: "invalid", msg: f"{s.instance}'s {key} is \"{path}\", no path")
+
+    return ok(f"{scheme}://{net.join_host_port(address_of(s), port: s.port)}{path}")
+
+# The line `iothub find` prints for the hub `s`.
+#
+# - `s`: the hub, as browsing found it.
+function line_of(s: mdns.Service) -> str
+    feed = url_of(s, key: "feed", scheme: "ws").default("none named")
+    events = url_of(s, key: "events", scheme: "http").default("none named")
+    metrics = url_of(s, key: "metrics", scheme: "http").default("none named")
+    return f"{s.instance}: feed {feed}, events {events}, metrics {metrics}"
+
+# The name of the machine's loopback interface where it carries multicast,
+# "" where none does (Linux makes its `lo` without): the demo and the tests
+# announce there alone, so nothing they send leaves the machine.
+function multicast_loopback() -> str
+    match net.interfaces()
+        .err _ => return ""
+        .ok found =>
+            for i in found
+                if i.loopback && i.multicast && i.up && i.index > 0
+                    return i.name
+
+    return ""
+
+## Tests
+
+# A hub found by browsing, at `addresses`, under the host `host`.
+#
+# - `host`: its host's name.
+# - `addresses`: the addresses heard.
+function found_at(host: str, addresses: [net.Host]) -> mdns.Service
+    s @= service_of(
+        settings.AnnounceSettings(instance: "plant hub", host: host, interfaces: []),
+        at: net.Address(host: net.unspecified_v4(), port: 8088)
+    )
+    s.addresses @ addresses
+    return s
+
+# The address `text` at port 8088.
+#
+# - `text`: an address, as `net.parse_host` reads one.
+function at_port(text: str) -> net.Address
+    return net.Address(host: net.parse_host(text).must(), port: 8088)
+
+test "service_of: the hub's type and port, its host as the settings give it, the address it listens on, and the paths its TXT record names"
+    a = settings.AnnounceSettings(instance: "plant hub", host: "", interfaces: ["en0"])
+    s = service_of(a, at: at_port("0.0.0.0"))
+    assert s.type == TYPE && s.instance == "plant hub" && s.port == 8088 && s.host == ""
+    assert s.addresses == []
+    assert service_of(a, at: at_port("::")).addresses == []
+    assert service_of(a, at: at_port("192.0.2.7")).addresses == [net.parse_host("192.0.2.7").must()]
+    assert mdns.attribute_of(s.attributes, key: "events").must() == bytes.from_text("/events")
+    assert !mdns.encode_attributes(s.attributes).is_err()
+
+test "reachable: a hub on the loopback announced on every interface is refused, one on every address is not"
+    every = settings.AnnounceSettings(instance: "plant hub", host: "", interfaces: [])
+
+    match reachable(every, at: at_port("127.0.0.1"))
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && strings.contains(s: e.msg, substr: "127.0.0.1:8088")
+
+    assert reachable(every, at: at_port("::1")).is_err()
+    assert !reachable(every, at: at_port("0.0.0.0")).is_err()
+    assert !reachable(every, at: at_port("192.0.2.7")).is_err()
+
+test "url_of, line_of: the first IPv4 address heard, an IPv6 one that is not link-local, the host's name where neither is, and a path not named"
+    local = net.parse_host("fe80::1").must()
+    v6 = net.parse_host("2001:db8::7").must()
+    v4 = net.parse_host("192.0.2.7").must()
+    heard = found_at("plant.local.", addresses: [local, v6, v4])
+    assert url_of(heard, key: "feed", scheme: "ws").must() == "ws://192.0.2.7:8088/feed"
+    assert url_of(found_at("plant.local.", addresses: [local, v6]), key: "feed", scheme: "ws").must() == "ws://[2001:db8::7]:8088/feed"
+    assert url_of(found_at("plant.local.", addresses: [local]), key: "events", scheme: "http").must() == "http://plant.local:8088/events"
+    assert url_of(heard, key: "logs", scheme: "http").is_err()
+    assert line_of(heard) == "plant hub: feed ws://192.0.2.7:8088/feed, events http://192.0.2.7:8088/events, metrics http://192.0.2.7:8088/metrics"
+
+# The hub's own announcement heard on the machine's loopback, so nothing
+# leaves the machine; skipped where the loopback carries no multicast.
+test "start, browse_hubs and finish: a hub announced on the loopback is found with its feed, and is gone once finished"
+    lo = multicast_loopback()
+
+    if lo == ""
+        print("skipped: no loopback interface carries multicast on this system")
+        return
+    suffix = random.secure_token_hex(count: 3).must()
+    a @= start(
+        settings.AnnounceSettings(
+            instance: "test hub " + suffix,
+            host: "iothub-" + suffix + ".local.",
+            interfaces: [lo]
+        ),
+        at: at_port("127.0.0.1"),
+        quiet: true
+    ).must()
+    assert a.service.instance == "test hub " + suffix
+    feeds: [str] @= []
+
+    for s in browse_hubs(wait: time.milliseconds(1_500), interfaces: [lo]).must()
+        if s.instance == a.service.instance
+            feeds @ feeds.push(url_of(s, key: "feed", scheme: "ws").must())
+
+    assert feeds == ["ws://127.0.0.1:8088/feed"]
+    assert strings.has_suffix(s: finish(@a), suffix: "goodbye said")
+
+    for s in browse_hubs(wait: time.milliseconds(1_000), interfaces: [lo]).must()
+        assert s.instance != a.service.instance

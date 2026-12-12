@@ -6,7 +6,10 @@
 # published as a JWK set, refresh tokens rotated with replay detection,
 # revocation and introspection. People of the organisation's LDAP directory
 # are imported every night and log in with their directory password; a
-# service account logs in by SCRAM-SHA-256 over HTTP to run the import.
+# service account logs in by SCRAM-SHA-256 over HTTP to run the import. And
+# people of a company sign in through its SAML identity provider, auth its
+# service provider: an answer whose XML signature does not hold for the
+# configured certificate is refused.
 #
 #     heroes build rebel/examples/auth/main.hero -o auth
 #     auth serve auth.toml          # serve, the configuration `core/settings` shows
@@ -15,8 +18,9 @@
 #     auth demo build/auth/demo     # the demonstration, its folder made and removed
 #
 # The demonstration runs every flow once on loopback, against stand-ins of a
-# mail server and a directory it carries, with a fixed clock and seeded
-# draws, and prints what each step asked and what came back.
+# mail server, a directory and a SAML identity provider it carries, with a
+# fixed clock and seeded draws, and prints what each step asked and what came
+# back.
 #
 # Rebel's packages, and what for:
 #
@@ -36,6 +40,11 @@
 #   writes the verification message and reads it back; `mail/smtp` submits it;
 #   `ldap` reads the directory and binds as a person to check a password;
 #   `scram` is the service account's client; `qr` draws the TOTP enrolment;
+# - `saml` makes auth a SAML service provider: it writes the authentication
+#   request and the metadata, and checks the answer the browser posts back;
+#   `xmldsig` checks that answer's signature against the configured
+#   certificate, and signs the identity provider stand-in's; `xml` writes the
+#   stand-in's answer and reads the request, which `compress` inflates;
 # - `random` and `uuid` make every identifier and token, `time` the clock and
 #   the import's cron schedule; `toml` reads the configuration; `json`, `fs`,
 #   `path`, `net`, `io`, `threads`, `os`, `url`, `strings`, `bytes`,

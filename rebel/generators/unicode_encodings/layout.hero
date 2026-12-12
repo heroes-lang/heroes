@@ -5,6 +5,7 @@
 # the bytes it brought, `FETCHED_SHA256`.
 
 use <rebel>/strings
+use <tablekit>/tablekit
 
 # The day the vendored files of `whatwg/` were read from
 # encoding.spec.whatwg.org, which serves the Encoding Standard's resources at
@@ -73,7 +74,9 @@ function generated_lines() -> [str]
         "# what it writes. What it read:"
     ]
 
-# A table module's whole text.
+# A table module's whole text: its header, which ends with the notice the
+# standard asks its data in source code to carry (defect 3275), then its
+# constants.
 #
 # - `intro`: the header's lines that say what the table is.
 # - `sources`: one line for each file the table was made from.
@@ -94,6 +97,11 @@ function module_text(intro: [str], sources: [str], constants: [str]) -> str
     for line in sources
         head @ head.push(line)
 
+    head @ head.push("#")
+
+    for line in tablekit.whatwg_notice(standard: "Encoding Standard", url: "https://encoding.spec.whatwg.org/")
+        head @ head.push(line)
+
     parts: [str] @= [head.join("\n")]
 
     for one in constants
@@ -103,14 +111,15 @@ function module_text(intro: [str], sources: [str], constants: [str]) -> str
 
 ## Tests
 
-test "module_text: the intro, the paragraph, the sources, and each constant apart"
+test "module_text: the intro, the paragraph, the sources, the standard's notice, and each constant apart"
     text = module_text(
         intro: ["# A table."],
         sources: ["# - `a.txt`"],
         constants: ["constant A: i64\n    1", "constant B: i64\n    2"]
     )
+    notice = tablekit.whatwg_notice(standard: "Encoding Standard", url: "https://encoding.spec.whatwg.org/")
     assert strings.has_prefix(s: text, prefix: "# A table.\n#\n# Generated, never edited by hand: the Heroes program\n")
     assert strings.has_suffix(
         s: text,
-        suffix: "what it writes. What it read:\n#\n# - `a.txt`\n\nconstant A: i64\n    1\n\nconstant B: i64\n    2\n"
+        suffix: "what it writes. What it read:\n#\n# - `a.txt`\n#\n" + notice.join("\n") + "\n\nconstant A: i64\n    1\n\nconstant B: i64\n    2\n"
     )

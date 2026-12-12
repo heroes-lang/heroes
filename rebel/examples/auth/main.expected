@@ -1,5 +1,5 @@
-auth: an identity server with OAuth 2.0, OpenID Connect, passkeys and TOTP, its own client and
-authenticator, and stand-ins for a mail server and a directory, all on loopback
+auth: an identity server with OAuth 2.0, OpenID Connect, SAML, passkeys and TOTP, its own client and
+authenticator, stand-ins for a mail server and a directory, all on loopback, and one for a SAML identity provider
 the server's clock stands at 2026-03-01T09:30:00Z, and every value it draws comes from a fixed seed
 keyring: skipped: Rebel's keyring reaches the system's one store and offers no in-memory or file backend, so the demo keeps its signing key in memory
 
@@ -99,7 +99,17 @@ the accounts, listed with the token: 200
     bruno: ldap, email_verified true, totp false, passkeys 0, disabled false
     carla: ldap, email_verified true, totp false, passkeys 0, disabled false
 
+== 7. signing in through the company's SAML identity provider
+the service provider's metadata: 200 application/samlmetadata+xml, its entity and consumer service under the issuer true
+GET /saml/login: 302 to https://sso.example.com/saml/sso, an authentication request of the server's entity and consumer service true, its RelayState in a cookie true
+the identity provider answers for dana: her assertion signed by http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256, its signature after the assertion's Issuer
+post the answer to /saml/acs: 200, dana, amr pwd
+post the same answer again: 400 invalid_request (the RelayState is not the one this browser's login was sent with)
+a new login, its uid changed to ana after the signature: 401 invalid_saml_response (the assertion's signature: the reference "#_0cc67b83c1c9531e007b": its digest does not match what it names)
+a new login, answered with another key: 401 invalid_saml_response (the assertion's signature: the signature's value does not hold for the key given)
+a new login, answered by the identity provider: 200, dana, amr pwd
+
 == what the stand-ins and the server saw
-server: 47 requests answered, 1 message submitted, 3 accounts in its data file
+server: 57 requests answered, 1 message submitted, 4 accounts in its data file
 directory stand-in: 3 binds accepted, 1 refused, 2 searches answered
 mail stand-in: 1 connection, 1 login, 0 refused, 1 message delivered

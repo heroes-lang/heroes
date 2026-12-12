@@ -9,7 +9,11 @@
 # repository at the commit `COMMIT`, which `SOURCE_URL` serves for ever,
 # fetched into any folder and held to `SOURCE_SHA256`. The standard is
 # © WHATWG (Apple, Google, Mozilla, Microsoft), under the Creative Commons
-# Attribution 4.0 International License. Run from the repository's root:
+# Attribution 4.0 International License, and the portions of it in source
+# code, as the table this program writes, under the BSD 3-Clause License
+# instead, as the standard's section Intellectual property rights says; the
+# table carries both at its head (`tablekit.whatwg_notice`, defect 3275). Run
+# from the repository's root:
 #
 #     heroes run rebel/generators/html_tables/main.hero -- write <source>
 #     heroes run rebel/generators/html_tables/main.hero -- check <source>
@@ -285,7 +289,7 @@ function read_tables(text: str) -> Tables?
 #
 # Fails as writing a literal fails.
 function module_text(tables: Tables lent) -> str?
-    head = [
+    head: [str] @= [
         "# Tables of the standard's tree construction, as its text gives them: the"
         "# doctypes that set quirks and limited-quirks mode (13.2.6.4.1), the SVG"
         "# attribute names written in mixed case (13.2.6.1) and the SVG element names"
@@ -299,7 +303,12 @@ function module_text(tables: Tables lent) -> str?
         "# and wrote this module whole; its `check` command says whether this module"
         "# is still what it writes. Every public and system identifier is compared"
         "# in any ASCII case."
+        "#"
     ]
+
+    for line in tablekit.whatwg_notice(standard: "HTML Standard", url: "https://html.spec.whatwg.org/")
+        head @ head.push(line)
+
     parts = [
         head.join("\n")
         tablekit.strings_constant(comment: ["# The public identifiers that set quirks mode, exactly."], name: "QUIRKS_PUBLIC", items: tables.quirks_public)?

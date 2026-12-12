@@ -1,0 +1,202 @@
+# The endpoints of a login through the company's SAML identity provider,
+# auth its service provider (`federation/broker`): `GET /saml/login` sends
+# the browser there with a new authentication request, `POST /saml/acs`
+# takes the response the browser posts back and opens a session for the
+# person it names, and `GET /saml/metadata` is the service provider's
+# metadata, which the identity provider's administrator loads.
+#
+# The RelayState a login travels with is a token drawn for it alone, and the
+# browser that began the login keeps it in a cookie too: a response posted
+# with another RelayState, or from a browser that began no login, is refused
+# before it is read, so nobody can sign a person in to an account of the
+# stranger's choosing (login CSRF). A person's first login makes their
+# account, `saml` its source and the provider's persistent name its key, its
+# address taken as proven since the company vouches for it; a later login
+# finds it by that name, whatever the attributes say now.
+
+use <rebel>/bytes
+use <rebel>/http
+use <rebel>/saml
+use <rebel>/strings
+use <rebel>/uuid
+use <rebel>/web
+
+use accounts/accounts
+use api/accounts_api
+use core/clock
+use core/ids
+use federation/broker
+use server/answers
+use server/state
+
+# The cookie that binds a login to the browser that began it.
+constant REQUEST_COOKIE: str
+    "auth_saml_login"
+
+# `GET /saml/login`: a 302 to the identity provider with a new request, the
+# login's RelayState in a cookie beside it.
+#
+# - `st`: the server, whose broker keeps the login.
+# - `r`: the request, its query's `return_to` where the browser goes after.
+#
+# Fails as `broker.begin` fails.
+function login(@st: state.State, _: web.Found, r: http.Request) -> http.Response?
+    if !st.saml.enabled
+        return ok(not_configured())
+    relay = ids.token(@st.rng, count: 32)
+    return_to = answers.field(answers.query(r), key: "return_to")
+    location = broker.begin(@st.saml, relay: relay, return_to: return_to, now: clock.now(st.clock))?
+    answer = http.respond_redirect(302, location: location)
+    return ok(request_cookie(answer, secure: is_secure(st), value: relay, seconds: broker.PENDING_SECONDS))
+
+# `POST /saml/acs`: the response the identity provider had the browser post,
+# checked, and a session opened for the person it names.
+#
+# - `st`: the server, whose broker takes the login and whose accounts may
+#   take a new one.
+# - `r`: the request, its form's `SAMLResponse` and `RelayState`.
+#
+# Answers 400 `invalid_request` where the RelayState is not the browser's
+# own, 401 `invalid_saml_response` where the response does not hold, 403
+# `access_denied` where it names nobody an account can be kept for or a
+# disabled account, and 409 `account_exists` where another account holds the
+# person's user name or address. Fails where the data file cannot be written.
+function acs(@st: state.State, _: web.Found, r: http.Request) -> http.Response?
+    f = answers.form(r)
+    relay = answers.field(f, key: "RelayState")
+    secure = is_secure(st)
+
+    if relay == "" || answers.cookie(r, name: REQUEST_COOKIE) != relay
+        return ok(
+            answers.oauth_error(
+                400,
+                error: "invalid_request",
+                description: "the RelayState is not the one this browser's login was sent with"
+            )
+        )
+    now = clock.now(st.clock)
+
+    done = match broker.finish(@st.saml, saml_response: answers.field(f, key: "SAMLResponse"), relay: relay, now: now)
+        .ok d => d
+        .err e => return ok(
+            cleared(answers.oauth_error(401, error: "invalid_saml_response", description: e.msg), secure: secure)
+        )
+
+    person = match broker.person_of(done.login)
+        .ok p => p
+        .err e => return ok(
+            cleared(answers.oauth_error(403, error: "access_denied", description: e.msg), secure: secure)
+        )
+
+    u = match account_for(@st, person: person)
+        .ok found => found
+        .err e =>
+            if e.code == accounts.EXISTS
+                return ok(
+                    cleared(answers.oauth_error(409, error: "account_exists", description: e.msg), secure: secure)
+                )
+
+            if e.code == broker.INVALID
+                return ok(cleared(answers.oauth_error(403, error: "access_denied", description: e.msg), secure: secure))
+            return fail(code: e.code, msg: e.msg)
+
+    if u.disabled
+        return ok(
+            cleared(
+                answers.oauth_error(403, error: "access_denied", description: "the account is disabled"),
+                secure: secure
+            )
+        )
+    opened = accounts_api.opened(@st, u: u, methods: broker.methods_of(done.login), return_to: done.return_to)
+    return ok(cleared(opened, secure: secure))
+
+# `GET /saml/metadata`: the service provider's metadata, its entity, its
+# consumer service and the persistent names it asks.
+#
+# - `st`: the server.
+#
+# Fails as `saml.format_metadata` fails.
+function metadata(st: state.State lent, _: web.Found, _: http.Request) -> http.Response?
+    if !st.saml.enabled
+        return ok(not_configured())
+    text = saml.format_metadata(st.saml.sp)?
+    return ok(http.respond(200, content_type: "application/samlmetadata+xml", body: bytes.from_text(text)))
+
+# The account `person` signs in to: the one their persistent name made, or a
+# new one of source `saml` made now, its address proven and its name shown
+# the provider's.
+#
+# - `st`: the server, whose accounts may take the new one.
+# - `person`: who the response names.
+#
+# Fails `exists` where the user name or the address is another account's,
+# `invalid` where the user name is not one this server takes, and as
+# `state.save` fails.
+function account_for(@st: state.State, person: broker.Person) -> accounts.User?
+    match accounts.by_saml_subject(st.directory, subject: person.subject)
+        .ok found => return ok(found)
+        .err _    => _ = 0
+
+    if !accounts.is_valid_username(person.username)
+        return fail(
+            code: broker.INVALID,
+            msg: f"the identity provider names the person \"{person.username}\", which is no user name this server takes"
+        )
+    u @= accounts.new_user(
+        id: uuid.format(ids.new_user_id(@st.rng, at: clock.now(st.clock))),
+        username: person.username,
+        email: person.email,
+        created: state.now(st)
+    )
+    u.email_verified @ true
+    u.display_name @ person.display_name
+    u.source @ "saml"
+    u.saml_subject @ person.subject
+    accounts.add(@st.directory, u: u)?
+    state.save(st)?
+    return ok(u)
+
+# The answer where no identity provider is configured.
+function not_configured() -> http.Response
+    return answers.oauth_error(404, error: "not_configured", description: "no SAML identity provider is configured")
+
+# Whether the server's issuer is `https://`, so its cookies are `Secure`.
+#
+# - `st`: the server.
+function is_secure(st: state.State lent) -> bool
+    return strings.has_prefix(s: st.issuer, prefix: "https://")
+
+# `r` setting the cookie that binds a login to the browser that began it,
+# sent to the consumer service alone. Over `https://` it is `SameSite=None`
+# and `Secure`, since the identity provider's page posts the response from
+# its own site and a browser sends a `Lax` cookie with no such post; over
+# `http://` a browser refuses `None` without `Secure`, so it is `Lax`, and a
+# login through an identity provider of another site holds over `https://`
+# alone.
+#
+# - `r`: the answer.
+# - `secure`: whether the issuer is `https://`.
+# - `value`: the RelayState; "" with `seconds` 0 to remove it.
+# - `seconds`: how long the browser keeps it.
+function request_cookie(r: http.Response, secure: bool, value: str, seconds: i64) -> http.Response
+    same_site = if secure
+        "None; Secure"
+    else
+        "Lax"
+    marked @= r
+    line = f"{REQUEST_COOKIE}={value}; Path=/saml/acs; Max-Age={seconds}; HttpOnly; SameSite={same_site}"
+    marked.headers @ r.headers.push(http.Header(name: "Set-Cookie", value: line))
+    return marked
+
+# `r` removing the login's cookie, which no later response may use.
+#
+# - `r`: the answer.
+# - `secure`: whether the issuer is `https://`.
+function cleared(r: http.Response, secure: bool) -> http.Response
+    return request_cookie(r, secure: secure, value: "", seconds: 0)
+
+test "request_cookie: sent to the consumer service alone, None and Secure over https"
+    over_https = request_cookie(http.respond_status(302), secure: true, value: "r", seconds: 600)
+    assert http.value_of(over_https.headers, name: "Set-Cookie").must() == "auth_saml_login=r; Path=/saml/acs; Max-Age=600; HttpOnly; SameSite=None; Secure"
+    over_http = cleared(http.respond_status(200), secure: false)
+    assert http.value_of(over_http.headers, name: "Set-Cookie").must() == "auth_saml_login=; Path=/saml/acs; Max-Age=0; HttpOnly; SameSite=Lax"

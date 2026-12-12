@@ -179,14 +179,17 @@ function handle(@h: state.Hub, protocol: registry.Protocol, address: str, payloa
     h.counts.readings @ h.counts.readings + 1
     telemetry.record_reading(@h.telemetry, got: r)
     shown: messages.Message = .reading(r: r)
-    server.broadcast(@h.feed, set: h.set, text: messages.message_text(shown))
+    server.broadcast(@h.feed, set: h.set, m: shown)
     body = bytes.from_text(reading.reading_text(r))
 
     match h.s.republish
         .ok p => publish(
             @h,
             device: d.name,
-            place: rules.Place(protocol: p.protocol, address: rules.fill(template: p.address, device: r.device, id: r.id)),
+            place: rules.Place(
+                protocol: p.protocol,
+                address: rules.fill(template: p.address, device: r.device, id: r.id)
+            ),
             body: body,
             rule: "republish"
         )
