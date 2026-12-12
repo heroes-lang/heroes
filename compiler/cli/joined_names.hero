@@ -104,6 +104,10 @@ function chains(dumped: str) -> {str: Chain}
 # The first name, in the order of the names, that the one file, read as
 # `fused`, makes otherwise than a unit read as `own` does; absent where none.
 function joined(fused: {str: Chain}, own: {str: Chain}) -> Joined?
+    # ORDER: by the name, as `sort` orders a `str`: the walk stops at the
+    # first name the one file joins otherwise, and that name is the one
+    # `one_file_told.joined_told` writes into the refusal, so a unit with two
+    # such names is told the same one in every build.
     for name in sort(keys(fused))
         one = fused[name].must()
         mine = own[name]
