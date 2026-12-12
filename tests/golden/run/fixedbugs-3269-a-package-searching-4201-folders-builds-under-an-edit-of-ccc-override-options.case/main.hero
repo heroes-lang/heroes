@@ -1,0 +1,12 @@
+# fixedbugs, defect 3269, lane r-3269, 2026-12-12: where
+# `CCC_OVERRIDE_OPTIONS` is set, every job's words, a unit's whole search
+# among them, are asked of clang's `-###` (`cli/clang_jobs.hero`), and the
+# package `pkg-config` answers for names 4,201 folders. On that line those
+# words stopped the compiler, `panic: a command line reached 4096
+# arguments` at exit 134. It builds and reads the header's 4201.
+
+extern "pk3269.h" pkgconfig "p3269"
+    constant FIXEDBUGS_3269_FOLDERS: i64
+
+function main()
+    print(FIXEDBUGS_3269_FOLDERS)

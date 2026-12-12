@@ -1,0 +1,14 @@
+# `consumes` AFTER A FUNCTION TYPE'S POSITION WITHOUT `@` IS REFUSED (panel
+# 271's R1, task 2298, 2026-12-11). In a type, `(function(@Node consumes) ->
+# ())` says a call of the value ends the caller's `@` argument; a position
+# without `@` hands a copy, which no call ends for its caller, so the word
+# there is refused by the code a signature's `n: Node consumes` is.
+record Node
+    v: i64
+
+function main()
+    f: (function(Node consumes) -> ()) = ignore  #~ consumes_needs_at
+    f(Node(v: 1))
+
+function ignore(n: Node)
+    print(n.v)

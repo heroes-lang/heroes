@@ -2,7 +2,9 @@
 # service's instances: for each instance an SRV record under the service's
 # name and an A record for its target, sent to the DNS stand-in as one
 # dynamic update (RFC 2136) per service. The gateway then finds the
-# services only by asking DNS, as it would find them in production.
+# services only by asking DNS, as it would find them in production. The
+# demo's own services and their instances are `registered`'s, which prints
+# what it registered.
 
 use <rebel>/dns
 use <rebel>/net
@@ -39,10 +41,20 @@ function records_of(service: str, instances: [Instance], ttl: i64) -> [dns.Recor
 
     for i in instances
         out @ out.push(
-            dns.Record(name: absolute(service), class_code: dns.CLASS_IN, ttl: ttl, data: .srv(priority: i.priority, weight: i.weight, port: i.port, target: absolute(i.target)))
+            dns.Record(
+                name: absolute(service),
+                class_code: dns.CLASS_IN,
+                ttl: ttl,
+                data: .srv(priority: i.priority, weight: i.weight, port: i.port, target: absolute(i.target))
+            )
         )
         out @ out.push(
-            dns.Record(name: absolute(i.target), class_code: dns.CLASS_IN, ttl: ttl, data: .a(address: net.loopback_v4()))
+            dns.Record(
+                name: absolute(i.target),
+                class_code: dns.CLASS_IN,
+                ttl: ttl,
+                data: .a(address: net.loopback_v4())
+            )
         )
 
     return out
@@ -74,6 +86,74 @@ function register(resolver: dns.Resolver, origin: str, service: str, instances: 
     if reply.rcode != dns.RCODE_NO_ERROR
         return fail(code: FAILED, msg: f"the DNS server refused the update of {service}: {dns.rcode_name(reply.rcode)}")
     return ok()
+
+## The demo's services
+
+# The zone the services are registered in.
+constant ZONE: str
+    "shop.internal"
+
+# The ports the upstreams' stand-ins said they listen on.
+record Ports
+    # The catalog's.
+    catalog: i64
+    # The inventory's.
+    inventory: i64
+    # The reviews'.
+    reviews: i64
+    # The files service's instance `files-a`.
+    files_a: i64
+    # Its instance `files-b`.
+    files_b: i64
+
+# The four upstreams' instances registered with the DNS stand-in at
+# `dns_address`: the catalog's first instance a port nothing listens on, at a
+# lower priority than its live one; the reviews' two names one instance; the
+# files service's two instances, the first given twice the second's weight.
+#
+# - `dns_address`: the stand-in's address and port.
+# - `ports`: the stand-ins' ports.
+#
+# Fails as `register.register` and `dns.resolver` fail.
+function registered(dns_address: str, ports: Ports) -> ()?
+    resolver = dns.resolver([dns_address])?
+    dead = closed_port()?
+    catalog_instances = [
+        Instance(target: "catalog-0.shop.internal", port: dead, priority: 10, weight: 100)
+        Instance(target: "catalog-1.shop.internal", port: ports.catalog, priority: 20, weight: 100)
+    ]
+    register(resolver, origin: ZONE, service: "_http._tcp.catalog.shop.internal", instances: catalog_instances)?
+    print(
+        "_http._tcp.catalog.shop.internal: catalog-0 (priority 10, a port where nothing listens), catalog-1 (priority 20)"
+    )
+    inventory_instances = [
+        Instance(target: "inventory-1.shop.internal", port: ports.inventory, priority: 10, weight: 100)
+    ]
+    register(resolver, origin: ZONE, service: "_grpc._tcp.inventory.shop.internal", instances: inventory_instances)?
+    print("_grpc._tcp.inventory.shop.internal: inventory-1")
+    reviews_instances = [
+        Instance(target: "reviews-a.shop.internal", port: ports.reviews, priority: 10, weight: 50)
+        Instance(target: "reviews-b.shop.internal", port: ports.reviews, priority: 10, weight: 50)
+    ]
+    register(resolver, origin: ZONE, service: "_http._tcp.reviews.shop.internal", instances: reviews_instances)?
+    print("_http._tcp.reviews.shop.internal: reviews-a and reviews-b (weights 50 and 50)")
+    files_instances = [
+        Instance(target: "files-a.shop.internal", port: ports.files_a, priority: 10, weight: 2)
+        Instance(target: "files-b.shop.internal", port: ports.files_b, priority: 10, weight: 1)
+    ]
+    register(resolver, origin: ZONE, service: "_http._tcp.files.shop.internal", instances: files_instances)?
+    print("_http._tcp.files.shop.internal: files-a and files-b (weights 2 and 1)")
+    return ok()
+
+# A port on 127.0.0.1 where nothing listens: one the system gave a listener,
+# which is then closed.
+#
+# Fails as `net.listen` and `net.close_listener` fail.
+function closed_port() -> i64?
+    listener @= net.listen(host: "127.0.0.1", port: 0)?
+    port = listener.address.port
+    net.close_listener(@listener)?
+    return ok(port)
 
 test "records_of: an SRV and an A record for each instance, names absolute"
     records = records_of(

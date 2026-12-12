@@ -1,17 +1,26 @@
 # A tree: what one folder held at a backup, each entry a node with its
 # kind, permission bits and time of last write, and for a file its size,
 # its chunks in order and the SHA-256 of its whole content, for a folder
-# the name of its own tree, for a link its target. A tree is stored as an
-# object named by the HMAC of its JSON, so a folder that did not change
-# between two runs is the same tree, stored once, and a snapshot's tree is
-# a Merkle tree of its folder: one name says everything below it.
+# the name of its own tree, for a link its target. A file or a folder
+# keeps who may do what to it beyond its permission bits, its access list
+# (`fs/acl`), and every entry its extended attributes (`fs/xattr`), as
+# `engine/facts` reads them and `model/extended` writes them. A tree is stored as an object named by the
+# HMAC of its JSON, so a folder that did not change between two runs is
+# the same tree, stored once, and a snapshot's tree is a Merkle tree of its
+# folder: one name says everything below it.
 #
 # The nodes are sorted by their names' bytes, so the same folder always
 # writes the same JSON. A time is written as a decimal text of
 # nanoseconds, since JSON's numbers hold integers exactly only up to 2^53.
+# A node with no access list and no attribute writes neither member, so its
+# JSON, and the name of every tree holding it, is what it was before nodes
+# kept them.
 
+use <rebel>/fs/acl
 use <rebel>/json
 use <rebel>/numbers
+
+use model/extended
 
 ## Codes
 
@@ -60,6 +69,13 @@ record Node
     # A link's target, as the link holds it, `/` between its parts; "" for
     # the rest.
     target: str
+    # Who may do what to it beyond its permission bits, its access list as
+    # the system that read it gave it; `extended.no_list()` where the list
+    # says no more than the bits and what the folder above hands down.
+    acl: acl.Acl
+    # Its extended attributes, sorted by name; none for a node that has
+    # none.
+    xattrs: [extended.Attribute]
 
 # A folder's entries.
 record Tree
@@ -133,7 +149,7 @@ function encode(t: Tree) -> str?
         for c in n.chunks
             listed @ listed.push(.text(v: c))
 
-        members: {str: json.Value} = {
+        members: {str: json.Value} @= {
             "name": .text(v: n.name)
             "kind": .text(v: kind_name(n.kind))
             "mode": json.from_int(n.mode)?
@@ -144,6 +160,12 @@ function encode(t: Tree) -> str?
             "subtree": .text(v: n.subtree)
             "target": .text(v: n.target)
         }
+
+        if n.acl != extended.no_list()
+            members["acl"] @ extended.encode_list(n.acl)?
+
+        if n.xattrs.len() > 0
+            members["xattrs"] @ extended.encode_attributes(n.xattrs)
         items @ items.push(.object(members: members))
 
     return json.format(.object(members: {"nodes": .list(items: items)}))
@@ -174,8 +196,28 @@ function decode(text: str) -> Tree?
             .ok n  => n
             .err _ => return fail(code: INVALID, msg: "a node's time is an integer of nanoseconds")
 
+        list = match json.member(item, "acl")
+            .ok held => extended.decode_list(held)?
+            .err _   => extended.no_list()
+
+        attributes: [extended.Attribute] = match json.member(item, "xattrs")
+            .ok held => extended.decode_attributes(held)?
+            .err _   => []
+
         nodes @ nodes.push(
-            Node(name: text_member(item, name: "name")?, kind: parse_kind(text_member(item, name: "kind")?)?, mode: int_member(item, name: "mode")?, modified: modified, size: int_member(item, name: "size")?, chunks: chunk_ids, digest: text_member(item, name: "digest")?, subtree: text_member(item, name: "subtree")?, target: text_member(item, name: "target")?)
+            Node(
+                name: text_member(item, name: "name")?,
+                kind: parse_kind(text_member(item, name: "kind")?)?,
+                mode: int_member(item, name: "mode")?,
+                modified: modified,
+                size: int_member(item, name: "size")?,
+                chunks: chunk_ids,
+                digest: text_member(item, name: "digest")?,
+                subtree: text_member(item, name: "subtree")?,
+                target: text_member(item, name: "target")?,
+                acl: list,
+                xattrs: attributes
+            )
         )
 
     return ok(Tree(nodes: nodes))
@@ -220,7 +262,9 @@ function file_node(name: str, mode: i64, modified: i64, size: i64, chunks: [str]
         chunks: chunks,
         digest: digest,
         subtree: "",
-        target: ""
+        target: "",
+        acl: extended.no_list(),
+        xattrs: []
     )
 
 test "tree_of: sorted by the names' bytes, a name given twice kept once"
@@ -249,7 +293,9 @@ test "encode: a tree of a file, a folder and a link read back, a time past 2^53 
         chunks: [],
         digest: "",
         subtree: "ff",
-        target: ""
+        target: "",
+        acl: extended.no_list(),
+        xattrs: []
     )
     l = Node(
         name: "latest",
@@ -260,9 +306,23 @@ test "encode: a tree of a file, a folder and a link read back, a time past 2^53 
         chunks: [],
         digest: "",
         subtree: "",
-        target: "docs/a"
+        target: "docs/a",
+        acl: extended.no_list(),
+        xattrs: []
     )
     t = tree_of([f, d, l])
+    assert decode(encode(t).must()).must() == t
+
+test "encode: a node with no list and no attribute writes neither member, so its tree's JSON is what it was before nodes kept them"
+    f = file_node(name: "a", mode: 0o666, modified: 7, size: 1, chunks: ["c"], digest: "d")
+    assert encode(tree_of([f])).must() == "{\"nodes\":[{\"name\":\"a\",\"kind\":\"file\",\"mode\":438,\"modified\":\"7\",\"size\":1,\"chunks\":[\"c\"],\"digest\":\"d\",\"subtree\":\"\",\"target\":\"\"}]}"
+
+test "encode: a file's access list and extended attributes read back"
+    granted = acl.Entry(who: .user, deny: false, rights: acl.READ_DATA, flags: 0, id: "501", name: "ada")
+    shared @= file_node(name: "report.txt", mode: 0o666, modified: 7, size: 1, chunks: ["c"], digest: "d")
+    shared.acl @ acl.Acl(protected: false, entries: [granted])
+    shared.xattrs @ [extended.Attribute(name: "user.backup.reviewed", value: [1, 2])]
+    t = tree_of([shared])
     assert decode(encode(t).must()).must() == t
 
 test "decode: no JSON, no nodes and a kind of its own are refused"

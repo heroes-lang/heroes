@@ -1,0 +1,248 @@
+# The `consumes` mark on a function of the program's own (panel 271's R1,
+# ratified by the author's reading of 2026-12-11; task 2298). A function
+# writes `consumes` after an `@` parameter's type exactly where its body ends
+# that parameter on every path, `function close(@s: Slot consumes)`, and every
+# call of it ends the caller's argument, so a read of it after the call is
+# refused as one after an `extern`'s `consumes` call is
+# (`check/moved_errors.hero`). The caller's verdict is read from the callee's
+# MARK, never its body: a line is refused or accepted by what a signature
+# says, whatever another module's body does, which is panel 177's R3 locality
+# kept.
+#
+# Two halves. **What a call ends**: by name (`by_name`), and through a value
+# whose type marks the position, `(@Slot consumes) -> ()`, the type carrying
+# the mark as it carries the `@` (spec § 9; `through_a_value`). **The mark
+# held to the body** (`judged`), one function at a time from that body's own
+# walk (`check/moved_state.hero`'s `param_ends`): `consumes_needs_at` on a
+# mark without `@`, `consumes_not_ended` on a mark a way out of the body
+# leaves alive, and `consumes_unwritten` on an `@` parameter the body ends on
+# every way out and the signature does not mark, with the `certain` Fix that
+# writes the word.
+#
+# **Where the mark is required**, R1's ruling in the robust direction: in
+# every module the program may edit, its own and a `path` package's
+# (`editable`). A package named by `version` or `git` is a tree placed and
+# pinned by its sum, whose marks only its publisher can write, so refusing
+# its missing mark would refuse a correct program its author cannot repair.
+# The read the compiler then leaves alone is still stopped by the run: the
+# binding is emptied and the program aborts before C. A mark a fetched
+# package does write is held to its body as any other.
+
+use ast
+use check/flow
+use check/flow_groups
+use check/moved_calls as calls
+use check/table
+use diag
+use module/placed
+use resolved
+use source
+use token
+
+## What a call ends
+
+# A call by name of a function of the program's own, `site` the call: each
+# `@` argument at a position the function marks `consumes` is ended for the
+# caller.
+function by_name(@f: flow.Flow, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64, handed: [ast.Arg], site: i64)
+    match decls[at].kind
+        .function_decl fd =>
+            params = fd.value.params
+            position: i64 @= 0
+
+            for arg in handed
+                if arg.mutable && position < params.len() && params[position].mutable && params[position].consumes
+                    ended(
+                        @f,
+                        a,
+                        r,
+                        s,
+                        value: arg.value,
+                        callee: callee_shown(a, r, s, decls, at: at, site: site),
+                        site: site
+                    )
+                position @ position + 1
+        .constant_decl | .record_decl | .variant_decl | .test_decl => return
+
+# A call through a value whose type marks a position `@T consumes`: the `@`
+# argument there is ended, as a call by name of a marked function ends it.
+# An expression the checker left untyped has no type to read, and ends
+# nothing.
+function through_a_value(@f: flow.Flow, a: ast.Ast, r: resolved.Resolved, s: source.Source, types: table.Types, expr_types: [i64], callee: i64, given: [ast.Arg], site: i64)
+    if callee >= expr_types.len() || expr_types[callee] < 0 || expr_types[callee] >= table.len_of(types)
+        return
+
+    match table.get(types, expr_types[callee])
+        .function_ty fn_ty =>
+            modes = table.modes_of(types, fn_ty.modes, count: fn_ty.params.len)
+            position: i64 @= 0
+
+            for arg in given
+                if arg.mutable && position < modes.len() && modes[position] == "@consumes"
+                    ended(@f, a, r, s, value: arg.value, callee: source.span_text(s, a.exprs[callee].span), site: site)
+                position @ position + 1
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => return
+        .array | .fixed | .map | .fallible | .named                        => return
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => return
+
+# The argument `value` ended by the mark at the call `site`: the place it
+# names, where it names one rooted at a local.
+function ended(@f: flow.Flow, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, callee: str, site: i64)
+    path = calls.place_of(a, r, s, id: value)
+
+    if !path.is_err()
+        flow.ending(
+            @f,
+            one: flow_groups.Dead(
+                path: path.must(),
+                shown: source.span_text(s, a.exprs[value].span),
+                callee: callee,
+                at: a.exprs[site].span,
+                by_mark: true
+            )
+        )
+
+# The callee as the call writes it, `slot.close` through its module, and the
+# function's own name otherwise.
+function callee_shown(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64, site: i64) -> str
+    name = source.span_text(s, decls[at].name)
+
+    match a.exprs[site].kind
+        .method m =>
+            match r.uses[m.receiver]
+                .module => return source.span_text(s, a.exprs[m.receiver].span) + "." + name
+                .local | .top | .builtin | .unresolved => return name
+        .name | .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .null_ptr | .hole | .error => return name
+        .field | .index | .field_name | .interp | .unary | .binary | .call | .variant_case | .array   => return name
+        .map | .try_expr | .if_expr | .match_expr                                                     => return name
+
+## The mark held to the body
+
+# Every refusal of one function's marks, `ends` what its body's walk ends of
+# each parameter on every way out.
+function judged(a: ast.Ast, s: source.Source, decls: [ast.Decl], at: i64, fd: ast.FunctionDecl, ends: [[[str]]]) -> [diag.Diagnostic]
+    out: [diag.Diagnostic] @= []
+    name = source.span_text(s, decls[at].name)
+    required = editable(s, at: decls[at].name.start)
+    position: i64 @= 0
+
+    for p in fd.params
+        param = source.span_text(s, p.name)
+
+        if p.consumes && !p.mutable
+            out @ out.push(needs_at(param: param, p: p))
+        else if p.consumes && !whole(ends, position: position)
+            out @ out.push(
+                not_ended(name: name, param: param, p: p, parts: position < ends.len() && ends[position].len() > 0)
+            )
+        else if p.mutable && !p.consumes && required && whole(ends, position: position)
+            out @ out.push(unwritten(a, name: name, param: param, p: p))
+        position @ position + 1
+
+    return out
+
+function needs_at(param: str, p: ast.Param) -> diag.Diagnostic
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "consumes_needs_at",
+        message: "`" + param + "` is marked `consumes`, and only an `@` parameter is the caller's place, which the call can end for it: write `@" + param + "`",
+        span: p.name
+    )
+    d.fixes @ d.fixes.push(
+        diag.Fix(
+            title: "write `@`",
+            replacement: "@",
+            span: token.Span(start: p.name.start, end: p.name.start),
+            certainty: .guess
+        )
+    )
+    return d
+
+# A mark a way out leaves alive. Where the body ends parts of the value on
+# every way out and never the whole, a record's handle fields, the mark has
+# no meaning the language gives it (panel 271's R1, the critic's § 7), and
+# the message says so rather than that the value lives.
+function not_ended(name: str, param: str, p: ast.Param, parts: bool) -> diag.Diagnostic
+    if parts
+        partly: diag.Diagnostic @= diag.new_diagnostic(
+            code: "consumes_not_ended",
+            message: "`" + name + "` marks `" + param + "` `consumes`, and its body ends parts of `" + param + "` on every way out, never `" + param + "` whole: `consumes` says a call ends the caller's whole value, as giving a handle back or waiting for a thread does",
+            span: p.name
+        )
+        partly.notes @ partly.notes.push(
+            "parts ended one by one are not a value ended: take the mark away, and a read of a part after the call is the run's to stop"
+        )
+        return partly
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "consumes_not_ended",
+        message: "`" + name + "` marks `" + param + "` `consumes`, and a way out of its body leaves `" + param + "` alive, so a caller would be refused a read the run allows",
+        span: p.name
+    )
+    d.notes @ d.notes.push(
+        "`consumes` on an `@` parameter says every call ends the caller's value: end `" + param + "` on every path, handing it to a call that ends it, or take the mark away"
+    )
+    return d
+
+# The mark's absence, told where the body ends an unmarked `@` parameter on
+# every way out, with the certain fix that writes it after the type.
+function unwritten(a: ast.Ast, name: str, param: str, p: ast.Param) -> diag.Diagnostic
+    end = a.types[p.ty].span.end
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "consumes_unwritten",
+        message: "`" + name + "` ends its `@` parameter `" + param + "` on every path, and its signature does not say so: a caller that reads the value after the call is stopped only by the run",
+        span: p.name
+    )
+    d.notes @ d.notes.push(
+        "write `consumes` after `" + param + "`'s type, and a read after the call is refused where it is written"
+    )
+    d.fixes @ d.fixes.push(
+        diag.Fix(
+            title: "write `consumes`",
+            replacement: " consumes",
+            span: token.Span(start: end, end: end),
+            certainty: .certain
+        )
+    )
+    return d
+
+# The whole parameter is among its ends: the empty suffix.
+function whole(ends: [[[str]]], position: i64) -> bool
+    if position >= ends.len()
+        return false
+
+    for suffix in ends[position]
+        if suffix.len() == 0
+            return true
+
+    return false
+
+# A module the program may edit, where the mark is required: its own, or a
+# `path` package's, a folder of the author's own read unverified
+# (`module/reached.hero`). A `version` or `git` package's placed tree is its
+# publisher's; a package no entry of the build names is none the program can
+# edit either, and its mark is not asked.
+function editable(s: source.Source, at: i64) -> bool
+    module = source.module_at(s, at)
+
+    if !placed.is_package(module)
+        return true
+    entry = placed.entry_of(module)
+
+    for p in s.reached.packages
+        if p.alias == entry
+            return p.unverified
+
+    return false
+
+# A function of the program with a parameter marked `consumes`: the walk runs
+# for it even where no `extern` ends a life, so the mark is always held.
+function any_marked(decls: [ast.Decl]) -> bool
+    for decl in decls
+        match decl.kind
+            .function_decl fd =>
+                if !fd.value.is_extern
+                    for p in fd.value.params
+                        if p.consumes
+                            return true
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    return false

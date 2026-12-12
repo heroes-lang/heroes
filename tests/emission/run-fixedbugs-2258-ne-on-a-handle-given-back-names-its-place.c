@@ -215,7 +215,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 8 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
+#line 10 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2258neonahandlegivenbacknamesitsplace_make_at(int64_t hero_a0) { (void)(make_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2258neonahandlegivenbacknamesitsplace_release(outer * hero_a0) { (void)(release)(hero_a0); }
 #line 113 "<heroes library>"
@@ -247,20 +247,28 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs2258neonahandlegivenbacknamesitsplace_closed(outer * *ph0_x);
 void h_fixedbugs2258neonahandlegivenbacknamesitsplace_main(void);
+void h_fixedbugs2258neonahandlegivenbacknamesitsplace_end_if(outer * *ph0_x, _Bool h1_really);
 
-#line 11 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
-void h_fixedbugs2258neonahandlegivenbacknamesitsplace_closed(outer * *ph0_x) { HERO_NODEBUG outer *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.closed", 12, 5}; { hero_handle_alive_at(t1, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "release", ((void *)0), &hero_here); (void)release(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_x) == t1) (*ph0_x) = hero_handle_dead(); } } return;
-#line 255 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+#line 13 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
+void h_fixedbugs2258neonahandlegivenbacknamesitsplace_closed(outer * *ph0_x) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = true; h_fixedbugs2258neonahandlegivenbacknamesitsplace_end_if(&(*ph0_x), t1); return;
+#line 256 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
 }
 
-#line 14 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
+#line 16 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
 void h_fixedbugs2258neonahandlegivenbacknamesitsplace_main(void) { outer * h0_a; outer * h1_kept; HERO_NODEBUG int64_t t1; HERO_NODEBUG outer *t2, *t3, *t5, *t6; HERO_NODEBUG HeroStr t4; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.main", 15, 17}; t2 = make_at(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_at"); hero_handle_acquired_at(t2, "release", &hero_here); } h0_a = t2;
+    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.main", 17, 17}; t2 = make_at(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_at"); hero_handle_acquired_at(t2, "release", &hero_here); } h0_a = t2;
     t3 = h0_a; h1_kept = t3;
     h_fixedbugs2258neonahandlegivenbacknamesitsplace_closed(&h0_a);
-    t4 = HERO_STR_LIT(hero_str_6b2f15b6); t5 = h1_kept; t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.main", 18, 26}; t7 = !hero_handle_eq_at(t5, t6, &hero_here); } hero_print_str(t4); hero_print_bool(t7); hero_print_end(); return;
-#line 264 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+    t4 = HERO_STR_LIT(hero_str_6b2f15b6); t5 = h1_kept; t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.main", 20, 26}; t7 = !hero_handle_eq_at(t5, t6, &hero_here); } hero_print_str(t4); hero_print_bool(t7); hero_print_end(); return;
+#line 265 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
+}
+
+#line 26 "tests/golden/run/fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero"
+void h_fixedbugs2258neonahandlegivenbacknamesitsplace_end_if(outer * *ph0_x, _Bool h1_really) { HERO_NODEBUG _Bool t1; HERO_NODEBUG outer *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h1_really; if (t1) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t2 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-ne-on-a-handle-given-back-names-its-place.end_if", 28, 9}; { hero_handle_alive_at(t2, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "release", ((void *)0), &hero_here); (void)release(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t2, hero_life_0_0) && (*ph0_x) == t2) (*ph0_x) = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 272 "fixedbugs2258neonahandlegivenbacknamesitsplace.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2258neonahandlegivenbacknamesitsplace_0Outer_eq(outer * const *hero_a, outer * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

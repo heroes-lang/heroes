@@ -112,11 +112,14 @@
 #undef co_at
 #pragma push_macro("co_carve")
 #undef co_carve
+#pragma push_macro("co_deep_n")
+#undef co_deep_n
 #pragma push_macro("co_twice")
 #undef co_twice
 #include "heroes_standard.h"
 #pragma pop_macro("co_at")
 #pragma pop_macro("co_carve")
+#pragma pop_macro("co_deep_n")
 #pragma pop_macro("co_twice")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
@@ -149,6 +152,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 _Static_assert(HERO_RET_INT(co_carve((int64_t)0)), "heroes-ffi-return co_carve i64");
 _Static_assert(HERO_RET_INT(co_at((void *)0, (int64_t)0, (int64_t)0)), "heroes-ffi-return co_at i64");
 _Static_assert(HERO_RET_INT(co_twice((int64_t)0, (void *)0, (int64_t)0, (int64_t)0)), "heroes-ffi-return co_twice i64");
+_Static_assert(HERO_RET_INT(co_deep_n()), "heroes-ffi-return co_deep_n i64");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -170,10 +174,10 @@ _Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_N
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_104e717, "carved, its coroutine abandoned: ");
-HERO_STR_STATIC(hero_str_1d3748c, "C calls back over the block, 20,000 deep: ");
-HERO_STR_STATIC(hero_str_2316ded8, "the helper again, carving nothing, C calls back where the block was: ");
+HERO_STR_STATIC(hero_str_1c5437ad, "C calls back over the block, `co_deep_n()` deep, answering it: ");
+HERO_STR_STATIC(hero_str_5a8c61ef, "the helper again, carving nothing, C calls back where the block was, answering it: ");
 
-#line 177 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
+#line 181 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -216,7 +220,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 21 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
+#line 24 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve(int64_t hero_a0) { (void)(co_carve)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_at(h_0fn_48ac9712 hero_a0, int64_t hero_a1, int64_t hero_a2) { (void)(co_at)(hero_a0, hero_a1, hero_a2); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_twice(int64_t hero_a0, h_0fn_48ac9712 hero_a1, int64_t hero_a2, int64_t hero_a3) { (void)(co_twice)(hero_a0, hero_a1, hero_a2, hero_a3); }
@@ -229,7 +233,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 233 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
+#line 237 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -264,6 +268,22 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
     return hero_cb_value_given(hero_f);
 }
 
+struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n { void *hero_b; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n(void *hero_p) {
+    struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n *hero_v = (struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return co_deep_n();
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n(void) {
+    if (hero_cb_current == 0) return co_deep_n();
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
 struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve { void *hero_b; int64_t hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve *hero_v = (struct hero_ccx_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve *)hero_p;
@@ -314,23 +334,23 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackccallswh
 }
 
 
-#line 25 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
+#line 29 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
 int64_t h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_rec(int64_t h0_n, int64_t h1_a, int64_t h2_b, int64_t h3_c) { int64_t h4_x; HERO_NODEBUG int64_t h5_ret0, t1, t2, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 28
-    t9 = h0_n; t10 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 28, 16); t12 = h1_a; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 28, 26); t15 = h2_b; t16 = h3_c; t17 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_rec(t11, t14, t15, t16); h4_x = t17;
-    t18 = h4_x; t19 = ((__INT64_TYPE__)0); t20 = h2_b; t21 = h3_c; t22 = h1_a; t23 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_rec(t19, t20, t21, t22); if (__builtin_add_overflow(t18, t23, &t24)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 29, 12); t25 = h2_b; if (__builtin_sub_overflow(t24, t25, &t26)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 29, 12); t27 = h3_c; if (__builtin_sub_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 29, 12); t29 = h1_a; if (__builtin_sub_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 29, 12); h5_ret0 = t30; goto hero_bb4; hero_bb2:
-#line 27
-    t4 = h1_a; t5 = h2_b; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 27, 16); t7 = h3_c; if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 27, 16); h5_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 326 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
+#line 32
+    t9 = h0_n; t10 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 32, 16); t12 = h1_a; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 32, 26); t15 = h2_b; t16 = h3_c; t17 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_rec(t11, t14, t15, t16); h4_x = t17;
+    t18 = h4_x; t19 = ((__INT64_TYPE__)0); t20 = h2_b; t21 = h3_c; t22 = h1_a; t23 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_rec(t19, t20, t21, t22); if (__builtin_add_overflow(t18, t23, &t24)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 33, 12); t25 = h2_b; if (__builtin_sub_overflow(t24, t25, &t26)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 33, 12); t27 = h3_c; if (__builtin_sub_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 33, 12); t29 = h1_a; if (__builtin_sub_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 33, 12); h5_ret0 = t30; goto hero_bb4; hero_bb2:
+#line 31
+    t4 = h1_a; t5 = h2_b; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 31, 16); t7 = h3_c; if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.rec", 31, 16); h5_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
+#line 346 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
     t31 = h5_ret0;
     return t31;
 }
 
-#line 31 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
+#line 35 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
 int64_t h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep(int64_t h0_n) { hero_thread_guard("fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.deep"); HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)0); t5 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_rec(t1, t2, t3, t4); return t5;
-#line 334 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
+#line 354 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep);
@@ -349,16 +369,17 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep, h_0rcb_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep))(h0_n);
 }
 
-#line 34 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
-void h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_main(void) { HERO_NODEBUG HeroStr t1, t4, t9; HERO_NODEBUG int64_t t2, t3, t6, t7, t8, t10, t12, t13, t14; HERO_NODEBUG h_0fn_48ac9712 t5, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_104e717); t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 35, 48}; t3 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_carve"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
-    t4 = HERO_STR_LIT(hero_str_1d3748c); t5 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep; t6 = ((__INT64_TYPE__)20000); t7 = ((__INT64_TYPE__)8192); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 36, 57}; t8 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_at((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6, t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_at"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t8); hero_print_end();
-#line 38
-    t9 = HERO_STR_LIT(hero_str_2316ded8);
-    t10 = ((__INT64_TYPE__)0); t11 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep; t12 = ((__INT64_TYPE__)20000); t13 = ((__INT64_TYPE__)8192); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 39, 9}; t14 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_twice(t10, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t11), t12, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_twice"); hero_unwind_returned(__builtin_frame_address(0)); }
-#line 37
-    hero_print_str(t9); hero_print_int(t14); hero_print_end(); return;
-#line 362 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
+#line 38 "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero"
+void h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_main(void) { int64_t h0_n; HERO_NODEBUG int64_t t1, t3, t4, t7, t8, t9, t10, t13, t15, t16, t17, t18; HERO_NODEBUG HeroStr t2, t5, t12; HERO_NODEBUG h_0fn_48ac9712 t6, t14; HERO_NODEBUG _Bool t11, t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 39, 9}; t1 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_deep_n(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_deep_n"); hero_unwind_returned(__builtin_frame_address(0)); } h0_n = t1;
+    t2 = HERO_STR_LIT(hero_str_104e717); t3 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 40, 48}; t4 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_carve(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_carve"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t2); hero_print_int(t4); hero_print_end();
+    t5 = HERO_STR_LIT(hero_str_1c5437ad); t6 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep; t7 = h0_n; t8 = ((__INT64_TYPE__)8192); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 41, 78}; t9 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_at((h_0fn_48ac9712)hero_callback_of((void (*)(void))t6), t7, t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_at"); hero_unwind_returned(__builtin_frame_address(0)); } t10 = h0_n; t11 = t9 == t10; hero_print_str(t5); hero_print_bool(t11); hero_print_end();
+#line 43
+    t12 = HERO_STR_LIT(hero_str_5a8c61ef);
+    t13 = ((__INT64_TYPE__)0); t14 = h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_deep; t15 = h0_n; t16 = ((__INT64_TYPE__)8192); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.main", 44, 9}; t17 = hero_ccd_h_fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom_co_twice(t13, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t14), t15, t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_twice"); hero_unwind_returned(__builtin_frame_address(0)); } t18 = h0_n; t19 = t17 == t18;
+#line 42
+    hero_print_str(t12); hero_print_bool(t19); hero_print_end(); return;
+#line 383 "fixedbugsacallbackccallswhereahelperabandonedacoroutinehasthethreadsroom.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

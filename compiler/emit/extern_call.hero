@@ -156,6 +156,9 @@ function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, names: cty
 
     if in_when
         result_name @ ok("hero_when")
+
+    if !declared.is_err()
+        unwind_scope.before_call(@w, s, decls, names, callee: p.program.functions[declared.must()])
     c_returned.call(@w, kept: in_when, assign: assign + cast, invocation: invocation, name: extern_name)
 
     if !declared.is_err()

@@ -1,0 +1,2 @@
+tests/golden/check/consumes-a-function-type-carries-the-mark.hero:24:34: error[type_mismatch]: expected `(function(@Node) -> ())`, found `(function(@Node consumes) -> ())`
+tests/golden/check/consumes-a-function-type-carries-the-mark.hero:25:43: error[type_mismatch]: expected `(function(@Node consumes) -> ())`, found `(function(@Node) -> ())`

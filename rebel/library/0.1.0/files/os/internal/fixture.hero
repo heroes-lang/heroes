@@ -1,0 +1,33 @@
+# What the tests of `os` stand on, and nothing else here calls: values made
+# and held inside one call, so that a test reads the count of the blocks live
+# before the call and after it, and the values are dropped between the two.
+# A value a test makes in its own body lives until the test ends, so the
+# making is a function of its own (defect 3268).
+
+use os/hero_os
+
+# How many more blocks the program's values hold while `n` texts made here
+# are held, read on the thread that makes them; the texts are dropped when
+# this function returns.
+#
+# - `n`: how many texts to make, each a block of its own; 0 or below makes
+#   none, and the list that holds them is counted all the same.
+function held_more(n: i64) -> i64
+    before = hero_os.blocks_live()
+    texts: [str] @= []
+    at: i64 @= 0
+
+    while at < n
+        texts @ texts.push("text " + at.to_str())
+        at @ at + 1
+
+    return hero_os.blocks_live() - before
+
+## Tests
+
+test "held_more: ten texts are ten blocks more at least, none made the list alone, and after each call the count is what it was"
+    before = hero_os.blocks_live()
+    assert held_more(10) >= 10
+    assert hero_os.blocks_live() == before
+    assert held_more(0) >= 0 && held_more(0) < 10
+    assert hero_os.blocks_live() == before

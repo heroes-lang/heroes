@@ -250,37 +250,45 @@ Slot * h_1slotsslot_open(int64_t h0_n);
 int64_t h_1slotsslot_value(Slot * h0_s);
 void h_1slotsslot_close(Slot * *ph0_s);
 int64_t h_1slotsslot_read_via(Slot * h0_s);
+void h_1slotsslot_end_if(Slot * *ph0_s, _Bool h1_really);
 
-#line 11 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/main.hero"
+#line 13 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/main.hero"
 void h_main_main(void) { Slot * h0_a; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot *t2, *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = h_1slotsslot_open(t1); h0_a = t2;
     h_1slotsslot_close(&h0_a);
     t3 = h0_a; t4 = h_1slotsslot_read_via(t3); hero_print_int(t4); hero_print_end(); return;
-#line 260 "main.c"
+#line 261 "main.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/slots/slot.hero"
 Slot * h_1slotsslot_open(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG Slot *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.open", 10, 12}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_acquired_at(t2, "slot_close", &hero_here); } return t2;
-#line 266 "main.c"
+#line 267 "main.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/slots/slot.hero"
 int64_t h_1slotsslot_value(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.value", 13, 12}; hero_handle_alive_at(t1, "the argument `s` of `slot_value`", &hero_here); t2 = slot_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } return t2;
-#line 272 "main.c"
+#line 273 "main.c"
 }
 
 #line 15 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/slots/slot.hero"
-void h_1slotsslot_close(Slot * *ph0_s) { HERO_NODEBUG Slot *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_s); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.close", 16, 5}; { hero_handle_alive_at(t1, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "slot_close", ((void *)0), &hero_here); (void)slot_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_s) == t1) (*ph0_s) = hero_handle_dead(); } } return;
-#line 278 "main.c"
+void h_1slotsslot_close(Slot * *ph0_s) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = true; h_1slotsslot_end_if(&(*ph0_s), t1); return;
+#line 279 "main.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/slots/slot.hero"
 int64_t h_1slotsslot_read_via(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h_1slotsslot_value(t1); return t2;
-#line 284 "main.c"
+#line 285 "main.c"
+}
+
+#line 25 "tests/golden/run/fixedbugs-3250-a-packages-frame-read-from-a-folder-is-told-by-its-alias.case/slots/slot.hero"
+void h_1slotsslot_end_if(Slot * *ph0_s, _Bool h1_really) { HERO_NODEBUG _Bool t1; HERO_NODEBUG Slot *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h1_really; if (t1) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t2 = (*ph0_s); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.end_if", 27, 9}; { hero_handle_alive_at(t2, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "slot_close", ((void *)0), &hero_here); (void)slot_close(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t2, hero_life_0_0) && (*ph0_s) == t2) (*ph0_s) = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 292 "main.c"
 }
 HERO_TU_LOCAL _Bool h_1slotsslot_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

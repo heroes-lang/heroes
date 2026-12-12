@@ -30,6 +30,8 @@
 #   (`catalog/*`, `plural/*`, `project/locale_tags`).
 # - `i18n/locales`: canonical tags (`iw` is `he`), the likely script and
 #   region behind a currency and a page's direction (`project/locale_tags`).
+# - `i18n/names`: each language of the status table named in English and in
+#   its own words, "German, Deutsch" (`project/locale_tags`).
 # - `i18n/numbers`, `i18n/dates`, `i18n/collate`: the previews' numbers,
 #   money, dates and relative times, and lists in each language's order
 #   (`preview/samples`); the reports' own numbers (`project/session`).

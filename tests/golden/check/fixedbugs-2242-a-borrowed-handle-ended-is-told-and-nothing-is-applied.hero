@@ -41,10 +41,10 @@ function done_lent(a: G5 lent) -> i32
     return g5_close(a)  #~ consumed_borrowed_handle
 
 # Left alone: each written as the note says.
-function done_well(@a: G5) -> i32
+function done_well(@a: G5 consumes) -> i32
     return g5_close(a)
 
-function done_dotted_well(@a: G5) -> i32
+function done_dotted_well(@a: G5 consumes) -> i32
     return a.g5_close()
 
 function done_left_well(@p: Pair) -> i32
@@ -53,7 +53,7 @@ function done_left_well(@p: Pair) -> i32
 function done_first_well(@gs: [G5]) -> i32
     return g5_close(gs[0])
 
-function adopted_well(@child: G5, parent: G5)
+function adopted_well(@child: G5 consumes, parent: G5)
     g5_into(child: child, parent: parent)
 
 function main()

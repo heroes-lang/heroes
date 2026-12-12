@@ -18,6 +18,7 @@ use cli/digest
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/response_file
 use cli/strings
 use cli/toolchain
 use emit/macro_guard
@@ -50,11 +51,19 @@ function dump(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
     unit = dir + "/renamed-" + digest.digest(text) + ".c"
     publish.write_whole(path: unit, text: text, keyed: true)?
     said = publish.private_name(dir + "/renamed-stdout.txt")
-    line = strings.with_all(
-        list: ["clang", "-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump"],
-        more: probe.words
+
+    # The probe's words, every package's search among them, in a file by the
+    # rule every compile's are (`response_file.carried`, defect 586): on the
+    # line, words past the runtime's 4,096 stopped the compiler, and Windows
+    # refuses a line past 32,767 characters sooner (defect 3269).
+    line = response_file.carried(
+        line: strings.with_all(
+            list: ["clang", "-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump"],
+            more: probe.words
+        ),
+        dir: dir
     )
-    ran = process.run(program: "clang", words: line.push(unit), out: said, err: process.discard())
+    ran = process.run(program: line[0], words: line.push(unit), out: said, err: process.discard())
     dumped = read_back.words(said)
     publish.discard(said)
 
@@ -247,3 +256,36 @@ test "a buffer of clang's own is read whole, its brackets kept"
     )
     assert implicit.file == "<scratch space>" && implicit.line == 23
     assert located("|-FunctionDecl 0x3 <./x.h:4:1, col:9> col:5 f 'int (void)'", at: Located(file: "", line: 0)).file == "./x.h"
+
+# **A dump under more words than a line holds is asked through a file**
+# (defect 3269): a header list searched through 2,501 `-I` folders, 5,002
+# words, gives the labels one folder gives, where the runtime stopped the
+# compiler at the 4,097th word; a header clang does not find gives none.
+test "the labels of a header list searched under more words than a line holds are read through a file (defect 3269)"
+    dir = "build/selftest-label-words"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/inc").is_err()
+    assert !write_file(path: dir + "/inc/rn.h", text: "int hero_label_probe(void) __asm__(\"hero_label_other\");\n").is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ dir + "/build"
+    no_digests: {str: str} = {}
+    one = ["-I", t.runtime, "-I", dir + "/inc"]
+    crowded: [str] @= ["-I", t.runtime]
+
+    for _ in range(from: 0, to: 2500)
+        crowded @ strings.with_all(list: crowded, more: ["-I", dir + "/inc"])
+
+    few = labels_of(t, probe: compiling.Probe(words: one, headers: ["rn.h"], read: ok(""), digests: no_digests))
+    many = labels_of(t, probe: compiling.Probe(words: crowded, headers: ["rn.h"], read: ok(""), digests: no_digests))
+    assert crowded.len() == 5002
+    assert many == few
+    given: [str] @= []
+
+    for label in many
+        if label.name == "hero_label_probe"
+            given @ given.push(label.label)
+
+    assert given == ["hero_label_other"]
+    absent = compiling.Probe(words: crowded, headers: ["hero_absent_3269.h"], read: ok(""), digests: no_digests)
+    assert labels_of(t, probe: absent) == []
+    assert !process.remove_tree(dir).is_err()

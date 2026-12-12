@@ -5,12 +5,13 @@ window shows the tree of folders and the bookmarks, the folder's entries
 with their size, type and date in the person's locale, ordered by the
 locale's collation, and a preview: a text's first lines in whatever
 encoding it was saved in, an image decoded with its size, an archive's
-members. It searches by name and by content, keeps bookmarks in a TOML
-file, copies, moves, renames (one entry, or several by a pattern),
-deletes to a trash it keeps and puts back, compresses to ZIP or tar.gz and
-extracts, shows a file's checksums, undoes and redoes, shows a progress
-window with Cancel for every long operation, and follows the folder when
-another program changes it.
+members, a property list's values and the application it describes. It
+searches by name and by content, keeps bookmarks in a TOML file, copies,
+moves, renames (one entry, or several by a pattern), deletes to a trash
+it keeps and puts back, compresses to ZIP or tar.gz and extracts, shows a
+file's checksums, undoes and redoes, shows a progress window with Cancel
+for every long operation, and follows the folder when another program
+changes it.
 
 Run for real, on macOS (the native side of `ui` on Windows and Linux is
 still being written, and the explorer says so there):
@@ -44,6 +45,9 @@ The Rebel packages it uses, and for what:
   scaled for the preview.
 - `archive`, `compress`: ZIP and tar archives listed, written and
   extracted in steps, gzip files read.
+- `plist`: property lists previewed in either of Apple's two forms, XML
+  and binary, an application's `Info.plist` naming it, its version and
+  its identifier.
 - `hash`: CRC-32, CRC-64 and xxHash64 of a file, in steps.
 - `regex`: search patterns, wildcards and the rename by pattern.
 - `toml`: the settings, the bookmarks edited in place with their comments
@@ -62,21 +66,21 @@ Run from the repository's root with the words of `main.args`, as the check of Re
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 27 faces on its `packages` line, each linked here to its reference: [`archive`](https://heroes-lang.org/rebel/archive/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`compress`](https://heroes-lang.org/rebel/compress/), [`containers/ordered`](https://heroes-lang.org/rebel/containers/ordered/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`fs/watch`](https://heroes-lang.org/rebel/fs/watch/), [`hash`](https://heroes-lang.org/rebel/hash/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/collate`](https://heroes-lang.org/rebel/i18n/collate/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`image`](https://heroes-lang.org/rebel/image/), [`image/jpeg`](https://heroes-lang.org/rebel/image/jpeg/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`maps`](https://heroes-lang.org/rebel/maps/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`regex`](https://heroes-lang.org/rebel/regex/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`toml`](https://heroes-lang.org/rebel/toml/), [`ui`](https://heroes-lang.org/rebel/ui/), [`unicode/encodings`](https://heroes-lang.org/rebel/unicode/encodings/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 28 faces on its `packages` line, each linked here to its reference: [`archive`](https://heroes-lang.org/rebel/archive/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`compress`](https://heroes-lang.org/rebel/compress/), [`containers/ordered`](https://heroes-lang.org/rebel/containers/ordered/), [`errors`](https://heroes-lang.org/rebel/errors/), [`flags`](https://heroes-lang.org/rebel/flags/), [`fs`](https://heroes-lang.org/rebel/fs/), [`fs/watch`](https://heroes-lang.org/rebel/fs/watch/), [`hash`](https://heroes-lang.org/rebel/hash/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/collate`](https://heroes-lang.org/rebel/i18n/collate/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`image`](https://heroes-lang.org/rebel/image/), [`image/jpeg`](https://heroes-lang.org/rebel/image/jpeg/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`maps`](https://heroes-lang.org/rebel/maps/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`plist`](https://heroes-lang.org/rebel/plist/), [`regex`](https://heroes-lang.org/rebel/regex/), [`strings`](https://heroes-lang.org/rebel/strings/), [`time`](https://heroes-lang.org/rebel/time/), [`toml`](https://heroes-lang.org/rebel/toml/), [`ui`](https://heroes-lang.org/rebel/ui/), [`unicode/encodings`](https://heroes-lang.org/rebel/unicode/encodings/).
 
 ## Its folders
 
-10 folders, 44 files and 10,877 lines, this page aside; of them 40 modules, `.hero` files, of 9,475 lines.
+10 folders, 45 files and 11,257 lines, this page aside; of them 41 modules, `.hero` files, of 9,843 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 5 | 1,534 | 1 | 132 |
+| `./` | 5 | 1,563 | 1 | 149 |
 | `app/` | 6 | 1,520 | 6 | 1,520 |
-| `demo/` | 4 | 1,233 | 4 | 1,233 |
+| `demo/` | 4 | 1,299 | 4 | 1,299 |
 | `locale/` | 1 | 192 | 1 | 192 |
 | `model/` | 7 | 1,467 | 7 | 1,467 |
 | `ops/` | 8 | 2,406 | 8 | 2,406 |
-| `preview/` | 4 | 753 | 4 | 753 |
+| `preview/` | 5 | 1,038 | 5 | 1,038 |
 | `search/` | 2 | 320 | 2 | 320 |
 | `store/` | 2 | 344 | 2 | 344 |
 | `views/` | 5 | 1,108 | 5 | 1,108 |

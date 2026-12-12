@@ -20,6 +20,7 @@ use emit/bytes_text
 use emit/convert
 use emit/ctype
 use emit/defined
+use emit/entered
 use emit/extern_call
 use emit/field_lend
 use emit/heroes_call
@@ -164,10 +165,15 @@ function call(@w: writer.Writer, p: instances.Held, f: containers.Function, site
         # against the typedef's parameter list.
 
         .indirect ind =>
-            writer.line(
-                @w,
-                text: "    " + assign + mangle.value(ind.value) + "(" + arguments.join(", ") + ");"
-            )
+            through = assign + mangle.value(ind.value) + "(" + arguments.join(", ") + ");"
+
+            # Its target may be a package's function, which no emitter can
+            # tell, so the program's own C holds the call's place around it
+            # (panel 271's R2, `emit/entered.hero`).
+            if entered.brackets(s, f)
+                writer.line(@w, text: "    " + entered.around(s, f, offset: site, statement: through))
+            else
+                writer.line(@w, text: "    " + through)
         # UNMANGLED, BY DESIGN (CLAUDE.md §7): the name in the .hero
         # file is the C function's own name, and the #include is what
         # declares it — the call is checked against the real header.

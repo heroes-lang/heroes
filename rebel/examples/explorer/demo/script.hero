@@ -142,8 +142,8 @@ function scene_order(@c: controller.Controller, @t: transcript.Transcript) -> ()
     shown(@c, @t, title: "The Name header clicked: by name again")
     return ok()
 
-# Opens a folder from the tree, previews texts in three encodings, and opens
-# a file by a double click.
+# Opens a folder from the tree, previews texts in three encodings and an
+# application's property list, and opens a file by a double click.
 #
 # - `c`: the controller.
 # - `t`: the transcript.
@@ -159,6 +159,8 @@ function scene_tree(@c: controller.Controller, @t: transcript.Transcript) -> ()?
     shown(@c, @t, title: "greeting.txt: UTF-16LE by its byte order mark")
     hands.choose_named(@c, names: ["japanese.txt"])?
     shown(@c, @t, title: "japanese.txt: Shift_JIS detected")
+    hands.choose_named(@c, names: ["Info.plist"])?
+    shown(@c, @t, title: "Info.plist: a binary property list, its keys listed and its application named")
     hands.open_named(@c, name: "notes.txt")?
     shown(
         @c,

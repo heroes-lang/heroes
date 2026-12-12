@@ -1,14 +1,21 @@
 # Where a repository lives, as a person writes it on the command line:
-# a folder of this machine, or a bucket of an S3 service with a prefix
-# inside it. The S3 forms are restic's, so a person who knows one tool
-# writes the other's locations without looking:
+# a folder of this machine, a bucket of an S3 service with a prefix inside
+# it, or a folder of an SFTP server. The S3 and SFTP forms are restic's,
+# so a person who knows one tool writes the other's locations without
+# looking:
 #
 # - `s3:http://127.0.0.1:9000/bucket/some/prefix`, any server of the S3
 #   API at the endpoint written before the bucket;
 # - `s3://bucket/some/prefix`, Amazon S3, its region and keys read from the
 #   environment and the shared AWS files;
+# - `sftp:user@host:srv/repo`, a folder of an SFTP server on port 22, from
+#   the folder the server starts a session in, `sftp:user@host:/srv/repo`
+#   from its root; the user may be left out for the one running;
+# - `sftp://user@host:2222//srv/repo`, the same with a port, the path
+#   after the host's `/`, so `//` opens one from the root;
 # - anything else, a folder, cleaned as `path.clean` cleans it.
 
+use <rebel>/numbers
 use <rebel>/path
 use <rebel>/s3
 use <rebel>/strings
@@ -37,18 +44,40 @@ variant Location
         # The prefix every key of the repository stands under, without a `/`
         # at either end; "" for the bucket's root.
         prefix: str
+    # A folder of an SFTP server, reached over SSH.
+    server
+        # The user to sign in as; "" for the one running.
+        user: str
+        # The server's name or address.
+        host: str
+        # Its port, 1 to 65535.
+        port: i64
+        # The repository's folder on the server, without a `/` at its end:
+        # absolute where it opens with `/`, else from the folder the
+        # server starts a session in, "" for that folder itself.
+        folder: str
 
 # The location `text` writes.
 #
-# - `text`: `s3:<endpoint>/<bucket>[/<prefix>]`, `s3://<bucket>[/<prefix>]`
-#   or a folder's path.
+# - `text`: `s3:<endpoint>/<bucket>[/<prefix>]`, `s3://<bucket>[/<prefix>]`,
+#   `sftp:[<user>@]<host>:<folder>`,
+#   `sftp://[<user>@]<host>[:<port>]/<folder>` or a folder's path.
 #
 # Fails `invalid` where `text` is empty, where an S3 form names no bucket
-# or a name S3 refuses, and where an endpoint is not `http://` or
-# `https://`.
+# or a name S3 refuses, where an endpoint is not `http://` or `https://`,
+# and where an SFTP form names no host or a port that is not one.
 function parse_location(text: str) -> Location?
     if strings.trim(text) == ""
-        return fail(code: INVALID, msg: "a repository's location is a folder or an S3 bucket, and none was given")
+        return fail(
+            code: INVALID,
+            msg: "a repository's location is a folder, an S3 bucket or an SFTP server's folder, and none was given"
+        )
+
+    if strings.has_prefix(s: text, prefix: "sftp://")
+        return server_of_url(rest: text.slice(from: 7, to: text.len()), written: text)
+
+    if strings.has_prefix(s: text, prefix: "sftp:")
+        return server_of_scp(rest: text.slice(from: 5, to: text.len()), written: text)
 
     if strings.has_prefix(s: text, prefix: "s3://")
         return bucket_of(endpoint: "", rest: text.slice(from: 5, to: text.len()), written: text)
@@ -97,6 +126,97 @@ function bucket_of(endpoint: str, rest: str, written: str) -> Location?
         ""
     return ok(.bucket(endpoint: endpoint, name: name, prefix: prefix))
 
+# The server `rest` names in the URL form, `[<user>@]<host>[:<port>]/<folder>`.
+#
+# - `rest`: what follows `sftp://`.
+# - `written`: the whole location, for the message.
+#
+# Fails `invalid` where no host or no folder is named, or the port is not
+# one.
+function server_of_url(rest: str, written: str) -> Location?
+    halves = match strings.split_once(s: rest, sep: "/")
+        .ok h  => h
+        .err _ => return fail(code: INVALID, msg: f"\"{written}\" names no folder: write sftp://user@host:port/folder")
+
+    who = user_and_host(halves.before)
+    host @= who.after
+    port @= 22
+
+    match strings.split_once_last(s: who.after, sep: ":")
+        .err _ => _ = 0
+        .ok h =>
+            if strings.has_suffix(s: who.after, suffix: "]")
+                return server(user: who.before, host: host, port: port, folder: halves.after, written: written)
+
+            if !strings.has_suffix(s: h.before, suffix: "]") && strings.contains(s: h.before, substr: ":")
+                return fail(
+                    code: INVALID,
+                    msg: f"\"{written}\" names an IPv6 address without its brackets: write [::1]"
+                )
+            host @ h.before
+
+            port @ match numbers.parse_int(h.after)
+                .ok n => n
+                .err _ => return fail(
+                    code: INVALID,
+                    msg: f"\"{written}\" names the port \"{h.after}\", which is not a number"
+                )
+
+    return server(user: who.before, host: host, port: port, folder: halves.after, written: written)
+
+# The server `rest` names in scp's form, `[<user>@]<host>:<folder>`.
+#
+# - `rest`: what follows `sftp:`.
+# - `written`: the whole location, for the message.
+#
+# Fails `invalid` where no host or no folder is named.
+function server_of_scp(rest: str, written: str) -> Location?
+    who = user_and_host(rest)
+
+    halves = match strings.split_once(s: who.after, sep: ":")
+        .ok h  => h
+        .err _ => return fail(code: INVALID, msg: f"\"{written}\" names no folder: write sftp:user@host:folder")
+
+    return server(user: who.before, host: halves.before, port: 22, folder: halves.after, written: written)
+
+# The user before an `@` in `text`, "" for none, and what follows it.
+#
+# - `text`: `[<user>@]<rest>`.
+function user_and_host(text: str) -> strings.Halves
+    return match strings.split_once(s: text, sep: "@")
+        .ok h  => h
+        .err _ => strings.Halves(before: "", after: text)
+
+# The server location of these parts, checked.
+#
+# - `user`: the user, "" for the one running.
+# - `host`: the host, an IPv6 address in brackets.
+# - `port`: the port.
+# - `folder`: the folder as written, cleaned of a `/` at its end.
+# - `written`: the whole location, for the message.
+#
+# Fails `invalid` where the host is empty or the port outside 1 to 65535.
+function server(user: str, host: str, port: i64, folder: str, written: str) -> Location?
+    if host == "" || host == "[]"
+        return fail(code: INVALID, msg: f"\"{written}\" names no host")
+
+    if port < 1 || port > 65535
+        return fail(code: INVALID, msg: f"\"{written}\" names the port {port}, outside 1 to 65535")
+
+    bare = if strings.has_prefix(s: host, prefix: "[") && strings.has_suffix(s: host, suffix: "]")
+        host.slice(from: 1, to: host.len() - 1)
+    else
+        host
+
+    cleaned = strings.trim_suffix_all(s: folder, suffix: "/")
+
+    kept = if cleaned == "" && strings.has_prefix(s: folder, prefix: "/")
+        "/"
+    else
+        cleaned
+
+    return ok(.server(user: user, host: bare, port: port, folder: kept))
+
 # `l` written as `parse_location` reads it back.
 #
 # - `l`: the location.
@@ -113,6 +233,21 @@ function format_location(l: Location) -> str
                 f"s3://{b.name}{tail}"
             else
                 f"s3:{b.endpoint}/{b.name}{tail}"
+        .server v =>
+            who = if v.user == ""
+                ""
+            else
+                v.user + "@"
+
+            shown = if strings.contains(s: v.host, substr: ":")
+                f"[{v.host}]"
+            else
+                v.host
+
+            if v.port == 22 && !strings.contains(s: v.host, substr: ":")
+                f"sftp:{who}{shown}:{v.folder}"
+            else
+                f"sftp://{who}{shown}:{v.port}/{v.folder}"
 
 test "parse_location: an empty text, a bucket refused and an endpoint of another scheme are refused"
     assert parse_location("").is_err()
@@ -129,5 +264,20 @@ test "parse_location: a folder is cleaned, and each S3 form read with and withou
     assert parse_location("s3:http://127.0.0.1:9000/repo/x").must() == .bucket(endpoint: "http://127.0.0.1:9000", name: "repo", prefix: "x")
 
 test "format_location: each form written back as it is read"
-    for text in ["/var/backups", "s3://my-backups", "s3://my-backups/hosts/a", "s3:https://minio.example:9000/repo/x/y"]
+    for text in ["/var/backups", "s3://my-backups", "s3://my-backups/hosts/a", "s3:https://minio.example:9000/repo/x/y", "sftp:ada@backup.example:/srv/repo", "sftp:host:repo", "sftp://ada@127.0.0.1:2222/repos/a", "sftp://ada@[::1]:22//srv/repo"]
         assert format_location(parse_location(text).must()) == text
+
+test "parse_location: each SFTP form, a user left out, a folder from the root and from the session's own"
+    assert parse_location("sftp:ada@backup.example:/srv/repo/").must() == .server(user: "ada", host: "backup.example", port: 22, folder: "/srv/repo")
+    assert parse_location("sftp:backup.example:repo").must() == .server(user: "", host: "backup.example", port: 22, folder: "repo")
+    assert parse_location("sftp://ada@127.0.0.1:2222/repos/a").must() == .server(user: "ada", host: "127.0.0.1", port: 2222, folder: "repos/a")
+    assert parse_location("sftp://ada@[::1]:2222//srv/repo").must() == .server(user: "ada", host: "::1", port: 2222, folder: "/srv/repo")
+    assert parse_location("sftp://host/").must() == .server(user: "", host: "host", port: 22, folder: "")
+
+test "parse_location: an SFTP form with no host, no folder or a port that is not one is refused"
+    assert parse_location("sftp:ada@:repo").is_err()
+    assert parse_location("sftp:ada@host").is_err()
+    assert parse_location("sftp://ada@host").is_err()
+    assert parse_location("sftp://ada@host:port/repo").is_err()
+    assert parse_location("sftp://ada@host:70000/repo").is_err()
+    assert parse_location("sftp://ada@::1:22/repo").is_err()

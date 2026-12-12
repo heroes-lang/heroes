@@ -860,7 +860,10 @@ constant CONTRACT: str
 # past `HERO_RUN_MAX_ARGS` 256 words, and a token costs two words, so 126 is the
 # hard ceiling and this leaves room for the four words the command itself takes,
 # `git -C <tree> check-ignore`, plus any that grow later. `ignored_by_git`
-# carries the measurement.
+# carries the measurement. **Corrected 2026-12-12** (defect 3267): the cap
+# had been raised to 4,096 words and is gone, the runtime's list growing as
+# it is pushed; what bounds one call now is the system's line, on Windows
+# 32,767 characters, so the batch stands, for that reason.
 constant IGNORE_BATCH: i64
     100
 
@@ -3830,7 +3833,9 @@ function slashes(token: str) -> i64
 # `HERO_RUN_MAX_ARGS` to 256 and panics past it, so one call per run is a
 # promise this function cannot keep: two words per token means 127 tokens is the
 # whole budget, and a tree with more unresolved citations than that kills the
-# suite instead of reporting them. Measured 2026-09-07 on the Windows box, whose
+# suite instead of reporting them (the cap is gone since defect 3267,
+# 2026-12-12, and the batches stand for Windows' line of 32,767 characters, as
+# `IGNORE_BATCH` says). Measured 2026-09-07 on the Windows box, whose
 # checkout sat at an older commit and therefore had plenty:
 #
 #     panic: a command line reached 256 arguments

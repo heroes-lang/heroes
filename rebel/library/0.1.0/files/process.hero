@@ -93,10 +93,9 @@ constant CLOSED: str
 constant TIMEOUT: str
     codes.TIMEOUT
 
-# The system has no process, descriptor or memory left; its arguments and
-# variables are more bytes than the system takes for a start; or a command
-# holds more than 4,096 arguments or variables, the most a start takes. The
-# message says which, by what was given.
+# The system has no process, descriptor or memory left; or its arguments and
+# variables are more bytes than the system takes for a start, the system's
+# limit named. The message says which, by what was given.
 constant LIMIT: str
     codes.LIMIT
 
@@ -560,8 +559,9 @@ function with_group_of(c: Command, leader: Child) -> Command
 # no program this system starts, its `#!` line unread or its interpreter or
 # loader missing among them; `closed` where a stream given to the child is
 # closed; `limit` where the system has no process, descriptor or memory left,
-# the arguments and variables are more bytes than it takes, or the command
-# holds more than 4,096 arguments or variables; and `failed`, with the
+# or the arguments and variables are more bytes than it takes, a command
+# holding as many as the system takes with no bound of its own (defect
+# 3271); and `failed`, with the
 # system's number, where it refuses for another reason. Each message names
 # the file and the cause (the floor's one table of reasons). A child that ends with another code than 0
 # is no failure: its status says so.
@@ -1552,8 +1552,9 @@ test "run: a program whose own path loops, holds a name too long or is longer th
 
 # Defect 3091: arguments and variables more bytes than the system takes fail
 # `limit`, told by what was given, how many, their bytes in all and the
-# longest; never *more than 4,096 arguments*, which the layer counts itself,
-# nor *no process or descriptor left*. This Mac refuses 4,000 arguments of
+# longest, and since defect 3271 the system's limit; never *more than 4,096
+# arguments*, which the layer counted itself until that defect, nor *no
+# process or descriptor left*. This Mac refuses 4,000 arguments of
 # 300 bytes, more than its 1,048,576 in all, and the Linux image one of
 # 200,000 bytes, past its room for one; each starts the other's shape, so the
 # case asks one, then the other where the first started. POSIX's alone:
@@ -1585,7 +1586,7 @@ test "run: arguments more bytes than the system takes fail limit, told by what w
                             longest @ word.len()
 
                     assert e.code == LIMIT
-                    assert e.msg == f"starting \"/bin/echo\": the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (1) are {fixture.grouped(given)} bytes in all, the longest of them {fixture.grouped(longest)}: more than this system takes for a start, in all or one alone (system error {fixture.E2BIG})"
+                    assert e.msg == f"starting \"/bin/echo\": the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (1) are {fixture.grouped(given)} bytes in all, the longest of them {fixture.grouped(longest)}: more than this system takes for a start{fixture.start_most()} (system error {fixture.E2BIG})"
                     told @ true
 
     assert told

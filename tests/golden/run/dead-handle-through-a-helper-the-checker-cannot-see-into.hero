@@ -1,6 +1,7 @@
 # Panel 177's brief, `helper_consume_then_use`: the life ends inside a helper
 # that takes the cell, `finish(@b)`, and the caller reuses `b`. The checker's
-# half (item 3) decides inside one function and does not look into `finish`,
+# half (item 3) reads `finish` by its signature alone, and `finish` ends `b`
+# on one path only, which no signature can mark `consumes` (panel 271's R1),
 # so this is the shape that belongs to the runtime by design: the poison is
 # written into the helper's copy of the cell when `obj_delete` ends the life,
 # `@`'s copy-out carries it back to the caller's `b`, and the crossing into
@@ -13,7 +14,7 @@ extern "dead-handle-through-a-helper-the-checker-cannot-see-into.h"
     function obj_add(object: Json, string: cstr lent, item: Json consumes) -> i64
 
 function finish(@j: Json)
-    obj_delete(item: j)
+    end_if(@j, really: true)
 
 function main()
     a = obj_new()
@@ -21,3 +22,11 @@ function main()
     finish(@b)
     _ = obj_add(object: a, string: "b".cstr(), item: b)
     obj_delete(item: a)
+
+# Ends `j` only where `really` holds, so no path of `finish` is sure to end it
+# and its signature carries no `consumes`: the read after the call is the
+# run's to stop (panel 271's R1 refuses a helper that ends its `@` parameter
+# on every path unmarked, and a read after a marked one).
+function end_if(@j: Json, really: bool)
+    if really
+        obj_delete(item: j)

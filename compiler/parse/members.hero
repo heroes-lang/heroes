@@ -221,9 +221,11 @@ function read_marks(@c: cursor.Cursor, text: str, in_group: bool, on_result: boo
     reading: bool @= true
 
     while reading
-        # Outside a group a parameter carries one word, `lent`, its place
-        # read and never written (panel 217's R1, `read_lend.hero`).
-        if !cursor.at(c, .ident) || !in_group && cursor.slice_of(text, cursor.current_span(c)) != keywords.WORD_LENT
+        # Outside a group a parameter carries two words: `lent`, its place
+        # read and never written (panel 217's R1, `read_lend.hero`), and
+        # `consumes`, its caller's value ended by every call (panel 271's R1,
+        # `check/moved_mark.hero`, which refuses it without `@`).
+        if !cursor.at(c, .ident) || !in_group && cursor.slice_of(text, cursor.current_span(c)) != keywords.WORD_LENT && (on_result || cursor.slice_of(text, cursor.current_span(c)) != keywords.WORD_CONSUMES)
             reading @ false
             continue
         keyword = cursor.current_span(c)

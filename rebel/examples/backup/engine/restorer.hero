@@ -13,6 +13,10 @@
 # everything inside it, deepest first, since writing into a folder
 # changes its time. The folder restored into keeps
 # its own: a snapshot records what a folder held, not the folder.
+#
+# A path's extended attributes and access list are put back after its
+# bits, the list last (`engine/facts`): one the system refuses here is
+# told and the restore goes on.
 
 use <rebel>/bytes
 use <rebel>/crypto
@@ -23,8 +27,10 @@ use <rebel>/path
 use <rebel>/strings
 use <rebel>/time
 
+use engine/facts
 use engine/meter
 use engine/scan
+use model/extended
 use model/snapshot
 use model/tree
 use repo/chunk_store
@@ -54,6 +60,9 @@ record Restored
     links: i64
     # The bytes of the files.
     bytes: i64
+    # The access lists and extended attributes put back, and those the
+    # system refused here.
+    put: facts.PutBack
 
 # One path to write, and what the snapshot says of it.
 record Step
@@ -85,7 +94,7 @@ function restore(@r: repository.Repository, s: snapshot.Snapshot, target: str, o
         owed @ owed + st.node.size
 
     m @= meter.meter("restore", total: owed, shown: shown)
-    done @= Restored(files: 0, dirs: 0, links: 0, bytes: 0)
+    done @= Restored(files: 0, dirs: 0, links: 0, bytes: 0, put: facts.nothing())
     folders: [Step] @= []
     fs.make_dir_all(target)?
 
@@ -103,11 +112,13 @@ function restore(@r: repository.Repository, s: snapshot.Snapshot, target: str, o
                 if !fs.link_info(dest).is_err()
                     fs.remove(dest)?
                 fs.symlink(target: st.node.target, name: dest)?
+                facts.put_back(@done.put, path: dest, rel: st.rel, facts: facts_of(st.node), link: true)?
                 when = time.Instant(unix_nanoseconds: st.node.modified)
                 fs.set_link_times(dest, written: when, read: when)?
                 done.links @ done.links + 1
             .file =>
                 write_file_node(@r, @m, dest: dest, node: st.node)?
+                facts.put_back(@done.put, path: dest, rel: st.rel, facts: facts_of(st.node), link: false)?
                 done.files @ done.files + 1
                 done.bytes @ done.bytes + st.node.size
 
@@ -120,12 +131,19 @@ function restore(@r: repository.Repository, s: snapshot.Snapshot, target: str, o
         if st.rel != ""
             dest = place_of(target: target, rel: st.rel)
             fs.set_permission(dest, permission: st.node.mode)?
+            facts.put_back(@done.put, path: dest, rel: st.rel, facts: facts_of(st.node), link: false)?
             when = time.Instant(unix_nanoseconds: st.node.modified)
             fs.set_times(dest, written: when, read: when)?
         done.dirs @ done.dirs + 1
         at @ at - 1
 
     return ok(done)
+
+# What `node` keeps beside its bytes and bits.
+#
+# - `node`: a node of a snapshot.
+function facts_of(node: tree.Node) -> facts.Facts
+    return facts.Facts(acl: node.acl, xattrs: node.xattrs)
 
 # The path `rel` below `target` on this system.
 #
@@ -155,7 +173,9 @@ function start_of(@r: repository.Repository, s: snapshot.Snapshot, only: str) ->
         chunks: [],
         digest: "",
         subtree: s.tree,
-        target: ""
+        target: "",
+        acl: extended.no_list(),
+        xattrs: []
     )
 
     if only == ""

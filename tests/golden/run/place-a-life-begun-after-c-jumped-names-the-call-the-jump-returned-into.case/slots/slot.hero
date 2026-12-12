@@ -1,0 +1,21 @@
+# The package `slots` of panel 271's R2 case of a C jump, read from the folder
+# beside the case by a `path` entry.
+extern "slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+    function slot_protect(f: (function(i64) -> i64), x: i64) -> i64
+    function slot_jump()
+
+# Calls `body` under C's save point, then opens a slot nobody closes: the
+# life the case's leak names, begun after C jumped back over `body`.
+function guarded(body: (function(i64) -> i64), x: i64) -> i64
+    got = slot_protect(f: body, x: x)
+    kept = slot_open(n: got)
+    return slot_value(s: kept)
+
+# Jumps back to the save point, over every frame since it.
+function jumped(n: i64) -> i64
+    slot_jump()
+    return n

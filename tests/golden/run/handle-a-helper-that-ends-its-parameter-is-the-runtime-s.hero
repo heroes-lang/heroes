@@ -2,10 +2,13 @@
 # 2026-09-25): the sitting's `helper_consume_then_use` reproducer. The rule is
 # decided inside one function and never across a call, because a program-wide
 # summary made one line's verdict move with a callee's body in another module
-# (the sitting's critic, `xmod`). So `finish(@b)` is a write to `b` as far as
-# `main` can see, `check` 0, and the release that follows reaches the runtime,
-# which stops it before C: since the runtime's half landed beside this one, as a
-# DEAD value, because the helper's release poisoned `@n`, which is `b`.
+# (the sitting's critic, `xmod`). Since panel 271's R1 a helper that ends its
+# `@` parameter on every path says so in its signature, `consumes`, and a read
+# after its call is refused; `finish` ends `n` on one path only, which no
+# signature can say. So `finish(@b)` is a write to `b` as far as `main` can
+# see, `check` 0, and the release that follows reaches the runtime, which
+# stops it before C, as a DEAD value, because the helper's release poisoned
+# `@n`, which is `b`.
 extern "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.h"
     record Node tag node
     function node_new(v: i64) -> Node acquires node_free
@@ -13,7 +16,7 @@ extern "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.h"
     function node_peek(n: Node) -> i64
 
 function finish(@n: Node)
-    node_free(n: n)
+    end_if(@n, really: true)
 
 function main()
     a = node_new(v: 1)
@@ -23,3 +26,11 @@ function main()
     node_free(n: b)
     print("not reached")
     node_free(n: a)
+
+# Ends `n` only where `really` holds, so no path of `finish` is sure to end it
+# and its signature carries no `consumes`: the read after the call is the
+# run's to stop (panel 271's R1 refuses a helper that ends its `@` parameter
+# on every path unmarked, and a read after a marked one).
+function end_if(@n: Node, really: bool)
+    if really
+        node_free(n: n)

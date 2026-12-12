@@ -125,7 +125,7 @@ packages = ["csv", "json"]
              | "(" ")" | "(" "function" TypeArgs "->" Type ")"
              | "(" ( "thread" | "mailbox" ) Type ")" .
     TypeArgs = "(" [ TypeArg { "," TypeArg } ] ")" .
-    TypeArg  = "@" [ ident ":" ] Type | [ ident ":" ] Type [ "lent" ] .
+    TypeArg  = "@" [ ident ":" ] Type [ "consumes" ] | [ ident ":" ] Type [ "lent" ] .
 
 ## 4. Top-level declarations
 Every top-level line starts with its kind.
@@ -161,7 +161,7 @@ a written body computes over literals and other constants. An integer operator i
                 | "test" string Block
                 | Extern .
     Params      = "(" [ Param { "," Param } ] ")" .
-    Param       = "@" ident ":" Type | ident ":" Type [ "lent" ] .
+    Param       = "@" ident ":" Type [ "consumes" ] | ident ":" Type [ "lent" ] .
     Fields      = INDENT { ident ":" Type NEWLINE } DEDENT .
     Case        = ident NEWLINE [ Fields ] .
 
@@ -494,7 +494,7 @@ or `@` out-parameter reaching a handle says the call begins that handle's life a
 the one that ends it, which the program owes it. It may name several,
 `acquires sqlite3_close | sqlite3_close_v2`, and any one of them ends the life;
 giving the handle to a `consumes` call the mark did not name aborts before C
-runs. Giving one back ends it: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
+runs. Giving one back ends it, and so does handing it to a function's `@` parameter marked `consumes`, `function close(@s: Slot consumes)`, which a function of the program or of a `path` package writes exactly where it ends that parameter on every path: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
 back one it keeps, and where any `extern` consumes a handle type every call handing
 one back says which it is. `transfers fclose` after a parameter hands the life into
 another value of the call that outlives it, a handle parameter the call keeps or
