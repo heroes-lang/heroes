@@ -6,9 +6,10 @@
 # command line drives (`ops/workspace`): the customers and items imported,
 # three invoices and a credit note issued with their PDF and XLSX, two
 # requests the books refuse, every document mailed and one mail refused
-# for a wrong password, the accountant's CSV, the totals by rate, and the
-# archive of the year, made and checked. Then it stops the stand-in and
-# removes the folder.
+# for a wrong password, the accountant's CSV, the totals by rate, the
+# archive of the year, made and checked, and the books handed to other
+# programs, the customers as vCards and the payments due as an iCalendar
+# (`demo/interchange`). Then it stops the stand-in and removes the folder.
 #
 # The clock is fixed: documents bear the days the script gives, and the
 # mail says it was sent at `SENT_AT`. Nothing printed holds a port, a path,
@@ -24,6 +25,7 @@ use <rebel>/time
 
 use billing/issue
 use demo/fixtures
+use demo/interchange
 use demo/noto
 use demo/readback
 use mailing/message
@@ -216,7 +218,8 @@ function month(@ws: workspace.Workspace, folder: str) -> ()?
     for name in a.checked.names
         print("  " + name)
 
-    return ok()
+    interchange.cards_shown(@ws, folder: folder)?
+    return interchange.due_shown(@ws, folder: folder, year: 2026, stamp: sent_at())
 
 ## The steps
 

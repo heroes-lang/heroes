@@ -1056,10 +1056,10 @@ jobs:
       # cannot run on a platform is told `SKIP` by its `main.skips`
       # (`registry` on Windows), never passed.
       #
-      # `--partial` while the twenty applications of the milestone's list are
-      # still being written: a face no application lists is told on the
-      # coverage's line and does not fail the step. It goes when the last of
-      # them lands, and a face unlisted then fails the step.
+      # Without `--partial` since 2026-12-12 (task 2714): the applications'
+      # catalogues list every face of Rebel between them (187 of 187 when
+      # invoice took `ical` and `ical/vcard`), so a face no application
+      # lists, a new package's included, fails the step.
       #
       # The harness is built by stage 1 and judges stage 3, as the `rebel`
       # suite's step does. Every build and every run of the check is bounded by
@@ -1074,7 +1074,7 @@ jobs:
         run: |
           set +e
           mkdir -p build
-          set -- "./heroes$EXE" --partial
+          set -- "./heroes$EXE"
           if [ "$RUNNER_OS" = "Windows" ]; then
             export CPATH="$SQLITE_INCLUDE"
             set -- "$@" --library "$SQLITE_LIB"

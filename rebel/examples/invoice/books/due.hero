@@ -1,0 +1,179 @@
+# The payments a year's invoices are due, as an iCalendar (RFC 5545,
+# `ical`) a calendar program imports or subscribes to: one all-day event on
+# each invoice's due day, for what is left to pay once its credit notes are
+# taken off, so the day a payment should arrive stands in the calendar the
+# company already reads. An invoice its credit notes cancel whole is left
+# out, since nothing is due on it.
+#
+# Each event's `UID` is the invoice's number at the domain of the company's
+# mail address, `INV-2026-0001@tessera.example`, so a calendar that imports
+# the year again updates the events it holds rather than adding them
+# twice. Each is transparent, a reminder rather than a meeting, and says
+# the RF reference the payment names, so it can be matched to the bank's
+# statement. The books keep no payments, so an event says what was due,
+# not whether it was paid.
+
+use <rebel>/big
+use <rebel>/ical
+use <rebel>/sql/sqlite
+use <rebel>/strings
+use <rebel>/time
+
+use model/documents
+use model/parties
+use money/amount
+use store/ledger
+
+## The calendar
+
+# The program a calendar written here names as its maker, `PRODID`.
+constant PRODUCT: str
+    "-//Heroes//invoice//EN"
+
+# An invoice and what is left to pay on it.
+record Due
+    # The invoice.
+    invoice: documents.Document
+    # Its gross less the gross of every credit note against it, in its
+    # currency.
+    left: big.Decimal
+
+# What is left to pay on `invoice` once `credits` are taken off.
+#
+# - `invoice`: the invoice.
+# - `credits`: the credit notes written against it.
+function due_of(invoice: documents.Document, credits: [documents.Document]) -> Due
+    credited: [big.Decimal] @= []
+
+    for c in credits
+        credited @ credited.push(c.gross)
+
+    return Due(invoice: invoice, left: amount.minus(a: invoice.gross, b: amount.total_of(credited)))
+
+# The day `t` falls on, as a date of the calendar.
+#
+# - `t`: midnight UTC of the day, as the books keep a day.
+function date_of(t: time.Instant) -> ical.When
+    dt = time.to_date_time(t)
+    return .date(year: dt.year, month: dt.month, day: dt.day)
+
+# The event of `d`: an all-day event on its due day.
+#
+# - `d`: the invoice and what is left on it.
+# - `domain`: the domain its `UID` is made on.
+# - `stamp`: when the calendar is written, its `DTSTAMP`.
+function event_of(d: Due, domain: str, stamp: time.Instant) -> ical.Event
+    doc = d.invoice
+    digits = amount.digits_of(doc.currency)
+    left = amount.plain(d.left, digits: digits)
+    gross = amount.plain(doc.gross, digits: digits)
+    e @= ical.event(uid: f"{doc.number}@{domain}", stamp: stamp, start: date_of(doc.due))
+    e.summary @ ok(f"{doc.number} due: {left} {doc.currency} from {doc.customer.name}")
+    e.description @ ok(
+        f"Invoice {doc.number} of {documents.day_text(doc.issued)} to {doc.customer.name} ({doc.customer.key}), {gross} {doc.currency}: {left} {doc.currency} left to pay by {documents.day_text(doc.due)}, the payment naming {doc.reference}."
+    )
+    e.transparency @ ok("TRANSPARENT")
+    return e
+
+# The calendar of `dues`, an event for each that has something left to
+# pay, in their order.
+#
+# - `dues`: the invoices and what is left on each.
+# - `company`: the company, whose name titles the calendar and whose mail
+#   address's domain makes the events' `UID`s.
+# - `stamp`: when the calendar is written.
+#
+# Fails `invalid` where the company's mail address has no domain.
+function calendar_of(dues: [Due], company: parties.Company, stamp: time.Instant) -> ical.Calendar?
+    domain = parties.domain_of(company.email)?
+    cal @= ical.calendar(PRODUCT)
+    cal.method @ ok("PUBLISH")
+    cal.extra @ [
+        ical.Line(
+            group: fail(code: "not_found", msg: "no group"),
+            name: "X-WR-CALNAME",
+            params: [],
+            value: ical.escape_value(f"{company.name}: payments due")?
+        )
+    ]
+
+    for d in dues
+        if !amount.is_zero(d.left) && !amount.is_negative(d.left)
+            cal.events @ cal.events.push(event_of(d, domain: domain, stamp: stamp))
+
+    return ok(cal)
+
+# The invoices of `year` and what is left on each, in the order of their
+# numbers; a credit note of a later year counts against its invoice.
+#
+# - `db`: the books.
+# - `year`: the year the invoices were issued in.
+#
+# Fails as `ledger` fails.
+function dues_of(@db: sqlite.Db, year: i64) -> [Due]?
+    found: [Due] @= []
+
+    for number in ledger.numbers_of(@db, year: year, kind: .invoice)?
+        found @ found.push(
+            due_of(ledger.document_named(@db, number: number)?, credits: ledger.credit_notes_of(@db, number: number)?)
+        )
+
+    return ok(found)
+
+# The iCalendar of the payments due on the invoices of `year`.
+#
+# - `db`: the books.
+# - `year`: the year.
+# - `company`: the company.
+# - `stamp`: when it is written.
+#
+# Fails as `dues_of`, `calendar_of` and `ical.format_calendar` fail.
+function calendar_text(@db: sqlite.Db, year: i64, company: parties.Company, stamp: time.Instant) -> str?
+    return ical.format_calendar(calendar_of(dues_of(@db, year: year)?, company: company, stamp: stamp)?)
+
+## Tests
+
+# An invoice of the tests of `gross` in euro, due on 2026-04-01.
+#
+# - `gross`: its gross as text.
+function sample(gross: str) -> documents.Document
+    doc @= ledger.sample(.invoice, day: "2026-03-02")
+    doc.gross @ amount.parse_plain(text: gross, what: "the gross", most_fraction: 2).must()
+    doc.due @ documents.parse_day("2026-04-01").must()
+    return doc
+
+test "due_of: an invoice less its credit notes"
+    credit @= sample("30.50")
+    credit.kind @ .credit_note
+    d = due_of(sample("100.00"), credits: [credit])
+    assert amount.plain(d.left, digits: 2) == "69.50"
+    assert amount.is_zero(due_of(sample("30.50"), credits: [credit]).left)
+
+test "calendar_of: an all-day event on the due day, and none for an invoice credited whole"
+    stamp = time.from_date_time(
+        time.DateTime(year: 2026, month: 3, day: 16, hour: 9, minute: 0, second: 0, nanosecond: 0)
+    ).must()
+    company = parties.Company(
+        name: "Tessera",
+        street: "S 1",
+        postcode: "00100",
+        city: "Roma",
+        country: "IT",
+        vat_id: "IT1",
+        email: "billing@tessera.example",
+        iban: "",
+        bic: "",
+        currency: "EUR",
+        locale: "it-IT",
+        oss: false
+    )
+    open = due_of(sample("100.00"), credits: [])
+    closed = Due(invoice: sample("10.00"), left: amount.zero())
+    cal = calendar_of([open, closed], company: company, stamp: stamp).must()
+    assert cal.events.len() == 1
+    text = ical.format_calendar(cal).must()
+    assert strings.contains(s: text, substr: "DTSTART;VALUE=DATE:20260401\r\n")
+    assert strings.contains(s: text, substr: "X-WR-CALNAME:Tessera: payments due\r\n")
+    back = ical.parse_calendar(text).must()
+    assert back.events[0].uid.must() == open.invoice.number + "@tessera.example"
+    assert back.events[0].transparency.must() == "TRANSPARENT"
