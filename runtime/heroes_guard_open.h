@@ -426,6 +426,7 @@
 #pragma push_macro("hero_dir_remove_tree")
 #pragma push_macro("hero_dir_scan")
 #pragma push_macro("hero_direct")
+#pragma push_macro("hero_entered")
 #pragma push_macro("hero_env_shown")
 #pragma push_macro("hero_exe_path_shown")
 #pragma push_macro("hero_exit")
