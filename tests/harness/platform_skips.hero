@@ -1645,6 +1645,62 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-that-leaves-runs.hero",
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-helper-with-no-unwind-table-leaving-its-callers-record-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-helper-with-no-unwind-table-writing-its-own-record-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-above-the-block-changed-before-the-switch-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-above-the-block-left-as-written-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-changed-while-the-coroutine-is-suspended-keeps-its-bound-once-resumed.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-inside-the-block-changed-before-the-switch-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-inside-the-block-left-as-written-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-forged-at-makecontext-and-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-inside-the-block-naming-a-record-above-it-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-of-0-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-an-unaligned-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-stale-record-a-switch-names-in-a-reused-block-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-two-carvers-a-callback-on-the-upper-block-keeps-the-lower-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -2320,7 +2376,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # below it: their one header refused at `ucontext.h` not found by `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, on 2026-12-09
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 327
+    # Then the 14 of lane r-3259 (defect 3259), a coroutine's range kept when
+    # C forges, moves or leaves the frame records above or inside its block:
+    # their three headers refused at `ucontext.h` not found by `zig cc` 0.15.2
+    # for both Windows targets, the header alone, on 2026-12-12
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 341
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

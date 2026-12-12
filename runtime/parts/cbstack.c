@@ -2977,7 +2977,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     /* C runs at its stack pointer where it called: a range carved from the
      * thread's own stack below it is gone (lane stalerange). */
 #if defined(HERO_SIG_WRAPS)
-    hero_sig_ranges_seen(t->own, b->c_sp, b->fp);
+    hero_sig_ranges_seen(t->own, b->c_sp);
 #elif defined(HERO_SIG_REBIND)
     hero_rebind_ranges_seen(t->own, b->c_sp);
 #endif

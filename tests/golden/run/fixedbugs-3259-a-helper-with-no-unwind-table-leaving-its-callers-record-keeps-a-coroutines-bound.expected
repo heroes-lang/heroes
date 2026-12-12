@@ -1,0 +1,3 @@
+a helper with no unwind table, its caller's record left in the register, a callback 200 deep in the coroutine: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

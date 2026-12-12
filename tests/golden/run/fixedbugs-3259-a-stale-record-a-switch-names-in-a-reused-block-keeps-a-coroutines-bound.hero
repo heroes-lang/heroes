@@ -1,0 +1,26 @@
+# DEFECT 3259 (2026-12-12, the runtime lane of round 274), a shape beside it:
+# a coroutine's base was found by climbing the frame register from a switch
+# leaving its range, a word C chooses. Two coroutines run one after the other
+# on one block carved from the thread's own stack; the first leaves two words
+# shaped as its outermost record low in its frame and ends; the second leaves
+# the block with the frame register naming those stale words, and once
+# resumed through its own save writes over them with its own frame, then
+# calls back. A callback 200 deep fits the coroutine's 256 KiB; one 20,000
+# deep must end as a stack exhausted.
+# Read in Linux arm64, turns 4 and 5 of 2026-12-12 (lane r-3259): on the
+# runtime before 3259, 200 then 20000 at exit 0 at -O0 and -O2, the callback
+# past the block, and AddressSanitizer's stack-overflow under --sanitize; on
+# the repair's third route alone, and on the repair whole (turn 5, key
+# 57cfa3f543c5acc1), 200 then the stack exhausted at -O0 and -O2, and
+# AddressSanitizer's stack-overflow under --sanitize.
+extern "fixedbugs-3259-a-stale-record-and-two-carvers.h"
+    function fz59_reused(cb: (function(i64) -> i64), n: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function main()
+    print("a stale record a switch names in a reused block, a callback 200 deep: ", fz59_reused(cb: deep, n: 200))
+    print("a stale record a switch names in a reused block, a callback 20,000 deep: ", fz59_reused(cb: deep, n: 20000))
