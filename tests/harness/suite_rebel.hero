@@ -119,9 +119,10 @@ constant LEAST_NEW: i64
 # **6 on 2026-12-12**, the day defect 3273's repair gave the check, the
 # Noto licence's copies in the five samples of `font`, `chart`, `barcode`,
 # `image/text` and `pdf` and in `invoice`'s `demo/noto.hero`, so a walk that
-# finds no copy is red rather than a check of nothing.
+# finds no copy is red rather than a check of nothing. **7 the same day**,
+# with `lab`'s `plot/noto.hero` (task 2714), the font its plots are set in.
 constant LEAST_NOTICES: i64
-    6
+    7
 
 # One finding of one instrument: the check, what the review keeps it under, and
 # what it says, its file and line first.

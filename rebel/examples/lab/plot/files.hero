@@ -3,11 +3,13 @@
 # name, its size in pixels and in bytes, and the CRC-32 of its bytes
 # (`hash`), which tells two runs' plots apart without showing a path.
 #
-# A chart is drawn in the seven colours of `canvas.palette` and written as an
-# indexed PNG of their indices: a third of the bytes to filter and compress
-# of the same image in RGB, and about a quarter of the time (measured on
-# 2026-11-22 on a histogram of 640 by 400: 1,688 ms and 2,654 bytes in RGB,
-# 447 ms and 1,680 bytes indexed, the indexing included).
+# A chart is drawn anti-aliased by `chart`, so it is written as RGB, every
+# pixel as drawn: an indexed PNG over the 256 colours `image.palette_of`
+# finds is about two thirds of the bytes and changes pixels (measured on
+# 2026-12-12 on a histogram, a graph and a scatter of 640 by 400: 801, 3,824
+# and 5,149 of 768,000 samples read back otherwise, the edges of lines,
+# points and letters), and the adaptive filter makes the smaller of the two
+# faithful files (9,248 bytes against 11,932 with none, the histogram).
 #
 # `png.encode` answers the same bytes for the same image every time, so the
 # size and the CRC of a plot are a fact of the notebook, not of the run.
@@ -18,8 +20,6 @@ use <rebel>/hash
 use <rebel>/image
 use <rebel>/image/png
 use <rebel>/path
-
-use plot/canvas
 
 # What a plot written comes to.
 record Written
@@ -34,11 +34,10 @@ record Written
     # The CRC-32 of its bytes.
     crc: u32
 
-# `img` as the bytes of an indexed PNG file over `canvas.palette`, its
-# title and the program named in `tEXt` chunks.
+# `img` as the bytes of an RGB PNG file, its title and the program named in
+# `tEXt` chunks.
 #
-# - `img`: the chart, drawn in the palette's colours; another colour is
-#   written as the palette's nearest.
+# - `img`: the chart, opaque; an alpha it holds is dropped.
 # - `title`: its title.
 #
 # Fails `invalid` where the title cannot stand in a text chunk.
@@ -47,8 +46,10 @@ function encoded(img: image.Image, title: str) -> [u8]?
 
     if title != ""
         chunks @ chunks.push(png.text_chunk(keyword: "Title", text: title)?)
-    indexed = image.to_indexed(img, palette: canvas.palette(), dither: false)?
-    return png.encode_indexed(indexed, options: png.EncodeOptions(level: 6, filter: .none, chunks: chunks))
+    return png.encode(
+        image.convert(img, to: .rgb),
+        options: png.EncodeOptions(level: 6, filter: .adaptive, chunks: chunks)
+    )
 
 # Writes `img` as the PNG file `file` in the folder `dir`, made where it is
 # not there, and answers what was written; with `dir` empty, writes nothing

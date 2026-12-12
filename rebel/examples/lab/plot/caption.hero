@@ -1,0 +1,80 @@
+# A line of text under a chart. `chart` places no text on a plot yet (a
+# `pending` block of its ledger) and says nothing of where its plot stands
+# in the picture, so the equation of the line a scatter fits goes beneath
+# the chart, in a strip of its own: a short stroke in the line's colour,
+# drawn anti-aliased by `image/vector`, and the words, set by `image/text` in
+# the chart's own font, so the strip reads as the chart's legend would.
+
+use <rebel>/font
+use <rebel>/image
+use <rebel>/image/text
+use <rebel>/image/vector
+use <rebel>/numbers
+use <rebel>/stats
+
+# The rows the strip under a chart takes.
+constant HEIGHT: i64
+    28
+
+# The size of the caption's em in pixels, the chart's own text size.
+constant SIZE: f64
+    12.0
+
+# The columns between the picture's left edge and the stroke.
+constant MARGIN: f64
+    16.0
+
+# The stroke's length in pixels.
+constant KEY: f64
+    24.0
+
+# The stroke's width in pixels, as wide as `chart` draws a line.
+constant KEY_WIDTH: f64
+    2.0
+
+# The columns between the stroke's end and the words.
+constant GAP: f64
+    8.0
+
+# The equation of `line`, each number with four significant digits:
+# `least squares: y = 2.971x + 2.417`, a negative intercept after a minus.
+#
+# - `line`: the fitted line.
+function equation(line: stats.Line) -> str
+    slope = numbers.format_float_general(line.slope, digits: 4)
+
+    if line.intercept < 0.0
+        return f"least squares: y = {slope}x - {numbers.format_float_general(0.0 - line.intercept, digits: 4)}"
+    return f"least squares: y = {slope}x + {numbers.format_float_general(line.intercept, digits: 4)}"
+
+# `picture` with a strip of `HEIGHT` rows under it, in the chart's ground,
+# holding a stroke of `key`'s colour and `words` set in `f` in `ink`, both
+# centred on the strip's middle row.
+#
+# - `picture`: the chart.
+# - `f`: the font the words are set in; it must hold each of them.
+# - `words`: one line.
+# - `key`: the colour of the line the words describe.
+# - `ink`: the words' colour.
+# - `ground`: the strip's colour.
+#
+# Fails `not_found` where `f` lacks a character of `words`, and with
+# `image`'s and `image/vector`'s codes where the picture cannot be made.
+function under(picture: image.Image, f: font.Font, words: str, key: image.Color, ink: image.Color, ground: image.Color) -> image.Image?
+    out @= image.blank(width: picture.width, height: picture.height + HEIGHT, format: picture.format)?
+    image.fill_rect(@out, x: 0, y: 0, width: out.width, height: out.height, color: ground)
+    image.paste(onto: @out, source: picture, x: 0, y: 0)
+    middle = to_f64(picture.height) + to_f64(HEIGHT) / 2.0
+    stroke: [vector.Segment] @= []
+    vector.move_to(@stroke, x: MARGIN, y: middle)
+    vector.line_to(@stroke, x: MARGIN + KEY, y: middle)
+    vector.stroke_path(@out, path: stroke, color: key, style: vector.stroke(KEY_WIDTH))?
+    how = text.style(size: SIZE, color: ink)
+    m = text.measure(f, text: words, how: how)?
+    baseline = middle + (m.ascent - m.descent) / 2.0
+    _ = text.draw(@out, f: f, text: words, x: MARGIN + KEY + GAP, y: baseline, how: how)?
+    return ok(out)
+
+test "equation: four significant digits, a negative intercept after a minus"
+    assert equation(stats.Line(slope: 2.9712022728, intercept: 2.41720341407)) == "least squares: y = 2.971x + 2.417"
+    assert equation(stats.Line(slope: 0.5, intercept: -3.0)) == "least squares: y = 0.5x - 3"
