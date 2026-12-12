@@ -119,3 +119,19 @@ Third-party material Rebel carries, each file with its notice at its head:
       Copyright © WHATWG (Apple, Google, Mozilla, Microsoft), under the same
       terms as the HTML Standard above; the statement and the BSD 3-Clause
       License's text travel at the head of each file.
+
+  rebel/library/0.1.0/files/barcode/internal/samples.hero
+  rebel/library/0.1.0/files/chart/internal/samples.hero
+  rebel/library/0.1.0/files/font/internal/samples.hero
+  rebel/library/0.1.0/files/image/text/internal/samples.hero
+  rebel/library/0.1.0/files/pdf/internal/font_samples.hero
+  rebel/examples/invoice/demo/noto.hero
+      Subsets of Noto Sans Regular 2.015 by the Noto Project
+      (https://github.com/notofonts/latin-greek-cyrillic), cut by fontTools,
+      two of them with their outlines drawn again as CFF, written as base 64:
+      the fonts Rebel's `barcode`, `chart`, `font`, `image/text` and `pdf`
+      test with, and the font in which the example `invoice` draws the letters
+      Helvetica lacks. Copyright 2022 The Noto Project Authors. SIL Open Font
+      License, Version 1.1; the notice and the licence's text, the `OFL.txt`
+      Noto's repository keeps beside the font, travel at the head of each
+      file.

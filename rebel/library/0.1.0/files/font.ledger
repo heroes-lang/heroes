@@ -12,8 +12,9 @@
 # What the tests expect is what fontTools 4.68.0 read from the same files:
 # the two samples of `font/internal/samples.hero` (Noto Sans Regular 2.015 cut
 # to 29 glyphs, under the SIL Open Font License 1.1, Copyright 2022 The Noto
-# Project Authors; the licence text stands in each font's `name` table, id 13
-# and 14, and in full at https://github.com/notofonts/latin-greek-cyrillic/blob/main/OFL.txt),
+# Project Authors; the notice and the licence's text stand in that file's
+# opening comment, as the `OFL.txt` of
+# https://github.com/notofonts/latin-greek-cyrillic words them),
 # and, run once outside the tree on 2026-11-23, the whole of ten fonts of this
 # Mac (Noto Sans Regular 3,884 glyphs; Arial Unicode MS 50,377; SF NS 2,954;
 # Monaco 1,678; Apple SD Gothic Neo, CFF with 18,662 CID-keyed glyphs;

@@ -11,7 +11,8 @@
 # The font's copyright notice and licence travel with it in this file, as the
 # licence asks of every copy: the `OFL.txt` Noto's repository keeps beside the
 # font (https://github.com/notofonts/latin-greek-cyrillic, read 2026-12-12),
-# each line behind a `# `:
+# each line behind a `# ` and the space that ends its line 21 dropped, as
+# `heroes fmt` drops it:
 #
 # Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 #
