@@ -33,13 +33,14 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases'
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases; 3012, the stale-range witnesses of steps 261a to 261d where they were not run'
         type: choice
         default: '3013'
         options:
           - '3013'
           - '3015'
           - '3171'
+          - '3012'
 
 concurrency:
   group: owed-runs-${{ github.ref }}-${{ inputs.task }}
@@ -487,5 +488,99 @@ jobs:
         with:
           name: task-3171
           path: ${{ runner.temp }}/msan/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3012: the stale-range witnesses of steps 261a to 261d where they were
+  # not run. Their programs, the C libraries they link and their runner are in
+  # `docs/measurements/task-3012/`, whose README says what each item asks and
+  # how to read its lines. The legs are native Linux x86-64, the third machine
+  # item 1 owes, and Linux AArch64 beside it. `run-items.sh` runs items 1, 3, 5
+  # and 7 and item 6's clang control. Then item 6 proper: item 1's library
+  # built by gcc with its frame records kept, at -O2 and at -O0. On AArch64,
+  # gcc's record stands at the bottom of a frame, so it lies below a block
+  # carved as a local. **Item 4 is not run**: it counted the frame records the
+  # runtime kept for a range carved from a thread's own stack, and defect
+  # 3259's commit f6566efeeff2b03fb7bbcc0b0daa150eeb7ef9e6 removed that record.
+  # This job takes a reading, never a verdict: it ends green whatever the
+  # programs say. A line that is not `right`, or a `READ` line showing a run
+  # past its bound, is a `blocking` defect naming 3012, read from the artifact.
+  stale-ranges:
+    name: Task 3012, the stale-range witnesses on ${{ matrix.os }}
+    if: inputs.task == '3012'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-26.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install clang and gcc
+        run: |
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang gcc
+          clang --version
+          gcc --version
+
+      - name: Build the compiler from the seed
+        shell: bash
+        run: |
+          clang --version
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed --version
+
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
+        shell: bash
+        run: |
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
+          ./heroes --version
+
+      # The programs run in a copy of the folder, by the judge against the
+      # tree's runtime, as the lane ran them on this project's Mac. Runs that
+      # end otherwise than 0 are readings, so `-e` is off (defect 3262); only
+      # the copy failing stops the job.
+      - name: Items 1, 3, 5, 6 and 7
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          T="$RUNNER_TEMP/t3012"
+          cp -R docs/measurements/task-3012 "$T" \
+            || { echo "::error::docs/measurements/task-3012 could not be copied to $T"; exit 1; }
+          export HEROES_RUNTIME="$GITHUB_WORKSPACE/runtime"
+          H="$GITHUB_WORKSPACE/heroes"
+          (cd "$T" && ./run-items.sh "$H") > "$T/items.txt" 2>&1
+          (cd "$T/item1" && CC=gcc OUT=out-gcc-O2 LIBFLAGS="-O2 -fno-omit-frame-pointer" ./run1.sh "$H" | sed 's/^/gcc-O2 /') >> "$T/items.txt" 2>&1
+          (cd "$T/item1" && CC=gcc OUT=out-gcc-O0 LIBFLAGS="-O0 -fno-omit-frame-pointer" ./run1.sh "$H" | sed 's/^/gcc-O0 /') >> "$T/items.txt" 2>&1
+          {
+            echo "### Task 3012 on $(uname -m): items 1, 3, 5, 6 and 7"
+            echo
+            echo "$(clang --version | head -n 1); $(gcc --version | head -n 1)"
+            echo
+            echo "$(grep -cE '(^| )right ' "$T/items.txt") lines right, $(grep -cE 'WRONG|EXIT-|BUILD-FAILED' "$T/items.txt") not, $(grep -c 'READ ' "$T/items.txt") to read; each line cut at 300 bytes:"
+            echo '```'
+            cut -c 1-300 "$T/items.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 3 "$T/items.txt"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3012-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/t3012/
           if-no-files-found: warn
           retention-days: 90
