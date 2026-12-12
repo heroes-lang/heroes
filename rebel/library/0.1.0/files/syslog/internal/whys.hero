@@ -28,6 +28,7 @@ use fs
 use os/hero_sys
 use syslog/hero_syslog
 use syslog/internal/failure
+use syslog/internal/fixture
 
 # The number of a row that stands for every number its stage holds no other
 # row for: the smallest `i64`, which no system's number is.
@@ -571,7 +572,7 @@ function walked(why: i64) -> bool
 
     if !holds(makes(), n: why)
         return true
-    folder = fs.make_temp_dir(dir: "", pattern: "hero-syslog-why-*").must()
+    folder = fixture.folder(f"why-{why}")
     every = made_in(folder: folder, why: why)
     gone = !fs.remove_all(folder).is_err()
 
