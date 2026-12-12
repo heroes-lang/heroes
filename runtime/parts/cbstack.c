@@ -22,9 +22,19 @@
  * 1. A callback's Heroes frames run on a stack this runtime owns, mapped
  *    between two guards of no access, so running out of it is a fault the
  *    stack guard tells (`parts/stack.c`'s handler asks `hero_cb_guard_hit`).
- *    It is sized as the room C's stack gave the callback (R11): the thread's
- *    own stack's size, a known range's (`makecontext`'s), never under 64 KiB,
- *    and 8 MiB where no range is known.
+ *    It is sized as the room left on the stack C called it on (R11, R17):
+ *    from where C called it down to the lowest byte of C's known range, the
+ *    thread's own, a Windows fibre's (the range the thread information block
+ *    names) or one given to `makecontext`, never under 64 KiB, and 8 MiB
+ *    where no range is known (`hero_cb_size_wanted`), as on a stack C
+ *    switched to by hand that is no Windows fibre; spec § 13 says so (panel
+ *    271's R4, task 3006). On Windows a callback runs on past that size into
+ *    `HERO_CB_WIN_LOW`, the reserve below it for the system's growth and the
+ *    guarantee, before EXCEPTION_STACK_OVERFLOW is raised: measured on the
+ *    box 2026-12-12, 186,512 to 187,840 bytes more on the thread's own stack
+ *    with none of it used and where no range is known, 243,344 to 244,304 on
+ *    a fibre (what a fibre has beyond the thread, about 56,000 bytes, is its
+ *    own guarantee: an inference, unrun); never less.
  *
  * 2. The switch is made before anything is decided on C's stack (P4). C is
  *    handed the callback's TRAMPOLINE, which branches to the stub
