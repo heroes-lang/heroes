@@ -38,7 +38,21 @@ function big5_last() -> [i64]
 function decoder_constants(index: indexes.Index lent, title: str) -> [str]?
     words = pack.decode_words(index, size: indexes.size_of(index))?
     return ok(
-        [tablekit.numbers_constant(comment: [f"# The code point of each pointer of {title}, from 0: pointer `p`'s is bits", "# `21 * (p % 3)` up of word `p / 3`, 21 bits, 0 where the index has none."], name: "DECODE", items: words), tablekit.number_constant(comment: ["# One more than the largest pointer of the index: no pointer from here has a code point."], name: "POINTERS", value: indexes.size_of(index))]
+        [
+            tablekit.numbers_constant(
+                comment: [
+                    f"# The code point of each pointer of {title}, from 0: pointer `p`'s is bits"
+                    "# `21 * (p % 3)` up of word `p / 3`, 21 bits, 0 where the index has none."
+                ],
+                name: "DECODE",
+                items: words
+            )
+            tablekit.number_constant(
+                comment: ["# One more than the largest pointer of the index: no pointer from here has a code point."],
+                name: "POINTERS",
+                value: indexes.size_of(index)
+            )
+        ]
     )
 
 # The constants of an encoder's table: its words and how many pointers they
@@ -51,7 +65,22 @@ function decoder_constants(index: indexes.Index lent, title: str) -> [str]?
 function encoder_constants(pointers: [i64], which: str) -> [str]?
     words = pack.encode_words(pointers)?
     return ok(
-        [tablekit.numbers_constant(comment: [f"# The pointer the encoder writes for each code point it has, {which}, ordered by", "# the code points: the `k`th is bits `15 * (k % 4)` up of word `k / 4`, 15 bits,", "# and its code point is the decoder's for it."], name: "ENCODE", items: words), tablekit.number_constant(comment: ["# How many pointers `ENCODE` holds."], name: "ENCODE_COUNT", value: pointers.len())]
+        [
+            tablekit.numbers_constant(
+                comment: [
+                    f"# The pointer the encoder writes for each code point it has, {which}, ordered by"
+                    "# the code points: the `k`th is bits `15 * (k % 4)` up of word `k / 4`, 15 bits,"
+                    "# and its code point is the decoder's for it."
+                ],
+                name: "ENCODE",
+                items: words
+            )
+            tablekit.number_constant(
+                comment: ["# How many pointers `ENCODE` holds."],
+                name: "ENCODE_COUNT",
+                value: pointers.len()
+            )
+        ]
     )
 
 # The text of `big5_table`.
@@ -67,7 +96,14 @@ function big5_text(index: indexes.Index lent) -> str?
         constants @ constants.push(one)
 
     return ok(
-        layout.module_text(intro: ["# Index Big5 of the WHATWG Encoding Standard, Big5 with the Hong Kong", "# Supplementary Character Set, both ways: the tables `chinese.hero` reads."], sources: [indexes.source_line(index)], constants: constants)
+        layout.module_text(
+            intro: [
+                "# Index Big5 of the WHATWG Encoding Standard, Big5 with the Hong Kong"
+                "# Supplementary Character Set, both ways: the tables `chinese.hero` reads."
+            ],
+            sources: [indexes.source_line(index)],
+            constants: constants
+        )
     )
 
 # The text of `euc_kr_table`.
@@ -82,7 +118,14 @@ function euc_kr_text(index: indexes.Index lent) -> str?
         constants @ constants.push(one)
 
     return ok(
-        layout.module_text(intro: ["# Index EUC-KR of the WHATWG Encoding Standard, KS X 1001 with the Unified", "# Hangul Code, Windows code page 949, both ways: the table `korean.hero` reads."], sources: [indexes.source_line(index)], constants: constants)
+        layout.module_text(
+            intro: [
+                "# Index EUC-KR of the WHATWG Encoding Standard, KS X 1001 with the Unified"
+                "# Hangul Code, Windows code page 949, both ways: the table `korean.hero` reads."
+            ],
+            sources: [indexes.source_line(index)],
+            constants: constants
+        )
     )
 
 # The text of `gb18030_table`.
@@ -111,10 +154,25 @@ function gb18030_text(index: indexes.Index lent, ranges: indexes.Index lent) -> 
         at @ at + 1
 
     constants @ constants.push(
-        tablekit.numbers_constant(comment: ["# Index gb18030 ranges: each `pointer << 21 | code point`, the pointers and the", "# code points both ascending, the four-byte sequences of GB18030 read from them."], name: "RANGES", items: packed)
+        tablekit.numbers_constant(
+            comment: [
+                "# Index gb18030 ranges: each `pointer << 21 | code point`, the pointers and the"
+                "# code points both ascending, the four-byte sequences of GB18030 read from them."
+            ],
+            name: "RANGES",
+            items: packed
+        )
     )
     return ok(
-        layout.module_text(intro: ["# Index gb18030 and index gb18030 ranges of the WHATWG Encoding Standard,", "# GB18030-2022's two-byte table and the ranges of its four-byte sequences:", "# the tables `chinese.hero` reads for gb18030 and GBK."], sources: [indexes.source_line(index), indexes.source_line(ranges)], constants: constants)
+        layout.module_text(
+            intro: [
+                "# Index gb18030 and index gb18030 ranges of the WHATWG Encoding Standard,"
+                "# GB18030-2022's two-byte table and the ranges of its four-byte sequences:"
+                "# the tables `chinese.hero` reads for gb18030 and GBK."
+            ],
+            sources: [indexes.source_line(index), indexes.source_line(ranges)],
+            constants: constants
+        )
     )
 
 # The text of `jis0208_table`.
@@ -132,7 +190,15 @@ function jis0208_text(index: indexes.Index lent, katakana: indexes.Index lent) -
         constants @ constants.push(one)
 
     constants @ constants.push(
-        tablekit.numbers_constant(comment: ["# The code points whose Shift_JIS pointer is not their first: the index Shift_JIS", "# pointer leaves out the pointers 8272 to 8835, so these take a later one. Each", "# `code point << 15 | pointer`, ascending."], name: "SHIFT_JIS_ENCODE", items: shift_jis_moved(index))
+        tablekit.numbers_constant(
+            comment: [
+                "# The code points whose Shift_JIS pointer is not their first: the index Shift_JIS"
+                "# pointer leaves out the pointers 8272 to 8835, so these take a later one. Each"
+                "# `code point << 15 | pointer`, ascending."
+            ],
+            name: "SHIFT_JIS_ENCODE",
+            items: shift_jis_moved(index)
+        )
     )
     at @= 0
 
@@ -145,10 +211,24 @@ function jis0208_text(index: indexes.Index lent, katakana: indexes.Index lent) -
         at @ at + 1
 
     constants @ constants.push(
-        tablekit.numbers_constant(comment: ["# Index ISO-2022-JP katakana: the full-width code point the encoder writes for U+FF61 plus each index."], name: "KATAKANA", items: katakana.points)
+        tablekit.numbers_constant(
+            comment: [
+                "# Index ISO-2022-JP katakana: the full-width code point the encoder writes for U+FF61 plus each index."
+            ],
+            name: "KATAKANA",
+            items: katakana.points
+        )
     )
     return ok(
-        layout.module_text(intro: ["# Index jis0208 of the WHATWG Encoding Standard, JIS X 0208 with the IBM and", "# NEC extensions, both ways, and index ISO-2022-JP katakana: the tables", "# `japanese.hero` reads for EUC-JP, ISO-2022-JP and Shift_JIS."], sources: [indexes.source_line(index), indexes.source_line(katakana)], constants: constants)
+        layout.module_text(
+            intro: [
+                "# Index jis0208 of the WHATWG Encoding Standard, JIS X 0208 with the IBM and"
+                "# NEC extensions, both ways, and index ISO-2022-JP katakana: the tables"
+                "# `japanese.hero` reads for EUC-JP, ISO-2022-JP and Shift_JIS."
+            ],
+            sources: [indexes.source_line(index), indexes.source_line(katakana)],
+            constants: constants
+        )
     )
 
 # The text of `jis0212_table`.
@@ -158,7 +238,14 @@ function jis0208_text(index: indexes.Index lent, katakana: indexes.Index lent) -
 # Fails as packing fails.
 function jis0212_text(index: indexes.Index lent) -> str?
     return ok(
-        layout.module_text(intro: ["# Index jis0212 of the WHATWG Encoding Standard, JIS X 0212, which the EUC-JP", "# decoder alone reads: no encoder writes it. The table `japanese.hero` reads."], sources: [indexes.source_line(index)], constants: decoder_constants(index, title: "index jis0212")?)
+        layout.module_text(
+            intro: [
+                "# Index jis0212 of the WHATWG Encoding Standard, JIS X 0212, which the EUC-JP"
+                "# decoder alone reads: no encoder writes it. The table `japanese.hero` reads."
+            ],
+            sources: [indexes.source_line(index)],
+            constants: decoder_constants(index, title: "index jis0212")?
+        )
     )
 
 # Every code point of `index` whose index Shift_JIS pointer, its first
@@ -213,9 +300,10 @@ test "big5_text: a decoder of two pointers, the extensions left out, and the hea
         points: [0x43f0, 0x2550, 0x2550]
     )
     text = big5_text(index).must()
+    notice = tablekit.whatwg_notice(standard: "Encoding Standard", url: "https://encoding.spec.whatwg.org/")
     assert strings.contains(
         s: text,
-        substr: "# - `index-big5.txt`, Identifier abc, Date 2024-09-18\n\n# The code point of each pointer of index Big5"
+        substr: "# - `index-big5.txt`, Identifier abc, Date 2024-09-18\n#\n" + notice.join("\n") + "\n\n# The code point of each pointer of index Big5"
     )
     assert strings.contains(s: text, substr: "constant ENCODE: [i64]\n    [\n        5025\n    ]")
     assert strings.contains(s: text, substr: "constant ENCODE_COUNT: i64\n    1\n")

@@ -63,3 +63,30 @@ Third-party material Rebel carries, each file with its notice at its head:
       `tiktoken` 0.14.0, made modules of Rebel's `tokenizer/tables`.
       MIT License, Copyright (c) 2022 OpenAI, Shantanu Jain; its text travels
       at the head of each file.
+
+  rebel/library/0.1.0/files/html/internal/entities.hero
+  rebel/library/0.1.0/files/html/internal/tables.hero
+      The named character references of the WHATWG's HTML Standard
+      (https://html.spec.whatwg.org/), as its `entities.json` served them on
+      2026-11-22, and tables of its tree construction, as its `source` gave
+      them at the commit efcc0bcdec596651e2cb316ab076c0bdc7c4d120, made
+      modules of Rebel's `html`. Copyright © WHATWG (Apple, Google, Mozilla,
+      Microsoft). The standard is under the Creative Commons Attribution 4.0
+      International License, and the portions of it in source code, which
+      these files are, under the BSD 3-Clause License, as its section
+      Intellectual property rights says; that statement and the BSD 3-Clause
+      License's text travel at the head of each file.
+
+  rebel/library/0.1.0/files/unicode/encodings/internal/big5_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/euc_kr_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/gb18030_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/jis0208_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/jis0212_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/names_table.hero
+  rebel/library/0.1.0/files/unicode/encodings/internal/single_byte_table.hero
+      The encodings, their labels and their indexes of the WHATWG's Encoding
+      Standard (https://encoding.spec.whatwg.org/), as its resources served
+      them on 2026-11-22, made modules of Rebel's `unicode/encodings`.
+      Copyright © WHATWG (Apple, Google, Mozilla, Microsoft), under the same
+      terms as the HTML Standard above; the statement and the BSD 3-Clause
+      License's text travel at the head of each file.
