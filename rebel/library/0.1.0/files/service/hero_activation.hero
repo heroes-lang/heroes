@@ -23,6 +23,7 @@ use fs
 use io/hero_stream
 use ipc/hero_ipc
 use os
+use service/internal/fixture
 use time
 
 extern "hero_activation.h" layer
@@ -330,11 +331,13 @@ function on_posix() -> bool
         .linux   => return true
         .other   => return false
 
-# A folder of the machine's temporary place for one test's socket.
+# A folder for one test's socket, the package's fixture's under `build/`, so
+# the socket's path is relative and as short as its names whatever TMPDIR
+# holds (defect 3253).
 #
 # - `name`: a word of the folder's name, which says whose it is.
 function scratch(name: str) -> str
-    return fs.make_temp_dir(dir: "", pattern: "hero-activation-" + name + "-*").must()
+    return fixture.folder("activation-" + name)
 
 # Room for `n` bytes.
 #

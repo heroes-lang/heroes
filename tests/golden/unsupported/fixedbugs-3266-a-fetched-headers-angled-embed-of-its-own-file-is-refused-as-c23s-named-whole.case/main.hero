@@ -1,0 +1,16 @@
+# fixedbugs, defect 3266, lane r-3261, 2026-12-12.
+#
+# The twin of the case of the same package, named whole: its `pk.h` writes
+# `#embed <data.bin>` of the file beside it, and the case's `directory`
+# starts its compiler in a copy of this folder with every path of the case
+# written whole (`tests/harness/case_setting.hero`), so clang names the
+# header whole and the package's root is asked of it as the filesystem
+# places both.
+# Symptom: as its twin's, it was told `ffi_missing_header`, `data.bin` not
+# found where a unit of the package looks for a header, the package's own
+# root among those places, which holds the file: a false message, and the
+# file is no header.
+use <pk>/pk
+
+function main()
+    print(pk.first())

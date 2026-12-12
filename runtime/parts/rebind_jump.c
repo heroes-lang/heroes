@@ -690,13 +690,20 @@ __asm__(".text\n.p2align 2\n.globl _hero_rebind_leave_on\n.private_extern _hero_
         "mov x0, x1\n"
         "br x2\n");
 
+/* `parts/cbstack.c`, later in this unit: the signals a held jump's hook held,
+ * let in once the jump stands on the stack it lands on (defect 3248). */
+static void hero_cb_hook_unmask(void);
+
 /* On the stack the jump lands on: the move's record copied into this frame
- * before any signal is let in, then the thread's mask given back and the jump
- * made. */
+ * before any signal is let in, then the thread's mask given back, and the
+ * hook's hold with it where the jump's hook held one (`hero_cb_hook_hold`,
+ * defect 3248: until then it was given back where the hook's work ended, on
+ * the alternate stack, before this move), and the jump made. */
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_left(HeroRebindLeave *from) {
     HeroRebindLeave l;
     memcpy(&l, from, sizeof l);
     pthread_sigmask(SIG_SETMASK, &l.was, NULL);
+    hero_cb_hook_unmask();
     l.real(l.buf, l.val);
     __builtin_unreachable();
 }

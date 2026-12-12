@@ -302,7 +302,10 @@ jobs:
         run: |
           set -euo pipefail
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          # The judge, as `ci.yml`'s step of that name builds it (defect 3265).
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
           w=$RUNNER_TEMP/alt/w
           mkdir -p "$w"
@@ -421,13 +424,18 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
           ./heroes-from-seed --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
-      # Built by stage 1 and judging stage 2, as the net's parts are. The
+      # Built by stage 1 and judging stage 3, as the net's parts are. The
       # leg's every line is kept, and its counts, every reading told apart,
       # every skip and every failure go to the run's summary; the job ends as
       # the leg does.

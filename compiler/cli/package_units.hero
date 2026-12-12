@@ -54,6 +54,7 @@ use cli/cpp_beside
 use cli/cpp_found
 use cli/deps
 use cli/digest
+use cli/embed_unfound
 use cli/order_trial
 use cli/process
 use cli/publish
@@ -208,8 +209,9 @@ function with_roots(under: compiling.Compiling, s: source.Source) -> compiling.C
 # before any of them compiles; a folder its words search, another package's
 # whose record it reaches among them, is one it may read. A listing clang
 # could not make fails `unread`, its message the header clang did not find
-# there, or `""`; and `cpp_found.CODE` where that header is C++'s standard
-# library's (defect 3181).
+# there, or `""`; `cpp_found.CODE` where that header is C++'s standard
+# library's (defect 3181); and `embed_unfound.CODE` where the name is an
+# `#embed`'s of a header under `root`, no header at all (defect 3266).
 function read_within(build: str, under: compiling.Compiling, root: str, headers: [str], @memo: {str: str}) -> ()?
     words = compiling.probe_words(under)
 
@@ -219,6 +221,14 @@ function read_within(build: str, under: compiling.Compiling, root: str, headers:
         if listing.is_err()
             said = said_by(build: build, words: words, text: text)
             name = not_found(said)
+
+            # A file an `#embed` of the package's own header did not find,
+            # whose refusal is the directive's (defect 3266).
+            if name != ""
+                embed = embed_unfound.found(said: said, name: name, root: root)
+
+                if !embed.is_err()
+                    return fail(code: embed_unfound.CODE, msg: embed.must())
 
             # A header of C++'s standard library, which no unit of the
             # program finds, its search being C's (defect 3181).

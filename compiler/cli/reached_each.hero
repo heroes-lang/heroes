@@ -37,34 +37,67 @@ use module/reading as file_reading
 # clang did not start, an input did not preprocess, or its listing is not one
 # rule per input.
 function reached_each(line: [str], inputs: [str], listing: str, skip: str, keyed: [str], @memo: {str: str}) -> [str]?
+    each = rules_each(line: line, inputs: inputs, listing: listing, skip: skip, keyed: keyed, @memo)?
+
+    if !each.whole
+        return fail(code: opening.UNREAD, msg: "the includes did not preprocess")
+    return ok(each.rows)
+
+# Each input's rows, and whether every input preprocessed. Clang writes a
+# rule for every input, one that did not preprocess included (measured on
+# this Mac, Apple clang 21, 2026-12-11: three inputs, the second holding an
+# `#error` between two includes, exit 1 and three rules, the second's naming
+# the headers on both sides of the `#error`), so what an input read is known
+# whatever another did; a listing that is not one rule per input is absent,
+# as before.
+record Reached
+    rows: [str]
+    whole: bool
+
+function rules_each(line: [str], inputs: [str], listing: str, skip: str, keyed: [str], @memo: {str: str}) -> Reached?
     none: [str] = []
 
     if inputs.len() == 0
-        return ok(none)
+        return ok(Reached(rows: none, whole: true))
     words = strings.with_all(list: strings.with_all(list: line, more: ["-M", "-MT", "dep"]), more: inputs)
     ran = process.run(program: "clang", words: words, out: listing, err: process.discard())
 
-    if !ran.started || ran.code != 0
+    if !ran.started
         publish.discard(listing)
-        return fail(code: opening.UNREAD, msg: "the includes did not preprocess")
+        return fail(code: opening.UNREAD, msg: "clang did not start")
     rules = rules_keyed(listing: listing, inputs: inputs, skip: skip, keyed: keyed, @memo)
     publish.discard(listing)
-    return rules
+    return ok(Reached(rows: rules?, whole: ran.code == 0))
 
 # What every member of the platform layer (`cli/layer.hero`) includes
 # reaches under `words` now, every member asked of ONE clang run
 # (`reached_each`: one process for the 43 members where one each cost every
 # warm build 2.4 s on this Mac, each rule the listing its member's own run
-# writes), as one record whose first line
-# digests every member's rows, so the key moves with any of them: absent
-# where any member's did not preprocess, so nothing is served warm under it.
-function of_members(build: str, runtime: str, members: [str], words: [str], @memo: {str: str}) -> str?
+# writes), each member's rows in the members' order (`rules_each`), which
+# `cli/shadowed_members.hero` reads (defect 3242), and `whole_record` the one
+# record whose first line digests every member's rows, so the key moves with
+# any of them: absent where any member's did not preprocess, so nothing is
+# served warm under it.
+function of_members(build: str, runtime: str, members: [str], words: [str], @memo: {str: str}) -> Reached?
     none: [str] = []
     keyed = runtime_key.made_of(runtime).default(none)
     line = strings.with_all(list: strings.with_all(list: ["clang"], more: words), more: ["-I", runtime])
     listing = publish.private_name(build + "/layer-reached.d")
-    rows = reached_each(line: line, inputs: members, listing: listing, skip: "", keyed: keyed, @memo)?
-    return ok(deps.pointer_text(rows.join("\n")))
+    return rules_each(line: line, inputs: members, listing: listing, skip: "", keyed: keyed, @memo)
+
+# Each member's rows of `reached`, none where there is no listing.
+function rows_of(reached: Reached?) -> [str]
+    none: [str] = []
+
+    if reached.is_err()
+        return none
+    return reached.must().rows
+
+# The record of `reached`, absent where any member did not preprocess.
+function whole_record(reached: Reached?) -> str?
+    if reached.is_err() || !reached.must().whole
+        return fail(code: opening.UNREAD, msg: "the includes did not preprocess")
+    return ok(deps.pointer_text(reached.must().rows.join("\n")))
 
 # The rows of each rule of `listing`, in the inputs' order; absent where the
 # listing cannot be read, or does not hold one rule per input, each naming its
