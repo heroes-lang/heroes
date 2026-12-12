@@ -524,6 +524,12 @@ typedef struct {
     /* The switch of contexts this thread has begun and not yet been seen to
      * end (defect 2871). */
     HeroSigSwitch switching;
+    /* The carved ranges the last switch or jump this runtime saw on this
+     * thread entered (`range_in`) and left (`range_out`), each its slot plus
+     * one, 0 for none: hints, believed only where the slot as it stands still
+     * holds the address asked (`hero_sig_range_moved`, defect 3259's costs). */
+    volatile sig_atomic_t range_in;
+    volatile sig_atomic_t range_out;
     /* What AddressSanitizer was last told of this thread's stack, under the
      * sanitizer alone (defect 2896, `parts/sigfiber.c`): the stack told last,
      * `fiber_lo == fiber_hi` for none; the sanitizer's own extent of the
