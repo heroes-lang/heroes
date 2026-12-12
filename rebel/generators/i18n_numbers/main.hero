@@ -127,7 +127,12 @@ function currency_data(release: cldrkit.Release lent) -> CurrencyData?
         currencies @ currencies.push(regions[region].must())
 
     return ok(
-        CurrencyData(digit_codes: codes, digit_counts: counts, region_codes: region_codes, region_currencies: currencies)
+        CurrencyData(
+            digit_codes: codes,
+            digit_counts: counts,
+            region_codes: region_codes,
+            region_currencies: currencies
+        )
     )
 
 # `text`, decimal digits alone, as a number.
@@ -204,11 +209,19 @@ function module_text(release: cldrkit.Release lent) -> str?
         tablekit.strings_constant(comment: ["# The pattern blocks: decimal, percent, scientific, currency, currency with a", "# letter beside the number, accounting, accounting with a letter beside the", "# number, the space before a currency, the space after one, the minimum", "# grouping digits."], name: "PATTERNS", items: patterns.items)?
         tablekit.strings_constant(comment: ["# The compact pattern blocks, each entry `power count pattern` separated by", "# U+0001: `1000`, `one`, `0K`."], name: "COMPACTS", items: compacts.items)?
         tablekit.strings_constant(comment: ["# The currency symbol blocks, each entry `code symbol narrow` separated by", "# U+0001: the root's for every currency whose symbol and narrow symbol are", "# not both its code, and each other locale's where its pair differs from", "# the root's, its code twice included."], name: "CURRENCY_SYMBOLS", items: currency_blocks.items)?
-        tablekit.numbers_constant(comment: ["# Each locale's currency symbol block, in the order of `LOCALES`."], name: "LOCALE_CURRENCIES", items: currency_rows)
+        tablekit.numbers_constant(
+            comment: ["# Each locale's currency symbol block, in the order of `LOCALES`."],
+            name: "LOCALE_CURRENCIES",
+            items: currency_rows
+        )
         tablekit.strings_constant(comment: ["# The numbering systems with ten digits, in the order of their bytes."], name: "SYSTEM_NAMES", items: evens(systems))?
         tablekit.strings_constant(comment: ["# The ten digits of each, in the order of `SYSTEM_NAMES`."], name: "SYSTEM_DIGITS", items: odds(systems))?
         tablekit.strings_constant(comment: ["# The currencies whose amounts are not written with two digits after the", "# point, in the order of their bytes."], name: "DIGIT_CODES", items: currency.digit_codes)?
-        tablekit.numbers_constant(comment: ["# The digits of each, in the order of `DIGIT_CODES`."], name: "DIGIT_COUNTS", items: currency.digit_counts)
+        tablekit.numbers_constant(
+            comment: ["# The digits of each, in the order of `DIGIT_CODES`."],
+            name: "DIGIT_COUNTS",
+            items: currency.digit_counts
+        )
         tablekit.strings_constant(comment: ["# The regions with a currency in use, in the order of their bytes."], name: "REGION_CODES", items: currency.region_codes)?
         tablekit.strings_constant(comment: ["# The currency of each, in the order of `REGION_CODES`."], name: "REGION_CURRENCIES", items: currency.region_currencies)?
     ]
@@ -220,7 +233,11 @@ function module_text(release: cldrkit.Release lent) -> str?
 # fail.
 function run(command: str, path: str) -> i64?
     release = cldrkit.open(path)?
-    return tablekit.settle(command: command, path: TABLE, text: module_text(release)?)
+    return tablekit.settle(
+        command: command,
+        path: TABLE,
+        text: tablekit.noticed(text: module_text(release)?, notice: cldrkit.notice(release, source: "CLDR 49's JSON, `cldr-49.0.0-json-full.zip`", url: cldrkit.SOURCE_URL)?)?
+    )
 
 function main()
     words = tablekit.command_words("i18n_numbers")

@@ -208,21 +208,37 @@ function module_text(folder: str) -> str?
 
     blocks: [str] @= [
         head.join("\n")
-        pairs_constant(comment: "# The code points IDNA2008 (RFC 5892) makes PVALID, its exceptions included: pairs of first and last code point, in order.", name: "PVALID", pairs: pairs_of(pvalid))
-        pairs_constant(comment: "# The code points whose canonical combining class is 9, Virama: pairs of first and last code point, in order.", name: "VIRAMAS", pairs: pairs_of(virama))
+        pairs_constant(
+            comment: "# The code points IDNA2008 (RFC 5892) makes PVALID, its exceptions included: pairs of first and last code point, in order.",
+            name: "PVALID",
+            pairs: pairs_of(pvalid)
+        )
+        pairs_constant(
+            comment: "# The code points whose canonical combining class is 9, Virama: pairs of first and last code point, in order.",
+            name: "VIRAMAS",
+            pairs: pairs_of(virama)
+        )
     ]
     scripts = input(folder: folder, name: "Scripts.txt")?
 
     for script in ["Greek", "Hebrew", "Hiragana", "Katakana", "Han"]
         blocks @ blocks.push(
-            pairs_constant(comment: f"# The code points of the script {script}: pairs of first and last code point, in order.", name: "SCRIPT_" + strings.to_upper(script), pairs: pairs_of(where_field(text: scripts, value: script)?))
+            pairs_constant(
+                comment: f"# The code points of the script {script}: pairs of first and last code point, in order.",
+                name: "SCRIPT_" + strings.to_upper(script),
+                pairs: pairs_of(where_field(text: scripts, value: script)?)
+            )
         )
 
     joining = input(folder: folder, name: "DerivedJoiningType.txt")?
 
     for kind in [["D", "DUAL"], ["L", "LEFT"], ["R", "RIGHT"], ["T", "TRANSPARENT"]]
         blocks @ blocks.push(
-            pairs_constant(comment: f"# The code points whose Joining_Type is {kind[0]}: pairs of first and last code point, in order.", name: "JOINING_" + kind[1], pairs: pairs_of(where_field(text: joining, value: kind[0])?))
+            pairs_constant(
+                comment: f"# The code points whose Joining_Type is {kind[0]}: pairs of first and last code point, in order.",
+                name: "JOINING_" + kind[1],
+                pairs: pairs_of(where_field(text: joining, value: kind[0])?)
+            )
         )
 
     bidi = bidi_classes(classes: input(folder: folder, name: "DerivedBidiClass.txt")?, aliases: input(folder: folder, name: "PropertyValueAliases.txt")?)?
@@ -236,7 +252,11 @@ function module_text(folder: str) -> str?
             at @ at + 1
 
         blocks @ blocks.push(
-            pairs_constant(comment: f"# The code points IDNA2008 allows whose Bidi_Class is {bidi_class}: pairs of first and last code point, in order.", name: "BIDI_" + bidi_class, pairs: pairs_of(member))
+            pairs_constant(
+                comment: f"# The code points IDNA2008 allows whose Bidi_Class is {bidi_class}: pairs of first and last code point, in order.",
+                name: "BIDI_" + bidi_class,
+                pairs: pairs_of(member)
+            )
         )
 
     return ok(blocks.join("\n\n") + "\n")
@@ -245,7 +265,11 @@ function module_text(folder: str) -> str?
 #
 # Fails as `module_text` fails and as writing or reading the module fails.
 function run(command: str, folder: str) -> i64?
-    return tablekit.settle(command: command, path: TABLE, text: module_text(folder)?)
+    return tablekit.settle(
+        command: command,
+        path: TABLE,
+        text: tablekit.noticed(text: module_text(folder)?, notice: tablekit.ucd_notice(source: "the Unicode Character Database 17.0.0", url: UCD_URL))?
+    )
 
 function main()
     words = tablekit.command_words("json_idna")

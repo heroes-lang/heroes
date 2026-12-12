@@ -10,6 +10,7 @@ use <rebel>/crypto
 use <rebel>/fs
 use <rebel>/json
 use <rebel>/strings
+use <tablekit>/tablekit
 
 # The release the tables are made from: CLDR 49's JSON, every package in its
 # full coverage, as the Unicode Consortium publishes it.
@@ -124,6 +125,65 @@ function names_in(release: Release lent, folder: str, suffix: str) -> [str]
                 out @ out.push(name)
 
     return out
+
+# The members of a release named `<package>/LICENSE`, one folder deep: the
+# licence each package of CLDR's JSON holds beside its data, in the order of
+# their bytes.
+#
+# - `names`: the release's members, in the order of their bytes.
+function package_licence_names(names: [str]) -> [str]
+    out: [str] @= []
+
+    for name in names
+        if strings.has_suffix(s: name, suffix: "/LICENSE") && strings.count_of(s: name, substr: "/") == 1
+            out @ out.push(name)
+
+    return out
+
+# The licences `release` holds for its data (defect 3279): its own
+# `LICENSE`, at the top of the zip, and the text every one of its packages
+# holds as `<package>/LICENSE`, where any does, named with how many hold it.
+#
+# - `release`: the open zip.
+#
+# Fails as `text_member` fails, `not_found` where the zip has no `LICENSE`,
+# and `invalid` where two packages hold different texts, naming both, since
+# the notice would then carry one package's licence for another's data.
+function licences(release: Release lent) -> [tablekit.Licence]?
+    out: [tablekit.Licence] @= [
+        tablekit.Licence(name: "the zip's `LICENSE`", text: text_member(release, name: "LICENSE")?)
+    ]
+    names = package_licence_names(sort(keys(release.members)))
+
+    if names.len() == 0
+        return ok(out)
+    first = text_member(release, name: names[0])?
+
+    for name in names
+        if text_member(release, name: name)? != first
+            return fail(
+                code: "invalid",
+                msg: f"the zip's {name} is not the text of its {names[0]}, so no one licence stands for its packages"
+            )
+
+    out @ out.push(
+        tablekit.Licence(
+            name: f"the `LICENSE` each of its {names.len()} packages holds, `{names[0]}` the first",
+            text: first
+        )
+    )
+    return ok(out)
+
+# The notice a module made from `release` carries at its head (defect 3279):
+# `tablekit.shipped_notice` over the release's licences.
+#
+# - `release`: the open zip.
+# - `source`: what was read: `CLDR 49's JSON`.
+# - `url`: where the zip is served: `SOURCE_URL` or `COMMON_URL`.
+#
+# Fails as `licences` fails.
+function notice(release: Release lent, source: str, url: str) -> [str]?
+    return ok(tablekit.shipped_notice(source: source, url: url, licences: licences(release)?))
 
 # The value at the keys `path` of `v`, each an object's member.
 #
@@ -276,6 +336,11 @@ test "entries: the order the file writes, and a value that is no object"
     got = entries(v).must()
     assert got.len() == 2 && got[0].key == "z" && got[1].key == "a"
     assert entries(json.parse("[1]").must()).is_err()
+
+test "package_licence_names: a package's licence, the zip's own and one deeper passed over"
+    names = ["LICENSE", "a/LICENSE", "a/b/LICENSE", "a/data.json", "b/LICENSE"]
+    assert package_licence_names(names) == ["a/LICENSE", "b/LICENSE"]
+    assert package_licence_names([]) == []
 
 test "open and open_common: a file that is not there, and bytes that are not the pinned zip"
     assert open("rebel/generators/cldrkit/no such zip").is_err()
