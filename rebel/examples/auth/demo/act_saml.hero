@@ -1,0 +1,168 @@
+# The script's seventh act: a person of the company signs in through its
+# SAML identity provider. A new browser asks the server's `/saml/login` and
+# is sent to the identity provider, the company's stand-in
+# (`standins/saml_idp`) reads the request and signs its answer with `xmldsig`,
+# and the browser posts that answer to the server's consumer service, as the
+# identity provider's page has it do. Then the same answer posted again, an
+# answer whose user name was changed after it was signed, and one signed by
+# another key, each refused; and a last login that finds the account the
+# first one made.
+
+use <rebel>/bytes
+use <rebel>/http
+use <rebel>/jose
+use <rebel>/path
+use <rebel>/strings
+use <rebel>/url
+use <rebel>/xml
+use <rebel>/xmldsig
+
+use core/ids
+use demo/act_people
+use demo/browser
+use demo/scene
+use standins/saml_idp
+
+# The code of a step that did not answer as the script needs.
+constant INVALID: str
+    "invalid"
+
+# The identity provider's name, as the server's configuration gives it.
+constant IDP_NAME: str
+    "Example Corp"
+
+# The identity provider's entity identifier.
+constant IDP_ENTITY: str
+    "https://sso.example.com/saml"
+
+# Its single sign-on endpoint of the HTTP-Redirect binding.
+constant IDP_SSO: str
+    "https://sso.example.com/saml/sso"
+
+# The file the stage writes the identity provider's signing key into.
+constant KEY_FILE: str
+    "idp-signing-key.pem"
+
+# The file the stage writes its certificate into, which the server trusts.
+constant CERTIFICATE_FILE: str
+    "idp-signing.pem"
+
+# The person who signs in, as the identity provider knows her.
+function dana() -> saml_idp.Person
+    return saml_idp.Person(
+        name_id: "e7b04c19d2a5",
+        username: "dana",
+        email: "dana@corp.example.com",
+        display_name: "Dana Rossi"
+    )
+
+# The act.
+#
+# - `s`: the scene.
+# - `folder`: the demonstration's folder, the identity provider's key in it.
+#
+# Fails where a step the script needs does not answer as it must.
+function saml_act(s: scene.Scene, folder: str) -> ()?
+    scene.act("7. signing in through the company's SAML identity provider")
+    key = jose.key_from_pem(read_file(path.join_all([folder, KEY_FILE]))?)?
+    idp @= saml_idp.Provider(
+        entity_id: IDP_ENTITY,
+        sso_url: IDP_SSO,
+        key: key,
+        rng: ids.seeded_generator("identity provider")
+    )
+    b @= browser.open(s.issuer)
+    listed = browser.get(@b, target: "/saml/metadata")?
+    text = http.text_of(listed)?
+    names = strings.contains(s: text, substr: f"entityID=\"{s.issuer}/saml/metadata\"") && strings.contains(s: text, substr: f"Location=\"{s.issuer}/saml/acs\"")
+    scene.step(
+        what: "the service provider's metadata",
+        outcome: f"{listed.status} {http.value_of(listed.headers, name: "Content-Type").default("")}, its entity and consumer service under the issuer {names}"
+    )
+    asked = sent_to_provider(@b, s: s, quiet: false)?
+    answer = saml_idp.respond(@idp, asked: asked, person: dana(), now: s.now)?
+    scene.step(
+        what: "the identity provider answers for dana",
+        outcome: f"her assertion signed by {method_of(answer)?}, its signature after the assertion's Issuer"
+    )
+    first = posted(@b, response: answer, relay: asked.relay_state)?
+    scene.step(
+        what: "post the answer to /saml/acs",
+        outcome: f"{first.status}, {browser.text_of(first, key: "username")}, amr {act_people.amr_of(first)}"
+    )
+    again = posted(@b, response: answer, relay: asked.relay_state)?
+    scene.step(what: "post the same answer again", outcome: browser.said(again))
+    changed_asked = sent_to_provider(@b, s: s, quiet: true)?
+    signed = saml_idp.respond(@idp, asked: changed_asked, person: dana(), now: s.now)?
+    changed = posted(@b, response: saml_idp.altered(response: signed, old: ">dana<", new: ">ana<")?, relay: changed_asked.relay_state)?
+    scene.step(what: "a new login, its uid changed to ana after the signature", outcome: browser.said(changed))
+    other @= saml_idp.Provider(
+        entity_id: IDP_ENTITY,
+        sso_url: IDP_SSO,
+        key: jose.generate_key(.p256)?,
+        rng: ids.seeded_generator("another identity provider")
+    )
+    other_asked = sent_to_provider(@b, s: s, quiet: true)?
+    forged = posted(@b, response: saml_idp.respond(@other, asked: other_asked, person: dana(), now: s.now)?, relay: other_asked.relay_state)?
+    scene.step(what: "a new login, answered with another key", outcome: browser.said(forged))
+    last_asked = sent_to_provider(@b, s: s, quiet: true)?
+    last = posted(@b, response: saml_idp.respond(@idp, asked: last_asked, person: dana(), now: s.now)?, relay: last_asked.relay_state)?
+    scene.step(
+        what: "a new login, answered by the identity provider",
+        outcome: f"{last.status}, {browser.text_of(last, key: "username")}, amr {act_people.amr_of(last)}"
+    )
+    return ok()
+
+# The request the browser `b` is sent to the identity provider with, read
+# as the identity provider reads it.
+#
+# - `b`: the browser, which keeps the login's cookie.
+# - `s`: the scene.
+# - `quiet`: whether the step goes unprinted.
+#
+# Fails `invalid` where the server does not send the browser there, and as
+# `saml_idp.read_request` fails.
+function sent_to_provider(@b: browser.Browser, s: scene.Scene, quiet: bool) -> saml_idp.Asked?
+    r = browser.get(@b, target: "/saml/login")?
+
+    if r.status != 302
+        return fail(code: INVALID, msg: f"the login answered {browser.said(r)}")
+    location = http.value_of(r.headers, name: "Location")?
+    asked = saml_idp.read_request(location: location, sso_url: IDP_SSO)?
+
+    if !quiet
+        holds = asked.issuer == s.issuer + "/saml/metadata" && asked.acs_url == s.issuer + "/saml/acs"
+        kept = !http.value_of(r.headers, name: "Set-Cookie").is_err()
+        scene.step(
+            what: "GET /saml/login",
+            outcome: f"{r.status} to {IDP_SSO}, an authentication request of the server's entity and consumer service {holds}, its RelayState in a cookie {kept}"
+        )
+    return ok(asked)
+
+# The server's answer to `response` posted with `relay`, as the identity
+# provider's page posts it.
+#
+# - `b`: the browser.
+# - `response`: the `SAMLResponse`.
+# - `relay`: the `RelayState`.
+function posted(@b: browser.Browser, response: str, relay: str) -> http.Response?
+    return browser.post_form(
+        @b,
+        path: "/saml/acs",
+        pairs: [url.Pair(key: "SAMLResponse", value: response), url.Pair(key: "RelayState", value: relay)]
+    )
+
+# The signature method an answer's assertion is signed by, as its
+# `SignatureMethod` names it.
+#
+# - `response`: the answer, in base 64.
+#
+# Fails where the answer carries no signature in its assertion.
+function method_of(response: str) -> str?
+    doc = xml.parse(bytes.to_text(bytes.parse_base64(response)?)?)?
+
+    if xmldsig.signature_places(doc) != [[2, 1]]
+        return fail(code: INVALID, msg: "the answer's assertion carries no signature after its Issuer")
+    signature = xml.element_at_place(doc, place: [2, 1])?
+    info = xml.child_in(signature, space: xmldsig.SPACE, local: "SignedInfo")?
+    return xml.attribute(xml.child_in(info, space: xmldsig.SPACE, local: "SignatureMethod")?, name: "Algorithm")

@@ -11,6 +11,10 @@
 # hub opening its other side as it opens a serial port; where it does not
 # (Windows), it speaks through a raw TCP socket on the loopback, as a serial
 # device server would put it on a network, and the hub reads it as such.
+#
+# The hub announces itself by mDNS where the machine's loopback carries
+# multicast, on the loopback alone and under a host name of its own, so the
+# machine's name is claimed by nobody and nothing leaves the machine.
 
 use <rebel>/errors
 use <rebel>/fs
@@ -36,6 +40,10 @@ use standins/told
 # The moment the hub's clock starts from.
 constant CLOCK_START: str
     "2026-11-22T09:00:00Z"
+
+# The host name the hub announces itself under.
+constant ANNOUNCED_HOST: str
+    "iothub-demo.local."
 
 # The seed of the hub's jitter.
 constant RETRY_SEED: i64
@@ -78,6 +86,9 @@ record World
     hub_port: i64
     # The weather station.
     station: Station
+    # The loopback interface the hub announces itself on, "" where no
+    # loopback carries multicast and the hub is not announced.
+    loopback: str
 
 # A new folder under `build/` for the demo's files.
 #
@@ -102,7 +113,13 @@ function open_station() -> Station?
 
             l = net.listen(host: "127.0.0.1", port: 0)?
             return ok(
-                Station(ends: [], port: f"tcp://127.0.0.1:{l.address.port}", on_pty: false, why_not: e.code, listeners: [l])
+                Station(
+                    ends: [],
+                    port: f"tcp://127.0.0.1:{l.address.port}",
+                    on_pty: false,
+                    why_not: e.code,
+                    listeners: [l]
+                )
             )
 
 # Takes the hub's connection to a station on the loopback, once the hub has
@@ -198,22 +215,86 @@ function texts_json(texts: [str]) -> json.Value
     return .list(items: items)
 
 # The hub's settings for the demo: the stand-ins' ports, the station's port,
-# the four rules, the stepped clock and the seeded jitter.
+# the four rules, the stepped clock, the seeded jitter, and the announcement
+# on the loopback where it carries multicast.
 #
 # - `w`: the world, the brokers started.
 function settings_json(w: World lent) -> json.Value
     rules: [json.Value] = [
-        rule_json(name: "cold-chain", from: "mqtt:devices/+/up", when: "temperature > 8", to: "amqp:alerts/coldchain.{device}")
-        rule_json(name: "vibration-high", from: "amqp:plant/line1.#", when: "vibration_rms > 4.5", to: "mqtt:plant/alarms/{device}")
+        rule_json(
+            name: "cold-chain",
+            from: "mqtt:devices/+/up",
+            when: "temperature > 8",
+            to: "amqp:alerts/coldchain.{device}"
+        )
+        rule_json(
+            name: "vibration-high",
+            from: "amqp:plant/line1.#",
+            when: "vibration_rms > 4.5",
+            to: "mqtt:plant/alarms/{device}"
+        )
         rule_json(name: "battery-low", from: "nats:fleet.>", when: "battery < 20", to: "amqp:alerts/battery.{device}")
         rule_json(name: "weather", from: "serial:*", when: "", to: "mqtt:weather/{device}")
     ]
     retry: json.Value = .object(
-        members: {"first_ms": .number(v: 100.0), "multiplier": .number(v: 2.0), "longest_ms": .number(v: 2_000.0), "seed": .number(v: to_f64(RETRY_SEED))}
+        members: {
+            "first_ms": .number(v: 100.0)
+            "multiplier": .number(v: 2.0)
+            "longest_ms": .number(v: 2_000.0)
+            "seed": .number(v: to_f64(RETRY_SEED))
+        }
     )
-    return .object(
-        members: {"name": .text(v: "iothub"), "listen": .text(v: "127.0.0.1:0"), "registry": .text(v: "devices.json"), "schemas": texts_json(["plant.proto"]), "mqtt": .object(members: {"url": .text(v: f"mqtt://127.0.0.1:{w.mqtt_port}"), "client_id": .text(v: "iothub"), "filters": texts_json(["devices/+/up"])}), "amqp": .object(members: {"url": .text(v: f"amqp://guest:guest@127.0.0.1:{w.amqp_port}/"), "exchange": .text(v: "plant"), "queue": .text(v: "iothub.plant"), "bindings": texts_json(["line1.#"]), "prefetch": .number(v: 16.0)}), "nats": .object(members: {"url": .text(v: f"nats://127.0.0.1:{w.nats_port}"), "subjects": texts_json(["fleet.>"])}), "serial": .list(items: [.object(members: {"name": .text(v: "bench"), "port": .text(v: w.station.port), "baud": .number(v: to_f64(STATION_BAUD))})]), "republish": .text(v: "nats:iothub.readings.{device}"), "rules": .list(items: rules), "retry": retry, "clock": .text(v: CLOCK_START)}
-    )
+    members: {str: json.Value} @= {
+        "name": .text(v: "iothub")
+        "listen": .text(v: "127.0.0.1:0")
+        "registry": .text(v: "devices.json")
+        "schemas": texts_json(["plant.proto"])
+        "mqtt": .object(
+            members: {
+                "url": .text(v: f"mqtt://127.0.0.1:{w.mqtt_port}")
+                "client_id": .text(v: "iothub")
+                "filters": texts_json(["devices/+/up"])
+            }
+        )
+        "amqp": .object(
+            members: {
+                "url": .text(v: f"amqp://guest:guest@127.0.0.1:{w.amqp_port}/")
+                "exchange": .text(v: "plant")
+                "queue": .text(v: "iothub.plant")
+                "bindings": texts_json(["line1.#"])
+                "prefetch": .number(v: 16.0)
+            }
+        )
+        "nats": .object(
+            members: {"url": .text(v: f"nats://127.0.0.1:{w.nats_port}"), "subjects": texts_json(["fleet.>"])}
+        )
+        "serial": .list(
+            items: [
+                .object(
+                    members: {
+                        "name": .text(v: "bench")
+                        "port": .text(v: w.station.port)
+                        "baud": .number(v: to_f64(STATION_BAUD))
+                    }
+                )
+            ]
+        )
+        "republish": .text(v: "nats:iothub.readings.{device}")
+        "rules": .list(items: rules)
+        "retry": retry
+        "clock": .text(v: CLOCK_START)
+    }
+
+    if w.loopback != ""
+        members["announce"] @ .object(
+            members: {
+                "instance": .text(v: "iothub")
+                "host": .text(v: ANNOUNCED_HOST)
+                "interfaces": texts_json([w.loopback])
+            }
+        )
+
+    return .object(members: members)
 
 # Writes the hub's folder: its settings, its registry and its `.proto`.
 #

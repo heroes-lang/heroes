@@ -5,10 +5,12 @@
 # (SenML packs in CBOR, MessagePack maps, Protocol Buffers read by `.proto`
 # files at run time, XDR sentences), re-publishes every reading as JSON,
 # and routes readings from one protocol to another by rules with
-# conditions. A dashboard watches it all live over a WebSocket feed, and
-# Prometheus scrapes its metrics. A broker that drops is tried again with
-# exponential backoff, and what the hub owed it is held and sent when it is
-# back.
+# conditions. A dashboard watches it all live over a WebSocket feed, a log
+# follows the same messages as an event stream and picks up where it
+# stopped, and Prometheus scrapes its metrics. The hub makes itself known on
+# the local network by mDNS, so a dashboard finds it by browsing. A broker
+# that drops is tried again with exponential backoff, and what the hub owed
+# it is held and sent when it is back.
 #
 # Run for real, with a folder holding `hub.json`, `devices.json` and the
 # `.proto` files (`config/settings` shows a `hub.json`):
@@ -17,7 +19,9 @@
 #         --protocol mqtt --address devices/fridge-07/up --encoding cbor \
 #         --schema senml --field temp=temperature:Cel
 #     iothub serve --config hub/hub.json
+#     iothub find
 #     iothub watch ws://127.0.0.1:8088/feed
+#     iothub follow http://127.0.0.1:8088/events?after=0
 #     curl http://127.0.0.1:8088/metrics
 #     iothub decode --registry hub/devices.json --proto hub/plant.proto \
 #         --device press-2 payload.bin
@@ -35,6 +39,15 @@
 # - `serial`: the gateway's ports, and the demo's pseudo-terminal.
 # - `websocket` and `http`: the dashboard's live feed, `/metrics` and
 #   `/devices`, served from the hub's own loop, and `iothub watch`.
+# - `sse`: the event stream at `/events`, every message numbered and kept
+#   so a follower that comes back with the last number it read
+#   (`Last-Event-ID`, or `?after=`) is told what it missed, a heartbeat
+#   keeping a quiet stream open; and `iothub follow`, which reads it as a
+#   browser's `EventSource` does.
+# - `mdns`: the hub announced on the local network as an instance of
+#   `_iothub._tcp`, its TXT record naming the paths it serves, by a
+#   responder on a thread of its own; and `iothub find`, which browses for
+#   hubs, as the demo's dashboard finds its hub.
 # - `metrics`: the hub's counters, gauges and a histogram, in Prometheus's
 #   text format.
 # - `retries`: the exponential backoff with jitter of every lost broker and
@@ -49,6 +62,7 @@
 
 use <rebel>/flags
 use <rebel>/fs
+use <rebel>/numbers
 use <rebel>/os
 use <rebel>/protobuf
 use <rebel>/time
@@ -58,8 +72,10 @@ use codecs/decode
 use codecs/reading
 use config/registry
 use demo/script
+use feed/follow
 use feed/server
 use feed/watch
+use hub/announce
 use hub/loop
 use hub/state
 
@@ -70,7 +86,9 @@ function declaration() -> flags.Command
     serving @= flags.command(name: "serve", about: "Serve the hub until Ctrl-C.")
     flags.add(
         @serving,
-        flags.with_required(flags.option(long: "config", short: "c", value_name: "FILE", help: "the hub's settings, hub.json"))
+        flags.with_required(
+            flags.option(long: "config", short: "c", value_name: "FILE", help: "the hub's settings, hub.json")
+        )
     )
     flags.add_command(c: @root, sub: serving)
 
@@ -78,10 +96,33 @@ function declaration() -> flags.Command
     flags.add(@watching, flags.positional(name: "url", help: "the feed, ws://host:port/feed"))
     flags.add_command(c: @root, sub: watching)
 
+    following @= flags.command(
+        name: "follow",
+        about: "Follow a hub's event stream in this terminal, every message numbered."
+    )
+    flags.add(
+        @following,
+        flags.positional(name: "url", help: "the stream, http://host:port/events, ?after=N to start after message N")
+    )
+    flags.add_command(c: @root, sub: following)
+
+    finding @= flags.command(name: "find", about: "Find the hubs that announce themselves on the local network.")
+    flags.add(
+        @finding,
+        flags.option(long: "wait", short: "w", value_name: "MS", help: "how long to listen, 2000 ms where not given")
+    )
+    flags.add(
+        @finding,
+        flags.option(long: "interface", short: "i", value_name: "NAME", help: "an interface to ask on; may repeat")
+    )
+    flags.add_command(c: @root, sub: finding)
+
     registering @= flags.command(name: "register", about: "Register a device, minting its identity.")
     flags.add(
         @registering,
-        flags.with_required(flags.option(long: "registry", short: "r", value_name: "FILE", help: "the registry, devices.json"))
+        flags.with_required(
+            flags.option(long: "registry", short: "r", value_name: "FILE", help: "the registry, devices.json")
+        )
     )
     flags.add(
         @registering,
@@ -89,15 +130,36 @@ function declaration() -> flags.Command
     )
     flags.add(
         @registering,
-        flags.with_required(flags.option(long: "protocol", short: "p", value_name: "mqtt|amqp|nats|serial", help: "how it reaches the hub"))
+        flags.with_required(
+            flags.option(
+                long: "protocol",
+                short: "p",
+                value_name: "mqtt|amqp|nats|serial",
+                help: "how it reaches the hub"
+            )
+        )
     )
     flags.add(
         @registering,
-        flags.with_required(flags.option(long: "address", short: "a", value_name: "ADDRESS", help: "the topic, exchange/key, subject or port it publishes at"))
+        flags.with_required(
+            flags.option(
+                long: "address",
+                short: "a",
+                value_name: "ADDRESS",
+                help: "the topic, exchange/key, subject or port it publishes at"
+            )
+        )
     )
     flags.add(
         @registering,
-        flags.with_required(flags.option(long: "encoding", short: "e", value_name: "cbor|msgpack|protobuf|nmea", help: "how its payloads are encoded"))
+        flags.with_required(
+            flags.option(
+                long: "encoding",
+                short: "e",
+                value_name: "cbor|msgpack|protobuf|nmea",
+                help: "how its payloads are encoded"
+            )
+        )
     )
     flags.add(
         @registering,
@@ -109,18 +171,27 @@ function declaration() -> flags.Command
     )
     flags.add(
         @registering,
-        flags.option(long: "field", short: "f", value_name: "KEY=QUANTITY:UNIT", help: "what a key measures; may repeat")
+        flags.option(
+            long: "field",
+            short: "f",
+            value_name: "KEY=QUANTITY:UNIT",
+            help: "what a key measures; may repeat"
+        )
     )
     flags.add_command(c: @root, sub: registering)
 
     decoding @= flags.command(name: "decode", about: "Decode one payload of a registered device and print its reading.")
     flags.add(
         @decoding,
-        flags.with_required(flags.option(long: "registry", short: "r", value_name: "FILE", help: "the registry, devices.json"))
+        flags.with_required(
+            flags.option(long: "registry", short: "r", value_name: "FILE", help: "the registry, devices.json")
+        )
     )
     flags.add(
         @decoding,
-        flags.with_required(flags.option(long: "device", short: "d", value_name: "NAME", help: "the device that sent it"))
+        flags.with_required(
+            flags.option(long: "device", short: "d", value_name: "NAME", help: "the device that sent it")
+        )
     )
     flags.add(@decoding, flags.option(long: "proto", short: "", value_name: "FILE", help: "a .proto file; may repeat"))
     flags.add(@decoding, flags.positional(name: "payload", help: "the file holding the payload's bytes"))
@@ -174,6 +245,8 @@ function main()
     outcome = match flags.name_of(chosen)
         "serve"    => serve(chosen)
         "watch"    => watch.run(flags.value_of(chosen, name: "url").default(""))
+        "follow"   => follow.run(flags.value_of(chosen, name: "url").default(""))
+        "find"     => find_hubs(chosen)
         "register" => register(chosen)
         "decode"   => decode_one(chosen)
         _          => play_demo()
@@ -189,19 +262,55 @@ function play_demo() -> ()?
     script.run()
     return ok()
 
-# `iothub serve`: the hub begun from its settings, its links made, served
-# until Ctrl-C, its summary printed.
+# `iothub serve`: the hub begun from its settings, its links made,
+# announced on the local network where its settings ask, served until
+# Ctrl-C, its summary printed. An announcement that fails is told and the
+# hub served all the same: a hub found by its address still works.
 #
 # - `f`: what the parse found for `serve`.
 function serve(f: flags.Found) -> ()?
     os.catch_stop()?
     h @= state.begin(loop.settings_at(flags.value_of(f, name: "config")?)?, quiet: false)?
+    port = server.port_of(h.feed)
     print(
-        f"iothub: serving the feed on ws://127.0.0.1:{server.port_of(h.feed)}/feed and the metrics on /metrics; Ctrl-C ends it"
+        f"iothub: serving the feed on ws://127.0.0.1:{port}/feed, the event stream on /events and the metrics on /metrics; Ctrl-C ends it"
     )
     loop.start_links(@h)
+
+    match loop.announce_hub(@h)
+        .ok line =>
+            if line != ""
+                print(f"iothub: {line}")
+        .err e => print(f"iothub: not announced on the local network: {e.msg}")
+
     loop.serve(@h)
     print(state.end(@h))
+    return ok()
+
+# `iothub find`: the hubs that announce themselves on the local network,
+# listened for as long as `--wait` says, a line each with the URLs of its
+# feed, its event stream and its metrics.
+#
+# - `f`: what the parse found for `find`.
+#
+# Fails `invalid` where `--wait` is no count of milliseconds, and as
+# `announce.browse_hubs` fails.
+function find_hubs(f: flags.Found) -> ()?
+    wait_ms = match flags.value_of(f, name: "wait")
+        .ok text => numbers.parse_int(text)?
+        .err _   => 2_000
+
+    if wait_ms < 0
+        return fail(code: "invalid", msg: f"--wait {wait_ms}: a wait is 0 ms or more")
+
+    found = announce.browse_hubs(wait: time.milliseconds_checked(wait_ms)?, interfaces: flags.values_of(f, name: "interface"))?
+
+    if found.len() == 0
+        print(f"no hub answered in {wait_ms} ms")
+
+    for s in found
+        print(announce.line_of(s))
+
     return ok()
 
 # What a `--field` names: `key=quantity:unit`, the unit optional.
@@ -222,7 +331,11 @@ function field_of(text: str) -> registry.FieldMap?
         return ok(registry.FieldMap(key: text.slice(from: 0, to: equals), quantity: rest, unit: ""))
 
     return ok(
-        registry.FieldMap(key: text.slice(from: 0, to: equals), quantity: rest.slice(from: 0, to: colon), unit: rest.slice(from: colon + 1, to: rest.len()))
+        registry.FieldMap(
+            key: text.slice(from: 0, to: equals),
+            quantity: rest.slice(from: 0, to: colon),
+            unit: rest.slice(from: colon + 1, to: rest.len())
+        )
     )
 
 # The index of the first byte `wanted` in `text`, -1 where it holds none.
