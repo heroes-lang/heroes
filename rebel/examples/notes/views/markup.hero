@@ -1,10 +1,10 @@
-# What a note's or a comment's Markdown becomes in a page: HTML written by
-# `markdown`, then cleaned by an allow-list (`html/sanitize`). A note's author
-# may write raw HTML (a `<details>`, a `<kbd>`), which Markdown keeps and the
+# What a note's or a comment's Markdown becomes: HTML written by `markdown`,
+# and the allow-lists (`html/sanitize`) it is cleaned by. A note's author may
+# write raw HTML (a `<details>`, a `<kbd>`), which Markdown keeps and the
 # policy judges element by element; a comment's raw HTML is escaped as text
-# before the policy sees it. Either way nothing that runs a script reaches a
-# page, so the HTML answered here is the one text the pages join to their
-# templates unescaped (`templates.Piece`).
+# before the policy sees it. A page cleans that HTML where its template
+# writes it (`templates.Piece`); the API and the feed take it cleaned here.
+# Either way nothing that runs a script reaches a reader.
 
 use <rebel>/html/sanitize
 use <rebel>/markdown
@@ -33,20 +33,35 @@ function comment_policy() -> sanitize.Policy
     sanitize.remove_elements(@p, names: ["img", "picture", "source"], how: .drop)
     return p
 
+# The HTML of a note's Markdown, not yet cleaned: what a page's `clean`
+# action writes through `note_policy`.
+#
+# - `text`: the body in Markdown; raw HTML in it is kept, for the policy to
+#   judge.
+function note_markup(text: str) -> str
+    options: markdown.Options @= markdown.default_options()
+    options.keep_html @ true
+    return markdown.to_html_with(text, options: options)
+
+# The HTML of a comment's Markdown, not yet cleaned: what a page's `clean`
+# action writes through `comment_policy`; raw HTML in it is shown as text.
+#
+# - `text`: the comment in Markdown.
+function comment_markup(text: str) -> str
+    return markdown.to_html(text)
+
 # The HTML of a note's Markdown, cleaned.
 #
 # - `text`: the body in Markdown; raw HTML in it is kept where the policy
 #   allows it.
 function note_html(text: str) -> str
-    options: markdown.Options @= markdown.default_options()
-    options.keep_html @ true
-    return sanitize.clean(note_policy(), text: markdown.to_html_with(text, options: options))
+    return sanitize.clean(note_policy(), text: note_markup(text))
 
 # The HTML of a comment's Markdown, cleaned; raw HTML in it is shown as text.
 #
 # - `text`: the comment in Markdown.
 function comment_html(text: str) -> str
-    return sanitize.clean(comment_policy(), text: markdown.to_html(text))
+    return sanitize.clean(comment_policy(), text: comment_markup(text))
 
 # The first words of a note's text, its Markdown read and its marks left
 # out, cut at a word before `EXCERPT_MAX` characters with `…` after. Each

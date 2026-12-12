@@ -3,10 +3,12 @@
 # it chose, and `makecontext`'s hook climbed the chain from it to the first
 # two words above the block and kept them as the carving frame's record, so
 # the words' change read the coroutine's range as ended and a callback inside
-# it was given the thread's room. Now a record is kept only where the C
-# library's unwinder, which steps by unwind tables, finds the frame holding
-# it returning to its second word (`runtime/parts/sigguard.c`,
-# `hero_stack_agreed`). The helper is assembly in the header, its register
+# it was given the thread's room. Now no record is kept for a range carved
+# from the thread's own stack (defect 3259's costs: the C library's unwinder,
+# asked whether a record was a frame's, never stepped past the runtime's own
+# `makecontext` wrapper), and such a range ends by its coroutine's life, its
+# base and the thread's stack pointer (`runtime/parts/sigentries.c`,
+# `hero_sig_stack_gone`). The helper is assembly in the header, its register
 # set by the case; a callback 200 deep fits the coroutine's 256 KiB, one
 # 20,000 deep must end as a stack exhausted.
 # No pair: the carving helper has no unwind table and leaves the frame

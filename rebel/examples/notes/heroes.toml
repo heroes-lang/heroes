@@ -32,6 +32,7 @@ packages = [
     "sql/sqlite",
     "strings",
     "template",
+    "template/sanitized",
     "time",
     "toml",
     "url",

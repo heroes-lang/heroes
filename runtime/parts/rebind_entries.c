@@ -88,12 +88,9 @@ static _Atomic uintptr_t hero_rebind_stack_ctx[HERO_REBIND_STACKS];
 /* The context each range's `uc_link` named when `makecontext` was handed it
  * (0 for none). */
 static _Atomic uintptr_t hero_rebind_stack_link[HERO_REBIND_STACKS];
-/* The frame a range carved from the thread's own stack lies in, its record's
- * address and words, whether the range is known gone, and how many ranges
- * hold a record (`parts/sigentries.c`'s, lane stalerange). */
-static _Atomic uintptr_t hero_rebind_stack_anchor[HERO_REBIND_STACKS];
-static _Atomic uintptr_t hero_rebind_stack_anchor_w0[HERO_REBIND_STACKS];
-static _Atomic uintptr_t hero_rebind_stack_anchor_w1[HERO_REBIND_STACKS];
+/* Whether a range carved from the thread's own stack is known gone; no record
+ * of the frame it lies in is kept (`parts/sigentries.c`, `hero_sig_stack_gone`,
+ * defect 3259's costs). */
 static _Atomic int hero_rebind_stack_gone[HERO_REBIND_STACKS];
 /* Whether the range lies inside the stack of the thread that handed it to
  * `makecontext`, carved from it, record or not (lane stalerange, step 261c). */
@@ -119,6 +116,12 @@ static void hero_rebind_own_bit(int i, bool on) {
  * stack and none seen since entered it (`hero_rebind_range_moved`, defect
  * 3259; `parts/sigentries.c`, `hero_sig_stack_left`). */
 static _Atomic int hero_rebind_stack_left[HERO_REBIND_STACKS];
+/* Every range ever carved lies inside `[hero_rebind_carved_lo, hero_rebind_carved_hi)`,
+ * which only grows, written under the spin word before the slot's bit is
+ * set: an address outside it lies in no carved range
+ * (`hero_rebind_range_moved`). */
+static _Atomic uintptr_t hero_rebind_carved_lo = UINTPTR_MAX;
+static _Atomic uintptr_t hero_rebind_carved_hi = 0;
 /* The coroutine's base (0 for none), 16 bytes the runtime wrote at the
  * range's top as its coroutine first ran, and their two words
  * (`hero_rebind_base_kept`). */
@@ -143,19 +146,15 @@ void hero_rebind_known_stack(const void *context, bool held) {
     uintptr_t lo = (uintptr_t)uc->uc_stack.ss_sp;
     uintptr_t hi = lo + (uintptr_t)uc->uc_stack.ss_size;
     if (lo == 0 || hi <= lo) return;
+    /* No record of the frame a carved range lies in is kept
+     * (`hero_rebind_stack_gone`, defect 3259's costs). */
     const HeroSignalStack *own = hero_rebind_own();
-    uintptr_t anchor = 0, w0 = 0, w1 = 0;
-    if (own != NULL && own->hi > own->lo && lo >= own->lo && hi <= own->hi &&
-        !hero_stack_anchor_find((uintptr_t)__builtin_frame_address(0), own->lo, own->hi, lo, hi, &anchor, &w0, &w1)) {
-        anchor = 0;
-    }
     while (atomic_exchange(&hero_rebind_stack_writing, 1) != 0) {
     }
     for (int i = 0; i < HERO_REBIND_STACKS; i += 1) {
         uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
         if (h > l && l < hi && lo < h) {
             hero_rebind_stack_put(i, 0, 0);
-            atomic_store(&hero_rebind_stack_anchor[i], 0);
             if (atomic_exchange(&hero_rebind_stack_own[i], 0) != 0) atomic_fetch_sub(&hero_rebind_stack_carved, 1);
             hero_rebind_own_bit(i, false);
         }
@@ -181,14 +180,13 @@ void hero_rebind_known_stack(const void *context, bool held) {
     if (atomic_exchange(&hero_rebind_stack_own[at], 0) != 0) atomic_fetch_sub(&hero_rebind_stack_carved, 1);
     hero_rebind_own_bit((int)at, false);
     atomic_store(&hero_rebind_stack_left[at], 0);
-    atomic_store(&hero_rebind_stack_anchor_w0[at], w0);
-    atomic_store(&hero_rebind_stack_anchor_w1[at], w1);
-    atomic_store(&hero_rebind_stack_anchor[at], anchor);
     atomic_store(&hero_rebind_stack_gone[at], 0);
     atomic_store(&hero_rebind_stack_base[at], 0);
     bool carved = own != NULL && own->hi > own->lo && lo >= own->lo && hi <= own->hi;
     atomic_store(&hero_rebind_stack_own[at], carved ? 1 : 0);
     if (carved) {
+        if (lo < atomic_load(&hero_rebind_carved_lo)) atomic_store(&hero_rebind_carved_lo, lo);
+        if (hi > atomic_load(&hero_rebind_carved_hi)) atomic_store(&hero_rebind_carved_hi, hi);
         hero_rebind_own_bit((int)at, true);
         atomic_fetch_add(&hero_rebind_stack_carved, 1);
         /* From now on every return from C into the program reads where the
@@ -271,14 +269,9 @@ static int hero_rebind_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * (`parts/sigentries.c`, `hero_sig_range_gone`). Inside a signal. */
 static bool hero_rebind_range_gone(int i) {
     if (atomic_load_explicit(&hero_rebind_stack_gone[i], memory_order_relaxed) != 0) return true;
-    uintptr_t anchor = atomic_load(&hero_rebind_stack_anchor[i]);
-    if (anchor == 0 && atomic_load(&hero_rebind_stack_base[i]) == 0) return false;
-    const HeroSignalStack *own = hero_rebind_own();
     uintptr_t base = atomic_load(&hero_rebind_stack_base[i]);
-    if ((anchor == 0 || !hero_stack_anchor_moved(own, anchor, atomic_load(&hero_rebind_stack_anchor_w0[i]),
-                                                 atomic_load(&hero_rebind_stack_anchor_w1[i]))) &&
-        (base == 0 || !hero_stack_anchor_moved(own, base, atomic_load(&hero_rebind_stack_base_w0[i]),
-                                               atomic_load(&hero_rebind_stack_base_w1[i])))) {
+    if (base == 0 || !hero_stack_anchor_moved(hero_rebind_own(), base, atomic_load(&hero_rebind_stack_base_w0[i]),
+                                              atomic_load(&hero_rebind_stack_base_w1[i]))) {
         return false;
     }
     atomic_store_explicit(&hero_rebind_stack_gone[i], 1, memory_order_relaxed);
@@ -349,29 +342,68 @@ static void hero_rebind_ranges_seen(const HeroSignalStack *own, uintptr_t sp) {
 }
 
 /* A switch or a jump this runtime saw, from the stack at `from` to the one
- * at `to`, 0 where the target was not read (`parts/sigentries.c`,
- * `hero_sig_range_moved`). */
-__attribute__((unused)) static void hero_rebind_range_moved(uintptr_t from, uintptr_t to) {
+ * at `to`, 0 where the target was not read, the thread's hints asked before
+ * any search (`parts/sigentries.c`, `hero_sig_range_moved`). */
+#define HERO_REBIND_UNANSWERED (-2)
+static bool hero_rebind_holds(uintptr_t lo, uintptr_t hi, uintptr_t at) {
+    return at - 1 >= lo && at - 1 < hi;
+}
+
+static void hero_rebind_range_hint(int i, uintptr_t from, uintptr_t to, int *f, int *t) {
+    if (i < 0 || i >= HERO_REBIND_STACKS) return;
+    uint64_t bits = atomic_load_explicit(&hero_rebind_stack_own_bits[i / 64], memory_order_relaxed);
+    if ((bits & ((uint64_t)1 << (i % 64))) == 0) return;
+    uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
+    if (h <= l) return;
+    if (*f == HERO_REBIND_UNANSWERED && hero_rebind_holds(l, h, from)) *f = i;
+    if (*t == HERO_REBIND_UNANSWERED && hero_rebind_holds(l, h, to)) *t = i;
+}
+
+__attribute__((unused)) static void hero_rebind_range_moved(HeroSignalStack *own, uintptr_t from, uintptr_t to) {
     if (atomic_load_explicit(&hero_rebind_stack_carved, memory_order_relaxed) == 0) return;
     int words = (int)((atomic_load(&hero_rebind_stack_made) + 63) / 64);
-    int f = -1, t = -1;
-    for (int w = 0; w < words; w += 1) {
-        uint64_t bits = atomic_load_explicit(&hero_rebind_stack_own_bits[w], memory_order_relaxed);
-        while (bits != 0) {
-            int i = w * 64 + __builtin_ctzll(bits);
-            bits &= bits - 1;
-            if (to == 0) {
+    if (to == 0) {
+        for (int w = 0; w < words; w += 1) {
+            uint64_t bits = atomic_load_explicit(&hero_rebind_stack_own_bits[w], memory_order_relaxed);
+            while (bits != 0) {
+                int i = w * 64 + __builtin_ctzll(bits);
+                bits &= bits - 1;
                 atomic_store_explicit(&hero_rebind_stack_left[i], 0, memory_order_relaxed);
-                continue;
             }
-            uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
-            if (h <= l) continue;
-            if (to - 1 >= l && to - 1 < h) t = i;
-            if (from - 1 >= l && from - 1 < h) f = i;
         }
+        if (own != NULL) own->range_in = 0;
+        return;
+    }
+    int f = HERO_REBIND_UNANSWERED, t = HERO_REBIND_UNANSWERED;
+    if (own != NULL) {
+        hero_rebind_range_hint((int)own->range_in - 1, from, to, &f, &t);
+        hero_rebind_range_hint((int)own->range_out - 1, from, to, &f, &t);
+    }
+    uintptr_t cl = atomic_load(&hero_rebind_carved_lo), ch = atomic_load(&hero_rebind_carved_hi);
+    if (f == HERO_REBIND_UNANSWERED && !hero_rebind_holds(cl, ch, from)) f = -1;
+    if (t == HERO_REBIND_UNANSWERED && !hero_rebind_holds(cl, ch, to)) t = -1;
+    if (f == HERO_REBIND_UNANSWERED || t == HERO_REBIND_UNANSWERED) {
+        int sf = -1, st = -1;
+        for (int w = 0; w < words; w += 1) {
+            uint64_t bits = atomic_load_explicit(&hero_rebind_stack_own_bits[w], memory_order_relaxed);
+            while (bits != 0) {
+                int i = w * 64 + __builtin_ctzll(bits);
+                bits &= bits - 1;
+                uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
+                if (h <= l) continue;
+                if (hero_rebind_holds(l, h, to)) st = i;
+                if (hero_rebind_holds(l, h, from)) sf = i;
+            }
+        }
+        if (f == HERO_REBIND_UNANSWERED) f = sf;
+        if (t == HERO_REBIND_UNANSWERED) t = st;
     }
     if (t >= 0) atomic_store_explicit(&hero_rebind_stack_left[t], 0, memory_order_relaxed);
     if (f >= 0 && f != t) atomic_store_explicit(&hero_rebind_stack_left[f], 1, memory_order_relaxed);
+    if (own != NULL) {
+        own->range_in = t + 1;
+        if (f >= 0 && f != t) own->range_out = f + 1;
+    }
 }
 
 /* A thread just claimed: a range named over its own stack before is gone

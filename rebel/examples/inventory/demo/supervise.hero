@@ -12,8 +12,9 @@
 # line carries the digest of its own, so equal digests are the demo's
 # point: one model, three stores, one set of books. Then the MySQL store
 # imports a CSV and a spreadsheet full of bad rows, each told with its
-# place and reason, and exports the stock as CSV and as XLSX, both read
-# back.
+# place and reason, exports the stock as CSV and as XLSX, both read back,
+# and prints the shelf labels of one shop, whose till scans each label's
+# barcode and sells what it read (`demo/shelves`).
 #
 # Nothing printed holds a port, a path, a key or the wall clock. The one
 # line that depends on the machine is the ODBC store's, which reads
@@ -33,6 +34,7 @@ use <rebel>/xlsx
 use conf/settings
 use demo/day
 use demo/fixtures
+use demo/shelves
 use exports/stock
 use files/tables
 use imports/columns
@@ -358,7 +360,7 @@ function imported_and_exported(@s: store.Store, folder: str) -> ()?
     sheets = names.join(" and ")
     print(f"stock.xlsx: sheets {sheets}; Stock {rows.len() - 1} rows under its header")
     print(f"  Valuation's total {xlsx.format_value(total.value)}, from ={total.formula}")
-    return ok()
+    return shelves.labelled_and_scanned(@s, folder: folder)
 
 # Prints what an import did with a file.
 #

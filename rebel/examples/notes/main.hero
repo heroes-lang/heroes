@@ -36,9 +36,11 @@
 # security headers, gzip, static files and health answers; `http` reads and
 # writes the messages, negotiates types and languages, asks the comment
 # check, and is the demo's client with a cookie jar judged by
-# `http/suffixes`; `template` renders the pages in its HTML mode; `markdown`
-# writes the notes' and comments' HTML and `html/sanitize` cleans it; `html`
-# reads the pages in the demo's client; `json` is every API body; `sql`,
+# `http/suffixes`; `template` renders the pages in its HTML mode, and
+# `template/sanitized` writes a note's and its comments' HTML into a page,
+# each cleaned where it lands by its own `html/sanitize` allow-list;
+# `markdown` writes that HTML, and the API's and the feed's, cleaned there;
+# `html` reads the pages in the demo's client; `json` is every API body; `sql`,
 # `sql/sqlite`, `sql/build` and `sql/migrate` hold the accounts, notes, tags
 # and comments; `search` ranks full-text search by BM25; `crypto` hashes
 # passwords with Argon2id; `jose` signs the API's tokens; `uuid` names

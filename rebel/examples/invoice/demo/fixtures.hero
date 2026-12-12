@@ -6,8 +6,12 @@
 #
 # The company is an art publisher in Ravenna, Italy, registered for the
 # One-Stop Shop. Its three customers are an architects' studio in Rome, a
-# consumer in Lyon and a bookshop in Seattle invoiced in dollars, so the
-# demo crosses three VAT regimes, two currencies and three languages. Every
+# consumer in Lyon whose Polish name the standard fonts cannot show, and a
+# bookshop in Seattle invoiced in dollars, so the demo crosses three VAT
+# regimes, two currencies and three languages. The company's `font` is the
+# Noto Sans the demo carries (`demo/noto`), and its print options ask two
+# copies on both sides of the queue `Accounts`, which the demo reads and
+# submits to no printer. Every
 # address is under `.example`, a domain RFC 2606 keeps for examples, and
 # the IBAN is an example of Italy's form whose check digits hold (Python's
 # own arithmetic said so, 2026-11-22).
@@ -40,6 +44,7 @@ function config_toml(port: i64) -> str
     parts = [
         "data = \"books\""
         "translations = \"po\""
+        "font = \"noto-sans.ttf\""
         ""
         "[company]"
         "name = \"Tessera Editions S.r.l.\""
@@ -71,6 +76,10 @@ function config_toml(port: i64) -> str
         "security = \"plain\""
         f"user = \"{MAIL_USER}\""
         ""
+        "[print]"
+        "printer = \"Accounts\""
+        "options = \"copies=2\\nsides=two-sided-long-edge\""
+        ""
     ]
     return parts.join("\n")
 
@@ -80,7 +89,7 @@ function customers_csv() -> str
     parts = [
         "key,name,street,postcode,city,country,vat_id,email,locale,currency,payment_days"
         "rossi,Studio Rossi Architetti,Via Cavour 21,00184,Roma,IT,IT12345670017,amministrazione@studiorossi.example,it-IT,EUR,30"
-        "dubois,Claire Dubois,12 rue des Lilas,69003,Lyon,FR,,claire.dubois@courriel.example,fr-FR,EUR,15"
+        "dubois,Zofia Łęcka-Dubois,12 rue des Lilas,69003,Lyon,FR,,zofia.dubois@courriel.example,fr-FR,EUR,15"
         "harbor,\"Harbor Books, LLC\",500 Pine Street,98101,Seattle,US,,ap@harborbooks.example,en-US,USD,45"
         "hofer,Galerie Hofer,Ringstrasse 5,1010,Wien,AUT,ATU12345678,office@hofer.example,de-AT,EUR,30"
         ""

@@ -1,0 +1,345 @@
+# A copy of the font `pdf`'s own tests embed (`pdf/internal/font_samples.hero`
+# in Rebel's library, its 184 lines of base 64 copied byte for byte on
+# 2026-12-12): Noto Sans Regular 2.015, cut by fontTools 4.68.0's
+# `pyftsubset` to 205 glyphs, the printable ASCII, the Polish, Czech and Greek
+# letters, the dashes, the quotation marks and the euro, its hinting and
+# layout tables dropped.
+#
+# The demo writes it into its folder as the company's `font`, so a customer
+# whose name the standard fonts cannot show gets an invoice that shows it.
+#
+# The font's copyright notice and licence travel with it in this file, as the
+# licence asks of every copy: the `OFL.txt` Noto's repository keeps beside the
+# font (https://github.com/notofonts/latin-greek-cyrillic, read 2026-12-12),
+# each line behind a `# `:
+#
+# Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+#
+# This Font Software is licensed under the SIL Open Font License, Version 1.1.
+# This license is copied below, and is also available with a FAQ at:
+# https://scripts.sil.org/OFL
+#
+#
+# -----------------------------------------------------------
+# SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+# -----------------------------------------------------------
+#
+# PREAMBLE
+# The goals of the Open Font License (OFL) are to stimulate worldwide
+# development of collaborative font projects, to support the font creation
+# efforts of academic and linguistic communities, and to provide a free and
+# open framework in which fonts may be shared and improved in partnership
+# with others.
+#
+# The OFL allows the licensed fonts to be used, studied, modified and
+# redistributed freely as long as they are not sold by themselves. The
+# fonts, including any derivative works, can be bundled, embedded,
+# redistributed and/or sold with any software provided that any reserved
+# names are not used by derivative works. The fonts and derivatives,
+# however, cannot be released under any other type of license. The
+# requirement for fonts to remain under this license does not apply
+# to any document created using the fonts or their derivatives.
+#
+# DEFINITIONS
+# "Font Software" refers to the set of files released by the Copyright
+# Holder(s) under this license and clearly marked as such. This may
+# include source files, build scripts and documentation.
+#
+# "Reserved Font Name" refers to any names specified as such after the
+# copyright statement(s).
+#
+# "Original Version" refers to the collection of Font Software components as
+# distributed by the Copyright Holder(s).
+#
+# "Modified Version" refers to any derivative made by adding to, deleting,
+# or substituting -- in part or in whole -- any of the components of the
+# Original Version, by changing formats or by porting the Font Software to a
+# new environment.
+#
+# "Author" refers to any designer, engineer, programmer, technical
+# writer or other person who contributed to the Font Software.
+#
+# PERMISSION & CONDITIONS
+# Permission is hereby granted, free of charge, to any person obtaining
+# a copy of the Font Software, to use, study, copy, merge, embed, modify,
+# redistribute, and sell modified and unmodified copies of the Font
+# Software, subject to the following conditions:
+#
+# 1) Neither the Font Software nor any of its individual components,
+# in Original or Modified Versions, may be sold by itself.
+#
+# 2) Original or Modified Versions of the Font Software may be bundled,
+# redistributed and/or sold with any software, provided that each copy
+# contains the above copyright notice and this license. These can be
+# included either as stand-alone text files, human-readable headers or
+# in the appropriate machine-readable metadata fields within text or
+# binary files as long as those fields can be easily viewed by the user.
+#
+# 3) No Modified Version of the Font Software may use the Reserved Font
+# Name(s) unless explicit written permission is granted by the corresponding
+# Copyright Holder. This restriction only applies to the primary font name as
+# presented to the users.
+#
+# 4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+# Software shall not be used to promote, endorse or advertise any
+# Modified Version, except to acknowledge the contribution(s) of the
+# Copyright Holder(s) and the Author(s) or with their explicit written
+# permission.
+#
+# 5) The Font Software, modified or unmodified, in part or in whole,
+# must be distributed entirely under this license, and must not be
+# distributed under any other license. The requirement for fonts to
+# remain under this license does not apply to any document created
+# using the Font Software.
+#
+# TERMINATION
+# This license becomes null and void if any of the above conditions are
+# not met.
+#
+# DISCLAIMER
+# THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+# OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+# COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+# INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+# DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+# FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+# OTHER DEALINGS IN THE FONT SOFTWARE.
+
+use <rebel>/bytes
+use <rebel>/pdf
+use <rebel>/qr
+use <rebel>/strings
+
+use render/drawing
+use render/fallback
+use render/sheet
+
+# The font file: 15172 bytes.
+function noto_sans() -> [u8]
+    return bytes.parse_base64(NOTO_SANS.join("")).must()
+
+constant NOTO_SANS: [str]
+    [
+        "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"
+        "X4UxLoldUHpEMzs7MwABACgA5QHMATMAAwAANzUhFSgBpOVOTgABACgA5QPAATMAAwAANzUhFSgDmOVOTgABAAwB1QCjAsoACQAAEzY2NzMOAg"
+        "cjDA4wGEEJFBAFXwHgNYA1JldVIwABAAwB1QCjAsoACQAAEwYGByM+Ajczow0xGEEKExAFXgK/NIE1JldVI///AB//fwC2AHQABwDGABP9qgAB"
+        "AAwB1QCkAsoACQAAEx4CFyMmJic3cgUQFAlBGTAOBwLKI1VXJjWBNAsAAAIADAHVAVsCygAIABEAAAEGBgcjJzY2NyMGBgcjJzY2NwFbDhwIXw"
+        "cOMBl4DhwIXgYOLxkCyjqHNAs1fzY6hzQLNX82AAACAAwB1QFbAsoACQATAAABBgYHIz4CNzMHBgYHIz4CNzMBWw0xGEIKExEFXrINMRhAChIQ"
+        "BV4CvzWANSZXVSMLNYA1JldVIwABABf/9gIvAtMAMAAAATIWFwcmJiMiBzMVIwYUFRQUFzMVIxYWMzI2NxUGBiMiJicjNTMmNDU0NjUjNTM2Ng"
+        "F8MlgpJRxLJ5gl9PsBAd3VEWFSJ08fH0sweYkWUEgBAUhPE4wC0xYYSA8av0EKEgoJFQtBVV0TDU4NE4p2QQwQDQsVBkF7kQAAAQA3/zYBxgIi"
+        "ACIAAAU2NjU0JicuAjU0NjMyFhcHJiYjIgYVFBYWFx4CFRQGBwFEDhwjOEFjOIhyKEocGxo4IVdIF0VDK0MnGRPKGkYWIhwMDzxuWJCLDw5JCg"
+        "9pVDhVORAKGS8rJUweAAAAAQAAAM0BBAAYAGYABgABAAAAAAAAAAAAAAAAAAQAAQAAAAAAAAAdADMAYwCuAPcBSQFXAXEBjAGrAcAB1AHgAfYC"
+        "BgIwAkkCdQKzAtgDCQNKA1wDrQPvBBUEOgRNBGAEcwSzBR8FQwV4BaMFwwXaBe4GIAY3Bk8GbAaJBpgGvgbfBwwHLwdiB4sHyQfaB/kIFghQCG"
+        "sIgQiYCKkIuAjJCNwI6QkACTsJbgmYCcwJ/gokCmMKhgqjCs8K8Qr9Cy8LUAt6C7AL5QwIDEYMbQyODKwM6A0BDS8NRg1yDX8Nqw3SDdIN6Q4L"
+        "DhcOIw4vDjsORw5TDl8Oag52DrwOyA8QDxwPJw9JD2MPew+HD5MPnw+qD7YPwQ/ND9kP5Q/wD/wQBxATEB4QKhBiEG4QehCGEJIQnhCqELYQwh"
+        "DNEO4RDxElEUsRbBGTEZsRoxGyEdMR2xHjEesSHhImEi4SSxJTElsSdhJ+EpASmBK4EsASyBMJExETOBNxE64T8xQUFF8UmxTXFPgVKBVEFUwV"
+        "ixXBFd8WLBY0FlgWiBa2FtgW/xczF24XnhfcF+gX9BgJGB4YJxg9GGAYhBjIGP0AAQAAAAID1wRLtlNfDzz1AAcD6AAAAADdgNPnAAAAAONjwL"
+        "f9k/57CvAEKwAAAAYAAgAAAAAAAAJYAF4BBAAAAQ0ASAGYAEEChgAZAjwAPgM/ADEC3AA1AOEAQQEsACgBLAAeAicAKQI8ADIBDAApAUIAKAEM"
+        "AEgBdAAKAjwAMQI8AFkCPAAwAjwALQI8ABUCPAA/AjwANwI8ACwCPAAxAjwAMgEMAEgBDAAfAjwAMgI8ADgCPAAyAbIADAODADoCfwAAAooAYQ"
+        "J4AD0C2gBhAiwAYQIHAGEC2AA9AuUAYQFTACgBEf+yAmsAYQIMAGEDiwBhAvgAYQMNAD0CXQBhAw0APQJuAGECJQAzAiwACgLbAFoCWAAAA6IA"
+        "DAJKAAQCNgAAAjwAJgFJAFABdAAKAUkAGQI8ACYBvP/+ARkAKAIxAC4CZwBVAeAANwJnADcCNAA3AVgADwJnADcCagBVAQIATgEC/8kCFgBVAQ"
+        "IAVQOnAFUCagBVAl0ANwJnAFUCZwA3AZ0AVQHfADMBaQAQAmoATwH8AAADEgALAhEAEgH+AAEB1gAnAXwAHAInAO8BfAAgAjwAMgEEAAABGQAo"
+        "AOEADgMNAD0CXQA3An8AAAIxAC4CeAA9AeAANwJ4AD0B4AA3AtoAYQJnADcCLABhAjQANwIsAGECNAA3AhYAVQIMAA0BAv/3AvgAYQJqAFUC+A"
+        "BhAmoAVQJuAGEBnQBHAiUAMwHfADMCJQAzAd8AMwIlADMB3wAzAiUAMwHfADMCLAAKAWkAEALbAFoCagBPAtsAWgI8ACYB1gAnAjwAJgHWACcC"
+        "PAAmAdYAJwGiACgBogAoALcAKAEsACgA9QAoAbcAKAJ/AAACigBhAfMAYQJ/AAoCLABhAjwAJgLlAGEDDQA9AVMAKAJrAGECYQAAA4sAYQL4AG"
+        "ECcAA8Aw0APQLbAGECXQBhAjwAJgIsAAoCNgAAA0sAMwJKAAQDNQBaAs0AGQJvADcCZQBVAgQAAAJMAC0B1gAtAcwANwJgAFUCUgA3AUwAUgIW"
+        "AFUCBwAAAnIAVQIEAAAB6gA3Al0ANwKNABACWABGAmYANwHqABACVgBPAtUANwJSABIC7QBPAx8AQQH0ACgD6AAoAK8ADACvAAwA+gAfAK8ADA"
+        "FnAAwBZwAMAjwAFwHnADcAAQAABC3+2wAACxj9k/2UCvAD6AAAAAAAAAAAAAAAAAAAAM0ABAJBAZAABQAAAooCWAAAAEsCigJYAAABXgAyAUIA"
+        "AAILBQIEBQQCAgSAAACHAAAAAgAAAAAAAAAAR09PRwDAACAgrAQt/tsAAARkAYsAAAABAAAAAAIYAsoAAAAgAAQAAAACAAAAAwAAABQAAwABAA"
+        "AAFAAEAMAAAAAsACAABAAMAH4AoADTAPMBBwEPARsBRAFIAWEBZQFwAX4DoQOpA8EDwgPJIBQgHSCs//8AAAAgAKAA0wDzAQQBDAEYAUEBRwFY"
+        "AWQBbgF5A5EDowOxA8IDwyATIBggrP///+H/wP+Q/3H/Yf9d/1X/Mf8v/yD/Hv8W/w79Av0B/Pr9Cvz54LDgreAfAAEAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAWgADAAEECQAAALYAAAADAAEECQABABIAtgADAAEECQACAA4AyAADAAEECQADADYA"
+        "1gADAAEECQAEACIBDAADAAEECQAFAFQBLgADAAEECQAGACABggBDAG8AcAB5AHIAaQBnAGgAdAAgADIAMAAyADIAIABUAGgAZQAgAE4AbwB0AG"
+        "8AIABQAHIAbwBqAGUAYwB0ACAAQQB1AHQAaABvAHIAcwAgACgAaAB0AHQAcABzADoALwAvAGcAaQB0AGgAdQBiAC4AYwBvAG0ALwBuAG8AdABv"
+        "AGYAbwBuAHQAcwAvAGwAYQB0AGkAbgAtAGcAcgBlAGUAawAtAGMAeQByAGkAbABsAGkAYwApAE4AbwB0AG8AIABTAGEAbgBzAFIAZQBnAHUAbA"
+        "BhAHIAMgAuADAAMQA1ADsARwBPAE8ARwA7AE4AbwB0AG8AUwBhAG4AcwAtAFIAZQBnAHUAbABhAHIATgBvAHQAbwAgAFMAYQBuAHMAIABSAGUA"
+        "ZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAyAC4AMAAxADUAOwAgAHQAdABmAGEAdQB0AG8AaABpAG4AdAAgACgAdgAxAC4AOAAuADQALgA3AC"
+        "0ANQBkADUAYgApAE4AbwB0AG8AUwBhAG4AcwAtAFIAZQBnAHUAbABhAHIAAwAAAAAAAP+cADIAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    ]
+
+test "the copy: one face, Noto Sans Regular, read as the configuration's font"
+    f = fallback.fallback_of(noto_sans(), face: "", file: "noto-sans.ttf").must()
+    assert f.name == "Noto Sans Regular" && f.index == 0 && f.faces == 1 && f.characters > 150
+    assert fallback.fallback_of(noto_sans(), face: "Noto Sans Bold", file: "noto-sans.ttf").is_err()
+
+# A Polish name and a Greek city, which Helvetica cannot show: drawn in the
+# font where it is given, its letters read back from the page; refused by
+# name where it is not. The city is written in capitals, as Greek writes them
+# without accents: the copy holds the Greek letters and none with a tonos,
+# and a letter neither font holds is refused naming both.
+test "draw: a text the standard fonts cannot show drawn in the configuration's font, a table's cell too, and a letter neither holds refused"
+    marks = sheet.parse_sheet(
+        "page\ta4\nfont\tHelvetica\t9\ntext\t56\t800\tleft\tTotal\npara\t56\t780\t200\tleft\t12\tZofia Łęcka-Dubois\\nΑΘΗΝΑ\ntable\t56\t700\t100\t100,60\tlr\nrow\tItem\tPrice\nrow\tKraków\t3,50\nend"
+    ).must()
+    code: qr.Code? = fail(code: "not_found", msg: "none")
+    loaded = fallback.fallback_of(noto_sans(), face: "", file: "noto-sans.ttf").must()
+    data = drawing.draw(marks, assets: drawing.Assets(logo: [], code: code, info: {}, fallback: ok(loaded.font))).must()
+    f = pdf.decode(data, password: "", limits: pdf.default_limits()).must()
+    text = pdf.text_of(f, page: pdf.pages_of(f)[0]).must()
+    assert strings.contains(s: text, substr: "Total") && strings.contains(s: text, substr: "Zofia Łęcka-Dubois")
+    assert strings.contains(s: text, substr: "ΑΘΗΝΑ") && strings.contains(s: text, substr: "Kraków")
+
+    match drawing.draw(marks, assets: drawing.Assets(logo: [], code: code, info: {}, fallback: fail(code: "not_found", msg: "none")))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == drawing.UNSUPPORTED
+            assert e.msg == "\"Ł\" (U+0141) has no glyph in Helvetica: the standard fonts show Latin-1's letters and the euro, and a TrueType font the configuration names (`font`) the rest"
+
+    accented = sheet.parse_sheet("page\ta4\nfont\tHelvetica\t9\ntext\t56\t800\tleft\tΑθήνα").must()
+
+    match drawing.draw(accented, assets: drawing.Assets(logo: [], code: code, info: {}, fallback: ok(loaded.font)))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == drawing.UNSUPPORTED
+            assert e.msg == "\"ή\" (U+03AE) has no glyph in NotoSans-Regular, nor in Helvetica, the layout's font"

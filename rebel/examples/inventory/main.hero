@@ -5,12 +5,14 @@
 # with an audit trail of everything asked of it, refusals included. It
 # values stock at moving average cost in exact cents, tells which shelves
 # are at or below their reorder point, imports catalogues and count sheets
-# from CSV and XLSX (every rejected row told with its line and reason), and
-# exports the stock the same two ways. One model of the books stands over
-# three stores the operator chooses by configuration: MySQL (or MariaDB),
-# any database the system's ODBC manager reaches, and MongoDB, which holds
-# the same books as documents in BSON. Every key is a UUID of version 7
-# the program makes, so a catalogue keeps its keys in every store.
+# from CSV and XLSX (every rejected row told with its line and reason),
+# exports the stock the same two ways, and prints a location's shelf labels,
+# each with its SKU as a barcode a till's scanner reads. One model of the
+# books stands over three stores the operator chooses by configuration:
+# MySQL (or MariaDB), any database the system's ODBC manager reaches, and
+# MongoDB, which holds the same books as documents in BSON. Every key is a
+# UUID of version 7 the program makes, so a catalogue keeps its keys in
+# every store.
 #
 # Run for real:
 #
@@ -23,6 +25,7 @@
 #     ./inventory sell shop.toml TEE-BLK-M SHOP-N 2
 #     ./inventory account shop.toml
 #     ./inventory export shop.toml stock.xlsx
+#     ./inventory labels shop.toml SHOP-N labels/
 #
 # `conf/settings.hero` documents the configuration file; `cli/commands.hero`
 # every command. A password stands in the environment
@@ -39,10 +42,11 @@
 # `aggregate`, `createIndexes`); it runs one scripted day against each
 # store, prints the account once and, for each store, the digest of the
 # account that store gave, which is the same for every store; then it
-# imports a CSV and a spreadsheet full of bad rows and exports the stock as
-# CSV and XLSX. The ODBC store runs through SQLite's ODBC driver
-# (`libsqliteodbc`, registered as `SQLite3`) where the machine has the
-# driver manager and the driver; elsewhere its one line reads
+# imports a CSV and a spreadsheet full of bad rows, exports the stock as
+# CSV and XLSX, and prints the shelf labels of one shop, whose till scans
+# each label's bars and sells what it read. The ODBC store runs through
+# SQLite's ODBC driver (`libsqliteodbc`, registered as `SQLite3`) where the
+# machine has the driver manager and the driver; elsewhere its one line reads
 # `odbc: skipped: no ODBC driver`. That line is the transcript's one line
 # that may differ: `main.expected` holds it as a machine without ODBC
 # prints it, and a machine with both, as the CI's Linux and macOS legs
@@ -59,6 +63,9 @@
 #   stand-in's OP_MSG;
 # - `sql/sqlite`: the engine behind the MySQL stand-in;
 # - `xlsx`, `csv`, `fs`, `io`: imports read by line or row, exports written;
+# - `barcode`: each shelf label's SKU as Code 128, written into the label's
+#   SVG; `image`: the demo's labels printed as pixels, which its till's
+#   scanner reads back across the bars;
 # - `uuid`: every key; `config`, `json`: the configuration in layers;
 # - `containers/indexed`: an import's SKUs and shelves in file order, each
 #   with the line that first named it;

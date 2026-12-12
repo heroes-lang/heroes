@@ -1,14 +1,18 @@
 # The pages' HTML: a set of templates read in `template`'s HTML mode, which
 # escapes every value by the place it lands in, and the way a page is made
-# of them. `template` writes no value unescaped (its ledger's `html/trusted`
-# refuses it: a value is data, never markup), so a page that shows a note's
-# HTML, which `markup` made and cleaned, is a list of `Piece`s: templates
-# rendered, and that HTML joined between them as it is. A template therefore
-# ends where a note's or a comment's HTML begins, and the next one opens
-# where it ends.
+# of them. A note's HTML and its comments' are written by `clean` actions
+# (`template/sanitized`): the HTML `markup` made of their Markdown stands in
+# the value as a text, and the action writes it as markup cleaned by an
+# allow-list where it lands, a note's body inside its `div` and each comment
+# inside its own in the loop. No text is joined to a page by any other road.
+# A render takes one policy, and a note's and a comment's differ (a comment
+# shows no image), so a page is a list of `Piece`s, each a template rendered
+# with the policy its HTML is cleaned by.
 
+use <rebel>/html/sanitize
 use <rebel>/json
 use <rebel>/template
+use <rebel>/template/sanitized
 
 ## Codes
 
@@ -20,32 +24,43 @@ constant NOT_FOUND: str
 
 # One part of a page.
 variant Piece
-    # The template `name` rendered with `value`.
+    # The template `name` rendered with `value`, a template that writes no
+    # HTML from outside: a `clean` action in it would write its text cleaned
+    # by `sanitize.strict_policy`, which keeps no element.
     rendered
         # The template's name in `templates`.
         name: str
         # The value it reads.
         value: json.Value
-    # HTML joined as it is: only what `markup` answers, which an allow-list
-    # cleaned.
-    trusted
-        # The HTML.
-        html: str
+    # The template `name` rendered with `value`, each of its `clean` actions
+    # writing the HTML it names cleaned by `policy`.
+    cleaned
+        # The template's name in `templates`.
+        name: str
+        # The value it reads, the HTML its `clean` actions write among it.
+        value: json.Value
+        # The allow-list that HTML is cleaned by: `markup`'s note or comment
+        # policy.
+        policy: sanitize.Policy
 
 # The page `pieces` make, in their order.
 #
 # - `t`: the templates, as `templates` read them.
 # - `pieces`: the parts.
 #
-# Fails as `template.render_named` fails: `not_found` for a template the set
-# lacks or a value a template reads and the piece does not hold.
+# Fails as `sanitized.render_named` fails: `not_found` for a template the set
+# lacks or a value a template reads and the piece does not hold, `invalid`
+# for a `clean` action whose value is not a text.
 function compose(t: template.Template, pieces: [Piece]) -> str?
+    strict = sanitize.strict_policy()
     parts: [str] @= []
 
     for p in pieces
         match p
-            .rendered r => parts @ parts.push(template.render_named(t, name: r.name, value: r.value)?)
-            .trusted h  => parts @ parts.push(h.html)
+            .rendered r => parts @ parts.push(sanitized.render_named(t, name: r.name, value: r.value, policy: strict)?)
+            .cleaned c  => parts @ parts.push(
+                sanitized.render_named(t, name: c.name, value: c.value, policy: c.policy)?
+            )
 
     return ok(parts.join(""))
 
@@ -59,11 +74,8 @@ function templates() -> template.Template?
         "foot": foot()
         "card": card()
         "list": list_page()
-        "note_top": note_top()
-        "note_bottom": note_bottom()
-        "comment_top": "<li class=\"comment\"><p class=\"meta\">{{ .author }}, {{ .date }}</p><div class=\"text\">"
-        "comment_bottom": "</div></li>"
-        "comments_end": comments_end()
+        "note": note()
+        "comments": comments()
         "account_form": account_form()
         "note_form": note_form()
         "results": results()
@@ -138,35 +150,29 @@ function list_page() -> str
 
     return lines.join("\n")
 
-# A note's page, down to where its HTML begins.
-function note_top() -> str
+# A note's page down to its comments: its title, author, date and tags, its
+# HTML cleaned inside its `div`, and the button that deletes it.
+function note() -> str
     lines = [
         "<article class=\"note\">"
         "<h1>{{ .title }}</h1>"
         "<p class=\"meta\">{{ .t.by }} {{ .author }}, <time datetime=\"{{ .stamp }}\">{{ .date }}</time></p>"
         "{{ if .tags }}<p class=\"tags\">{{ for $tag in .tags }}<a href=\"/tags/{{ $tag }}\">{{ $tag }}</a> {{ end }}</p>{{ end }}"
-        "<div class=\"body\">"
-    ]
-
-    return lines.join("\n")
-
-# A note's page, from where its HTML ends to where its comments begin.
-function note_bottom() -> str
-    lines = [
-        "</div>"
+        "<div class=\"body\">{{ clean .html }}</div>"
         "{{ if .may_delete }}<form action=\"/notes/{{ .slug }}\" method=\"post\"><input type=\"hidden\" name=\"_method\" value=\"DELETE\"><input type=\"hidden\" name=\"csrf_token\" value=\"{{ .csrf }}\"><button>{{ .t.delete }}</button></form>{{ end }}"
         "</article>"
-        "<section class=\"comments\">"
-        "<h2>{{ .comments }}</h2>"
-        "<ol>"
+        ""
     ]
 
     return lines.join("\n")
 
-# A note's page after its comments: the form that writes one.
-function comments_end() -> str
+# A note's comments, each one's HTML cleaned inside its `div`, and the form
+# that writes one.
+function comments() -> str
     lines = [
-        "</ol>"
+        "<section class=\"comments\">"
+        "<h2>{{ .comments }}</h2>"
+        "<ol>{{ for $c in .thread }}<li class=\"comment\"><p class=\"meta\">{{ $c.author }}, {{ $c.date }}</p><div class=\"text\">{{ clean $c.html }}</div></li>{{ end }}</ol>"
         "{{ if .user }}"
         "<form action=\"/notes/{{ .slug }}/comments\" method=\"post\">"
         "<input type=\"hidden\" name=\"csrf_token\" value=\"{{ .csrf }}\">"
@@ -248,7 +254,15 @@ function users() -> str
 test "templates: every template reads in the HTML mode"
     assert !templates().is_err()
 
-test "compose: a template, HTML joined as it is, and a value escaped"
-    t = template.parse_all({"a": "<p>{{ . }}</p>"}, options: template.html_options()).must()
-    pieces: [Piece] = [.rendered(name: "a", value: .text(v: "<b>")), .trusted(html: "<em>kept</em>")]
-    assert compose(t, pieces: pieces).must() == "<p>&lt;b&gt;</p><em>kept</em>"
+test "compose: a value escaped, a clean action's HTML cleaned by its piece's policy, and by the strict one in a rendered piece"
+    t = template.parse_all(
+        {"a": "<p>{{ .v }}</p>", "b": "<div>{{ clean .html }}</div>"},
+        options: template.html_options()
+    ).must()
+    value = json.parse("{\"v\":\"<b>\",\"html\":\"<em>kept</em><script>x()</script>\"}").must()
+    pieces: [Piece] = [
+        .rendered(name: "a", value: value)
+        .cleaned(name: "b", value: value, policy: sanitize.ugc_policy())
+    ]
+    assert compose(t, pieces: pieces).must() == "<p>&lt;b&gt;</p><div><em>kept</em></div>"
+    assert compose(t, pieces: [.rendered(name: "b", value: value)]).must() == "<div>kept</div>"

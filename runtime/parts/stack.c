@@ -791,23 +791,7 @@ __attribute__((unused)) static int hero_stack_regfile(void *ctx, HeroStackRegfil
  * held its loader, inside a constructor (panel 253's probe) and inside the
  * read of a file (`tests/golden/run/fixedbugs-2622-the-loader-held.h`), and
  * stays. */
-/* WHILE THIS THREAD ASKS THE C LIBRARY'S UNWINDER ABOUT A RECORD (defect
- * 3259): `parts/sigguard.c`'s `hero_stack_agreed` walks the frames at
- * `makecontext` with every signal held but the faults, and a fault inside that
- * walk (the stack run out under it) comes to this file's handler while the
- * unwinder may hold the lock its search of the loaded images' tables takes.
- * Darwin's `dladdr` searches the same images, so no name is asked while the
- * walk stands, neither by this file's report nor by the calls an abort tells
- * beneath it (`parts/calls.c`, `hero_calls_symbol`): the report names no
- * function and still ends, where a lock taken twice on one thread would never
- * end. The handler itself never
- * unwinds: the one walk of `_Unwind_Backtrace` beside this one,
- * `parts/unwind.c`'s, runs only where no signal is blocked, and a handler
- * runs with its own signal blocked (`hero_unwind_unmasked`). */
-static _Thread_local volatile sig_atomic_t hero_stack_unwinding = 0;
-
 static const char *hero_stack_symbol(uintptr_t addr) {
-    if (hero_stack_unwinding != 0) return NULL;
 #if defined(__linux__)
     return hero_own_symbol(addr);
 #else
@@ -1241,8 +1225,7 @@ static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
     if (far != (uintptr_t)si->si_addr) return HERO_RAISED_UNTOLD;
     if (fetch && pc != far) return HERO_RAISED_UNTOLD;
     Dl_info image;
-    if (data && (unsigned long long)far < HERO_NULL_WINDOW && (pc & 3) == 0 && hero_stack_unwinding == 0 &&
-        dladdr((void *)pc, &image) != 0) {
+    if (data && (unsigned long long)far < HERO_NULL_WINDOW && (pc & 3) == 0 && dladdr((void *)pc, &image) != 0) {
         uint32_t ins = *(const uint32_t *)pc;
         /* The load and store group, less the literal loads, which name no base. */
         if ((ins & 0x0A000000u) == 0x08000000u && (ins & 0x3B000000u) != 0x18000000u) {

@@ -64,10 +64,12 @@ function merged(lists: [[Glyph]] lent) -> [Glyph]?
 #
 # - `glyphs`: every entry, in the order of their names' bytes.
 # - `commit`: the commit of agl-aglfn the lists are read at.
+# - `notice`: the lists' licence, as `notices.glyph_lists_notice` answers
+#   it, carried after the paragraph saying what made the module.
 #
 # Fails as writing a literal fails.
-function module_text(glyphs: [Glyph] lent, commit: str) -> str?
-    head = [
+function module_text(glyphs: [Glyph] lent, commit: str, notice: [str]) -> str?
+    head: [str] @= [
         "# Adobe's Glyph List 2.0 and its ZapfDingbats list (github.com/adobe-type-tools"
         "# /agl-aglfn, `glyphlist.txt` and `zapfdingbats.txt`; BSD-3-Clause, Copyright"
         "# 2002-2019 Adobe), which turn a glyph's name into the characters it stands"
@@ -79,10 +81,19 @@ function module_text(glyphs: [Glyph] lent, commit: str) -> str?
         f"# read the two lists at commit {commit.slice(from: 0, to: 12)} of agl-aglfn, each held to"
         "# its SHA-256, and wrote this module whole; its `check` command says whether"
         "# this module is still what it writes."
+        "#"
     ]
+
+    for line in notice
+        head @ head.push(line)
+
     parts: [str] @= [
         head.join("\n")
-        tablekit.number_constant(comment: ["# How many parts the list is held in."], name: "PARTS", value: (glyphs.len() + PART_SIZE - 1) / PART_SIZE)
+        tablekit.number_constant(
+            comment: ["# How many parts the list is held in."],
+            name: "PARTS",
+            value: (glyphs.len() + PART_SIZE - 1) / PART_SIZE
+        )
     ]
     firsts: [str] @= []
     cases: [str] @= []
@@ -139,7 +150,7 @@ test "read_list and merged: comments left, one code point and two, sorted by byt
     assert merged([one, one]).is_err()
     assert read_list("x;41\n").is_err() && read_list("x;004g\n").is_err() && read_list(";0041\n").is_err()
 
-test "module_text: parts of 600, the last shorter, each named by its first"
+test "module_text: the notice after the paragraph, parts of 600, the last shorter, each named by its first"
     glyphs: [Glyph] @= []
     at @= 0
 
@@ -147,7 +158,15 @@ test "module_text: parts of 600, the last shorter, each named by its first"
         glyphs @ glyphs.push(Glyph(name: "g" + strings.pad_zeros(to_str(at), width: 4), points: "0041"))
         at @ at + 1
 
-    text = module_text(glyphs, commit: "4036a9ca80a62f64f9de4f7321a9a045ad0ecfd6").must()
+    text = module_text(
+        glyphs,
+        commit: "4036a9ca80a62f64f9de4f7321a9a045ad0ecfd6",
+        notice: ["# The lists' licence."]
+    ).must()
+    assert strings.contains(
+        s: text,
+        substr: "# this module is still what it writes.\n#\n# The lists' licence.\n\n# How many parts the list is held in.\nconstant PARTS: i64\n"
+    )
     assert strings.contains(s: text, substr: "constant PARTS: i64\n    2\n")
     assert strings.contains(
         s: text,

@@ -5,11 +5,11 @@
 # **Until then a cache was untracked work everywhere but at the root.** The
 # repository's own `.gitignore` names `/build` at its root alone, and a
 # `heroes test` of `rebel/examples/reach` left 95 MB of C, objects and
-# binaries in `rebel/examples/reach/build/`, which `git check-ignore` matched
-# to no pattern. A pattern naming every `build/` would hide the example named
-# so, `rebel/examples/build/`, and serves one repository; the file inside the
-# cache serves every repository a program stands in, as `pytest` and `meson`
-# mark their own folders.
+# binaries in `rebel/examples/reach/build/` on 2026-12-12, which
+# `git check-ignore` matched to no pattern. A pattern naming every `build/`
+# would hide the example named so, `rebel/examples/build/`, and serves one
+# repository; the file inside the cache serves every repository a program
+# stands in, as `pytest` and `meson` mark their own folders.
 #
 # **Made whole, or not made.** The folder is made under a private name beside
 # where it goes, its `.gitignore` written and flushed (`publish.write_whole`),

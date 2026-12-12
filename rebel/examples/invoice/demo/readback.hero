@@ -11,11 +11,14 @@ use <rebel>/bytes
 use <rebel>/crypto
 use <rebel>/fs
 use <rebel>/pdf
+use <rebel>/printing
 use <rebel>/strings
 
 use bank/epc
+use conf/settings
 use l10n/written
 use ops/workspace
+use render/fallback
 use render/files
 use render/workbook
 use tax/regime
@@ -85,6 +88,43 @@ function lines_of(done: workspace.Done) -> [str]?
     else
         f"  no payment code: a SEPA credit transfer is in euro, and this invoice is in {d.currency}"
     return ok([head, files_line, code_line])
+
+# The line saying the company's font: its face, the file's faces, and the
+# characters it shows.
+#
+# - `font`: the configuration's font, `not_found` for none.
+# - `file`: the file's name as the configuration gives it.
+function font_line(font: fallback.Fallback?, file: str) -> str
+    match font
+        .err _ => return "font: none, every text in the standard fonts"
+        .ok f => return f"font: {f.name}, face {f.index + 1} of {f.faces} in {file}, {f.characters} characters, for the texts the standard fonts cannot show"
+
+# The line saying how a document would be printed: the settings a job on the
+# printer the configuration names asks, as `printing.format_settings` writes
+# them, one `; ` between two. The demo submits nothing: a printer is outside
+# the machine.
+#
+# - `p`: the configuration's print settings.
+#
+# Fails as `settings.job_settings` fails, where the configuration names no
+# printer, and as `printing.format_settings` fails.
+function print_line(p: settings.Print) -> str?
+    lines = strings.lines(printing.format_settings(settings.job_settings(p, printer: p.printer)?)?)
+    return ok(f"print, as a job would ask it: {lines.join("; ")}")
+
+# The line saying whether `done`'s page shows its customer's name, read back
+# as a reader copies the text out: a name the standard fonts cannot show is
+# drawn in the configuration's font, and what is read back is its letters.
+#
+# - `done`: the document and its files.
+#
+# Fails as `pdf_text` fails.
+function name_line(done: workspace.Done) -> str?
+    name = done.doc.customer.name
+
+    if strings.contains(s: pdf_text(done.rendered.pdf)?, substr: name)
+        return ok(f"  its page shows \"{name}\", read back")
+    return ok(f"  its page does not show \"{name}\"")
 
 # The text of `done`'s PDF as a reader shows it, each line after a margin
 # of `    | `.

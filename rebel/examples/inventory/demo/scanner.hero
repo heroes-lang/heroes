@@ -1,0 +1,424 @@
+# The till's scanner, as the demo stands one in: a shelf label's barcode
+# printed as a label printer prints it, and read back across one row of its
+# pixels as a scanner's line crosses the bars, then decoded as Code 128
+# (ISO/IEC 15417) from the standard's own table of widths. It knows nothing
+# of how the label was made: it finds the bars and spaces, measures each
+# against the length of the whole symbol, matches every six widths to a
+# character, and accepts the symbol only where its start, its stop and its
+# check character agree, so a scuffed label is refused rather than misread.
+# A row read from its last bar, as a scanner held the other way round reads
+# it, is read back the right way.
+
+use <rebel>/barcode
+use <rebel>/bytes
+use <rebel>/image
+
+## Codes
+
+# The code of a row that holds no Code 128 symbol a scanner accepts.
+constant INVALID: str
+    "invalid"
+
+# The code of a symbol holding a function character (FNC1 to FNC4), which a
+# SKU never holds and this scanner reads no meaning into.
+constant UNSUPPORTED: str
+    "unsupported"
+
+## The standard's table
+
+# The widths of each symbol character from value 0 to 105, in modules, a bar
+# first: ISO/IEC 15417's table. 103, 104 and 105 start code sets A, B and C.
+constant PATTERNS: [str]
+    [
+        "212222"
+        "222122"
+        "222221"
+        "121223"
+        "121322"
+        "131222"
+        "122213"
+        "122312"
+        "132212"
+        "221213"
+        "221312"
+        "231212"
+        "112232"
+        "122132"
+        "122231"
+        "113222"
+        "123122"
+        "123221"
+        "223211"
+        "221132"
+        "221231"
+        "213212"
+        "223112"
+        "312131"
+        "311222"
+        "321122"
+        "321221"
+        "312212"
+        "322112"
+        "322211"
+        "212123"
+        "212321"
+        "232121"
+        "111323"
+        "131123"
+        "131321"
+        "112313"
+        "132113"
+        "132311"
+        "211313"
+        "231113"
+        "231311"
+        "112133"
+        "112331"
+        "132131"
+        "113123"
+        "113321"
+        "133121"
+        "313121"
+        "211331"
+        "231131"
+        "213113"
+        "213311"
+        "213131"
+        "311123"
+        "311321"
+        "331121"
+        "312113"
+        "312311"
+        "332111"
+        "314111"
+        "221411"
+        "431111"
+        "111224"
+        "111422"
+        "121124"
+        "121421"
+        "141122"
+        "141221"
+        "112214"
+        "112412"
+        "122114"
+        "122411"
+        "142112"
+        "142211"
+        "241211"
+        "221114"
+        "413111"
+        "241112"
+        "134111"
+        "111242"
+        "121142"
+        "121241"
+        "114212"
+        "124112"
+        "124211"
+        "411212"
+        "421112"
+        "421211"
+        "212141"
+        "214121"
+        "412121"
+        "111143"
+        "111341"
+        "131141"
+        "114113"
+        "114311"
+        "411113"
+        "411311"
+        "113141"
+        "114131"
+        "311141"
+        "411131"
+        "211412"
+        "211214"
+        "211232"
+    ]
+
+# The stop character's widths, its last bar two modules wide.
+constant STOP: str
+    "2331112"
+
+# The modules every symbol character takes.
+constant CHARACTER_MODULES: i64
+    11
+
+# The modules the stop takes.
+constant STOP_MODULES: i64
+    13
+
+## Reading
+
+# Whether a pixel of colour `c` reads dark: its grey, laid over white by its
+# alpha, below the middle of the scale.
+#
+# - `c`: the pixel's colour.
+function is_dark(c: image.Color) -> bool
+    r = to_i64(c.r).must()
+    g = to_i64(c.g).must()
+    b = to_i64(c.b).must()
+    a = to_i64(c.a).must()
+    grey = (r + g + b) / 3
+    shown = (grey * a + 255 * (255 - a)) / 255
+    return shown < 128
+
+# The widths of the bars and spaces across row `y` of `img`, in pixels, from
+# its first dark pixel to its last: a bar first and a bar last, the quiet
+# zones on either side left out. Empty where the row holds no dark pixel.
+#
+# - `img`: the printed label.
+# - `y`: the row, 0 to `img.height` - 1.
+function runs_of(img: image.Image, y: i64) -> [i64]
+    lengths: [i64] @= []
+    darks: [bool] @= []
+
+    for x in range(from: 0, to: img.width)
+        d = is_dark(image.color_at(img, x: x, y: y))
+        last = darks.len() - 1
+
+        if last >= 0 && darks[last] == d
+            lengths[last] @ lengths[last] + 1
+        else
+            lengths @ lengths.push(1)
+            darks @ darks.push(d)
+
+    first: i64 @= 0
+    end: i64 @= lengths.len()
+
+    if end > 0 && !darks[0]
+        first @ 1
+
+    if end > first && !darks[end - 1]
+        end @ end - 1
+
+    return lengths.slice(from: first, to: end)
+
+# The text of the Code 128 symbol row `y` of `img` crosses.
+#
+# - `img`: the printed label.
+# - `y`: the row, 0 to `img.height` - 1.
+#
+# Fails `invalid` where the row is outside the image or holds no symbol a
+# scanner accepts, and `unsupported` where the symbol holds a function
+# character.
+function read_row(img: image.Image, y: i64) -> str?
+    if y < 0 || y >= img.height
+        return fail(code: INVALID, msg: f"row {y} is outside an image {img.height} rows tall")
+
+    return read_runs(runs_of(img, y: y))
+
+# `runs` from their last to their first.
+#
+# - `runs`: the widths.
+function backward(runs: [i64]) -> [i64]
+    out: [i64] @= []
+    at: i64 @= runs.len() - 1
+
+    while at >= 0
+        out @ out.push(runs[at])
+        at @ at - 1
+
+    return out
+
+# The text of the Code 128 symbol whose bars and spaces are `runs`, read
+# from either end.
+#
+# - `runs`: their widths in pixels, a bar first.
+#
+# Fails as `read_row` fails; where the symbol reads from neither end, with
+# the reason it gave read from its first bar.
+function read_runs(runs: [i64]) -> str?
+    match values_of(runs)
+        .ok values => return text_of(values)
+        .err e =>
+            match values_of(backward(runs))
+                .ok values => return text_of(values)
+                .err _     => return fail(code: e.code, msg: e.msg)
+
+# The widths of `count` runs of `runs` from `from` in modules, as digits:
+# each run measured against `unit_px` pixels for `unit_modules` modules,
+# the whole symbol's, and rounded to the nearest module.
+#
+# - `runs`: the widths in pixels.
+# - `from`: the first run read.
+# - `count`: how many.
+# - `unit_px`: the pixels of the whole symbol.
+# - `unit_modules`: its modules.
+#
+# Fails `invalid` where a run is not 1 to 4 modules wide.
+function widths_of(runs: [i64], from: i64, count: i64, unit_px: i64, unit_modules: i64) -> str?
+    out: str @= ""
+
+    for i in range(from: from, to: from + count)
+        modules = (2 * runs[i] * unit_modules + unit_px) / (2 * unit_px)
+
+        if modules < 1 || modules > 4
+            return fail(
+                code: INVALID,
+                msg: f"bar or space {i + 1} is {modules} modules wide, where Code 128 draws 1 to 4"
+            )
+        out @ out + f"{modules}"
+
+    return ok(out)
+
+# The values of the symbol characters `runs` spell, its start first and its
+# check character and stop left off, once its stop and check agree.
+#
+# - `runs`: the widths of its bars and spaces in pixels, a bar first.
+#
+# Fails `invalid` where the runs are no whole symbol, a character is none of
+# the table's, the first is no start, the stop is wrong, or the check
+# character is not the one the others make.
+function values_of(runs: [i64]) -> [i64]?
+    if runs.len() < 3 * 6 + 7 || (runs.len() - 7) % 6 != 0
+        return fail(
+            code: INVALID,
+            msg: f"{runs.len()} bars and spaces, where a Code 128 symbol has 6 a character, 3 characters at least, and 7 for its stop"
+        )
+    count = (runs.len() - 7) / 6
+    modules = count * CHARACTER_MODULES + STOP_MODULES
+    pixels: i64 @= 0
+
+    for r in runs
+        pixels @ pixels + r
+
+    values: [i64] @= []
+
+    for c in range(from: 0, to: count)
+        widths = widths_of(runs, from: c * 6, count: 6, unit_px: pixels, unit_modules: modules)?
+        value: i64 @= -1
+
+        for v in range(from: 0, to: PATTERNS.len())
+            if PATTERNS[v] == widths
+                value @ v
+
+        if value < 0
+            return fail(code: INVALID, msg: f"character {c + 1}, widths {widths}, is none of Code 128's")
+        values @ values.push(value)
+
+    if widths_of(runs, from: count * 6, count: 7, unit_px: pixels, unit_modules: modules)? != STOP
+        return fail(code: INVALID, msg: "the symbol does not end in Code 128's stop")
+
+    if values[0] < 103
+        return fail(
+            code: INVALID,
+            msg: f"the first character is {values[0]}, where a symbol starts with 103, 104 or 105"
+        )
+    sum: i64 @= values[0]
+
+    for i in range(from: 1, to: count - 1)
+        sum @ (sum + values[i] * i) % 103
+
+    if sum != values[count - 1]
+        return fail(
+            code: INVALID,
+            msg: f"the check character reads {values[count - 1]} where the characters before it make {sum}"
+        )
+
+    return ok(values.slice(from: 0, to: count - 1))
+
+# The text the symbol characters `values` write, its start first: code set A
+# writes upper case, digits and control characters, B lower case too, C two
+# digits a character, and the characters 98 to 101 shift or change the set.
+#
+# - `values`: the start and the data characters.
+#
+# Fails `unsupported` where a function character stands among them, and
+# `invalid` where a start stands after the first or the bytes are no UTF-8.
+function text_of(values: [i64]) -> str?
+    code_set @= values[0] - 103
+    shifted: bool @= false
+    out: [u8] @= []
+
+    for i in range(from: 1, to: values.len())
+        v = values[i]
+
+        if v >= 103
+            return fail(code: INVALID, msg: f"character {i + 1} is a start, {v}, inside the symbol")
+
+        current = if shifted
+            1 - code_set
+        else
+            code_set
+        shifted @ false
+
+        if current == 2
+            if v < 100
+                out @ out.push(to_u8(48 + v / 10).must())
+                out @ out.push(to_u8(48 + v % 10).must())
+            else if v == 100
+                code_set @ 1
+            else if v == 101
+                code_set @ 0
+            else
+                return fail(code: UNSUPPORTED, msg: "the symbol holds FNC1, which a SKU never does")
+        else if v < 64
+            out @ out.push(to_u8(32 + v).must())
+        else if v < 96
+            if current == 0
+                out @ out.push(to_u8(v - 64).must())
+            else
+                out @ out.push(to_u8(32 + v).must())
+        else if v == 98
+            shifted @ true
+        else if v == 99
+            code_set @ 2
+        else if v == 100 && current == 0
+            code_set @ 1
+        else if v == 101 && current == 1
+            code_set @ 0
+        else
+            return fail(code: UNSUPPORTED, msg: f"the symbol holds the function character {v}, which a SKU never does")
+
+    return bytes.to_text(out)
+
+## Tests
+
+# `text` printed as Code 128 at `dots` pixels a module, black on white.
+#
+# - `text`: the data.
+# - `dots`: the pixels a module.
+function printed(text: str, dots: i64) -> image.Image
+    options @= barcode.default_image_options()
+    options.scale @ dots
+    return barcode.to_image(barcode.code128(text).must(), options: options).must()
+
+test "read_row: a SKU printed at one, two and three dots a module, read across its middle"
+    for dots in [1, 2, 3]
+        img = printed("TEE-BLK-M", dots: dots)
+        assert read_row(img, y: img.height / 2).must() == "TEE-BLK-M"
+
+test "read_runs: digits written two a character in code set C, lower case in set B, and a symbol read from its last bar"
+    img = printed("SKU-20261214-a", dots: 2)
+    runs = runs_of(img, y: img.height / 2)
+    assert read_runs(runs).must() == "SKU-20261214-a"
+    assert read_runs(backward(runs)).must() == "SKU-20261214-a"
+
+test "read_runs, read_row: a scuffed bar, a row with no bars and a row outside the image are refused"
+    img = printed("MUG-RED", dots: 2)
+    runs @= runs_of(img, y: img.height / 2)
+    runs[12] @ runs[12] + 2
+    runs[13] @ runs[13] - 2
+
+    match read_runs(runs)
+        .ok _  => assert false
+        .err e => assert e.code == INVALID
+
+    assert read_runs([]).is_err()
+    assert read_row(img, y: img.height).is_err()
+    assert read_row(img, y: -1).is_err()
+
+test "text_of: digits in code set C, a shift from B to A, a function character and a start inside the symbol"
+    assert text_of([105, 12, 34, 100, 33]).must() == "1234A"
+    assert text_of([104, 65, 98, 65, 65]).must() == "a\u{1}a"
+
+    match text_of([104, 33, 102])
+        .ok _  => assert false
+        .err e => assert e.code == UNSUPPORTED
+
+    match text_of([104, 33, 105])
+        .ok _  => assert false
+        .err e => assert e.code == INVALID

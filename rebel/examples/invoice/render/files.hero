@@ -20,6 +20,7 @@ use model/documents
 use model/parties
 use money/amount
 use render/drawing
+use render/fallback
 use render/sheet
 use render/view
 use render/workbook
@@ -51,6 +52,9 @@ record Kit
     layout: template.Template
     # The company's logo as a PNG file's bytes, [] for none.
     logo: [u8]
+    # The font a text the standard fonts cannot show is drawn in,
+    # `not_found` where the configuration names none.
+    fallback: fallback.Fallback?
 
 # The kit of a run: the layout `layout_text` read.
 #
@@ -58,12 +62,13 @@ record Kit
 # - `layout_text`: the layout's template, `layout.default_layout()` where
 #   the company gives none.
 # - `logo`: the logo's PNG bytes, [] for none.
+# - `font`: the configuration's font, `not_found` for none.
 #
 # Fails `invalid` where the layout is not a template, with `template`'s
 # line and column.
-function kit_of(company: parties.Company, layout_text: str, logo: [u8]) -> Kit?
+function kit_of(company: parties.Company, layout_text: str, logo: [u8], font: fallback.Fallback?) -> Kit?
     match template.parse(layout_text)
-        .ok t  => return ok(Kit(company: company, layout: t, logo: logo))
+        .ok t  => return ok(Kit(company: company, layout: t, logo: logo, fallback: font))
         .err e => return fail(code: INVALID, msg: "the layout: " + e.msg)
 
 # Whether `doc` carries a payment code: an invoice in euro with something
@@ -82,7 +87,15 @@ function has_code(doc: documents.Document) -> bool
 # its reasons.
 function payload_of(doc: documents.Document, company: parties.Company) -> str?
     return epc.payload(
-        epc.Transfer(bic: company.bic, name: company.name, iban: company.iban, amount: doc.gross, reference: doc.reference, text: "", note: "")
+        epc.Transfer(
+            bic: company.bic,
+            name: company.name,
+            iban: company.iban,
+            amount: doc.gross,
+            reference: doc.reference,
+            text: "",
+            note: ""
+        )
     )
 
 # `doc`'s two files.
@@ -124,7 +137,12 @@ function rendered(doc: documents.Document, kit: Kit, catalog: i18n.Catalog) -> R
         "Creator": "invoice"
         "CreationDate": pdf.format_date(doc.issued)
     }
-    data = drawing.draw(marks, assets: drawing.Assets(logo: kit.logo, code: code, info: info))?
+
+    font: pdf.Font? = match kit.fallback
+        .ok f  => ok(f.font)
+        .err e => fail(code: e.code, msg: e.msg)
+
+    data = drawing.draw(marks, assets: drawing.Assets(logo: kit.logo, code: code, info: info, fallback: font))?
     sheet_data = workbook.workbook_of(doc, company: kit.company, catalog: catalog)?
     return ok(Rendered(pdf: data, xlsx: sheet_data, payload: payload))
 
@@ -173,7 +191,19 @@ function ledger_free_sample() -> documents.Document
         kind: .invoice,
         issued: documents.parse_day("2026-03-14").must(),
         due: documents.parse_day("2026-04-13").must(),
-        customer: parties.Customer(key: "K", name: "N", street: "S", postcode: "1", city: "C", country: "IT", vat_id: "", email: "k@example.org", locale: "it-IT", currency: "EUR", payment_days: 30),
+        customer: parties.Customer(
+            key: "K",
+            name: "N",
+            street: "S",
+            postcode: "1",
+            city: "C",
+            country: "IT",
+            vat_id: "",
+            email: "k@example.org",
+            locale: "it-IT",
+            currency: "EUR",
+            payment_days: 30
+        ),
         currency: "EUR",
         exchange_rate: amount.of_int(1),
         regime: .domestic,
