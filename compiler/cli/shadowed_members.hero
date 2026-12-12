@@ -53,6 +53,13 @@ function found(t: toolchain.Toolchain, members: [str], rows: [str]) -> [str]
     asked = clang_added.edits(t.asked_answer)
     runtime = package_reads.lexical(t.runtime)
     environment = named_folders.of_environment(platform: asked.platform, compilers: [runtime], both: [asked])
+
+    # ORDER: by the folder, as `sort` orders a `str`, the order
+    # `stand_in.finder` reads them in: it keeps the longest folder holding a
+    # path, `package_reads.holds` testing the path's leading parts, so two
+    # folders of one length hold one path only where one is `.`, which holds
+    # every relative path, and the other is one byte long; that tie goes to
+    # the first here. The lines of `out` follow `members` and their rows.
     named = sort(keys(environment))
 
     if named.len() == 0
