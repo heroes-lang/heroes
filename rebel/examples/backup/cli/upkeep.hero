@@ -20,6 +20,7 @@ use engine/retention
 use engine/transfer
 use repo/records
 use repo/repository
+use store/storage
 
 ## Commands
 
@@ -122,11 +123,22 @@ function export_with(@r: repository.Repository, f: flags.Found) -> ()?
     print(report.export_line(written?))
     return closed
 
-# `copy`: every object the destination lacks copied to it, still sealed.
+# `copy`: every object the destination lacks copied to it, still sealed;
+# both storages closed whatever happened.
 #
 # - `f`: the arguments.
 function copy(f: flags.Found) -> ()?
-    from @= actions.storage_for(actions.repo_of(f)?)?
-    to @= actions.storage_for(flags.value_of(f, "to")?)?
-    actions.say([report.copy_line(transfer.copy_all(from: @from, to: @to, shown: !flags.is_on(f, "quiet"))?)])
+    destination = flags.value_of(f, "to")?
+    from @= actions.storage_for(actions.repo_of(f)?, f: f)?
+
+    to @= match actions.storage_for(destination, f: f)
+        .ok s => s
+        .err e =>
+            errors.ignore(storage.close(@from))
+            return fail(code: e.code, msg: e.msg)
+
+    done = transfer.copy_all(from: @from, to: @to, shown: !flags.is_on(f, "quiet"))
+    errors.ignore(storage.close(@from))
+    errors.ignore(storage.close(@to))
+    actions.say([report.copy_line(done?)])
     return ok()

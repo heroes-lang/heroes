@@ -17,6 +17,15 @@
 # `assert` of a test reads as a skip, nor a skip as a pass (the sitting's
 # prototype, measured over the seven ways out a test process has).
 #
+# HOW A FAILED TEST ENDED is said after its title (defect 3256,
+# 2026-12-11): `FAIL "<title>": died of SIGSEGV (signal 11)`, `: exited 77`,
+# `: died of exception 0xC0000005`. Until then every failure read `FAIL
+# "<title>"` alone, so a test the runtime stopped, one that said a stop's
+# words and then died of a fault, and one that chose a status read the same,
+# and a case's `.tested` could pin the words and never the death. An abort,
+# the runtime's own stop or C's, says nothing more, its report on stderr
+# being the message. The outcome, the counts and the exit status do not move.
+#
 # WHAT A RUN SAYS. A run where every test skipped tested nothing, and is no
 # green: it fails, exit 1, as the harness's floor fails a machine that judged
 # nothing (`tests/harness/report.hero`, defect 246) and as `--only` selecting
@@ -25,7 +34,17 @@
 # at all is not this module's: it exits 0 as it did, which R4 keeps until the
 # census of the files it would turn red is taken.
 
+use cli/doctor_asks
 use cli/strings
+
+# SIGABRT, one number on every POSIX system: the runtime's own stop and C's
+# `abort()`.
+constant SIGABRT: i64
+    6
+
+# `abort()` on Windows, the C library's fast fail: STATUS_STACK_BUFFER_OVERRUN.
+constant ABORT_WINDOWS: i64
+    0xc0000409
 
 # How one test ended.
 variant Outcome
@@ -55,12 +74,92 @@ function of(ended_at_zero: bool, told: str?) -> Outcome
                 return .passed
             return .failed
 
-# The line `heroes test` prints for one test, its quoted title after the word.
-function line(outcome: Outcome, title: str) -> str
+# The line `heroes test` prints for one test, its quoted title after the
+# word, and after a failure's title how its process ended, `ending`, where
+# that is not an abort.
+function line(outcome: Outcome, title: str, ending: str) -> str
     return match outcome
         .passed    => "ok   " + title
         .skipped s => "SKIP " + title + ": " + s.reason
-        .failed    => "FAIL " + title
+        .failed    => "FAIL " + title + after(ending)
+
+# A failure's ending as its line writes it after the title, or nothing.
+function after(ending: str) -> str
+    if ending.len() == 0
+        return ""
+    return ": " + ending
+
+# How a test's process ended, on the system this compiler runs on.
+function how_ended(started: bool, code: i64, signal: i64) -> str
+    return how_ended_on(started: started, code: code, signal: signal, apple: doctor_asks.apple_system())
+
+# How a test's process ended, in words, or "" where it aborted: `started`
+# whether it started, `code` its status, `signal` what ended it when it did
+# not end itself (`process.Ran`), a POSIX signal's number or, on Windows, the
+# exception a crashed process exits with, its status too; `apple` whether
+# the system is Apple's, whose numbers for some signals are not Linux's.
+function how_ended_on(started: bool, code: i64, signal: i64, apple: bool) -> str
+    if !started
+        return "did not start"
+
+    if signal == SIGABRT || code == ABORT_WINDOWS
+        return ""
+
+    if code >= 0x80000000
+        return "died of exception " + hex(code)
+
+    if signal > 0
+        return "died of " + signal_named(signal: signal, apple: apple)
+
+    if code != 0
+        return "exited " + code.to_str()
+    return "exited 0, and the file this run names for a skip held no skip or could not be read"
+
+# A signal by its name and its number, or by its number alone where this
+# names none: SIGBUS is 7 on Linux and 10 on an Apple system, each number
+# another signal on the other.
+function signal_named(signal: i64, apple: bool) -> str
+    bus: i64 @= 7
+
+    if apple
+        bus @ 10
+    named: str @= shared_name(signal)
+
+    if signal == bus
+        named @ "SIGBUS"
+
+    if named.len() == 0
+        return "signal " + signal.to_str()
+    return named + " (signal " + signal.to_str() + ")"
+
+# The name of a signal whose number Linux and Apple's systems share, or "".
+function shared_name(signal: i64) -> str
+    return match signal
+        4  => "SIGILL"
+        5  => "SIGTRAP"
+        8  => "SIGFPE"
+        9  => "SIGKILL"
+        11 => "SIGSEGV"
+        13 => "SIGPIPE"
+        14 => "SIGALRM"
+        15 => "SIGTERM"
+        _  => ""
+
+# A status as Windows writes an exception's: `0x` and eight hexadecimal
+# digits, upper case.
+function hex(code: i64) -> str
+    digits = "0123456789ABCDEF"
+    out: str @= ""
+    value: i64 @= code
+    count: i64 @= 0
+
+    while count < 8
+        d = value % 16
+        out @ digits.slice(from: d, to: d + 1) + out
+        value @ value / 16
+        count @ count + 1
+
+    return "0x" + out
 
 # What a run says once every test it selected ended: its last line, and
 # whether it is green.
@@ -110,10 +209,32 @@ test "a skip is exit 0 and the file's word together, and nothing else is one"
     assert of(ended_at_zero: true, told: ok("SKIPPED\nno server")) == .failed
     assert of(ended_at_zero: true, told: unreadable) == .failed
 
-test "each outcome's line names the test, and a skip its reason"
-    assert line(.passed, title: "\"a\"") == "ok   \"a\""
-    assert line(.skipped(reason: "no server"), title: "\"a\"") == "SKIP \"a\": no server"
-    assert line(.failed, title: "\"a\"") == "FAIL \"a\""
+test "each outcome's line names the test, a skip its reason, and a failure how it ended where it did not abort"
+    assert line(.passed, title: "\"a\"", ending: "") == "ok   \"a\""
+    assert line(.skipped(reason: "no server"), title: "\"a\"", ending: "") == "SKIP \"a\": no server"
+    assert line(.failed, title: "\"a\"", ending: "") == "FAIL \"a\""
+    assert line(.failed, title: "\"a\"", ending: "exited 77") == "FAIL \"a\": exited 77"
+
+# Defect 3256: every failure read `FAIL "<title>"` alone, however it ended.
+test "a failed test's ending is said, and an abort's on either system is not (defect 3256)"
+    assert how_ended_on(started: true, code: 134, signal: 6, apple: true) == ""
+    assert how_ended_on(started: true, code: 3221226505, signal: 3221226505, apple: false) == ""
+    assert how_ended_on(started: true, code: 139, signal: 11, apple: false) == "died of SIGSEGV (signal 11)"
+    assert how_ended_on(started: true, code: 137, signal: 9, apple: true) == "died of SIGKILL (signal 9)"
+    assert how_ended_on(started: true, code: 3221225477, signal: 3221225477, apple: false) == "died of exception 0xC0000005"
+    assert how_ended_on(started: true, code: 2147483651, signal: 0, apple: false) == "died of exception 0x80000003"
+
+    # SIGBUS by each system's number, the other's read as a number alone.
+    assert how_ended_on(started: true, code: 138, signal: 10, apple: true) == "died of SIGBUS (signal 10)"
+    assert how_ended_on(started: true, code: 135, signal: 7, apple: false) == "died of SIGBUS (signal 7)"
+    assert how_ended_on(started: true, code: 138, signal: 10, apple: false) == "died of signal 10"
+    assert how_ended_on(started: true, code: 135, signal: 7, apple: true) == "died of signal 7"
+
+    # A status of 128 and more a test chose is an exit, its signal 0 says so.
+    assert how_ended_on(started: true, code: 139, signal: 0, apple: false) == "exited 139"
+    assert how_ended_on(started: true, code: 77, signal: 0, apple: true) == "exited 77"
+    assert how_ended_on(started: true, code: 0, signal: 0, apple: false) == "exited 0, and the file this run names for a skip held no skip or could not be read"
+    assert how_ended_on(started: false, code: -1, signal: 0, apple: false) == "did not start"
 
 test "a run where every test skipped fails, and a skip beside a pass does not"
     assert verdict(ran: 1, failed: 0, skipped: 1) == Verdict(said: "1 test, skipped: it did not run its subject", green: false)

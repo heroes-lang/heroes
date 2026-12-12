@@ -1,0 +1,3 @@
+the pair changed while the coroutine is suspended, a callback 200 deep in the coroutine: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

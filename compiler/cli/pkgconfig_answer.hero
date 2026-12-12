@@ -356,7 +356,7 @@ test "a package asked where pkg-config does not start is told at its string, wit
     parsed = parse.parse(text)
     s = source.new_source(name: "nopc.hero", text: text)
     head = "heroes-ffi-pkgconfig `zlib` cannot be looked up: pkg-config is not on this machine, and `pkgconfig \"zlib\"` asks it where the library is"
-    nowhere = process.Ran(code: -1, started: false, why: 2, signal: 0, stream: -1, unopened: "", found: "")
+    nowhere = process.Ran(code: -1, started: false, why: 2, signal: 0, stream: -1, unopened: "", found: "", refused: "")
     told = unasked(pkgconfig: "zlib", ran: nowhere)
     assert told == head + "\n  install pkg-config, or name the library directly with `link`"
     d = ffi_build.pkgconfig_problem(s, parsed.decls, stderr: told, line: head).must()

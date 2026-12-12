@@ -1,10 +1,11 @@
 # The folder tree the demo works on, written fresh under `build/explorer/`
 # and removed when the demo ends: texts in four encodings, two pictures
-# drawn here and encoded as PNG and JPEG, a ZIP file, a gzip-compressed tar,
-# a lone gzip file, a ZIP file whose member tries to climb out of the folder
-# it is extracted into, a large file of data, names a collation orders
-# differently from their bytes, and a hidden file; beside the tree, the
-# explorer's settings and bookmarks files and its trash.
+# drawn here and encoded as PNG and JPEG, an application's `Info.plist` in
+# the binary form, a ZIP file, a gzip-compressed tar, a lone gzip file, a
+# ZIP file whose member tries to climb out of the folder it is extracted
+# into, a large file of data, names a collation orders differently from
+# their bytes, and a hidden file; beside the tree, the explorer's settings
+# and bookmarks files and its trash.
 #
 # Every file and folder is given a fixed time once written, the deepest
 # first, so the dates the window shows are the same on every run. The
@@ -18,6 +19,7 @@ use <rebel>/fs
 use <rebel>/image
 use <rebel>/image/jpeg
 use <rebel>/image/png
+use <rebel>/plist
 use <rebel>/time
 use <rebel>/unicode/encodings
 
@@ -127,11 +129,62 @@ function files() -> [File]?
     prices = encodings.encode(s: "Prix du jour\r\nCrème brûlée: 12 €\r\nTarte aux pommes: 9 €\r\n", encoding: encodings.WINDOWS_1252)?
     japanese = encodings.encode(s: "日本語のメモです。\n東京で会いましょう。\n", encoding: encodings.SHIFT_JIS)?
     greeting = bytes.concat(
-        [encodings.bom_of(encodings.UTF_16LE)?, encodings.encode(s: "Hello\r\nWorld\r\n", encoding: encodings.UTF_16LE)?]
+        [
+            encodings.bom_of(encodings.UTF_16LE)?
+            encodings.encode(s: "Hello\r\nWorld\r\n", encoding: encodings.UTF_16LE)?
+        ]
     )
     return ok(
-        [File(below: "docs/notes.txt", data: bytes.from_text(notes)), File(below: "docs/prices.txt", data: prices), File(below: "docs/japanese.txt", data: japanese), File(below: "docs/greeting.txt", data: greeting), File(below: "photos/sunset.png", data: sunset()?), File(below: "photos/portrait.jpg", data: portrait()?), File(below: "photos/IMG_9.png", data: tile(r: 40, g: 90, b: 200)?), File(below: "photos/IMG_10.png", data: tile(r: 200, g: 90, b: 40)?), File(below: "Äpfel.txt", data: bytes.from_text("Äpfel und Birnen\n")), File(below: "apricot.txt", data: bytes.from_text("apricots\n")), File(below: "Zebra.md", data: bytes.from_text("# Zebra\n\nStripes.\n")), File(below: "zoo.md", data: bytes.from_text("# Zoo\n\nAnimals.\n")), File(below: "video.bin", data: large_data()), File(below: "site.zip", data: site_zip()?), File(below: "backup.tar.gz", data: backup_tar()?), File(below: "readme.txt.gz", data: compress.compress(bytes.from_text("Read me first.\nThen the rest.\n"), options: compress.default_options(.gzip))?), File(below: "evil.zip", data: evil_zip()?), File(below: ".hidden", data: bytes.from_text("not shown until asked\n"))]
+        [
+            File(below: "docs/notes.txt", data: bytes.from_text(notes))
+            File(below: "docs/prices.txt", data: prices)
+            File(below: "docs/japanese.txt", data: japanese)
+            File(below: "docs/greeting.txt", data: greeting)
+            File(below: "docs/Info.plist", data: notes_info()?)
+            File(below: "photos/sunset.png", data: sunset()?)
+            File(below: "photos/portrait.jpg", data: portrait()?)
+            File(below: "photos/IMG_9.png", data: tile(r: 40, g: 90, b: 200)?)
+            File(below: "photos/IMG_10.png", data: tile(r: 200, g: 90, b: 40)?)
+            File(below: "Äpfel.txt", data: bytes.from_text("Äpfel und Birnen\n"))
+            File(below: "apricot.txt", data: bytes.from_text("apricots\n"))
+            File(below: "Zebra.md", data: bytes.from_text("# Zebra\n\nStripes.\n"))
+            File(below: "zoo.md", data: bytes.from_text("# Zoo\n\nAnimals.\n"))
+            File(below: "video.bin", data: large_data())
+            File(below: "site.zip", data: site_zip()?)
+            File(below: "backup.tar.gz", data: backup_tar()?)
+            File(
+                below: "readme.txt.gz",
+                data: compress.compress(bytes.from_text("Read me first.\nThen the rest.\n"), options: compress.default_options(.gzip))?
+            )
+            File(below: "evil.zip", data: evil_zip()?)
+            File(below: ".hidden", data: bytes.from_text("not shown until asked\n"))
+        ]
     )
+
+# The `Info.plist` of a notes application, as Xcode writes one into its
+# bundle: the binary form, its name, version and identifier, and the kind
+# of document it opens.
+#
+# Fails as `plist.encode_binary` fails.
+function notes_info() -> [u8]?
+    note: plist.Value = .dictionary(
+        entries: [
+            plist.Entry(key: "CFBundleTypeName", value: .text(v: "Note"))
+            plist.Entry(key: "CFBundleTypeExtensions", value: .list(items: [.text(v: "note")]))
+        ]
+    )
+    root: plist.Value = .dictionary(
+        entries: [
+            plist.Entry(key: "CFBundleName", value: .text(v: "Notes"))
+            plist.Entry(key: "CFBundleIdentifier", value: .text(v: "org.example.notes"))
+            plist.Entry(key: "CFBundleShortVersionString", value: .text(v: "2.4"))
+            plist.Entry(key: "CFBundleVersion", value: plist.from_int(1207))
+            plist.Entry(key: "LSMinimumSystemVersion", value: .text(v: "13.0"))
+            plist.Entry(key: "NSHighResolutionCapable", value: .boolean(v: true))
+            plist.Entry(key: "CFBundleDocumentTypes", value: .list(items: [note]))
+        ]
+    )
+    return plist.encode_binary(root)
 
 # A sunset of 320 by 180 pixels: an orange sky over a dark sea, as a PNG.
 #
@@ -192,7 +245,11 @@ function site_zip() -> [u8]?
     page = "<!doctype html>\n<title>Hello</title>\n<p>Hello, world.</p>\n"
     style = "body { font-family: serif; }\n"
     return archive.encode_zip(
-        [zip_member("site/", kind: .directory, data: [], hours: 3), zip_member("site/index.html", kind: .file, data: bytes.from_text(page), hours: 4), zip_member("site/style.css", kind: .file, data: bytes.from_text(style), hours: 5)],
+        [
+            zip_member("site/", kind: .directory, data: [], hours: 3)
+            zip_member("site/index.html", kind: .file, data: bytes.from_text(page), hours: 4)
+            zip_member("site/style.css", kind: .file, data: bytes.from_text(style), hours: 5)
+        ],
         comment: ""
     )
 
@@ -214,7 +271,10 @@ function zip_member(name: str, kind: archive.Kind, data: [u8], hours: i64) -> ar
 # Fails as `archive.encode_zip` fails.
 function evil_zip() -> [u8]?
     return archive.encode_zip(
-        [zip_member("ok.txt", kind: .file, data: bytes.from_text("harmless\n"), hours: 6), zip_member("../escaped.txt", kind: .file, data: bytes.from_text("should never land outside\n"), hours: 6)],
+        [
+            zip_member("ok.txt", kind: .file, data: bytes.from_text("harmless\n"), hours: 6)
+            zip_member("../escaped.txt", kind: .file, data: bytes.from_text("should never land outside\n"), hours: 6)
+        ],
         comment: ""
     )
 
@@ -229,7 +289,11 @@ function backup_tar() -> [u8]?
     two @= archive.tar_entry("backup/tuesday.txt", kind: .file)
     two.modified @ written_at(12)
     return archive.encode_tar(
-        [archive.TarMember(entry: folder, data: []), archive.TarMember(entry: one, data: bytes.from_text("Monday: wrote the plan.\n")), archive.TarMember(entry: two, data: bytes.from_text("Tuesday: kept to it.\n"))],
+        [
+            archive.TarMember(entry: folder, data: [])
+            archive.TarMember(entry: one, data: bytes.from_text("Monday: wrote the plan.\n"))
+            archive.TarMember(entry: two, data: bytes.from_text("Tuesday: kept to it.\n"))
+        ],
         compression: .gzip
     )
 

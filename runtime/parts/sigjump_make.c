@@ -151,19 +151,7 @@ static void hero_sig_range_ended(uintptr_t sp) {
 void hero_ctx_end(void);
 #if defined(__aarch64__)
 void hero_ctx_call(void);
-#endif
-
-/* The return a coroutine's own function saves in its frame record, where the
- * runtime sends its return through `hero_ctx_end` or calls it from
- * `hero_ctx_call` (lane stalerange, `hero_sig_range_leaving`): no other frame
- * returns there. */
-#if defined(__aarch64__)
 void hero_ctx_call_back(void);
-static bool hero_sig_base_return(uintptr_t ret) {
-    return ret == (uintptr_t)hero_ctx_call_back || ret == (uintptr_t)hero_ctx_end;
-}
-#else
-static bool hero_sig_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_ctx_end; }
 #endif
 
 /* ONLY THE CONTEXT `makecontext` WAS HANDED FOR THE RANGE ITS STACK POINTER
@@ -181,7 +169,10 @@ static bool hero_sig_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_
  * instrumented: on x86-64 it is a word on the stack the context names, which
  * for the very context `makecontext` made is the routine's return, and for a
  * save the coroutine itself made into that context later is a word of its own
- * frame, that frame's redzone where it saved just below an `alloca`. */
+ * frame, that frame's redzone where it saved just below an `alloca`. And
+ * where the range is carved from the thread's own stack, the coroutine's base
+ * is made here, once, as its end's watch is (`parts/sigentries.c`,
+ * `hero_sig_base_kept`; defect 3259). */
 __attribute__((no_sanitize("address"))) static void hero_ctx_watch_end(const ucontext_t *ucp) {
     uintptr_t start = atomic_load_explicit(&hero_ctx_start_routine, memory_order_acquire);
     uintptr_t lo = 0, hi = 0;
@@ -189,19 +180,45 @@ __attribute__((no_sanitize("address"))) static void hero_ctx_watch_end(const uco
     int at = hero_sig_range_slot(hero_jmp_context_sp(ucp), &lo, &hi);
     if (at < 0 || atomic_load(&hero_sig_stack_ctx[at]) != (uintptr_t)ucp) return;
     ucontext_t *uc = (ucontext_t *)(uintptr_t)ucp;
+    uintptr_t top = hi & ~(uintptr_t)(sizeof(uintptr_t) - 1);
 #if defined(__aarch64__)
+    uintptr_t back = 0;
     if (atomic_load_explicit(&hero_ctx_start_layout, memory_order_relaxed) == HERO_CTX_CALLS_FROM) {
         if ((uintptr_t)uc->uc_mcontext.pc != start || uc->uc_mcontext.regs[20] == (uintptr_t)hero_ctx_call) return;
         uc->uc_mcontext.regs[21] = uc->uc_mcontext.regs[20];
         uc->uc_mcontext.regs[20] = (uintptr_t)hero_ctx_call;
+        back = (uintptr_t)hero_ctx_call_back;
     } else if ((uintptr_t)uc->uc_mcontext.regs[30] == start) {
         uc->uc_mcontext.regs[30] = (uintptr_t)hero_ctx_end;
+        back = (uintptr_t)hero_ctx_end;
+    } else {
+        return;
+    }
+    /* The coroutine's base (`hero_stack_base_make`): the arguments the C
+     * library put at the stack pointer move down with it; its start routine
+     * names none of them by a register. */
+    uintptr_t sp = (uintptr_t)uc->uc_mcontext.sp;
+    if (hero_sig_base_wanted(at) && hero_stack_base_make(lo, top, sp, 0, back)) {
+        uc->uc_mcontext.sp = sp - 16;
+        hero_sig_base_kept(at, top - 16, 0, back);
     }
 #else
     uintptr_t sp = (uintptr_t)uc->uc_mcontext.gregs[REG_RSP];
     if (sp < lo || sp > hi - sizeof(uintptr_t)) return;
     uintptr_t *ret = (uintptr_t *)sp;
-    if (*ret == start) *ret = (uintptr_t)hero_ctx_end;
+    if (*ret != start) return;
+    *ret = (uintptr_t)hero_ctx_end;
+    /* The coroutine's base (`hero_stack_base_make`): the return word, the
+     * arguments past the sixth and the word holding `uc_link` move down with
+     * the stack pointer, and `rbx`, which names that last word for the start
+     * routine (and `hero_ctx_end`), with them. */
+    uintptr_t link = (uintptr_t)uc->uc_mcontext.gregs[REG_RBX];
+    if (hero_sig_base_wanted(at) && link >= sp && link < top && (link & 7) == 0 &&
+        hero_stack_base_make(lo, top, sp, 0, (uintptr_t)hero_ctx_end)) {
+        uc->uc_mcontext.gregs[REG_RSP] = (greg_t)(sp - 16);
+        uc->uc_mcontext.gregs[REG_RBX] = (greg_t)(link - 16);
+        hero_sig_base_kept(at, top - 16, 0, (uintptr_t)hero_ctx_end);
+    }
 #endif
 }
 
@@ -211,12 +228,9 @@ void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     hero_ctx_watch_end(link);
     hero_sig_range_entered(hero_jmp_context_sp(link), link);
     hero_fiber_jump(hero_jmp_context_sp(link));
+    hero_sig_range_moved(sp, hero_jmp_context_sp(link));
 }
 #else
-static bool hero_sig_base_return(uintptr_t ret) {
-    (void)ret;
-    return false;
-}
 static void hero_ctx_watch_end(const ucontext_t *ucp) { (void)ucp; }
 void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     (void)sp;

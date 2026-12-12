@@ -6,7 +6,8 @@
 #
 # What it runs, each on Linux x86-64, Linux arm64, Darwin arm64 and Windows
 # x86-64, with the compiler built as `ci.yml` builds it (stage 1 from the seed
-# by `seed/README.md`'s line, then stage 2, this commit's source, which judges):
+# by `seed/README.md`'s line, then the judge, stage 3, this commit's source
+# built by stage 2, which stage 1 builds):
 #
 #   - **the `rebel` suite of the net** (`tests/harness/suite_rebel.hero`), the
 #     coherence review's instruments over `rebel/library` and its rules page,
@@ -148,14 +149,19 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c $STACK -o heroes-from-seed${{ matrix.leg.exe }}
           ./heroes-from-seed${{ matrix.leg.exe }} --version
 
-      - name: Stage 2, the compiler this commit's source builds
-        id: stage2
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
+        id: judge
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
+          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes-next${{ matrix.leg.exe }}
+          ./heroes-next${{ matrix.leg.exe }} --version
+          ./heroes-next${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
           ./heroes${{ matrix.leg.exe }} --version
 
-      # The harness built by stage 1 and judging stage 2, as `ci.yml`'s net is
+      # The harness built by stage 1 and judging stage 3, as `ci.yml`'s net is
       # (panel 231's R2). The suite reads files, and runs the compiler it
       # judges for one thing, its `docs` check (`tests/harness/rebel_docs.hero`,
       # since step 86g): `heroes doc <rebel>/<module>` over every face and
@@ -205,10 +211,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang
 
-      - name: Build the compiler from the seed, then stage 2
+      # The seed's compiler, then the judge as `ci.yml`'s step of that name
+      # builds it, its script line for line (defect 3265).
+      - name: Build the compiler from the seed, then the judge
+        shell: bash
         run: |
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
       # `rebel/generators/i18n_units/cldr.hero`'s `SOURCE_URL`; the generator holds
@@ -788,10 +799,15 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c $STACK -o heroes-from-seed${{ matrix.leg.exe }}
           ./heroes-from-seed${{ matrix.leg.exe }} --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
+          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes-next${{ matrix.leg.exe }}
+          ./heroes-next${{ matrix.leg.exe }} --version
+          ./heroes-next${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
           ./heroes${{ matrix.leg.exe }} --version
 
       # Each driver of the part, in each of the leg's configurations: `heroes
@@ -826,21 +842,30 @@ jobs:
       # calls run as on a desktop (measured in Debian 13's arm64 container
       # with GTK 4.18.6 and libxtst6, 2026-11-23: the key press ran, and the
       # desk case skipped by the translucent backdrop's words alone, no state
-      # call refused). The `sanitize` run is given
-      # no display, so the native tests skip there with their reason, and
-      # stay off it until a sanitized run with a display reads no leak but
-      # fontconfig's (decision 3167, *3a*: then a suppression scoped to
-      # `libfontconfig.so`, whose font cache pango keeps for the process's
-      # life, and the display given back). Run on 2026-12-11 in Debian 13's
-      # arm64 container (GTK 4.18.6, Mesa 25.0.7) under Xvfb and openbox,
-      # `reach_ui --sanitize` with that suppression (653 allocations and
-      # 18,715 bytes a test) ended 46 of its 2,427 tests red, every one a
-      # native test and every one by LeakSanitizer alone, no ASan or UBSan
-      # report: each exit reads Mesa's GLX allocations from the display's
-      # opening as leaks, the same under `GSK_RENDERER=cairo`, and the
-      # clipboard's test the GTask and cancellable each of the layer's
-      # clipboard reads leaves (`hero_ui_gtk.c`, `hero_ui_arm_clipboard_get`,
-      # defect 3240).
+      # call refused). The `sanitize` run keeps that display, GTK told to
+      # leave GL there (`GDK_DISABLE=gl`, so Mesa is never loaded), and
+      # fontconfig's leaks its one suppression, `leak:libfontconfig.so`,
+      # whose font cache pango keeps for the process's life (decision 3254,
+      # the author's *1c* of 2026-12-11, landing decision 3167's *3a*). GTK
+      # is asked rather than trusted: a probe of `gdk_display_prepare_gl`
+      # under that variable must be refused GL, and the step fails naming the
+      # GTK it found where GL is still prepared. Measured on 2026-12-11 in
+      # Debian 13's arm64 container (GTK 4.18.6, Mesa 25.0.7) under Xvfb and
+      # openbox, `reach_ui --sanitize` with fontconfig alone suppressed: with
+      # GL and before defect 3240's repair, 46 of 2,427 tests red, each exit
+      # reading Mesa's GLX allocations from the display's opening as leaks,
+      # the same under `GSK_RENDERER=cairo`; with `GDK_DISABLE=gl`, which
+      # 4.18.6 reads and `GDK_DEBUG=gl-disable` it does not, 1 red and no
+      # stack through Mesa.
+      # That one is the native dialogs' test, two references GTK's file
+      # chooser keeps (`gtk_file_system_model_got_enumerator`'s cancelled
+      # GError, `gtk_path_bar_get_info_callback`'s file info), neither the
+      # layer's: the run sets `REBEL_SANITIZE=1`, and that test, by name,
+      # skips there saying so
+      # (`rebel/library/0.1.0/files/ui/internal/dialogs.hero`) until a GTK
+      # the image carries gives both back. The `plain` run keeps it, and GL.
+      # The clipboard's test read GTK's reference too, which the layer no
+      # longer reaches (defect 3240: no read the clipboard cannot answer).
       # libpng's `setjmp` that GTK's icons reach, ASan's heap-use-after-free
       # of 2026-11-22, was defect 2679, repaired at 0453cb8b6. The `plain`
       # run draws GTK.
@@ -879,6 +904,34 @@ jobs:
             xprop -root _NET_SUPPORTING_WM_CHECK 2> /dev/null | grep -q 'window id' \
               || { echo "::error::openbox names no window manager on $DISPLAY (_NET_SUPPORTING_WM_CHECK), so ui's window-state calls would answer \`unsupported\` on a leg meant to run them"; cat "$RUNNER_TEMP/openbox.log"; exit 1; }
             echo "openbox manages the windows on $DISPLAY"
+            case " $RUNS " in
+              *" sanitize "*)
+                printf '%s\n' \
+                  '/* Whether GTK leaves GL under GDK_DISABLE=gl (decision 3254). */' \
+                  '#include <stdio.h>' \
+                  'extern void gtk_init(void);' \
+                  'extern unsigned gtk_get_major_version(void), gtk_get_minor_version(void), gtk_get_micro_version(void);' \
+                  'extern void *gdk_display_get_default(void);' \
+                  'extern int gdk_display_prepare_gl(void *, void **);' \
+                  'struct error { unsigned domain; int code; char *message; };' \
+                  'int main(void) {' \
+                  '    void *error = 0;' \
+                  '    gtk_init();' \
+                  '    printf("GTK %u.%u.%u: ", gtk_get_major_version(), gtk_get_minor_version(), gtk_get_micro_version());' \
+                  '    if (gdk_display_prepare_gl(gdk_display_get_default(), &error)) { printf("GL prepared\n"); return 1; }' \
+                  '    printf("GL refused: %s\n", error ? ((struct error *)error)->message : "no words");' \
+                  '    return 0;' \
+                  '}' > "$RUNNER_TEMP/glprobe.c"
+                clang "$RUNNER_TEMP/glprobe.c" -l:libgtk-4.so.1 -o "$RUNNER_TEMP/glprobe" \
+                  || { echo "::error::the probe of GTK's GL did not build against libgtk-4.so.1"; exit 1; }
+                said=$(GDK_DISABLE=gl "$RUNNER_TEMP/glprobe" 2>&1 | tail -n 1)
+                case "$said" in
+                  *"GL refused:"*) echo "the sanitize run's GTK leaves GL: $said" ;;
+                  *) echo "::error::under GDK_DISABLE=gl GTK still answers: $said; the sanitize run would read Mesa's allocations as leaks (decision 3254)"; exit 1 ;;
+                esac
+                printf '%s\n' 'leak:libfontconfig.so' > "$RUNNER_TEMP/rebel-lsan.supp"
+                ;;
+            esac
           fi
           # `timeout` by its path, since Windows' System32 holds a
           # `timeout.exe` that waits instead: GNU's on Darwin (`gtimeout`) and
@@ -928,7 +981,7 @@ jobs:
               shown=""
               limit=$LIMIT
               if [ "$run" = "sanitize" ]; then
-                shown="-u DISPLAY -u WAYLAND_DISPLAY"
+                shown="GDK_DISABLE=gl REBEL_SANITIZE=1 LSAN_OPTIONS=suppressions=$RUNNER_TEMP/rebel-lsan.supp"
                 limit=$LIMIT_SANITIZE
               fi
               # shellcheck disable=SC2086
@@ -990,7 +1043,7 @@ jobs:
       # coverage's line and does not fail the step. It goes when the last of
       # them lands, and a face unlisted then fails the step.
       #
-      # The harness is built by stage 1 and judges stage 2, as the `rebel`
+      # The harness is built by stage 1 and judges stage 3, as the `rebel`
       # suite's step does. Every build and every run of the check is bounded by
       # the check itself (an hour a build, five minutes a demo), and its output by
       # `BYTES`; its lines go to the job's summary.

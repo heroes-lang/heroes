@@ -174,8 +174,12 @@ static int hero_calls_slide(uintptr_t *slide) {
  * and in `*file` the address the file gives it. Linux: the executable's own
  * table, never `dladdr` (above). Darwin: `dladdr`, an answer only where the
  * image is the executable. The name is the table's own, kept for the
- * process's life. */
+ * process's life. None while this thread asks the C library's unwinder about
+ * a record (`parts/stack.c`, `hero_stack_unwinding`; defect 3259): a fault
+ * inside that walk ends in an abort whose calls are told here, and `dladdr`
+ * would search the images under the lock the unwinder may hold. */
 static const char *hero_calls_symbol(uintptr_t addr, uintptr_t *file) {
+    if (hero_stack_unwinding != 0) return NULL;
 #if defined(__linux__)
     const char *own = hero_own_symbol(addr);
     if (own == NULL || !hero_own_file_address(addr, file)) return NULL;

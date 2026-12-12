@@ -1,0 +1,14 @@
+# fixedbugs, defect 3266, lane r-3261, 2026-12-12.
+#
+# A shape beside defect 3266's: the package's `pk.h` writes
+# `#embed "missing.bin"`, a file the package does not ship. A quoted
+# `#embed` searches the header's own folder first, which does not hold it,
+# and clang's listing stops at `'missing.bin' file not found`; the refusal
+# is the directive's, C23's, wherever a file of that name would be.
+# Symptom: told `ffi_missing_header`, `missing.bin` not found where a unit
+# of the package looks for a header: the name is no header's, and the
+# directive's refusal went untold.
+use <pk>/pk
+
+function main()
+    print(pk.first())

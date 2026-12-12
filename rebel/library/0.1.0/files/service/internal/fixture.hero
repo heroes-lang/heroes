@@ -1,0 +1,176 @@
+# What the tests of `service` stand on, and nothing else here calls: a folder
+# of their own under `build/`, where a test makes the local sockets it
+# speaks to. The folder's path is relative to the folder the tests run from,
+# so a socket's path in it is as long as the names the test writes and never
+# grows with the system's temporary folder: the tests made their folders in
+# TMPDIR until defect 3253, and under a TMPDIR of 83 bytes their sockets'
+# paths passed the 103 a Darwin socket's address holds, so eight tests failed
+# for the room alone. A relative path is the one whose length the system
+# never sees whole (ipc's tests name theirs the same way).
+#
+# Every folder is named `build/rebel-service-<number>-<word>`, the number this
+# process's, and `folder` first sweeps away what a process that has ended
+# left: a test stopped by an abort or a signal before its removal leaves
+# nothing for ever (task 3128).
+
+use fs
+use os
+
+# What the name of every folder of a test begins with, under `build/`: this
+# process's number and a `-` follow it.
+constant PREFIX: str
+    "rebel-service-"
+
+# The most digits a process's number is written with on a system here: a
+# 32-bit number, Windows' widest, takes ten.
+constant DIGITS_MOST: i64
+    10
+
+# A process's number that no process holds: past Linux's largest, 4,194,304,
+# and Darwin's, 99,998, and no multiple of 4, which every number Windows gives
+# is. Its folder is one a process that has ended left.
+constant NO_PROCESS: i64
+    2147483647
+
+# The path of a new, empty folder for one test under `build/`, made once
+# `sweep` has removed what ended processes left there.
+#
+# - `word`: the test's own word; with this process's number it keeps two
+#   tests and two runs apart.
+function folder(word: str) -> str
+    sweep()
+    made = "build/" + named(word)
+    _ = fs.remove_all(made).is_err()
+    fs.make_dir_all(made).must()
+    return made
+
+# The name a folder of one test of this process takes under `build/`:
+# `PREFIX`, this process's number, `-` and `word`, the one form `sweep` reads.
+#
+# - `word`: what follows the number.
+function named(word: str) -> str
+    return f"{PREFIX}{os.pid()}-{word}"
+
+# Removes from `build/` every folder a process that has ended left: a name of
+# `PREFIX`, a number that is not this process's and a `-`, where no process
+# holds that number now. Each folder of its tree is given this user's reading,
+# writing and searching first, so a removal reaches what a walk shut at 0. The
+# folder of a process still running, one whose process the system will not
+# say has ended, and one that will not go are left as they are: a sweep never
+# fails a test, and never takes the folder of a run still working in it.
+function sweep()
+    own = os.pid()
+
+    match fs.read_dir("build")
+        .ok entries =>
+            for e in entries
+                number = number_of(e.name)
+
+                if e.kind == .directory && number > 0 && number != own && has_ended(number)
+                    opened("build/" + e.name)
+                    _ = fs.remove_all("build/" + e.name).is_err()
+        .err _ => _ = 0
+
+# Gives every folder of the tree at `root` this user's reading, writing and
+# searching, 0o700, each before it is listed. A link is listed as a link and
+# never followed, so nothing outside the tree changes. The folders still to
+# open are kept on a list, never on the call stack.
+#
+# - `root`: the folder whose tree is opened.
+function opened(root: str)
+    pending: [str] @= [root]
+
+    while pending.len() > 0
+        at = pending[pending.len() - 1]
+        pending @ pending.slice(from: 0, to: pending.len() - 1)
+        _ = fs.set_permission(at, permission: 0o700).is_err()
+
+        match fs.read_dir(at)
+            .ok entries =>
+                for e in entries
+                    if e.kind == .directory
+                        pending @ pending.push(at + "/" + e.name)
+            .err _ => _ = 0
+
+# The process's number the name of a test's folder holds: the decimal digits
+# between `PREFIX` and the next `-`, at most `DIGITS_MOST` of them; 0 where
+# `name` is no such name.
+#
+# - `name`: a folder's name, with no path before it.
+function number_of(name: str) -> i64
+    start = PREFIX.len()
+
+    if name.len() < start + 2
+        return 0
+
+    for at in range(from: 0, to: start)
+        if name[at] != PREFIX[at]
+            return 0
+
+    number: i64 @= 0
+    at: i64 @= start
+
+    while at < name.len() && name[at] >= '0' && name[at] <= '9'
+        if at - start == DIGITS_MOST
+            return 0
+
+        # A byte always fits an `i64`.
+        number @ number * 10 + (name[at] - '0').to_i64().must()
+        at @ at + 1
+
+    if at == start || at == name.len() || name[at] != '-'
+        return 0
+    return number
+
+# Whether no process holds the number `id` now: `os.process_usage` answers
+# `not_found`. Any other answer, the process's figures or a refusal to say, is
+# no proof that it has ended.
+#
+# - `id`: a process's number, above 0.
+function has_ended(id: i64) -> bool
+    match os.process_usage(id)
+        .ok _  => return false
+        .err e => return e.code == os.NOT_FOUND
+
+test "folder: a relative path under build/ named by this process's number, made empty"
+    made = folder("fixture")
+    written = write_file(path: made + "/f", text: "x")
+    again = folder("fixture")
+    listed = fs.read_dir(again)
+    emptied = !listed.is_err() && listed.must().len() == 0
+    gone = !fs.remove_all(made).is_err()
+    assert made == "build/" + PREFIX + os.pid().to_str() + "-fixture"
+    assert !written.is_err()
+    assert emptied
+    assert gone
+
+test "number_of: the number of a test's folder, and 0 for every other name"
+    assert number_of(PREFIX + "123-why-4") == 123
+    assert number_of(named("why-4")) == os.pid()
+    assert number_of(PREFIX + "2147483647-x") == 2147483647
+    assert number_of(PREFIX + "123") == 0
+    assert number_of(PREFIX + "-x") == 0
+    assert number_of(PREFIX + "12a-x") == 0
+    assert number_of(PREFIX + "12345678901-x") == 0
+    assert number_of("rebel-fs-123-x") == 0
+    assert number_of("") == 0
+
+test "has_ended: this process has not, a number no process holds has"
+    assert !has_ended(os.pid())
+    assert has_ended(NO_PROCESS)
+
+test "sweep: an ended process's folder goes with a folder shut in it, and this process's folder stays"
+    own = folder("sweep-own")
+    ended = f"build/{PREFIX}{NO_PROCESS}-sweep"
+    made = !fs.make_dir_all(ended + "/a/b").is_err() && !write_file(path: ended + "/a/b/f", text: "x").is_err()
+    shut = !fs.set_permission(ended + "/a/b", permission: 0).is_err()
+    sweep()
+    swept = !fs.exists(ended).default(true)
+    stayed = fs.exists(own).default(false)
+    opened(ended)
+    _ = fs.remove_all(ended).is_err()
+    gone = !fs.remove_all(own).is_err()
+    assert made && gone
+    assert shut || os.system() == .windows
+    assert swept
+    assert stayed

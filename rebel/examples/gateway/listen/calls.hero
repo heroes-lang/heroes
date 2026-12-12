@@ -39,7 +39,7 @@ function called(@gw: state.Gateway, @h2: http2.Conn, r: http2.Request, remote: s
                 .grpc =>
                     done = relay.relay(@gw, @h2, r: r, routed: a.routed, client: client)
                     counted(@gw, route: a.routed.route.name, method: r.path, done: done)
-                .proxy | .graphql | .metrics | .transcode _ =>
+                .proxy | .graphql | .metrics | .transcode _ | .pass _ =>
                     done = relay.refuse(
                         @h2,
                         stream: r.stream,

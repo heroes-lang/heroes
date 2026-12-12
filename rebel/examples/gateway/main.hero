@@ -9,7 +9,13 @@
 # upstream is asked. Every client has a token bucket per route; a refused
 # connection is tried again on the next instance, an idempotent call after a
 # failure too, and an instance that refused is skipped by its circuit
-# breaker for a while. The gateway serves its own metrics in Prometheus's
+# breaker for a while. A route of kind `pass` takes the connections of a
+# listener of its own and hands each whole to a reverse proxy in nginx's
+# manner (`web/proxy`): its requests passed to the route's instances, found
+# by SRV and chosen by nginx's weighted round-robin or `least_conn`, the
+# bodies streamed both ways and never held, a WebSocket relayed byte for
+# byte, for the uploads, downloads and live feeds the cache's whole
+# messages cannot carry. The gateway serves its own metrics in Prometheus's
 # format. Its connections are served by worker threads, each handed its TLS
 # connection whole; its state, the cache, the buckets, the breakers and the
 # metrics, is owned by one thread the workers ask by message
@@ -23,9 +29,10 @@
 #
 # `settings.hero` (in `config/`) documents the routing file; `main.stdin` is
 # a whole one. The demo, `./gateway demo < main.stdin`, starts on loopback a
-# DNS server and three upstreams it carries (a REST catalog over HTTP, an
-# inventory over gRPC, reviews over GraphQL), registers them in DNS, serves
-# the gateway, and runs a scripted client over TLS whose transcript is
+# DNS server and the upstreams it carries (a REST catalog over HTTP, an
+# inventory over gRPC, reviews over GraphQL, and two instances of a files
+# service behind the pass route), registers them in DNS, serves the
+# gateway, and runs a scripted client over TLS whose transcript is
 # `main.expected`.
 #
 # Rebel's packages, and what for:
@@ -33,6 +40,9 @@
 # - `tls`, `x509`, `pem`, `asn1`, `crypto`, `crypto/keypairs`: the listener,
 #   and the demo's certificate made, written and verified;
 # - `http`, `http2`, `io`, `net`: the protocols, both ways;
+# - `web/proxy`: the pass routes, each connection handed whole to its
+#   reverse proxy; `websocket`: the files service's live feed and the
+#   demo's client of it, relayed by the pass route;
 # - `grpc`, `protobuf`: relaying calls, transcoding, the inventory stand-in;
 # - `graphql`, `json`: the composed endpoint and the reviews stand-in;
 # - `containers/trie`: the route table; `containers/cache`: the response

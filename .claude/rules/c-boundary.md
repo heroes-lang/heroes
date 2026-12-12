@@ -244,6 +244,27 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   modules and their headers, or where a module's binding has another C type,
   another macro or another dump in it (`cli/one_file.hero`); until then the
   file was written at exit 0, clang never reading it.
+  **Widened 2026-12-11 by defect 3249** (lane r-3249, round 274, with no
+  new code), moving the line between accepted and refused on robustness's
+  rank: a name the file gives internal linkage, its first declaration
+  `static` at file scope, is told where a unit declaring it reads it with
+  external linkage or, for an object, declares it another number of times,
+  each name's declarations joined by clang's `prev` in the file's dump and
+  in each unit's (`cli/joined_names.hero`, its words
+  `cli/one_file_told.hero`). Until then two modules' headers each holding
+  `static int64_t n;` built `1 10 2 20` and the file, written at exit 0,
+  printed `1 11 12 22`, C making the two tentative definitions one object.
+  Eleven such shapes were measured wrong that day and are refused since: a
+  tentative pair of a number, an array, a record and a `_Thread_local`,
+  three headers, a tentative beside an initialised one, a `static const`
+  pair among them, and a block-scope `extern` of an object or a function,
+  the C library's in its unit and another header's `static` in the file.
+  Written as before: a function's own `static` objects of one name, and a
+  `static` function one header declares and another defines. Refused, a
+  known cost: a `static const` tentative pair, zero in every reading, since
+  the dump's type is not read for `const`; and a pair no unit's code
+  reaches, which no dump tells. Defect 3175's case of two headers, whose
+  file this refuses, has its blessed emission retired.
 - **a name its header marks `unavailable`**, a function, a constant or a
   record, called or only bound: added 2026-10-10 (panel 208's R2, defect
   588). Clang refuses every use of it, the compiler's own probe of the binding

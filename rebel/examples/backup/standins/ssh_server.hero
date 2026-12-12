@@ -1,0 +1,527 @@
+# The demo's SFTP server: SSH on 127.0.0.1 at a port the system chooses,
+# the transport `standins/ssh_link`'s, then the sign-in (RFC 4252) by a
+# public key alone, the key named in the server's `authorized_keys` and its
+# signature over the session's identifier checked; then one channel of the
+# connection protocol (RFC 4254) carrying the subsystem `sftp`, whose
+# requests `standins/sftp_folder` answers from the folder served. Each
+# window is kept both ways: the server sends no more than the client's
+# window takes, and opens its own again as it reads.
+#
+# It runs on a thread of its own, tells the demo its port once it listens
+# (`standins/ready`), and serves one connection after another until the
+# demo closes the stop mailbox it was handed. The S3 stand-in is stopped by
+# the program's stop, which stays asked for the rest of the process, so
+# this one asks its mailbox between connections instead, the listener's
+# wait cut every `POLL_MS`. The thread then answers its account.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/io
+use <rebel>/net
+use <rebel>/ssh
+use <rebel>/strings
+
+use standins/ready
+use standins/sftp_folder
+use standins/ssh_link
+use standins/ssh_wire
+
+## Bounds
+
+# How long, in milliseconds, one connection may take from its accepting to
+# its end.
+constant CONNECTION_MS: i64
+    120_000
+
+# How often, in milliseconds, the listener's wait is cut to ask the stop
+# mailbox.
+constant POLL_MS: i64
+    50
+
+# The window the server gives a channel, and the most it keeps unread: 2
+# MiB, as OpenSSH's own.
+constant WINDOW: i64
+    2_097_152
+
+# The largest packet of data the server takes: 32 KiB, as OpenSSH's own.
+constant MAX_DATA: i64
+    32_768
+
+# The largest SFTP packet a client may send: a write of 256 KiB and its
+# fields.
+constant MAX_REQUEST: i64
+    263_168
+
+# The sign-in requests one connection may make before it is cut.
+constant MAX_TRIES: i64
+    10
+
+## Serving
+
+# What the server is: its folder, its user, its host key and the keys that
+# may sign in.
+record Setup
+    # The folder served, the whole of what a session sees.
+    folder: str
+    # The one user it lets in.
+    user: str
+    # Its host key, as OpenSSH writes a private key file.
+    host_key: str
+    # Its `authorized_keys`: one public key a line.
+    authorized: str
+
+# What the thread is handed, whole: the setup, the mailbox it says it
+# listens on, and the one the demo closes to stop it.
+record Start
+    # The server.
+    setup: Setup
+    # Where the demo waits to hear it listens.
+    ready: (mailbox ready.Ready)
+    # Closed by the demo when the server is to stop.
+    stop: (mailbox bool)
+
+# What the server saw.
+record Account
+    # The connections accepted.
+    connections: i64
+    # Those that signed in.
+    signed_in: i64
+    # The keys refused, named in no line of `authorized_keys`.
+    refused: i64
+    # What the SFTP service did.
+    files: sftp_folder.Folder
+
+# The server's thread: it listens, tells the demo its port, and serves
+# until stopped. Answers its account as one line; the readiness mailbox is
+# closed on every path.
+#
+# - `start`: the setup and the two mailboxes.
+function run(start: Start) -> str
+    outcome = served(start)
+    start.ready.close()
+
+    return match outcome
+        .ok a =>
+            f"sftp: {sftp_folder.counted(a.connections, word: "connection")}, {a.signed_in} signed in, {sftp_folder.counted(a.refused, word: "key")} refused; {sftp_folder.account(a.files)}"
+        .err e => "sftp: " + e.msg
+
+# Every connection served until the stop: the host key read, and closed on
+# every path.
+#
+# - `start`: the setup and the two mailboxes.
+#
+# Fails as the host key, `net.listen` and `ready.tell` fail.
+function served(start: Start) -> Account?
+    host @= ssh.parse_private_key(start.setup.host_key)?
+    outcome = listening(start, host: host)
+    closed = ssh.close_key(@host)
+    a = outcome?
+    closed?
+    return ok(a)
+
+# The listener opened, the demo told, and each connection served until the
+# stop mailbox is closed.
+#
+# - `start`: the setup and the two mailboxes.
+# - `host`: the host key.
+#
+# Fails as `net.listen` and `ready.tell` fail.
+function listening(start: Start, host: ssh.PrivateKey lent) -> Account?
+    listener @= net.listen(host: "127.0.0.1", port: 0)?
+
+    match ready.tell(start.ready, service: "sftp", port: listener.address.port)
+        .err e =>
+            errors.ignore(net.close_listener(@listener))
+            return fail(code: e.code, msg: e.msg)
+        .ok _ => _ = 0
+
+    a @= Account(connections: 0, signed_in: 0, refused: 0, files: sftp_folder.folder_of(start.setup.folder))
+    allowed = authorized_of(start.setup.authorized)
+
+    while !is_stopped(start.stop)
+        if net.set_accept_deadline(listener, deadline_ms: POLL_MS).is_err()
+            break
+
+        match net.accept(listener, deadline_ms: CONNECTION_MS)
+            .err e =>
+                if e.code != net.TIMEOUT
+                    break
+            .ok made =>
+                conn @= made
+                a.connections @ a.connections + 1
+                conversation(@a, stream: conn.stream, setup: start.setup, host: host, allowed: allowed)
+                errors.ignore(io.close(@conn.stream))
+
+    errors.ignore(net.close_listener(@listener))
+    return ok(a)
+
+# Whether the demo asked the stop: its mailbox closed, or anything sent on
+# it.
+#
+# - `stop`: the mailbox.
+function is_stopped(stop: (mailbox bool)) -> bool
+    return match stop.receive(within_ms: 0)
+        .ok _  => true
+        .err e => e.code != "timeout"
+
+# The public keys `text` holds, one a line; a line that is no key passed
+# over, as `sshd` passes it over.
+#
+# - `text`: the `authorized_keys` text.
+function authorized_of(text: str) -> [ssh.PublicKey]
+    found: [ssh.PublicKey] @= []
+
+    for line in strings.split(s: text, sep: "\n")
+        match ssh.parse_public_key(line)
+            .ok key => found @ found.push(key)
+            .err _  => _ = 0
+
+    return found
+
+## One connection
+
+# One channel of a connection: its numbers, its two windows, and the SFTP
+# bytes either way not yet a packet or not yet sent.
+record Channel
+    # Whether the client opened it and it is not closed.
+    open: bool
+    # The client's number for it.
+    remote: i64
+    # What the client's window still takes.
+    out_window: i64
+    # The largest packet of data the client takes.
+    out_packet: i64
+    # What this server's window still takes.
+    in_left: i64
+    # Whether the subsystem `sftp` runs on it.
+    sftp: bool
+    # Bytes received and not yet a whole SFTP packet.
+    inbox: [u8]
+    # Answers not yet sent.
+    outbox: [u8]
+
+# One connection served whole: the exchange, the sign-in and the channel.
+# Its end, whatever it is, closes it; a client that closes first is no
+# failure of the server's.
+#
+# - `a`: the account; it grows.
+# - `stream`: the connection's stream; its accepter closes it.
+# - `setup`: the server.
+# - `host`: the host key.
+# - `allowed`: the keys that may sign in.
+function conversation(@a: Account, stream: io.Stream, setup: Setup, host: ssh.PrivateKey lent, allowed: [ssh.PublicKey])
+    l @= ssh_link.over(stream)
+    _ = session(@l, @a, setup: setup, host: host, allowed: allowed).is_err()
+    errors.ignore(ssh_link.close_keys(@l))
+
+# The exchange, the service, the sign-in, then the channel's messages until
+# the client disconnects.
+#
+# - `l`: the link.
+# - `a`: the account; it grows.
+# - `setup`: the server.
+# - `host`: the host key.
+# - `allowed`: the keys that may sign in.
+#
+# Fails as the link fails, and `invalid` for a message out of its place.
+function session(@l: ssh_link.Link, @a: Account, setup: Setup, host: ssh.PrivateKey lent, allowed: [ssh.PublicKey]) -> ()?
+    ssh_link.handshake(@l, host_key: host)?
+    asked = ssh_link.receive(@l)?
+    r @= ssh_wire.reader(asked)
+
+    if ssh_wire.read_byte(@r, what: "a service request")? != 5 || ssh_wire.read_text(@r, what: "a service")? != "ssh-userauth"
+        return fail(code: ssh_link.INVALID, msg: "the client asked no ssh-userauth")
+    accepted: [u8] @= [6]
+    ssh_wire.put_text(@accepted, text: "ssh-userauth")
+    ssh_link.send(l, payload: accepted)?
+
+    if !signed_in(@l, @a, setup: setup, allowed: allowed)?
+        return ok()
+    a.signed_in @ a.signed_in + 1
+    return channels(@l, @a.files)
+
+# The sign-in: the client's requests answered until one is a signature of
+# an authorized key over the session's identifier. False where the client
+# leaves first, or tries `MAX_TRIES` times.
+#
+# - `l`: the link.
+# - `a`: the account; a key refused counts.
+# - `setup`: the server, its user.
+# - `allowed`: the keys that may sign in.
+#
+# Fails as the link fails.
+function signed_in(@l: ssh_link.Link, @a: Account, setup: Setup, allowed: [ssh.PublicKey]) -> bool?
+    for _ in range(from: 0, to: MAX_TRIES)
+        payload = match ssh_link.receive(@l)
+            .ok p => p
+            .err e =>
+                if e.code == ssh_link.CLOSED
+                    return ok(false)
+                return fail(code: e.code, msg: e.msg)
+
+        if payload[0] == 1
+            return ok(false)
+
+        if payload[0] != 50
+            continue
+        r @= ssh_wire.reader(payload)
+        _ = ssh_wire.take(@r, n: 1, what: "a sign-in")?
+        user = ssh_wire.read_text(@r, what: "a user")?
+        _ = ssh_wire.read_text(@r, what: "a service")?
+        method = ssh_wire.read_text(@r, what: "a method")?
+
+        if user != setup.user || method != "publickey"
+            ssh_link.send(l, payload: refusal())?
+            continue
+        signed = ssh_wire.read_bool(@r, what: "whether it is signed")?
+        algorithm = ssh_wire.read_text(@r, what: "an algorithm")?
+        blob = ssh_wire.read_string(@r, what: "a key")?
+
+        if !is_authorized(allowed, blob: blob)
+            a.refused @ a.refused + 1
+            ssh_link.send(l, payload: refusal())?
+            continue
+
+        if !signed
+            ok_key: [u8] @= [60]
+            ssh_wire.put_text(@ok_key, text: algorithm)
+            ssh_wire.put_string(out: @ok_key, data: blob)
+            ssh_link.send(l, payload: ok_key)?
+            continue
+        covered = r.at
+        signature = ssh_wire.read_string(@r, what: "a signature")?
+        identifier: [u8] @= []
+        ssh_wire.put_string(out: @identifier, data: l.session_id)
+        data = bytes.concat([identifier, payload.slice(from: 0, to: covered)])
+
+        if ssh.verify(ssh.decode_public_key(blob)?, data: data, signature: signature).default(false)
+            ssh_link.send(l, payload: [52])?
+            return ok(true)
+        ssh_link.send(l, payload: refusal())?
+
+    return ok(false)
+
+# A sign-in's refusal: the methods that can go on, `publickey` alone.
+function refusal() -> [u8]
+    out: [u8] @= [51]
+    ssh_wire.put_name_list(@out, names: ["publickey"])
+    ssh_wire.put_bool(@out, v: false)
+    return out
+
+# Whether `blob` is one of `allowed`.
+#
+# - `allowed`: the keys that may sign in.
+# - `blob`: a key's wire form.
+function is_authorized(allowed: [ssh.PublicKey] lent, blob: [u8]) -> bool
+    for k in allowed
+        if k.blob == blob
+            return true
+
+    return false
+
+# The connection's messages until the client disconnects: one channel of
+# the kind `session` opened, the subsystem `sftp` started on it, and its
+# data answered by `files`.
+#
+# - `l`: the link.
+# - `files`: the SFTP service.
+#
+# Fails as the link fails, and `invalid` for data past the window or an
+# SFTP packet past `MAX_REQUEST`.
+function channels(@l: ssh_link.Link, @files: sftp_folder.Folder) -> ()?
+    files.handles @ {}
+    ch @= Channel(open: false, remote: 0, out_window: 0, out_packet: 0, in_left: 0, sftp: false, inbox: [], outbox: [])
+
+    while true
+        flush(l, @ch)?
+
+        payload = match ssh_link.receive(@l)
+            .ok p => p
+            .err e =>
+                if e.code == ssh_link.CLOSED
+                    return ok()
+                return fail(code: e.code, msg: e.msg)
+
+        kind = payload[0]
+        r @= ssh_wire.reader(payload)
+        _ = ssh_wire.take(@r, n: 1, what: "a message")?
+
+        if kind == 1
+            return ok()
+
+        if kind == 2 || kind == 4
+            continue
+
+        if kind == 80
+            _ = ssh_wire.read_text(@r, what: "a global request")?
+
+            if ssh_wire.read_bool(@r, what: "whether it wants a reply")?
+                ssh_link.send(l, payload: [82])?
+            continue
+
+        if kind == 90
+            opened(l, @ch, r: r)?
+        else if kind == 93
+            _ = ssh_wire.read_u32(@r, what: "a channel")?
+            grown = ch.out_window + ssh_wire.read_u32(@r, what: "a window's growth")?
+
+            if grown > 4294967295
+                return fail(code: ssh_link.INVALID, msg: "the client grew a window past 2^32 - 1")
+            ch.out_window @ grown
+        else if kind == 94
+            _ = ssh_wire.read_u32(@r, what: "a channel")?
+            received(l, @ch, @files, data: ssh_wire.read_string(@r, what: "a channel's data")?)?
+        else if kind == 98
+            requested(l, @ch, r: r)?
+        else if kind == 97
+            if ch.open
+                ch.open @ false
+                closing: [u8] @= [97]
+                ssh_wire.put_u32(@closing, n: ch.remote)
+                ssh_link.send(l, payload: closing)?
+        else if kind != 96
+            unknown: [u8] @= [3]
+            ssh_wire.put_u32(@unknown, n: (l.received + 4294967295) % 4294967296)
+            ssh_link.send(l, payload: unknown)?
+
+    return ok()
+
+# A channel the client opens: one of the kind `session` confirmed, with the
+# server's window and largest packet; any other, or a second, refused.
+#
+# - `l`: the link.
+# - `ch`: the channel.
+# - `r`: the open's fields.
+#
+# Fails as the link and the fields fail.
+function opened(l: ssh_link.Link lent, @ch: Channel, r: ssh_wire.Reader) -> ()?
+    rest @= r
+    kind = ssh_wire.read_text(@rest, what: "a channel's kind")?
+    remote = ssh_wire.read_u32(@rest, what: "the client's number")?
+    window = ssh_wire.read_u32(@rest, what: "the client's window")?
+    packet = ssh_wire.read_u32(@rest, what: "the client's largest packet")?
+
+    if kind != "session" || ch.open
+        refused: [u8] @= [92]
+        ssh_wire.put_u32(@refused, n: remote)
+        ssh_wire.put_u32(@refused, n: 1)
+        ssh_wire.put_text(@refused, text: "this server opens one session a connection")
+        ssh_wire.put_text(@refused, text: "")
+        return ssh_link.send(l, payload: refused)
+    ch @ Channel(
+        open: true,
+        remote: remote,
+        out_window: window,
+        out_packet: packet,
+        in_left: WINDOW,
+        sftp: false,
+        inbox: [],
+        outbox: []
+    )
+    confirmed: [u8] @= [91]
+    ssh_wire.put_u32(@confirmed, n: remote)
+    ssh_wire.put_u32(@confirmed, n: 0)
+    ssh_wire.put_u32(@confirmed, n: WINDOW)
+    ssh_wire.put_u32(@confirmed, n: MAX_DATA)
+    return ssh_link.send(l, payload: confirmed)
+
+# A request of the channel: the subsystem `sftp` started, every other
+# refused where the client asks an answer.
+#
+# - `l`: the link.
+# - `ch`: the channel.
+# - `r`: the request's fields.
+#
+# Fails as the link and the fields fail.
+function requested(l: ssh_link.Link lent, @ch: Channel, r: ssh_wire.Reader) -> ()?
+    rest @= r
+    _ = ssh_wire.read_u32(@rest, what: "a channel")?
+    name = ssh_wire.read_text(@rest, what: "a request's name")?
+    wants = ssh_wire.read_bool(@rest, what: "whether it wants a reply")?
+
+    if name == "subsystem" && ssh_wire.read_text(@rest, what: "a subsystem")? == "sftp"
+        ch.sftp @ true
+
+    if !wants
+        return ok()
+
+    reply: [u8] @= if ch.sftp && name == "subsystem"
+        [99]
+    else
+        [100]
+
+    ssh_wire.put_u32(@reply, n: ch.remote)
+    return ssh_link.send(l, payload: reply)
+
+# Data the client sent on the channel: each whole SFTP packet answered, the
+# answers queued for `flush`, and the server's window opened again once
+# half of it is spent.
+#
+# - `l`: the link.
+# - `ch`: the channel.
+# - `files`: the SFTP service.
+# - `data`: the bytes.
+#
+# Fails `invalid` for data past the window, data before the subsystem, or a
+# packet past `MAX_REQUEST`, and as the link fails.
+function received(l: ssh_link.Link lent, @ch: Channel, @files: sftp_folder.Folder, data: [u8]) -> ()?
+    if data.len() > ch.in_left || !ch.sftp
+        return fail(code: ssh_link.INVALID, msg: "data past the channel's window, or before its subsystem")
+    ch.in_left @ ch.in_left - data.len()
+    inbox @= bytes.concat([ch.inbox, data])
+    answers: [[u8]] @= [ch.outbox]
+
+    while inbox.len() >= 4
+        r @= ssh_wire.reader(inbox)
+        length = ssh_wire.read_u32(@r, what: "an SFTP packet's length")?
+
+        if length < 1 || length > MAX_REQUEST
+            return fail(code: ssh_link.INVALID, msg: f"an SFTP packet of {length} bytes")
+
+        if inbox.len() < 4 + length
+            break
+        reply = sftp_folder.answer(@files, packet: inbox.slice(from: 4, to: 4 + length))
+        framed: [u8] @= []
+        ssh_wire.put_string(out: @framed, data: reply)
+        answers @ answers.push(framed)
+        inbox @ inbox.slice(from: 4 + length, to: inbox.len())
+
+    ch.inbox @ inbox
+    ch.outbox @ bytes.concat(answers)
+
+    if ch.in_left < WINDOW / 2
+        grown: [u8] @= [93]
+        ssh_wire.put_u32(@grown, n: ch.remote)
+        ssh_wire.put_u32(@grown, n: WINDOW - ch.in_left)
+        ch.in_left @ WINDOW
+        ssh_link.send(l, payload: grown)?
+    return ok()
+
+# The answers queued on `ch` sent, as much as the client's window and
+# largest packet take.
+#
+# - `l`: the link.
+# - `ch`: the channel.
+#
+# Fails as the link fails.
+function flush(l: ssh_link.Link lent, @ch: Channel) -> ()?
+    sent @= 0
+
+    while ch.open && sent < ch.outbox.len() && ch.out_window > 0
+        n @= ch.outbox.len() - sent
+
+        for bound in [ch.out_window, ch.out_packet, MAX_DATA]
+            if n > bound
+                n @ bound
+
+        if n < 1
+            break
+        message: [u8] @= [94]
+        ssh_wire.put_u32(@message, n: ch.remote)
+        ssh_wire.put_string(out: @message, data: ch.outbox.slice(from: sent, to: sent + n))
+        ssh_link.send(l, payload: message)?
+        ch.out_window @ ch.out_window - n
+        sent @ sent + n
+
+    ch.outbox @ ch.outbox.slice(from: sent, to: ch.outbox.len())
+    return ok()

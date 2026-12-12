@@ -1,11 +1,12 @@
 # The gateway as a service: `gateway serve <routes.toml>` reads the routing
 # file and the certificate it names, checks the certificate with `x509`
 # before presenting it, and serves on the wall clock until Ctrl-C or
-# SIGTERM, then says what it served; `gateway check <routes.toml>` reads the
-# file, its `.proto` texts and its GraphQL schema, and prints the route
-# table without listening.
+# SIGTERM, its pass routes each on a listener of its own, then says what it
+# served; `gateway check <routes.toml>` reads the file, its `.proto` texts
+# and its GraphQL schema, and prints the route table without listening.
 
 use <rebel>/errors
+use <rebel>/net
 use <rebel>/os
 use <rebel>/time
 use <rebel>/tls
@@ -50,10 +51,23 @@ function started(path: str) -> i64?
     # before anything listens; the owner thread makes its own.
     _ = state.new(s, ticks: .wall, spread: .drawn)?
     listener @= accept.listening(host: s.listener.host, port: s.listener.port, chain: chain, key: key)?
+    passes: (mailbox accept.Pass) = mailbox()
+
+    match accept.open_passes(s, chain: chain, key: key, into: passes)
+        .err e =>
+            accept.close_passes(passes)
+            errors.ignore(tls.close_listener(@listener))
+            return fail(code: e.code, msg: e.msg)
+        .ok opened =>
+            for one in opened
+                print(
+                    f"gateway: the pass route {one.route} listens on {net.join_host_port(host: s.listener.host, port: one.port)}"
+                )
+
     print(
         f"gateway: {s.routes.len()} routes, presenting {subject}, listening on {accept.address_of(host: s.listener.host, listener: listener)} until Ctrl-C"
     )
-    served = accept.serve(s, ticks: .wall, spread: .drawn, listener: listener)
+    served = accept.serve(s, ticks: .wall, spread: .drawn, listener: listener, passes: passes)
     errors.ignore(tls.close_listener(@listener))
     done = served?
     print(
@@ -98,7 +112,13 @@ function table_lines(s: settings.Settings) -> [str]
         else
             r.upstream
 
-        out @ out.push(f"{r.name}: {r.host}{r.prefix} -> {settings.kind_name(r.kind)} by {upstream}")
+        match r.kind
+            .pass p                                             => out @ out.push(
+                f"{r.name}: the connections of port {p.port} -> pass by {upstream}, {settings.balance_name(p.choosing)}"
+            )
+            .proxy | .grpc | .transcode _ | .graphql | .metrics => out @ out.push(
+                f"{r.name}: {r.host}{r.prefix} -> {settings.kind_name(r.kind)} by {upstream}"
+            )
 
     return out
 

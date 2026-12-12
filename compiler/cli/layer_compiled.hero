@@ -1,0 +1,107 @@
+# The platform layer's members compiled into one archive, cold (design.md
+# §4.19, §1.11, §1.12; panel 234's R6, panel 266's R2). Split out of
+# `cli/layer.hero`, which keys, serves and publishes the archive this makes,
+# along the seam between the archive's key and its members' compiles, when
+# defect 3242 took that file past its ceiling.
+#
+# **A member reads the C library's headers from the C library's folders
+# alone** (defect 3242; panel 272's R8, ratified, decision 3245): what each
+# member's own compile read, its `-MD` rows, is asked as the listing before
+# any compile was (`cli/shadowed_members.hero`), so a folder the environment
+# names stops the build whole even where that listing could not be made.
+
+use cli/archiver
+use cli/deps
+use cli/layer_refused
+use cli/layer_swift
+use cli/process
+use cli/publish
+use cli/served
+use cli/shadowed_members
+use cli/stood
+use cli/strings
+use cli/supplied_kept
+use cli/swift_runtime
+use cli/toolchain
+
+# What a cold archive came to: where it was published, the record naming it,
+# and the C members' rows, which the reach covers (`cli/layer_swift.hero`).
+record Archived
+    path: str
+    listing: str
+    covered: str
+    held: bool
+
+# Every member compiled into `folder` under its own name, the archive written
+# there, sealed and published beside `stem`; the folder is the caller's to
+# remove. A member clang refuses stops the archive, its refusal carried up as
+# the member's (`cli/layer_refused.hero`, panel 266's R2).
+function compiled(t: toolchain.Toolchain, reach: str, members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
+    process.mkdir_all(folder)?
+    since = stood.now()
+    objects: [str] @= []
+    rows: [str] @= []
+    needs: [str] @= []
+
+    for member in members
+        name = base_of(member)
+        object = folder + "/" + name + ".o"
+        depfile = folder + "/" + name + ".d"
+        line: [str] @= strings.with_all(list: ["clang"], more: words)
+        line @ strings.with_all(
+            list: line,
+            more: ["-c", "-MD", "-MT", "dep", "-MF", depfile, member, "-I", t.runtime, "-o", object]
+        )
+        line @ strings.with_all(list: line, more: toolchain.object_words(t, named: stem + "-" + name + ".o"))
+        layer_refused.of(toolchain.run_clang(line: line, what: "compiling the platform layer's " + name, err_path: folder + "/" + name + ".err.txt"), member: member, by: "clang")?
+        read = deps.rows_of(depfile: depfile, skip: t.runtime + "/", @memo)
+
+        if read.is_err()
+            return fail(code: "failed", msg: "cannot record what the platform layer's " + name + " read")
+        shadowed_members.stopped(t, members: [member], rows: [read.must()])?
+        rows @ rows.push(read.must())
+        objects @ objects.push(object)
+
+        # What the member needs from outside it, asked while its object
+        # stands, so the names it calls are judged as the runtime's are
+        # (defect 2489, `cli/supplied.hero`).
+        for name_needed in supplied_kept.alone_needs(t, object: object, what: "asking which names the platform layer's " + name + " needs")
+            needs @ needs.push(name + "\t" + name_needed)
+
+    # The members in Swift the program reaches, on an Apple target: archived,
+    # asked, vouched for by the record as a C member is, and kept out of what
+    # the reach covers.
+    covered = rows.join("\n")
+    in_swift = layer_swift.compiled(t, named: swift, stem: stem, folder: folder, level: level, sanitize: sanitize, @memo)?
+    objects @ strings.with_all(list: objects, more: in_swift.objects)
+    rows @ strings.with_all(list: rows, more: in_swift.rows)
+    needs @ strings.with_all(list: needs, more: in_swift.needs)
+
+    staged = folder + "/layer" + suffix
+    archiver.archived(t, staged: staged, objects: objects, err_path: folder + "/archiver.err.txt")?
+    listing = deps.pointer_text(rows.join("\n"))
+
+    # Named by its record's digest only where every file its key and its rows
+    # name stood still (`cli/stood.hero`, defect 3129); else by a private name
+    # outside `folder`, its suffix kept for the linker, for this build alone.
+    held = stood.held(rows.join("\n"), since: since, memo: memo) && stood.held(reach, since: since, memo: memo)
+    path: str @= publish.private_name(stem) + suffix
+
+    if held
+        path @ stem + "-" + listing.slice(from: 0, to: 16) + suffix
+    served.seal(staged: staged, object: path)?
+
+    # The records first: an archive that stands has its members' needs and its link words.
+    publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: held)?
+    swift_runtime.keep(path, words: in_swift.search, keyed: held)?
+    publish.publish(staged: staged, path: path, keyed: held)?
+    return ok(Archived(path: path, listing: listing, covered: covered, held: held))
+
+# A member's name without its folder or `.c`: `hero_net`.
+function base_of(member: str) -> str
+    cut: i64 @= member.len()
+
+    while cut > 0 && member[cut - 1] != '/'
+        cut @ cut - 1
+
+    return member.slice(from: cut, to: member.len() - 2)

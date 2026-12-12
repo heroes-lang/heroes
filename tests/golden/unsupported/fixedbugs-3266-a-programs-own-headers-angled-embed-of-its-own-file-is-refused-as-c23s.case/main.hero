@@ -1,0 +1,13 @@
+# fixedbugs, defect 3266, lane r-3261, 2026-12-12.
+#
+# A shape beside defect 3266's, which it does not move: the program's own
+# `own.h` writes `#embed <data.bin>` of the file beside it. The program's
+# own header is compiled with every warning of its code an error, and
+# clang's first word is the directive's, C23's, so it was told so before the
+# repair and is told so after it; the refusal the package's header now takes
+# is this one's.
+extern "own.h"  #~ ffi_header_refused
+    function own_first() -> i64
+
+function main()
+    print(own_first())

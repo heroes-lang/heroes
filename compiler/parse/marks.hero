@@ -19,7 +19,9 @@
 # impossible that day: the build's link line carries one word per module and
 # the runtime's `HERO_RUN_MAX_ARGS` is 256, and the 234th module was the word
 # that reached it. `tails` reaches the loop through `members`, which it
-# already uses, so the ring stays open.
+# already uses, so the ring stays open. The cap was raised to 4,096 later and
+# is gone since defect 3267 (2026-12-12): no count of words bounds a launch,
+# the system's own limit on its line does, so that reason no longer holds.
 
 use cursor
 use keywords

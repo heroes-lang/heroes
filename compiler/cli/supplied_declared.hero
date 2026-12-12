@@ -43,6 +43,8 @@ function declared_found(declared: {str: str}, supplied: {str: str}, archive: str
     out: [str] @= []
     said = names_of(found)
 
+    # ORDER: by the name, as `sort` orders a `str`: the markers are told in
+    # this order, one each.
     for name in sort(keys(supplied))
         header = declared[name]
 

@@ -25,13 +25,13 @@ ja: 0 kept, 14 new, 0 guessed, 0 made obsolete, 0 brought back
 $ l10n status
 14 messages in the template, 5 languages
 
-locale  translated  guessed  untranslated  stale  share
-------  ----------  -------  ------------  -----  -----
-de               0        0            14      0   0.0%
-fr               0        0            14      0   0.0%
-pl               0        0            14      0   0.0%
-ar               0        0            14      0   0.0%
-ja               0        0            14      0   0.0%
+locale  language          translated  guessed  untranslated  stale  share
+------  ----------------  ----------  -------  ------------  -----  -----
+de      German, Deutsch            0        0            14      0   0.0%
+fr      French, français           0        0            14      0   0.0%
+pl      Polish, polski             0        0            14      0   0.0%
+ar      Arabic, العربية            0        0            14      0   0.0%
+ja      Japanese, 日本語           0        0            14      0   0.0%
 
 translated in every language: 0
 translated in some languages only: 0
@@ -79,13 +79,13 @@ wrote locales/ja.po
 $ l10n status
 14 messages in the template, 5 languages
 
-locale  translated  guessed  untranslated  stale  share
-------  ----------  -------  ------------  -----  -----
-de              13        0             1      0  92.9%
-fr              10        2             2      0  71.4%
-pl              13        0             1      0  92.9%
-ar               5        0             9      0  35.7%
-ja              12        0             2      0  85.7%
+locale  language          translated  guessed  untranslated  stale  share
+------  ----------------  ----------  -------  ------------  -----  -----
+de      German, Deutsch           13        0             1      0  92.9%
+fr      French, français          10        2             2      0  71.4%
+pl      Polish, polski            13        0             1      0  92.9%
+ar      Arabic, العربية            5        0             9      0  35.7%
+ja      Japanese, 日本語          12        0             2      0  85.7%
 
 translated in every language: 5
 translated in some languages only: 9

@@ -1,0 +1,3 @@
+a stale record a switch names in a reused block, a callback 200 deep: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

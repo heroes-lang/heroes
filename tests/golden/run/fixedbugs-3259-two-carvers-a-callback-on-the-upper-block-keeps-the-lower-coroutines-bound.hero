@@ -1,0 +1,28 @@
+# DEFECT 3259 (2026-12-12, the runtime lane of round 274), a shape beside it:
+# a range carved from the thread's own stack was read as gone wherever a
+# stack pointer C ran at stood above its top, the thread's own frames
+# presumed. A helper carves block B, a second helper below it carves block A;
+# the coroutine on A switches into the coroutine on B, saving into a context
+# of its own; B calls back, then switches back to A through that context,
+# and A calls back. While B runs, A's carving helper stands suspended below
+# A. A callback 200 deep fits A's 256 KiB; one 20,000 deep must end as a
+# stack exhausted.
+# Read in Linux arm64, turns 4 and 5 of 2026-12-12 (lane r-3259): on the
+# runtime before 3259, and on the repair's third route alone, 200 then 20000
+# at exit 0 at all four builds, the callback past the block; on the repair
+# whole (turn 5, key 57cfa3f543c5acc1), 200 then the stack exhausted at -O0
+# and -O2, and AddressSanitizer's stack-overflow under --sanitize.
+extern "fixedbugs-3259-a-stale-record-and-two-carvers.h"
+    function fz59_nested(cb: (function(i64) -> i64), n: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function main()
+    print("two carvers, a callback on the upper block, then 200 deep on the lower: ", fz59_nested(cb: deep, n: 200))
+    print(
+        "two carvers, a callback on the upper block, then 20,000 deep on the lower: ",
+        fz59_nested(cb: deep, n: 20000)
+    )

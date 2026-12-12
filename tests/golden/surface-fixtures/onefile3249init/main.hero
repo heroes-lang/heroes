@@ -1,0 +1,14 @@
+# Defect 3249, lane r-3249, 2026-12-11: one unit's code reaches its
+# header's `static int64_t n;`, and another module's header declares its
+# own `static int64_t n = 5;`, which no code reaches. `build` prints 1, 7
+# and 2; in the one file `--emit-c` wrote the two were one object holding
+# 5, and it printed 6, 7 and 7 at exit 0.
+use seven
+
+extern "onefile3249init-count.h"  #~ ffi_one_file
+    function count_bump() -> i64
+
+function main()
+    print(count_bump())
+    print(seven.seven())
+    print(count_bump())

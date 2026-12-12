@@ -3,12 +3,13 @@
 # with their size, type and date in the person's locale, ordered by the
 # locale's collation, and a preview: a text's first lines in whatever
 # encoding it was saved in, an image decoded with its size, an archive's
-# members. It searches by name and by content, keeps bookmarks in a TOML
-# file, copies, moves, renames (one entry, or several by a pattern),
-# deletes to a trash it keeps and puts back, compresses to ZIP or tar.gz and
-# extracts, shows a file's checksums, undoes and redoes, shows a progress
-# window with Cancel for every long operation, and follows the folder when
-# another program changes it.
+# members, a property list's values and the application it describes. It
+# searches by name and by content, keeps bookmarks in a TOML file, copies,
+# moves, renames (one entry, or several by a pattern), deletes to a trash
+# it keeps and puts back, compresses to ZIP or tar.gz and extracts, shows a
+# file's checksums, undoes and redoes, shows a progress window with Cancel
+# for every long operation, and follows the folder when another program
+# changes it.
 #
 # Run for real, on macOS (the native side of `ui` on Windows and Linux is
 # still being written, and the explorer says so there):
@@ -42,6 +43,9 @@
 #   scaled for the preview.
 # - `archive`, `compress`: ZIP and tar archives listed, written and
 #   extracted in steps, gzip files read.
+# - `plist`: property lists previewed in either of Apple's two forms, XML
+#   and binary, an application's `Info.plist` naming it, its version and
+#   its identifier.
 # - `hash`: CRC-32, CRC-64 and xxHash64 of a file, in steps.
 # - `regex`: search patterns, wildcards and the rename by pattern.
 # - `toml`: the settings, the bookmarks edited in place with their comments
@@ -63,15 +67,28 @@ function declaration() -> flags.Command
     )
     flags.add(
         @c,
-        flags.with_arity(flags.positional(name: "folder", help: "the folder shown first; the working folder where none is named"), arity: .optional)
+        flags.with_arity(
+            flags.positional(name: "folder", help: "the folder shown first; the working folder where none is named"),
+            arity: .optional
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "locale", short: "l", value_name: "TAG", help: "the locale of numbers, dates and order: de-DE, fr-CH, ja-JP, ...")
+        flags.option(
+            long: "locale",
+            short: "l",
+            value_name: "TAG",
+            help: "the locale of numbers, dates and order: de-DE, fr-CH, ja-JP, ..."
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "settings", short: "s", value_name: "FILE", help: "the settings file; explorer.toml in the configuration folder by default")
+        flags.option(
+            long: "settings",
+            short: "s",
+            value_name: "FILE",
+            help: "the settings file; explorer.toml in the configuration folder by default"
+        )
     )
     flags.add(@c, flags.flag(long: "demo", short: "", help: "play a scripted session headless and print it"))
     return c

@@ -1,0 +1,29 @@
+# fixedbugs, defect 3264, 2026-12-12: a stop raised inside a bound C
+# function, the second `hero_thread_join` of one handle, was told under
+# `heroes run` at `-O2` from a line of the compiler's own C, `called from
+# twice.c:86, in twice.main`: the door the compiler writes around a bound
+# call in a program that hands C a function (`emit/callback_door.hero`),
+# inlined into `main` twice with its direct branch moved past the `ret`, lay
+# in the second range of its range list, which atos left out reading the
+# binary's debug map, and `main` was told at the door's line. `-O0` told
+# `twice.hero:11`. The line tables `dsymutil` links are read now
+# (`cli/abort_symbolized.hero`), and a level placed in no file the build
+# read is never told (`cli/abort_calls.hero`).
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function body(x: i64) -> i64
+    return x * 2
+
+function main()
+    h = hero_thread_spawn(body: body, arg: 21)
+    print(hero_thread_join(handle: h))
+    print(hero_thread_join(handle: h))
+
+# The same stop under `heroes test`, which tells the calls as `heroes run`
+# does (`.tested`).
+test "a handle joined twice under test"
+    h = hero_thread_spawn(body: body, arg: 21)
+    assert hero_thread_join(handle: h) == 42
+    assert hero_thread_join(handle: h) == 42
