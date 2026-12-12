@@ -59,6 +59,8 @@ Rebel's packages, and what for:
 - `font`: the company's TrueType font read, its face found by name and
   the characters it shows told, for the texts the standard fonts cannot
   show, which `pdf` embeds;
+- `unicode`: the code point a refusal names, of a character no font of the
+  document shows;
 - `printing`: a document's PDF sent to a print queue and its job waited
   for, with the options the configuration keeps;
 - `xlsx`: the spreadsheet of each document;
@@ -79,27 +81,27 @@ Run from the repository's root with the words of `main.args`, as the check of Re
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 31 faces on its `packages` line, each linked here to its reference: [`archive`](https://heroes-lang.org/rebel/archive/), [`big`](https://heroes-lang.org/rebel/big/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`config`](https://heroes-lang.org/rebel/config/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`csv`](https://heroes-lang.org/rebel/csv/), [`errors`](https://heroes-lang.org/rebel/errors/), [`font`](https://heroes-lang.org/rebel/font/), [`fs`](https://heroes-lang.org/rebel/fs/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`image`](https://heroes-lang.org/rebel/image/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`mail`](https://heroes-lang.org/rebel/mail/), [`mail/smtp`](https://heroes-lang.org/rebel/mail/smtp/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`pdf`](https://heroes-lang.org/rebel/pdf/), [`printing`](https://heroes-lang.org/rebel/printing/), [`qr`](https://heroes-lang.org/rebel/qr/), [`sql`](https://heroes-lang.org/rebel/sql/), [`sql/sqlite`](https://heroes-lang.org/rebel/sql/sqlite/), [`strings`](https://heroes-lang.org/rebel/strings/), [`template`](https://heroes-lang.org/rebel/template/), [`time`](https://heroes-lang.org/rebel/time/), [`xlsx`](https://heroes-lang.org/rebel/xlsx/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 32 faces on its `packages` line, each linked here to its reference: [`archive`](https://heroes-lang.org/rebel/archive/), [`big`](https://heroes-lang.org/rebel/big/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`config`](https://heroes-lang.org/rebel/config/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`csv`](https://heroes-lang.org/rebel/csv/), [`errors`](https://heroes-lang.org/rebel/errors/), [`font`](https://heroes-lang.org/rebel/font/), [`fs`](https://heroes-lang.org/rebel/fs/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`image`](https://heroes-lang.org/rebel/image/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`mail`](https://heroes-lang.org/rebel/mail/), [`mail/smtp`](https://heroes-lang.org/rebel/mail/smtp/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`pdf`](https://heroes-lang.org/rebel/pdf/), [`printing`](https://heroes-lang.org/rebel/printing/), [`qr`](https://heroes-lang.org/rebel/qr/), [`sql`](https://heroes-lang.org/rebel/sql/), [`sql/sqlite`](https://heroes-lang.org/rebel/sql/sqlite/), [`strings`](https://heroes-lang.org/rebel/strings/), [`template`](https://heroes-lang.org/rebel/template/), [`time`](https://heroes-lang.org/rebel/time/), [`unicode`](https://heroes-lang.org/rebel/unicode/), [`xlsx`](https://heroes-lang.org/rebel/xlsx/).
 
 ## Its folders
 
-16 folders, 41 files and 8,808 lines, this page aside; of them 38 modules, `.hero` files, of 8,677 lines.
+16 folders, 41 files and 8,832 lines, this page aside; of them 38 modules, `.hero` files, of 8,700 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 4 | 226 | 1 | 95 |
+| `./` | 4 | 229 | 1 | 97 |
 | `bank/` | 3 | 567 | 3 | 567 |
 | `billing/` | 2 | 315 | 2 | 315 |
 | `books/` | 2 | 411 | 2 | 411 |
 | `cli/` | 1 | 337 | 1 | 337 |
 | `conf/` | 1 | 461 | 1 | 461 |
-| `demo/` | 4 | 975 | 4 | 975 |
+| `demo/` | 4 | 974 | 4 | 974 |
 | `l10n/` | 2 | 434 | 2 | 434 |
 | `mailing/` | 1 | 175 | 1 | 175 |
 | `model/` | 2 | 443 | 2 | 443 |
 | `money/` | 1 | 349 | 1 | 349 |
 | `ops/` | 3 | 548 | 3 | 548 |
-| `render/` | 7 | 1,653 | 7 | 1,653 |
+| `render/` | 7 | 1,675 | 7 | 1,675 |
 | `standins/` | 3 | 577 | 3 | 577 |
 | `store/` | 3 | 852 | 3 | 852 |
 | `tax/` | 2 | 485 | 2 | 485 |

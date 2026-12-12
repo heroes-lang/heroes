@@ -17,8 +17,11 @@
 
 use <rebel>/bytes
 use <rebel>/image
+use <rebel>/numbers
 use <rebel>/pdf
 use <rebel>/qr
+use <rebel>/strings
+use <rebel>/unicode
 
 use render/sheet
 
@@ -296,10 +299,19 @@ function printable(s: str, font: pdf.Font) -> str?
         if !pdf.has_glyphs(font, text: c)
             return fail(
                 code: UNSUPPORTED,
-                msg: f"\"{c}\" (U+{bytes.format_hex(bytes.from_text(c))} in UTF-8) has no glyph in {pdf.base_font_of(font)}"
+                msg: f"\"{c}\" ({code_point_of(c)}) has no glyph in {pdf.base_font_of(font)}"
             )
 
     return ok(text)
+
+# The code point of the character `c` as Unicode writes it: `U+`, then its
+# hexadecimal digits in upper case, at least four, `U+0141` for `Ł` and
+# `U+1F600` for a code point past four digits.
+#
+# - `c`: one character.
+function code_point_of(c: str) -> str
+    digits = strings.to_upper_ascii(numbers.format_int(n: unicode.code_point(c), base: 16))
+    return "U+" + strings.pad_zeros(digits, width: 4)
 
 # Whether `c` is one of the spaces CLDR writes between a number's groups or
 # beside a currency: U+202F (narrow no-break), U+2007 (figure), U+2009
@@ -319,10 +331,20 @@ test "printable: French grouping made a no-break space, a minus made a hyphen"
     assert printable(minus + "5", font: .helvetica).must() == "-5"
     assert printable("Città, Müller, Œuvre", font: .times_roman).must() == "Città, Müller, Œuvre"
 
-test "printable: a letter of no Latin font is refused by name"
+test "printable: a letter of no Latin font is refused by name and by its code point"
     match printable("Łódź", font: .helvetica)
         .ok _  => assert false
-        .err e => assert e.code == UNSUPPORTED && e.msg == "\"Ł\" (U+c581 in UTF-8) has no glyph in Helvetica"
+        .err e => assert e.code == UNSUPPORTED && e.msg == "\"Ł\" (U+0141) has no glyph in Helvetica"
+
+    match printable("Αθήνα", font: .helvetica)
+        .ok _  => assert false
+        .err e => assert e.msg == "\"Α\" (U+0391) has no glyph in Helvetica"
+
+test "code_point_of: four digits at least, in upper case"
+    assert code_point_of("A") == "U+0041"
+    assert code_point_of("Ł") == "U+0141"
+    assert code_point_of("ή") == "U+03AE"
+    assert code_point_of(bytes.to_text([0xf0, 0x9f, 0x98, 0x80]).must()) == "U+1F600"
 
 test "draw: a page of every mark, its text read back"
     marks = sheet.parse_sheet(

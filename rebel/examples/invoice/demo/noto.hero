@@ -331,16 +331,15 @@ test "draw: a text the standard fonts cannot show drawn in the configuration's f
     assert strings.contains(s: text, substr: "ΑΘΗΝΑ") && strings.contains(s: text, substr: "Kraków")
 
     match drawing.draw(marks, assets: drawing.Assets(logo: [], code: code, info: {}, fallback: fail(code: "not_found", msg: "none")))
-        .ok _  => assert false
-        .err e => assert e.code == drawing.UNSUPPORTED && strings.has_prefix(s: e.msg, prefix: "\"Ł\" (U+c581 in UTF-8) has no glyph in Helvetica: ")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == drawing.UNSUPPORTED
+            assert e.msg == "\"Ł\" (U+0141) has no glyph in Helvetica: the standard fonts show Latin-1's letters and the euro, and a TrueType font the configuration names (`font`) the rest"
 
     accented = sheet.parse_sheet("page\ta4\nfont\tHelvetica\t9\ntext\t56\t800\tleft\tΑθήνα").must()
 
     match drawing.draw(accented, assets: drawing.Assets(logo: [], code: code, info: {}, fallback: ok(loaded.font)))
         .ok _ => assert false
         .err e =>
-            assert e.code == drawing.UNSUPPORTED && strings.has_prefix(s: e.msg, prefix: "\"ή\" (")
-            assert strings.has_suffix(
-                s: e.msg,
-                suffix: "has no glyph in NotoSans-Regular, nor in Helvetica, the layout's font"
-            )
+            assert e.code == drawing.UNSUPPORTED
+            assert e.msg == "\"ή\" (U+03AE) has no glyph in NotoSans-Regular, nor in Helvetica, the layout's font"

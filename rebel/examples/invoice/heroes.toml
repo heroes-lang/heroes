@@ -31,5 +31,6 @@ packages = [
     "strings",
     "template",
     "time",
+    "unicode",
     "xlsx",
 ]

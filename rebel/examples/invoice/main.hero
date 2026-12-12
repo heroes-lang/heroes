@@ -57,6 +57,8 @@
 # - `font`: the company's TrueType font read, its face found by name and
 #   the characters it shows told, for the texts the standard fonts cannot
 #   show, which `pdf` embeds;
+# - `unicode`: the code point a refusal names, of a character no font of the
+#   document shows;
 # - `printing`: a document's PDF sent to a print queue and its job waited
 #   for, with the options the configuration keeps;
 # - `xlsx`: the spreadsheet of each document;
