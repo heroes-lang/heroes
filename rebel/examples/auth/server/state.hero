@@ -18,6 +18,7 @@ use accounts/storage
 use core/clock
 use core/settings
 use core/vault
+use federation/broker
 use oauth/grants
 use oauth/signing
 use passkeys/attestation
@@ -48,6 +49,8 @@ record State
     exchanges: {str: scram_server.Pending}
     # The authenticator vendors' roots trusted.
     roots: [x509.Certificate]
+    # The SAML identity provider's broker and the logins it has under way.
+    saml: broker.Broker
     # How many requests were answered.
     answered: i64
     # Every route, each bound in `answers` by `routes.bind`.
@@ -76,7 +79,8 @@ record Visitor
     user: accounts.User
 
 # A server of `s`, its accounts read from the data file, its signing key and
-# its secrets from `v`, its roots from the configured file.
+# its secrets from `v`, its roots and its identity provider's certificate
+# from the configured files.
 #
 # - `s`: the configuration.
 # - `issuer`: the issuer, resolved where the configuration leaves it empty.
@@ -84,7 +88,8 @@ record Visitor
 # - `g`: the generator.
 # - `v`: the vault; a signing key made here is stored in it.
 #
-# Fails as `storage.load`, `signing.load` and `attestation.roots_of` fail.
+# Fails as `storage.load`, `signing.load`, `attestation.roots_of` and
+# `broker.configured` fail.
 function open(s: settings.Settings, issuer: str, c: clock.Clock, g: random.ChaCha8, v: vault.Vault) -> State?
     kept @= v
     signing_keys = signing.load(@kept)?
@@ -94,7 +99,27 @@ function open(s: settings.Settings, issuer: str, c: clock.Clock, g: random.ChaCh
         roots @ attestation.roots_of(read_file(s.passkeys.trusted_roots)?)?
 
     return ok(
-        State(settings: s, issuer: issuer, clock: c, rng: g, vault: kept, directory: storage.load(s.data_file)?, keys: signing_keys, grants: grants.none(), ceremonies: {}, exchanges: {}, roots: roots, answered: 0, router: web.new_router(), steps: {}, answers: {}, visitor: fail(code: "not_found", msg: "no request is being answered"), mailed: 0, persistent: true)
+        State(
+            settings: s,
+            issuer: issuer,
+            clock: c,
+            rng: g,
+            vault: kept,
+            directory: storage.load(s.data_file)?,
+            keys: signing_keys,
+            grants: grants.none(),
+            ceremonies: {},
+            exchanges: {},
+            roots: roots,
+            saml: broker.configured(s.saml, issuer: issuer)?,
+            answered: 0,
+            router: web.new_router(),
+            steps: {},
+            answers: {},
+            visitor: fail(code: "not_found", msg: "no request is being answered"),
+            mailed: 0,
+            persistent: true
+        )
     )
 
 # The server's time, seconds since 1970.

@@ -4,6 +4,7 @@ packages = [
     "asn1",
     "bytes",
     "cbor",
+    "compress",
     "crypto",
     "crypto/keypairs",
     "errors",
@@ -25,6 +26,7 @@ packages = [
     "pem",
     "qr",
     "random",
+    "saml",
     "scram",
     "strings",
     "threads",
@@ -36,4 +38,6 @@ packages = [
     "web/chain",
     "webauthn",
     "x509",
+    "xml",
+    "xmldsig",
 ]

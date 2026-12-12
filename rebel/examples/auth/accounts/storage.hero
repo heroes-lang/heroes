@@ -79,11 +79,36 @@ function user_json(u: accounts.User) -> json.Value
 
     for p in u.passkeys
         keys_list @ keys_list.push(
-            .object(members: {"id": encoded(p.id), "public_key": encoded(p.public_key), "sign_count": number(p.sign_count), "attestation": .text(v: p.attestation)})
+            .object(
+                members: {
+                    "id": encoded(p.id)
+                    "public_key": encoded(p.public_key)
+                    "sign_count": number(p.sign_count)
+                    "attestation": .text(v: p.attestation)
+                }
+            )
         )
 
     return .object(
-        members: {"id": .text(v: u.id), "username": .text(v: u.username), "email": .text(v: u.email), "email_verified": .boolean(v: u.email_verified), "display_name": .text(v: u.display_name), "password_hash": .text(v: u.password_hash), "source": .text(v: u.source), "ldap_dn": .text(v: u.ldap_dn), "totp_key": encoded(u.totp_key), "totp_confirmed": .boolean(v: u.totp_confirmed), "totp_last_step": number(u.totp_last_step), "passkeys": .list(items: keys_list), "verify_hash": .text(v: u.verify_hash), "verify_expires": number(u.verify_expires), "created": number(u.created), "disabled": .boolean(v: u.disabled)}
+        members: {
+            "id": .text(v: u.id)
+            "username": .text(v: u.username)
+            "email": .text(v: u.email)
+            "email_verified": .boolean(v: u.email_verified)
+            "display_name": .text(v: u.display_name)
+            "password_hash": .text(v: u.password_hash)
+            "source": .text(v: u.source)
+            "ldap_dn": .text(v: u.ldap_dn)
+            "saml_subject": .text(v: u.saml_subject)
+            "totp_key": encoded(u.totp_key)
+            "totp_confirmed": .boolean(v: u.totp_confirmed)
+            "totp_last_step": number(u.totp_last_step)
+            "passkeys": .list(items: keys_list)
+            "verify_hash": .text(v: u.verify_hash)
+            "verify_expires": number(u.verify_expires)
+            "created": number(u.created)
+            "disabled": .boolean(v: u.disabled)
+        }
     )
 
 # The account `v` writes.
@@ -96,7 +121,12 @@ function user_of(v: json.Value) -> accounts.User?
 
     for item in json.items_of(json.member(v, key: "passkeys")?)?
         keys_list @ keys_list.push(
-            accounts.Passkey(id: bytes_at(item, key: "id")?, public_key: bytes_at(item, key: "public_key")?, sign_count: int_at(item, key: "sign_count")?, attestation: text_at(item, key: "attestation")?)
+            accounts.Passkey(
+                id: bytes_at(item, key: "id")?,
+                public_key: bytes_at(item, key: "public_key")?,
+                sign_count: int_at(item, key: "sign_count")?,
+                attestation: text_at(item, key: "attestation")?
+            )
         )
 
     u @= accounts.new_user(
@@ -110,6 +140,7 @@ function user_of(v: json.Value) -> accounts.User?
     u.password_hash @ text_at(v, key: "password_hash")?
     u.source @ text_at(v, key: "source")?
     u.ldap_dn @ text_at(v, key: "ldap_dn")?
+    u.saml_subject @ text_or_empty(v, key: "saml_subject")?
     u.totp_key @ bytes_at(v, key: "totp_key")?
     u.totp_confirmed @ bool_at(v, key: "totp_confirmed")?
     u.totp_last_step @ int_at(v, key: "totp_last_step")?
@@ -141,6 +172,17 @@ function text_at(v: json.Value, key: str) -> str?
     match json.text_of(json.member(v, key: key)?)
         .ok t  => return ok(t)
         .err _ => return fail(code: INVALID, msg: f"the data file's \"{key}\" is not a text")
+
+# The text member `key` of `v`, or "" where a file written before the
+# member existed lacks it: an account of the SAML identity provider is the
+# only one that writes it other than empty.
+#
+# - `v`: an object of the file.
+# - `key`: the member.
+function text_or_empty(v: json.Value, key: str) -> str?
+    match json.member(v, key: key)
+        .ok _  => return text_at(v, key: key)
+        .err _ => return ok("")
 
 # The integer member `key` of `v`.
 #
@@ -178,3 +220,19 @@ test "user_of: an account read back as it was written"
 
 test "load: an absent file is an empty directory"
     assert accounts.all_users(load("build/auth/no-such-file.json").must()).len() == 0
+
+test "user_of: an account of the SAML identity provider, and one written before its subject was kept"
+    u @= accounts.new_user(id: "0196", username: "dana", email: "dana@example.com", created: 1_772_357_400)
+    u.source @ "saml"
+    u.saml_subject @ "https://sso.example.com/saml 7f2c"
+    assert user_of(user_json(u)).must() == u
+    written = json.members_of(
+        user_json(accounts.new_user(id: "0197", username: "eve", email: "eve@example.org", created: 1))
+    ).must()
+    kept: {str: json.Value} @= {}
+
+    for key in keys(written)
+        if key != "saml_subject"
+            kept[key] @ written[key].must()
+
+    assert user_of(.object(members: kept)).must().saml_subject == ""

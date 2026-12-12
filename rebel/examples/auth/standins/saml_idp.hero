@@ -1,0 +1,369 @@
+# The company's SAML 2.0 identity provider the demonstration signs people
+# in through. It reads the authentication request the identity server sends
+# by HTTP-Redirect, and answers it for the person the script hands it as an
+# identity provider answers: a `Response` whose `Assertion` names the person
+# and the request, signed with the provider's own key by an enveloped XML
+# signature over the assertion's exclusive canonical form, ECDSA P-256 and
+# SHA-256 (`xmldsig`), standing after the assertion's `Issuer` as SAML Core
+# § 5.4.2 places it. The answer goes back in base 64, as the `SAMLResponse`
+# field a browser posts to the consumer service (SAML Bindings § 3.5).
+#
+# Rebel's `saml` writes the service provider's side alone (its ledger holds
+# the identity provider's as `pending`), so this module writes the little of
+# that side the demonstration needs, with `xml` and `xmldsig`: no session of
+# its own and no login page, the person handed in by the script. Its
+# identifiers come from a seeded generator, so they are the same on every
+# run.
+
+use <rebel>/bytes
+use <rebel>/compress
+use <rebel>/crypto/keypairs
+use <rebel>/jose
+use <rebel>/random
+use <rebel>/saml
+use <rebel>/strings
+use <rebel>/time
+use <rebel>/url
+use <rebel>/x509
+use <rebel>/xml
+use <rebel>/xmldsig
+
+# The code of a request this provider does not read.
+constant INVALID: str
+    "invalid"
+
+# SAML's protocol namespace, `samlp`.
+constant PROTOCOL: str
+    "urn:oasis:names:tc:SAML:2.0:protocol"
+
+# SAML's assertion namespace, `saml`.
+constant ASSERTION: str
+    "urn:oasis:names:tc:SAML:2.0:assertion"
+
+# The confirmation of a bearer: whoever presents the assertion is its subject.
+constant BEARER: str
+    "urn:oasis:names:tc:SAML:2.0:cm:bearer"
+
+# The status of a request answered.
+constant SUCCESS: str
+    "urn:oasis:names:tc:SAML:2.0:status:Success"
+
+# The class of context a password over a protected transport writes.
+constant PASSWORD_TRANSPORT: str
+    "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport"
+
+# The format of an attribute named by its OID.
+constant URI_NAMES: str
+    "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+
+# How long an assertion may be presented, in seconds.
+constant LIFETIME_SECONDS: i64
+    300
+
+# The most bytes an inflated request may hold.
+constant MOST_BYTES: i64
+    100_000
+
+# The identity provider.
+record Provider
+    # Its entity identifier, the issuer of every response.
+    entity_id: str
+    # Its single sign-on endpoint, which every request must name.
+    sso_url: str
+    # The key it signs with, whose certificate the service provider trusts.
+    key: jose.Key
+    # The generator its identifiers come from.
+    rng: random.ChaCha8
+
+# A person the provider knows.
+record Person
+    # The persistent name it gives the person, the same at every login.
+    name_id: str
+    # The user name, the attribute `uid`.
+    username: str
+    # The address, the attribute `mail`.
+    email: str
+    # The name shown, the attribute `displayName`.
+    display_name: str
+
+# What an authentication request asks.
+record Asked
+    # The request's `ID`, which the response answers.
+    id: str
+    # The service provider's entity, the assertion's audience.
+    issuer: str
+    # Where the response is posted.
+    acs_url: str
+    # The `RelayState` beside the request, which goes back with the response.
+    relay_state: str
+
+# The request the redirect to `location` carries, read as the provider at
+# `sso_url` reads it: its `SAMLRequest` in base 64 and deflated, its
+# `RelayState` beside it.
+#
+# - `location`: the URL the service provider redirected the browser to.
+# - `sso_url`: the provider's single sign-on endpoint, which the request
+#   must name as its `Destination`.
+#
+# Fails `invalid` where the message is no authentication request or is for
+# another endpoint, and as `url`, `bytes`, `compress` and `xml` fail.
+function read_request(location: str, sso_url: str) -> Asked?
+    pairs = url.parse_query(url.parse(location)?.query)?
+    inflated = compress.decompress(bytes.parse_base64(url.value_of(pairs, key: "SAMLRequest")?)?, format: .raw, limit: MOST_BYTES)?
+    root = xml.parse(bytes.to_text(inflated)?)?.root
+
+    if root.name.space != PROTOCOL || root.name.local != "AuthnRequest"
+        return fail(code: INVALID, msg: f"the message is <{root.name.local}>, not an authentication request")
+
+    if xml.attribute(root, name: "Destination")? != sso_url
+        return fail(code: INVALID, msg: "the request is for another single sign-on endpoint")
+    return ok(
+        Asked(
+            id: xml.attribute(root, name: "ID")?,
+            issuer: xml.text_of(xml.child_in(root, space: ASSERTION, local: "Issuer")?),
+            acs_url: xml.attribute(root, name: "AssertionConsumerServiceURL")?,
+            relay_state: url.value_of(pairs, key: "RelayState").default("")
+        )
+    )
+
+# The response to `asked` naming `person`, its assertion signed by the
+# provider's key, in base 64 as the form's `SAMLResponse` field carries it.
+#
+# - `p`: the provider, whose generator gives the identifiers.
+# - `asked`: the request answered.
+# - `person`: who signed in.
+# - `now`: the provider's time, seconds since 1970.
+#
+# Fails as `xmldsig.sign` fails, and where the key cannot be read.
+function respond(@p: Provider, asked: Asked, person: Person, now: i64) -> str?
+    issued = stamp(now)?
+    until = stamp(now + LIFETIME_SECONDS)?
+    response_id = drawn_id(@p)
+    root @= xml.element_in(space: PROTOCOL, name: "samlp:Response")
+    root @ xml.with_namespace(root, prefix: "samlp", space: PROTOCOL)
+    root @ xml.with_namespace(root, prefix: "saml", space: ASSERTION)
+    root @ xml.with_attribute(root, name: "ID", value: response_id)
+    root @ xml.with_attribute(root, name: "Version", value: "2.0")
+    root @ xml.with_attribute(root, name: "IssueInstant", value: issued)
+    root @ xml.with_attribute(root, name: "Destination", value: asked.acs_url)
+    root @ xml.with_attribute(root, name: "InResponseTo", value: asked.id)
+    code = xml.with_attribute(xml.element_in(space: PROTOCOL, name: "samlp:StatusCode"), name: "Value", value: SUCCESS)
+    status = xml.with_child(e: xml.element_in(space: PROTOCOL, name: "samlp:Status"), inner: code)
+    statement = assertion(@p, asked: asked, person: person, issued: issued, until: until, now: now)?
+    root.children @ [.element(v: named(p.entity_id)), .element(v: status), .element(v: statement)]
+    doc = xml.document(root)
+    handle @= keypairs.decode_private_der(jose.encode_private_der(p.key)?)?
+    signed = xmldsig.sign(
+        doc,
+        parent: [2],
+        before: 1,
+        signed: [[2]],
+        key: handle,
+        options: xmldsig.default_sign_options(.ecdsa_sha256)
+    )
+    keypairs.close_private(@handle)?
+    return ok(bytes.format_base64(bytes.from_text(xml.format(signed?)?)))
+
+# The assertion of a response: its issuer, the person's persistent name and
+# the bearer's confirmation, the window and the audience, the authentication
+# by a password, and the person's attributes.
+#
+# - `p`: the provider, whose generator gives the identifiers.
+# - `asked`: the request answered.
+# - `person`: who signed in.
+# - `issued`: the instant written, as RFC 3339.
+# - `until`: when the assertion stops being presented, as RFC 3339.
+# - `now`: the provider's time, seconds since 1970.
+function assertion(@p: Provider, asked: Asked, person: Person, issued: str, until: str, now: i64) -> xml.Element?
+    e @= xml.element_in(space: ASSERTION, name: "saml:Assertion")
+    e @ xml.with_attribute(e, name: "ID", value: drawn_id(@p))
+    e @ xml.with_attribute(e, name: "Version", value: "2.0")
+    e @ xml.with_attribute(e, name: "IssueInstant", value: issued)
+    name_id @= text_in(name: "saml:NameID", text: person.name_id)
+    name_id @ xml.with_attribute(name_id, name: "Format", value: saml.PERSISTENT)
+    name_id @ xml.with_attribute(name_id, name: "NameQualifier", value: p.entity_id)
+    name_id @ xml.with_attribute(name_id, name: "SPNameQualifier", value: asked.issuer)
+    data @= xml.element_in(space: ASSERTION, name: "saml:SubjectConfirmationData")
+    data @ xml.with_attribute(data, name: "NotOnOrAfter", value: until)
+    data @ xml.with_attribute(data, name: "Recipient", value: asked.acs_url)
+    data @ xml.with_attribute(data, name: "InResponseTo", value: asked.id)
+    confirmation = xml.with_child(
+        e: xml.with_attribute(
+            xml.element_in(space: ASSERTION, name: "saml:SubjectConfirmation"),
+            name: "Method",
+            value: BEARER
+        ),
+        inner: data
+    )
+    subject = xml.with_child(
+        e: xml.with_child(e: xml.element_in(space: ASSERTION, name: "saml:Subject"), inner: name_id),
+        inner: confirmation
+    )
+    audience = xml.with_child(
+        e: xml.element_in(space: ASSERTION, name: "saml:AudienceRestriction"),
+        inner: text_in(name: "saml:Audience", text: asked.issuer)
+    )
+    conditions @= xml.element_in(space: ASSERTION, name: "saml:Conditions")
+    conditions @ xml.with_attribute(conditions, name: "NotBefore", value: stamp(now - 30)?)
+    conditions @ xml.with_attribute(conditions, name: "NotOnOrAfter", value: until)
+    conditions @ xml.with_child(e: conditions, inner: audience)
+    context = xml.with_child(
+        e: xml.element_in(space: ASSERTION, name: "saml:AuthnContext"),
+        inner: text_in(name: "saml:AuthnContextClassRef", text: PASSWORD_TRANSPORT)
+    )
+    authn @= xml.element_in(space: ASSERTION, name: "saml:AuthnStatement")
+    authn @ xml.with_attribute(authn, name: "AuthnInstant", value: issued)
+    authn @ xml.with_attribute(authn, name: "SessionIndex", value: drawn_id(@p))
+    authn @ xml.with_child(e: authn, inner: context)
+    statement @= xml.element_in(space: ASSERTION, name: "saml:AttributeStatement")
+    statement @ xml.with_child(
+        e: statement,
+        inner: attribute(oid: "urn:oid:0.9.2342.19200300.100.1.1", friendly: "uid", value: person.username)
+    )
+    statement @ xml.with_child(
+        e: statement,
+        inner: attribute(oid: "urn:oid:0.9.2342.19200300.100.1.3", friendly: "mail", value: person.email)
+    )
+    statement @ xml.with_child(
+        e: statement,
+        inner: attribute(oid: "urn:oid:2.16.840.1.113730.3.1.241", friendly: "displayName", value: person.display_name)
+    )
+    e.children @ [
+        .element(v: named(p.entity_id))
+        .element(v: subject)
+        .element(v: conditions)
+        .element(v: authn)
+        .element(v: statement)
+    ]
+    return ok(e)
+
+# An `Issuer` naming `entity`.
+#
+# - `entity`: the entity identifier.
+function named(entity: str) -> xml.Element
+    return text_in(name: "saml:Issuer", text: entity)
+
+# An element of the assertion's namespace named `name`, holding `text`.
+#
+# - `name`: `saml:` and the local name.
+# - `text`: what it holds.
+function text_in(name: str, text: str) -> xml.Element
+    return xml.with_text(xml.element_in(space: ASSERTION, name: name), text: text)
+
+# An attribute named by `oid`, its friendly name `friendly`, holding `value`.
+#
+# - `oid`: its `Name`, `urn:oid:` and the OID.
+# - `friendly`: its `FriendlyName`.
+# - `value`: its one value.
+function attribute(oid: str, friendly: str, value: str) -> xml.Element
+    a @= xml.element_in(space: ASSERTION, name: "saml:Attribute")
+    a @ xml.with_attribute(a, name: "Name", value: oid)
+    a @ xml.with_attribute(a, name: "NameFormat", value: URI_NAMES)
+    a @ xml.with_attribute(a, name: "FriendlyName", value: friendly)
+    return xml.with_child(e: a, inner: text_in(name: "saml:AttributeValue", text: value))
+
+# An identifier of the provider's: `_` and twenty hexadecimal digits drawn.
+#
+# - `p`: the provider, whose generator is advanced.
+function drawn_id(@p: Provider) -> str
+    return "_" + bytes.format_hex(random.next_bytes_chacha8(@p.rng, count: 10))
+
+# `seconds` as SAML writes an instant: RFC 3339 in UTC, to the second.
+#
+# - `seconds`: seconds since 1970.
+function stamp(seconds: i64) -> str?
+    return ok(time.format(time.from_unix(whole_seconds: seconds, extra_nanoseconds: 0)?, layout: .rfc3339_seconds))
+
+# `response` with its one `old` written `new`: what a person between the
+# provider and the service provider would send, the signature left as it was.
+#
+# - `response`: a response in base 64, as `respond` answers it.
+# - `old`: text the response holds exactly once.
+# - `new`: what takes its place.
+#
+# Fails `invalid` where the response holds `old` other than once.
+function altered(response: str, old: str, new: str) -> str?
+    text = bytes.to_text(bytes.parse_base64(response)?)?
+
+    if strings.index_of_all(s: text, substr: old).len() != 1
+        return fail(code: INVALID, msg: f"the response holds \"{old}\" other than once")
+    return ok(bytes.format_base64(bytes.from_text(strings.replace_all(s: text, old: old, new: new))))
+
+# A provider for the tests: its key new, its generator seeded.
+function test_provider() -> Provider
+    return Provider(
+        entity_id: "https://sso.example.com/saml",
+        sso_url: "https://sso.example.com/saml/sso",
+        key: jose.generate_key(.p256).must(),
+        rng: random.from_seed_chacha8(bytes.from_text("saml identity provider of tests.")).must()
+    )
+
+# A request of the tests' service provider, as `read_request` reads one.
+function test_asked() -> Asked
+    return Asked(
+        id: "_request",
+        issuer: "https://auth.example.org/saml/metadata",
+        acs_url: "https://auth.example.org/saml/acs",
+        relay_state: ""
+    )
+
+# The person of the tests.
+function test_person() -> Person
+    return Person(name_id: "7f3a", username: "dana", email: "dana@example.com", display_name: "Dana Rossi")
+
+test "read_request: the request saml writes, its RelayState beside it"
+    p = test_provider()
+    sp = saml.service_provider(
+        entity_id: "https://auth.example.org/saml/metadata",
+        acs_url: "https://auth.example.org/saml/acs"
+    )
+    none: [x509.Certificate] = []
+    no_logout: [saml.Endpoint] = []
+    idp = saml.IdentityProvider(
+        entity_id: p.entity_id,
+        sso: [saml.Endpoint(binding: saml.HTTP_REDIRECT, location: p.sso_url, response_location: "")],
+        logout: no_logout,
+        certificates: none,
+        want_requests_signed: false,
+        name_id_formats: []
+    )
+    at = time.from_unix(whole_seconds: 1_772_357_400, extra_nanoseconds: 0).must()
+    m = saml.authn_request(
+        sp,
+        idp: idp,
+        binding: saml.HTTP_REDIRECT,
+        options: saml.default_request_options(),
+        now: at
+    ).must()
+    asked = read_request(
+        location: saml.redirect_url(m, relay_state: "r-1", signer: .unsigned).must(),
+        sso_url: p.sso_url
+    ).must()
+    assert asked.id == m.id && asked.relay_state == "r-1"
+    assert asked.issuer == sp.entity_id && asked.acs_url == sp.acs_url
+    assert read_request(
+        location: saml.redirect_url(m, relay_state: "", signer: .unsigned).must(),
+        sso_url: "https://other.example.com/sso"
+    ).is_err()
+
+test "respond: the assertion's signature holds for the provider's key, and not once a value is changed"
+    p @= test_provider()
+    response = respond(@p, asked: test_asked(), person: test_person(), now: 1_772_357_400).must()
+    key: xmldsig.Verifier = .public_key(der: jose.encode_public_der(p.key).must())
+    doc = xml.parse(bytes.to_text(bytes.parse_base64(response).must()).must()).must()
+    assert xmldsig.signature_places(doc) == [[2, 1]]
+    checked = xmldsig.check(doc, signature: [2, 1], verifier: key, options: xmldsig.default_check_options()).must()
+    assert checked.signed.len() == 1 && checked.signed[0].place == [2]
+    changed = altered(response: response, old: ">dana<", new: ">ana<").must()
+    forged = xml.parse(bytes.to_text(bytes.parse_base64(changed).must()).must()).must()
+
+    match xmldsig.check(forged, signature: [2, 1], verifier: key, options: xmldsig.default_check_options())
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "digest does not match")
+
+test "altered: a text held once, and one held twice or never"
+    p @= test_provider()
+    response = respond(@p, asked: test_asked(), person: test_person(), now: 1_772_357_400).must()
+    assert altered(response: response, old: "dana@example.com", new: "eve@example.com").must() != response
+    assert altered(response: response, old: "_request", new: "_other").is_err()
+    assert altered(response: response, old: "nobody", new: "somebody").is_err()

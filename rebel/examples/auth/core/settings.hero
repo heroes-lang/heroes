@@ -43,6 +43,12 @@
 #     filter = "(objectClass=inetOrgPerson)"
 #     schedule = "0 2 * * *"        # cron, in UTC
 #
+#     [saml]                        # a company's SAML identity provider
+#     name = "Example Corp"
+#     entity_id = "https://sso.example.com/saml"
+#     sso_url = "https://sso.example.com/saml/sso"
+#     certificate = "/etc/auth/sso-signing.pem"
+#
 #     [[clients]]
 #     id = "portal"
 #     name = "Example Portal"
@@ -142,6 +148,21 @@ record Client
     # The scopes it may ask.
     scopes: [str]
 
+# The SAML identity provider people may sign in through, as Keycloak brokers
+# one: auth is its service provider, `<issuer>/saml/metadata` its entity
+# and `<issuer>/saml/acs` its consumer service.
+record Saml
+    # The name the login offers it by.
+    name: str
+    # Its entity identifier, the issuer every response must name; "" when no
+    # identity provider is configured.
+    entity_id: str
+    # Its single sign-on endpoint of the HTTP-Redirect binding.
+    sso_url: str
+    # A PEM file of the certificate whose key signs its responses: the one
+    # key a response is checked against, whatever the response carries.
+    certificate: str
+
 # A machine account that logs in by SCRAM-SHA-256 rather than by a browser.
 record ServiceAccount
     # Its name, the SCRAM user name.
@@ -174,6 +195,8 @@ record Settings
     smtp: Smtp
     # The directory.
     ldap: Ldap
+    # The SAML identity provider.
+    saml: Saml
     # The registered clients.
     clients: [Client]
     # The service accounts.
@@ -229,6 +252,7 @@ function parse(text: str) -> Settings?
         passkeys: passkeys_of(doc)?,
         smtp: smtp_of(doc)?,
         ldap: ldap_of(doc)?,
+        saml: saml_of(doc)?,
         clients: clients_of(doc)?,
         service_accounts: service_accounts_of(doc)?
     )
@@ -313,8 +337,31 @@ function ldap_of(doc: json.Value) -> Ldap?
     people = text_or(doc, path: ["ldap", "filter"], fallback: "(objectClass=inetOrgPerson)")?
     schedule = text_or(doc, path: ["ldap", "schedule"], fallback: "0 2 * * *")?
     return ok(
-        Ldap(host: host, port: port, security: security, bind_dn: bind_dn, base: base, filter: people, schedule: schedule)
+        Ldap(
+            host: host,
+            port: port,
+            security: security,
+            bind_dn: bind_dn,
+            base: base,
+            filter: people,
+            schedule: schedule
+        )
     )
+
+# The `[saml]` section of `doc`; an entity of "" where the section is
+# absent. Where it is present its single sign-on endpoint and its
+# certificate must be named too.
+#
+# - `doc`: the configuration, as JSON.
+function saml_of(doc: json.Value) -> Saml?
+    entity = text_or(doc, path: ["saml", "entity_id"], fallback: "")?
+    name = text_or(doc, path: ["saml", "name"], fallback: "the identity provider")?
+
+    if entity == ""
+        return ok(Saml(name: name, entity_id: "", sso_url: "", certificate: ""))
+    sso = text_at(doc, path: ["saml", "sso_url"])?
+    certificate = text_at(doc, path: ["saml", "certificate"])?
+    return ok(Saml(name: name, entity_id: entity, sso_url: sso, certificate: certificate))
 
 # The `[[clients]]` of `doc`.
 #
@@ -460,7 +507,7 @@ test "parse: a configuration with its defaults filled"
     assert s.listen_host == "127.0.0.1" && s.listen_port == 9000
     assert s.passwords == default_cost() && s.lifetimes == default_lifetimes()
     assert s.clients.len() == 1 && s.clients[0].redirect_uris == ["https://p/cb"]
-    assert s.ldap.host == "" && s.service_accounts.len() == 0
+    assert s.ldap.host == "" && s.service_accounts.len() == 0 && s.saml.entity_id == ""
     assert client_named(s, id: "portal").must().scopes == ["openid"]
     assert client_named(s, id: "other").is_err()
 
@@ -475,3 +522,15 @@ test "parse: a missing key and a key of the wrong kind are named"
 
     assert parse("listen = \"nocolon\"\ndata_file = \"x\"\n").is_err()
     assert parse("listen = \"h:99999999\"\ndata_file = \"x\"\n").is_err()
+
+test "parse: an identity provider of SAML, and one missing its certificate"
+    base = "data_file = \"x\"\n[passkeys]\nrp_id = \"example.org\"\n[smtp]\nhost = \"mail\"\nsender = \"a@example.org\"\n"
+    s = parse(
+        base + "[saml]\nentity_id = \"https://sso.example.com/saml\"\nsso_url = \"https://sso.example.com/saml/sso\"\ncertificate = \"sso.pem\"\n"
+    ).must()
+    assert s.saml.entity_id == "https://sso.example.com/saml" && s.saml.certificate == "sso.pem"
+    assert s.saml.name == "the identity provider"
+
+    match parse(base + "[saml]\nentity_id = \"https://sso.example.com/saml\"\nsso_url = \"https://sso.example.com/saml/sso\"\n")
+        .ok _  => assert false
+        .err e => assert e.msg == "the configuration has no \"saml.certificate\""
