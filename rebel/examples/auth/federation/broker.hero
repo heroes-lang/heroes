@@ -1,0 +1,353 @@
+# The SAML broker: auth as the service provider of the one SAML 2.0
+# identity provider its configuration names (`core/settings`, `[saml]`), as
+# Keycloak brokers a company's. A login is begun here and sent there by
+# HTTP-Redirect (`begin`); the response the browser posts back is read by
+# Rebel's `saml` (`finish`), which reads nothing of it before a signature
+# that holds for the configured certificate covers the assertion. `xmldsig`
+# checks that signature over the assertion's canonical form, so an
+# assertion changed by one character after it was signed is refused, and so
+# is one signed by any other key, whatever certificate it carries. Then SAML
+# Profiles § 4.1.4.3's rules: the issuer, the request it answers, the
+# recipient, the audience, the window, and an assertion read once.
+#
+# A login begun is kept by its RelayState for ten minutes and taken by the
+# first response that names it, so a response posted twice, late, or for a
+# login this server did not begin is refused before it is read.
+#
+# The tests sign their responses with the demonstration's identity provider,
+# `standins/saml_idp`, and its certificate, `demo/certificates`.
+
+use <rebel>/jose
+use <rebel>/saml
+use <rebel>/strings
+use <rebel>/time
+use <rebel>/x509
+
+use core/ids
+use core/settings
+use demo/certificates
+use standins/saml_idp
+
+# The code of a login this broker refuses.
+constant INVALID: str
+    "invalid"
+
+# How long a login begun waits for its response, in seconds.
+constant PENDING_SECONDS: i64
+    600
+
+# The class of authentication context a password over a protected
+# transport writes (SAML Authentication Context § 3.4.4).
+constant PASSWORD_TRANSPORT: str
+    "urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport"
+
+# A login begun and not answered yet.
+record Pending
+    # The `ID` of the request sent, which the response must answer.
+    request_id: str
+    # Where the browser goes once the login holds; "" for nowhere.
+    return_to: str
+    # When the login stops waiting, seconds since 1970.
+    expires: i64
+
+# The broker of one running server.
+record Broker
+    # The identity provider's name, as the configuration gives it.
+    name: str
+    # Whether an identity provider is configured at all.
+    enabled: bool
+    # The service provider auth is.
+    sp: saml.ServiceProvider
+    # The identity provider, its configured certificate the one trusted.
+    idp: saml.IdentityProvider
+    # The logins under way, by their RelayState.
+    pending: {str: Pending}
+    # The assertions read, so none is read twice.
+    seen: saml.Seen
+
+# A response that held: who signed in, and where the browser goes.
+record Finished
+    # What the assertion says.
+    login: saml.Login
+    # The login's `return_to`.
+    return_to: str
+
+# The person a login names, in the terms of an account.
+record Person
+    # The identity provider's entity and the persistent `NameID`, a space
+    # apart: what keeps the account theirs across logins.
+    subject: str
+    # The user name, from the attribute `uid`.
+    username: str
+    # The address, from the attribute `mail`.
+    email: str
+    # The name shown, from `displayName`, the user name where it gives none.
+    display_name: str
+
+# The broker of `s` for the server of `issuer`, its certificate read from
+# the file the configuration names; a broker that refuses every login where
+# no identity provider is configured.
+#
+# - `s`: the `[saml]` section.
+# - `issuer`: the server's issuer, under which its entity and consumer
+#   service stand.
+#
+# Fails as `read_file` and `x509.parse_certificate` fail.
+function configured(s: settings.Saml, issuer: str) -> Broker?
+    if s.entity_id == ""
+        none: [x509.Certificate] = []
+        return ok(trusting(s, issuer: issuer, trusted: none))
+    return ok(trusting(s, issuer: issuer, trusted: [x509.parse_certificate(read_file(s.certificate)?)?]))
+
+# The broker of `s` for `issuer`, trusting the certificates `trusted`.
+#
+# - `s`: the `[saml]` section.
+# - `issuer`: the server's issuer.
+# - `trusted`: the certificates a response's signature is checked
+#   against.
+function trusting(s: settings.Saml, issuer: str, trusted: [x509.Certificate]) -> Broker
+    sp @= saml.service_provider(entity_id: issuer + "/saml/metadata", acs_url: issuer + "/saml/acs")
+    sp.name_id_format @ saml.PERSISTENT
+    sso = saml.Endpoint(binding: saml.HTTP_REDIRECT, location: s.sso_url, response_location: "")
+    no_logout: [saml.Endpoint] = []
+    idp = saml.IdentityProvider(
+        entity_id: s.entity_id,
+        sso: [sso],
+        logout: no_logout,
+        certificates: trusted,
+        want_requests_signed: false,
+        name_id_formats: [saml.PERSISTENT]
+    )
+    return Broker(name: s.name, enabled: s.entity_id != "", sp: sp, idp: idp, pending: {}, seen: saml.new_seen())
+
+# The URL that sends the browser to the identity provider with a new
+# authentication request and `relay` beside it, the login kept until its
+# response comes or `PENDING_SECONDS` pass.
+#
+# - `b`: the broker, which keeps the login.
+# - `relay`: the RelayState, a token drawn for this login alone.
+# - `return_to`: where the browser goes once the login holds.
+# - `now`: the server's time.
+#
+# Fails `invalid` where no identity provider is configured, and as
+# `saml.authn_request` and `saml.redirect_url` fail.
+function begin(@b: Broker, relay: str, return_to: str, now: time.Instant) -> str?
+    if !b.enabled
+        return fail(code: INVALID, msg: "no SAML identity provider is configured")
+    m = saml.authn_request(b.sp, idp: b.idp, binding: saml.HTTP_REDIRECT, options: saml.default_request_options(), now: now)?
+    kept @= live(b.pending, now: now)
+    kept[relay] @ Pending(request_id: m.id, return_to: return_to, expires: time.unix_seconds(now) + PENDING_SECONDS)
+    b.pending @ kept
+    return saml.redirect_url(m, relay_state: relay, signer: .unsigned)
+
+# Who signed in, once the response `saml_response` the browser posted with
+# `relay` holds for the login `relay` began, which it takes.
+#
+# - `b`: the broker, whose login is taken and whose assertions read grow.
+# - `saml_response`: the form's `SAMLResponse`.
+# - `relay`: the form's `RelayState`.
+# - `now`: the server's time.
+#
+# Fails `invalid` where no login under way has `relay`, and as
+# `saml.check_response` fails: a signature that does not hold for the
+# configured certificate or covers another element, an assertion changed
+# after it was signed, another issuer, request, recipient or audience, a
+# window passed.
+function finish(@b: Broker, saml_response: str, relay: str, now: time.Instant) -> Finished?
+    kept = live(b.pending, now: now)
+    rest: {str: Pending} @= {}
+
+    for key in keys(kept)
+        if key != relay
+            rest[key] @ kept[key].must()
+
+    b.pending @ rest
+
+    p = match kept[relay]
+        .ok found => found
+        .err _ =>
+            return fail(
+                code: INVALID,
+                msg: "no login under way has this RelayState: it was answered, it expired, or this server did not begin it"
+            )
+
+    options = saml.response_options(request_id: p.request_id, now: now)
+    login = saml.check_response(saml_response, sp: b.sp, idp: b.idp, options: options, @b.seen)?
+    return ok(Finished(login: login, return_to: p.return_to))
+
+# The logins of `pending` still waiting at `now`.
+#
+# - `pending`: the logins under way.
+# - `now`: the server's time.
+function live(pending: {str: Pending}, now: time.Instant) -> {str: Pending}
+    out: {str: Pending} @= {}
+
+    for key in keys(pending)
+        p = pending[key].must()
+
+        if p.expires > time.unix_seconds(now)
+            out[key] @ p
+
+    return out
+
+# The person `login` names: its persistent name, its `uid`, `mail` and
+# `displayName`.
+#
+# - `login`: what a response that held says.
+#
+# Fails `invalid` where the name is not persistent, so no account can be
+# kept for it, or the user name or the address is absent or given twice.
+function person_of(login: saml.Login) -> Person?
+    if login.name_id_format != saml.PERSISTENT
+        return fail(
+            code: INVALID,
+            msg: f"the person is named by a name of format \"{login.name_id_format}\", and an account needs a persistent one"
+        )
+    usernames = saml.values_of(login, name: "uid")
+    mails = saml.values_of(login, name: "mail")
+
+    if usernames.len() != 1 || mails.len() != 1
+        return fail(code: INVALID, msg: "the assertion does not give one `uid` and one `mail`")
+    shown = saml.values_of(login, name: "displayName")
+
+    display = if shown.len() > 0
+        shown[0]
+    else
+        usernames[0]
+    return ok(
+        Person(
+            subject: login.issuer + " " + login.name_id,
+            username: strings.to_lower(usernames[0]),
+            email: strings.to_lower(mails[0]),
+            display_name: display
+        )
+    )
+
+# How the identity provider says it proved the person, as RFC 8176's
+# values: `pwd` for a password over a protected transport, nothing for a
+# class this server does not name.
+#
+# - `login`: what a response that held says.
+function methods_of(login: saml.Login) -> [str]
+    if login.authn_context == PASSWORD_TRANSPORT
+        return ["pwd"]
+    none: [str] = []
+    return none
+
+# A broker of the tests, trusting the certificate of `signer`.
+#
+# - `signer`: the identity provider's certificate and key.
+function test_broker(signer: certificates.Made) -> Broker
+    s = settings.Saml(
+        name: "Example Corp",
+        entity_id: "https://sso.example.com/saml",
+        sso_url: "https://sso.example.com/saml/sso",
+        certificate: ""
+    )
+    return trusting(
+        s,
+        issuer: "https://auth.example.org",
+        trusted: [x509.parse_certificate(certificates.to_pem(signer.der).must()).must()]
+    )
+
+# The identity provider of the tests, signing with `signer`'s key.
+#
+# - `signer`: the identity provider's certificate and key.
+function test_provider(signer: certificates.Made) -> saml_idp.Provider
+    return saml_idp.Provider(
+        entity_id: "https://sso.example.com/saml",
+        sso_url: "https://sso.example.com/saml/sso",
+        key: signer.key,
+        rng: ids.seeded_generator("identity provider of tests")
+    )
+
+# A certificate and key of the tests' identity provider.
+function test_signer() -> certificates.Made
+    return certificates.make_signer(
+        certificates.Name(country: "IT", organization: "Example Corp", unit: "", common: "sso.example.com")
+    ).must()
+
+# The person of the tests.
+function test_person() -> saml_idp.Person
+    return saml_idp.Person(name_id: "7f3a", username: "Dana", email: "Dana@Example.com", display_name: "Dana Rossi")
+
+# The response the identity provider `idp` answers to the login `b` begins
+# under `relay` at `at`.
+#
+# - `b`: the broker, which keeps the login.
+# - `idp`: the identity provider, whose generator gives the identifiers.
+# - `relay`: the login's RelayState.
+# - `at`: the time of both.
+function test_response(@b: Broker, @idp: saml_idp.Provider, relay: str, at: time.Instant) -> str
+    asked = saml_idp.read_request(
+        location: begin(@b, relay: relay, return_to: "", now: at).must(),
+        sso_url: idp.sso_url
+    ).must()
+    assert asked.relay_state == relay
+    return saml_idp.respond(@idp, asked: asked, person: test_person(), now: time.unix_seconds(at)).must()
+
+test "finish: a signed response holds once, for the login that asked it"
+    at = time.from_unix(whole_seconds: 1_772_357_400, extra_nanoseconds: 0).must()
+    signer = test_signer()
+    b @= test_broker(signer)
+    idp @= test_provider(signer)
+    response = test_response(@b, @idp, relay: "r-1", at: at)
+    done = finish(@b, saml_response: response, relay: "r-1", now: at).must()
+    p = person_of(done.login).must()
+    assert p.subject == "https://sso.example.com/saml 7f3a" && p.username == "dana" && p.email == "dana@example.com"
+    assert p.display_name == "Dana Rossi" && methods_of(done.login) == ["pwd"]
+
+    match finish(@b, saml_response: response, relay: "r-1", now: at)
+        .ok _  => assert false
+        .err e => assert strings.contains(s: e.msg, substr: "no login under way has this RelayState")
+
+test "finish: a response changed after it was signed, and one signed by another key"
+    at = time.from_unix(whole_seconds: 1_772_357_400, extra_nanoseconds: 0).must()
+    signer = test_signer()
+    b @= test_broker(signer)
+    idp @= test_provider(signer)
+    changed = saml_idp.altered(
+        response: test_response(@b, @idp, relay: "r-1", at: at),
+        old: ">Dana<",
+        new: ">ana<"
+    ).must()
+
+    match finish(@b, saml_response: changed, relay: "r-1", now: at)
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "digest does not match")
+
+    other @= idp
+    other.key @ jose.generate_key(.p256).must()
+
+    match finish(@b, saml_response: test_response(@b, @other, relay: "r-2", at: at), relay: "r-2", now: at)
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "the assertion's signature")
+
+test "begin: no identity provider configured, and a login that waited too long"
+    at = time.from_unix(whole_seconds: 1_772_357_400, extra_nanoseconds: 0).must()
+    off @= configured(
+        settings.Saml(name: "", entity_id: "", sso_url: "", certificate: ""),
+        issuer: "https://auth.example.org"
+    ).must()
+    assert begin(@off, relay: "r-1", return_to: "", now: at).is_err()
+    signer = test_signer()
+    b @= test_broker(signer)
+    idp @= test_provider(signer)
+    response = test_response(@b, @idp, relay: "r-1", at: at)
+    late = time.from_unix(whole_seconds: 1_772_357_400 + PENDING_SECONDS, extra_nanoseconds: 0).must()
+    assert finish(@b, saml_response: response, relay: "r-1", now: late).is_err()
+    assert b.pending.len() == 0
+
+test "person_of: a persistent name, one uid and one mail"
+    at = time.from_unix(whole_seconds: 1_772_357_400, extra_nanoseconds: 0).must()
+    signer = test_signer()
+    b @= test_broker(signer)
+    idp @= test_provider(signer)
+    login @= finish(@b, saml_response: test_response(@b, @idp, relay: "r-1", at: at), relay: "r-1", now: at).must().login
+    login.name_id_format @ saml.TRANSIENT
+    assert person_of(login).is_err()
+    login.name_id_format @ saml.PERSISTENT
+    login.attributes @ []
+    assert person_of(login).is_err()
+    login.authn_context @ ""
+    assert methods_of(login).len() == 0

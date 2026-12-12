@@ -14,6 +14,11 @@
 # main thread prints those answers last and removes the demonstration's
 # folder. The identity server reads its configuration from a TOML file the
 # stage writes, as a served instance reads its own.
+#
+# The company's SAML identity provider listens nowhere: a browser only
+# carries messages between it and the server, so the script calls the
+# stand-in itself where a browser would show its page, with the key whose
+# certificate the stage writes for the server to trust.
 
 use <rebel>/bytes
 use <rebel>/errors
@@ -38,6 +43,7 @@ use core/vault
 use demo/act_directory
 use demo/act_oauth
 use demo/act_people
+use demo/act_saml
 use demo/authenticator
 use demo/browser
 use demo/certificates
@@ -84,8 +90,10 @@ function run(folder: str) -> ()?
     fs.make_dir_all(path.join_all([folder, "mail"]))?
     vendor(folder)?
     at = time.from_unix(whole_seconds: FIXED_CLOCK, extra_nanoseconds: 0)?
-    print("auth: an identity server with OAuth 2.0, OpenID Connect, passkeys and TOTP, its own client and")
-    print("authenticator, and stand-ins for a mail server and a directory, all on loopback")
+    print("auth: an identity server with OAuth 2.0, OpenID Connect, SAML, passkeys and TOTP, its own client and")
+    print(
+        "authenticator, stand-ins for a mail server and a directory, all on loopback, and one for a SAML identity provider"
+    )
     print(
         f"the server's clock stands at {time.format(at, layout: .rfc3339_seconds)}, and every value it draws comes from a fixed seed"
     )
@@ -117,7 +125,9 @@ function run(folder: str) -> ()?
 
 # The authenticator vendor's root and attestation certificate, and the
 # attestation key, written into `folder` as PEM: the root for the server to
-# trust, the rest for the authenticator.
+# trust, the rest for the authenticator. And the SAML identity provider's
+# signing certificate, for the server to trust, and its key, for the
+# stand-in.
 #
 # - `folder`: the demonstration's folder.
 function vendor(folder: str) -> ()?
@@ -138,6 +148,10 @@ function vendor(folder: str) -> ()?
     write_file(path: path.join_all([folder, "vendor-root.pem"]), text: certificates.to_pem(root.der)?)?
     write_file(path: path.join_all([folder, "attestation.pem"]), text: certificates.to_pem(leaf.der)?)?
     write_file(path: path.join_all([folder, "attestation-key.pem"]), text: jose.format_private_pem(leaf.key)?)?
+    idp_name = certificates.Name(country: "IT", organization: act_saml.IDP_NAME, unit: "", common: "sso.example.com")
+    idp = certificates.make_signer(idp_name)?
+    write_file(path: path.join_all([folder, act_saml.CERTIFICATE_FILE]), text: certificates.to_pem(idp.der)?)?
+    write_file(path: path.join_all([folder, act_saml.KEY_FILE]), text: jose.format_private_pem(idp.key)?)?
     return ok()
 
 # Thread 1: the directory stand-in, and the rest of the chain after it.
@@ -212,7 +226,7 @@ function script_side(arg: str) -> str
     os.ask_stop()
     return ran
 
-# The six acts, in order.
+# The seven acts, in order.
 #
 # - `arg`: the folder and the server's issuer, one a line.
 function script(arg: str) -> ()?
@@ -238,6 +252,7 @@ function script(arg: str) -> ()?
     act_oauth.code_flow(@s)?
     token = act_directory.service_login(s)?
     act_directory.import_act(s, token: token)?
+    act_saml.saml_act(s, folder: folder)?
     return ok()
 
 # The configuration of the demonstration's server, as TOML: the form
@@ -255,23 +270,70 @@ function config_text(folder: str, smtp_port: str, ldap_port: str) -> str?
     )
     roots = path.join_all([folder, "vendor-root.pem"])
     relying: toml.Value = .table(
-        members: {"rp_id": .text(v: "localhost"), "rp_name": .text(v: "Example Accounts"), "trusted_roots": .text(v: roots)}
+        members: {
+            "rp_id": .text(v: "localhost")
+            "rp_name": .text(v: "Example Accounts")
+            "trusted_roots": .text(v: roots)
+        }
     )
     smtp_part: toml.Value = .table(
-        members: {"host": .text(v: "127.0.0.1"), "port": .integer(v: port(smtp_port)), "security": .text(v: "plain"), "user": .text(v: SMTP_USER), "sender": .text(v: SMTP_USER)}
+        members: {
+            "host": .text(v: "127.0.0.1")
+            "port": .integer(v: port(smtp_port))
+            "security": .text(v: "plain")
+            "user": .text(v: SMTP_USER)
+            "sender": .text(v: SMTP_USER)
+        }
     )
     ldap_part: toml.Value = .table(
-        members: {"host": .text(v: "127.0.0.1"), "port": .integer(v: port(ldap_port)), "security": .text(v: "plain"), "bind_dn": .text(v: ldap_directory.SERVICE_DN), "base": .text(v: ldap_directory.PEOPLE), "filter": .text(v: "(objectClass=inetOrgPerson)"), "schedule": .text(v: "0 2 * * *")}
+        members: {
+            "host": .text(v: "127.0.0.1")
+            "port": .integer(v: port(ldap_port))
+            "security": .text(v: "plain")
+            "bind_dn": .text(v: ldap_directory.SERVICE_DN)
+            "base": .text(v: ldap_directory.PEOPLE)
+            "filter": .text(v: "(objectClass=inetOrgPerson)")
+            "schedule": .text(v: "0 2 * * *")
+        }
     )
     scopes = texts(["openid", "profile", "email", "offline_access"])
     client: toml.Value = .table(
-        members: {"id": .text(v: portal.id), "name": .text(v: "Example Portal"), "secret_sha256": .text(v: passwords.digest_hex(portal.secret)), "redirect_uris": texts([portal.redirect_uri]), "scopes": scopes}
+        members: {
+            "id": .text(v: portal.id)
+            "name": .text(v: "Example Portal")
+            "secret_sha256": .text(v: passwords.digest_hex(portal.secret))
+            "redirect_uris": texts([portal.redirect_uri])
+            "scopes": scopes
+        }
+    )
+    saml_part: toml.Value = .table(
+        members: {
+            "name": .text(v: act_saml.IDP_NAME)
+            "entity_id": .text(v: act_saml.IDP_ENTITY)
+            "sso_url": .text(v: act_saml.IDP_SSO)
+            "certificate": .text(v: path.join_all([folder, act_saml.CERTIFICATE_FILE]))
+        }
     )
     service: toml.Value = .table(
-        members: {"name": .text(v: act_directory.SERVICE), "verifier": .text(v: scram_server.format_verifier(verifier)), "scopes": texts(["directory:import", "users:read"])}
+        members: {
+            "name": .text(v: act_directory.SERVICE)
+            "verifier": .text(v: scram_server.format_verifier(verifier))
+            "scopes": texts(["directory:import", "users:read"])
+        }
     )
     doc: toml.Value = .table(
-        members: {"listen": .text(v: "127.0.0.1:0"), "data_file": .text(v: path.join_all([folder, "state.json"])), "keyring_service": .text(v: "heroes-auth-demo"), "passwords": cost, "passkeys": relying, "smtp": smtp_part, "ldap": ldap_part, "clients": .array(items: [client]), "service_accounts": .array(items: [service])}
+        members: {
+            "listen": .text(v: "127.0.0.1:0")
+            "data_file": .text(v: path.join_all([folder, "state.json"]))
+            "keyring_service": .text(v: "heroes-auth-demo")
+            "passwords": cost
+            "passkeys": relying
+            "smtp": smtp_part
+            "ldap": ldap_part
+            "saml": saml_part
+            "clients": .array(items: [client])
+            "service_accounts": .array(items: [service])
+        }
     )
     return toml.format(doc)
 

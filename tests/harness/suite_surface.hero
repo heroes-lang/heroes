@@ -2587,7 +2587,11 @@ test "the tables are what this module is, so they are counted"
     # its test, and the source's spelling of an escape is in no title.
     # Neither lane moved this line, and the net's own tests read 232 against
     # 227 on the round's pre-gate and on `main` (defect 3132).
-    assert verb_probes().len() == 232
+    # 232 -> 233 on 2026-12-11, defect 3256 (`79357b3ae`, round 274): `heroes
+    # test`'s FAIL line says how a failed test's process ended, `death3256/`.
+    # That commit added the row and left this line, and the net's own tests
+    # read 233 against 232 on round 274 at `29dc27ab6` (2026-12-12).
+    assert verb_probes().len() == 233
 
     # 117 on 2026-09-27, panel 180 R5: the compiler-engineer's break map, one
     # row per shape, its exit the adopted sentence's; a shape added to the map
