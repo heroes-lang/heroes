@@ -1,7 +1,8 @@
 # Two folders compared as a backup sees them (`engine/scan`, its
 # `.backupignore` files honoured on both sides): each path's kind, a
 # file's content by its SHA-256, a link's target, and, where asked, the
-# times of every path and the permission bits of files and folders. The
+# times of every path, the permission bits of files and folders, and the
+# extended attributes and access lists the scan reads (`engine/facts`). The
 # folder compared itself is left out, since a restore writes into a folder
 # that is not the one backed up; a link's permission bits are left out,
 # since the system makes them and Linux has no call that sets them.
@@ -22,7 +23,8 @@ use engine/scan
 #
 # - `expected`: the folder as it should be.
 # - `actual`: the folder compared with it.
-# - `facts`: whether permission bits and times are compared too.
+# - `facts`: whether permission bits, times, extended attributes and
+#   access lists are compared too.
 #
 # Fails as the scans and the reads fail.
 function differences(expected: str, actual: str, facts: bool) -> [str]?
@@ -46,6 +48,10 @@ function differences(expected: str, actual: str, facts: bool) -> [str]?
                     out @ out.push(f"{rel}: permission {h.mode}, not {w.mode}")
                 else if facts && h.modified != w.modified
                     out @ out.push(f"{rel}: another time")
+                else if facts && h.facts.xattrs != w.facts.xattrs
+                    out @ out.push(f"{rel}: other extended attributes")
+                else if facts && h.facts.acl != w.facts.acl
+                    out @ out.push(f"{rel}: another access list")
 
     for rel in sort(keys(have))
         if want[rel].is_err()

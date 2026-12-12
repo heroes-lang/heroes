@@ -4,7 +4,9 @@
 # The run first looks for its parent, the last snapshot of the same folder
 # on the same host, and takes from it every file whose size, permission
 # bits and time of last write are what they were: such a file is not read
-# at all, as restic and borg both decide. Every other file is read in
+# at all, as restic and borg both decide. Its access list and extended
+# attributes are the scan's, read again on every run, since changing either
+# moves no time of last write. Every other file is read in
 # windows, cut where its content says (`chunking/cutter`), and each chunk
 # stored where the repository does not hold it (`repo/chunk_store`), while
 # the SHA-256 of the whole file is computed on the way, for a restore to
@@ -27,6 +29,7 @@ use <rebel>/path
 use <rebel>/time
 
 use chunking/cutter
+use engine/facts
 use engine/meter
 use engine/scan
 use model/snapshot
@@ -68,6 +71,10 @@ record Outcome
     saved: snapshot.Snapshot
     # The paths left out for their kind.
     skipped: [str]
+    # The access lists the snapshot keeps, one a path at most.
+    lists: i64
+    # The extended attributes it keeps, of every path.
+    attributes: i64
 
 # The folder `o.source` recorded in `r` as a new snapshot.
 #
@@ -124,7 +131,19 @@ function run(@r: repository.Repository, o: Options) -> Outcome?
                     @slots,
                     @lists,
                     folder: scan.parent_of(f.rel),
-                    node: tree.Node(name: scan.name_of(f.rel), kind: .symlink, mode: f.mode, modified: f.modified, size: 0, chunks: [], digest: "", subtree: "", target: f.target)
+                    node: tree.Node(
+                        name: scan.name_of(f.rel),
+                        kind: .symlink,
+                        mode: f.mode,
+                        modified: f.modified,
+                        size: 0,
+                        chunks: [],
+                        digest: "",
+                        subtree: "",
+                        target: f.target,
+                        acl: f.facts.acl,
+                        xattrs: f.facts.xattrs
+                    )
                 )
             .file =>
                 totals.files @ totals.files + 1
@@ -149,7 +168,19 @@ function run(@r: repository.Repository, o: Options) -> Outcome?
                 @slots,
                 @lists,
                 folder: scan.parent_of(f.rel),
-                node: tree.Node(name: scan.name_of(f.rel), kind: .directory, mode: f.mode, modified: f.modified, size: 0, chunks: [], digest: "", subtree: id, target: "")
+                node: tree.Node(
+                    name: scan.name_of(f.rel),
+                    kind: .directory,
+                    mode: f.mode,
+                    modified: f.modified,
+                    size: 0,
+                    chunks: [],
+                    digest: "",
+                    subtree: id,
+                    target: "",
+                    acl: f.facts.acl,
+                    xattrs: f.facts.xattrs
+                )
             )
         at @ at - 1
 
@@ -166,7 +197,23 @@ function run(@r: repository.Repository, o: Options) -> Outcome?
         tags: o.tags,
         totals: totals
     )
-    return ok(Outcome(saved: records.save_snapshot(@r, s: taken)?, skipped: found.skipped))
+    kept_lists @= 0
+    kept_attributes @= 0
+
+    for f in found.found
+        kept_attributes @ kept_attributes + f.facts.xattrs.len()
+
+        if f.facts.acl.protected || f.facts.acl.entries.len() > 0
+            kept_lists @ kept_lists + 1
+
+    return ok(
+        Outcome(
+            saved: records.save_snapshot(@r, s: taken)?,
+            skipped: found.skipped,
+            lists: kept_lists,
+            attributes: kept_attributes
+        )
+    )
 
 ## Files
 
@@ -187,15 +234,25 @@ function file_node(@r: repository.Repository, @m: meter.Meter, @totals: snapshot
     if is_unchanged(f, before: before)
         kept @= before[f.rel].must()
         kept.name @ name
+        kept.acl @ f.facts.acl
+        kept.xattrs @ f.facts.xattrs
         return ok(kept)
     totals.read @ totals.read + 1
     s @= fs.open(path.join_all([root, path.from_slash(f.rel)]))?
     read = read_chunks(@r, @m, @totals, s: s)
     errors.ignore(io.close(@s))
     got = read?
-    return ok(
-        tree.file_node(name: name, mode: f.mode, modified: f.modified, size: got.size, chunks: got.chunks, digest: got.digest)
+    node @= tree.file_node(
+        name: name,
+        mode: f.mode,
+        modified: f.modified,
+        size: got.size,
+        chunks: got.chunks,
+        digest: got.digest
     )
+    node.acl @ f.facts.acl
+    node.xattrs @ f.facts.xattrs
+    return ok(node)
 
 # Whether `f` is a file the parent recorded with the same size,
 # permission bits and time of last write.
@@ -349,7 +406,7 @@ function files_of(@r: repository.Repository, root: str) -> {str: tree.Node}?
 test "is_unchanged: a file the parent holds with its size, bits and time; any of them changed is not"
     n = tree.file_node(name: "a", mode: 0o644, modified: 5, size: 3, chunks: ["x"], digest: "d")
     before = {"d/a": n}
-    f = scan.Found(rel: "d/a", kind: .file, mode: 0o644, modified: 5, size: 3, target: "")
+    f = scan.Found(rel: "d/a", kind: .file, mode: 0o644, modified: 5, size: 3, target: "", facts: facts.none())
     assert is_unchanged(f, before: before)
     later @= f
     later.modified @ 6

@@ -58,6 +58,29 @@ checked 71 chunks in 3 packs: 0 damaged
 exported 10 files, 3 folders, 1 link, 72.4 KiB
 latest.tar: 85504 bytes, sha256 67ae870805b383b2
 read back by archive: 14 entries; extracted and compared with the folder: 0 differences of content
+== an SFTP server started on loopback: the demo's stand-in
+sftp: ready on loopback, signing in by public key alone
+its host key written into known_hosts, the user's key into a key file
+== the repository copied to sftp demo@127.0.0.1, folder repos/demo-host
+copied 17 objects, 50.4 KiB; 0 there already
+== docs/guide.md given an extended attribute and an access list granting this user read, then the folder backed up into the server's repository
+a snapshot saved, its name left out: its list names this machine's own ids of users
+  files read: 0, 10 unchanged since 33d8e9dd
+  chunks: 78, new 0: 0 B plain, 0 B stored, 0 kept uncompressed
+  lookups: 0, new by the summary alone 0, held already 0, false maybes 0; index read 0 times
+  written: 0 packs, 2 trees
+  kept beside the bytes: 1 access list, 1 extended attribute
+== that snapshot restored from the server and compared, the attribute and the list included
+restored 10 files, 4 folders, 1 link, 72.4 KiB
+  chunks checked: 78, packs read: 3
+  put back: 1 access list, 1 extended attribute
+compared with the folder: 0 differences
+== a client signing in with a key the server does not know
+refused (permission): the server takes the user's key alone
+== a known_hosts that holds another key for the server, as where someone stands between
+refused (invalid): the server's host key is not the one known_hosts holds
+== what the SFTP server saw
+sftp: 3 connections, 1 signed in, 1 key refused; 20 files written, 17 read, 3 folders listed, 10 made, 20 renames, 0 files removed
 == an S3 service started on loopback: the demo's stand-in
 s3: ready on loopback, checking every request's Signature Version 4
 == the repository copied to s3 bucket backups, prefix demo-host
