@@ -23,7 +23,7 @@
 #
 # The test font, `chart/internal/samples.hero`, is Noto Sans Regular 2.015,
 # Copyright 2022 The Noto Project Authors, under the SIL Open Font License
-# 1.1, whose text the font's own `name` table holds.
+# 1.1, whose notice and text stand in that file's opening comment.
 
 ## Series over two axes
 

@@ -35,6 +35,11 @@
 #   new        a `heroes new` the rules page tells that the compiler, running
 #              it as written, refuses or that writes no program where the
 #              page says (`rebel_new.hero`, defect 2878)
+#   notices    a licence's text Rebel carries in a comment, beside the work
+#              it licenses, that is not the text it copies or is cut short,
+#              and a font in base 64 with no such text in its file
+#              (`rebel_notices.hero`, defect 3273); it reads the programs'
+#              files as well as the library's
 #
 # **A finding is repaired or kept, never ignored.** The review that built these
 # repaired what was local and sure, and kept the rest in `rebel_kept.hero`, each
@@ -62,6 +67,7 @@ use rebel_layers
 use rebel_ledgers
 use rebel_names
 use rebel_new
+use rebel_notices
 use rebel_pending
 use rebel_tree
 use report
@@ -109,6 +115,14 @@ constant LEAST_REFERENCES: i64
 constant LEAST_NEW: i64
     1
 
+# The floor of the copies of a licence's text the `notices` check holds:
+# **6 on 2026-12-12**, the day defect 3273's repair gave the check, the
+# Noto licence's copies in the five samples of `font`, `chart`, `barcode`,
+# `image/text` and `pdf` and in `invoice`'s `demo/noto.hero`, so a walk that
+# finds no copy is red rather than a check of nothing.
+constant LEAST_NOTICES: i64
+    6
+
 # One finding of one instrument: the check, what the review keeps it under, and
 # what it says, its file and line first.
 record Finding
@@ -117,8 +131,9 @@ record Finding
     said: str
 
 # What the tree holds, read once for every instrument: the source's root, its
-# modules and ledgers, README § A1's rows and their column "may use", and what
-# `heroes doc` printed of every face and floor.
+# modules and ledgers, README § A1's rows and their column "may use", what
+# `heroes doc` printed of every face and floor, and the copies of a licence's
+# text and the fonts the `notices` walk found in the library and the programs.
 record Read
     root: str
     modules: [rebel_tree.Module]
@@ -129,6 +144,7 @@ record Read
     programs: [rebel_tree.Module]
     commands: [rebel_new.Told]
     refused: [rebel_new.Refused]
+    notices: rebel_notices.Scanned
 
 function read_tree(scratch: str, compiler: str) -> Read?
     root = rebel_tree.source_root(scratch)?
@@ -145,6 +161,7 @@ function read_tree(scratch: str, compiler: str) -> Read?
     programs = rebel_pending.programs(scratch)?
     commands = rebel_new.told(rules.must())
     refused = rebel_new.refused(scratch: scratch, compiler: compiler, commands: commands)?
+    notices = rebel_notices.read(root: root, library: modules, programs: programs, texts: rebel_notices.carried())
     return ok(
         Read(
             root: root,
@@ -155,7 +172,8 @@ function read_tree(scratch: str, compiler: str) -> Read?
             references: references,
             programs: programs,
             commands: commands,
-            refused: refused
+            refused: refused,
+            notices: notices
         )
     )
 
@@ -254,6 +272,9 @@ function findings(tree: Read) -> [Finding]
             Finding(check: "new", key: rebel_new.key(one), said: rebel_new.told_finding(page: rebel_tree.RULES, r: one))
         )
 
+    for one in tree.notices.found
+        out @ out.push(Finding(check: "notices", key: rebel_notices.key(one), said: rebel_notices.told(one)))
+
     return out
 
 # The `headings` check's findings: every face's codes, and its comment against
@@ -314,6 +335,7 @@ constant CHECKS: [str]
         "headings"
         "pending"
         "new"
+        "notices"
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -347,6 +369,13 @@ function run_all(scratch: str, compiler: str) -> report.Report?
         found: tree.commands.len(),
         floor: LEAST_NEW,
         what: "`heroes new` commands of " + rebel_tree.RULES
+    )
+    floors.check(
+        @r,
+        label: "rebel",
+        found: tree.notices.copies,
+        floor: LEAST_NOTICES,
+        what: "copies of a licence's text `rebel_notices.carried` names"
     )
     judged(@r, found: findings(tree), keeping: rebel_kept.kept())
     return ok(r)
