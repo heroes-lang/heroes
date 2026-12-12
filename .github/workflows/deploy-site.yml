@@ -160,7 +160,14 @@ jobs:
         working-directory: .
         shell: bash
         run: |
-          sudo apt-get update && sudo apt-get install -y clang
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
           ./heroes-from-seed build compiler/main.hero -o heroes-next
           ./heroes-next --version
