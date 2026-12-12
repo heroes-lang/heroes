@@ -63,15 +63,10 @@
 use bytes
 use cli/deps
 use cli/files
-use cli/flags
 use cli/frozen
-use cli/layer_refused
+use cli/layer_swift_run
 use cli/link_flags
 use cli/macos_floor
-use cli/os_reason
-use cli/process
-use cli/publish
-use cli/read_back
 use cli/strings
 use cli/supplied_kept
 use cli/swift_floor
@@ -174,17 +169,24 @@ record Built
     rows: [str]
     needs: [str]
     search: [str]
+    left: [str]
 
 # Every Swift member of `named` compiled at `level`, each object at
 # `<stem>-<name>.o` and archived by its second name `<folder>/<name>.o`, its
 # listing, its header and its check in `folder`, the layer's private one;
 # nothing where `named` holds none. A member `swiftc` refuses, or whose
-# header disagrees with its Swift, is the member's refusal, told as the
-# machine's (`cli/layer_refused.hero`, panel 266's R2); no `swiftc` on this
-# Mac is the machine's too. No member is compiled for no floor: where clang's
-# answer names none, the build fails saying so (defect 3220).
+# header disagrees with its Swift, is left out of this build's archive, its
+# failure carried as `cli/layer_refused.hero` carries a C member's (panel
+# 272's R1); no `swiftc` on this Mac is the machine's, and stops the build.
+# No member is compiled for no floor: where clang's answer names none, the
+# build fails saying so (defect 3220).
 function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, level: str, sanitize: bool, @memo: {str: str}) -> Built?
-    built: Built @= Built(objects: [], rows: [], needs: [], search: [])
+    built: Built @= Built(objects: [], rows: [], needs: [], search: [], left: [])
+
+    said = if sanitize
+        level + " --sanitize"
+    else
+        level
 
     if named.len() == 0
         return ok(built)
@@ -195,7 +197,7 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
             code: "failed",
             msg: "the platform layer's members written in Swift are compiled for the macOS clang compiles for, and clang's answer names none (`" + macos_floor.triple(t.asked_answer) + "`)"
         )
-    located()?
+    layer_swift_run.located()?
     built.search @ swift_runtime.link_words(target: target, folder: folder)?
 
     for member in named
@@ -236,8 +238,22 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
                 member
             ]
         )
-        layer_refused.of(swift(line: line, folder: folder, what: "compiling the platform layer's " + name), member: member, by: "swiftc")?
-        layer_refused.of(held(t, member: member, level: level, sanitize: sanitize, folder: folder), member: member, by: "clang")?
+        failed = layer_swift_run.compiled(
+            t,
+            line: line,
+            member: member,
+            name: name,
+            level: level,
+            sanitize: sanitize,
+            said: said,
+            folder: folder
+        )
+
+        # Left out of this build's archive as a C member is (panel 272's R1).
+        if layer_swift_run.gone(failed) != ""
+            built.left @ built.left.push(layer_swift_run.gone(failed))
+            continue
+        failed?
         rows = deps.rows_of(depfile: listing, skip: t.runtime + "/", @memo)
 
         if rows.is_err()
@@ -257,64 +273,6 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
             built.needs @ built.needs.push(name + "\t" + needed)
 
     return ok(built)
-
-# `swiftc` as `xcrun` finds it, or the machine's failure naming it.
-function located() -> ()?
-    ran = process.run(
-        program: "xcrun",
-        words: ["xcrun", "--find", "swiftc"],
-        out: process.discard(),
-        err: process.discard()
-    )
-
-    if ran.started && ran.code == 0
-        return ok()
-    return fail(
-        code: "failed",
-        msg: "this Mac has no swiftc, which the platform layer needs on macOS for a program that reaches CryptoKit's ciphers or AppKit's windows (`xcrun --find swiftc` found none); the Command Line Tools carry it: `xcode-select --install`, and `heroes doctor` says what this machine has"
-    )
-
-# One `swiftc` line run, `TMPDIR` its private folder's; its words on failure.
-function swift(line: [str], folder: str, what: str) -> ()?
-    err_path = folder + "/swiftc.err.txt"
-    ran = process.run_given(
-        program: line[0],
-        words: line,
-        out: process.discard(),
-        err: err_path,
-        given: [process.Variable(name: "TMPDIR", value: folder)]
-    )
-    told = read_back.words(err_path).default("")
-    publish.discard(err_path)
-
-    if !ran.started
-        return fail(
-            code: "failed",
-            msg: "xcrun could not be started, so " + what + " did not run; " + os_reason.told(ran.why)
-        )
-
-    if ran.code != 0
-        return fail(code: "clang", msg: what + " failed: swiftc exited " + ran.code.to_str() + "\n" + told)
-    return ok()
-
-# The member's own C header held to the one `swiftc` wrote: a unit including
-# both, compiled under the layer's words with nothing written.
-function held(t: toolchain.Toolchain, member: str, level: str, sanitize: bool, folder: str) -> ()?
-    unit = folder + "/" + name_of(member) + "-check.c"
-    own = "platform/" + name_of(member) + ".h"
-
-    # The unit stands beside the header, which it names alone: a quoted name
-    # is read from the unit's own folder first.
-    write_file(path: unit, text: "#include \"" + name_of(member) + "-swift.h\"\n#include \"" + own + "\"\n")?
-    line = strings.with_all(
-        list: strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize)),
-        more: strings.with_all(list: toolchain.compile_words(t), more: ["-fsyntax-only", "-I", t.runtime, unit])
-    )
-    return toolchain.run_clang(
-        line: line,
-        what: "holding " + own + " to the header swiftc wrote for its member",
-        err_path: folder + "/check.err.txt"
-    )
 
 ## Tests
 

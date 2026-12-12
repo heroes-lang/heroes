@@ -188,7 +188,7 @@ function bell_socket(w: Watch) -> hero_net.Socket
 #
 # - `w`: the watch ended and given back, its bell with it; a wait another
 #   thread is in on it answers `HERO_WATCH_NOT_OPEN`.
-function close(@w: Watch) -> i64
+function close(@w: Watch consumes) -> i64
     return hero_watch_close(w)
 
 # The kind of the last call's failure on this thread.

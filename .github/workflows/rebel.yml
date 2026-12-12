@@ -137,8 +137,14 @@ jobs:
       - name: Install clang
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang
 
       # `seed/README.md`'s line, with the stack flag it prints for Windows.
       - name: Build the compiler from the seed
@@ -208,8 +214,14 @@ jobs:
 
       - name: Install clang
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang
 
       # The seed's compiler, then the judge as `ci.yml`'s step of that name
       # builds it, its script line for line (defect 3265).
@@ -676,8 +688,14 @@ jobs:
       - name: Install what Rebel binds and opens, Linux
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang libsqlite3-dev openssl libsecret-1-0 libsecret-tools gnome-keyring dbus unixodbc libsqliteodbc libgtk-4-1 xvfb xauth libxtst6 openbox x11-utils
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang libsqlite3-dev openssl libsecret-1-0 libsecret-tools gnome-keyring dbus unixodbc libsqliteodbc libgtk-4-1 xvfb xauth libxtst6 openbox x11-utils
           test -f /usr/include/sqlite3.h \
             || { echo '::error::sqlite3.h is not in /usr/include after the install, so sql/sqlite would be refused `ffi_missing_header`'; exit 1; }
           command -v xvfb-run > /dev/null \

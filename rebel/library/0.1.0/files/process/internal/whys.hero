@@ -23,7 +23,8 @@
 # Linux's, Darwin starts a script held open for writing; the image runs as
 # root, for whom a folder of mode 000 is entered and a file of mode 111 read,
 # so those two are fed there. Of Windows' rows seven are made and the rest
-# fed, unrun on the day this was written, 2026-12-04.
+# fed, unrun on the day this was written, 2026-12-04; five since defect 3271
+# (2026-12-12), whose two bounds are no more (`walked_windows`).
 #
 # **AND THE CALLS THAT ARE NO START** (lane b41-errno-sys, 2026-12-05, the
 # draft signal-permission-words): a signal to a child or to its group, the
@@ -353,7 +354,7 @@ function too_long(why: i64) -> bool
         seen,
         why: why,
         code: codes.LIMIT,
-        words: f"the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (2) are {fixture.grouped(sizes[0])} bytes in all, the longest of them {fixture.grouped(sizes[1])}: more than this system takes for a start, in all or one alone (system error {number_of(why)})"
+        words: f"the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (2) are {fixture.grouped(sizes[0])} bytes in all, the longest of them {fixture.grouped(sizes[1])}: more than this system takes for a start{fixture.start_most()} (system error {number_of(why)})"
     )
 
 # The row of `why` walked on POSIX: made where this machine makes it, fed
@@ -362,7 +363,6 @@ function walked(why: i64, place: str) -> bool
     if fixture.on_windows()
         return walked_windows(why: why, place: place)
     sh = fixture.shell_program()
-    none: [str] = []
     enoent = number_of(hero_proc.HERO_PROC_WHY_NO_PROGRAM)
     enotdir = number_of(hero_proc.HERO_PROC_WHY_PATH_THROUGH_FILE)
     eloop = number_of(hero_proc.HERO_PROC_WHY_PATH_LOOPS)
@@ -372,31 +372,22 @@ function walked(why: i64, place: str) -> bool
     n = number_of(why)
     long = at(place: place, name: repeat("a", 300))
 
-    # The layer's own measure.
+    # The layer's own refusals: a list this process had no memory for, fed
+    # (defect 3271; a start of 5,000 of each starts, `launch`'s tests).
     if why == hero_proc.HERO_PROC_WHY_ARGUMENTS
-        many: [str] @= []
-
-        for _ in range(from: 0, to: 4097)
-            many @ many.push("")
-
-        return made(
-            attempt(program: sh, arguments: many, given: false, variables: none, dir: ""),
+        return fed(
             why: why,
+            number: 0,
             code: codes.LIMIT,
-            words: "4,097 arguments were given, and a start takes at most 4,096"
+            words: "this process had no memory left for the list of the 0 arguments given"
         )
 
     if why == hero_proc.HERO_PROC_WHY_VARIABLES
-        many: [str] @= []
-
-        for _ in range(from: 0, to: 4097)
-            many @ many.push("A=1")
-
-        return made(
-            attempt(program: sh, arguments: none, given: true, variables: many, dir: ""),
+        return fed(
             why: why,
+            number: 0,
             code: codes.LIMIT,
-            words: "4,097 variables were given, and a start takes at most 4,096"
+            words: "this process had no memory left for the list of the 0 variables given"
         )
 
     if why == hero_proc.HERO_PROC_WHY_PROCESSES
@@ -1202,35 +1193,27 @@ function owed_calls() -> [i64]
 
 # The row of `why` walked on Windows, unrun on the day it was written: seven
 # made (the two bounds, a request in no form, the line, a batch file, a
-# folder that names nothing, a name in no folder of PATH), the rest fed.
+# folder that names nothing, a name in no folder of PATH), the rest fed; five
+# made since defect 3271 (2026-12-12), which took the two bounds away, their
+# rows now a list this process had no memory for, fed.
 function walked_windows(why: i64, place: str) -> bool
     none: [str] = []
     n = number_of(why)
 
     if why == hero_proc.HERO_PROC_WHY_ARGUMENTS
-        many: [str] @= []
-
-        for _ in range(from: 0, to: 4097)
-            many @ many.push("")
-
-        return made(
-            attempt(program: fixture.shell_program(), arguments: many, given: false, variables: none, dir: ""),
+        return fed(
             why: why,
+            number: 0,
             code: codes.LIMIT,
-            words: "4,097 arguments were given, and a start takes at most 4,096"
+            words: "this process had no memory left for the list of the 0 arguments given"
         )
 
     if why == hero_proc.HERO_PROC_WHY_VARIABLES
-        many: [str] @= []
-
-        for _ in range(from: 0, to: 4097)
-            many @ many.push("A=1")
-
-        return made(
-            attempt(program: fixture.shell_program(), arguments: none, given: true, variables: many, dir: ""),
+        return fed(
             why: why,
+            number: 0,
             code: codes.LIMIT,
-            words: "4,097 variables were given, and a start takes at most 4,096"
+            words: "this process had no memory left for the list of the 0 variables given"
         )
 
     if why == hero_proc.HERO_PROC_WHY_PROCESSES
@@ -1263,7 +1246,7 @@ function walked_windows(why: i64, place: str) -> bool
             why: why,
             number: 0,
             code: codes.LIMIT,
-            words: "the variables given (0) make a block longer than the 32,768 units this layer hands Windows"
+            words: "the variables given (0) are 0 bytes in all, more than the 2,147,483,647 Windows converts to UTF-16 in one call (`MultiByteToWideChar`)"
         )
 
     if why == hero_proc.HERO_PROC_WHY_BATCH

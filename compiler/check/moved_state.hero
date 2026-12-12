@@ -1,0 +1,82 @@
+# What the walk of `check/moved_walk.hero` carries over one body, and what
+# it hands back (panel 177's item 3; panel 271's R1). Cut from the walk
+# along the seam between the machinery and its state: the walk is one knot
+# of statements, expressions and blocks, and this is what every function of
+# that knot reads and writes, with the two questions asked of it when the
+# body is over.
+
+use ast
+use check/flow
+use check/table
+use diag
+
+record Frame
+    base: flow.Flow
+    breaks: flow.Flow
+    continues: flow.Flow
+
+record Pass
+    base: flow.Flow
+    head: flow.Flow
+    # The end of the body met with every `continue`: what a turn leaves.
+    turned: flow.Flow
+    breaks: flow.Flow
+
+record Walk
+    flow: flow.Flow
+    frames: [Frame]
+    loud: bool
+    by_start: {i64: i64}
+    found: [diag.Diagnostic]
+    handed: {i64: bool}
+    # Every way out of the body met, `return` and a `?`'s early return: with
+    # the fall off the end, what a caller's place holds when the call is over.
+    exits: flow.Flow
+    # The types of every expression, for a call through a value whose type
+    # marks a position `@` and `consumes` (`check/moved_mark.hero`).
+    types: table.Types
+    expr_types: [i64]
+
+# What one walk hands back: what it refused, and each parameter's places
+# ended on every way out, each a path without its local.
+record Ran
+    found: [diag.Diagnostic]
+    ends: [[[str]]]
+
+# A walk at a body's entry, aloud, nothing ended and no way out yet taken.
+function fresh(by_start: {i64: i64}, handed: {i64: bool}, types: table.Types, expr_types: [i64]) -> Walk
+    frames: [Frame] = []
+    found: [diag.Diagnostic] = []
+    return Walk(
+        flow: flow.start(),
+        frames: frames,
+        loud: true,
+        by_start: by_start,
+        found: found,
+        handed: handed,
+        exits: flow.unreachable(),
+        types: types,
+        expr_types: expr_types
+    )
+
+# A way out of the body: what the caller's places hold when the call is over.
+function way_out(@w: Walk)
+    w.exits @ flow.meet(base: flow.start(), one: w.exits, two: w.flow)
+
+# Each parameter's places ended on every way out, each as a path without its
+# local; an `@` parameter alone can be ended for its caller, and a body with
+# no way out ends nothing, no read following its call.
+function param_ends(w: Walk, params: [ast.Param]) -> [[[str]]]
+    out: [[[str]]] @= []
+    out_of = flow.meet(base: flow.start(), one: w.exits, two: w.flow)
+
+    for p in params
+        one: [[str]] @= []
+        local = w.by_start[p.name.start]
+
+        if p.mutable && !local.is_err() && out_of.live
+            for d in flow.dead_on(out_of, path: [local.must().to_str()])
+                one @ one.push(d.path.slice(from: 1, to: d.path.len()))
+        out @ out.push(one)
+
+    return out

@@ -241,6 +241,11 @@ typedef struct {
     uint64_t generation;
     /* Where the language's `spawn` stood, for the end of `main` to name. */
     const HeroPlace *place;
+    /* The program's call into a package the spawner stood in, `hero_entered`
+     * as the start read it (panel 271's R2): the new thread begins inside it,
+     * so a life it begins names that call. A record of static storage, or
+     * NULL; written before the thread exists and read by it once. */
+    const HeroPlace *entered;
     /* 1 once the function the thread was started with has returned, so
      * `result` holds its answer; 0 from the start (panel 258's R1, defect
      * 2754). A thread C ended before that, by `pthread_exit` or a
@@ -500,6 +505,7 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
     pthread_cleanup_push(hero_spawn_ended_unanswered, slot);
 #endif
     hero_cb_in_place_next();
+    hero_entered = slot->entered;
     slot->result = slot->body(slot->arg);
 #if !defined(_WIN32)
     pthread_cleanup_pop(0);
@@ -622,6 +628,7 @@ static int64_t hero_spawn_start(HeroThreadBody body, int64_t arg, size_t bytes, 
     hero_spawn_slots[at].from = from;
     hero_spawn_slots[at].generation += 1;
     hero_spawn_slots[at].place = NULL;
+    hero_spawn_slots[at].entered = hero_entered;
     hero_spawn_slots[at].holder = 0;
     hero_spawn_slots[at].answered = 0;
     hero_spawn_slots[at].ended = 0;

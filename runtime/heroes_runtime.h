@@ -1131,6 +1131,18 @@ typedef struct {
 extern _Atomic int hero_c_watched;
 void hero_c_returned(const HeroPlace *, const char *);
 
+/* THE PROGRAM'S LAST CALL INTO A PACKAGE, ON THIS THREAD (panel 271's R2,
+ * route (T)). The C of the program's own modules saves it, points it at the
+ * call's record, makes the call and puts the saved one back, around every call
+ * of a package's function, every call through a function value and every call
+ * of a library function handed one (`compiler/emit/entered.hero`); a life a
+ * mark or a door begins keeps the pointer (`parts/alloc.c`), and the gate at
+ * exit names that call beneath the line inside the package. The record is
+ * always `static const` in the program's C, so the pointer outlives the call.
+ * NULL where no such call stands open; a thread `spawn` starts begins with its
+ * spawner's (`parts/spawn.c`). */
+extern _Thread_local const HeroPlace *hero_entered;
+
 /* A RUNTIME STRUCT'S MEMBERS ARE REACHED BY THE PROGRAM'S C THROUGH THEIR
  * OFFSETS, NEVER BY NAME (defect d-lane-macro-members2-1, 2026-11-25). A
  * member's name is a word a group's header may define, and a name the program

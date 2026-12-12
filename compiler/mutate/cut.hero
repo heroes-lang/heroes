@@ -27,6 +27,7 @@
 # each program's closure, the sites per operator); it is not the plan, and
 # a plan pinned in the tree is its other files.
 
+use cli/cache_folder
 use cli/process
 use module/reading
 use mutate/ascii_json
@@ -75,6 +76,10 @@ function cut(compiler: str, tree: str, out: str) -> Made?
     if files.len() == 0
         return fail(code: "no_tree", msg: "no `.hero` file is under " + tree)
     mirror = out + "/work/mirror"
+
+    # The cache the job is written in, made first, so an `-o` under it finds
+    # it made with its `.gitignore` (`cli/cache_folder.hero`, defect 3274).
+    cache_folder.made("build")?
     process.mkdir_all(out + "/work/lex")?
     version = child.bounded(program: compiler, words: [compiler, "--version"], capture: out + "/work/version")
 

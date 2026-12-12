@@ -26,6 +26,7 @@
 # body, because a `test` block that needs a key is a block that is red for
 # everyone who has not got one.
 
+use cli/cache_folder
 use cli/count_tokens
 use cli/environment
 use cli/process
@@ -218,7 +219,9 @@ function refreshed(text: str, spec: bool, vendored: i64) -> [str]?
             msg: "`" + KEY_NAME + "` is unset. `.env.example` § Anthropic carries the shape; the real `.env` is ignored by git and stays that way — the repository is public"
         )
 
-    if process.mkdir_all(SCRATCH).is_err()
+    # Under the build's cache, made with its `.gitignore` first where it is
+    # not yet (`cli/cache_folder.hero`, defect 3274).
+    if cache_folder.made("build").is_err() || process.mkdir_all(SCRATCH).is_err()
         return fail(code: "no_scratch", msg: "cannot create " + SCRATCH)
     when = today()
 

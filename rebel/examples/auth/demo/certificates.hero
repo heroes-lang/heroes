@@ -3,6 +3,8 @@
 # with, as Web Authentication § 8.2.1 asks of a "packed" attestation's
 # certificate (version 3, a subject of country, organization, the unit
 # `Authenticator Attestation` and a common name, no certificate authority).
+# And the SAML identity provider's signing certificate: self-signed, as an
+# identity provider's metadata gives one, its key for signatures alone.
 #
 # `x509` reads certificates and does not write one (its ledger holds the
 # writing as `pending`), so this module writes the two it needs: each
@@ -67,6 +69,20 @@ function make_attestation(root: Made, issuer: Name, name: Name) -> Made?
     der = signed(serial: 2, issuer: issuer, subject: name, subject_key: key, issuer_key: root.key, extensions: [basic, usage])?
     return ok(Made(der: der, key: key))
 
+# A self-signed certificate of `name` that is no certificate authority, its
+# key for signatures alone: what a SAML identity provider signs its
+# responses with, its trust the configuration's rather than a chain's.
+#
+# - `name`: its subject, which is its issuer.
+#
+# Fails as `jose.generate_key` and the signature fail.
+function make_signer(name: Name) -> Made?
+    key = jose.generate_key(.p256)?
+    basic = extension(oid: "2.5.29.19", critical: true, value: .sequence(items: []))?
+    usage = extension(oid: "2.5.29.15", critical: true, value: .bit_string(v: asn1.BitString(bytes: [0x80], bit_len: 1)))?
+    der = signed(serial: 3, issuer: name, subject: name, subject_key: key, issuer_key: key, extensions: [basic, usage])?
+    return ok(Made(der: der, key: key))
+
 # The certificate of `subject_key` for `subject`, by `issuer`, signed by
 # `issuer_key`.
 #
@@ -81,12 +97,23 @@ function signed(serial: i64, issuer: Name, subject: Name, subject_key: jose.Key,
     spki = asn1.decode_der(jose.encode_public_der(subject_key)?)?
     validity: asn1.Value = .sequence(items: [.utc_time(v: at(2026)), .utc_time(v: at(2036))])
     tbs: asn1.Value = .sequence(
-        items: [asn1.tagged(.integer(v: 2), number: 0), .integer(v: serial), algorithm, name_of(issuer), validity, name_of(subject), spki, asn1.tagged(.sequence(items: extensions), number: 3)]
+        items: [
+            asn1.tagged(.integer(v: 2), number: 0)
+            .integer(v: serial)
+            algorithm
+            name_of(issuer)
+            validity
+            name_of(subject)
+            spki
+            asn1.tagged(.sequence(items: extensions), number: 3)
+        ]
     )
     tbs_der = asn1.encode_der(tbs)?
     signature = sign(issuer_key, message: tbs_der)?
     return asn1.encode_der(
-        .sequence(items: [tbs, algorithm, .bit_string(v: asn1.BitString(bytes: signature, bit_len: signature.len() * 8))])
+        .sequence(
+            items: [tbs, algorithm, .bit_string(v: asn1.BitString(bytes: signature, bit_len: signature.len() * 8))]
+        )
     )
 
 # The first moment of the year `year`, in UTC.

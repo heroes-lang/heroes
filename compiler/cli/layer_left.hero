@@ -1,0 +1,241 @@
+# The members of the platform layer a build left out because their compile
+# failed here, kept beside the archive that build links, told at the link that
+# needs one, and removed with that archive once the build has linked (design.md
+# §4.19, §1.12, §4.17; panel 272's R1, R3 and R5, ratified by the author's
+# reading of 2026-12-11, decision 3245, amending panel 260's R5 and narrowing
+# panel 266's R2 to a link that needs the member).
+#
+# **KEPT WITH THIS BUILD'S ARCHIVE ALONE.** `cli/layer_compiled.hero` leaves a
+# member out and names its archive privately, so the refusals kept here, one
+# file each beside that archive, are this build's own words, never a record
+# another build is served: what the link is told is what clang said in this
+# build, never asked again at the telling (a disk that filled since, or a
+# `clang` that fails otherwise, would tell another cause). Once the build has
+# linked, `release` removes the archive and every record beside it (R5): a
+# refusing build leaves nothing of its refusal behind.
+#
+# **TOLD WHERE THE LINK NEEDS ONE** (R3): a refused link whose missing names
+# include one a header of the layer declares and a left-out member's text
+# names is told by `layer_refused.needed` as the machine's, at exit 2, every
+# member left out named once, and where the archive's own objects refer to a
+# missing name, the members whose recorded needs hold it (defect 2489's
+# record). Only left-out members are asked, so a member that compiled is
+# never blamed; a name the text of a member written in Swift names is a
+# left-out Swift member's alone. Any other refused link goes on to every
+# other reader as it came, panel 260's R4 reader of a name no member of this
+# target defines among them, which is true there: no member left out names
+# that name.
+
+use cli/frozen
+use cli/layer_bound
+use cli/layer_link
+use cli/layer_refused
+use cli/link
+use cli/link_report
+use cli/process
+use cli/publish
+use cli/runtime_key
+use cli/served
+use cli/strings
+use cli/supplied_kept
+use cli/supplied_names
+use cli/swift_runtime
+use cli/toolchain
+use emit/c_words
+use module/reading
+
+# Where the `index`th member `archive` left out is kept.
+function kept_path(archive: str, index: i64) -> str
+    return archive + ".left-" + index.to_str() + ".txt"
+
+# The record that `archive` left members out, how many, and whether every
+# member of the layer was among them.
+function count_path(archive: str) -> str
+    return archive + ".left.txt"
+
+# Each of `left` kept beside `archive`, never under a key: the archive that
+# left one out is this build's alone. `whole` where no member compiled.
+function write(archive: str, left: [str], whole: bool) -> ()?
+    if left.len() == 0
+        return ok()
+    at: i64 @= 0
+
+    while at < left.len()
+        publish.write_whole(path: kept_path(archive, index: at), text: left[at], keyed: false)?
+        at @ at + 1
+
+    said = if whole
+        " every"
+    else
+        " some"
+    publish.write_whole(path: count_path(archive), text: left.len().to_str() + said + "\n", keyed: false)?
+    return ok()
+
+# The refusals kept beside `archive`, in the order they were left out; none
+# where it left none out.
+function read(archive: str) -> [str]
+    out: [str] @= []
+
+    if archive == "" || !process.path_exists(count_path(archive))
+        return out
+    at: i64 @= 0
+
+    while process.path_exists(kept_path(archive, index: at))
+        text = reading.text_of(kept_path(archive, index: at))
+
+        if text.is_err()
+            return out
+        out @ out.push(text.must())
+        at @ at + 1
+
+    return out
+
+# Whether `archive` left every member of the layer out.
+function left_whole(archive: str) -> bool
+    return strings.holds(text: reading.text_of(count_path(archive)).default(""), needle: " every")
+
+# The archive among `layer`, a link's words for the layer, removed with every
+# record beside it where it left a member out, its seal among them
+# (`served.seal_of`, which `layer_compiled` writes for a private archive too):
+# once the build has linked, a refusing build keeps nothing (panel 272's R5).
+# An archive that left none out is kept, as it was.
+function release(layer: [str])
+    archive = supplied_kept.layer_archive(layer)
+
+    if archive == "" || !process.path_exists(count_path(archive))
+        return
+    count = read(archive).len()
+
+    for at in range(from: 0, to: count)
+        publish.discard(kept_path(archive, index: at))
+
+    publish.discard(supplied_kept.layer_needs_path(archive))
+    publish.discard(swift_runtime.kept_at(archive))
+    publish.discard(archive)
+    publish.discard(served.seal_of(archive))
+    publish.discard(count_path(archive))
+
+# `linked`, a link over `layer`'s archive, as it went; where the linker
+# refused it for a name a header of the layer declares that a member this
+# build left out names, the members left out told as the machine's, the
+# build's one error, opening with `lead` (`layer_refused.needed`).
+function told_at_link(linked: str?, lead: str, t: toolchain.Toolchain, layer: [str]) -> str?
+    message = refused_message(linked)
+
+    if message == ""
+        return linked
+    archive = supplied_kept.layer_archive(layer)
+    left = read(archive)
+
+    if left.len() == 0
+        return linked
+    from = frozen.read_from(overlay: t.frozen, runtime: t.runtime)
+    declared = layer_bound.declared_names(from)
+    swift = swift_named(from)
+    refs = link_report.references(message)
+    each: [layer_refused.Left] @= []
+    names: [str] @= []
+
+    for refusal in left
+        member = layer_refused.member_of(refusal)
+        used = c_words.used(
+            reading.text_of(from + "/" + layer_link.inside(runtime: t.runtime, path: member)).default("")
+        )
+
+        # A name a Swift member names is a left-out Swift member's alone.
+        in_swift = strings.ends_with(text: member, suffix: ".swift")
+        mine: [str] @= []
+
+        for one in refs
+            if !declared[one.symbol].is_err() && used[one.symbol].default(false) && (in_swift || swift[one.symbol].is_err()) && !supplied_names.named_in(mine, name: one.symbol)
+                mine @ mine.push(one.symbol)
+
+        for name in mine
+            if !supplied_names.named_in(names, name: name)
+                names @ names.push(name)
+
+        each @ each.push(layer_refused.Left(carried: refusal, names: mine))
+
+    if names.len() == 0
+        return linked
+    through = needing(archive, refs: refs, names: names)
+    return fail(
+        code: "failed",
+        msg: layer_refused.needed(lead, names: names, through: through, left: each, every: left_whole(archive))
+    )
+
+# The members of `archive` whose recorded needs hold a name of `names` that
+# the linker says the archive's own objects refer to, `` `hero_tls` needs
+# `hero_net_close` `` each, once (defect 2489's record).
+function needing(archive: str, refs: [link_report.Reference], names: [str]) -> [str]
+    out: [str] @= []
+    base = supplied_names.base_of(archive)
+
+    for one in refs
+        if supplied_names.base_of(one.file) != base || !supplied_names.named_in(names, name: one.symbol)
+            continue
+
+        for need in supplied_kept.layer_needs(archive)
+            said = "`" + need.member + "` needs `" + one.symbol + "`"
+
+            if need.name == one.symbol && !supplied_names.named_in(out, name: said)
+                out @ out.push(said)
+
+    return out
+
+# The linker's words where `linked` is a link the linker refused, else "".
+function refused_message(linked: str?) -> str
+    match linked
+        .ok => return ""
+        .err e =>
+            if e.code == link.REFUSED
+                return e.msg
+            return ""
+
+# Every name the text of a member of the layer written in Swift names, read
+# as `layer_link.why_unbuilt` reads it to find the member that defines one.
+function swift_named(runtime: str) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for member in runtime_key.swift_members(runtime).default([])
+        # ORDER: none — each word becomes a key of `out`, a map, so the order
+        # they are read in reaches nothing.
+        for word in keys(c_words.used(reading.text_of(member).default("")))
+            out[word] @ true
+
+    return out
+
+## Tests
+
+# Panel 272's R1 and R5: the refusals a build left out are read back in
+# their order beside its archive, `whole` as written, and removed with the
+# archive and every record beside it; an archive that left none out keeps
+# its records.
+test "the members a build left out are kept beside its archive alone, and released with it after the link (panel 272's R1, R5)"
+    dir = "build/selftest-layer-left"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    archive = dir + "/layer-0123.1-1.tmp.a"
+    assert !write_file(path: archive, text: "!<arch>\n").is_err()
+    assert !write_file(path: supplied_kept.layer_needs_path(archive), text: "hero_tls\thero_net_close\n").is_err()
+    assert !write(archive, left: ["clang\ta.c\t-O0\none", "clang\tb.c\t-O0\ntwo"], whole: false).is_err()
+    assert read(archive) == ["clang\ta.c\t-O0\none", "clang\tb.c\t-O0\ntwo"]
+    assert !left_whole(archive)
+    refs = [
+        link_report.Reference(symbol: "hero_net_close", file: archive)
+        link_report.Reference(symbol: "x", file: "m.o")
+    ]
+    assert needing(archive, refs: refs, names: ["hero_net_close"]) == ["`hero_tls` needs `hero_net_close`"]
+    assert needing(archive, refs: refs, names: ["x"]).len() == 0
+    release(["-L", dir, archive])
+    assert !process.path_exists(archive) && !process.path_exists(kept_path(archive, index: 0))
+    assert !process.path_exists(count_path(archive)) && !process.path_exists(supplied_kept.layer_needs_path(archive))
+    kept = dir + "/layer-4567.a"
+    assert !write_file(path: kept, text: "!<arch>\n").is_err()
+    assert !write(kept, left: [], whole: false).is_err()
+    assert read(kept).len() == 0
+    release([kept])
+    assert process.path_exists(kept)
+    assert !write(archive, left: ["clang\ta.c\t-O0\none"], whole: true).is_err()
+    assert left_whole(archive) && read("").len() == 0
+    assert !process.remove_tree(dir).is_err()

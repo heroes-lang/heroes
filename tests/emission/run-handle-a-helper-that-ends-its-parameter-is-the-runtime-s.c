@@ -220,7 +220,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 11 "tests/golden/run/handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero"
+#line 14 "tests/golden/run/handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_handleahelperthatendsitsparameteristheruntimes_node_new(int64_t hero_a0) { (void)(node_new)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_handleahelperthatendsitsparameteristheruntimes_node_free(node * hero_a0) { (void)(node_free)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_handleahelperthatendsitsparameteristheruntimes_node_peek(node * hero_a0) { (void)(node_peek)(hero_a0); }
@@ -253,23 +253,31 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_handleahelperthatendsitsparameteristheruntimes_finish(node * *ph0_n);
 void h_handleahelperthatendsitsparameteristheruntimes_main(void);
-
-#line 15 "tests/golden/run/handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero"
-void h_handleahelperthatendsitsparameteristheruntimes_finish(node * *ph0_n) { HERO_NODEBUG node *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_n); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.finish", 16, 5}; { hero_handle_alive_at(t1, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "node_free", ((void *)0), &hero_here); (void)node_free(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_n) == t1) (*ph0_n) = hero_handle_dead(); } } return;
-#line 261 "handleahelperthatendsitsparameteristheruntimes.c"
-}
+void h_handleahelperthatendsitsparameteristheruntimes_end_if(node * *ph0_n, _Bool h1_really);
 
 #line 18 "tests/golden/run/handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero"
+void h_handleahelperthatendsitsparameteristheruntimes_finish(node * *ph0_n) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = true; h_handleahelperthatendsitsparameteristheruntimes_end_if(&(*ph0_n), t1); return;
+#line 262 "handleahelperthatendsitsparameteristheruntimes.c"
+}
+
+#line 21 "tests/golden/run/handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero"
 void h_handleahelperthatendsitsparameteristheruntimes_main(void) { node * h0_a; node * h1_b; HERO_NODEBUG int64_t t1, t3, t7; HERO_NODEBUG node *t2, *t4, *t6, *t8, *t10; HERO_NODEBUG HeroStr t5, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 19, 9}; t2 = node_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t2, "node_free", &hero_here); } h0_a = t2;
-    t3 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 20, 16}; t4 = node_new(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t4, "node_free", &hero_here); } h1_b = t4;
-    t5 = HERO_STR_LIT(hero_str_63c4e8c6); t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 21, 23}; hero_handle_alive_at(t6, "the argument `n` of `node_peek`", &hero_here); t7 = node_peek(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_peek"); } hero_print_str(t5); hero_print_int(t7); hero_print_end();
+    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 22, 9}; t2 = node_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t2, "node_free", &hero_here); } h0_a = t2;
+    t3 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 23, 16}; t4 = node_new(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t4, "node_free", &hero_here); } h1_b = t4;
+    t5 = HERO_STR_LIT(hero_str_63c4e8c6); t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 24, 23}; hero_handle_alive_at(t6, "the argument `n` of `node_peek`", &hero_here); t7 = node_peek(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_peek"); } hero_print_str(t5); hero_print_int(t7); hero_print_end();
     h_handleahelperthatendsitsparameteristheruntimes_finish(&h1_b);
-    t8 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 23, 5}; { hero_handle_alive_at(t8, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "node_free", ((void *)0), &hero_here); (void)node_free(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t8, hero_life_0_0) && h1_b == t8) h1_b = hero_handle_dead(); } }
+    t8 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 26, 5}; { hero_handle_alive_at(t8, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "node_free", ((void *)0), &hero_here); (void)node_free(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t8, hero_life_0_0) && h1_b == t8) h1_b = hero_handle_dead(); } }
     t9 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t9); hero_print_end();
-    t10 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 25, 5}; { hero_handle_alive_at(t10, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t10, "node_free", ((void *)0), &hero_here); (void)node_free(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t10, hero_life_0_0) && h0_a == t10) h0_a = hero_handle_dead(); } } return;
-#line 273 "handleahelperthatendsitsparameteristheruntimes.c"
+    t10 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.main", 28, 5}; { hero_handle_alive_at(t10, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t10, "node_free", ((void *)0), &hero_here); (void)node_free(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t10, hero_life_0_0) && h0_a == t10) h0_a = hero_handle_dead(); } } return;
+#line 274 "handleahelperthatendsitsparameteristheruntimes.c"
+}
+
+#line 34 "tests/golden/run/handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero"
+void h_handleahelperthatendsitsparameteristheruntimes_end_if(node * *ph0_n, _Bool h1_really) { HERO_NODEBUG _Bool t1; HERO_NODEBUG node *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h1_really; if (t1) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t2 = (*ph0_n); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-helper-that-ends-its-parameter-is-the-runtime-s.hero", "handle-a-helper-that-ends-its-parameter-is-the-runtime-s.end_if", 36, 9}; { hero_handle_alive_at(t2, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "node_free", ((void *)0), &hero_here); (void)node_free(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t2, hero_life_0_0) && (*ph0_n) == t2) (*ph0_n) = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 281 "handleahelperthatendsitsparameteristheruntimes.c"
 }
 HERO_TU_LOCAL _Bool h_handleahelperthatendsitsparameteristheruntimes_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

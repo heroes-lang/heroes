@@ -35,12 +35,15 @@
 use token
 
 # One ended place, and the call that ended it: the diagnostic names both, and
-# `shown` is the argument as the program wrote it at that call.
+# `shown` is the argument as the program wrote it at that call. `by_mark` is
+# an end through a Heroes function's `consumes` mark (panel 271's R1), which
+# the refusal tells without the note about helpers the runtime stops.
 record Dead
     path: [str]
     shown: str
     callee: str
     at: token.Span
+    by_mark: bool
 
 # One local's places: those ended on every path to here, in the order they
 # were ended, and those a `retains` position or result added a reference to.

@@ -1,101 +1,154 @@
-# The platform layer's members compiled into one archive, cold (design.md
-# §4.19, §1.11, §1.12; panel 234's R6, panel 266's R2). Split out of
-# `cli/layer.hero`, which keys, serves and publishes the archive this makes,
-# along the seam between the archive's key and its members' compiles, when
-# defect 3242 took that file past its ceiling.
+# The platform layer's members compiled for one archive, and the members a
+# build leaves out because their compile failed here (design.md §4.19, §1.11,
+# §1.12; panel 234's R6; panel 272's R1 and R5, ratified by the author's
+# reading of 2026-12-11, decision 3245). Split out of `cli/layer.hero`, which
+# keys, serves and publishes the archive this makes, along the seam between the
+# archive's key and its members' compiles, when defect 3242 took that file past
+# its ceiling.
+#
+# **EACH MEMBER SERVED FROM ITS OWN KEY OR COMPILED** (panel 260's route (g),
+# `cli/layer_member.hero`): a machine that refuses one member pays that
+# member's compile at every build and no other's.
+#
+# **A MEMBER WHOSE COMPILE FAILS HERE IS LEFT OUT OF THIS BUILD'S ARCHIVE**,
+# and of no other's (R1): its failure, the member, the level and the
+# compiler's words as `cli/layer_refused.hero` carries them, is kept beside
+# the archive this build links (`cli/layer_left.hero`), and a link that needs
+# a name of it is told that failure at exit 2 as the machine's; a program
+# whose link needs none of it builds and runs. **An archive that left a member
+# out is never published under a key** (`held` is false, a private name), so
+# nothing a failure made outlives the build that made it: a header changed
+# between the reach and the compile, a disk that filled, a `clang` that died
+# for a reason no key holds, each is asked again by the next build. Where no
+# member compiles, the archive holds one object defining nothing a program
+# names (`NONE`), so the link and the telling stand as they do for one member
+# left out, *no member of the layer compiles here* among the words.
 #
 # **A member reads the C library's headers from the C library's folders
-# alone** (defect 3242; panel 272's R8, ratified, decision 3245): what each
-# member's own compile read, its `-MD` rows, is asked as the listing before
-# any compile was (`cli/shadowed_members.hero`), so a folder the environment
-# names stops the build whole even where that listing could not be made.
+# alone** (defect 3242; panel 272's R8): what each member's own compile read
+# is asked as the listing before any compile was (`cli/layer_member.hero`),
+# which stops the build whole, never a member left out.
 
 use cli/archiver
 use cli/deps
-use cli/layer_refused
+use cli/layer_left
+use cli/layer_member
 use cli/layer_swift
 use cli/process
 use cli/publish
 use cli/served
-use cli/shadowed_members
 use cli/stood
 use cli/strings
 use cli/supplied_kept
 use cli/swift_runtime
 use cli/toolchain
 
+# The one object an archive no member compiled for holds: a name of the
+# runtime's own form that no header declares and no program names.
+constant NONE: str
+    "hero_layer_none"
+
 # What a cold archive came to: where it was published, the record naming it,
-# and the C members' rows, which the reach covers (`cli/layer_swift.hero`).
+# the C members' rows, which the reach covers (`cli/layer_swift.hero`), and
+# the members it left out, each failure as `cli/layer_refused.hero` carries
+# it.
 record Archived
     path: str
     listing: str
     covered: str
     held: bool
+    left: [str]
 
-# Every member compiled into `folder` under its own name, the archive written
-# there, sealed and published beside `stem`; the folder is the caller's to
-# remove. A member clang refuses stops the archive, its refusal carried up as
-# the member's (`cli/layer_refused.hero`, panel 266's R2).
-function compiled(t: toolchain.Toolchain, reach: str, members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
+# Every member served or compiled into `folder` under its own name, `rules`
+# each member's rule of the one `-M` where it names one per member, the
+# archive written there, sealed and published beside `stem`; the folder is
+# the caller's to remove. A member whose compile fails is left out (above);
+# an archive leaving one out is this build's alone.
+function compiled(t: toolchain.Toolchain, reach: str, rules: [str], members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
     process.mkdir_all(folder)?
     since = stood.now()
+
+    said = if sanitize
+        level + " --sanitize"
+    else
+        level
     objects: [str] @= []
     rows: [str] @= []
     needs: [str] @= []
+    left: [str] @= []
 
-    for member in members
-        name = base_of(member)
-        object = folder + "/" + name + ".o"
-        depfile = folder + "/" + name + ".d"
-        line: [str] @= strings.with_all(list: ["clang"], more: words)
-        line @ strings.with_all(
-            list: line,
-            more: ["-c", "-MD", "-MT", "dep", "-MF", depfile, member, "-I", t.runtime, "-o", object]
+    for at in range(from: 0, to: members.len())
+        rule: str? @= fail(code: "none", msg: "no rule")
+
+        if rules.len() == members.len()
+            rule @ ok(rules[at])
+        got = layer_member.object(
+            t,
+            member: members[at],
+            name: base_of(members[at]),
+            rule: rule,
+            words: words,
+            said: said,
+            level: level,
+            sanitize: sanitize,
+            folder: folder,
+            @memo
         )
-        line @ strings.with_all(list: line, more: toolchain.object_words(t, named: stem + "-" + name + ".o"))
-        layer_refused.of(toolchain.run_clang(line: line, what: "compiling the platform layer's " + name, err_path: folder + "/" + name + ".err.txt"), member: member, by: "clang")?
-        read = deps.rows_of(depfile: depfile, skip: t.runtime + "/", @memo)
 
-        if read.is_err()
-            return fail(code: "failed", msg: "cannot record what the platform layer's " + name + " read")
-        shadowed_members.stopped(t, members: [member], rows: [read.must()])?
-        rows @ rows.push(read.must())
-        objects @ objects.push(object)
-
-        # What the member needs from outside it, asked while its object
-        # stands, so the names it calls are judged as the runtime's are
-        # (defect 2489, `cli/supplied.hero`).
-        for name_needed in supplied_kept.alone_needs(t, object: object, what: "asking which names the platform layer's " + name + " needs")
-            needs @ needs.push(name + "\t" + name_needed)
+        if layer_member.refusal(got) != ""
+            left @ left.push(layer_member.refusal(got))
+            continue
+        one = got?
+        rows @ rows.push(one.rows)
+        objects @ objects.push(one.object)
+        needs @ strings.with_all(list: needs, more: one.needs)
 
     # The members in Swift the program reaches, on an Apple target: archived,
     # asked, vouched for by the record as a C member is, and kept out of what
-    # the reach covers.
+    # the reach covers; one `swiftc` refuses is left out as a C member is.
     covered = rows.join("\n")
     in_swift = layer_swift.compiled(t, named: swift, stem: stem, folder: folder, level: level, sanitize: sanitize, @memo)?
     objects @ strings.with_all(list: objects, more: in_swift.objects)
     rows @ strings.with_all(list: rows, more: in_swift.rows)
     needs @ strings.with_all(list: needs, more: in_swift.needs)
+    left @ strings.with_all(list: left, more: in_swift.left)
+    every = objects.len() == 0
 
+    if every
+        objects @ objects.push(none_object(words: words, folder: folder)?)
     staged = folder + "/layer" + suffix
     archiver.archived(t, staged: staged, objects: objects, err_path: folder + "/archiver.err.txt")?
     listing = deps.pointer_text(rows.join("\n"))
 
-    # Named by its record's digest only where every file its key and its rows
-    # name stood still (`cli/stood.hero`, defect 3129); else by a private name
-    # outside `folder`, its suffix kept for the linker, for this build alone.
-    held = stood.held(rows.join("\n"), since: since, memo: memo) && stood.held(reach, since: since, memo: memo)
+    # Named by its record's digest only where it left no member out and every
+    # file its key and its rows name stood still (`cli/stood.hero`, defect
+    # 3129); else by a private name outside `folder`, its suffix kept for the
+    # linker, for this build alone.
+    held = left.len() == 0 && stood.held(rows.join("\n"), since: since, memo: memo) && stood.held(reach, since: since, memo: memo)
     path: str @= publish.private_name(stem) + suffix
 
     if held
         path @ stem + "-" + listing.slice(from: 0, to: 16) + suffix
     served.seal(staged: staged, object: path)?
 
-    # The records first: an archive that stands has its members' needs and its link words.
+    # The records first: an archive that stands has its members' needs, its
+    # link words and the members it left out.
     publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: held)?
     swift_runtime.keep(path, words: in_swift.search, keyed: held)?
+    layer_left.write(archive: path, left: left, whole: every)?
     publish.publish(staged: staged, path: path, keyed: held)?
-    return ok(Archived(path: path, listing: listing, covered: covered, held: held))
+    return ok(Archived(path: path, listing: listing, covered: covered, held: held, left: left))
+
+# The object an archive no member compiled for holds, `NONE` its one name,
+# compiled in `folder` under the members' words: a clang that cannot compile
+# it is the build's failure, as an archiver that cannot archive is.
+function none_object(words: [str], folder: str) -> str?
+    source = folder + "/" + NONE + ".c"
+    object = folder + "/" + NONE + ".o"
+    write_file(path: source, text: "extern int " + NONE + ";\nint " + NONE + " = 0;\n")?
+    line = strings.with_all(list: strings.with_all(list: ["clang"], more: words), more: ["-c", source, "-o", object])
+    toolchain.run_clang(line: line, what: "compiling the platform layer's empty archive", err_path: folder + "/" + NONE + ".err.txt")?
+    return ok(object)
 
 # A member's name without its folder or `.c`: `hero_net`.
 function base_of(member: str) -> str

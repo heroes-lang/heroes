@@ -13,7 +13,15 @@ function value(s: Slot) -> i64
     return slot_value(s: s)
 
 function close(@s: Slot)
-    slot_close(s)
+    end_if(@s, really: true)
 
 function read_via(s: Slot) -> i64
     return value(s: s)
+
+# Ends `s` only where `really` holds, so no path of `close` is sure to end it
+# and its signature carries no `consumes`: the read after the call is the
+# run's to stop (panel 271's R1 refuses a helper that ends its `@` parameter
+# on every path unmarked, and a read after a marked one).
+function end_if(@s: Slot, really: bool)
+    if really
+        slot_close(s)

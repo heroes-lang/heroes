@@ -300,10 +300,18 @@ function fresh_rows(rows: str, @memo: {str: str}) -> bool
 
     return true
 
+# The lines of `text`, cut at each line end, the last one whatever follows the
+# last line end: `"a\n"` is `a` and an empty last line, and an empty `text`
+# is no line at all, so a record that holds nothing reads as nothing (a
+# platform layer member that needs nothing keeps an empty record of its needs,
+# served from its own key into its archive's, defect 2489's record).
 function lines(text: str) -> [str]
     out: [str] @= []
     start: i64 @= 0
     index: i64 @= 0
+
+    if text.len() == 0
+        return out
 
     while index < text.len()
         if text[index] == 10
@@ -504,3 +512,13 @@ test "text splits into lines, the last one without a newline"
     got = lines("a\nbb\nccc")
     assert got.len() == 3
     assert got[1] == "bb"
+
+# An empty text is no line, and every other keeps the line after its last line
+# end, an empty one included (feature 3094's gate).
+test "an empty text is no line, and a text ending a line keeps the empty one after it"
+    none: [str] = []
+    assert lines("") == none
+    assert lines("\n") == ["", ""]
+    assert lines("a") == ["a"]
+    assert lines("a\n") == ["a", ""]
+    assert lines("a\n\nb") == ["a", "", "b"]

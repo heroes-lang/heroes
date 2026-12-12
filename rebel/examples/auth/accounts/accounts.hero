@@ -1,8 +1,9 @@
 # The accounts: every person who can log in, with what proves them (a
 # password's hash, a TOTP secret, passkeys) and where they came from (signed
-# up here, or imported from the directory). A `Directory` keeps them by id
-# and indexes them by user name and by e-mail address, both compared as
-# written lower case, so two accounts never share either.
+# up here, imported from the directory, or made at a first login through the
+# SAML identity provider). A `Directory` keeps them by id and indexes them by
+# user name and by e-mail address, both compared as written lower case, so
+# two accounts never share either.
 
 use <rebel>/strings
 
@@ -44,10 +45,14 @@ record User
     # Its password's Argon2id hash as a PHC string; "" for an account that
     # has none here (one the directory proves, or passkeys alone).
     password_hash: str
-    # "local" for an account made here, "ldap" for one the import made.
+    # "local" for an account made here, "ldap" for one the import made,
+    # "saml" for one a first login through the SAML identity provider made.
     source: str
     # The distinguished name of its directory entry; "" for a local account.
     ldap_dn: str
+    # The SAML identity provider's entity and the persistent `NameID` it
+    # gives the person, a space between; "" for an account of another source.
+    saml_subject: str
     # Its TOTP key; empty where none is enrolled.
     totp_key: [u8]
     # Whether a code proved the enrolment, so that the key now guards login.
@@ -99,6 +104,7 @@ function new_user(id: str, username: str, email: str, created: i64) -> User
         password_hash: "",
         source: "local",
         ldap_dn: "",
+        saml_subject: "",
         totp_key: [],
         totp_confirmed: false,
         totp_last_step: 0,
@@ -199,6 +205,23 @@ function all_users(d: Directory) -> [User]
         out @ out.push(d.users[id].must())
 
     return out
+
+# The account a SAML identity provider names `subject`, its entity and the
+# persistent `NameID` a space apart.
+#
+# - `d`: the directory.
+# - `subject`: what `User.saml_subject` holds.
+#
+# Fails `not_found` where none has it, the empty subject included.
+function by_saml_subject(d: Directory, subject: str) -> User?
+    if subject != ""
+        for id in keys(d.users)
+            u = d.users[id].must()
+
+            if u.saml_subject == subject
+                return ok(u)
+
+    return fail(code: NOT_FOUND, msg: "no account was made by that identity provider's name")
 
 # The account `credential_id` is a passkey of, and that passkey's place in
 # its list.

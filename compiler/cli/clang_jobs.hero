@@ -210,18 +210,24 @@ test "every word a module hands clang is on the line the edits are asked of (def
     witness = "compiler/cli/static_ask.hero"
     assert !clang_reach.runs_clang(codes[witness].must()) && !read[witness].is_err()
 
-# `swiftc`'s line and `xcrun`'s `--find`, which `cli/layer_swift.hero` writes
-# for the layer's members in Swift, and the two suffixes of the files it
-# writes there, `-swift.h` and `-check.c`: another program's words, passed
-# over in that module alone, so a module handing clang `-O` or `-g` is still
-# named. Neither swiftc's driver nor its Clang importer applies
-# `CCC_OVERRIDE_OPTIONS`, measured 2026-11-24 with Apple Swift 6.4.2:
+# `swiftc`'s line and `xcrun`'s `--find`, which `cli/layer_swift.hero` and
+# `cli/layer_swift_run.hero` write for the layer's members in Swift, and the
+# two suffixes of the files they write there, `-swift.h` and `-check.c`:
+# another program's words, passed over in those two modules alone, so a
+# module handing clang `-O` or `-g` is still named. The second was split out
+# of the first by panel 272's R1 and R5, and took `xcrun --find` and the
+# `-check.c` unit with it. Neither swiftc's driver nor its Clang importer
+# applies `CCC_OVERRIDE_OPTIONS`, measured 2026-11-24 with Apple Swift 6.4.2:
 # `+-fheroes-no-such-flag` made `clang -fsyntax-only` exit 1 and left `xcrun
 # swiftc -emit-object` of a member importing Foundation, its module cache
 # fresh, at exit 0, and `x-parse-as-library` deleted nothing from its line.
-# The job that module hands clang, `held`'s, writes listed words alone.
-constant SWIFT_MODULE: str
-    "compiler/cli/layer_swift.hero"
+# The job `layer_swift_run.hero` hands clang, `held`'s, writes listed words
+# alone.
+constant SWIFT_MODULES: [str]
+    [
+        "compiler/cli/layer_swift.hero"
+        "compiler/cli/layer_swift_run.hero"
+    ]
 
 constant SWIFT_WORDS: [str]
     [
@@ -245,15 +251,23 @@ constant SWIFT_WORDS: [str]
     ]
 
 # Whether `word`, written in the module at `path` whose code is `code`, is
-# one of `swiftc`'s there: in that module, and in the one whose code holds
-# the list itself, this one, which defect 3204's walk reads since it hands
-# `clang_floor.identity` its words.
+# one of `swiftc`'s there: in those two modules, and in the one whose code
+# holds the list itself, this one, which defect 3204's walk reads since it
+# hands `clang_floor.identity` its words.
 function swift_word(path: str, code: str, word: str) -> bool
-    if path != SWIFT_MODULE && !strings.holds(text: code, needle: "constant SWIFT_WORDS: [str]")
+    if !swift_module(path) && !strings.holds(text: code, needle: "constant SWIFT_WORDS: [str]")
         return false
 
     for one in SWIFT_WORDS
         if one == word
+            return true
+
+    return false
+
+# Whether `path` is one of the two modules that write `swiftc`'s words.
+function swift_module(path: str) -> bool
+    for one in SWIFT_MODULES
+        if one == path
             return true
 
     return false

@@ -11,6 +11,7 @@
 # the class --version occupies: zero input, constant output, exit 0.
 
 use cli/archiver
+use cli/cache_folder
 use cli/clang_floor
 use cli/doctor_arch
 use cli/doctor_asks
@@ -51,8 +52,11 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
     placed = placed_files.cache_refused(build_dir)
     scratch: str? @= ok(build_dir)
 
+    # The cache made, with its `.gitignore`, before a probe writes in it (defect 3274).
     if placed.len() > 0
         scratch @ aside
+    else
+        _ = cache_folder.made(build_dir).is_err()
     clang = doctor_asks.capture(program: "clang", words: ["clang", "--version"], scratch: scratch)
     out @ out.push(
         Check(
@@ -100,7 +104,7 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
     if placed.len() > 0
         out @ out.push(Check(name: "build cache", ok: false, detail: placed))
         return out
-    made = process.mkdir_all(build_dir)
+    made = cache_folder.made(build_dir)
     cache_ok: bool @= false
 
     if !made.is_err()

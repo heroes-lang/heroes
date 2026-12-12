@@ -177,11 +177,19 @@ function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, librar
     return words.push("-g0")
 
 # `link`'s question, asked in `dir`, which it makes: `words` and a program of
-# nothing linked.
+# nothing linked. The line's words go in a file there, as the real link's do
+# (`response_file.carried`, defect 583), so every run that asks it, `-###`
+# (`root_named.asked`), each length (`room_link.links`) and each variable
+# taken out (`accepted`), is a few words: a program's every library folder
+# and library on the line stopped the compiler past the runtime's 4,096
+# words (defect 3269).
 function link_in(t: toolchain.Toolchain, s: source.Source, values: {str: str}, words: [str], dir: str) -> str?
     process.mkdir_all(dir)?
     write_file(path: dir + "/nothing.c", text: "int main(void) { return 0; }\n")?
-    line = strings.with_all(list: words, more: [dir + "/nothing.c", "-o", dir + "/nothing" + process.exe_suffix()])
+    line = response_file.carried(
+        line: strings.with_all(list: words, more: [dir + "/nothing.c", "-o", dir + "/nothing" + process.exe_suffix()]),
+        dir: dir
+    )
     by = root_named.naming(values, line: line, link: true, path: dir + "/jobs.txt")?
     opening = "cannot link `" + s.name + "` on this system: the linker reads the platform's own libraries, the C library's among them, "
 
@@ -461,6 +469,54 @@ test "a --sysroot the environment writes where the linker finds no C library or 
         names: none
     ).is_err()
     assert link(t, s, values: {}, under: under, library: none, names: none).is_err()
+    assert !process.remove_tree(base).is_err()
+
+# **The link's question is asked through a file, however many words its
+# line holds** (defect 3269): a program searching 2,500 library folders,
+# 5,000 words, is told what one folder's is, an edit's empty folder and the
+# SDK past the room alike, where the runtime stopped the compiler at the
+# 4,097th word of the `-###` that names the folder, of each length the
+# linker is given and of each variable taken out.
+test "the link's SDK is asked through a file whatever the line's length (defect 3269)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-sysroot-refused").must()
+    sdk = room_sysroot.of_answer(t.asked_answer)
+
+    if process.exe_suffix() == ".exe" || sdk.len() == 0
+        return
+    base = "build/selftest-sysroot-words"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/empty").is_err()
+    assert !process.mkdir_all(base + "/lib").is_err()
+    assert !write_file(path: base + "/main.hero", text: "function main()\n    print(1)\n").is_err()
+    s = input.read_compilation(path: base + "/main.hero", library: library_source.text()).must()
+    none: [str] = []
+    under = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        frozen: [],
+        source_dir: ""
+    )
+    crowded: [str] @= []
+
+    for _ in range(from: 0, to: 2500)
+        crowded @ crowded.push(base + "/lib")
+
+    assert linked_words(t, under: under, library: crowded, names: none).len() > 5000
+    long = room_sysroot.spelling(resolved: files.resolved(sdk).must(), length: path_room.limit(folder: false) - 10)
+    asked = [
+        {"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": "+--sysroot=" + base + "/empty"}
+        {"CCC_OVERRIDE_OPTIONS": "s/^-std=gnu11$/--sysroot=" + long + "/"}
+    ]
+
+    for values in asked
+        few = link(t, s, values: values, under: under, library: [base + "/lib"], names: none).must()
+        many = link(t, s, values: values, under: under, library: crowded, names: none).must()
+        assert strings.starts_with(text: few, prefix: "cannot link `" + s.name + "` on this system: ")
+        assert many == few
+
     assert !process.remove_tree(base).is_err()
 
 # **A folder past the room for any name is told by its length and the limit,

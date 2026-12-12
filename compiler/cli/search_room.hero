@@ -68,6 +68,7 @@ use cli/input
 use cli/package_units
 use cli/path_room
 use cli/process
+use cli/response_file
 use cli/room_environment
 use cli/room_listing
 use cli/room_measure
@@ -308,17 +309,16 @@ function with_answer(t: toolchain.Toolchain, answer: str) -> toolchain.Toolchain
     return out
 
 # Whether clang preprocesses each of `units` under `c`'s words with
-# `SDKROOT` naming `sdk`.
-function read_under(c: compiling.Compiling, units: [str], sdk: str) -> bool
+# `SDKROOT` naming `sdk`, the words in a file under `base` as every probe's
+# are (`response_file.carried`, defect 3269).
+function read_under(c: compiling.Compiling, units: [str], sdk: str, base: str) -> bool
     read: bool @= true
+    line = response_file.carried(line: strings.with_all(list: ["clang"], more: compiling.probe_words(c)), dir: base)
 
     for unit in units
         ran = process.run_given(
-            program: "clang",
-            words: strings.with_all(
-                list: strings.with_all(list: ["clang"], more: compiling.probe_words(c)),
-                more: ["-E", unit]
-            ),
+            program: line[0],
+            words: strings.with_all(list: line, more: ["-E", unit]),
             out: process.discard(),
             err: process.discard(),
             given: [process.Variable(name: room_sysroot.SDKROOT, value: sdk)]
@@ -664,9 +664,10 @@ test "an SDK whose folder leaves clang no room for the runtime's names is told b
     assert read_under(
         alone,
         units: [t.runtime + "/runtime.c", opening],
-        sdk: room_sysroot.spelling(resolved: place, length: most)
+        sdk: room_sysroot.spelling(resolved: place, length: most),
+        base: base
     )
-    assert !read_under(alone, units: [t.runtime + "/runtime.c", opening], sdk: room_sysroot.spelling(resolved: place, length: most + 1))
+    assert !read_under(alone, units: [t.runtime + "/runtime.c", opening], sdk: room_sysroot.spelling(resolved: place, length: most + 1), base: base)
 
     # The names the runtime and the layer's members open under the SDK, each
     # within one name's most.
@@ -721,9 +722,9 @@ test "a framework's header the SDK leaves no room for is told though clang says 
     assert told(moved, under: alone, groups: groups, s) == [sdk_head(s, folder: long, by: nobody) + ", " + said(folder: long, most: most)]
     opening = base + "/opening.c"
     assert !write_file(path: opening, text: shadowed_tree.text(groups)).is_err()
-    assert read_under(alone, units: [opening], sdk: room_sysroot.spelling(resolved: place, length: most))
+    assert read_under(alone, units: [opening], sdk: room_sysroot.spelling(resolved: place, length: most), base: base)
     past = room_sysroot.spelling(resolved: place, length: most + 1)
-    assert !read_under(alone, units: [opening], sdk: past)
+    assert !read_under(alone, units: [opening], sdk: past, base: base)
     loose = room_listing.listing(
         base: base,
         c: alone,
@@ -732,4 +733,35 @@ test "a framework's header the SDK leaves no room for is told though clang says 
         strict: false
     )
     assert !loose.is_err()
+    assert !process.remove_tree(base).is_err()
+
+# **The search's words reach clang in a file** (defect 3269): the runtime
+# preprocessed under 2,500 `--include` folders, 5,000 words more, reads as
+# under one, where the runtime stopped the compiler at the 4,097th word; a
+# unit clang refuses is still not read.
+test "the runtime is preprocessed under more search words than a line holds, through a file (defect 3269)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    base = "build/selftest-room-words"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/inc").is_err()
+    none: [str] = []
+    crowded: [str] @= []
+
+    for _ in range(from: 0, to: 2500)
+        crowded @ crowded.push(base + "/inc")
+
+    for search in [[base + "/inc"], crowded]
+        c = compiling.Compiling(
+            level: "-O0",
+            sanitize: false,
+            search_include: search,
+            pkgconfig_flags: none,
+            runtime: t.runtime,
+            frozen: [],
+            source_dir: ""
+        )
+        assert read_under(c, units: [t.runtime + "/runtime.c"], sdk: "", base: base)
+        assert !read_under(c, units: [base + "/absent.c"], sdk: "", base: base)
+
+    assert compiling.probe_words(compiling.Compiling(level: "-O0", sanitize: false, search_include: crowded, pkgconfig_flags: none, runtime: t.runtime, frozen: [], source_dir: "")).len() > 5000
     assert !process.remove_tree(base).is_err()

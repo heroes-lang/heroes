@@ -22,8 +22,6 @@
 # (panel 218's R2: it passed in silence).
 
 use cli/flags
-use cli/layer
-use cli/layer_reach
 use cli/link_flags
 use cli/macos_floor
 use cli/os_reason
@@ -35,6 +33,7 @@ use cli/stream_refused
 use cli/strings
 use cli/toolchain
 use cli/unit_names
+use cli/value_layer
 use cli/value_told
 use emit/ffi_lookup
 use emit/probe_cut
@@ -201,14 +200,8 @@ function compiled(dir: str, one: Unit, text: str, level: str) -> str?
 function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i64, level: str, unit: str) -> str?
     runtime = toolchain.runtime_object(t, level: level, sanitize: false)?
 
-    # The members written in Swift the probed unit's headers reach, as a
-    # build's link holds them (`cli/layer_reach.hero`, defect 2625); and the
-    # layer only where the program says `layer`, as its own link does (panel
-    # 260).
-    layer_words: [str] @= []
-
-    if t.layered
-        layer_words @ layer.archive(t, level: level, sanitize: false, swift: layer_reach.reached(t, named: layer_reach.includes(unit))?)?
+    # The platform layer a build's link holds, where the program says `layer` (`cli/value_layer.hero`).
+    layer_words = value_layer.of_probe(t, level: level, unit: unit)?
     binary = publish.private_name(dir + "/probe") + process.exe_suffix()
     driver_c = publish.private_name(dir + "/driver.c")
     line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: false))
@@ -227,8 +220,14 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
     said_by_linker = read_back.words(errors).default("")
     publish.discard(errors)
 
-    if !linked.started || linked.code != 0
+    refused = !linked.started || linked.code != 0
+
+    # A link needing a member of the layer this build left out is the build's failure, the machine's, never a verdict kept (panel 272's R1, R3).
+    left_out = value_layer.linked(t, words: layer_words, refused: refused, linker: said_by_linker)
+
+    if refused
         publish.discard_linked(binary)
+        left_out?
         undefined = value_told.undefined_symbol(said_by_linker, apple: link_flags.apple(t.target))
 
         if undefined.is_err()

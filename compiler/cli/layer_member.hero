@@ -1,0 +1,137 @@
+# One C member of the platform layer, served from its own key or compiled
+# (design.md §4.19, §1.12, §3.1; panel 260's route (g), built by panel 272's R1
+# and R5, ratified by the author's reading of 2026-12-11, decision 3245):
+# `cli/layer_compiled.hero` assembles an archive from these, so a machine that
+# refuses one member pays that member's compile at every build and no other's.
+#
+# **ITS KEY IS ITS OWN**: the fingerprint, the compiler's key (clang's answer
+# for the build's words, the target, its SDK and every folder the environment
+# hands it), the level's words, the runtime's key (the frozen copy every
+# member reads, `cli/frozen.hero`), the member's name and its own rule of the
+# build's one `-M` (`reached_each.rules_each`), the rows of every file outside
+# the runtime its preprocessor opened now. The object's own name in its debug
+# information is that key's (`toolchain.object_words`), so the archive's bytes
+# are a function of its members' keys alone (R5). A member clang refused has
+# no object under any key, so nothing of a refusal is ever served: every build
+# that reaches a refused member compiles it again (R1, the historian's N1).
+#
+# **PUBLISHED AS THE ARCHIVE WAS** (`cli/publish.hero`, `cli/served.hero`,
+# `cli/stood.hero`): the object sealed and renamed into place, the record of
+# its needs (defect 2489) before it and the record of what its compile read
+# last, and only where that compile read nothing its rule did not name and
+# every file stood still from its keying; else it serves this build alone.
+#
+# **ITS READS ARE ASKED AS THE OPENING'S ARE** (defect 3242, panel 272's R8):
+# what its compile read, served or compiled, is held to the C library's
+# folders (`cli/shadowed_members.hero`), which stops the build whole.
+
+use cli/deps
+use cli/digest
+use cli/files
+use cli/layer_refused
+use cli/opening
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/served
+use cli/shadowed_members
+use cli/stood
+use cli/strings
+use cli/supplied_kept
+use cli/toolchain
+
+# A member's object under its own name in the archive's folder, the rows its
+# compile read, and what it needs from outside it, `<name>\t<needed>` each.
+record Member
+    object: str
+    rows: str
+    needs: [str]
+
+# `member`, named `name`, as `<folder>/<name>.o`: served where the record of
+# its key vouches for it, else compiled under `words` and published under that
+# key; `rule` absent, compiled and published under none. A member whose
+# compile failed goes up as `layer_refused.of` carries it, `said` its level,
+# and is kept nowhere.
+function object(t: toolchain.Toolchain, member: str, name: str, rule: str?, words: [str], said: str, level: str, sanitize: bool, folder: str, @memo: {str: str}) -> Member?
+    archived = folder + "/" + name + ".o"
+    stem = t.build + "/layer-m-" + digest.digest(t.fingerprint + "|" + t.compiler_key + "|" + toolchain.build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|layer-member|" + name + "|" + rule.default(""))
+    known = deps.vouched(stem + ".deps.txt", @memo)
+
+    if !rule.is_err() && !known.is_err()
+        kept = stem + "-" + known.must() + ".o"
+
+        if served.serves(kept) && process.path_exists(supplied_kept.layer_needs_path(kept))
+            listed = without_digest(read_back.words(stem + ".deps.txt")?)
+            shadowed_members.stopped(t, members: [member], rows: [listed])?
+            files.second_name(existing: kept, name: archived)?
+            return ok(
+                Member(
+                    object: archived,
+                    rows: listed,
+                    needs: deps.lines(read_back.words(supplied_kept.layer_needs_path(kept))?)
+                )
+            )
+    since = stood.now()
+    depfile = folder + "/" + name + ".d"
+    line: [str] @= strings.with_all(list: ["clang"], more: words)
+    line @ strings.with_all(
+        list: line,
+        more: ["-c", "-MD", "-MT", "dep", "-MF", depfile, member, "-I", t.runtime, "-o", archived]
+    )
+    line @ strings.with_all(list: line, more: toolchain.object_words(t, named: stem + ".o"))
+    layer_refused.of(toolchain.run_clang(line: line, what: "compiling the platform layer's " + name, err_path: folder + "/" + name + ".err.txt"), member: member, by: "clang", level: said)?
+    read = deps.rows_of(depfile: depfile, skip: t.runtime + "/", @memo)
+
+    if read.is_err()
+        return fail(code: "failed", msg: "cannot record what the platform layer's " + name + " read")
+    rows = read.must()
+
+    # What it read, held to the C library's folders, where the listing
+    # before any compile could not be made (defect 3242).
+    shadowed_members.stopped(t, members: [member], rows: [rows])?
+    needs: [str] @= []
+
+    # What the member needs from outside it, asked while its object stands
+    # (defect 2489, `cli/supplied.hero`).
+    for needed in supplied_kept.alone_needs(t, object: archived, what: "asking which names the platform layer's " + name + " needs")
+        needs @ needs.push(name + "\t" + needed)
+
+    if rule.is_err() || !opening.covers(rule, listed: rows) || !stood.held(rows, since: since, memo: memo) || !stood.held(rule.must(), since: since, memo: memo)
+        return ok(Member(object: archived, rows: rows, needs: needs))
+    listing = deps.pointer_text(rows)
+    kept = stem + "-" + listing.slice(from: 0, to: 16) + ".o"
+    staged = publish.private_name(kept)
+    files.second_name(existing: archived, name: staged)?
+    served.seal(staged: staged, object: kept)?
+    publish.write_whole(path: supplied_kept.layer_needs_path(kept), text: needs.join("\n"), keyed: true)?
+    publish.publish(staged: staged, path: kept, keyed: true)?
+    publish.write_whole(path: stem + ".deps.txt", text: listing, keyed: true)?
+    return ok(Member(object: archived, rows: rows, needs: needs))
+
+# The message `got` carries where it is a member's failure
+# (`layer_refused.CODE`), "" for anything else, a member included.
+function refusal(got: Member?) -> str
+    match got
+        .ok => return ""
+        .err e =>
+            if e.code == layer_refused.CODE
+                return e.msg
+            return ""
+
+# A record's rows, its first line, the digest, left out.
+function without_digest(listed: str) -> str
+    cut: i64 @= 0
+
+    while cut < listed.len() && listed[cut] != '\n'
+        cut @ cut + 1
+
+    if cut >= listed.len()
+        return ""
+    return listed.slice(from: cut + 1, to: listed.len())
+
+## Tests
+
+test "a record's rows are read without its digest"
+    assert without_digest("0123456789abcdef\n0a1b /x.h\n0a1c /y.h") == "0a1b /x.h\n0a1c /y.h"
+    assert without_digest("0123456789abcdef") == ""
+    assert without_digest("") == ""

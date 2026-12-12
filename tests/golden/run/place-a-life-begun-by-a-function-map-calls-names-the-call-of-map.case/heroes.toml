@@ -1,0 +1,4 @@
+# The package of panel 271's R2 case, read from the folder `slots` beside it.
+
+[dependencies.slots]
+path = "slots"
