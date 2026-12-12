@@ -80,8 +80,14 @@ jobs:
 
       - name: Install clang and lldb
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang lldb
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb
           clang --version
 
       - name: The program out of panel 263's archive, its digest held to the record
@@ -278,8 +284,14 @@ jobs:
 
       - name: Install clang and its symbolizer
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang llvm
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang llvm
           clang --version
           llvm-symbolizer --version
 
@@ -412,8 +424,14 @@ jobs:
       # `ffi_pkgconfig` and skipped as the `run` form skips it.
       - name: Install clang, its symbolizer and pkg-config
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang llvm pkg-config
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang llvm pkg-config
           llvm-symbolizer --version \
             || { echo '::error::llvm-symbolizer does not answer `--version` after the install, so a report of MemorySanitizer would name no frame'; exit 1; }
 

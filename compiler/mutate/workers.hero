@@ -15,6 +15,7 @@
 # failure it writes the reason beside them and answers 0, and the run stops
 # there, exit 2: a run with a hole is not a run two compilers can compare.
 
+use cli/cache_folder
 use cli/process
 use module/reading
 use mutate/json_fields
@@ -46,8 +47,10 @@ record Job
 function job_path() -> str
     return "build/recovery-" + process.pid().to_str() + ".job"
 
+# Written in the build's cache, made with its `.gitignore` where it is not
+# yet (`cli/cache_folder.hero`, defect 3274).
 function write_job(job: Job) -> ()?
-    process.mkdir_all("build")?
+    cache_folder.made("build")?
 
     if write_file(path: job_path(), text: job.compiler + "\n" + job.plan_dir + "\n" + job.out + "\n").is_err()
         return fail(code: "unwritable", msg: "cannot write " + job_path())

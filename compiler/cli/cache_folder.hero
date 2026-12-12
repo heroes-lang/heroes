@@ -1,0 +1,127 @@
+# The build's cache, `build/` of the folder a command runs in, made with the
+# one file in it no build reads: a `.gitignore` holding `*`, so the cache
+# ignores itself in whatever repository it stands (defect 3274, 2026-12-12).
+#
+# **Until then a cache was untracked work everywhere but at the root.** The
+# repository's own `.gitignore` names `/build` at its root alone, and a
+# `heroes test` of `rebel/examples/reach` left 95 MB of C, objects and
+# binaries in `rebel/examples/reach/build/`, which `git check-ignore` matched
+# to no pattern. A pattern naming every `build/` would hide the example named
+# so, `rebel/examples/build/`, and serves one repository; the file inside the
+# cache serves every repository a program stands in, as `pytest` and `meson`
+# mark their own folders.
+#
+# **Made whole, or not made.** The folder is made under a private name beside
+# where it goes, its `.gitignore` written and flushed (`publish.write_whole`),
+# and only then renamed into place: no other process and no later run sees a
+# cache without its file, and a run killed between the two leaves a private
+# folder holding nothing or the file, of which git shows nothing either way.
+#
+# **A name where anything stands is never written at.** A folder there may be
+# an author's own `build/`, sources and all, which a `*` would hide from `git
+# status`; a cache a compiler before this one made keeps what it has; a link,
+# even to nothing, stays the author's. Every failure, of the private folder,
+# its file or its rename, takes the private folder away and leaves the folder
+# to `process.mkdir_all`, as it was made before, so what cannot be made is
+# told in that function's words: a file standing at the name, a folder that
+# cannot be written.
+#
+# **Every entrance a command makes the cache at asks here first**, read from
+# the production code's `mkdir_all` calls and its literals naming `build`:
+# `build`, `run` and `test` at the first write their toolchain makes there
+# (`frozen.copied`, which `toolchain.toolchain_at` reaches before any other
+# writer), `heroes doctor` before its probes write their answers,
+# `heroes mutate --recovery` and `--cut` before their output folder and job
+# file, and `heroes measure --refresh` before its answers. A writer that
+# makes a folder under the cache after one of them finds the cache made.
+
+use cli/files
+use cli/process
+use cli/publish
+use module/reading
+
+# What the cache's `.gitignore` holds: a line for whoever opens it, and `*`,
+# which matches every name in the folder, the file's own among them.
+constant IGNORED: str
+    "# The build cache of heroes: nothing in this folder is a source.\n*\n"
+
+constant NAME: str
+    ".gitignore"
+
+# **The cache at `build`, made with its `.gitignore` where nothing stands.**
+# ok where a folder stands there afterwards, whoever made it; otherwise
+# `process.mkdir_all`'s failure.
+function made(build: str) -> ()?
+    if files.entry(build) == .absent
+        fresh(build)
+    return process.mkdir_all(build)
+
+# The folder made under a private name, its file written, and renamed to
+# `build`; the private folder taken away where any of the three fails, a
+# folder another process put at `build` meanwhile among them.
+function fresh(build: str)
+    private = publish.private_name(build)
+    file = private + "/" + NAME
+
+    if process.mkdir_all(private).is_err() || publish.write_whole(path: file, text: IGNORED, keyed: false).is_err()
+        _ = process.remove_tree(private).is_err()
+        return
+
+    if process.rename_over(from: private, to: build).is_err()
+        _ = process.remove_tree(private).is_err()
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-cache-folder-3274"
+
+test "a cache made where nothing stands holds its .gitignore of `*`, and no private folder is left beside it (defect 3274)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    program = SCRATCH + "/fresh/program"
+    build = program + "/build"
+    assert !made(build).is_err()
+    assert process.is_directory(build)
+    assert reading.text_of(build + "/" + NAME).must() == IGNORED
+    assert files.every_name_in(program) == ["build"]
+    assert files.every_name_in(build) == [NAME]
+
+    # Asked again, the folder stands and nothing is written: words its
+    # owner put in the file are kept.
+    assert !write_file(path: build + "/" + NAME, text: "mine\n").is_err()
+    assert !made(build).is_err()
+    assert reading.text_of(build + "/" + NAME).must() == "mine\n"
+    _ = process.remove_tree(SCRATCH).is_err()
+
+test "a folder, a file or a link standing at the name is never written at, and a refusal is process.mkdir_all's own (defect 3274)"
+    _ = process.remove_tree(SCRATCH).is_err()
+
+    # An author's own folder, a source in it, gains no file.
+    standing = SCRATCH + "/standing/build"
+    assert !process.mkdir_all(standing).is_err()
+    assert !write_file(path: standing + "/main.hero", text: "function main()\n").is_err()
+    assert !made(standing).is_err()
+    assert files.every_name_in(standing) == ["main.hero"]
+
+    # A file at the name is refused as a folder made there is, and only the
+    # file stands beside it afterwards.
+    beside = SCRATCH + "/file"
+    taken = beside + "/build"
+    assert !process.mkdir_all(beside).is_err()
+    assert !write_file(path: taken, text: "x").is_err()
+    told = made(taken)
+    assert told.is_err()
+    assert publish.message_of(told) == publish.message_of(process.mkdir_all(taken))
+    assert files.every_name_in(beside) == ["build"]
+    assert reading.text_of(taken).must() == "x"
+
+    # A link to nothing stays the link, where a rename would have put the
+    # folder in its place; a system that makes no link has none to keep.
+    linked = SCRATCH + "/link"
+    dangling = linked + "/build"
+    assert !process.mkdir_all(linked).is_err()
+
+    if !files.symbolic_link(target: "nowhere", name: dangling).is_err()
+        assert made(dangling).is_err()
+        assert files.entry(dangling) == .link
+        assert files.every_name_in(linked) == ["build"]
+    _ = process.remove_tree(SCRATCH).is_err()

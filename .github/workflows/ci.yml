@@ -446,7 +446,28 @@ jobs:
       - name: Install clang, pkg-config, and the C libraries the FFI examples bind
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
+          # **Ubuntu's own sources and no others** (defect 3272). The image's
+          # apt reads other repositories beside Ubuntu's archive, Microsoft's
+          # among them (its update's log names both), and an update stops at
+          # exit 100 when any one of them fails: on 2026-12-12 Microsoft's
+          # answered 403 (rebel.yml's run 48873121929, job 150294925916) and
+          # the leg went red before it built anything, though no package
+          # installed in these workflows comes from there. So the update and
+          # the install read one file, `ubuntu.sources`, where the image
+          # writes Ubuntu's archive (actions/runner-images'
+          # `configure-apt-sources.sh`, read that day), and neither
+          # `sources.list` nor the folder beside it, whichever format another
+          # list is written in. A failure of Ubuntu's own archive still stops
+          # the step at exit 100, and `Acquire::Retries` reads three where the
+          # image's `zz-retries` sets one. The test is there because apt
+          # reads no source at all, and exits 0 saying nothing, when that file
+          # is missing. Each reading in `ubuntu:26.04`, 2026-12-12. Every
+          # other `apt-get` of these workflows reads the same sources, by the
+          # same line, and cites this comment.
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
           # raylib is deliberately not installed: `examples/raylib/` is then a
           # live test of the skip rule, which reads the compiler's own
           # `ffi_pkgconfig` diagnostic rather than a list of program names.
@@ -475,7 +496,7 @@ jobs:
           # `tests/runtime/`). Both read in Ubuntu 26.04's archive on
           # 2026-12-11: 2.3.14-1 and 0.21.7-2build1 (`apt-cache policy` in
           # `ubuntu:26.04`, arm64).
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
           # That suite says SKIP where lldb cannot run, which on this leg would
           # be the silent pass above under a new name, so a leg whose lldb does
           # not answer stops here instead.
@@ -949,7 +970,11 @@ jobs:
       - name: Bubblewrap, the sandbox a model's program runs in on Linux
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y bubblewrap
+          # The sources the update of this job read, Ubuntu's own alone:
+          # `ci.yml`'s step "Install clang, pkg-config, and the C libraries
+          # the FFI examples bind" says why (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          sudo apt-get "${ubuntu_only[@]}" install -y bubblewrap
           bwrap --version
           probe() { bwrap --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /bin /bin --dev /dev --proc /proc --unshare-all --die-with-parent /bin/true; }
           if probe; then
@@ -1900,8 +1925,11 @@ jobs:
       # comment, and the two change together.
       - name: Install clang, pkg-config, and the C libraries the FFI examples bind
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
           lldb --version \
             || { echo '::error::lldb does not answer `--version` after the install, so the lldb suite of the net would SKIP on a leg meant to run it'; exit 1; }
 
@@ -2021,7 +2049,14 @@ jobs:
           fi
           refreshes=$(git rev-list --reverse "$BEFORE..HEAD" -- seed/heroes.c)
           if [ -z "$refreshes" ]; then echo "this push brings no refresh of the seed"; exit 0; fi
-          sudo apt-get update && sudo apt-get install -y clang
+          # Ubuntu's own sources alone: the `test` job's step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang
           repo=$PWD
           for c in $refreshes; do
             route=$(git log -1 --format='%(trailers:key=Seed-link,valueonly,separator=%x20)' "$c")
@@ -2116,7 +2151,14 @@ jobs:
           fi
           # bubblewrap is the sandbox the grader runs a program in on Linux
           # (`tests/harness/thesis_sandbox.hero`); without it `dry` refuses to run a case.
-          sudo apt-get update && sudo apt-get install -y clang bubblewrap
+          # Ubuntu's own sources alone: the `test` job's step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang bubblewrap
           # The same question the Linux legs ask, before a program is graded
           # (issue 2162): a sandbox refused its namespaces lifts Ubuntu's
           # AppArmor setting for this job alone, or stops it by name.
