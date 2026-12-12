@@ -150,18 +150,21 @@ jobs:
 
       # The compiler, because the build holds the site's colouring to its lexer
       # (`site/src/lib/lexed.ts`) and refuses to run without one. The tree's own:
-      # clang on the seed, then that compiler on `compiler/`, the stage 2 every
-      # gate judges with (`.claude/rules/verification.md` § The compiler that
-      # judges is a build artifact), since the seed is refreshed only at a red
-      # two-stage build or a release and may lag the lexer `compiler/` holds.
-      # clang is installed by name, as `ci.yml`'s Linux legs install it.
+      # clang on the seed, then the judge every gate judges with
+      # (`.claude/rules/verification.md` § The compiler that judges is a build
+      # artifact), stage 3, as `ci.yml`'s step of that name builds it (defect
+      # 3265), since the seed is refreshed only at a red two-stage build or a
+      # release and may lag the lexer `compiler/` holds. clang is installed
+      # by name, as `ci.yml`'s Linux legs install it.
       - name: The compiler, built from the tree
         working-directory: .
+        shell: bash
         run: |
           sudo apt-get update && sudo apt-get install -y clang
-          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
-          ./heroes build compiler/main.hero -o heroes-next
-          mv heroes-next heroes
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
       # `npm ci`, never `npm install`: it installs exactly the lockfile and

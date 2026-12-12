@@ -6,15 +6,16 @@
 
   <div class="notice">
     <p>
-    <b>Heroes è in beta.</b> I cinque comandi qui sotto compilano <code>heroes {{version}}</code>. Fino alla 1.0.0, se cambia il numero di mezzo potresti dover aggiornare il tuo programma. Se cambia solo l&rsquo;ultimo numero, le regole del linguaggio restano le stesse.
+    <b>Heroes è in beta.</b> I sei comandi qui sotto compilano <code>heroes {{version}}</code>. Fino alla 1.0.0, se cambia il numero di mezzo potresti dover aggiornare il tuo programma. Se cambia solo l&rsquo;ultimo numero, le regole del linguaggio restano le stesse.
   </p>
   </div>
 
-  <h2>Cinque comandi</h2>
+  <h2>Sei comandi</h2>
   <pre><code>$ git clone https://github.com/heroes-lang/heroes
 $ cd heroes
 $ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed
-$ ./heroes-seed build compiler/main.hero -o heroes
+$ ./heroes-seed build compiler/main.hero -o heroes-next
+$ ./heroes-next build compiler/main.hero -o heroes
 $ ./heroes run examples/gallery/03-fallible.hero
 read 42
 failed: not_a_digit (expected 0-9)
@@ -23,7 +24,7 @@ failed: not_a_digit (expected 0-9)
     Il terzo comando usa clang per compilare il file C generato da Heroes. Richiede <b>meno di dodici secondi</b> su un MacBook Air.
   </p>
   <p>
-    Il progetto aggiorna quel file a ogni release e, tra una versione e l&rsquo;altra, solo quando serve. Per avere il compilatore che corrisponde ai sorgenti appena scaricati, esegui il quarto comando. Sullo stesso Mac richiede qualche minuto. Il risultato è <code>./heroes</code>, che userai da qui in avanti.
+    Il progetto aggiorna quel file a ogni release e, tra una versione e l&rsquo;altra, solo quando serve, quindi il compilatore che ne ricavi può essere più vecchio. Con il quarto comando quel compilatore costruisce quello di oggi dai sorgenti appena scaricati. Con il quinto il compilatore di oggi costruisce sé stesso ancora una volta: un compilatore mette una piccola libreria in ogni programma che costruisce, anche in un altro compilatore, e quello nato dal file C ci mette la libreria del suo giorno, quindi solo questa seconda costruzione ti dà la libreria di oggi oltre al codice di oggi. Sullo stesso Mac ciascuno richiede qualche minuto. Il risultato è <code>./heroes</code>, che userai da qui in avanti.
   </p>
   <p>
     La riga con <code>failed</code> è un risultato previsto dell&rsquo;esempio: il programma segnala un carattere che non riesce a convertire in numero. La compilazione è riuscita.
@@ -49,7 +50,7 @@ failed: not_a_digit (expected 0-9)
   <pre><code>$ brew install llvm
 $ export PATH="$(brew --prefix llvm)/bin:$PATH"</code></pre>
   <p>
-    Heroes usa il primo clang che trova nel <code>PATH</code>, anche per il quarto comando della guida. La riga <code>export</code> vale per questa sessione del terminale. Per usarla anche nelle successive, aggiungila al file di avvio della tua shell.
+    Heroes usa il primo clang che trova nel <code>PATH</code>, anche per il quarto e il quinto comando della guida. La riga <code>export</code> vale per questa sessione del terminale. Per usarla anche nelle successive, aggiungila al file di avvio della tua shell.
   </p>
   <p><b>Debian e Ubuntu.</b></p>
   <pre><code>$ sudo apt install clang</code></pre>
@@ -61,16 +62,17 @@ $ export PATH="$(brew --prefix llvm)/bin:$PATH"</code></pre>
   <p><b>Windows.</b></p>
   <pre><code>$ winget install LLVM.LLVM</code></pre>
   <p>
-    Su Windows aggiungi <b>un&rsquo;opzione</b> al primo comando di compilazione e dai a entrambi gli eseguibili l&rsquo;estensione <code>.exe</code>.
+    Su Windows aggiungi <b>un&rsquo;opzione</b> al primo comando di compilazione e dai ai tre eseguibili l&rsquo;estensione <code>.exe</code>.
   </p>
   <pre><code>$ clang -I runtime seed/heroes.c runtime/runtime.c -Wl,/STACK:67108864 -o heroes-seed.exe
-$ ./heroes-seed.exe build compiler/main.hero -o heroes.exe</code></pre>
+$ ./heroes-seed.exe build compiler/main.hero -o heroes-next.exe
+$ ./heroes-next.exe build compiler/main.hero -o heroes.exe</code></pre>
   <p>
     Windows dà al primo thread di un programma 1 MB di spazio per le chiamate di
     funzione, dove macOS e Linux ne danno 8, e questo compilatore si richiama in
     profondità mentre legge un programma. Il flag dà 64 MB al compilatore che
     nasce dal file C, lo stesso spazio che il compilatore dà a ogni programma che
-    costruisce su Windows, compreso quello che esce dalla seconda riga. I
+    costruisce su Windows, compresi quelli che escono dalla seconda e dalla terza riga. I
     controlli del progetto costruiscono il compilatore in questo modo, su
     Windows, a ogni modifica.
   </p>
