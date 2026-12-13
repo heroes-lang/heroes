@@ -780,22 +780,29 @@ test "native: the screens read, a window placed, centred, maximized, minimized, 
 
     # Each state reached, read back, and its size told as a resize, where
     # the system lets a program set one (X11 leaves it to a window manager).
+    # A state the system would not bring with another application in front,
+    # the login window of a locked or sleeping session among them, skips the
+    # case by the system's words, the app closed first; any other refusal
+    # fails it (defect 3289).
     maximizing = ui.set_state(@app, widget: w, to: .maximized)
     state_words = fixture.unsupported_words(maximizing)
 
     if state_words != ""
         passed @ passed.push(state_words)
     else
-        maximizing.must()
-        assert ui.state_of(app, widget: w).must() == .maximized
-        ui.set_state(@app, widget: w, to: .normal).must()
-        assert ui.state_of(app, widget: w).must() == .normal
-        ui.set_state(@app, widget: w, to: .minimized).must()
-        assert ui.state_of(app, widget: w).must() == .minimized
-        ui.set_state(@app, widget: w, to: .full_screen).must()
-        assert ui.state_of(app, widget: w).must() == .full_screen
-        ui.set_state(@app, widget: w, to: .normal).must()
-        assert ui.state_of(app, widget: w).must() == .normal
+        states: [ui.WindowState] = [.maximized, .normal, .minimized, .full_screen, .normal]
+        brought @= maximizing
+
+        for i in range(from: 0, to: states.len())
+            if i > 0
+                brought @ ui.set_state(@app, widget: w, to: states[i])
+            kept = fixture.kept_in_front_words(brought)
+
+            if kept != ""
+                ui.close(@app).must()
+                skip_test(reason: kept)
+            brought.must()
+            assert ui.state_of(app, widget: w).must() == states[i]
 
         for name in names_of(@app)
             assert name.len() > 8 && name.slice(from: 0, to: 8) == "resized "

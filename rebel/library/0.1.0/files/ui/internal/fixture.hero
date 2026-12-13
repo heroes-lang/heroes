@@ -1,6 +1,7 @@
 # What the tests of `ui` share: a headless app holding one window, and the
 # code a call failed with. Nothing here is reached outside a test.
 
+use strings
 use time
 use ui
 
@@ -33,6 +34,34 @@ function unsupported_words<T>(r: T?) -> str
                 return e.msg
 
             return ""
+
+# The words `r` failed with where the system kept another application in
+# front of this program, the login window of a locked or sleeping session
+# among them, or "" where it did not fail so. The AppKit arm says so in its
+# own words, `the system kept <application> in front and ...`, in
+# `set_state`'s and `press_key`'s refusals
+# (`runtime/platform/hero_ui_appkit_windows.swift`), and only where the
+# application in front is not this program: a native case skips by them and
+# tells every other refusal, its window in front of the person, as its own
+# (defect 3289). A refusal `failed` with other words, or another code with
+# these, is not one.
+function kept_in_front_words<T>(r: T?) -> str
+    match r
+        .ok _ => return ""
+        .err e =>
+            if e.code == ui.FAILED && strings.contains(s: e.msg, substr: KEPT) && strings.contains(s: e.msg, substr: IN_FRONT)
+                return e.msg
+
+            return ""
+
+# The first part of the AppKit arm's words for a system that kept another
+# application in front, which `kept_in_front_words` looks for.
+constant KEPT: str
+    "the system kept "
+
+# The part of the same words after the application's name.
+constant IN_FRONT: str
+    " in front and "
 
 # How long a test waits for what the system's user interface does before it
 # calls it absent, in nanoseconds: a minute, longer than a loaded machine holds
@@ -131,6 +160,30 @@ function quiet_after(@app: ui.App, @out: [ui.Event], quiet: time.Duration)
             return
 
         out @ out.push(next.must())
+
+test "kept_in_front_words: the AppKit arm's refusals with another application in front are told by their words, and no other refusal is"
+    login: ()? = fail(
+        code: ui.FAILED,
+        msg: "bringing window 1 to a state: bringing a window to a state: the system kept loginwindow in front and did not bring the window to the state asked within 5 seconds"
+    )
+    assert kept_in_front_words(login) == "bringing window 1 to a state: bringing a window to a state: the system kept loginwindow in front and did not bring the window to the state asked within 5 seconds"
+    pressing: ()? = fail(
+        code: ui.FAILED,
+        msg: "pressing a in widget 2: pressing a key: the system kept Terminal in front and would not make this window the key window"
+    )
+    assert kept_in_front_words(pressing) == "pressing a in widget 2: pressing a key: the system kept Terminal in front and would not make this window the key window"
+    own: ()? = fail(
+        code: ui.FAILED,
+        msg: "bringing window 1 to a state: bringing a window to a state: the system did not bring the window to the state asked within 5 seconds"
+    )
+    assert kept_in_front_words(own) == ""
+    lacking: ()? = fail(
+        code: ui.UNSUPPORTED,
+        msg: "the system kept loginwindow in front and did not bring the window to the state asked within 5 seconds"
+    )
+    assert kept_in_front_words(lacking) == ""
+    done: ()? = ok()
+    assert kept_in_front_words(done) == ""
 
 test "patient: a wait begun now asks again, one whose deadline has passed does not"
     assert patient(wait_deadline())
