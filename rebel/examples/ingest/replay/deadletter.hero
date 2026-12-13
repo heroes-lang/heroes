@@ -87,7 +87,17 @@ function kept_of(v: json.Value) -> Kept?
     if bytes.format_hex(crypto.sha256(data)) != stored
         return fail(code: INVALID, msg: "the kept copy's SHA-256 is not the one kept beside it")
     return ok(
-        Kept(bucket: json.text_of(json.member(v, key: "bucket")?)?, key: json.text_of(json.member(v, key: "key")?)?, tier: json.text_of(json.member(v, key: "tier")?)?, codec: json.text_of(json.member(v, key: "codec")?)?, events: json.int_of(json.member(v, key: "events")?)?, raw_bytes: json.int_of(json.member(v, key: "raw_bytes")?)?, sha256: json.text_of(json.member(v, key: "sha256")?)?, data: data, error: json.text_of(json.member(v, key: "error")?)?)
+        Kept(
+            bucket: json.text_of(json.member(v, key: "bucket")?)?,
+            key: json.text_of(json.member(v, key: "key")?)?,
+            tier: json.text_of(json.member(v, key: "tier")?)?,
+            codec: json.text_of(json.member(v, key: "codec")?)?,
+            events: json.int_of(json.member(v, key: "events")?)?,
+            raw_bytes: json.int_of(json.member(v, key: "raw_bytes")?)?,
+            sha256: json.text_of(json.member(v, key: "sha256")?)?,
+            data: data,
+            error: json.text_of(json.member(v, key: "error")?)?
+        )
     )
 
 # Enqueues `k` as a job of the replay queue and answers its id.
@@ -119,6 +129,9 @@ test "payload_of, kept_of: a kept write reads back, a copy changed is refused"
     back = kept_of(payload_of(k)).must()
     assert back == k
     changed: json.Value = .object(
-        members: {"data": .text(v: bytes.format_base64([9])), "stored_sha256": .text(v: bytes.format_hex(crypto.sha256([1])))}
+        members: {
+            "data": .text(v: bytes.format_base64([9]))
+            "stored_sha256": .text(v: bytes.format_hex(crypto.sha256([1])))
+        }
     )
     assert kept_of(changed).is_err()

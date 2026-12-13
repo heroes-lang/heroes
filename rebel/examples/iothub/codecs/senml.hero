@@ -280,14 +280,45 @@ test "decode_pack: base fields carried over, a relative time, and a text value l
         fields: [registry.FieldMap(key: "temp", quantity: "temperature", unit: "")]
     )
     pack: cbor.Value = .list(
-        items: [.pairs(entries: [cbor.Entry(key: cbor.from_int(-2), value: .text(v: "urn:dev:mac:0024befffe804ff1:")), cbor.Entry(key: cbor.from_int(-3), value: cbor.from_int(1_795_338_000)), cbor.Entry(key: cbor.from_int(-4), value: .text(v: "Cel")), cbor.Entry(key: cbor.from_int(0), value: .text(v: "temp")), cbor.Entry(key: cbor.from_int(2), value: .float(v: 4.5))]), .pairs(entries: [cbor.Entry(key: cbor.from_int(0), value: .text(v: "hum")), cbor.Entry(key: cbor.from_int(1), value: .text(v: "%RH")), cbor.Entry(key: cbor.from_int(2), value: cbor.from_int(61))]), .pairs(entries: [cbor.Entry(key: cbor.from_int(0), value: .text(v: "door")), cbor.Entry(key: cbor.from_int(3), value: .text(v: "closed"))])]
+        items: [
+            .pairs(
+                entries: [
+                    cbor.Entry(key: cbor.from_int(-2), value: .text(v: "urn:dev:mac:0024befffe804ff1:"))
+                    cbor.Entry(key: cbor.from_int(-3), value: cbor.from_int(1_795_338_000))
+                    cbor.Entry(key: cbor.from_int(-4), value: .text(v: "Cel"))
+                    cbor.Entry(key: cbor.from_int(0), value: .text(v: "temp"))
+                    cbor.Entry(key: cbor.from_int(2), value: .float(v: 4.5))
+                ]
+            )
+            .pairs(
+                entries: [
+                    cbor.Entry(key: cbor.from_int(0), value: .text(v: "hum"))
+                    cbor.Entry(key: cbor.from_int(1), value: .text(v: "%RH"))
+                    cbor.Entry(key: cbor.from_int(2), value: cbor.from_int(61))
+                ]
+            )
+            .pairs(
+                entries: [
+                    cbor.Entry(key: cbor.from_int(0), value: .text(v: "door"))
+                    cbor.Entry(key: cbor.from_int(3), value: .text(v: "closed"))
+                ]
+            )
+        ]
     )
     got = decode_pack(d, payload: cbor.encode(pack).must(), now: time.epoch()).must()
     assert got.values == [reading.Measurement(quantity: "temperature", value: 4.5, unit: "Cel"), reading.Measurement(quantity: "hum", value: 61.0, unit: "%RH")]
     assert got.taken.must() == time.from_unix(whole_seconds: 1_795_338_000, extra_nanoseconds: 0).must()
     now = time.from_unix(whole_seconds: 1_795_338_100, extra_nanoseconds: 0).must()
     relative: cbor.Value = .list(
-        items: [.pairs(entries: [cbor.Entry(key: cbor.from_int(0), value: .text(v: "temp")), cbor.Entry(key: cbor.from_int(2), value: .float(v: 3.0)), cbor.Entry(key: cbor.from_int(6), value: cbor.from_int(-10))])]
+        items: [
+            .pairs(
+                entries: [
+                    cbor.Entry(key: cbor.from_int(0), value: .text(v: "temp"))
+                    cbor.Entry(key: cbor.from_int(2), value: .float(v: 3.0))
+                    cbor.Entry(key: cbor.from_int(6), value: cbor.from_int(-10))
+                ]
+            )
+        ]
     )
     assert decode_pack(d, payload: cbor.encode(relative).must(), now: now).must().taken.must() == time.from_unix(whole_seconds: 1_795_338_090, extra_nanoseconds: 0).must()
 
@@ -320,7 +351,11 @@ test "decode_map: numbers by name, a tagged epoch time, and a text left out"
         fields: [registry.FieldMap(key: "t", quantity: "temperature", unit: "Cel")]
     )
     m: cbor.Value = .pairs(
-        entries: [cbor.Entry(key: .text(v: "t"), value: .float(v: 20.5)), cbor.Entry(key: .text(v: "at"), value: .tagged(tag: 1, content: [cbor.from_int(1_795_338_000)])), cbor.Entry(key: .text(v: "label"), value: .text(v: "kitchen"))]
+        entries: [
+            cbor.Entry(key: .text(v: "t"), value: .float(v: 20.5))
+            cbor.Entry(key: .text(v: "at"), value: .tagged(tag: 1, content: [cbor.from_int(1_795_338_000)]))
+            cbor.Entry(key: .text(v: "label"), value: .text(v: "kitchen"))
+        ]
     )
     got = decode_map(d, payload: cbor.encode(m).must()).must()
     assert got.values == [reading.Measurement(quantity: "temperature", value: 20.5, unit: "Cel")]

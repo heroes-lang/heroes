@@ -192,8 +192,18 @@ record Publication
 function publish(@c: Client, name: str, version: str, archive: [u8], signature: str) -> Publication?
     packing = unpack.packing_of(archive).default(.zstd)
     parts = [
-        http.Part(name: "archive", filename: f"{name}-{version}{unpack.extension_of(packing)}", content_type: unpack.media_type_of(packing), data: archive)
-        http.Part(name: "signature", filename: "", content_type: "application/x-pem-file", data: bytes.from_text(signature))
+        http.Part(
+            name: "archive",
+            filename: f"{name}-{version}{unpack.extension_of(packing)}",
+            content_type: unpack.media_type_of(packing),
+            data: archive
+        )
+        http.Part(
+            name: "signature",
+            filename: "",
+            content_type: "application/x-pem-file",
+            data: bytes.from_text(signature)
+        )
     ]
     r = http.with_multipart(
         http.request(method: http.METHOD_PUT, target: f"api/v1/packages/{name}/{version}")?,

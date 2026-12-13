@@ -34,7 +34,13 @@ record VersionInfo
 # Fails `invalid` where a member is missing or of another kind.
 function version_of(v: json.Value) -> VersionInfo?
     return ok(
-        VersionInfo(version: json.text_of(json.member(v, key: "version")?)?, digest: json.text_of(json.member(v, key: "digest")?)?, key_id: json.text_of(json.member(v, key: "key_id")?)?, yanked: json.bool_of(json.member(v, key: "yanked")?)?, packing: json.text_of(json.member(v, key: "packing")?)?)
+        VersionInfo(
+            version: json.text_of(json.member(v, key: "version")?)?,
+            digest: json.text_of(json.member(v, key: "digest")?)?,
+            key_id: json.text_of(json.member(v, key: "key_id")?)?,
+            yanked: json.bool_of(json.member(v, key: "yanked")?)?,
+            packing: json.text_of(json.member(v, key: "packing")?)?
+        )
     )
 
 # The version of `name` that `requirement` takes.
@@ -134,7 +140,13 @@ function listed_of(v: json.Value) -> [Listed]?
 
     for item in json.items_of(json.member(v, key: "packages")?)?
         found @ found.push(
-            Listed(name: json.text_of(json.member(item, key: "name")?)?, owner: json.text_of(json.member(item, key: "owner")?)?, newest: json.text_of(json.member(item, key: "newest")?).default(""), description: json.text_of(json.member(item, key: "description")?)?, versions: json.items_of(json.member(item, key: "versions")?)?.len())
+            Listed(
+                name: json.text_of(json.member(item, key: "name")?)?,
+                owner: json.text_of(json.member(item, key: "owner")?)?,
+                newest: json.text_of(json.member(item, key: "newest")?).default(""),
+                description: json.text_of(json.member(item, key: "description")?)?,
+                versions: json.items_of(json.member(item, key: "versions")?)?.len()
+            )
         )
 
     return ok(found)

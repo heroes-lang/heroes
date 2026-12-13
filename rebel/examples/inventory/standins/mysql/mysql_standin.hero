@@ -200,7 +200,13 @@ function logged_in(@r: io.Reader, stream: io.Stream, account: Account, id: i64) 
             packets.write_packet(stream, seq: next, payload: [0x01, 0x03])?
             packets.write_packet(stream, seq: next + 1, payload: packets.ok_packet(affected: 0, last_id: 0, status: packets.STATUS_AUTOCOMMIT))?
             return ok(
-                answers.Session(id: id, deprecate_eof: a.capabilities & login.DEPRECATE_EOF != 0, prepared: {}, next_statement: 1, requests: 0)
+                answers.Session(
+                    id: id,
+                    deprecate_eof: a.capabilities & login.DEPRECATE_EOF != 0,
+                    prepared: {},
+                    next_statement: 1,
+                    requests: 0
+                )
             )
 
 # Sends the error of a refused login, and fails with it.

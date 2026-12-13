@@ -202,6 +202,10 @@ test "newest: a release over a pre-release, and the highest yanked where all are
 
 test "by_precedence: SemVer's order, not the order of the text"
     ordered = by_precedence(
-        [sample(version: "1.10.0", yanked: false), sample(version: "1.9.0", yanked: false), sample(version: "1.9.0-rc.1", yanked: false)]
+        [
+            sample(version: "1.10.0", yanked: false)
+            sample(version: "1.9.0", yanked: false)
+            sample(version: "1.9.0-rc.1", yanked: false)
+        ]
     )
     assert ordered[0].version == "1.9.0-rc.1" && ordered[1].version == "1.9.0" && ordered[2].version == "1.10.0"

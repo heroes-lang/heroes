@@ -50,7 +50,11 @@ function expect(@c: scope.Checker, span: syntax.Span, wanted: types.Type, found:
     if !types.fits(wanted: wanted, found: found)
         scope.tell(
             @c,
-            diagnostics.error(span, code: "type_mismatch", message: f"{where} takes {article(wanted)}, and this is {article(found)}")
+            diagnostics.error(
+                span,
+                code: "type_mismatch",
+                message: f"{where} takes {article(wanted)}, and this is {article(found)}"
+            )
         )
 
 # `t` with its article, as a message writes it: "an `Int`", "a `Point`".
@@ -73,7 +77,11 @@ function name_type(@c: scope.Checker, name: str, span: syntax.Span) -> types.Typ
                 scope.refer(@c, symbol: at, span: span)
                 scope.tell(
                     @c,
-                    diagnostics.error(span, code: "type_as_value", message: f"`{name}` is a type, not a value; a record is built as `{name} {{ field: value }}`")
+                    diagnostics.error(
+                        span,
+                        code: "type_as_value",
+                        message: f"`{name}` is a type, not a value; a record is built as `{name} {{ field: value }}`"
+                    )
                 )
                 return .unknown
             scope.refer(@c, symbol: at, span: span)
@@ -106,7 +114,11 @@ function binary(@c: scope.Checker, op: str, left: i64, right: i64) -> types.Type
         else if !types.fits(wanted: l, found: r)
             scope.tell(
                 @c,
-                diagnostics.error(r_span, code: "type_mismatch", message: f"`{op}` compares two values of one type, and these are {article(l)} and {article(r)}")
+                diagnostics.error(
+                    r_span,
+                    code: "type_mismatch",
+                    message: f"`{op}` compares two values of one type, and these are {article(l)} and {article(r)}"
+                )
             )
         return .bool_type
     operand: types.Type @= .int_type
@@ -124,7 +136,11 @@ function binary(@c: scope.Checker, op: str, left: i64, right: i64) -> types.Type
     if op == "+" && l == .str_type && r == .str_type
         scope.tell(
             @c,
-            diagnostics.error(syntax.cover(first: l_span, last: r_span), code: "type_mismatch", message: "`+` adds two `Int`s; two `Str`s are joined with `++`")
+            diagnostics.error(
+                syntax.cover(first: l_span, last: r_span),
+                code: "type_mismatch",
+                message: "`+` adds two `Int`s; two `Str`s are joined with `++`"
+            )
         )
         return .str_type
     expect(@c, span: l_span, wanted: operand, found: l, where: f"`{op}`")
@@ -151,7 +167,11 @@ function call(@c: scope.Checker, callee: i64, arguments: [i64], span: syntax.Spa
         .int_type | .bool_type | .str_type | .unit_type | .record_type _ =>
             scope.tell(
                 @c,
-                diagnostics.error(c.tree.nodes[callee].span, code: "not_callable", message: f"this is {article(target)}, and only a function is called")
+                diagnostics.error(
+                    c.tree.nodes[callee].span,
+                    code: "not_callable",
+                    message: f"this is {article(target)}, and only a function is called"
+                )
             )
             return .unknown
 
@@ -160,7 +180,11 @@ function call(@c: scope.Checker, callee: i64, arguments: [i64], span: syntax.Spa
     if arguments.len() != signature.params.len()
         scope.tell(
             @c,
-            diagnostics.error(span, code: "argument_count", message: f"`{name}` takes {count_of(signature.params.len())}, and this call gives {arguments.len()}")
+            diagnostics.error(
+                span,
+                code: "argument_count",
+                message: f"`{name}` takes {count_of(signature.params.len())}, and this call gives {arguments.len()}"
+            )
         )
         return signature.result
 
@@ -209,7 +233,11 @@ function field(@c: scope.Checker, target: i64, name: str, name_span: syntax.Span
         .int_type | .bool_type | .str_type | .unit_type | .function_type _ =>
             scope.tell(
                 @c,
-                diagnostics.error(c.tree.nodes[target].span, code: "no_fields", message: f"this is {article(found)}, which has no fields")
+                diagnostics.error(
+                    c.tree.nodes[target].span,
+                    code: "no_fields",
+                    message: f"this is {article(found)}, which has no fields"
+                )
             )
             return .unknown
 
@@ -239,7 +267,11 @@ function construct(@c: scope.Checker, ref: syntax.TypeRef, inits: [syntax.FieldI
         .int_type | .bool_type | .str_type | .unit_type | .function_type _ =>
             scope.tell(
                 @c,
-                diagnostics.error(ref.span, code: "not_a_record", message: f"`{ref.name}` is no record, so nothing builds it with fields")
+                diagnostics.error(
+                    ref.span,
+                    code: "not_a_record",
+                    message: f"`{ref.name}` is no record, so nothing builds it with fields"
+                )
             )
             return .unknown
 
@@ -295,7 +327,11 @@ function if_else(@c: scope.Checker, cond: i64, then: i64, otherwise: i64) -> typ
     if !types.fits(wanted: first, found: second)
         scope.tell(
             @c,
-            diagnostics.error(c.tree.nodes[otherwise].span, code: "branch_mismatch", message: f"the `else` branch answers {article(second)}, and the first branch {article(first)}")
+            diagnostics.error(
+                c.tree.nodes[otherwise].span,
+                code: "branch_mismatch",
+                message: f"the `else` branch answers {article(second)}, and the first branch {article(first)}"
+            )
         )
         return .unknown
 
@@ -322,7 +358,16 @@ function block(@c: scope.Checker, lets: [syntax.Let], value: i64, span: syntax.S
             visible = syntax.Span(start: one.whole.end, end: span.end)
             _ = scope.declare(
                 @c,
-                s: symbols.Symbol(name: one.name, kind: .local_symbol, span: one.span, whole: one.whole, owner: c.owner, doc: one.doc, visible: visible, type_of: bound)
+                s: symbols.Symbol(
+                    name: one.name,
+                    kind: .local_symbol,
+                    span: one.span,
+                    whole: one.whole,
+                    owner: c.owner,
+                    doc: one.doc,
+                    visible: visible,
+                    type_of: bound
+                )
             )
 
     answer = infer(@c, node: value)

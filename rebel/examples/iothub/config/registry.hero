@@ -242,7 +242,16 @@ function device_json(d: Device) -> json.Value
         fields[f.key] @ .object(members: {"quantity": .text(v: f.quantity), "unit": .text(v: f.unit)})
 
     return .object(
-        members: {"id": .text(v: uuid.format(d.id)), "name": .text(v: d.name), "protocol": .text(v: protocol_name(d.protocol)), "address": .text(v: d.address), "encoding": .text(v: encoding_name(d.encoding)), "schema": .text(v: d.schema), "time": .text(v: d.time_key), "fields": .object(members: fields)}
+        members: {
+            "id": .text(v: uuid.format(d.id))
+            "name": .text(v: d.name)
+            "protocol": .text(v: protocol_name(d.protocol))
+            "address": .text(v: d.address)
+            "encoding": .text(v: encoding_name(d.encoding))
+            "schema": .text(v: d.schema)
+            "time": .text(v: d.time_key)
+            "fields": .object(members: fields)
+        }
     )
 
 # The registry's text, as `parse` reads it back: one device a line, so a
@@ -312,11 +321,24 @@ function device_of(v: json.Value) -> Device?
             for key in keys(members)
                 entry = members[key]?
                 fields @ fields.push(
-                    FieldMap(key: key, quantity: text_member(entry, key: "quantity", otherwise: key)?, unit: text_member(entry, key: "unit", otherwise: "")?)
+                    FieldMap(
+                        key: key,
+                        quantity: text_member(entry, key: "quantity", otherwise: key)?,
+                        unit: text_member(entry, key: "unit", otherwise: "")?
+                    )
                 )
 
     return ok(
-        Device(id: id, name: name, protocol: protocol, address: address, encoding: parse_encoding(text_member(v, key: "encoding", otherwise: "")?)?, schema: text_member(v, key: "schema", otherwise: "")?, time_key: text_member(v, key: "time", otherwise: "")?, fields: fields)
+        Device(
+            id: id,
+            name: name,
+            protocol: protocol,
+            address: address,
+            encoding: parse_encoding(text_member(v, key: "encoding", otherwise: "")?)?,
+            schema: text_member(v, key: "schema", otherwise: "")?,
+            time_key: text_member(v, key: "time", otherwise: "")?,
+            fields: fields
+        )
     )
 
 # The registry `text` holds, as `format` writes one.

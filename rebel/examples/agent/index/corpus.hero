@@ -84,7 +84,11 @@ function read_documents(root: str) -> [Document]?
         if listed.indexed
             text = read_text(root: root, relative: listed.path)?
             out @ out.push(
-                Document(path: listed.path, text: text, markdown: !strings.has_suffix(s: strings.to_lower(listed.path), suffix: ".txt"))
+                Document(
+                    path: listed.path,
+                    text: text,
+                    markdown: !strings.has_suffix(s: strings.to_lower(listed.path), suffix: ".txt")
+                )
             )
 
     return ok(out)

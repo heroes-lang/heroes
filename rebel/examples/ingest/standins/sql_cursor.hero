@@ -179,7 +179,10 @@ function number_literal(text: str) -> sql_tree.Expr?
             .ok n => ok(.literal(value: .integer(v: n)))
             .err _ => fail(
                 code: INVALID,
-                msg: sql.failure_message(database_code: "22003", message: f"value \"{text}\" is out of range for type bigint")
+                msg: sql.failure_message(
+                    database_code: "22003",
+                    message: f"value \"{text}\" is out of range for type bigint"
+                )
             )
 
     digits = text.slice(from: 0, to: point) + text.slice(from: point + 1, to: text.len())
@@ -189,7 +192,10 @@ function number_literal(text: str) -> sql_tree.Expr?
         .ok n => ok(.literal(value: .numeric(unscaled: n, scale: scale)))
         .err _ => fail(
             code: INVALID,
-            msg: sql.failure_message(database_code: "22003", message: f"the numeric \"{text}\" has more digits than the stand-in keeps")
+            msg: sql.failure_message(
+                database_code: "22003",
+                message: f"the numeric \"{text}\" has more digits than the stand-in keeps"
+            )
         )
 
 # `interval '<n> <unit>'` as microseconds, for the units the engine reads:

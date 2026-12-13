@@ -211,7 +211,15 @@ function cell_date(text: str) -> time.DateTime?
 
     if !p.has_date
         return ok(
-            time.DateTime(year: 1899, month: 12, day: 30, hour: p.hour, minute: p.minute, second: p.second, nanosecond: p.nanosecond)
+            time.DateTime(
+                year: 1899,
+                month: 12,
+                day: 30,
+                hour: p.hour,
+                minute: p.minute,
+                second: p.second,
+                nanosecond: p.nanosecond
+            )
         )
     return ok(moments.date_time_of(p))
 

@@ -198,7 +198,10 @@ function sample(twin: bool) -> programs.Program
         stdin: "rebel/examples/kit/main.stdin",
         varies: false,
         skips: true,
-        tallies: [programs.Tally(folder: "", files: 4, lines: 1200, modules: 1, module_lines: 100), programs.Tally(folder: "store", files: 1, lines: 30, modules: 1, module_lines: 30)]
+        tallies: [
+            programs.Tally(folder: "", files: 4, lines: 1200, modules: 1, module_lines: 100)
+            programs.Tally(folder: "store", files: 1, lines: 30, modules: 1, module_lines: 30)
+        ]
     )
 
 test "command: the words quoted where a shell needs it, and the input"

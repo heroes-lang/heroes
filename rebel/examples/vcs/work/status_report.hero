@@ -234,7 +234,15 @@ function compute(repo: layout.Repo, db: database.Database lent) -> Report?
     unstaged = unstaged_changes(repo, index: index, on_disk: on_disk)?
     merging = !refs.merge_head(repo).is_err()
     return ok(
-        Report(where: where, unborn: unborn, merging: merging, staged: without_conflicts(staged, conflicts: conflicts), conflicts: conflicts, unstaged: unstaged, untracked: untracked_of(files, index: index))
+        Report(
+            where: where,
+            unborn: unborn,
+            merging: merging,
+            staged: without_conflicts(staged, conflicts: conflicts),
+            conflicts: conflicts,
+            unstaged: unstaged,
+            untracked: untracked_of(files, index: index)
+        )
     )
 
 # `changes` without the paths of `conflicts`, which are reported apart.

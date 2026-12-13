@@ -64,7 +64,24 @@ function labelled(label: i64, value: cbor.Value) -> cbor.Entry
 # Fails as `cbor.encode` fails, which it does not for this pack.
 function senml_pack(seconds: i64, temperature: f64, humidity: f64) -> [u8]?
     pack: cbor.Value = .list(
-        items: [.pairs(entries: [labelled(-2, value: .text(v: FRIDGE_NAME)), labelled(-3, value: cbor.from_int(seconds)), labelled(0, value: .text(v: "temp")), labelled(1, value: .text(v: "Cel")), labelled(2, value: .float(v: temperature))]), .pairs(entries: [labelled(0, value: .text(v: "hum")), labelled(1, value: .text(v: "%RH")), labelled(2, value: .float(v: humidity))])]
+        items: [
+            .pairs(
+                entries: [
+                    labelled(-2, value: .text(v: FRIDGE_NAME))
+                    labelled(-3, value: cbor.from_int(seconds))
+                    labelled(0, value: .text(v: "temp"))
+                    labelled(1, value: .text(v: "Cel"))
+                    labelled(2, value: .float(v: temperature))
+                ]
+            )
+            .pairs(
+                entries: [
+                    labelled(0, value: .text(v: "hum"))
+                    labelled(1, value: .text(v: "%RH"))
+                    labelled(2, value: .float(v: humidity))
+                ]
+            )
+        ]
     )
     return cbor.encode(pack)
 
@@ -80,7 +97,13 @@ function senml_pack(seconds: i64, temperature: f64, humidity: f64) -> [u8]?
 # Fails as `msgpack.encode` fails, which it does not for this map.
 function tracker_fix(lat: f64, lon: f64, speed: f64, battery: i64, at: time.Instant) -> [u8]?
     m: msgpack.Value = .pairs(
-        entries: [msgpack.Entry(key: .text(v: "lat"), value: .float(v: lat)), msgpack.Entry(key: .text(v: "lon"), value: .float(v: lon)), msgpack.Entry(key: .text(v: "spd"), value: .float(v: speed)), msgpack.Entry(key: .text(v: "bat"), value: msgpack.from_int(battery)), msgpack.Entry(key: .text(v: "ts"), value: msgpack.from_instant(at))]
+        entries: [
+            msgpack.Entry(key: .text(v: "lat"), value: .float(v: lat))
+            msgpack.Entry(key: .text(v: "lon"), value: .float(v: lon))
+            msgpack.Entry(key: .text(v: "spd"), value: .float(v: speed))
+            msgpack.Entry(key: .text(v: "bat"), value: msgpack.from_int(battery))
+            msgpack.Entry(key: .text(v: "ts"), value: msgpack.from_instant(at))
+        ]
     )
     return msgpack.encode(m)
 
@@ -152,7 +175,13 @@ function connect_fleet(w: world.World lent) -> Fleet?
     opts.name @ "tracker-3"
     opts.reconnect.attempts @ 0
     return ok(
-        Fleet(fridge: [mqtt_client(w.mqtt_port, name: "fridge-07")?], stranger: [mqtt_client(w.mqtt_port, name: "ghost-1")?], press: [press_connection(w.amqp_port)?], tracker: [nats.connect(opts)?], schema: proto.schema_of({"plant.proto": world.vibration_proto()})?)
+        Fleet(
+            fridge: [mqtt_client(w.mqtt_port, name: "fridge-07")?],
+            stranger: [mqtt_client(w.mqtt_port, name: "ghost-1")?],
+            press: [press_connection(w.amqp_port)?],
+            tracker: [nats.connect(opts)?],
+            schema: proto.schema_of({"plant.proto": world.vibration_proto()})?
+        )
     )
 
 # The fridge publishes `payload` on its uplink, at QoS 1.

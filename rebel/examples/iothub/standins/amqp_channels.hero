@@ -154,7 +154,15 @@ function declare_queue(@b: amqp_state.Broker, i: i64, j: i64, m: amqp_methods.Me
 
                 queues @= b.host.queues
                 queues @ queues.push(
-                    amqp_store.Queue(name: name, durable: d.durable, exclusive: d.exclusive, auto_delete: d.auto_delete, owner: owner, messages: [], turn: 0)
+                    amqp_store.Queue(
+                        name: name,
+                        durable: d.durable,
+                        exclusive: d.exclusive,
+                        auto_delete: d.auto_delete,
+                        owner: owner,
+                        messages: [],
+                        turn: 0
+                    )
                 )
                 b.host.queues @ queues
 
@@ -165,7 +173,11 @@ function declare_queue(@b: amqp_state.Broker, i: i64, j: i64, m: amqp_methods.Me
                     b,
                     i: i,
                     channel: channel,
-                    payload: amqp_methods.queue_declare_ok(name: name, messages: b.host.queues[q].messages.len(), consumers: amqp_state.consumers_of(b, queue: name))
+                    payload: amqp_methods.queue_declare_ok(
+                        name: name,
+                        messages: b.host.queues[q].messages.len(),
+                        consumers: amqp_state.consumers_of(b, queue: name)
+                    )
                 )
         .start_ok _ | .tune_ok _ | .open _ | .close _ | .close_ok | .channel_open | .channel_close | .channel_close_ok | .exchange_declare _ | .queue_bind _ | .qos _ | .consume _ | .cancel _ | .publish _ | .ack _ | .nack _ | .confirm_select _ | .unserved _ => _ = 0
 
@@ -489,7 +501,14 @@ function on_method(@b: amqp_state.Broker, i: i64, j: i64, m: amqp_methods.Method
         .cancel c  => cancel(@b, i: i, j: j, tag: c.tag, no_wait: c.no_wait)
         .publish p =>
             b.peers[i].channels[j].assembling @ [
-                amqp_state.Content(exchange: p.exchange, key: p.key, mandatory: p.mandatory, size: -1, properties: [], body: [])
+                amqp_state.Content(
+                    exchange: p.exchange,
+                    key: p.key,
+                    mandatory: p.mandatory,
+                    size: -1,
+                    properties: [],
+                    body: []
+                )
             ]
         .ack a => settle(@b, i: i, j: j, tag: a.tag, multiple: a.multiple, outcome: .acknowledged)
         .nack n =>

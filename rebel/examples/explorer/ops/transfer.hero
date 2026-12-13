@@ -89,7 +89,13 @@ function plan_copy(sources: [str], into: str) -> Plan?
             for e in fs.walk(source)?
                 facts = fs.link_info(paths.join_all([source, e.name]))?
                 items @ items.push(
-                    Item(from: paths.join_all([source, e.name]), to: paths.join_all([target, e.name]), kind: facts.kind, size: size_of(facts), top: top)
+                    Item(
+                        from: paths.join_all([source, e.name]),
+                        to: paths.join_all([target, e.name]),
+                        kind: facts.kind,
+                        size: size_of(facts),
+                        top: top
+                    )
                 )
                 total @ total + size_of(facts)
 

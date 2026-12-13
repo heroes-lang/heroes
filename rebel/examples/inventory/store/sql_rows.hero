@@ -105,7 +105,11 @@ function movement_row(m: movements.Movement) -> [sql.Value]
 # - `row`: the row.
 function location_of(row: sql.Row) -> catalog.Location?
     return ok(
-        catalog.Location(id: sql_conn.text_named(row, name: catalog.Location::id)?, code: sql_conn.text_named(row, name: catalog.Location::code)?, name: sql_conn.text_named(row, name: catalog.Location::name)?)
+        catalog.Location(
+            id: sql_conn.text_named(row, name: catalog.Location::id)?,
+            code: sql_conn.text_named(row, name: catalog.Location::code)?,
+            name: sql_conn.text_named(row, name: catalog.Location::name)?
+        )
     )
 
 # The product a row of `product_names`' columns holds.
@@ -113,7 +117,12 @@ function location_of(row: sql.Row) -> catalog.Location?
 # - `row`: the row.
 function product_of(row: sql.Row) -> catalog.Product?
     return ok(
-        catalog.Product(id: sql_conn.text_named(row, name: catalog.Product::id)?, code: sql_conn.text_named(row, name: catalog.Product::code)?, name: sql_conn.text_named(row, name: catalog.Product::name)?, category: sql_conn.text_named(row, name: catalog.Product::category)?)
+        catalog.Product(
+            id: sql_conn.text_named(row, name: catalog.Product::id)?,
+            code: sql_conn.text_named(row, name: catalog.Product::code)?,
+            name: sql_conn.text_named(row, name: catalog.Product::name)?,
+            category: sql_conn.text_named(row, name: catalog.Product::category)?
+        )
     )
 
 # The variant a row of `variant_names`' columns holds.
@@ -121,7 +130,16 @@ function product_of(row: sql.Row) -> catalog.Product?
 # - `row`: the row.
 function variant_of(row: sql.Row) -> catalog.Variant?
     return ok(
-        catalog.Variant(id: sql_conn.text_named(row, name: catalog.Variant::id)?, product_id: sql_conn.text_named(row, name: catalog.Variant::product_id)?, sku: sql_conn.text_named(row, name: catalog.Variant::sku)?, label: sql_conn.text_named(row, name: catalog.Variant::label)?, price_cents: sql_conn.whole_named(row, name: catalog.Variant::price_cents)?, units: sql_conn.whole_named(row, name: catalog.Variant::units)?, value_cents: sql_conn.whole_named(row, name: catalog.Variant::value_cents)?, applied_seq: sql_conn.whole_named(row, name: catalog.Variant::applied_seq)?)
+        catalog.Variant(
+            id: sql_conn.text_named(row, name: catalog.Variant::id)?,
+            product_id: sql_conn.text_named(row, name: catalog.Variant::product_id)?,
+            sku: sql_conn.text_named(row, name: catalog.Variant::sku)?,
+            label: sql_conn.text_named(row, name: catalog.Variant::label)?,
+            price_cents: sql_conn.whole_named(row, name: catalog.Variant::price_cents)?,
+            units: sql_conn.whole_named(row, name: catalog.Variant::units)?,
+            value_cents: sql_conn.whole_named(row, name: catalog.Variant::value_cents)?,
+            applied_seq: sql_conn.whole_named(row, name: catalog.Variant::applied_seq)?
+        )
     )
 
 # The level a row of `level_names`' columns holds.
@@ -129,7 +147,13 @@ function variant_of(row: sql.Row) -> catalog.Variant?
 # - `row`: the row.
 function level_of(row: sql.Row) -> catalog.Level?
     return ok(
-        catalog.Level(variant_id: sql_conn.text_named(row, name: catalog.Level::variant_id)?, location_id: sql_conn.text_named(row, name: catalog.Level::location_id)?, on_hand: sql_conn.whole_named(row, name: catalog.Level::on_hand)?, reorder_point: sql_conn.whole_named(row, name: catalog.Level::reorder_point)?, reorder_quantity: sql_conn.whole_named(row, name: catalog.Level::reorder_quantity)?)
+        catalog.Level(
+            variant_id: sql_conn.text_named(row, name: catalog.Level::variant_id)?,
+            location_id: sql_conn.text_named(row, name: catalog.Level::location_id)?,
+            on_hand: sql_conn.whole_named(row, name: catalog.Level::on_hand)?,
+            reorder_point: sql_conn.whole_named(row, name: catalog.Level::reorder_point)?,
+            reorder_quantity: sql_conn.whole_named(row, name: catalog.Level::reorder_quantity)?
+        )
     )
 
 ## Orders

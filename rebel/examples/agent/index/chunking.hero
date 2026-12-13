@@ -60,7 +60,15 @@ function pieces_of(doc: corpus.Document, encoding: tokenizer.Encoding, size: i64
 
     for c in cut
         out @ out.push(
-            Piece(id: out.len(), doc: doc.path, heading: c.path.join(HEADING_SEPARATOR), start: c.start, end: c.end, tokens: tokenizer.count(encoding, text: c.text), text: c.text)
+            Piece(
+                id: out.len(),
+                doc: doc.path,
+                heading: c.path.join(HEADING_SEPARATOR),
+                start: c.start,
+                end: c.end,
+                tokens: tokenizer.count(encoding, text: c.text),
+                text: c.text
+            )
         )
 
     return ok(out)
@@ -79,7 +87,15 @@ function place_of(p: Piece) -> str
 # - `p`: the passage.
 function piece_json(p: Piece) -> json.Value
     return .object(
-        members: {"id": fields.number(p.id), "doc": .text(v: p.doc), "heading": .text(v: p.heading), "start": fields.number(p.start), "end": fields.number(p.end), "tokens": fields.number(p.tokens), "text": .text(v: p.text)}
+        members: {
+            "id": fields.number(p.id)
+            "doc": .text(v: p.doc)
+            "heading": .text(v: p.heading)
+            "start": fields.number(p.start)
+            "end": fields.number(p.end)
+            "tokens": fields.number(p.tokens)
+            "text": .text(v: p.text)
+        }
     )
 
 # The passage the object `v` holds, as `piece_json` writes it.
@@ -89,7 +105,15 @@ function piece_json(p: Piece) -> json.Value
 # Fails `invalid` where a member is missing or of another kind.
 function piece_of(v: json.Value) -> Piece?
     return ok(
-        Piece(id: fields.int_at(v, key: "id")?, doc: fields.text_at(v, key: "doc")?, heading: fields.text_at(v, key: "heading")?, start: fields.int_at(v, key: "start")?, end: fields.int_at(v, key: "end")?, tokens: fields.int_at(v, key: "tokens")?, text: fields.text_at(v, key: "text")?)
+        Piece(
+            id: fields.int_at(v, key: "id")?,
+            doc: fields.text_at(v, key: "doc")?,
+            heading: fields.text_at(v, key: "heading")?,
+            start: fields.int_at(v, key: "start")?,
+            end: fields.int_at(v, key: "end")?,
+            tokens: fields.int_at(v, key: "tokens")?,
+            text: fields.text_at(v, key: "text")?
+        )
     )
 
 # The first line of `p`'s text that is not a heading, for a listing.

@@ -117,7 +117,15 @@ function begin(dir: str, generation: i64, fsync: str) -> Writer?
         .err _ => 0
 
     return ok(
-        Writer(dir: dir, generation: generation, file: ok(stream), fsync: fsync, size: size, unsynced: false, last_error: "")
+        Writer(
+            dir: dir,
+            generation: generation,
+            file: ok(stream),
+            fsync: fsync,
+            size: size,
+            unsynced: false,
+            last_error: ""
+        )
     )
 
 # Whether `w` writes a log.
@@ -365,7 +373,13 @@ test "replay_part: commands run, a cut last command and an unended transaction d
     data @= encode([[bytes.from_text("SET"), bytes.from_text("a"), bytes.from_text("1")]], transaction: false)
     add(
         out: @data,
-        more: encode([[bytes.from_text("INCRBY"), bytes.from_text("a"), bytes.from_text("2")], [bytes.from_text("SET"), bytes.from_text("b"), bytes.from_text("x")]], transaction: true)
+        more: encode(
+            [
+                [bytes.from_text("INCRBY"), bytes.from_text("a"), bytes.from_text("2")]
+                [bytes.from_text("SET"), bytes.from_text("b"), bytes.from_text("x")]
+            ],
+            transaction: true
+        )
     )
     add(out: @data, more: bytes.from_text("*1\r\n$5\r\nMULTI\r\n*2\r\n$3\r\nDEL\r\n$1\r\na\r\n*3\r\n$3\r\nSET"))
     replay_part(@db, data: data, last: true, specs: table.by_name(), found: @found).must()

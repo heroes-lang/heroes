@@ -181,10 +181,18 @@ test "read: text beside children is #text, comments are left out"
 
 test "write and read: a table's rows come back"
     row: model.Value = .object(
-        members: [model.Member(name: "@id", value: .number(text: "1")), model.Member(name: "name", value: .text(v: "a & b"))]
+        members: [
+            model.Member(name: "@id", value: .number(text: "1"))
+            model.Member(name: "name", value: .text(v: "a & b"))
+        ]
     )
     doc: model.Value = .object(
-        members: [model.Member(name: "rows", value: .object(members: [model.Member(name: "row", value: .list(items: [row, row]))]))]
+        members: [
+            model.Member(
+                name: "rows",
+                value: .object(members: [model.Member(name: "row", value: .list(items: [row, row]))])
+            )
+        ]
     )
     text = write(doc, name: "t").must()
     assert model.json_text(read(text, raw: false).must()) == model.json_text(doc)

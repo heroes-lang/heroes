@@ -3268,6 +3268,107 @@ class Sweep(unittest.TestCase):
             inside.wait()
         self.assertTrue(os.path.isdir(scratch), said)
 
+    def entering_after(self, removing, enter):
+        """The sweep run with `enter()` called just after the first time
+        `removing` (`"git"` for a worktree, `"ask"` for a folder's `rm -rf`)
+        removes something: after every question the sweep asked before its
+        first removal, as a process entered `r-3283` on 2026-12-13 (defect
+        3288). (its report, what `enter` returned)."""
+        real = getattr(sweep, removing)
+        made = []
+
+        def removed_then_enter(*args):
+            asked = real(*args)
+            words = args[1:] if removing == "git" else args[0]
+            if not made and list(words[:2]) in (["worktree", "remove"], ["rm", "-rf"]):
+                made.append(enter())
+            return asked
+
+        with mock.patch.object(sweep, removing, removed_then_enter):
+            said = self.run_sweep()
+        return said, made
+
+    def test_a_process_entering_the_second_worktree_after_the_first_is_removed_keeps_it(self):
+        """Defect 3288: the processes were asked once, before a loop that
+        removed one worktree after another, so the second went with a process
+        working in it."""
+        first = aged(sweep_lane(self.root, "lane-a-first"))
+        second = aged(sweep_lane(self.root, "lane-b-second"))
+        for name in ("lane-a-first", "lane-b-second"):
+            quiet_branch(self.root, name)
+        self.assertIn("would remove worktree lane-b-second", self.run_sweep(dry=True))
+        said, made = self.entering_after(
+            "git", lambda: subprocess.Popen(["sleep", "60"], cwd=os.path.join(second, "compiler")))
+        for inside in made:
+            inside.kill()
+            inside.wait()
+        self.assertEqual(len(made), 1, said)
+        self.assertFalse(os.path.lexists(first), said)
+        self.assertTrue(os.path.isdir(os.path.join(second, "compiler")), said)
+        self.assertIn("removed worktree lane-a-first", said)
+        self.assertNotIn("worktree lane-b-second,", said)
+        self.assertIn("lane-b-second", said.split("in use")[1])
+        self.assertIn("lane-b-second", branch_names(self.root))
+
+    def test_a_scratch_folder_entered_or_written_after_the_first_removal_is_kept(self):
+        """The shape beside defect 3288: the folders shared the one question.
+        A process enters the second folder and a file is written into the
+        third, a write no process is left to show, while the first goes."""
+        folders = [os.path.join(self.folder, name) for name in ("a-old-scratch", "b-old-scratch", "c-old-scratch")]
+        for one in folders:
+            aged(os.path.dirname(write(os.path.join(one, "a"), "a\n")))
+
+        def enter():
+            write(os.path.join(folders[2], "late.log"), "written after the question\n")
+            return subprocess.Popen(["sleep", "60"], cwd=folders[1])
+
+        said, made = self.entering_after("ask", enter)
+        for inside in made:
+            inside.kill()
+            inside.wait()
+        self.assertEqual(len(made), 1, said)
+        self.assertFalse(os.path.lexists(folders[0]), said)
+        self.assertTrue(os.path.isdir(folders[1]), said)
+        self.assertTrue(os.path.isfile(os.path.join(folders[2], "late.log")), said)
+        self.assertIn("removed folder a-old-scratch", said)
+        self.assertIn("b-old-scratch", said.split("in use")[1])
+        self.assertIn("c-old-scratch", said.split("in use")[1])
+        self.assertIn("removed 0 worktrees and 1 folder", said)
+
+    def test_no_process_known_at_a_removal_keeps_everything_not_yet_removed(self):
+        """Where `ps` or `lsof` cannot be asked before a removal, that removal
+        and every later one is kept, the folders' and the loops' included:
+        the sweep's promise that a question the system does not answer keeps
+        the thing asked about."""
+        first = aged(sweep_lane(self.root, "lane-a-first"))
+        second = aged(sweep_lane(self.root, "lane-b-second"))
+        for name in ("lane-a-first", "lane-b-second"):
+            quiet_branch(self.root, name)
+        scratch = os.path.join(self.folder, "z-old-scratch")
+        aged(os.path.dirname(write(os.path.join(scratch, "a"), "a\n")))
+        real = sweep.snapshot
+        removals = []
+        real_git = sweep.git
+
+        def counting(*args):
+            if list(args[1:3]) == ["worktree", "remove"]:
+                removals.append(args[3])
+            return real_git(*args)
+
+        def blind_after_one():
+            return sweep.Snapshot(None, None) if removals else real()
+
+        with mock.patch.object(sweep, "git", counting), mock.patch.object(sweep, "snapshot", blind_after_one):
+            said = self.run_sweep()
+        self.assertEqual(removals, [first], said)
+        self.assertFalse(os.path.lexists(first), said)
+        self.assertTrue(os.path.isdir(second), said)
+        self.assertTrue(os.path.isdir(scratch), said)
+        self.assertIn("everything not yet removed: `ps` or `lsof` could not be asked again before removing "
+                      "lane-b-second", said)
+        self.assertIn("kept so, with nothing asked of them: worktree lane-b-second, folder z-old-scratch", said)
+        self.assertIn("removed 1 worktree and 0 folders", said)
+
     def test_a_merged_branch_with_no_worktree_is_deleted_and_an_unmerged_one_kept(self):
         git(self.root, "branch", "merged-one")
         git(self.root, "checkout", "-q", "-b", "unmerged-one")

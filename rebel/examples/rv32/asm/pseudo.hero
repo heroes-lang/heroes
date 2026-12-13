@@ -89,7 +89,10 @@ function load_immediate(s: syntax.Statement, known: {str: i64}) -> [syntax.State
 
     if e.symbol != "" || e.part != .whole
         return ok(
-            [o.made(s: s, name: "lui", operands: [o.r(rd), o.v(e: e, part: .high)]), o.made(s: s, name: "addi", operands: [o.r(rd), o.r(rd), o.v(e: e, part: .low)])]
+            [
+                o.made(s: s, name: "lui", operands: [o.r(rd), o.v(e: e, part: .high)])
+                o.made(s: s, name: "addi", operands: [o.r(rd), o.r(rd), o.v(e: e, part: .low)])
+            ]
         )
 
     if e.addend < -0x8000_0000 || e.addend > word.MASK
@@ -112,7 +115,10 @@ function address(s: syntax.Statement) -> [syntax.Statement]?
     rd = o.reg(s, at: 0)?
     e = o.value(s, at: 1)?
     return ok(
-        [o.made(s: s, name: "auipc", operands: [o.r(rd), o.v(e: e, part: .pc_high)]), o.made(s: s, name: "addi", operands: [o.r(rd), o.r(rd), o.v(e: e, part: .pc_low)])]
+        [
+            o.made(s: s, name: "auipc", operands: [o.r(rd), o.v(e: e, part: .pc_high)])
+            o.made(s: s, name: "addi", operands: [o.r(rd), o.r(rd), o.v(e: e, part: .pc_low)])
+        ]
     )
 
 # `call` and `tail`: `auipc` into `through`, then `jalr` linking `link`.
@@ -121,7 +127,10 @@ function far(s: syntax.Statement, link: i64, through: i64) -> [syntax.Statement]
     e = o.value(s, at: 0)?
     target = syntax.Expr(symbol: e.symbol, addend: e.addend, part: .pc_low)
     return ok(
-        [o.made(s: s, name: "auipc", operands: [o.r(through), o.v(e: e, part: .pc_high)]), o.made(s: s, name: "jalr", operands: [o.r(link), .memory(offset: target, base: through)])]
+        [
+            o.made(s: s, name: "auipc", operands: [o.r(through), o.v(e: e, part: .pc_high)])
+            o.made(s: s, name: "jalr", operands: [o.r(link), .memory(offset: target, base: through)])
+        ]
     )
 
 # `name rd, rs, last`, the two registers written as operands `first` and

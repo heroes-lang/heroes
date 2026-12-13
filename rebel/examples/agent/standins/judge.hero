@@ -36,16 +36,31 @@ function messages_rules(counting: bool) -> [Rule]
     out: [Rule] @= [
         rule(text: ".model | type == \"string\" and length > 0", says: "model: Field required")
         rule(text: ".messages | type == \"array\" and length > 0", says: "messages: at least one message is required")
-        rule(text: "all(.messages[]; .role == \"user\" or .role == \"assistant\")", says: "messages: each message's role must be user or assistant")
+        rule(
+            text: "all(.messages[]; .role == \"user\" or .role == \"assistant\")",
+            says: "messages: each message's role must be user or assistant"
+        )
         rule(text: ".messages[0].role == \"user\"", says: "messages: the first message must use the user role")
-        rule(text: "[range(1; .messages | length) as $i | ([.messages[$i].content | arrays | .[] | select(.type == \"tool_result\") | .tool_use_id]) as $ids | ([.messages[$i - 1].content | arrays | .[] | select(.type == \"tool_use\") | .id]) as $uses | all($ids[]; . as $id | any($uses[]; . == $id))] | all", says: "messages: each tool_result block must answer a tool_use block of the message just before it")
-        rule(text: "(.tools // []) | all(.[]; (.name | type == \"string\" and test(\"^[a-zA-Z0-9_-]{1,128}$\")) and .input_schema.type == \"object\")", says: "tools: each tool needs a name of letters, digits, _ and -, and an input_schema of type object")
-        rule(text: "(.tools // []) | (map(.name) | length) == (map(.name) | unique | length)", says: "tools: tool names must be unique")
+        rule(
+            text: "[range(1; .messages | length) as $i | ([.messages[$i].content | arrays | .[] | select(.type == \"tool_result\") | .tool_use_id]) as $ids | ([.messages[$i - 1].content | arrays | .[] | select(.type == \"tool_use\") | .id]) as $uses | all($ids[]; . as $id | any($uses[]; . == $id))] | all",
+            says: "messages: each tool_result block must answer a tool_use block of the message just before it"
+        )
+        rule(
+            text: "(.tools // []) | all(.[]; (.name | type == \"string\" and test(\"^[a-zA-Z0-9_-]{1,128}$\")) and .input_schema.type == \"object\")",
+            says: "tools: each tool needs a name of letters, digits, _ and -, and an input_schema of type object"
+        )
+        rule(
+            text: "(.tools // []) | (map(.name) | length) == (map(.name) | unique | length)",
+            says: "tools: tool names must be unique"
+        )
     ]
 
     if !counting
         out @ out.push(
-            rule(text: ".max_tokens | type == \"number\" and . >= 1 and . == floor", says: "max_tokens: an integer of at least 1 is required")
+            rule(
+                text: ".max_tokens | type == \"number\" and . >= 1 and . == floor",
+                says: "max_tokens: an integer of at least 1 is required"
+            )
         )
 
     return out
@@ -56,16 +71,28 @@ function chat_rules() -> [Rule]
     return [
         rule(text: ".model | type == \"string\" and length > 0", says: "you must provide a model parameter")
         rule(text: ".messages | type == \"array\" and length > 0", says: "messages: at least one message is required")
-        rule(text: "all(.messages[]; .role == \"system\" or .role == \"developer\" or .role == \"user\" or .role == \"assistant\" or .role == \"tool\")", says: "messages: a role must be system, developer, user, assistant or tool")
-        rule(text: ". as $doc | [range(0; $doc.messages | length) as $i | $doc.messages[$i] | select(.role == \"tool\") | .tool_call_id as $id | ([$doc.messages[0:$i][] | select(.role == \"assistant\")] | last // {} | (.tool_calls // []) | any(.[]; .id == $id))] | all", says: "messages with role 'tool' must be a response to a preceding message with 'tool_calls'")
-        rule(text: "(.tools // []) | all(.[]; .type == \"function\" and (.function.name | type == \"string\"))", says: "tools: each tool must be of type function and name its function")
+        rule(
+            text: "all(.messages[]; .role == \"system\" or .role == \"developer\" or .role == \"user\" or .role == \"assistant\" or .role == \"tool\")",
+            says: "messages: a role must be system, developer, user, assistant or tool"
+        )
+        rule(
+            text: ". as $doc | [range(0; $doc.messages | length) as $i | $doc.messages[$i] | select(.role == \"tool\") | .tool_call_id as $id | ([$doc.messages[0:$i][] | select(.role == \"assistant\")] | last // {} | (.tool_calls // []) | any(.[]; .id == $id))] | all",
+            says: "messages with role 'tool' must be a response to a preceding message with 'tool_calls'"
+        )
+        rule(
+            text: "(.tools // []) | all(.[]; .type == \"function\" and (.function.name | type == \"string\"))",
+            says: "tools: each tool must be of type function and name its function"
+        )
     ]
 
 # The rules of the embeddings endpoint's body.
 function embedding_rules() -> [Rule]
     return [
         rule(text: ".model | type == \"string\" and length > 0", says: "you must provide a model parameter")
-        rule(text: ".input | (type == \"string\") or (type == \"array\" and length > 0 and all(.[]; type == \"string\"))", says: "input: a text or a list of texts is required")
+        rule(
+            text: ".input | (type == \"string\") or (type == \"array\" and length > 0 and all(.[]; type == \"string\"))",
+            says: "input: a text or a list of texts is required"
+        )
     ]
 
 # What `body` breaks of `rules`, the first broken first; none for a body every

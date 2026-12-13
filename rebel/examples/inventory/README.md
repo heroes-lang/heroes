@@ -91,24 +91,24 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-14 folders, 46 files and 10,909 lines, this page aside; of them 42 modules, `.hero` files, of 10,762 lines.
+14 folders, 46 files and 11,424 lines, this page aside; of them 42 modules, `.hero` files, of 11,277 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 5 | 248 | 1 | 101 |
 | `cli/` | 1 | 321 | 1 | 321 |
 | `conf/` | 1 | 165 | 1 | 165 |
-| `demo/` | 5 | 1,167 | 5 | 1,167 |
-| `exports/` | 2 | 417 | 2 | 417 |
-| `files/` | 1 | 199 | 1 | 199 |
-| `imports/` | 3 | 668 | 3 | 668 |
-| `model/` | 6 | 1,344 | 6 | 1,344 |
+| `demo/` | 5 | 1,275 | 5 | 1,275 |
+| `exports/` | 2 | 427 | 2 | 427 |
+| `files/` | 1 | 205 | 1 | 205 |
+| `imports/` | 3 | 680 | 3 | 680 |
+| `model/` | 6 | 1,376 | 6 | 1,376 |
 | `report/` | 1 | 208 | 1 | 208 |
 | `service/` | 1 | 175 | 1 | 175 |
 | `standins/` | 1 | 124 | 1 | 124 |
-| `standins/mongo/` | 6 | 1,841 | 6 | 1,841 |
-| `standins/mysql/` | 6 | 1,782 | 6 | 1,782 |
-| `store/` | 7 | 2,250 | 7 | 2,250 |
+| `standins/mongo/` | 6 | 1,919 | 6 | 1,919 |
+| `standins/mysql/` | 6 | 1,804 | 6 | 1,804 |
+| `store/` | 7 | 2,497 | 7 | 2,497 |
 
 ---
 

@@ -61,9 +61,24 @@ function demo_records(origin: str, address: net.Host, identity: str) -> [dns.Rec
         dns.Record(name: apex, class_code: dns.CLASS_IN, ttl: 300, data: .a(address: address))
         dns.Record(name: "www." + apex, class_code: dns.CLASS_IN, ttl: 300, data: .a(address: address))
         dns.Record(name: "other." + apex, class_code: dns.CLASS_IN, ttl: 300, data: .a(address: address))
-        dns.Record(name: apex, class_code: dns.CLASS_IN, ttl: 300, data: .caa(flags: 0, tag: "issue", value: bytes.from_text(identity)))
-        dns.Record(name: apex, class_code: dns.CLASS_IN, ttl: 300, data: .caa(flags: 0, tag: "issuewild", value: bytes.from_text(identity)))
-        dns.Record(name: "other." + apex, class_code: dns.CLASS_IN, ttl: 300, data: .caa(flags: 0, tag: "issue", value: bytes.from_text("ca.example.net")))
+        dns.Record(
+            name: apex,
+            class_code: dns.CLASS_IN,
+            ttl: 300,
+            data: .caa(flags: 0, tag: "issue", value: bytes.from_text(identity))
+        )
+        dns.Record(
+            name: apex,
+            class_code: dns.CLASS_IN,
+            ttl: 300,
+            data: .caa(flags: 0, tag: "issuewild", value: bytes.from_text(identity))
+        )
+        dns.Record(
+            name: "other." + apex,
+            class_code: dns.CLASS_IN,
+            ttl: 300,
+            data: .caa(flags: 0, tag: "issue", value: bytes.from_text("ca.example.net"))
+        )
     ]
 
 ## Answering
@@ -198,7 +213,15 @@ function soa(z: Zone) -> dns.Record
         name: z.origin,
         class_code: dns.CLASS_IN,
         ttl: 300,
-        data: .soa(primary: "ns." + z.origin, mailbox: "hostmaster." + z.origin, serial: z.serial, refresh: 3600, retry: 600, expire: 86400, minimum: 60)
+        data: .soa(
+            primary: "ns." + z.origin,
+            mailbox: "hostmaster." + z.origin,
+            serial: z.serial,
+            refresh: 3600,
+            retry: 600,
+            expire: 86400,
+            minimum: 60
+        )
     )
 
 ## Helpers

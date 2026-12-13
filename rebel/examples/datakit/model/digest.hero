@@ -81,10 +81,16 @@ function add(@pieces: [str], v: model.Value)
 
 test "of: one content, one digest, whatever the spelling of its numbers and dates"
     a: model.Value = .object(
-        members: [model.Member(name: "n", value: .number(text: "1.50")), model.Member(name: "d", value: .moment(text: "2026-03-01"))]
+        members: [
+            model.Member(name: "n", value: .number(text: "1.50"))
+            model.Member(name: "d", value: .moment(text: "2026-03-01"))
+        ]
     )
     b: model.Value = .object(
-        members: [model.Member(name: "n", value: .number(text: "1.5")), model.Member(name: "d", value: .text(v: "2026-03-01"))]
+        members: [
+            model.Member(name: "n", value: .number(text: "1.5"))
+            model.Member(name: "d", value: .text(v: "2026-03-01"))
+        ]
     )
     assert of(a) == of(b)
     assert of(a).len() == 16

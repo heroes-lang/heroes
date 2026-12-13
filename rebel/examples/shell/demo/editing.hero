@@ -48,10 +48,25 @@ function then(xs: [term.Key], more: [term.Key]) -> [term.Key]
 # Ctrl-W, and a character of two bytes stepped over as one.
 function typings() -> [Typing]
     return [
-        Typing(keys: then(xs: then(xs: then(xs: typed("up"), more: [.tab]), more: typed(" no")), more: [.tab, .enter]), said: "u p Tab space n o Tab Enter")
-        Typing(keys: then(xs: [.up, .up, .end], more: then(xs: typed(" again"), more: [.enter])), said: "Up Up End, then \" again\" and Enter")
-        Typing(keys: then(xs: typed("echo one two"), more: then(xs: [.control(letter: "w")], more: then(xs: typed("three"), more: [.enter]))), said: "\"echo one two\" Ctrl-W \"three\" Enter")
-        Typing(keys: then(xs: typed("echo café"), more: [.left, .left, .backspace, .enter]), said: "\"echo café\" Left Left Backspace Enter")
+        Typing(
+            keys: then(xs: then(xs: then(xs: typed("up"), more: [.tab]), more: typed(" no")), more: [.tab, .enter]),
+            said: "u p Tab space n o Tab Enter"
+        )
+        Typing(
+            keys: then(xs: [.up, .up, .end], more: then(xs: typed(" again"), more: [.enter])),
+            said: "Up Up End, then \" again\" and Enter"
+        )
+        Typing(
+            keys: then(
+                xs: typed("echo one two"),
+                more: then(xs: [.control(letter: "w")], more: then(xs: typed("three"), more: [.enter]))
+            ),
+            said: "\"echo one two\" Ctrl-W \"three\" Enter"
+        )
+        Typing(
+            keys: then(xs: typed("echo café"), more: [.left, .left, .backspace, .enter]),
+            said: "\"echo café\" Left Left Backspace Enter"
+        )
     ]
 
 # Types each run of keys into one editor whose history is the session's,

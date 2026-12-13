@@ -205,12 +205,97 @@ function closing_single(text: str, from: i64) -> i64?
 function create_tables(dialect: Dialect) -> [str]
     n = dialect
     return [
-        table(n, name: "locations", body: [column(n, name: "id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "code", kind: "VARCHAR(32) NOT NULL"), column(n, name: "name", kind: "VARCHAR(200) NOT NULL"), key(n, kind: "PRIMARY KEY", columns: ["id"]), key(n, kind: "UNIQUE", columns: ["code"])])
-        table(n, name: "products", body: [column(n, name: "id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "code", kind: "VARCHAR(32) NOT NULL"), column(n, name: "name", kind: "VARCHAR(200) NOT NULL"), column(n, name: "category", kind: "VARCHAR(200) NOT NULL"), key(n, kind: "PRIMARY KEY", columns: ["id"]), key(n, kind: "UNIQUE", columns: ["code"])])
-        table(n, name: "variants", body: [column(n, name: "id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "product_id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "sku", kind: "VARCHAR(32) NOT NULL"), column(n, name: "label", kind: "VARCHAR(200) NOT NULL"), column(n, name: "price_cents", kind: "BIGINT NOT NULL"), column(n, name: "units", kind: "BIGINT NOT NULL"), column(n, name: "value_cents", kind: "BIGINT NOT NULL"), column(n, name: "applied_seq", kind: "BIGINT NOT NULL"), key(n, kind: "PRIMARY KEY", columns: ["id"]), key(n, kind: "UNIQUE", columns: ["sku"]), foreign(n, column_name: "product_id", table_name: "products")])
-        table(n, name: "stock", body: [column(n, name: "variant_id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "location_id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "on_hand", kind: "BIGINT NOT NULL"), column(n, name: "reorder_point", kind: "BIGINT NOT NULL"), column(n, name: "reorder_quantity", kind: "BIGINT NOT NULL"), key(n, kind: "PRIMARY KEY", columns: ["variant_id", "location_id"]), foreign(n, column_name: "variant_id", table_name: "variants"), foreign(n, column_name: "location_id", table_name: "locations")])
-        table(n, name: "movements", body: [column(n, name: "id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "seq", kind: "BIGINT NOT NULL"), column(n, name: "at", kind: "VARCHAR(20) NOT NULL"), column(n, name: "kind", kind: "VARCHAR(16) NOT NULL"), column(n, name: "variant_id", kind: "VARCHAR(36) NOT NULL"), column(n, name: "from_location", kind: "VARCHAR(36) NOT NULL"), column(n, name: "to_location", kind: "VARCHAR(36) NOT NULL"), column(n, name: "quantity", kind: "BIGINT NOT NULL"), column(n, name: "unit_cost_cents", kind: "BIGINT NOT NULL"), column(n, name: "unit_price_cents", kind: "BIGINT NOT NULL"), column(n, name: "revenue_cents", kind: "BIGINT NOT NULL"), column(n, name: "value_cents", kind: "BIGINT NOT NULL"), column(n, name: "reason", kind: "VARCHAR(200) NOT NULL"), column(n, name: "reference", kind: "VARCHAR(200) NOT NULL"), column(n, name: "actor", kind: "VARCHAR(200) NOT NULL"), key(n, kind: "PRIMARY KEY", columns: ["id"]), key(n, kind: "UNIQUE", columns: ["seq"]), foreign(n, column_name: "variant_id", table_name: "variants")])
-        table(n, name: "audit", body: [column(n, name: "seq", kind: "BIGINT NOT NULL"), column(n, name: "at", kind: "VARCHAR(20) NOT NULL"), column(n, name: "actor", kind: "VARCHAR(200) NOT NULL"), column(n, name: "action", kind: "VARCHAR(32) NOT NULL"), column(n, name: "subject", kind: "VARCHAR(200) NOT NULL"), column(n, name: "detail", kind: "VARCHAR(500) NOT NULL"), key(n, kind: "PRIMARY KEY", columns: ["seq"])])
+        table(
+            n,
+            name: "locations",
+            body: [
+                column(n, name: "id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "code", kind: "VARCHAR(32) NOT NULL")
+                column(n, name: "name", kind: "VARCHAR(200) NOT NULL")
+                key(n, kind: "PRIMARY KEY", columns: ["id"])
+                key(n, kind: "UNIQUE", columns: ["code"])
+            ]
+        )
+        table(
+            n,
+            name: "products",
+            body: [
+                column(n, name: "id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "code", kind: "VARCHAR(32) NOT NULL")
+                column(n, name: "name", kind: "VARCHAR(200) NOT NULL")
+                column(n, name: "category", kind: "VARCHAR(200) NOT NULL")
+                key(n, kind: "PRIMARY KEY", columns: ["id"])
+                key(n, kind: "UNIQUE", columns: ["code"])
+            ]
+        )
+        table(
+            n,
+            name: "variants",
+            body: [
+                column(n, name: "id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "product_id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "sku", kind: "VARCHAR(32) NOT NULL")
+                column(n, name: "label", kind: "VARCHAR(200) NOT NULL")
+                column(n, name: "price_cents", kind: "BIGINT NOT NULL")
+                column(n, name: "units", kind: "BIGINT NOT NULL")
+                column(n, name: "value_cents", kind: "BIGINT NOT NULL")
+                column(n, name: "applied_seq", kind: "BIGINT NOT NULL")
+                key(n, kind: "PRIMARY KEY", columns: ["id"])
+                key(n, kind: "UNIQUE", columns: ["sku"])
+                foreign(n, column_name: "product_id", table_name: "products")
+            ]
+        )
+        table(
+            n,
+            name: "stock",
+            body: [
+                column(n, name: "variant_id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "location_id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "on_hand", kind: "BIGINT NOT NULL")
+                column(n, name: "reorder_point", kind: "BIGINT NOT NULL")
+                column(n, name: "reorder_quantity", kind: "BIGINT NOT NULL")
+                key(n, kind: "PRIMARY KEY", columns: ["variant_id", "location_id"])
+                foreign(n, column_name: "variant_id", table_name: "variants")
+                foreign(n, column_name: "location_id", table_name: "locations")
+            ]
+        )
+        table(
+            n,
+            name: "movements",
+            body: [
+                column(n, name: "id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "seq", kind: "BIGINT NOT NULL")
+                column(n, name: "at", kind: "VARCHAR(20) NOT NULL")
+                column(n, name: "kind", kind: "VARCHAR(16) NOT NULL")
+                column(n, name: "variant_id", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "from_location", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "to_location", kind: "VARCHAR(36) NOT NULL")
+                column(n, name: "quantity", kind: "BIGINT NOT NULL")
+                column(n, name: "unit_cost_cents", kind: "BIGINT NOT NULL")
+                column(n, name: "unit_price_cents", kind: "BIGINT NOT NULL")
+                column(n, name: "revenue_cents", kind: "BIGINT NOT NULL")
+                column(n, name: "value_cents", kind: "BIGINT NOT NULL")
+                column(n, name: "reason", kind: "VARCHAR(200) NOT NULL")
+                column(n, name: "reference", kind: "VARCHAR(200) NOT NULL")
+                column(n, name: "actor", kind: "VARCHAR(200) NOT NULL")
+                key(n, kind: "PRIMARY KEY", columns: ["id"])
+                key(n, kind: "UNIQUE", columns: ["seq"])
+                foreign(n, column_name: "variant_id", table_name: "variants")
+            ]
+        )
+        table(
+            n,
+            name: "audit",
+            body: [
+                column(n, name: "seq", kind: "BIGINT NOT NULL")
+                column(n, name: "at", kind: "VARCHAR(20) NOT NULL")
+                column(n, name: "actor", kind: "VARCHAR(200) NOT NULL")
+                column(n, name: "action", kind: "VARCHAR(32) NOT NULL")
+                column(n, name: "subject", kind: "VARCHAR(200) NOT NULL")
+                column(n, name: "detail", kind: "VARCHAR(500) NOT NULL")
+                key(n, kind: "PRIMARY KEY", columns: ["seq"])
+            ]
+        )
     ]
 
 # A `CREATE TABLE IF NOT EXISTS` of `name` with `body`'s lines.

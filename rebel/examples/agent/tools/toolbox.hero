@@ -60,17 +60,53 @@ record Toolbox
 # - `box`: the toolbox.
 function specs(box: Toolbox lent) -> [Spec]
     out: [Spec] @= [
-        spec(name: "search_documents", title: "Search the documents", description: "Finds the passages of the indexed documents nearest to a query, each with its file, its headings and its score.", schema: "{\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"What to look for.\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 10, \"description\": \"How many passages, 4 when left out.\"}}, \"required\": [\"query\"], \"additionalProperties\": false}", read_only: true)
-        spec(name: "read_file", title: "Read a file", description: "Reads a file of the documents' folder, or some of its lines, counted from 1.", schema: "{\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\", \"description\": \"The file's path inside the folder.\"}, \"first_line\": {\"type\": \"integer\", \"minimum\": 1}, \"last_line\": {\"type\": \"integer\", \"minimum\": 1}}, \"required\": [\"path\"], \"additionalProperties\": false}", read_only: true)
-        spec(name: "list_files", title: "List the files", description: "Lists every file of the documents' folder with its size, and whether it is indexed.", schema: "{\"type\": \"object\", \"properties\": {}, \"additionalProperties\": false}", read_only: true)
-        spec(name: "count_tokens", title: "Count tokens", description: "Counts the tokens of a file of the folder, or of a text, for a model.", schema: "{\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}, \"model\": {\"type\": \"string\", \"description\": \"The model, gpt-4o for instance.\"}}, \"additionalProperties\": false}", read_only: true)
-        spec(name: "query_json", title: "Query a JSON file", description: "Runs a jq filter over a JSON file of the folder, such as a configuration, and answers each value it outputs.", schema: "{\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"filter\": {\"type\": \"string\", \"description\": \"A jq filter, .listen.port for instance.\"}}, \"required\": [\"path\", \"filter\"], \"additionalProperties\": false}", read_only: true)
+        spec(
+            name: "search_documents",
+            title: "Search the documents",
+            description: "Finds the passages of the indexed documents nearest to a query, each with its file, its headings and its score.",
+            schema: "{\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"What to look for.\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 10, \"description\": \"How many passages, 4 when left out.\"}}, \"required\": [\"query\"], \"additionalProperties\": false}",
+            read_only: true
+        )
+        spec(
+            name: "read_file",
+            title: "Read a file",
+            description: "Reads a file of the documents' folder, or some of its lines, counted from 1.",
+            schema: "{\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\", \"description\": \"The file's path inside the folder.\"}, \"first_line\": {\"type\": \"integer\", \"minimum\": 1}, \"last_line\": {\"type\": \"integer\", \"minimum\": 1}}, \"required\": [\"path\"], \"additionalProperties\": false}",
+            read_only: true
+        )
+        spec(
+            name: "list_files",
+            title: "List the files",
+            description: "Lists every file of the documents' folder with its size, and whether it is indexed.",
+            schema: "{\"type\": \"object\", \"properties\": {}, \"additionalProperties\": false}",
+            read_only: true
+        )
+        spec(
+            name: "count_tokens",
+            title: "Count tokens",
+            description: "Counts the tokens of a file of the folder, or of a text, for a model.",
+            schema: "{\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}, \"model\": {\"type\": \"string\", \"description\": \"The model, gpt-4o for instance.\"}}, \"additionalProperties\": false}",
+            read_only: true
+        )
+        spec(
+            name: "query_json",
+            title: "Query a JSON file",
+            description: "Runs a jq filter over a JSON file of the folder, such as a configuration, and answers each value it outputs.",
+            schema: "{\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}, \"filter\": {\"type\": \"string\", \"description\": \"A jq filter, .listen.port for instance.\"}}, \"required\": [\"path\", \"filter\"], \"additionalProperties\": false}",
+            read_only: true
+        )
     ]
 
     if box.allowed.len() > 0
         names = sort(keys(box.allowed)).join(", ")
         out @ out.push(
-            spec(name: "run_command", title: "Run a command", description: f"Runs one of the commands the user allowed ({names}) in the documents' folder, with arguments, and answers what it wrote. No shell reads it.", schema: "{\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}, \"arguments\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"command\"], \"additionalProperties\": false}", read_only: false)
+            spec(
+                name: "run_command",
+                title: "Run a command",
+                description: f"Runs one of the commands the user allowed ({names}) in the documents' folder, with arguments, and answers what it wrote. No shell reads it.",
+                schema: "{\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}, \"arguments\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"command\"], \"additionalProperties\": false}",
+                read_only: false
+            )
         )
 
     return out

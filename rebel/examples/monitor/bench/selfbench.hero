@@ -94,8 +94,14 @@ function measure_all(s: bench.Settings, scanned: str) -> [Result]
     sample_view = draw.sample_view()
     spec = settings.WatchSpec(name: "bench", path: scanned, tree: true)
     return [
-        result_of("a sensor's line read", report: bench.measure(work: sensor.parse_reading, input: "T=+21.50C", settings: s))
-        result_of("a rule's condition read", report: bench.measure(work: rules.parse_condition, input: "avg(sensor.temperature, 2m) > 70", settings: s))
+        result_of(
+            "a sensor's line read",
+            report: bench.measure(work: sensor.parse_reading, input: "T=+21.50C", settings: s)
+        )
+        result_of(
+            "a rule's condition read",
+            report: bench.measure(work: rules.parse_condition, input: "avg(sensor.temperature, 2m) > 70", settings: s)
+        )
         result_of("an hour's 95th percentile", report: bench.measure(work: p95_of, input: an_hour(), settings: s))
         result_of("a dashboard frame drawn", report: bench.measure(work: frame_of, input: sample_view, settings: s))
         result_of("a process's usage read", report: bench.measure(work: usage_of, input: os.pid(), settings: s))

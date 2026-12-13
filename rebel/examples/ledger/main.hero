@@ -191,7 +191,11 @@ function queried_balances(@db: sqlite.Db) -> [entry.Balance]?
 
     for row in answer.rows
         out @ out.push(
-            entry.Balance(account: sql.text_at(row, index: 0)?, entries: sql.integer_at(row, index: 1)?, total: entry.Amount(cents: sql.integer_at(row, index: 2)?))
+            entry.Balance(
+                account: sql.text_at(row, index: 0)?,
+                entries: sql.integer_at(row, index: 1)?,
+                total: entry.Amount(cents: sql.integer_at(row, index: 2)?)
+            )
         )
 
     return ok(out)

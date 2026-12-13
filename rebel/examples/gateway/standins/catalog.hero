@@ -63,7 +63,11 @@ function new() -> Catalog
         router: web.new_router(),
         steps: {},
         answers: {},
-        items: [Item(sku: "A-100", name: "Desk lamp", price_cents: 3900), Item(sku: "B-200", name: "Notebook", price_cents: 450), Item(sku: "C-300", name: "Pencil set", price_cents: 1200)],
+        items: [
+            Item(sku: "A-100", name: "Desk lamp", price_cents: 3900)
+            Item(sku: "B-200", name: "Notebook", price_cents: 450)
+            Item(sku: "C-300", name: "Pencil set", price_cents: 1200)
+        ],
         orders: 0,
         answered: 0
     )
@@ -160,7 +164,13 @@ function seen(@catalog: Catalog, n: chain.Next, r: http.Request) -> http.Respons
     answer = chain.proceed(@catalog, steps: catalog.steps, answers: catalog.answers, n: n, r: r)?
     forwarded = http.value_of(r.headers, name: "Forwarded").default("none")
     return ok(
-        http.Response(status: answer.status, reason: answer.reason, headers: http.with_header(answer.headers, name: "X-Seen-Forwarded", value: forwarded), body: answer.body, closing: answer.closing)
+        http.Response(
+            status: answer.status,
+            reason: answer.reason,
+            headers: http.with_header(answer.headers, name: "X-Seen-Forwarded", value: forwarded),
+            body: answer.body,
+            closing: answer.closing
+        )
     )
 
 # `GET /v1/items`: every item, cacheable.
@@ -200,11 +210,21 @@ function ordered(@catalog: Catalog, _: web.Found, r: http.Request) -> http.Respo
             catalog.orders @ catalog.orders + 1
             id = f"order-{catalog.orders}"
             body: json.Value = .object(
-                members: {"order": .text(v: id), "sku": .text(v: asked.sku), "quantity": .number(v: to_f64(asked.quantity))}
+                members: {
+                    "order": .text(v: id)
+                    "sku": .text(v: asked.sku)
+                    "quantity": .number(v: to_f64(asked.quantity))
+                }
             )
             created = json_answer(201, value: body)
             return ok(
-                http.Response(status: created.status, reason: created.reason, headers: http.with_header(created.headers, name: "Location", value: "/v1/orders/" + id), body: created.body, closing: created.closing)
+                http.Response(
+                    status: created.status,
+                    reason: created.reason,
+                    headers: http.with_header(created.headers, name: "Location", value: "/v1/orders/" + id),
+                    body: created.body,
+                    closing: created.closing
+                )
             )
 
 # What an order asks for.
@@ -240,7 +260,11 @@ function order_of(catalog: Catalog lent, r: http.Request) -> Asked?
 # - `item`: the item.
 function item_json(item: Item) -> json.Value
     return .object(
-        members: {"sku": .text(v: item.sku), "name": .text(v: item.name), "price_cents": .number(v: to_f64(item.price_cents))}
+        members: {
+            "sku": .text(v: item.sku)
+            "name": .text(v: item.name)
+            "price_cents": .number(v: to_f64(item.price_cents))
+        }
     )
 
 # A JSON answer.

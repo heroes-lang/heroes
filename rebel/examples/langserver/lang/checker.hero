@@ -105,7 +105,16 @@ function name_global(@c: scope.Checker, name: str, span: syntax.Span, whole: syn
         .function_type(name: name)
     _ = scope.declare(
         @c,
-        s: symbols.Symbol(name: name, kind: kind, span: span, whole: whole, owner: "", doc: doc, visible: everywhere, type_of: type_of)
+        s: symbols.Symbol(
+            name: name,
+            kind: kind,
+            span: span,
+            whole: whole,
+            owner: "",
+            doc: doc,
+            visible: everywhere,
+            type_of: type_of
+        )
     )
 
 # Declares the fields of `r`, each typed, a field named twice told.
@@ -129,7 +138,16 @@ function fields_of(@c: scope.Checker, r: syntax.RecordDecl)
             whole = syntax.cover(first: f.span, last: f.type_ref.span)
             _ = scope.declare(
                 @c,
-                s: symbols.Symbol(name: f.name, kind: .field_symbol, span: f.span, whole: whole, owner: r.name, doc: f.doc, visible: nowhere, type_of: typed)
+                s: symbols.Symbol(
+                    name: f.name,
+                    kind: .field_symbol,
+                    span: f.span,
+                    whole: whole,
+                    owner: r.name,
+                    doc: f.doc,
+                    visible: nowhere,
+                    type_of: typed
+                )
             )
 
 # Records the signature of `f`, its parameters' and result's types
@@ -177,7 +195,11 @@ function rings(@c: scope.Checker)
                 path = ring.join(" → ")
                 scope.tell(
                     @c,
-                    diagnostics.error(c.symbols[at].span, code: "record_holds_itself", message: f"`{name}` holds itself by value ({path} → {ring[0]}), so a value of it would never end")
+                    diagnostics.error(
+                        c.symbols[at].span,
+                        code: "record_holds_itself",
+                        message: f"`{name}` holds itself by value ({path} → {ring[0]}), so a value of it would never end"
+                    )
                 )
 
 # Whether the record `name` holds a field of its own type.
@@ -211,13 +233,26 @@ function body_of(@c: scope.Checker, f: syntax.FunctionDecl)
         if seen[p.name].default(false)
             scope.tell(
                 @c,
-                diagnostics.error(p.span, code: "declared_twice", message: f"`{f.name}` has a parameter `{p.name}` already")
+                diagnostics.error(
+                    p.span,
+                    code: "declared_twice",
+                    message: f"`{f.name}` has a parameter `{p.name}` already"
+                )
             )
         else
             seen[p.name] @ true
             _ = scope.declare(
                 @c,
-                s: symbols.Symbol(name: p.name, kind: .param_symbol, span: p.span, whole: syntax.cover(first: p.span, last: p.type_ref.span), owner: f.name, doc: "", visible: body_span, type_of: typed)
+                s: symbols.Symbol(
+                    name: p.name,
+                    kind: .param_symbol,
+                    span: p.span,
+                    whole: syntax.cover(first: p.span, last: p.type_ref.span),
+                    owner: f.name,
+                    doc: "",
+                    visible: body_span,
+                    type_of: typed
+                )
             )
 
     found = infer.infer(@c, node: f.body)
@@ -233,7 +268,11 @@ function body_of(@c: scope.Checker, f: syntax.FunctionDecl)
 
         scope.tell(
             @c,
-            diagnostics.error(at, code: "type_mismatch", message: f"`{f.name}` answers {infer.article(wanted)}, and its body {infer.article(found)}")
+            diagnostics.error(
+                at,
+                code: "type_mismatch",
+                message: f"`{f.name}` answers {infer.article(wanted)}, and its body {infer.article(found)}"
+            )
         )
     scope.close_scope(@c, depth: depth)
 
@@ -268,7 +307,11 @@ function unread(@c: scope.Checker)
         if s.kind == .local_symbol && reads[k].default(0) == 0 && !strings.has_prefix(s: s.name, prefix: "_")
             scope.tell(
                 @c,
-                diagnostics.unused(s.span, code: "unused_binding", message: f"`{s.name}` is never read; name it `_{s.name}` if that is meant")
+                diagnostics.unused(
+                    s.span,
+                    code: "unused_binding",
+                    message: f"`{s.name}` is never read; name it `_{s.name}` if that is meant"
+                )
             )
 
 ## Tests

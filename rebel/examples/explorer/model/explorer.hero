@@ -84,7 +84,25 @@ function open_at(start: str, s: settings.Settings, f: formats.Formats, c: clock.
     no_hits: [finder.Hit] = []
     no_jobs: [jobs.Job] = []
     return ok(
-        Explorer(settings: s, formats: f, clock: c, folder: start, listing: shown, chosen: nothing, history: history.new_history(), tree: tree.new_tree(start), bookmarks: b, clipboard: Clipboard(paths: nothing, cut: false), results: no_hits, results_root: "", showing_results: false, undo: undo.new_undo(), running: no_jobs, preview: preview.nothing_chosen(), status: "")
+        Explorer(
+            settings: s,
+            formats: f,
+            clock: c,
+            folder: start,
+            listing: shown,
+            chosen: nothing,
+            history: history.new_history(),
+            tree: tree.new_tree(start),
+            bookmarks: b,
+            clipboard: Clipboard(paths: nothing, cut: false),
+            results: no_hits,
+            results_root: "",
+            showing_results: false,
+            undo: undo.new_undo(),
+            running: no_jobs,
+            preview: preview.nothing_chosen(),
+            status: ""
+        )
     )
 
 # Shows `folder`, remembering the folder left for Back.

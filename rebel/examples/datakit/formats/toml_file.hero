@@ -209,6 +209,9 @@ test "write: a null member left out, a list under the table's name, a null in a 
 
 test "write and read: a moment and a float cross back as themselves"
     doc: model.Value = model.object_of(
-        [model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00Z")), model.Member(name: "x", value: .number(text: "0.5"))]
+        [
+            model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00Z"))
+            model.Member(name: "x", value: .number(text: "0.5"))
+        ]
     )
     assert model.json_text(read(write(doc, name: "d").must()).must()) == model.json_text(doc)

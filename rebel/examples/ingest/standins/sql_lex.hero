@@ -95,13 +95,19 @@ function tokens(source: str) -> [Token]?
             if op == "" && c >= 0x80
                 return fail(
                     code: INVALID,
-                    msg: sql.failure_message(database_code: "42601", message: f"syntax error at byte {i}: a character above ASCII outside a string")
+                    msg: sql.failure_message(
+                        database_code: "42601",
+                        message: f"syntax error at byte {i}: a character above ASCII outside a string"
+                    )
                 )
 
             if op == ""
                 return fail(
                     code: INVALID,
-                    msg: sql.failure_message(database_code: "42601", message: f"syntax error at or near \"{source.slice(from: i, to: i + 1)}\"")
+                    msg: sql.failure_message(
+                        database_code: "42601",
+                        message: f"syntax error at or near \"{source.slice(from: i, to: i + 1)}\""
+                    )
                 )
 
             written = if op == "!="

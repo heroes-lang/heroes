@@ -108,7 +108,18 @@ function decode(text: str) -> Settings?
         .err _ => return fail(code: INVALID, msg: "the settings' seed is hexadecimal")
 
     return checked(
-        Settings(version: int_of(v, name: "version")?, id: text_of(v, name: "id")?, seed: seed, cutting: gear.Params(min: int_of(cutting, name: "min")?, bits: int_of(cutting, name: "bits")?, max: int_of(cutting, name: "max")?), pack_bytes: int_of(v, name: "pack_bytes")?, level: int_of(v, name: "level")?)
+        Settings(
+            version: int_of(v, name: "version")?,
+            id: text_of(v, name: "id")?,
+            seed: seed,
+            cutting: gear.Params(
+                min: int_of(cutting, name: "min")?,
+                bits: int_of(cutting, name: "bits")?,
+                max: int_of(cutting, name: "max")?
+            ),
+            pack_bytes: int_of(v, name: "pack_bytes")?,
+            level: int_of(v, name: "level")?
+        )
     )
 
 # The member `name` of `v`.

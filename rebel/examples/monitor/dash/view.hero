@@ -154,7 +154,11 @@ function view_of(c: settings.Config lent, sup: supervisor.Supervisor lent, s: st
         else
             phase
         alert_rows @ alert_rows.push(
-            AlertRow(phase: marked, name: engine.alert_name(rule: alert.rule, label: alert.label), since: clock_of(alert.since))
+            AlertRow(
+                phase: marked,
+                name: engine.alert_name(rule: alert.rule, label: alert.label),
+                since: clock_of(alert.since)
+            )
         )
 
     lines: [str] @= []

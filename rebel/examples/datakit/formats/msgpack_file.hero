@@ -99,7 +99,12 @@ function extension_of(v: msgpack.Value, kind: i8, data: [u8]) -> model.Value?
 
     kind_value = decimal.of_int(to_i64(kind).must())
     return ok(
-        .object(members: [model.Member(name: "extension", value: kind_value), model.Member(name: "data", value: .bytes(v: data))])
+        .object(
+            members: [
+                model.Member(name: "extension", value: kind_value)
+                model.Member(name: "data", value: .bytes(v: data))
+            ]
+        )
     )
 
 ## Writing
@@ -188,7 +193,15 @@ function entries_to_msgpack(members: [model.Member]) -> [msgpack.Entry]?
 
 test "write and read: every kind of value crosses, integers to the edges of 64 bits"
     v: model.Value = .object(
-        members: [model.Member(name: "big", value: .number(text: "18446744073709551615")), model.Member(name: "low", value: .number(text: "-9223372036854775808")), model.Member(name: "price", value: .number(text: "19.99")), model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00Z")), model.Member(name: "day", value: .moment(text: "2026-03-01")), model.Member(name: "raw", value: .bytes(v: [0, 255])), model.Member(name: "none", value: .null_value)]
+        members: [
+            model.Member(name: "big", value: .number(text: "18446744073709551615"))
+            model.Member(name: "low", value: .number(text: "-9223372036854775808"))
+            model.Member(name: "price", value: .number(text: "19.99"))
+            model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00Z"))
+            model.Member(name: "day", value: .moment(text: "2026-03-01"))
+            model.Member(name: "raw", value: .bytes(v: [0, 255]))
+            model.Member(name: "none", value: .null_value)
+        ]
     )
     back = read(write(v).must()).must()
     assert model.json_text(back) == "{\"big\":18446744073709551615,\"low\":-9223372036854775808,\"price\":19.99,\"at\":\"2026-03-01T09:30:00Z\",\"day\":\"2026-03-01\",\"raw\":\"AP8=\",\"none\":null}"

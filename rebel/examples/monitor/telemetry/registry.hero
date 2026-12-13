@@ -75,17 +75,83 @@ record Gauge
 # Every gauge a sample may land on.
 function gauges() -> [Gauge]
     return [
-        Gauge(family: "monitor_service_up", help: "1 while the service runs.", label: "service", first: "service", last: "up")
-        Gauge(family: "monitor_service_impaired", help: "1 while a service it needs does not run.", label: "service", first: "service", last: "impaired")
-        Gauge(family: "monitor_service_resident_bytes", help: "The service's resident memory.", label: "service", first: "service", last: "memory")
-        Gauge(family: "monitor_service_cpu_percent", help: "The share of one processor the service used.", label: "service", first: "service", last: "cpu")
-        Gauge(family: "monitor_sensor_value", help: "The sensor's last reading, in its unit.", label: "sensor", first: "sensor", last: "")
-        Gauge(family: "monitor_watch_bytes", help: "What the watched path's files hold.", label: "watch", first: "watch", last: "bytes")
-        Gauge(family: "monitor_host_cpu_busy_percent", help: "The share of the processors that was busy.", label: "", first: "host", last: "cpu.busy")
-        Gauge(family: "monitor_host_memory_used_percent", help: "The share of the memory in use.", label: "", first: "host", last: "memory.used")
-        Gauge(family: "monitor_host_load1", help: "The load over the last minute.", label: "", first: "host", last: "load1")
-        Gauge(family: "monitor_host_network_received_bytes_per_second", help: "Bytes received a second.", label: "", first: "host", last: "net.received")
-        Gauge(family: "monitor_host_network_sent_bytes_per_second", help: "Bytes sent a second.", label: "", first: "host", last: "net.sent")
+        Gauge(
+            family: "monitor_service_up",
+            help: "1 while the service runs.",
+            label: "service",
+            first: "service",
+            last: "up"
+        )
+        Gauge(
+            family: "monitor_service_impaired",
+            help: "1 while a service it needs does not run.",
+            label: "service",
+            first: "service",
+            last: "impaired"
+        )
+        Gauge(
+            family: "monitor_service_resident_bytes",
+            help: "The service's resident memory.",
+            label: "service",
+            first: "service",
+            last: "memory"
+        )
+        Gauge(
+            family: "monitor_service_cpu_percent",
+            help: "The share of one processor the service used.",
+            label: "service",
+            first: "service",
+            last: "cpu"
+        )
+        Gauge(
+            family: "monitor_sensor_value",
+            help: "The sensor's last reading, in its unit.",
+            label: "sensor",
+            first: "sensor",
+            last: ""
+        )
+        Gauge(
+            family: "monitor_watch_bytes",
+            help: "What the watched path's files hold.",
+            label: "watch",
+            first: "watch",
+            last: "bytes"
+        )
+        Gauge(
+            family: "monitor_host_cpu_busy_percent",
+            help: "The share of the processors that was busy.",
+            label: "",
+            first: "host",
+            last: "cpu.busy"
+        )
+        Gauge(
+            family: "monitor_host_memory_used_percent",
+            help: "The share of the memory in use.",
+            label: "",
+            first: "host",
+            last: "memory.used"
+        )
+        Gauge(
+            family: "monitor_host_load1",
+            help: "The load over the last minute.",
+            label: "",
+            first: "host",
+            last: "load1"
+        )
+        Gauge(
+            family: "monitor_host_network_received_bytes_per_second",
+            help: "Bytes received a second.",
+            label: "",
+            first: "host",
+            last: "net.received"
+        )
+        Gauge(
+            family: "monitor_host_network_sent_bytes_per_second",
+            help: "Bytes sent a second.",
+            label: "",
+            first: "host",
+            last: "net.sent"
+        )
     ]
 
 # The family and labels the sample `key` lands on. Fails `not_found` where

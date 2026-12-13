@@ -73,7 +73,14 @@ function scan_source(source: str, file: str) -> found.Scan
             match outcome
                 .ok texts =>
                     messages @ messages.push(
-                        found.Found(context: texts.context, id: texts.id, plural_id: texts.plural_id, file: file, line: t.line, note: note_above(tokens, at: at))
+                        found.Found(
+                            context: texts.context,
+                            id: texts.id,
+                            plural_id: texts.plural_id,
+                            file: file,
+                            line: t.line,
+                            note: note_above(tokens, at: at)
+                        )
                     )
                 .err e => problems @ problems.push(found.Problem(file: file, line: t.line, message: e.msg))
 

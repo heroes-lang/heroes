@@ -213,7 +213,15 @@ function receipt_plan(location: str, quantity: i64, unit_cost: i64, reference: s
     m.value_cents @ added
     m.reference @ reference
     return ok(
-        .apply(plan: planned(c, m: m, changes: [arriving(c, at: at, quantity: quantity)], units_delta: quantity, value_delta: added))
+        .apply(
+            plan: planned(
+                c,
+                m: m,
+                changes: [arriving(c, at: at, quantity: quantity)],
+                units_delta: quantity,
+                value_delta: added
+            )
+        )
     )
 
 # The plan of a sale of `quantity` units.
@@ -243,7 +251,15 @@ function sale_plan(location: str, quantity: i64, unit_price: i64?, reference: st
     m.value_cents @ -cost
     m.reference @ reference
     return ok(
-        .apply(plan: planned(c, m: m, changes: [leaving(c, at: at, quantity: quantity)], units_delta: -quantity, value_delta: -cost))
+        .apply(
+            plan: planned(
+                c,
+                m: m,
+                changes: [leaving(c, at: at, quantity: quantity)],
+                units_delta: -quantity,
+                value_delta: -cost
+            )
+        )
     )
 
 # The plan of a transfer of `quantity` units between two locations.
@@ -306,7 +322,15 @@ function adjustment_plan(location: str, change: i64, unit_cost: i64?, reason: st
         m.from_location @ at.id
         m.value_cents @ -cost
         return ok(
-            .apply(plan: planned(c, m: m, changes: [leaving(c, at: at, quantity: lost)], units_delta: change, value_delta: -cost))
+            .apply(
+                plan: planned(
+                    c,
+                    m: m,
+                    changes: [leaving(c, at: at, quantity: lost)],
+                    units_delta: change,
+                    value_delta: -cost
+                )
+            )
         )
 
     if c.item.units > catalog.MOST_UNITS - change
@@ -328,7 +352,15 @@ function adjustment_plan(location: str, change: i64, unit_cost: i64?, reason: st
     m.to_location @ at.id
     m.value_cents @ added
     return ok(
-        .apply(plan: planned(c, m: m, changes: [arriving(c, at: at, quantity: change)], units_delta: change, value_delta: added))
+        .apply(
+            plan: planned(
+                c,
+                m: m,
+                changes: [arriving(c, at: at, quantity: change)],
+                units_delta: change,
+                value_delta: added
+            )
+        )
     )
 
 # The plan of a count of `counted` units: the adjustment that makes the

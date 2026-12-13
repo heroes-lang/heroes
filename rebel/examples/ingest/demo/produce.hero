@@ -41,24 +41,120 @@ record Scripted
 # The script, in the order it is written.
 function script() -> [Scripted]
     return [
-        Scripted(topic: "orders", id: "o-1001", kind: "order.placed", user: "u-7", second: 5, value: 4200, format: "json")
-        Scripted(topic: "orders", id: "o-1002", kind: "order.placed", user: "u-3", second: 21, value: 1250, format: "msgpack")
-        Scripted(topic: "orders", id: "o-1003", kind: "order.placed", user: "u-7", second: 48, value: 990, format: "json")
-        Scripted(topic: "orders", id: "o-1004", kind: "order.refunded", user: "u-3", second: 55, value: 1250, format: "json")
-        Scripted(topic: "orders", id: "o-1005", kind: "order.placed", user: "u-9", second: 70, value: 15800, format: "msgpack")
-        Scripted(topic: "orders", id: "o-1006", kind: "order.placed", user: "u-4", second: 92, value: 2300, format: "json")
-        Scripted(topic: "orders", id: "o-1007", kind: "order.placed", user: "u-7", second: 119, value: 640, format: "msgpack")
-        Scripted(topic: "orders", id: "o-1008", kind: "order.placed", user: "u-3", second: 134, value: 5100, format: "json")
-        Scripted(topic: "orders", id: "o-1009", kind: "order.placed", user: "u-9", second: 160, value: 870, format: "msgpack")
-        Scripted(topic: "orders", id: "o-1010", kind: "order.placed", user: "u-3", second: 30, value: 300, format: "json")
+        Scripted(
+            topic: "orders",
+            id: "o-1001",
+            kind: "order.placed",
+            user: "u-7",
+            second: 5,
+            value: 4200,
+            format: "json"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1002",
+            kind: "order.placed",
+            user: "u-3",
+            second: 21,
+            value: 1250,
+            format: "msgpack"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1003",
+            kind: "order.placed",
+            user: "u-7",
+            second: 48,
+            value: 990,
+            format: "json"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1004",
+            kind: "order.refunded",
+            user: "u-3",
+            second: 55,
+            value: 1250,
+            format: "json"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1005",
+            kind: "order.placed",
+            user: "u-9",
+            second: 70,
+            value: 15800,
+            format: "msgpack"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1006",
+            kind: "order.placed",
+            user: "u-4",
+            second: 92,
+            value: 2300,
+            format: "json"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1007",
+            kind: "order.placed",
+            user: "u-7",
+            second: 119,
+            value: 640,
+            format: "msgpack"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1008",
+            kind: "order.placed",
+            user: "u-3",
+            second: 134,
+            value: 5100,
+            format: "json"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1009",
+            kind: "order.placed",
+            user: "u-9",
+            second: 160,
+            value: 870,
+            format: "msgpack"
+        )
+        Scripted(
+            topic: "orders",
+            id: "o-1010",
+            kind: "order.placed",
+            user: "u-3",
+            second: 30,
+            value: 300,
+            format: "json"
+        )
         Scripted(topic: "orders", id: "o-1011", kind: "order.placed", user: "u-5", second: 100, value: 0, format: "csv")
         Scripted(topic: "clicks", id: "c-1", kind: "page.viewed", user: "u-7", second: 2, value: 120, format: "json")
-        Scripted(topic: "clicks", id: "c-2", kind: "page.viewed", user: "u-3", second: 40, value: 310, format: "msgpack")
+        Scripted(
+            topic: "clicks",
+            id: "c-2",
+            kind: "page.viewed",
+            user: "u-3",
+            second: 40,
+            value: 310,
+            format: "msgpack"
+        )
         Scripted(topic: "clicks", id: "c-3", kind: "button.clicked", user: "u-7", second: 59, value: 1, format: "json")
         Scripted(topic: "clicks", id: "c-4", kind: "page.viewed", user: "u-9", second: 80, value: 95, format: "msgpack")
         Scripted(topic: "clicks", id: "c-5", kind: "page.viewed", user: "u-4", second: 105, value: 480, format: "json")
         Scripted(topic: "clicks", id: "c-6", kind: "page.viewed", user: "u-3", second: 125, value: 220, format: "json")
-        Scripted(topic: "clicks", id: "c-7", kind: "button.clicked", user: "u-9", second: 170, value: 1, format: "msgpack")
+        Scripted(
+            topic: "clicks",
+            id: "c-7",
+            kind: "button.clicked",
+            user: "u-9",
+            second: 170,
+            value: 1,
+            format: "msgpack"
+        )
     ]
 
 # The message `s` is written as: keyed by its user, stamped with its time,

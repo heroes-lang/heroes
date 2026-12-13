@@ -59,7 +59,23 @@ function metadata(issuer: str) -> {str: json.Value}
         "id_token_signing_alg_values_supported": answers.texts(["ES256"])
         "token_endpoint_auth_methods_supported": answers.texts(["client_secret_basic", "client_secret_post", "none"])
         "code_challenge_methods_supported": answers.texts(["S256"])
-        "claims_supported": answers.texts(["sub", "iss", "aud", "exp", "iat", "auth_time", "nonce", "amr", "at_hash", "name", "preferred_username", "email", "email_verified"])
+        "claims_supported": answers.texts(
+            [
+                "sub"
+                "iss"
+                "aud"
+                "exp"
+                "iat"
+                "auth_time"
+                "nonce"
+                "amr"
+                "at_hash"
+                "name"
+                "preferred_username"
+                "email"
+                "email_verified"
+            ]
+        )
         "authorization_response_iss_parameter_supported": .boolean(v: true)
     }
 

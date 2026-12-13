@@ -297,7 +297,15 @@ function read_datetime(@c: packets.Cursor) -> time.Instant?
     if n == 11
         micro @ packets.read_le(@c, width: 4)?
     return time.from_date_time(
-        time.DateTime(year: year, month: month, day: day, hour: hour, minute: minute, second: second, nanosecond: micro * 1000)
+        time.DateTime(
+            year: year,
+            month: month,
+            day: day,
+            hour: hour,
+            minute: minute,
+            second: second,
+            nanosecond: micro * 1000
+        )
     )
 
 test "text_row: an integer, NULL and a text"

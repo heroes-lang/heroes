@@ -22,20 +22,42 @@ use project/session
 # The commands and their flags.
 function declaration() -> flags.Command
     root @= flags.with_help_on_empty(
-        flags.with_version(flags.command(name: "l10n", about: "Keeps a program's translations: extracts its messages, merges them into a catalogue per language, checks, previews, reviews and exchanges them."), version: session.VERSION)
+        flags.with_version(
+            flags.command(
+                name: "l10n",
+                about: "Keeps a program's translations: extracts its messages, merges them into a catalogue per language, checks, previews, reviews and exchanges them."
+            ),
+            version: session.VERSION
+        )
     )
     init @= flags.command(name: "init", about: "Writes l10n.yaml, the settings of a new project.")
     flags.add(
         @init,
-        flags.with_default(flags.option(long: "domain", short: "", value_name: "NAME", help: "the gettext domain, the catalogues' name"), "messages")
+        flags.with_default(
+            flags.option(
+                long: "domain",
+                short: "",
+                value_name: "NAME",
+                help: "the gettext domain, the catalogues' name"
+            ),
+            "messages"
+        )
     )
     flags.add(
         @init,
-        flags.with_default(flags.option(long: "source", short: "", value_name: "TAG", help: "the language the sources are written in"), "en")
+        flags.with_default(
+            flags.option(long: "source", short: "", value_name: "TAG", help: "the language the sources are written in"),
+            "en"
+        )
     )
     flags.add(
         @init,
-        flags.with_required(flags.with_delimiter(flags.option(long: "locales", short: "l", value_name: "TAGS", help: "the languages translated into"), ","))
+        flags.with_required(
+            flags.with_delimiter(
+                flags.option(long: "locales", short: "l", value_name: "TAGS", help: "the languages translated into"),
+                ","
+            )
+        )
     )
     flags.add_command(c: @root, sub: init)
     flags.add_command(
@@ -44,14 +66,22 @@ function declaration() -> flags.Command
     )
     flags.add_command(
         c: @root,
-        sub: with_locales(flags.command(name: "merge", about: "Brings each catalogue up to date with the template: carried, guessed, obsolete."))
+        sub: with_locales(
+            flags.command(
+                name: "merge",
+                about: "Brings each catalogue up to date with the template: carried, guessed, obsolete."
+            )
+        )
     )
     flags.add_command(
         c: @root,
         sub: flags.command(name: "status", about: "Says how far each language is translated, and what they share.")
     )
     check @= with_locales(
-        flags.command(name: "check", about: "Finds what a reader would see wrong: placeholders, plural forms, markup, links, NFC.")
+        flags.command(
+            name: "check",
+            about: "Finds what a reader would see wrong: placeholders, plural forms, markup, links, NFC."
+        )
     )
     flags.add(
         @check,
@@ -69,12 +99,20 @@ function declaration() -> flags.Command
     )
     flags.add(
         @pseudo,
-        flags.with_default(flags.option(long: "locale", short: "l", value_name: "TAG", help: "the pseudo-locale's tag"), "en-XA")
+        flags.with_default(
+            flags.option(long: "locale", short: "l", value_name: "TAG", help: "the pseudo-locale's tag"),
+            "en-XA"
+        )
     )
     flags.add_command(c: @root, sub: pseudo)
     flags.add_command(
         c: @root,
-        sub: with_locales(flags.command(name: "compile", about: "Writes each catalogue as a gettext .mo file where gettext looks for it."))
+        sub: with_locales(
+            flags.command(
+                name: "compile",
+                about: "Writes each catalogue as a gettext .mo file where gettext looks for it."
+            )
+        )
     )
     flags.add_command(c: @root, sub: lookup_command())
     demo @= flags.command(
@@ -83,7 +121,10 @@ function declaration() -> flags.Command
     )
     flags.add(
         @demo,
-        flags.with_default(flags.option(long: "dir", short: "", value_name: "DIR", help: "the folder the session works in"), "build/l10n/demo")
+        flags.with_default(
+            flags.option(long: "dir", short: "", value_name: "DIR", help: "the folder the session works in"),
+            "build/l10n/demo"
+        )
     )
     flags.add_command(c: @root, sub: demo)
     return root
@@ -96,7 +137,15 @@ function with_locales(c: flags.Command) -> flags.Command
     narrowed @= c
     flags.add(
         @narrowed,
-        flags.with_delimiter(flags.option(long: "locale", short: "l", value_name: "TAGS", help: "only these languages, every one by default"), ",")
+        flags.with_delimiter(
+            flags.option(
+                long: "locale",
+                short: "l",
+                value_name: "TAGS",
+                help: "only these languages, every one by default"
+            ),
+            ","
+        )
     )
     return narrowed
 
@@ -106,19 +155,36 @@ function import_command() -> flags.Command
     flags.add(@c, flags.positional(name: "FILE", help: "the file: .po, .csv, .xlsx, .json or .yaml"))
     flags.add(
         @c,
-        flags.with_required(flags.option(long: "locale", short: "l", value_name: "TAG", help: "the language it translates into"))
+        flags.with_required(
+            flags.option(long: "locale", short: "l", value_name: "TAG", help: "the language it translates into")
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "from", short: "f", value_name: "FORMAT", help: "its format, where its extension does not say")
+        flags.option(
+            long: "from",
+            short: "f",
+            value_name: "FORMAT",
+            help: "its format, where its extension does not say"
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "encoding", short: "", value_name: "LABEL", help: "its encoding, where it is not found by itself")
+        flags.option(
+            long: "encoding",
+            short: "",
+            value_name: "LABEL",
+            help: "its encoding, where it is not found by itself"
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "sheet", short: "", value_name: "NAME", help: "the workbook's sheet, the locale's tag by default")
+        flags.option(
+            long: "sheet",
+            short: "",
+            value_name: "NAME",
+            help: "the workbook's sheet, the locale's tag by default"
+        )
     )
     flags.add(@c, flags.flag(long: "dry-run", short: "n", help: "say what would change and write nothing"))
     return c
@@ -134,7 +200,12 @@ function export_command() -> flags.Command
     )
     flags.add(
         @c,
-        flags.option(long: "to", short: "t", value_name: "FORMAT", help: "the format, where the file's extension does not say")
+        flags.option(
+            long: "to",
+            short: "t",
+            value_name: "FORMAT",
+            help: "the format, where the file's extension does not say"
+        )
     )
     return c
 
@@ -148,11 +219,18 @@ function diff_command() -> flags.Command
     flags.add(@c, flags.positional(name: "NEW", help: "the version after"))
     flags.add(
         @c,
-        flags.with_required(flags.option(long: "locale", short: "l", value_name: "TAG", help: "the language both translate into"))
+        flags.with_required(
+            flags.option(long: "locale", short: "l", value_name: "TAG", help: "the language both translate into")
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "sheet", short: "", value_name: "NAME", help: "a workbook's sheet, the locale's tag by default")
+        flags.option(
+            long: "sheet",
+            short: "",
+            value_name: "NAME",
+            help: "a workbook's sheet, the locale's tag by default"
+        )
     )
     flags.add(@c, flags.flag(long: "unified", short: "u", help: "write the difference as diff -u does"))
     return c
@@ -169,7 +247,12 @@ function preview_command() -> flags.Command
     )
     flags.add(
         @c,
-        flags.option(long: "match", short: "m", value_name: "REGEX", help: "only the messages whose text or context it matches")
+        flags.option(
+            long: "match",
+            short: "m",
+            value_name: "REGEX",
+            help: "only the messages whose text or context it matches"
+        )
     )
     return c
 
@@ -180,11 +263,27 @@ function render_command() -> flags.Command
     flags.add(@c, flags.option(long: "locale", short: "l", value_name: "TAG", help: "the language"))
     flags.add(
         @c,
-        flags.option(long: "accept", short: "", value_name: "HEADER", help: "a reader's Accept-Language, which chooses the language")
+        flags.option(
+            long: "accept",
+            short: "",
+            value_name: "HEADER",
+            help: "a reader's Accept-Language, which chooses the language"
+        )
     )
     flags.add(
         @c,
-        flags.with_default(flags.with_kind(flags.option(long: "count", short: "n", value_name: "N", help: "the number plural messages are shown for"), .integer), "2")
+        flags.with_default(
+            flags.with_kind(
+                flags.option(
+                    long: "count",
+                    short: "n",
+                    value_name: "N",
+                    help: "the number plural messages are shown for"
+                ),
+                .integer
+            ),
+            "2"
+        )
     )
     flags.add_exclusive(@c, names: ["locale", "accept"], required: true)
     return c
@@ -197,11 +296,29 @@ function lookup_command() -> flags.Command
     flags.add(@c, flags.option(long: "context", short: "c", value_name: "TEXT", help: "its context"))
     flags.add(
         @c,
-        flags.with_default(flags.with_kind(flags.option(long: "count", short: "n", value_name: "N", help: "the count a plural message is shown for"), .integer), "1")
+        flags.with_default(
+            flags.with_kind(
+                flags.option(
+                    long: "count",
+                    short: "n",
+                    value_name: "N",
+                    help: "the count a plural message is shown for"
+                ),
+                .integer
+            ),
+            "1"
+        )
     )
     flags.add(
         @c,
-        flags.with_required(flags.option(long: "lang", short: "", value_name: "LIST", help: "the reader's languages as gettext's LANGUAGE lists them, pt_BR:pt"))
+        flags.with_required(
+            flags.option(
+                long: "lang",
+                short: "",
+                value_name: "LIST",
+                help: "the reader's languages as gettext's LANGUAGE lists them, pt_BR:pt"
+            )
+        )
     )
     return c
 

@@ -67,11 +67,20 @@ function command_line() -> flags.Command
     flags.add(@query, a: server_option())
     flags.add(
         @query,
-        a: flags.with_default(flags.option(long: "mode", short: "m", value_name: "MODE", help: "hybrid or keyword"), value: "hybrid")
+        a: flags.with_default(
+            flags.option(long: "mode", short: "m", value_name: "MODE", help: "hybrid or keyword"),
+            value: "hybrid"
+        )
     )
     flags.add(
         @query,
-        a: flags.with_default(flags.with_kind(flags.option(long: "limit", short: "n", value_name: "N", help: "the most results"), kind: .integer), value: "10")
+        a: flags.with_default(
+            flags.with_kind(
+                flags.option(long: "limit", short: "n", value_name: "N", help: "the most results"),
+                kind: .integer
+            ),
+            value: "10"
+        )
     )
     flags.add(@query, a: flags.positional(name: "words", help: "the query, in quotes where it has several words"))
     suggest @= flags.command(name: "suggest", about: "Ask a running searchd what a query being typed may become.")
@@ -80,7 +89,10 @@ function command_line() -> flags.Command
     demo_command @= flags.command(name: "demo", about: "Run the self-contained demo on loopback.")
     flags.add(
         @demo_command,
-        a: flags.with_default(flags.option(long: "folder", short: "", value_name: "DIR", help: "the folder the demo works in"), value: DEMO_FOLDER)
+        a: flags.with_default(
+            flags.option(long: "folder", short: "", value_name: "DIR", help: "the folder the demo works in"),
+            value: DEMO_FOLDER
+        )
     )
     flags.add_command(c: @root, sub: init)
     flags.add_command(c: @root, sub: crawl)

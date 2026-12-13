@@ -157,7 +157,9 @@ function line_lines(names: [str], rows: [sql.Row]) -> [str]
 
         for c in range(from: 0, to: names.len())
             out @ out.push(
-                strings.trim_end(strings.pad_start(s: names[c], width: widest, pad: " ") + " = " + value.display(r.values[c]))
+                strings.trim_end(
+                    strings.pad_start(s: names[c], width: widest, pad: " ") + " = " + value.display(r.values[c])
+                )
             )
 
     return out
@@ -167,8 +169,15 @@ function line_lines(names: [str], rows: [sql.Row]) -> [str]
 function sample() -> sql.Rows
     names = ["id", "name", "city"]
     return sql.Rows(
-        columns: [sql.Column(name: "id", type_name: ""), sql.Column(name: "name", type_name: ""), sql.Column(name: "city", type_name: "")],
-        rows: [sql.Row(names: names, values: [.integer(v: 1), .text(v: "Ada"), .null_value]), sql.Row(names: names, values: [.integer(v: 22), .text(v: "Zoë, \"Z\""), .text(v: "Nuenen")])]
+        columns: [
+            sql.Column(name: "id", type_name: "")
+            sql.Column(name: "name", type_name: "")
+            sql.Column(name: "city", type_name: "")
+        ],
+        rows: [
+            sql.Row(names: names, values: [.integer(v: 1), .text(v: "Ada"), .null_value])
+            sql.Row(names: names, values: [.integer(v: 22), .text(v: "Zoë, \"Z\""), .text(v: "Nuenen")])
+        ]
     )
 
 test "lines_of: column mode pads to the widest value, characters of more than one byte counted once"

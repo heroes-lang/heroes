@@ -212,7 +212,29 @@ function make_window(@app: ui.App) -> Widgets?
     ui.set_enabled(@app, widget: text, on: false)?
     status = ui.label(@app, into: w, text: "")?
     return ok(
-        Widgets(window: w, back: back, forward: forward, up: up, location: location, go: go, open: open, query: query, scope: scope, regex: regex, search: search, clear: clear, tree: tree, places: places, entries: entries, results: results, title: title, facts: facts, picture: picture, text: text, status: status)
+        Widgets(
+            window: w,
+            back: back,
+            forward: forward,
+            up: up,
+            location: location,
+            go: go,
+            open: open,
+            query: query,
+            scope: scope,
+            regex: regex,
+            search: search,
+            clear: clear,
+            tree: tree,
+            places: places,
+            entries: entries,
+            results: results,
+            title: title,
+            facts: facts,
+            picture: picture,
+            text: text,
+            status: status
+        )
     )
 
 # A menu item of `menu` with the shortcut of `key`, the primary key held,
@@ -288,5 +310,38 @@ function make_menus(@app: ui.App, w: ui.Widget) -> Menus?
     _ = ui.menu_separator(@app, into: marks_menu)?
     no_items: [ui.Widget] = []
     return ok(
-        Menus(open_item: open_item, new_folder: new_folder, rename: rename, rename_pattern: rename_pattern, compress_zip: compress_zip, compress_tar: compress_tar, extract: extract, hash_item: hash_item, trash_item: trash_item, put_back: put_back, empty_trash: empty_trash, close_item: close_item, undo_item: undo_item, redo_item: redo_item, cut: cut, copy: copy, paste: paste, choose_all: choose_all, back_item: back_item, forward_item: forward_item, up_item: up_item, trash_folder: trash_folder, refresh: refresh, by_name: by_name, by_size: by_size, by_modified: by_modified, by_type: by_type, hidden: hidden, add_mark: add_mark, remove_mark: remove_mark, marks_menu: marks_menu, mark_items: no_items)
+        Menus(
+            open_item: open_item,
+            new_folder: new_folder,
+            rename: rename,
+            rename_pattern: rename_pattern,
+            compress_zip: compress_zip,
+            compress_tar: compress_tar,
+            extract: extract,
+            hash_item: hash_item,
+            trash_item: trash_item,
+            put_back: put_back,
+            empty_trash: empty_trash,
+            close_item: close_item,
+            undo_item: undo_item,
+            redo_item: redo_item,
+            cut: cut,
+            copy: copy,
+            paste: paste,
+            choose_all: choose_all,
+            back_item: back_item,
+            forward_item: forward_item,
+            up_item: up_item,
+            trash_folder: trash_folder,
+            refresh: refresh,
+            by_name: by_name,
+            by_size: by_size,
+            by_modified: by_modified,
+            by_type: by_type,
+            hidden: hidden,
+            add_mark: add_mark,
+            remove_mark: remove_mark,
+            marks_menu: marks_menu,
+            mark_items: no_items
+        )
     )

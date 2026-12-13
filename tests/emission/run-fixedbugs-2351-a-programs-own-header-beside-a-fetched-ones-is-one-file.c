@@ -273,7 +273,7 @@ int64_t h_main_MINE(void) {
 
 #line 14 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1pkpk_limit(); t2 = h_main_MINE(); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.main", 15, 11); hero_print_int(t3); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 15, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1pkpk_limit(); hero_entered = hero_was; } t2 = h_main_MINE(); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.main", 15, 11); hero_print_int(t3); hero_print_end(); return;
 #line 278 "main.c"
 }
 

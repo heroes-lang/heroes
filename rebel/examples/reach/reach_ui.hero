@@ -68,7 +68,19 @@ function made(@app: ui.App) -> Widgets?
     stretch.stretch @ 1
     ui.set_fit(@app, widget: note, fit: stretch)?
     return ok(
-        Widgets(window: w, button: button, name: name, note: note, wrap: wrap, size: size, fruits: fruits, day: day, done: done, volume: volume, open_item: open_item)
+        Widgets(
+            window: w,
+            button: button,
+            name: name,
+            note: note,
+            wrap: wrap,
+            size: size,
+            fruits: fruits,
+            day: day,
+            done: done,
+            volume: volume,
+            open_item: open_item
+        )
     )
 
 # The session a person gives, in order: what the program injects.

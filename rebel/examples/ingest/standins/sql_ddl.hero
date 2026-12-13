@@ -46,7 +46,13 @@ function create_table(@db: sql_tree.Database, stmt: sql_tree.CreateTable) -> Mad
 
         key_column = has_name(stmt.primary_key, name: c.name)
         columns @ columns.push(
-            sql_tree.Column(name: c.name, type_name: c.type_name, not_null: c.not_null || c.serial || key_column, serial: c.serial, default_value: c.default_value)
+            sql_tree.Column(
+                name: c.name,
+                type_name: c.type_name,
+                not_null: c.not_null || c.serial || key_column,
+                serial: c.serial,
+                default_value: c.default_value
+            )
         )
 
     table @= sql_tree.Table(
@@ -220,14 +226,23 @@ test "clash_at: a partial unique index covers only its rows; a NULL clashes with
     columns = [sql_tree.ColumnDef(name: "k", type_name: "text", not_null: false, serial: false, default_value: [])]
     _ = create_table(
         @db,
-        stmt: sql_tree.CreateTable(name: "t", if_not_exists: false, columns: columns, primary_key: [], uniques: [], checks: [])
+        stmt: sql_tree.CreateTable(
+            name: "t",
+            if_not_exists: false,
+            columns: columns,
+            primary_key: [],
+            uniques: [],
+            checks: []
+        )
     ).must()
     db.tables[0].rows @ [[.text(v: "a")], [.text(v: "")], [.null_value]]
     partial = sql_tree.Index(
         name: "u",
         columns: ["k"],
         unique: true,
-        predicate: [.operator(op: "<>", operands: [.column(qualifier: "", name: "k"), .literal(value: .unknown(v: ""))])]
+        predicate: [
+            .operator(op: "<>", operands: [.column(qualifier: "", name: "k"), .literal(value: .unknown(v: ""))])
+        ]
     )
     assert clash_at(db, table: db.tables[0], index: partial, row: [.text(v: "a")], except: -1).must() == 0
     assert clash_at(db, table: db.tables[0], index: partial, row: [.text(v: "")], except: -1).must() == -1

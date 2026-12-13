@@ -57,11 +57,27 @@ record Invocation
 function add_store_options(@c: flags.Command)
     flags.add(
         @c,
-        a: flags.with_env(flags.with_default(flags.option(long: "redis", short: "r", value_name: "URL", help: "the store, redis://[:password@]host:port/db"), value: "redis://127.0.0.1:6379/0"), name: "WORKER_REDIS_URL")
+        a: flags.with_env(
+            flags.with_default(
+                flags.option(
+                    long: "redis",
+                    short: "r",
+                    value_name: "URL",
+                    help: "the store, redis://[:password@]host:port/db"
+                ),
+                value: "redis://127.0.0.1:6379/0"
+            ),
+            name: "WORKER_REDIS_URL"
+        )
     )
     flags.add(
         @c,
-        a: flags.option(long: "queue", short: "q", value_name: "NAME", help: "a queue to serve or to enqueue in; may repeat")
+        a: flags.option(
+            long: "queue",
+            short: "q",
+            value_name: "NAME",
+            help: "a queue to serve or to enqueue in; may repeat"
+        )
     )
 
 # The options of `run`.
@@ -70,39 +86,85 @@ function add_store_options(@c: flags.Command)
 function add_run_options(@c: flags.Command)
     flags.add(
         @c,
-        a: flags.with_default(flags.with_kind(flags.option(long: "workers", short: "w", value_name: "N", help: "worker threads"), kind: .integer), value: "4")
+        a: flags.with_default(
+            flags.with_kind(
+                flags.option(long: "workers", short: "w", value_name: "N", help: "worker threads"),
+                kind: .integer
+            ),
+            value: "4"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "lease", short: "", value_name: "DURATION", help: "how long a claim holds"), value: "5m")
+        a: flags.with_default(
+            flags.option(long: "lease", short: "", value_name: "DURATION", help: "how long a claim holds"),
+            value: "5m"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "poll", short: "", value_name: "DURATION", help: "an idle worker's wait"), value: "1s")
+        a: flags.with_default(
+            flags.option(long: "poll", short: "", value_name: "DURATION", help: "an idle worker's wait"),
+            value: "1s"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "first-wait", short: "", value_name: "DURATION", help: "the wait after a first failure"), value: "15s")
+        a: flags.with_default(
+            flags.option(long: "first-wait", short: "", value_name: "DURATION", help: "the wait after a first failure"),
+            value: "15s"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "longest-wait", short: "", value_name: "DURATION", help: "the longest wait between attempts"), value: "1h")
+        a: flags.with_default(
+            flags.option(
+                long: "longest-wait",
+                short: "",
+                value_name: "DURATION",
+                help: "the longest wait between attempts"
+            ),
+            value: "1h"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.with_kind(flags.option(long: "seed", short: "", value_name: "N", help: "the seed of the waits' jitter"), kind: .integer), value: "1")
+        a: flags.with_default(
+            flags.with_kind(
+                flags.option(long: "seed", short: "", value_name: "N", help: "the seed of the waits' jitter"),
+                kind: .integer
+            ),
+            value: "1"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_env(flags.with_default(flags.option(long: "otlp", short: "", value_name: "URL", help: "the OpenTelemetry collector; none sends nothing"), value: ""), name: "OTEL_EXPORTER_OTLP_ENDPOINT")
+        a: flags.with_env(
+            flags.with_default(
+                flags.option(
+                    long: "otlp",
+                    short: "",
+                    value_name: "URL",
+                    help: "the OpenTelemetry collector; none sends nothing"
+                ),
+                value: ""
+            ),
+            name: "OTEL_EXPORTER_OTLP_ENDPOINT"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "log-dir", short: "", value_name: "DIR", help: "where the log files go"), value: "logs")
+        a: flags.with_default(
+            flags.option(long: "log-dir", short: "", value_name: "DIR", help: "where the log files go"),
+            value: "logs"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "metrics", short: "", value_name: "HOST:PORT", help: "serve /metrics there"), value: "")
+        a: flags.with_default(
+            flags.option(long: "metrics", short: "", value_name: "HOST:PORT", help: "serve /metrics there"),
+            value: ""
+        )
     )
     flags.add(
         @c,
@@ -127,23 +189,44 @@ function declaration() -> flags.Command
     )
     flags.add(
         @enqueue,
-        a: flags.with_default(flags.with_arity(flags.positional(name: "payload", help: "the payload, JSON"), arity: .optional), value: "{}")
+        a: flags.with_default(
+            flags.with_arity(flags.positional(name: "payload", help: "the payload, JSON"), arity: .optional),
+            value: "{}"
+        )
     )
     flags.add(
         @enqueue,
-        a: flags.with_default(flags.with_kind(flags.option(long: "priority", short: "p", value_name: "1-9", help: "1 first, 9 last"), kind: .integer), value: "5")
+        a: flags.with_default(
+            flags.with_kind(
+                flags.option(long: "priority", short: "p", value_name: "1-9", help: "1 first, 9 last"),
+                kind: .integer
+            ),
+            value: "5"
+        )
     )
     flags.add(
         @enqueue,
-        a: flags.with_default(flags.with_kind(flags.option(long: "attempts", short: "a", value_name: "N", help: "attempts in all"), kind: .integer), value: "25")
+        a: flags.with_default(
+            flags.with_kind(
+                flags.option(long: "attempts", short: "a", value_name: "N", help: "attempts in all"),
+                kind: .integer
+            ),
+            value: "25"
+        )
     )
     flags.add(
         @enqueue,
-        a: flags.with_default(flags.option(long: "unique", short: "u", value_name: "KEY", help: "refuse a second job holding this key"), value: "")
+        a: flags.with_default(
+            flags.option(long: "unique", short: "u", value_name: "KEY", help: "refuse a second job holding this key"),
+            value: ""
+        )
     )
     flags.add(
         @enqueue,
-        a: flags.with_default(flags.option(long: "in", short: "", value_name: "DURATION", help: "run no sooner than this from now"), value: "0s")
+        a: flags.with_default(
+            flags.option(long: "in", short: "", value_name: "DURATION", help: "run no sooner than this from now"),
+            value: "0s"
+        )
     )
     flags.add_command(c: @root, sub: enqueue)
 
@@ -169,11 +252,20 @@ function declaration() -> flags.Command
     )
     flags.add(
         @alone,
-        a: flags.with_default(flags.with_kind(flags.option(long: "port", short: "", value_name: "PORT", help: "the port"), kind: .integer), value: "6379")
+        a: flags.with_default(
+            flags.with_kind(
+                flags.option(long: "port", short: "", value_name: "PORT", help: "the port"),
+                kind: .integer
+            ),
+            value: "6379"
+        )
     )
     flags.add(
         @alone,
-        a: flags.with_default(flags.option(long: "password", short: "", value_name: "TEXT", help: "the password clients must give"), value: "")
+        a: flags.with_default(
+            flags.option(long: "password", short: "", value_name: "TEXT", help: "the password clients must give"),
+            value: ""
+        )
     )
     flags.add_command(c: @root, sub: alone)
     demo @= flags.command(
@@ -182,7 +274,10 @@ function declaration() -> flags.Command
     )
     flags.add(
         @demo,
-        a: flags.with_default(flags.option(long: "dir", short: "", value_name: "DIR", help: "the demo's folder, made and removed"), value: "build/worker/demo")
+        a: flags.with_default(
+            flags.option(long: "dir", short: "", value_name: "DIR", help: "the demo's folder, made and removed"),
+            value: "build/worker/demo"
+        )
     )
     flags.add_command(c: @root, sub: demo)
     return root
@@ -328,7 +423,19 @@ function invocation_of(found: flags.Found) -> Invocation?
 
 test "read: a run's options, a job to enqueue, a queue to pause"
     run = read(
-        ["run", "--queue", "webhooks", "--queue", "default", "--workers", "8", "--poll", "250ms", "--schedule", "purge_finished@*/15 * * * *"]
+        [
+            "run"
+            "--queue"
+            "webhooks"
+            "--queue"
+            "default"
+            "--workers"
+            "8"
+            "--poll"
+            "250ms"
+            "--schedule"
+            "purge_finished@*/15 * * * *"
+        ]
     ).must()
     assert run.action == "run" && run.settings.workers == 8 && run.settings.queues == ["webhooks", "default"]
     assert run.settings.poll == time.milliseconds(250) && run.schedules == ["purge_finished@*/15 * * * *"]

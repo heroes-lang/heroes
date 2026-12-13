@@ -145,7 +145,11 @@ function on_connection_method(@b: amqp_state.Broker, set: poll.Set, i: i64, m: a
                 b,
                 i: i,
                 channel: 0,
-                payload: amqp_methods.tune(channel_max: CHANNEL_MAX, frame_max: amqp_state.FRAME_MAX, heartbeat_s: HEARTBEAT_S)
+                payload: amqp_methods.tune(
+                    channel_max: CHANNEL_MAX,
+                    frame_max: amqp_state.FRAME_MAX,
+                    heartbeat_s: HEARTBEAT_S
+                )
             )
             b.peers[i].stage @ .tuning
         .tune_ok t =>
@@ -436,7 +440,17 @@ function accept(@b: amqp_state.Broker, set: poll.Set, l: net.Listener lent)
 
     peers @= b.peers
     peers @ peers.push(
-        amqp_state.Peer(key: key, stream: conn.stream, held: [], stage: .greeting, name: "", frame_max: amqp_state.FRAME_MAX, heartbeat_s: 0, channels: [], open: true)
+        amqp_state.Peer(
+            key: key,
+            stream: conn.stream,
+            held: [],
+            stage: .greeting,
+            name: "",
+            frame_max: amqp_state.FRAME_MAX,
+            heartbeat_s: 0,
+            channels: [],
+            open: true
+        )
     )
     b.peers @ peers
 

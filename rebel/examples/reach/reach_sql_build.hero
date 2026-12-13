@@ -31,7 +31,11 @@ record Singer
 # The singer a row holds, read by the record's own field names.
 function singer_of(row: sql.Row) -> Singer?
     return ok(
-        Singer(id: sql.integer_named(row, Singer::id)?, name: sql.text_named(row, Singer::name)?, born: sql.integer_named(row, Singer::born)?)
+        Singer(
+            id: sql.integer_named(row, Singer::id)?,
+            name: sql.text_named(row, Singer::name)?,
+            born: sql.integer_named(row, Singer::born)?
+        )
     )
 
 # The singers `q` answers, in its order.
@@ -123,7 +127,14 @@ test "sqlite: conditions filter, order and page as written"
     q.where @ [build.negate(build.in_values(Singer::id, values: []))]
     assert singers(@db, q).must().len() == 4
     q.where @ [
-        build.any_of([build.equal(Singer::name, .text(v: "Ziggy")), build.all_of([build.greater(Singer::born, .integer(v: 1970)), build.less(Singer::born, .integer(v: 1975))])])
+        build.any_of(
+            [
+                build.equal(Singer::name, .text(v: "Ziggy"))
+                build.all_of(
+                    [build.greater(Singer::born, .integer(v: 1970)), build.less(Singer::born, .integer(v: 1975))]
+                )
+            ]
+        )
     ]
     assert names_of(singers(@db, q).must()) == ["Aladdin", "Ziggy"]
     sqlite.close(@db).must()

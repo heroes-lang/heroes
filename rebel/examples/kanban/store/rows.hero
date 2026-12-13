@@ -23,19 +23,39 @@ constant CARD_COLUMNS: str
 # The board `row` holds, read as `BOARD_COLUMNS` orders it.
 function board_of(row: sql.Row) -> model.Board?
     return ok(
-        model.Board(id: sql.text_at(row, index: 0)?, title: sql.text_at(row, index: 1)?, position: sql.integer_at(row, index: 2)?, created: sql.text_at(row, index: 3)?, updated: sql.text_at(row, index: 4)?)
+        model.Board(
+            id: sql.text_at(row, index: 0)?,
+            title: sql.text_at(row, index: 1)?,
+            position: sql.integer_at(row, index: 2)?,
+            created: sql.text_at(row, index: 3)?,
+            updated: sql.text_at(row, index: 4)?
+        )
     )
 
 # The column `row` holds, read as `COLUMN_COLUMNS` orders it.
 function column_of(row: sql.Row) -> model.Column?
     return ok(
-        model.Column(id: sql.text_at(row, index: 0)?, board: sql.text_at(row, index: 1)?, title: sql.text_at(row, index: 2)?, position: sql.integer_at(row, index: 3)?)
+        model.Column(
+            id: sql.text_at(row, index: 0)?,
+            board: sql.text_at(row, index: 1)?,
+            title: sql.text_at(row, index: 2)?,
+            position: sql.integer_at(row, index: 3)?
+        )
     )
 
 # The card `row` holds, read as `CARD_COLUMNS` orders it.
 function card_of(row: sql.Row) -> model.Card?
     return ok(
-        model.Card(number: sql.integer_at(row, index: 0)?, id: sql.text_at(row, index: 1)?, column: sql.text_at(row, index: 2)?, title: sql.text_at(row, index: 3)?, body: sql.text_at(row, index: 4)?, position: sql.integer_at(row, index: 5)?, created: sql.text_at(row, index: 6)?, updated: sql.text_at(row, index: 7)?)
+        model.Card(
+            number: sql.integer_at(row, index: 0)?,
+            id: sql.text_at(row, index: 1)?,
+            column: sql.text_at(row, index: 2)?,
+            title: sql.text_at(row, index: 3)?,
+            body: sql.text_at(row, index: 4)?,
+            position: sql.integer_at(row, index: 5)?,
+            created: sql.text_at(row, index: 6)?,
+            updated: sql.text_at(row, index: 7)?
+        )
     )
 
 # The one number `statement` answers with `params`: a count, a greatest

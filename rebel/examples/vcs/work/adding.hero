@@ -48,7 +48,15 @@ function stage_file(repo: layout.Repo, db: database.Database lent, @index: stagi
     _ = staging.remove_path(@index, name: file.name)
     staging.put(
         @index,
-        entry: staging.Entry(name: file.name, stage: 0, mode: file.mode, id: id, size: file.size, seconds: file.seconds, nanoseconds: file.nanoseconds)
+        entry: staging.Entry(
+            name: file.name,
+            stage: 0,
+            mode: file.mode,
+            id: id,
+            size: file.size,
+            seconds: file.seconds,
+            nanoseconds: file.nanoseconds
+        )
     )
     return ok()
 

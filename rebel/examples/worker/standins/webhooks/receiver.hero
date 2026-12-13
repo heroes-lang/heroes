@@ -155,7 +155,12 @@ function answer_status(@r: Receiver, request: http.Request) -> i64
                 200
 
     r.deliveries @ r.deliveries.push(
-        Delivery(endpoint: endpoint, key: key, attempt: http.value_of(request.headers, name: "X-Delivery-Attempt").default(""), status: status)
+        Delivery(
+            endpoint: endpoint,
+            key: key,
+            attempt: http.value_of(request.headers, name: "X-Delivery-Attempt").default(""),
+            status: status
+        )
     )
     return status
 
