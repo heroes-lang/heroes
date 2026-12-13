@@ -1,0 +1,25 @@
+# DEFECT 3291 (2026-12-13): a refused join of a multicast group at index 0
+# was told `HERO_NET_ADDRESS` on a Mac whose network was down, the kind of a
+# group address that is none, because Darwin answers EADDRNOTAVAIL to the
+# system's choice with no route, to a group not joined and to an index no
+# interface holds alike; Linux answers ENODEV to the first and the last, and
+# Windows WSAEADDRNOTAVAIL to the second and the last (measured that day on
+# this Mac, in the Linux arm64 image with `--network none` and on the
+# Windows box). The repair tells each by what the call asked: an index no
+# interface holds by asking the system of the index, the system's choice
+# refused for want of a route by the index 0, and a second join and the
+# leave of a group not joined by a record each socket keeps of the groups it
+# joined through the layer, before any system call.
+#
+# A socket the layer did not make, which `hero_net_adopt` took from C, may
+# hold groups joined before, which no record knows. This case is that socket:
+# its record knows only the groups joined through the layer, and a group it
+# lacks is asked of the system, whose refusal is told by the call
+# (`fixedbugs-3291-an-adopted-socket-asks-the-system-of-groups-its-record-lacks.h`).
+# No Heroes program reaches `hero_net_adopt`, so the net's own tests cannot.
+
+extern "fixedbugs-3291-an-adopted-socket-asks-the-system-of-groups-its-record-lacks.h" layer
+    function adopted_groups() -> i64
+
+function main()
+    print(f"an adopted socket asks the system of the groups its record lacks: {adopted_groups()}")

@@ -11,9 +11,13 @@
 # below 1024 (fed where this user may take one: root, or the image, whose
 # Docker opens the low ports to every user, measured), a datagram longer than
 # the system sends, a listener shut down (Darwin's ENOTCONN, the layer's own
-# refusal on Linux), on Linux a broadcast with the option off (EACCES), and on
-# Darwin a name the resolver knows not. Where it cannot, a descriptor table full, a network down, a
-# keep-alive given up, its number is fed to the classifier
+# refusal on Linux), on Linux a broadcast with the option off (EACCES), on
+# Darwin a name the resolver knows not, on both a group never joined left and
+# one joined twice, which the socket's own record answers, and, where the
+# machine has no route for IPv6 multicast, the system's choice of an interface
+# for one refused (defect 3291). Where it cannot, a
+# descriptor table full, a network down, a keep-alive given up, its number is
+# fed to the classifier
 # (`hero_net.why_of`), which must find the row back, and its code and words
 # are asserted. Every row says whether a call can meet it, and that is
 # asserted too; the rows each platform holds are listed, so a row left out of
@@ -210,12 +214,18 @@ function shut_listener() -> bool
     return every
 
 # A datagram to the broadcast address from a socket whose broadcast option is
-# off: Linux refuses it EACCES (measured in the image), Darwin sends it.
+# off: Linux refuses it EACCES (measured in the image), Darwin sends it. A
+# machine with no IPv4 route at all refuses it for that first, ENETUNREACH
+# (the image with `--network none`, measured 2026-12-13, defect 3291): there
+# the reason cannot be made, and is fed alone.
 function broadcast() -> bool
     u @= hero_net.udp(address: "0.0.0.0", port: 0)
     one: [u8] @= [0]
     sent = hero_net.send_to(u, @one, n: 1, address: "255.255.255.255", port: 9)
-    every = sent == -1 && made(hero_net.HERO_NET_WHY_DATAGRAM_DENIED)
+    every: bool @= sent == -1
+
+    if every && hero_net.last_why() != hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        every @ made(hero_net.HERO_NET_WHY_DATAGRAM_DENIED)
     _ = hero_net.close(@u)
     return every
 
@@ -229,6 +239,49 @@ function unknown_name() -> bool
 
     answer = hero_net.lookup(name: "nosuch.invalid", @room, n: 256)
     return answer == -1 && made(hero_net.HERO_NET_WHY_NAME_UNKNOWN)
+
+# A group never joined, left on the loopback: the socket's record of its
+# groups answers, before any system call (defect 3291). The system's own
+# answer, `HERO_NET_WHY_GROUP_NOT_JOINED`, is reached only by a socket
+# `hero_net_adopt` took, which no Heroes program holds, so it is fed alone
+# here and made by the run case
+# `fixedbugs-3291-an-adopted-socket-asks-the-system-of-groups-its-record-lacks`.
+function unjoined() -> bool
+    u @= hero_net.udp(address: "0.0.0.0", port: 0)
+    left = hero_net.leave_group(u, group: "239.255.77.79", interface_index: hero_net.test_loopback_index())
+    every = left == -1 && made(hero_net.HERO_NET_WHY_GROUP_UNJOINED)
+    _ = hero_net.close(@u)
+    return every
+
+# A group joined twice on the loopback: the record answers the second, before
+# any system call (defect 3291). Fed alone where the system refuses the
+# first.
+function joined_twice() -> bool
+    u @= hero_net.udp(address: "0.0.0.0", port: 0)
+    loopback = hero_net.test_loopback_index()
+    every: bool @= true
+
+    if hero_net.join_group(u, group: "239.255.77.83", interface_index: loopback) == 0
+        joined = hero_net.join_group(u, group: "239.255.77.83", interface_index: loopback)
+        every @ joined == -1 && made(hero_net.HERO_NET_WHY_GROUP_JOINED)
+        _ = hero_net.leave_group(u, group: "239.255.77.83", interface_index: loopback)
+    _ = hero_net.close(@u)
+    return every
+
+# The system's choice of an interface for an IPv6 group, which this Mac's
+# routes and the Linux image's refused on 2026-12-13 (defect 3291): made
+# where it is refused, and fed alone where a route for multicast stands.
+function no_route() -> bool
+    u @= hero_net.udp(address: "::", port: 0)
+    joined = hero_net.join_group(u, group: "ff15::77", interface_index: 0)
+    every: bool @= true
+
+    if joined == 0
+        _ = hero_net.leave_group(u, group: "ff15::77", interface_index: 0)
+    else
+        every @ made(hero_net.HERO_NET_WHY_GROUP_NO_ROUTE)
+    _ = hero_net.close(@u)
+    return every
 
 # Whether `why` is walked: made where this machine makes it, and fed to the
 # classifier always.
@@ -268,6 +321,15 @@ function walked(why: i64) -> bool
 
     if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN && !on_linux()
         return unknown_name()
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return unjoined()
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return joined_twice()
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        return no_route()
     return true
 
 # Whether every row of the table this platform holds is walked, each reason
@@ -303,8 +365,13 @@ function walked_all() -> bool
 # The rows this platform's table holds, written by the lane's script
 # (`logs/b41/errno-net/gen-owed.py`) from `hero_net.c` preprocessed for each
 # platform: so a row's words changed in the table and not here, or here and
-# not there, is a failure of the walk. Darwin's 77 rows, Linux's
-# 79, Windows' 70. Linux's list held neither resolver row of `EAI_NODATA`
+# not there, is a failure of the walk. Darwin's 81 rows, Linux's 83,
+# Windows' 74; 77, 79 and 70 until defect 3291 (2026-12-13) gave a group's
+# join and leave reasons of their own: the two the socket's record answers,
+# on every platform; a group not joined as the system says it, and an
+# interface by its number, which Windows' table now holds too; and the
+# system's choice refused for want of a route, which it does not, its number
+# unread on the box, whose joins at interface 0 were all taken. Linux's list held neither resolver row of `EAI_NODATA`
 # and `EAI_ADDRFAMILY` until defect 3234 (2026-12-10), as the member then
 # compiled neither, glibc declaring both numbers only under `_GNU_SOURCE`:
 # the walk owed the defect it mirrored. The script is not in the tree, so
@@ -315,6 +382,8 @@ function owed_whys_darwin() -> [i64]
         hero_net.HERO_NET_WHY_SLOTS
         hero_net.HERO_NET_WHY_PORT_ZERO
         hero_net.HERO_NET_WHY_LISTENER_SHUT
+        hero_net.HERO_NET_WHY_GROUP_JOINED
+        hero_net.HERO_NET_WHY_GROUP_UNJOINED
         hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         hero_net.HERO_NET_WHY_NO_OPEN_FILE
         hero_net.HERO_NET_WHY_NO_BUFFERS
@@ -378,6 +447,8 @@ function owed_whys_darwin() -> [i64]
         hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
         hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
         hero_net.HERO_NET_WHY_OPTION_IN_USE
+        hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
         hero_net.HERO_NET_WHY_OPTION_REFUSED
         hero_net.HERO_NET_WHY_INTERFACES_REFUSED
         hero_net.HERO_NET_WHY_ECHO_DENIED
@@ -419,6 +490,12 @@ function owed_code_darwin(why: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
         return "closed"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return "not_found"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return "limit"
@@ -609,6 +686,12 @@ function owed_code_darwin(why: i64) -> str
     if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
         return "exists"
 
+    if why == hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
+        return "not_found"
+
     if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
         return "failed"
 
@@ -653,6 +736,12 @@ function owed_words_darwin(why: i64, number: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
         return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return "the socket joined that group on that interface already, and has not left it"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return "the socket is in no such group on that interface: it never joined it there, or left it"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
@@ -843,6 +932,12 @@ function owed_words_darwin(why: i64, number: i64) -> str
     if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
         return f"the socket is in that group already (system error {number})"
 
+    if why == hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        return f"interface 0 asks the system to choose one by its routes, and no route for multicast stands on this machine, or the interface it names takes no multicast (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
+        return f"the socket is in no such group on that interface, or, for interface 0, no route for multicast names one (system error {number})"
+
     if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
         return f"the system refused the socket's option (system error {number})"
 
@@ -883,6 +978,8 @@ function owed_whys_linux() -> [i64]
         hero_net.HERO_NET_WHY_SLOTS
         hero_net.HERO_NET_WHY_PORT_ZERO
         hero_net.HERO_NET_WHY_LISTENER_SHUT
+        hero_net.HERO_NET_WHY_GROUP_JOINED
+        hero_net.HERO_NET_WHY_GROUP_UNJOINED
         hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         hero_net.HERO_NET_WHY_NO_OPEN_FILE
         hero_net.HERO_NET_WHY_NO_BUFFERS
@@ -948,6 +1045,8 @@ function owed_whys_linux() -> [i64]
         hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
         hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
         hero_net.HERO_NET_WHY_OPTION_IN_USE
+        hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
         hero_net.HERO_NET_WHY_OPTION_REFUSED
         hero_net.HERO_NET_WHY_INTERFACES_REFUSED
         hero_net.HERO_NET_WHY_ECHO_DENIED
@@ -989,6 +1088,12 @@ function owed_code_linux(why: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
         return "closed"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return "not_found"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return "limit"
@@ -1185,6 +1290,12 @@ function owed_code_linux(why: i64) -> str
     if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
         return "exists"
 
+    if why == hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
+        return "not_found"
+
     if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
         return "failed"
 
@@ -1229,6 +1340,12 @@ function owed_words_linux(why: i64, number: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
         return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return "the socket joined that group on that interface already, and has not left it"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return "the socket is in no such group on that interface: it never joined it there, or left it"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
@@ -1425,6 +1542,12 @@ function owed_words_linux(why: i64, number: i64) -> str
     if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
         return f"the socket is in that group already (system error {number})"
 
+    if why == hero_net.HERO_NET_WHY_GROUP_NO_ROUTE
+        return f"interface 0 asks the system to choose one by its routes, and no route for multicast stands on this machine, or the interface it names takes no multicast (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
+        return f"the socket is in no such group on that interface, or, for interface 0, no route for multicast names one (system error {number})"
+
     if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
         return f"the system refused the socket's option (system error {number})"
 
@@ -1465,6 +1588,8 @@ function owed_whys_windows() -> [i64]
         hero_net.HERO_NET_WHY_SLOTS
         hero_net.HERO_NET_WHY_PORT_ZERO
         hero_net.HERO_NET_WHY_LISTENER_SHUT
+        hero_net.HERO_NET_WHY_GROUP_JOINED
+        hero_net.HERO_NET_WHY_GROUP_UNJOINED
         hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         hero_net.HERO_NET_WHY_NO_BUFFERS
         hero_net.HERO_NET_WHY_NO_MEMORY
@@ -1518,6 +1643,8 @@ function owed_whys_windows() -> [i64]
         hero_net.HERO_NET_WHY_OPTION_INVALID
         hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
         hero_net.HERO_NET_WHY_OPTION_IN_USE
+        hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
         hero_net.HERO_NET_WHY_OPTION_REFUSED
         hero_net.HERO_NET_WHY_INTERFACES_ROOM
         hero_net.HERO_NET_WHY_INTERFACES_REFUSED
@@ -1556,6 +1683,12 @@ function owed_code_windows(why: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
         return "closed"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return "not_found"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return "limit"
@@ -1716,6 +1849,12 @@ function owed_code_windows(why: i64) -> str
     if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
         return "exists"
 
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
+        return "not_found"
+
     if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
         return "failed"
 
@@ -1769,6 +1908,12 @@ function owed_words_windows(why: i64, number: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
         return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_JOINED
+        return "the socket joined that group on that interface already, and has not left it"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_UNJOINED
+        return "the socket is in no such group on that interface: it never joined it there, or left it"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return f"this program holds as many sockets as Windows lets it open, and the call needed one more (system error {number})"
@@ -1928,6 +2073,12 @@ function owed_words_windows(why: i64, number: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
         return f"the socket is in that group already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        return f"no network interface has the number given (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_GROUP_NOT_JOINED
+        return f"the socket is in no such group on that interface (system error {number})"
 
     if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
         return f"Windows refused the socket's option (system error {number})"

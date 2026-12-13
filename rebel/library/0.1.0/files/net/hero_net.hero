@@ -145,6 +145,10 @@ extern "hero_net.h" layer
     constant HERO_NET_WHY_ECHO_INVALID: i64
     constant HERO_NET_WHY_INTERFACES_ROOM: i64
     constant HERO_NET_WHY_LISTENER_SHUT: i64
+    constant HERO_NET_WHY_GROUP_NO_ROUTE: i64
+    constant HERO_NET_WHY_GROUP_NOT_JOINED: i64
+    constant HERO_NET_WHY_GROUP_JOINED: i64
+    constant HERO_NET_WHY_GROUP_UNJOINED: i64
     # The bytes a buffer must have for the layer to write an address into it.
     constant HERO_NET_ADDRESS_MOST: u64
     # What a call taking a time takes for no limit, -1; 0 is then a time
@@ -550,7 +554,14 @@ function option_of(s: Socket, option: i64) -> i64
 # address of its own family, on the interface of `interface_index`, 0 for
 # the system's choice, or -1: `HERO_NET_ADDRESS` where `group` is no
 # multicast number of that family, `HERO_NET_INVALID` for a connection or an
-# index outside 0 to 2^32 - 1. It aborts where `group` holds a zero byte.
+# index outside 0 to 2^32 - 1, `HERO_NET_NOT_FOUND` for an index no interface
+# holds, `HERO_NET_IN_USE` where `s` joined the group there already and has
+# not left it (`HERO_NET_WHY_GROUP_JOINED`, told by the socket's own record
+# of its groups before any system call, the same on every platform),
+# `HERO_NET_UNREACHABLE` where 0 asks the system to choose and no route for
+# multicast stands (`HERO_NET_WHY_GROUP_NO_ROUTE`), and `HERO_NET_LIMIT` where
+# no memory is left for the record. It aborts where `group` holds a zero
+# byte.
 #
 # - `s`: a datagram socket, which from then receives the group's datagrams at
 #   the port it is bound to; it stays open.
@@ -561,8 +572,10 @@ function option_of(s: Socket, option: i64) -> i64
 function join_group(s: Socket, group: str, interface_index: i64) -> i64
     return hero_net_join_group(s, group: group.cstr(), interface_index: interface_index)
 
-# 0 once `s` has left the group `join_group` joined, or -1: a group not
-# joined is the system's own refusal.
+# 0 once `s` has left the group `join_group` joined, or -1 as `join_group`
+# fails, and `HERO_NET_NOT_FOUND` for a group `s` never joined on that index
+# or left already (`HERO_NET_WHY_GROUP_UNJOINED`, told by the socket's record
+# before any system call), so a group is left on the index it was joined on.
 #
 # - `s`: the datagram socket that joined; it stays open.
 # - `group`: the group joined, as `join_group` was handed it; it aborts where
@@ -924,12 +937,14 @@ test "localhost has at least one address, a number answers itself, and a short b
     assert cut[0] == 0
 
 # `.invalid` is a name no resolver may answer (RFC 6761). Where no name server
-# can be asked at all the resolver says so, which is another kind.
+# can be asked at all the resolver says it could not answer now, a reason of
+# its own: glibc's EAI_AGAIN in the Linux image with no network (defect 3291,
+# 2026-12-13), where this test asked `HERO_NET_UNREACHABLE` of it.
 test "a name that does not exist is a failure of its own kind, and no name at all is refused"
     list: [u8] @= []
     assert lookup(name: "no-such-host.invalid", @list, n: 1024) == -1
     kind = last_error()
-    assert kind == HERO_NET_NOT_FOUND || kind == HERO_NET_UNREACHABLE
+    assert kind == HERO_NET_NOT_FOUND || last_why() == HERO_NET_WHY_NAME_AGAIN
     assert lookup(name: "", @list, n: 1024) == -1
     assert last_error() == HERO_NET_INVALID
 
@@ -1080,23 +1095,23 @@ test "connect_within: 0 waits not at all, made at once or timed out at once, and
 
 # The defect of round 3: a name the resolver does not know is
 # `HERO_NET_NOT_FOUND` to a connection as to `lookup`, where it was
-# `HERO_NET_ADDRESS`.
+# `HERO_NET_ADDRESS`. Since lane b41-errno-net (2026-12-04) every answer of
+# the resolver is a connection's as it is `lookup`'s, its kind and its
+# reason, so where no name server can be asked the two fail alike too
+# (defect 3291: this test asked `HERO_NET_ADDRESS` of that connection, and
+# the Linux image with no network read `HERO_NET_OTHER`, the resolver's
+# answer that it could not ask).
 test "connect and connect_within: a name nobody has fails as lookup fails it"
     list: [u8] @= []
     assert lookup(name: "no-such-host.invalid", @list, n: 64) == -1
     looked = last_error()
+    why = last_why()
     nobody = connect(address: "no-such-host.invalid", port: 80)
     assert nobody == nullptr
-
-    if looked == HERO_NET_NOT_FOUND
-        assert last_error() == HERO_NET_NOT_FOUND
-    else
-        assert last_error() == HERO_NET_ADDRESS
+    assert last_error() == looked && last_why() == why
     within = connect_within(address: "no-such-host.invalid", port: 80, ms: 1000)
     assert within == nullptr
-
-    if looked == HERO_NET_NOT_FOUND
-        assert last_error() == HERO_NET_NOT_FOUND
+    assert last_error() == looked && last_why() == why
 
 test "shutdown: the writing side closed is the peer's end, a send after it refused, the reading side closed reads 0, and what has no connection"
     listener @= listen(address: "127.0.0.1", port: 0)
@@ -1165,6 +1180,27 @@ test "set_option and option: no delay and keep-alive on and off on a connection,
     assert close(@accepted) == 0
     assert close(@listener) == 0
 
+# Whether this platform's table holds a row for the reason `why`. The
+# system's choice of an interface refused for want of a route is Darwin's and
+# Linux's alone: Windows' number for it is unread (defect 3291), the box's
+# joins at interface 0 all taken, so a refusal there answers by the row of
+# its number.
+#
+# - `why`: a `HERO_NET_WHY_*`.
+function test_holds(why: i64) -> bool
+    stage: i64 @= 0
+    raw: i64 @= 0
+    arises: i64 @= 0
+    return why_kind(why: why, stage: @stage, os_number: @raw, arises: @arises) >= 0
+
+# Whether the last failure was told by the reason `why` and its kind, where
+# this platform's table holds it.
+#
+# - `why`: a `HERO_NET_WHY_*`.
+# - `kind`: the `HERO_NET_*` its row gives.
+function test_told(why: i64, kind: i64) -> bool
+    return !test_holds(why: why) || last_why() == why && last_error() == kind
+
 # A group joined on the loopback interface, and sent to by it with the loop
 # on, takes back what is sent: no route of the machine is asked, so it holds
 # on any network (2026-11-16, after a VPN gave this Mac a second route for
@@ -1189,15 +1225,37 @@ test "join_group and leave_group: a datagram sent to a group joined on the loopb
         assert got[0] == 104 && got[1] == 105
         assert leave_group(s, group: "239.255.77.77", interface_index: loopback) == 0
         assert leave_group(s, group: "239.255.77.77", interface_index: loopback) == -1
+        assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_GROUP_UNJOINED
     else
         assert last_error() != HERO_NET_INVALID && last_error() != HERO_NET_ADDRESS
 
-    # The system's choice, index 0: joined and left, or refused, where no
-    # route for multicast stands; no datagram is asked of it.
+    # The system's choice, index 0: joined and left, or refused where no
+    # route for multicast stands, which is the machine's state and no fault of
+    # the group's (defect 3291: a Mac whose network was down read it
+    # `HERO_NET_ADDRESS`, the kind of the group that is none below, and Linux
+    # with the loopback alone `HERO_NET_NOT_FOUND`, the kind of an index no
+    # interface holds). No datagram is asked of it.
     if join_group(s, group: "239.255.77.78", interface_index: 0) == 0
         assert leave_group(s, group: "239.255.77.78", interface_index: 0) == 0
     else
+        assert test_told(why: HERO_NET_WHY_GROUP_NO_ROUTE, kind: HERO_NET_UNREACHABLE)
         assert last_error() != HERO_NET_INVALID && last_error() != HERO_NET_ADDRESS
+
+    # A group never joined is refused its leave, on the loopback and at index
+    # 0, by the socket's record of its groups, the same where the systems
+    # answer otherwise (Linux with no route ENODEV at index 0).
+    assert leave_group(s, group: "239.255.77.79", interface_index: loopback) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_GROUP_UNJOINED
+    assert leave_group(s, group: "239.255.77.79", interface_index: 0) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_GROUP_UNJOINED
+
+    # An index no interface holds, below 2^24 so that Windows' IPv4 reads it as
+    # an index: the index's fault, whatever number the system gives it, and
+    # before the record's answer to the leave.
+    assert join_group(s, group: "239.255.77.80", interface_index: 16_777_215) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_OPTION_NO_INTERFACE
+    assert leave_group(s, group: "239.255.77.80", interface_index: 16_777_215) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_OPTION_NO_INTERFACE
     assert join_group(s, group: "127.0.0.1", interface_index: 0) == -1
     assert last_error() == HERO_NET_ADDRESS
     assert join_group(s, group: "ff02::1", interface_index: 0) == -1
@@ -1209,6 +1267,56 @@ test "join_group and leave_group: a datagram sent to a group joined on the loopb
     assert join_group(listener, group: "239.255.77.77", interface_index: 0) == -1
     assert last_error() == HERO_NET_INVALID
     assert close(@listener) == 0
+
+# The same on IPv6, where this Mac held no route for multicast on 2026-12-13
+# and the Linux image none on its own network, so that a refusal of index 0
+# is met where IPv4's is not (defect 3291).
+test "join_group and leave_group on IPv6: the system's choice joined or refused for want of a route, a group never joined, and an index no interface holds"
+    six @= udp(address: "::", port: 0)
+    assert six != nullptr
+    loopback = test_loopback_index()
+
+    if join_group(six, group: "ff15::77", interface_index: 0) == 0
+        assert leave_group(six, group: "ff15::77", interface_index: 0) == 0
+    else
+        assert test_told(why: HERO_NET_WHY_GROUP_NO_ROUTE, kind: HERO_NET_UNREACHABLE)
+        assert last_error() != HERO_NET_INVALID && last_error() != HERO_NET_ADDRESS
+    assert leave_group(six, group: "ff15::79", interface_index: loopback) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_GROUP_UNJOINED
+    assert join_group(six, group: "ff15::7a", interface_index: 16_777_215) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_OPTION_NO_INTERFACE
+    assert close(@six) == 0
+
+# The socket's own record of its groups answers a second join and the leave
+# of a group it is not in before any system call (defect 3291), so no system
+# number is read and the answer is the same where the systems' differ:
+# measured 2026-12-13, a second join is Darwin's EADDRINUSE and Linux's,
+# Windows' WSAEINVAL, and the leave Darwin's EADDRNOTAVAIL and Linux's, or
+# ENODEV at index 0 with no route, Windows' WSAEADDRNOTAVAIL. A group is kept
+# by the index it was joined on. The slot a closed socket held is the next one
+# issued, and the socket made in it holds no group of the closed one's.
+test "join_group and leave_group: the socket's record answers a second join and the leave of a group not joined with no system number, a group left joins again, and a socket made after one closed holds none of its groups"
+    s @= udp(address: "0.0.0.0", port: 0)
+    loopback = test_loopback_index()
+    assert leave_group(s, group: "239.255.77.84", interface_index: loopback) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_GROUP_UNJOINED && last_os_error() == 0
+    assert leave_group(s, group: "239.255.77.84", interface_index: 0) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_GROUP_UNJOINED && last_os_error() == 0
+
+    if join_group(s, group: "239.255.77.84", interface_index: loopback) == 0
+        assert join_group(s, group: "239.255.77.84", interface_index: loopback) == -1
+        assert last_error() == HERO_NET_IN_USE && last_why() == HERO_NET_WHY_GROUP_JOINED && last_os_error() == 0
+        assert leave_group(s, group: "239.255.77.84", interface_index: 0) == -1
+        assert last_why() == HERO_NET_WHY_GROUP_UNJOINED && last_os_error() == 0
+        assert leave_group(s, group: "239.255.77.84", interface_index: loopback) == 0
+        assert join_group(s, group: "239.255.77.84", interface_index: loopback) == 0
+        assert close(@s) == 0
+        next @= udp(address: "0.0.0.0", port: 0)
+        assert join_group(next, group: "239.255.77.84", interface_index: loopback) == 0
+        assert leave_group(next, group: "239.255.77.84", interface_index: loopback) == 0
+        assert close(@next) == 0
+    else
+        assert close(@s) == 0
 
 test "set_option and option_of of multicast: the interface, the loop and the hops read back on IPv4 and on IPv6, each range's edges, and a connection"
     loopback = test_loopback_index()
@@ -1232,6 +1340,13 @@ test "set_option and option_of of multicast: the interface, the loop and the hop
     assert last_error() == HERO_NET_INVALID
     assert set_option(four, option: HERO_NET_OPTION_MULTICAST_INTERFACE, value: 4_294_967_296) == -1
     assert last_error() == HERO_NET_INVALID
+
+    # An index no interface holds is the index's fault, whatever number the
+    # system gives it (defect 3291: this Mac's ENXIO, Linux's EADDRNOTAVAIL,
+    # Windows' WSAEINVAL).
+    assert set_option(four, option: HERO_NET_OPTION_MULTICAST_INTERFACE, value: 16_777_215) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_OPTION_NO_INTERFACE
+    assert option_of(four, option: HERO_NET_OPTION_MULTICAST_INTERFACE) == 0
     assert close(@four) == 0
     six @= udp(address: "::", port: 0)
     assert six != nullptr
@@ -1241,6 +1356,12 @@ test "set_option and option_of of multicast: the interface, the loop and the hop
     assert option_of(six, option: HERO_NET_OPTION_MULTICAST_LOOP) == 0
     assert set_option(six, option: HERO_NET_OPTION_MULTICAST_HOPS, value: 7) == 0
     assert option_of(six, option: HERO_NET_OPTION_MULTICAST_HOPS) == 7
+
+    # This Mac's EINVAL and Windows' WSAEINVAL, which the row of that number
+    # words as a value the system does not take (defect 3291).
+    assert set_option(six, option: HERO_NET_OPTION_MULTICAST_INTERFACE, value: 16_777_215) == -1
+    assert last_error() == HERO_NET_NOT_FOUND && last_why() == HERO_NET_WHY_OPTION_NO_INTERFACE
+    assert option_of(six, option: HERO_NET_OPTION_MULTICAST_INTERFACE) == loopback
     assert close(@six) == 0
     listener @= listen(address: "127.0.0.1", port: 0)
     assert set_option(listener, option: HERO_NET_OPTION_MULTICAST_LOOP, value: 1) == -1
