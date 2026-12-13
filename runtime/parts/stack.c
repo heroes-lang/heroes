@@ -316,13 +316,21 @@ enum { HERO_NULL_READ, HERO_NULL_WRITE, HERO_NULL_USED };
 /* WHAT A SIGNAL NO ACCESS RAISED SAYS, AND ONE THE SYSTEM CANNOT PLACE (defect
  * 3187, 2026-12-08): no address, since a sent signal's is none, and the
  * senders by name. The second is Darwin's signal from another process over a
- * leftover state, and Linux's `SI_KERNEL` (`hero_stack_raised`). */
+ * leftover state (`hero_stack_raised`). AND ONE THE KERNEL SENT (defect 3295,
+ * 2026-12-14): Linux's `SI_KERNEL` names the kernel itself as the sender, so
+ * it is told as the kernel's, with the causes known to send it, where until
+ * then it was told as an access or a process, neither of which sends it. */
 #define HERO_SENT_TAIL \
     "  A process sent it, with `kill`, `raise`, `pthread_kill` or `sigqueue`, and no access to\n" \
     "  memory made it.\n"
 #define HERO_UNTOLD_TAIL \
     "  This system gives no address an access was refused at, so the runtime cannot say whether\n" \
     "  an access made it or a process sent it; `--sanitize` names the C line of an access.\n"
+#define HERO_KERNEL_TAIL \
+    "  The kernel sends it, with no address, when it cannot write a signal's frame on the stack\n" \
+    "  that signal's handler runs on, as when handlers nested one inside another ran that stack\n" \
+    "  to its end, which a handler installed without `SA_NODEFER`, the signals it can meet in its\n" \
+    "  `sa_mask`, cannot do; and on x86-64 for an address the processor refuses to form.\n"
 
 /* WHAT A CALL TO ADDRESS ZERO SAYS, one string for every arm that tells it,
  * POSIX's, Windows' and Windows' under the sanitizer (defect 2578). */
@@ -1201,14 +1209,25 @@ static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
  *   SENT    a process sent it: `kill`, `raise`, `pthread_kill`, `sigqueue`.
  *   UNTOLD  the platform gives no address that is an access's, and cannot
  *           say which of the two it was.
+ *   KERNEL  Linux's kernel sent it, `SI_KERNEL`, with no address (defect
+ *           3295): neither an access nor a process.
  *
  * LINUX TELLS IT IN `si_code`: at or below 0 a process sent the signal, the
  * kernel's own `SI_FROMUSER` (`SI_USER` 0 for `kill`, `SI_TKILL` -6 for
  * `raise` and `pthread_kill`, `SI_QUEUE` -1 for `sigqueue`, measured in Linux
  * arm64 2026-12-08, SIGSEGV and SIGBUS alike, with `si_addr` the sender's pid
- * every time); `SI_KERNEL` is the kernel's own SIGSEGV with no address, which
- * on x86-64 is a general protection fault, an address the processor refuses
- * to form (`0x8000000000000000`), whose `si_addr` is 0 (read from the kernel's
+ * every time); `SI_KERNEL` is the kernel's own SIGSEGV with no address. It is
+ * what the kernel sends when it cannot write a signal's frame: every
+ * architecture's delivery calls `signal_setup_done`, which on a failure calls
+ * `force_sigsegv`, which sends SIGSEGV by `force_sig` at `SI_KERNEL`, or ends
+ * the process by SIGSEGV with no handler run where the signal it could not
+ * deliver was a SIGSEGV itself (read from `kernel/signal.c` of `torvalds/linux`
+ * at `0c2bc7e77f8a`, 2026-12-13, and `arch/arm64/kernel/signal.c` calling it).
+ * In Linux arm64 it is what a nest of handlers past its stack's end received,
+ * a SIGUSR1's and a SIGALRM's alike, `si_addr` 0, before defect 3293's floor
+ * (`parts/signest.c`) stopped such a nest. On x86-64 it is also a general
+ * protection fault, an address the processor refuses to form
+ * (`0x8000000000000000`), whose `si_addr` is 0 (read from the kernel's
  * `do_general_protection`; unrun, since no x86-64 kernel was at hand and the
  * emulated image delivers it as `SEGV_MAPERR`). Other POSIX systems name the
  * two senders in `si_code` itself.
@@ -1250,7 +1269,7 @@ static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
  * refused access's state to every question a handler can ask of it (3 runs of
  * 3 under a loop of page faults); the line beneath says so, and it is the
  * fall-through's alone, since nothing maps under the null window. */
-enum { HERO_RAISED_ACCESS, HERO_RAISED_SENT, HERO_RAISED_UNTOLD };
+enum { HERO_RAISED_ACCESS, HERO_RAISED_SENT, HERO_RAISED_UNTOLD, HERO_RAISED_KERNEL };
 
 static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -1281,7 +1300,7 @@ static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
     (void)pc;
     if (si->si_code <= 0) return HERO_RAISED_SENT;
 #if defined(SI_KERNEL)
-    if (si->si_code == SI_KERNEL) return HERO_RAISED_UNTOLD;
+    if (si->si_code == SI_KERNEL) return HERO_RAISED_KERNEL;
 #endif
     return HERO_RAISED_ACCESS;
 #else
@@ -1361,7 +1380,8 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
             hero_stack_say(", and this runtime did not raise it.\n" HERO_REFUSED_TAIL);
         } else {
             /* No address is named: a sent signal's is none, an untold one's
-             * may be none (defect 3187, `hero_stack_raised` above). */
+             * may be none, the kernel's is none (defects 3187 and 3295,
+             * `hero_stack_raised` above). */
             hero_stack_say("panic: the process is dying of ");
             hero_stack_say(name);
             pid_t sender = raised == HERO_RAISED_SENT ? hero_stack_sender(si) : 0;
@@ -1375,13 +1395,17 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
                 for (unsigned long u = (unsigned long)sender; u > 0 && at > 0; u /= 10) pid[--at] = (char)('0' + u % 10);
                 hero_stack_say(", sent by process ");
                 hero_stack_say(pid + at);
+            } else if (raised == HERO_RAISED_KERNEL) {
+                hero_stack_say(", sent by the kernel");
             }
             if (who != NULL) {
                 hero_stack_say(", under ");
                 hero_stack_say_heroes_name(who);
             }
             hero_stack_say(", and this runtime did not raise it.\n");
-            hero_stack_say(raised == HERO_RAISED_SENT ? HERO_SENT_TAIL : HERO_UNTOLD_TAIL);
+            hero_stack_say(raised == HERO_RAISED_SENT     ? HERO_SENT_TAIL
+                           : raised == HERO_RAISED_KERNEL ? HERO_KERNEL_TAIL
+                                                          : HERO_UNTOLD_TAIL);
         }
     }
     struct sigaction dfl;
