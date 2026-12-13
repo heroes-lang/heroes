@@ -174,7 +174,16 @@ function join_member(@g: Group, member_id: str, client_id: str, protocol_type: s
         id = f"{client_id}-{g.next_member}"
         g.next_member @ g.next_member + 1
         g.members @ g.members.push(
-            Member(member_id: id, client_id: client_id, metadata: metadata, session_ms: session_ms, rebalance_ms: rebalance_ms, heard_ms: now_ms, joined: false, assignment: [])
+            Member(
+                member_id: id,
+                client_id: client_id,
+                metadata: metadata,
+                session_ms: session_ms,
+                rebalance_ms: rebalance_ms,
+                heard_ms: now_ms,
+                joined: false,
+                assignment: []
+            )
         )
         return JoinStep(error: MEMBER_ID_REQUIRED, member_id: id)
     at = member_at(g, member_id: member_id)

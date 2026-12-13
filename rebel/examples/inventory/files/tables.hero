@@ -135,7 +135,13 @@ function read_xlsx(path: str) -> Table?
     if header.len() == 0
         return fail(code: INVALID, msg: f"{path} holds no header")
     return ok(
-        Table(name: base_name(path), unit: "row", header: header, rows: rows, broken: fail(code: "not_found", msg: "read to its end"))
+        Table(
+            name: base_name(path),
+            unit: "row",
+            header: header,
+            rows: rows,
+            broken: fail(code: "not_found", msg: "read to its end")
+        )
     )
 
 # `cells` without the empty cells after its last filled one, as a

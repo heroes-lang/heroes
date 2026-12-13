@@ -116,7 +116,13 @@ function take_body(@r: fields.Reader) -> message.Body?
         commit = fields.take_int(@r)?
         round = fields.take_int(@r)?
         return ok(
-            .append_request(prev_index: prev_index, prev_term: prev_term, entries: entries, commit: commit, round: round)
+            .append_request(
+                prev_index: prev_index,
+                prev_term: prev_term,
+                entries: entries,
+                commit: commit,
+                round: round
+            )
         )
 
     if kind == 4

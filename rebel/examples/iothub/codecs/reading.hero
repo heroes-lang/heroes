@@ -115,7 +115,16 @@ function reading_json(r: Reading lent) -> json.Value
         )
 
     return .object(
-        members: {"device": .text(v: r.device), "id": .text(v: r.id), "source": .text(v: r.source), "encoding": .text(v: r.encoding), "taken": .text(v: time.format(r.taken, layout: .rfc3339)), "received": .text(v: time.format(r.received, layout: .rfc3339)), "size": .number(v: to_f64(r.size)), "values": .list(items: values)}
+        members: {
+            "device": .text(v: r.device)
+            "id": .text(v: r.id)
+            "source": .text(v: r.source)
+            "encoding": .text(v: r.encoding)
+            "taken": .text(v: time.format(r.taken, layout: .rfc3339))
+            "received": .text(v: time.format(r.received, layout: .rfc3339))
+            "size": .number(v: to_f64(r.size))
+            "values": .list(items: values)
+        }
     )
 
 # The text of `reading_json(r)`, on one line.
@@ -182,11 +191,24 @@ function reading_of(v: json.Value) -> Reading?
 
     for item in items
         values @ values.push(
-            Measurement(quantity: text_at(item, key: "quantity")?, value: number_at(item, key: "value")?, unit: text_at(item, key: "unit")?)
+            Measurement(
+                quantity: text_at(item, key: "quantity")?,
+                value: number_at(item, key: "value")?,
+                unit: text_at(item, key: "unit")?
+            )
         )
 
     return ok(
-        Reading(device: text_at(v, key: "device")?, id: text_at(v, key: "id")?, source: text_at(v, key: "source")?, encoding: text_at(v, key: "encoding")?, taken: instant_at(v, key: "taken")?, received: instant_at(v, key: "received")?, values: values, size: to_i64(number_at(v, key: "size")?)?)
+        Reading(
+            device: text_at(v, key: "device")?,
+            id: text_at(v, key: "id")?,
+            source: text_at(v, key: "source")?,
+            encoding: text_at(v, key: "encoding")?,
+            taken: instant_at(v, key: "taken")?,
+            received: instant_at(v, key: "received")?,
+            values: values,
+            size: to_i64(number_at(v, key: "size")?)?
+        )
     )
 
 test "shown: whole numbers, fractions cut to four digits, and a negative one"
@@ -204,7 +226,10 @@ test "values_line, value_of: units, a value with none, and an empty reading"
         encoding: "cbor",
         taken: time.epoch(),
         received: time.epoch(),
-        values: [Measurement(quantity: "temperature", value: 4.5, unit: "Cel"), Measurement(quantity: "door", value: 1.0, unit: "")],
+        values: [
+            Measurement(quantity: "temperature", value: 4.5, unit: "Cel")
+            Measurement(quantity: "door", value: 1.0, unit: "")
+        ],
         size: 30
     )
     assert values_line(r) == "temperature 4.5 Cel, door 1"

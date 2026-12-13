@@ -193,7 +193,13 @@ record Report
 # - `refusals`: each refusal, in order.
 function report_json(requests: i64, answered: i64, refusals: [str]) -> str
     return fields.compact(
-        .object(members: {"requests": fields.number(requests), "answered": fields.number(answered), "refusals": fields.texts(refusals)})
+        .object(
+            members: {
+                "requests": fields.number(requests)
+                "answered": fields.number(answered)
+                "refusals": fields.texts(refusals)
+            }
+        )
     )
 
 # The report a stand-in's thread answered.
@@ -204,7 +210,11 @@ function report_json(requests: i64, answered: i64, refusals: [str]) -> str
 function report_of(text: str) -> Report?
     v = json.parse(text)?
     return ok(
-        Report(requests: fields.int_at(v, key: "requests")?, answered: fields.int_at(v, key: "answered")?, refusals: fields.texts_or_none(v, key: "refusals")?)
+        Report(
+            requests: fields.int_at(v, key: "requests")?,
+            answered: fields.int_at(v, key: "answered")?,
+            refusals: fields.texts_or_none(v, key: "refusals")?
+        )
     )
 
 test "is_stop: the stand-in's own path, posted"

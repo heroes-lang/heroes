@@ -223,7 +223,10 @@ function insert(@p: pager.Pager, root: i64, key: [u8], value: [u8], replace: boo
     if size > most
         return fail(
             code: sql.DOES_NOT_FIT,
-            msg: sql.failure_message(database_code: "54000", message: f"a row of {size} bytes passes the {most} a page of {p.page_size} takes: minidb has no overflow pages")
+            msg: sql.failure_message(
+                database_code: "54000",
+                message: f"a row of {size} bytes passes the {most} a page of {p.page_size} takes: minidb has no overflow pages"
+            )
         )
 
     match insert_at(@p, page: root, key: key, value: value, replace: replace, depth: 0)?

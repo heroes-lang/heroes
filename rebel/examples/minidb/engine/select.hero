@@ -86,7 +86,15 @@ function prepare(cat: schema.Catalog lent, q: ast.Select) -> Prepared?
     accesses = accesses_of(cat, sc: sc, sources: q.sources, where: q.where)?
     grouped = q.group_by.len() > 0 || calls.len() > 0
     return ok(
-        Prepared(sc: sc, outputs: outputs, accesses: accesses, order_terms: order_terms, descending: descending, grouped: grouped, calls: calls)
+        Prepared(
+            sc: sc,
+            outputs: outputs,
+            accesses: accesses,
+            order_terms: order_terms,
+            descending: descending,
+            grouped: grouped,
+            calls: calls
+        )
     )
 
 # `[e]` for a part written, `[]` for one left out.

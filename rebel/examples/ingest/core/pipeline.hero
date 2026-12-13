@@ -89,7 +89,15 @@ function open(s: settings.Settings) -> Pipeline?
         grace_ms: s.windows.grace.nanoseconds / 1_000_000
     )
     return ok(
-        Pipeline(settings: s, db: db, bucket: bucket, registry: registry, windows: tally, workers: workers, counts: no_counts())
+        Pipeline(
+            settings: s,
+            db: db,
+            bucket: bucket,
+            registry: registry,
+            windows: tally,
+            workers: workers,
+            counts: no_counts()
+        )
     )
 
 # Closes the pipeline's connection to the database.

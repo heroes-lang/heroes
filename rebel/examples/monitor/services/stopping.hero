@@ -62,7 +62,14 @@ function stop(@sup: supervisor.Supervisor, name: str, at: time.Instant) -> [supe
 
     if forced
         return ok(
-            [supervisor.Event(service: name, level: .warn, text: "stopped by force: it did not end within its grace", restart: false)]
+            [
+                supervisor.Event(
+                    service: name,
+                    level: .warn,
+                    text: "stopped by force: it did not end within its grace",
+                    restart: false
+                )
+            ]
         )
     return ok([supervisor.Event(service: name, level: .info, text: "stopped", restart: false)])
 

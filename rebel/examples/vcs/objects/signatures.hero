@@ -53,7 +53,12 @@ function parse_signature(text: str) -> Signature?
         return fail(code: "invalid", msg: f"a signature ends with seconds and an offset, not \"{rest.join(" ")}\"")
     seconds = numbers.parse_int(rest[0])?
     return ok(
-        Signature(name: text.slice(from: 0, to: open), email: text.slice(from: open + 2, to: close), when: time.from_unix(whole_seconds: seconds, extra_nanoseconds: 0)?, offset_minutes: parse_offset(rest[1])?)
+        Signature(
+            name: text.slice(from: 0, to: open),
+            email: text.slice(from: open + 2, to: close),
+            when: time.from_unix(whole_seconds: seconds, extra_nanoseconds: 0)?,
+            offset_minutes: parse_offset(rest[1])?
+        )
     )
 
 # An offset of `minutes` written as git writes it: a sign, two digits of

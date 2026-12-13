@@ -313,7 +313,15 @@ test "encode and decode: an index there and back, a stage kept, a flipped byte r
     index @= empty()
     put(
         @index,
-        entry: Entry(name: "a.txt", stage: 0, mode: .executable, id: "ce013625030ba8dba906f756967f9e9ca394464a", size: 6, seconds: 1795251600, nanoseconds: 5)
+        entry: Entry(
+            name: "a.txt",
+            stage: 0,
+            mode: .executable,
+            id: "ce013625030ba8dba906f756967f9e9ca394464a",
+            size: 6,
+            seconds: 1795251600,
+            nanoseconds: 5
+        )
     )
     put(@index, entry: Entry(name: "b", stage: 2, mode: .file, id: ids.ZERO, size: 0, seconds: 0, nanoseconds: 0))
     data = encode(index).must()
@@ -329,7 +337,15 @@ test "encode: each entry padded to a multiple of eight bytes"
         index @= empty()
         put(
             @index,
-            entry: Entry(name: repeat("x", to_u64(length).must()), stage: 0, mode: .file, id: ids.ZERO, size: 0, seconds: 0, nanoseconds: 0)
+            entry: Entry(
+                name: repeat("x", to_u64(length).must()),
+                stage: 0,
+                mode: .file,
+                id: ids.ZERO,
+                size: 0,
+                seconds: 0,
+                nanoseconds: 0
+            )
         )
         data = encode(index).must()
         assert (data.len() - 12 - 20) % 8 == 0

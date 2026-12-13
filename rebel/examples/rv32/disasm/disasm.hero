@@ -164,7 +164,15 @@ function line(mnemonic: str, operands: [str]) -> str
 
 function sample_names() -> Names
     return names_of(
-        format.Program(base: 0x8000_0000, entry: 0x8000_0000, image: [], symbols: [format.Symbol(name: "_start", address: 0x8000_0000), format.Symbol(name: "loop", address: 0x8000_0008)])
+        format.Program(
+            base: 0x8000_0000,
+            entry: 0x8000_0000,
+            image: [],
+            symbols: [
+                format.Symbol(name: "_start", address: 0x8000_0000)
+                format.Symbol(name: "loop", address: 0x8000_0008)
+            ]
+        )
     )
 
 # Each word and its text observed from `llvm-objdump -d` 22.1.8 in the Linux

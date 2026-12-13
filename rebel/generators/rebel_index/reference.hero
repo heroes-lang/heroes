@@ -156,7 +156,14 @@ function read_section(heading: str, body: [str]) -> Declaration?
             return fail(code: "invalid", msg: f"the function {name} is printed with no signature or no call")
         asks = asked(name: name, after: trimmed(lines.slice(from: call + 1, to: lines.len())))?
         return ok(
-            Declaration(kind: kind, name: name, block: [unindented(lines[0])], doc: trimmed(lines.slice(from: 1, to: call)), call: unindented(lines[call]), asks: asks)
+            Declaration(
+                kind: kind,
+                name: name,
+                block: [unindented(lines[0])],
+                doc: trimmed(lines.slice(from: 1, to: call)),
+                call: unindented(lines[call]),
+                asks: asks
+            )
         )
 
     if kind != "record" && kind != "variant" && kind != "constant"
@@ -169,7 +176,14 @@ function read_section(heading: str, body: [str]) -> Declaration?
         at @ at + 1
 
     return ok(
-        Declaration(kind: kind, name: name, block: trimmed(block), doc: trimmed(lines.slice(from: at, to: lines.len())), call: "", asks: [])
+        Declaration(
+            kind: kind,
+            name: name,
+            block: trimmed(block),
+            doc: trimmed(lines.slice(from: at, to: lines.len())),
+            call: "",
+            asks: []
+        )
     )
 
 # The heading `heroes doc` prints over what each call of a generic function

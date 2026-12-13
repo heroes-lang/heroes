@@ -112,7 +112,16 @@ function add(@s: store.Store, column: str, title: str, body: str) -> model.Card?
     number = insert(@s, card: made)?
     boards.touch(@s, board: c.board)?
     return ok(
-        model.Card(number: number, id: made.id, column: made.column, title: made.title, body: made.body, position: made.position, created: made.created, updated: made.updated)
+        model.Card(
+            number: number,
+            id: made.id,
+            column: made.column,
+            title: made.title,
+            body: made.body,
+            position: made.position,
+            created: made.created,
+            updated: made.updated
+        )
     )
 
 # Writes `card` as it stands, its name new, and answers the number SQLite

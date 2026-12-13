@@ -13,8 +13,18 @@ use <rebel>/sql/migrate
 function every() -> [migrate.Migration]
     return [
         migrate.Migration(version: 1, name: "create_tables", up: tables_up(), down: ok(tables_down()))
-        migrate.Migration(version: 2, name: "index_digests", up: "CREATE INDEX versions_by_digest ON versions (digest);", down: ok("DROP INDEX versions_by_digest;"))
-        migrate.Migration(version: 3, name: "count_downloads", up: "ALTER TABLE versions ADD COLUMN downloads INTEGER NOT NULL DEFAULT 0;", down: ok("ALTER TABLE versions DROP COLUMN downloads;"))
+        migrate.Migration(
+            version: 2,
+            name: "index_digests",
+            up: "CREATE INDEX versions_by_digest ON versions (digest);",
+            down: ok("DROP INDEX versions_by_digest;")
+        )
+        migrate.Migration(
+            version: 3,
+            name: "count_downloads",
+            up: "ALTER TABLE versions ADD COLUMN downloads INTEGER NOT NULL DEFAULT 0;",
+            down: ok("ALTER TABLE versions DROP COLUMN downloads;")
+        )
     ]
 
 # The first migration: publishers, their tokens and keys, packages and their

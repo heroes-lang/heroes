@@ -228,7 +228,11 @@ function execute_answered(@db: sqlite.Db, @sess: Session, stream: io.Stream, bod
         .err _ => return packets.write_packet(
             stream,
             seq: 1,
-            payload: packets.err_packet(code: 1243, state: "HY000", message: f"Unknown prepared statement handler ({id}) given to mysqld_stmt_execute")
+            payload: packets.err_packet(
+                code: 1243,
+                state: "HY000",
+                message: f"Unknown prepared statement handler ({id}) given to mysqld_stmt_execute"
+            )
         )
         .ok p =>
             statement @= p
@@ -238,7 +242,11 @@ function execute_answered(@db: sqlite.Db, @sess: Session, stream: io.Stream, bod
                 .err e => return packets.write_packet(
                     stream,
                     seq: 1,
-                    payload: packets.err_packet(code: 1210, state: "HY000", message: "Incorrect arguments to mysqld_stmt_execute: " + e.msg)
+                    payload: packets.err_packet(
+                        code: 1210,
+                        state: "HY000",
+                        message: "Incorrect arguments to mysqld_stmt_execute: " + e.msg
+                    )
                 )
                 .ok params =>
                     sess.prepared[id] @ statement

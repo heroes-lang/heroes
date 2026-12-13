@@ -91,7 +91,14 @@ function parse_claim(value: str) -> Claim?
             msg: "AuthorizationHeaderMalformed: the credential, the signed headers or the signature is not SigV4's"
         )
     return ok(
-        Claim(key_id: scope[0], day: scope[1], region: scope[2], service: scope[3], signed: strings.split(s: signed, sep: ";"), signature: signature)
+        Claim(
+            key_id: scope[0],
+            day: scope[1],
+            region: scope[2],
+            service: scope[3],
+            signed: strings.split(s: signed, sep: ";"),
+            signature: signature
+        )
     )
 
 ## The check

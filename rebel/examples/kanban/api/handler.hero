@@ -108,7 +108,10 @@ function act(@d: desk.Desk, name: str) -> [str]?
         .ok outcome =>
             if outcome.changed.len() > 0
                 posted @ posted.push(
-                    webview.format_event("board.changed", data: views.object([views.pair("board", views.text(outcome.changed))])).must()
+                    webview.format_event(
+                        "board.changed",
+                        data: views.object([views.pair("board", views.text(outcome.changed))])
+                    ).must()
                 )
         .err _ => _ = 0
 

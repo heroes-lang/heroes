@@ -193,7 +193,10 @@ function run(f: buildfile.BuildFile lent, p: plan.Plan lent, steps: {str: prepar
 
                                 if s.explain
                                     print(
-                                        report.explain_line(output: name, reason: "up to date: what it is made from came out the same bytes")
+                                        report.explain_line(
+                                            output: name,
+                                            reason: "up to date: what it is made from came out the same bytes"
+                                        )
                                     )
 
                             graphs.done(@sorter, node).must()

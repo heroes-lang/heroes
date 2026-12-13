@@ -226,7 +226,12 @@ function fast_forward(@t: transcript.Transcript) -> ()?
     transcript.show(
         @t,
         command: "log -n 2",
-        answer: branch_commands.log(t.repo, revisions: [], all_refs: false, options: log_view.Options(oneline: false, graph: false, limit: 2))
+        answer: branch_commands.log(
+            t.repo,
+            revisions: [],
+            all_refs: false,
+            options: log_view.Options(oneline: false, graph: false, limit: 2)
+        )
     )
     transcript.show(
         @t,
@@ -274,7 +279,12 @@ function upkeep(@t: transcript.Transcript) -> ()?
     transcript.show(
         @t,
         command: "log --oneline --all",
-        answer: branch_commands.log(t.repo, revisions: [], all_refs: true, options: log_view.Options(oneline: true, graph: false, limit: 0))
+        answer: branch_commands.log(
+            t.repo,
+            revisions: [],
+            all_refs: true,
+            options: log_view.Options(oneline: true, graph: false, limit: 0)
+        )
     )
     transcript.show(
         @t,

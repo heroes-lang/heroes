@@ -140,7 +140,17 @@ function parse_project(text: str) -> Project?
 
     samples = text_samples(members)?
     return ok(
-        Project(domain: domain, source: source, locales: locale_list, sources: sources, catalogs: catalogs, placeholders: placeholders, zones: zones, sample_host: samples.host, sample_list: samples.items)
+        Project(
+            domain: domain,
+            source: source,
+            locales: locale_list,
+            sources: sources,
+            catalogs: catalogs,
+            placeholders: placeholders,
+            zones: zones,
+            sample_host: samples.host,
+            sample_list: samples.items
+        )
     )
 
 # The text `init` writes for a new project: the settings asked for, the

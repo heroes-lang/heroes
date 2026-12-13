@@ -106,7 +106,11 @@ function create(@a: Authenticator, options: str, origin: str) -> str?
     else
         signature = certificates.sign(a.attestation_key, message: bytes.concat([auth_data, crypto.sha256_text(client_data)]))?
         statement @ .pairs(
-            entries: [entry("alg", value: cbor.from_int(-7)), entry("sig", value: .binary(v: signature)), entry("x5c", value: .list(items: [.binary(v: a.certificate)]))]
+            entries: [
+                entry("alg", value: cbor.from_int(-7))
+                entry("sig", value: .binary(v: signature))
+                entry("x5c", value: .list(items: [.binary(v: a.certificate)]))
+            ]
         )
 
     format = if conveyance == "none"
@@ -178,7 +182,14 @@ function counter_of(a: Authenticator, rp_id: str) -> i64
 # - `origin`: the page's origin.
 function client_data_json(kind: str, challenge: str, origin: str) -> str?
     return json.format(
-        .object(members: {"type": .text(v: kind), "challenge": .text(v: challenge), "origin": .text(v: origin), "crossOrigin": .boolean(v: false)})
+        .object(
+            members: {
+                "type": .text(v: kind)
+                "challenge": .text(v: challenge)
+                "origin": .text(v: origin)
+                "crossOrigin": .boolean(v: false)
+            }
+        )
     )
 
 # The COSE key of `key`'s public half: EC2, ES256, P-256, its coordinates.
@@ -190,7 +201,15 @@ function cose_key(key: jose.Key) -> cbor.Value?
     x = key.material["x"]?
     y = key.material["y"]?
     return ok(
-        .pairs(entries: [int_entry(1, value: cbor.from_int(2)), int_entry(3, value: cbor.from_int(-7)), int_entry(-1, value: cbor.from_int(1)), int_entry(-2, value: .binary(v: x)), int_entry(-3, value: .binary(v: y))])
+        .pairs(
+            entries: [
+                int_entry(1, value: cbor.from_int(2))
+                int_entry(3, value: cbor.from_int(-7))
+                int_entry(-1, value: cbor.from_int(1))
+                int_entry(-2, value: .binary(v: x))
+                int_entry(-3, value: .binary(v: y))
+            ]
+        )
     )
 
 # A CBOR map entry of the text key `key`.
@@ -225,7 +244,16 @@ function counter_bytes(n: i64) -> [u8]
 # - `response`: the members of its `response`.
 function credential_json(id: [u8], response: {str: json.Value}) -> str?
     return json.format(
-        .object(members: {"id": b64(id), "rawId": b64(id), "type": .text(v: "public-key"), "response": .object(members: response), "clientExtensionResults": .object(members: {}), "authenticatorAttachment": .text(v: "platform")})
+        .object(
+            members: {
+                "id": b64(id)
+                "rawId": b64(id)
+                "type": .text(v: "public-key")
+                "response": .object(members: response)
+                "clientExtensionResults": .object(members: {})
+                "authenticatorAttachment": .text(v: "platform")
+            }
+        )
     )
 
 # `b` in base 64 for URLs without padding, as a JSON text.

@@ -78,7 +78,11 @@ function decode_frame(data: [u8]) -> Frame?
         return fail(code: INVALID, msg: "a frame does not end with 0xCE")
 
     return ok(
-        Frame(kind: to_i64(data[0]).must(), channel: to_i64(bytes.decode_u16_be(data, at: 1).must()).must(), payload: data.slice(from: 7, to: data.len() - 1))
+        Frame(
+            kind: to_i64(data[0]).must(),
+            channel: to_i64(bytes.decode_u16_be(data, at: 1).must()).must(),
+            payload: data.slice(from: 7, to: data.len() - 1)
+        )
     )
 
 # The bytes of a frame of `kind` on `channel` holding `payload`.

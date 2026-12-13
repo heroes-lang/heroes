@@ -161,7 +161,9 @@ function operate(op: str, operands: [expr.Expr], row: [model.Value] lent, scope:
     if op == "neg"
         return match left
             .number n => ok(
-                .number(text: decimal.text_of(big.multiply_decimal(a: decimal.parse(n.text)?, b: big.parse_decimal("-1")?)))
+                .number(
+                    text: decimal.text_of(big.multiply_decimal(a: decimal.parse(n.text)?, b: big.parse_decimal("-1")?))
+                )
             )
             .null_value => ok(.null_value)
             .boolean _ | .text _ | .bytes _ | .moment _ | .list _ | .object _ => fail(

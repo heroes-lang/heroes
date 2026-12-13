@@ -139,7 +139,14 @@ function scan_template(source: str, file: str, p: Patterns) -> found.Scan
 
     for l in ordered
         messages @ messages.push(
-            found.Found(context: l.parts.context, id: l.parts.id, plural_id: l.parts.plural_id, file: file, line: l.line, note: note_for(notes, at: l.at, line: l.line))
+            found.Found(
+                context: l.parts.context,
+                id: l.parts.id,
+                plural_id: l.parts.plural_id,
+                file: file,
+                line: l.line,
+                note: note_for(notes, at: l.at, line: l.line)
+            )
         )
 
     return found.Scan(found: messages, problems: problems)

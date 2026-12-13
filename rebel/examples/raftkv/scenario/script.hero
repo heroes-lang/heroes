@@ -139,7 +139,14 @@ function parse_script(text: str) -> Script?
         steps @ steps.push(errors.context(parse_step(tables[k]), what: f"step {k + 1}")?)
 
     return ok(
-        Script(name: text_or(doc, key: "name", otherwise: "a scenario")?, nodes: nodes, seed: int_or(doc, key: "seed", otherwise: 1)?, weather: weather, settings: settings, steps: steps)
+        Script(
+            name: text_or(doc, key: "name", otherwise: "a scenario")?,
+            nodes: nodes,
+            seed: int_or(doc, key: "seed", otherwise: 1)?,
+            weather: weather,
+            settings: settings,
+            steps: steps
+        )
     )
 
 # The step `t` describes.
@@ -160,7 +167,11 @@ function parse_step(t: toml.Value) -> Step?
     if verb == "op"
         operation = op.parse_op(toml.text_at(t, key: "op")?)?
         return ok(
-            .operation(operation: operation, target: int_or(t, key: "at", otherwise: 0)?, patience: span_or(t, key: "wait", otherwise: 3000)?)
+            .operation(
+                operation: operation,
+                target: int_or(t, key: "at", otherwise: 0)?,
+                patience: span_or(t, key: "wait", otherwise: 3000)?
+            )
         )
 
     if verb == "partition"

@@ -47,7 +47,9 @@ function publish(@s: server.Server, doc: document.Document lent)
     server.notify(
         @s,
         method: "textDocument/publishDiagnostics",
-        params: wire.object({"uri": wire.text(doc.uri), "version": wire.number(doc.version), "diagnostics": wire.array(found)})
+        params: wire.object(
+            {"uri": wire.text(doc.uri), "version": wire.number(doc.version), "diagnostics": wire.array(found)}
+        )
     )
 
 # Asks for the findings shown for `uri` to be cleared: what a closed

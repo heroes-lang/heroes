@@ -139,7 +139,15 @@ function check(s: Settings) -> ()?
 
 test "check: the demo's shape passes, and each missing piece is named"
     good = Settings(
-        kafka: Kafka(brokers: ["k:9092"], group: "g", topics: ["t"], client_id: "c", username: "", password: "", tls: false),
+        kafka: Kafka(
+            brokers: ["k:9092"],
+            group: "g",
+            topics: ["t"],
+            client_id: "c",
+            username: "",
+            password: "",
+            tls: false
+        ),
         storage: Storage(endpoint: "", region: "us-east-1", bucket: "b", access_key_id: "a", secret_access_key: "s"),
         database: Database(url: "postgres://u@h/d", password: ""),
         windows: Windows(length: time.seconds(60), grace: time.seconds(30)),

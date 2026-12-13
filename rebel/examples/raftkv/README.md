@@ -62,23 +62,23 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-13 folders, 36 files and 6,517 lines, this page aside; of them 30 modules, `.hero` files, of 6,025 lines.
+13 folders, 36 files and 6,567 lines, this page aside; of them 30 modules, `.hero` files, of 6,075 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 4 | 337 | 1 | 126 |
 | `check/` | 1 | 235 | 1 | 235 |
-| `cli/` | 1 | 158 | 1 | 158 |
+| `cli/` | 1 | 167 | 1 | 167 |
 | `demo/` | 1 | 79 | 1 | 79 |
 | `disk/` | 2 | 345 | 2 | 345 |
-| `fuzz/` | 1 | 200 | 1 | 200 |
+| `fuzz/` | 1 | 210 | 1 | 210 |
 | `kv/` | 3 | 452 | 3 | 452 |
-| `raft/` | 11 | 2,143 | 11 | 2,143 |
-| `scenario/` | 2 | 561 | 2 | 561 |
+| `raft/` | 11 | 2,146 | 11 | 2,146 |
+| `scenario/` | 2 | 572 | 2 | 572 |
 | `scenarios/` | 3 | 281 | 0 | 0 |
-| `sim/` | 3 | 1,014 | 3 | 1,014 |
+| `sim/` | 3 | 1,025 | 3 | 1,025 |
 | `support/` | 1 | 29 | 1 | 29 |
-| `wire/` | 3 | 683 | 3 | 683 |
+| `wire/` | 3 | 689 | 3 | 689 |
 
 ---
 

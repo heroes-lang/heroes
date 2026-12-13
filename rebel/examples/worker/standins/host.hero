@@ -35,7 +35,12 @@ function start(password: str, start_us: i64) -> Host?
     s = poll.make(1_024)?
     clock: keyspace.Clock = .fixed(micros: start_us)
     return ok(
-        Host(set: s, redis: redis_standin.start(s, port: 0, password: password, clock: clock)?, collector: collector.start(s)?, hooks: receiver.start(s)?)
+        Host(
+            set: s,
+            redis: redis_standin.start(s, port: 0, password: password, clock: clock)?,
+            collector: collector.start(s)?,
+            hooks: receiver.start(s)?
+        )
     )
 
 # Serves the three until the Redis stand-in is shut down, or `most` has

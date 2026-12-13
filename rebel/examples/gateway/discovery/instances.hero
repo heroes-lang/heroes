@@ -81,7 +81,12 @@ function new(servers: [str], open_for: time.Duration) -> Directory?
         dns.resolver(servers)?
 
     return ok(
-        Directory(resolver: resolver, known: {}, breakers: {}, policy: retries.breaker_policy(failures: 1, open_for: open_for)?)
+        Directory(
+            resolver: resolver,
+            known: {},
+            breakers: {},
+            policy: retries.breaker_policy(failures: 1, open_for: open_for)?
+        )
     )
 
 # The key of `e`'s breaker: its target and port.

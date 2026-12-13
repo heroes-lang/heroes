@@ -71,7 +71,10 @@ function show_package(@state: serving.State, found: web.Found, _: http.Request) 
     name = web.param_of(found, name: "name")
     p = releases.package_named(@state.db, name: name)?
     return ok(
-        answers.with_json(http.STATUS_OK, v: answers.package_json(p, list: releases.releases_of(@state.db, name: name)?))
+        answers.with_json(
+            http.STATUS_OK,
+            v: answers.package_json(p, list: releases.releases_of(@state.db, name: name)?)
+        )
     )
 
 # One version: its digest, its key, its manifest and its URLs.
@@ -236,7 +239,10 @@ function search_packages(@state: serving.State, _: web.Found, r: http.Request) -
         hits @ hits.push(answers.package_json(p, list: releases.releases_of(@state.db, name: h.name)?))
 
     return ok(
-        answers.with_json(http.STATUS_OK, v: .object(members: {"query": .text(v: query), "packages": .list(items: hits)}))
+        answers.with_json(
+            http.STATUS_OK,
+            v: .object(members: {"query": .text(v: query), "packages": .list(items: hits)})
+        )
     )
 
 # The names that begin with what was typed, `?prefix=tex`.
@@ -265,7 +271,11 @@ function show_key(@state: serving.State, found: web.Found, _: http.Request) -> h
     id = web.param_of(found, name: "id")
     k = database.key_of(@state.db, id: id)?
     return ok(
-        http.respond(http.STATUS_OK, content_type: "application/x-pem-file", body: bytes.from_text(signers.format_public(k)?))
+        http.respond(
+            http.STATUS_OK,
+            content_type: "application/x-pem-file",
+            body: bytes.from_text(signers.format_public(k)?)
+        )
     )
 
 # Every key of the publisher `name`, as one bundle of blocks: what a client

@@ -41,7 +41,15 @@ function document_of(@s: store.Store, board: str) -> json.Value?
 
         for card in cards.in_column(@s, column: c.id)?
             in_it @ in_it.push(
-                object([pair("id", .text(v: card.id)), pair("title", .text(v: card.title)), pair("body", .text(v: card.body)), pair("created", .text(v: card.created)), pair("updated", .text(v: card.updated))])
+                object(
+                    [
+                        pair("id", .text(v: card.id))
+                        pair("title", .text(v: card.title))
+                        pair("body", .text(v: card.body))
+                        pair("created", .text(v: card.created))
+                        pair("updated", .text(v: card.updated))
+                    ]
+                )
             )
 
         columns @ columns.push(
@@ -49,7 +57,14 @@ function document_of(@s: store.Store, board: str) -> json.Value?
         )
 
     whole = object(
-        [pair("id", .text(v: b.id)), pair("title", .text(v: b.title)), pair("position", number_json(b.position)), pair("created", .text(v: b.created)), pair("updated", .text(v: b.updated)), pair("columns", .list(items: columns))]
+        [
+            pair("id", .text(v: b.id))
+            pair("title", .text(v: b.title))
+            pair("position", number_json(b.position))
+            pair("created", .text(v: b.created))
+            pair("updated", .text(v: b.updated))
+            pair("columns", .list(items: columns))
+        ]
     )
     return ok(object([pair("kanban", number_json(FORM)), pair("board", whole)]))
 

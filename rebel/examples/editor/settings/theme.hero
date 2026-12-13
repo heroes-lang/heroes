@@ -94,7 +94,22 @@ function default_colors() -> {str: str}
 # Fails `invalid` naming the part and the word it cannot read.
 function theme_of(colors: {str: str}) -> Theme?
     return ok(
-        Theme(text: part(colors, name: "text")?, gutter: part(colors, name: "gutter")?, tabs: part(colors, name: "tabs")?, tab_selected: part(colors, name: "tab_selected")?, status: part(colors, name: "status")?, message: part(colors, name: "message")?, warning: part(colors, name: "warning")?, found: part(colors, name: "found")?, found_current: part(colors, name: "found_current")?, stand_in: part(colors, name: "stand_in")?, diff_added: part(colors, name: "diff_added")?, diff_removed: part(colors, name: "diff_removed")?, diff_hunk: part(colors, name: "diff_hunk")?, diff_header: part(colors, name: "diff_header")?)
+        Theme(
+            text: part(colors, name: "text")?,
+            gutter: part(colors, name: "gutter")?,
+            tabs: part(colors, name: "tabs")?,
+            tab_selected: part(colors, name: "tab_selected")?,
+            status: part(colors, name: "status")?,
+            message: part(colors, name: "message")?,
+            warning: part(colors, name: "warning")?,
+            found: part(colors, name: "found")?,
+            found_current: part(colors, name: "found_current")?,
+            stand_in: part(colors, name: "stand_in")?,
+            diff_added: part(colors, name: "diff_added")?,
+            diff_removed: part(colors, name: "diff_removed")?,
+            diff_hunk: part(colors, name: "diff_hunk")?,
+            diff_header: part(colors, name: "diff_header")?
+        )
     )
 
 # The style of the part `name`, read from its words in `colors`.

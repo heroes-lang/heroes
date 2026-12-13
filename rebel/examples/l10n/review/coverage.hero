@@ -162,7 +162,9 @@ test "coverage_of: translated, guessed, untranslated and stale, within the templ
     c = coverage_of(
         "de",
         template_keys: s,
-        catalog: sample("msgid \"a\"\nmsgstr \"A\"\n\n#, fuzzy\nmsgid \"b\"\nmsgstr \"B\"\n\nmsgid \"x\"\nmsgstr \"X\"\n\n#~ msgid \"y\"\n#~ msgstr \"Y\"\n")
+        catalog: sample(
+            "msgid \"a\"\nmsgstr \"A\"\n\n#, fuzzy\nmsgid \"b\"\nmsgstr \"B\"\n\nmsgid \"x\"\nmsgstr \"X\"\n\n#~ msgid \"y\"\n#~ msgstr \"Y\"\n"
+        )
     )
     assert sets.to_list(c.translated) == ["a"]
     assert sets.to_list(c.fuzzy) == ["b"]

@@ -43,7 +43,13 @@ function values(@s: store.Store, board: str) -> json.Value?
 
         for card in cards.in_column(@s, column: c.id)?
             in_it @ in_it.push(
-                views.object([views.pair("title", views.text(card.title)), views.pair("created", views.text(card.created)), views.pair("updated", views.text(card.updated))])
+                views.object(
+                    [
+                        views.pair("title", views.text(card.title))
+                        views.pair("created", views.text(card.created))
+                        views.pair("updated", views.text(card.updated))
+                    ]
+                )
             )
             total @ total + 1
 
@@ -52,7 +58,15 @@ function values(@s: store.Store, board: str) -> json.Value?
         )
 
     return ok(
-        views.object([views.pair("id", views.text(b.id)), views.pair("title", views.text(b.title)), views.pair("cards", views.count_json(total)), views.pair("now", views.text(store.stamp(@s)?)), views.pair("columns", .list(items: columns))])
+        views.object(
+            [
+                views.pair("id", views.text(b.id))
+                views.pair("title", views.text(b.title))
+                views.pair("cards", views.count_json(total))
+                views.pair("now", views.text(store.stamp(@s)?))
+                views.pair("columns", .list(items: columns))
+            ]
+        )
     )
 
 # The bytes of `text`.

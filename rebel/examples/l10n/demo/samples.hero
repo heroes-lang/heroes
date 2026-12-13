@@ -47,7 +47,15 @@ function every_sample() -> [Sample]
         Sample(name: "inbox/de.csv", data: encodings.encode(s: german_csv(), encoding: encodings.WINDOWS_1252).must())
         Sample(name: "inbox/fr.po", data: encodings.encode(s: french_po(), encoding: encodings.ISO_8859_15).must())
         Sample(name: "inbox/pl.xlsx", data: xlsx.encode(polish_workbook()).must())
-        Sample(name: "inbox/ar.csv", data: bytes.concat([encodings.bom_of(encodings.UTF_16LE).must(), encodings.encode(s: arabic_text(), encoding: encodings.UTF_16LE).must()]))
+        Sample(
+            name: "inbox/ar.csv",
+            data: bytes.concat(
+                [
+                    encodings.bom_of(encodings.UTF_16LE).must()
+                    encodings.encode(s: arabic_text(), encoding: encodings.UTF_16LE).must()
+                ]
+            )
+        )
         Sample(name: "inbox/ja.yaml", data: bytes.from_text(normalize.to_nfd(japanese_yaml())))
         Sample(name: "inbox/de-fix.csv", data: bytes.from_text(german_fix_csv()))
     ]
@@ -64,7 +72,17 @@ function text_of(lines: [str]) -> str
 # each language's time zone, and the samples of hosts and lists.
 function full_settings() -> str
     return text_of(
-        ["# The settings of l10n, the translation tool, for the shop.", "domain: shop", "source: en", "locales: [de, fr, pl, ar, ja]", "sources: [src, templates]", "catalogs: locales", "placeholders: {count: number, total: currency, day: date, when: relative, site: host, cities: list}", "zones: {de: Europe/Berlin, fr: Europe/Paris, pl: Europe/Warsaw, ar: Africa/Cairo, ja: Asia/Tokyo}", "samples: {host: xn--bcher-kva.example, list: [Zürich, Århus, Łódź, Oslo, Ängelholm, Chicago]}"]
+        [
+            "# The settings of l10n, the translation tool, for the shop."
+            "domain: shop"
+            "source: en"
+            "locales: [de, fr, pl, ar, ja]"
+            "sources: [src, templates]"
+            "catalogs: locales"
+            "placeholders: {count: number, total: currency, day: date, when: relative, site: host, cities: list}"
+            "zones: {de: Europe/Berlin, fr: Europe/Paris, pl: Europe/Warsaw, ar: Africa/Cairo, ja: Asia/Tokyo}"
+            "samples: {host: xn--bcher-kva.example, list: [Zürich, Århus, Łódź, Oslo, Ängelholm, Chicago]}"
+        ]
     )
 
 ## The sources
@@ -114,13 +132,41 @@ function cart_source(reworded: bool) -> str
 # The checkout's module, with one call extraction must refuse.
 function checkout_source() -> str
     return text_of(
-        ["# What the checkout says once an order is placed.", "", "use <rebel>/i18n", "", "# The confirmation's lines.", "function confirmation(cat: i18n.Catalog, n: i64, who: str) -> [str]", "    # l10n: {total} is an amount of money, {day} the day it ships", "    placed = i18n.translate(cat, id: \"Your order of {total} ships on {day}.\")", "    parcels = i18n.translate_plural(cat, id: \"{count} parcel is on its way.\", plural_id: \"{count} parcels are on their way.\", n: n)", "    free = i18n.translate(cat, id: \"<b>Free</b> delivery on orders over {total}.\")", "    seen = i18n.translate(cat, id: \"Last seen {when}.\")", "    hello = i18n.translate(cat, id: f\"Hello {who}\")", "    return [placed, parcels, free, seen, hello]"]
+        [
+            "# What the checkout says once an order is placed."
+            ""
+            "use <rebel>/i18n"
+            ""
+            "# The confirmation's lines."
+            "function confirmation(cat: i18n.Catalog, n: i64, who: str) -> [str]"
+            "    # l10n: {total} is an amount of money, {day} the day it ships"
+            "    placed = i18n.translate(cat, id: \"Your order of {total} ships on {day}.\")"
+            "    parcels = i18n.translate_plural(cat, id: \"{count} parcel is on its way.\", plural_id: \"{count} parcels are on their way.\", n: n)"
+            "    free = i18n.translate(cat, id: \"<b>Free</b> delivery on orders over {total}.\")"
+            "    seen = i18n.translate(cat, id: \"Last seen {when}.\")"
+            "    hello = i18n.translate(cat, id: f\"Hello {who}\")"
+            "    return [placed, parcels, free, seen, hello]"
+        ]
     )
 
 # The order page's template, in Jinja's forms.
 function order_template() -> str
     return text_of(
-        ["<!doctype html>", "<html lang=\"en\">", "<head><title>{{ _(\"Your order\") }}</title></head>", "<body>", "{# l10n: the heading after payment #}", "<h1>{{ pgettext(\"order\", \"Order confirmed\") }}</h1>", "<p>{{ _(\"Your order of {total} ships on {day}.\") }}</p>", "<p>{% trans count=parcels %}{{ count }} parcel is on its way.{% pluralize %}{{ count }} parcels are on their way.{% endtrans %}</p>", "<p>{{ _(\"We deliver to {cities}.\") }}</p>", "<p>{{ _(\"Questions? Visit <a href=\\\"https://{site}/help\\\">our help pages</a>.\") }}</p>", "<p><a href=\"https://bücher.example/account\">{{ _(\"Your account\") }}</a></p>", "</body>", "</html>"]
+        [
+            "<!doctype html>"
+            "<html lang=\"en\">"
+            "<head><title>{{ _(\"Your order\") }}</title></head>"
+            "<body>"
+            "{# l10n: the heading after payment #}"
+            "<h1>{{ pgettext(\"order\", \"Order confirmed\") }}</h1>"
+            "<p>{{ _(\"Your order of {total} ships on {day}.\") }}</p>"
+            "<p>{% trans count=parcels %}{{ count }} parcel is on its way.{% pluralize %}{{ count }} parcels are on their way.{% endtrans %}</p>"
+            "<p>{{ _(\"We deliver to {cities}.\") }}</p>"
+            "<p>{{ _(\"Questions? Visit <a href=\\\"https://{site}/help\\\">our help pages</a>.\") }}</p>"
+            "<p><a href=\"https://bücher.example/account\">{{ _(\"Your account\") }}</a></p>"
+            "</body>"
+            "</html>"
+        ]
     )
 
 ## The translators' files
@@ -151,14 +197,68 @@ function german_csv() -> str
 # The German translator's correction, the placeholder put back.
 function german_fix_csv() -> str
     return text_of(
-        ["id,translation", "Your order of {total} ships on {day}.,Ihre Bestellung über {total} wird am {day} verschickt."]
+        [
+            "id,translation"
+            "Your order of {total} ships on {day}.,Ihre Bestellung über {total} wird am {day} verschickt."
+        ]
     )
 
 # The French catalogue from an older tool, its header declaring Latin-9 and
 # gettext's two-form French plural.
 function french_po() -> str
     return text_of(
-        ["# Traductions françaises de la boutique.", "msgid \"\"", "msgstr \"\"", "\"Project-Id-Version: shop 0.9\\n\"", "\"Language: fr\\n\"", "\"Content-Type: text/plain; charset=ISO-8859-15\\n\"", "\"Plural-Forms: nplurals=2; plural=(n > 1);\\n\"", "", "msgid \"Your cart\"", "msgstr \"Votre panier\"", "", "msgctxt \"cart\"", "msgid \"{count} item\"", "msgid_plural \"{count} items\"", "msgstr[0] \"{count} article\"", "msgstr[1] \"{count} articles\"", "", "msgid \"Your cart is empty.\"", "msgstr \"Votre panier est vide.\"", "", "msgid \"Total: {total}\"", "msgstr \"Total : {total}\"", "", "msgctxt \"button\"", "msgid \"Check out\"", "msgstr \"Passer à la caisse\"", "", "msgid \"Your order of {total} ships on {day}.\"", "msgstr \"Votre commande de {total} sera expédiée le {day}.\"", "", "msgid \"{count} parcel is on its way.\"", "msgid_plural \"{count} parcels are on their way.\"", "msgstr[0] \"{count} colis est en route.\"", "msgstr[1] \"{count} colis sont en route.\"", "", "msgid \"<b>Free</b> delivery on orders over {total}.\"", "msgstr \"Livraison <b>gratuite</b> dès {total} d'achat.\"", "", "msgid \"Your order\"", "msgstr \"Votre commande\"", "", "msgctxt \"order\"", "msgid \"Order confirmed\"", "msgstr \"Commande confirmée\"", "", "msgid \"We deliver to {cities}.\"", "msgstr \"Nous livrons à {cities}.\"", "", "msgid \"Your account\"", "msgstr \"Votre compte\""]
+        [
+            "# Traductions françaises de la boutique."
+            "msgid \"\""
+            "msgstr \"\""
+            "\"Project-Id-Version: shop 0.9\\n\""
+            "\"Language: fr\\n\""
+            "\"Content-Type: text/plain; charset=ISO-8859-15\\n\""
+            "\"Plural-Forms: nplurals=2; plural=(n > 1);\\n\""
+            ""
+            "msgid \"Your cart\""
+            "msgstr \"Votre panier\""
+            ""
+            "msgctxt \"cart\""
+            "msgid \"{count} item\""
+            "msgid_plural \"{count} items\""
+            "msgstr[0] \"{count} article\""
+            "msgstr[1] \"{count} articles\""
+            ""
+            "msgid \"Your cart is empty.\""
+            "msgstr \"Votre panier est vide.\""
+            ""
+            "msgid \"Total: {total}\""
+            "msgstr \"Total : {total}\""
+            ""
+            "msgctxt \"button\""
+            "msgid \"Check out\""
+            "msgstr \"Passer à la caisse\""
+            ""
+            "msgid \"Your order of {total} ships on {day}.\""
+            "msgstr \"Votre commande de {total} sera expédiée le {day}.\""
+            ""
+            "msgid \"{count} parcel is on its way.\""
+            "msgid_plural \"{count} parcels are on their way.\""
+            "msgstr[0] \"{count} colis est en route.\""
+            "msgstr[1] \"{count} colis sont en route.\""
+            ""
+            "msgid \"<b>Free</b> delivery on orders over {total}.\""
+            "msgstr \"Livraison <b>gratuite</b> dès {total} d'achat.\""
+            ""
+            "msgid \"Your order\""
+            "msgstr \"Votre commande\""
+            ""
+            "msgctxt \"order\""
+            "msgid \"Order confirmed\""
+            "msgstr \"Commande confirmée\""
+            ""
+            "msgid \"We deliver to {cities}.\""
+            "msgstr \"Nous livrons à {cities}.\""
+            ""
+            "msgid \"Your account\""
+            "msgstr \"Votre compte\""
+        ]
     )
 
 # The Polish translator's workbook: their own column order, a form left
@@ -183,7 +283,12 @@ function polish_workbook() -> xlsx.Workbook
         ["Your order", "", "", "Twoje zamówienie"]
         ["Order confirmed", "order", "", "Zamówienie potwierdzone"]
         ["We deliver to {cities}.", "", "", "Dostarczamy do: {cities}."]
-        ["Questions? Visit <a href=\"https://{site}/help\">our help pages</a>.", "", "", "Pytania? Odwiedź <a href=\"https://{site}/pomoc\">nasze strony pomocy</a>."]
+        [
+            "Questions? Visit <a href=\"https://{site}/help\">our help pages</a>."
+            ""
+            ""
+            "Pytania? Odwiedź <a href=\"https://{site}/pomoc\">nasze strony pomocy</a>."
+        ]
         ["Your account", "", "", "Twoje konto"]
     ]
 
@@ -220,7 +325,40 @@ function arabic_text() -> str
 # The Japanese translator's YAML, before a Mac decomposes its kana.
 function japanese_yaml() -> str
     return text_of(
-        ["locale: ja", "forms: [other]", "messages:", "  - id: \"Your cart\"", "    translation: \"ショッピングカート\"", "  - context: cart", "    id: \"{count} item\"", "    plural_id: \"{count} items\"", "    translations: {other: \"{count} 個の商品\"}", "  - id: \"Your cart is empty.\"", "    translation: \"カートは空です。\"", "  - id: \"Total: {total}\"", "    translation: \"合計: {total}\"", "  - context: button", "    id: \"Check out\"", "    translation: \"ご購入手続きへ\"", "  - id: \"Your order of {total} ships on {day}.\"", "    translation: \"ご注文（{total}）は{day}に発送されます。\"", "  - id: \"{count} parcel is on its way.\"", "    plural_id: \"{count} parcels are on their way.\"", "    translations: {other: \"{count} 個の荷物が配送中です。\"}", "  - id: \"Your order\"", "    translation: \"ご注文\"", "  - context: order", "    id: \"Order confirmed\"", "    translation: \"ご注文が確定しました\"", "  - id: \"We deliver to {cities}.\"", "    translation: \"{cities} へお届けします。\"", "  - id: \"Questions? Visit <a href=\\\"https://{site}/help\\\">our help pages</a>.\"", "    translation: \"ご質問は<a href=\\\"https://{site}/help\\\">ヘルプ</a>へ。お急ぎの方は https://ショップ-.example へ。\"", "  - id: \"Your account\"", "    translation: \"アカウント\""]
+        [
+            "locale: ja"
+            "forms: [other]"
+            "messages:"
+            "  - id: \"Your cart\""
+            "    translation: \"ショッピングカート\""
+            "  - context: cart"
+            "    id: \"{count} item\""
+            "    plural_id: \"{count} items\""
+            "    translations: {other: \"{count} 個の商品\"}"
+            "  - id: \"Your cart is empty.\""
+            "    translation: \"カートは空です。\""
+            "  - id: \"Total: {total}\""
+            "    translation: \"合計: {total}\""
+            "  - context: button"
+            "    id: \"Check out\""
+            "    translation: \"ご購入手続きへ\""
+            "  - id: \"Your order of {total} ships on {day}.\""
+            "    translation: \"ご注文（{total}）は{day}に発送されます。\""
+            "  - id: \"{count} parcel is on its way.\""
+            "    plural_id: \"{count} parcels are on their way.\""
+            "    translations: {other: \"{count} 個の荷物が配送中です。\"}"
+            "  - id: \"Your order\""
+            "    translation: \"ご注文\""
+            "  - context: order"
+            "    id: \"Order confirmed\""
+            "    translation: \"ご注文が確定しました\""
+            "  - id: \"We deliver to {cities}.\""
+            "    translation: \"{cities} へお届けします。\""
+            "  - id: \"Questions? Visit <a href=\\\"https://{site}/help\\\">our help pages</a>.\""
+            "    translation: \"ご質問は<a href=\\\"https://{site}/help\\\">ヘルプ</a>へ。お急ぎの方は https://ショップ-.example へ。\""
+            "  - id: \"Your account\""
+            "    translation: \"アカウント\""
+        ]
     )
 
 ## Tests

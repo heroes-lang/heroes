@@ -151,7 +151,10 @@ function forged_updates(s: settings.Settings, server: net.Address) -> [Probed]
     match rfc2136.publish(forged, name: owner, value: "forged", ttl: 60)
         .ok _  => out @ out.push(Probed(line: "an update signed with another secret: APPLIED", held: false))
         .err e => out @ out.push(
-            Probed(line: "an update signed with a secret the authority does not hold: refused, " + e.msg, held: strings.contains(s: e.msg, substr: "NOTAUTH"))
+            Probed(
+                line: "an update signed with a secret the authority does not hold: refused, " + e.msg,
+                held: strings.contains(s: e.msg, substr: "NOTAUTH")
+            )
         )
 
     unsigned = rfc2136.Target(server: server, zone: s.dns01.zone, key: fail(code: "not_found", msg: "unsigned"))
@@ -159,7 +162,10 @@ function forged_updates(s: settings.Settings, server: net.Address) -> [Probed]
     match rfc2136.publish(unsigned, name: owner, value: "forged", ttl: 60)
         .ok _  => out @ out.push(Probed(line: "an update with no signature: APPLIED", held: false))
         .err e => out @ out.push(
-            Probed(line: "an update with no signature: refused, " + e.msg, held: strings.contains(s: e.msg, substr: "REFUSED"))
+            Probed(
+                line: "an update with no signature: refused, " + e.msg,
+                held: strings.contains(s: e.msg, substr: "REFUSED")
+            )
         )
 
     return out

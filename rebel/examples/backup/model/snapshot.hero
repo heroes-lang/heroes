@@ -134,7 +134,26 @@ function decode(text: str, id: str) -> Snapshot?
 
     t = json.member(v, "totals").default(.null_value)
     return ok(
-        Snapshot(id: id, taken: taken, host: text_member(v, name: "host")?, source: text_member(v, name: "source")?, tree: text_member(v, name: "tree")?, parent: text_member(v, name: "parent")?, tags: tags, totals: Totals(files: int_member(t, name: "files")?, dirs: int_member(t, name: "dirs")?, links: int_member(t, name: "links")?, bytes: int_member(t, name: "bytes")?, read: int_member(t, name: "read")?, chunks: int_member(t, name: "chunks")?, new_chunks: int_member(t, name: "new_chunks")?, new_bytes: int_member(t, name: "new_bytes")?, stored_bytes: int_member(t, name: "stored_bytes")?))
+        Snapshot(
+            id: id,
+            taken: taken,
+            host: text_member(v, name: "host")?,
+            source: text_member(v, name: "source")?,
+            tree: text_member(v, name: "tree")?,
+            parent: text_member(v, name: "parent")?,
+            tags: tags,
+            totals: Totals(
+                files: int_member(t, name: "files")?,
+                dirs: int_member(t, name: "dirs")?,
+                links: int_member(t, name: "links")?,
+                bytes: int_member(t, name: "bytes")?,
+                read: int_member(t, name: "read")?,
+                chunks: int_member(t, name: "chunks")?,
+                new_chunks: int_member(t, name: "new_chunks")?,
+                new_bytes: int_member(t, name: "new_bytes")?,
+                stored_bytes: int_member(t, name: "stored_bytes")?
+            )
+        )
     )
 
 # The text member `name` of `v`.
@@ -188,7 +207,17 @@ test "encode: a snapshot read back whole, its name given apart"
         tree: "ff",
         parent: "",
         tags: ["daily"],
-        totals: Totals(files: 3, dirs: 1, links: 0, bytes: 10, read: 3, chunks: 4, new_chunks: 4, new_bytes: 10, stored_bytes: 99)
+        totals: Totals(
+            files: 3,
+            dirs: 1,
+            links: 0,
+            bytes: 10,
+            read: 3,
+            chunks: 4,
+            new_chunks: 4,
+            new_bytes: 10,
+            stored_bytes: 99
+        )
     )
     assert decode(text: encode(s).must(), id: "abc").must() == s
     assert decode(text: "{}", id: "x").is_err()

@@ -85,10 +85,16 @@ function answer(@d: desk.Desk, name: str, given: json.Value) -> Outcome?
         "card.move"   => return card_move(@d, given: given)
         "card.delete" => return card_delete(@d, given: given)
         "preview" => return ok(
-            read_only(views.object([views.pair("html", views.text(notes.html_of(arguments.text(given, key: "body")?)))]))
+            read_only(
+                views.object([views.pair("html", views.text(notes.html_of(arguments.text(given, key: "body")?)))])
+            )
         )
         "search" => return ok(
-            read_only(views.found_json(finder.matching(@d.store, board: arguments.text(given, key: "board")?, query: arguments.text(given, key: "query")?)?))
+            read_only(
+                views.found_json(
+                    finder.matching(@d.store, board: arguments.text(given, key: "board")?, query: arguments.text(given, key: "query")?)?
+                )
+            )
         )
         "undo"        => return stepped(@d, redo: false)
         "redo"        => return stepped(@d, redo: true)
@@ -109,7 +115,11 @@ function board_create(@d: desk.Desk, given: json.Value) -> Outcome?
 
     changes.finish(@d.store, board: made.id, label: f"make the board \"{made.title}\"", before: before)?
     return ok(
-        Outcome(value: views.object([views.pair("id", views.text(made.id)), views.pair("title", views.text(made.title))]), changed: made.id, asked: [])
+        Outcome(
+            value: views.object([views.pair("id", views.text(made.id)), views.pair("title", views.text(made.title))]),
+            changed: made.id,
+            asked: []
+        )
     )
 
 function board_rename(@d: desk.Desk, given: json.Value) -> Outcome?
@@ -246,7 +256,13 @@ function stepped(@d: desk.Desk, redo: bool) -> Outcome?
 
     changes.commit(@d.store)?
     return ok(
-        Outcome(value: views.object([views.pair("board", views.text(done.board)), views.pair("label", views.text(done.label))]), changed: done.board, asked: [])
+        Outcome(
+            value: views.object(
+                [views.pair("board", views.text(done.board)), views.pair("label", views.text(done.label))]
+            ),
+            changed: done.board,
+            asked: []
+        )
     )
 
 # Import: the person chose the file `chosen`, "" where they cancelled, and

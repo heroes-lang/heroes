@@ -51,7 +51,12 @@ function exported(@d: desk.Desk, board: str, choice: ui.Choice) -> json.Value?
             target = c.paths[0]
             fs.write_atomic_text(path: target, text: text + "\n")?
             return ok(
-                views.object([views.pair("saved", .boolean(v: true)), views.pair("name", views.text(path.name(target).default(target)))])
+                views.object(
+                    [
+                        views.pair("saved", .boolean(v: true))
+                        views.pair("name", views.text(path.name(target).default(target)))
+                    ]
+                )
             )
 
 # Asks the person which file to import: the dialog, whose answer

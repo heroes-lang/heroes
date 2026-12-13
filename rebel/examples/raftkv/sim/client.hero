@@ -132,7 +132,18 @@ function submit(@c: Client, operation: op.Op, target: i64?, nodes: [i64], patien
     sticky = !target.is_err()
     first = target.default(c.leader.default(first_of(nodes)))
     c.request @ ok(
-        Request(seq: c.seq, operation: operation, started: now, deadline: now + patience, retry_at: now, target: first, sticky: sticky, chosen: false, avoid: 0, attempts: 0)
+        Request(
+            seq: c.seq,
+            operation: operation,
+            started: now,
+            deadline: now + patience,
+            retry_at: now,
+            target: first,
+            sticky: sticky,
+            chosen: false,
+            avoid: 0,
+            attempts: 0
+        )
     )
     attempt(@c, now: now)
 

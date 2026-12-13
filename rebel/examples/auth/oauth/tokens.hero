@@ -111,7 +111,13 @@ function issue(@st: state.State, client_id: str, u: accounts.User, scopes: [str]
         grants.issue_refresh(@st.grants, token: refresh, r: g)
 
     return ok(
-        Issued(access_token: access, expires_in: lifetimes.access, refresh_token: refresh, id_token: id_token, scopes: scopes)
+        Issued(
+            access_token: access,
+            expires_in: lifetimes.access,
+            refresh_token: refresh,
+            id_token: id_token,
+            scopes: scopes
+        )
     )
 
 # An access token for the service account `name`, `scopes` its own, its
@@ -135,7 +141,13 @@ function issue_service(@st: state.State, name: str, scopes: [str]) -> Issued?
     }
     access = signing.sign(st.keys, claims: claims, typ: signing.ACCESS_TYPE)?
     return ok(
-        Issued(access_token: access, expires_in: st.settings.lifetimes.access, refresh_token: "", id_token: "", scopes: scopes)
+        Issued(
+            access_token: access,
+            expires_in: st.settings.lifetimes.access,
+            refresh_token: "",
+            id_token: "",
+            scopes: scopes
+        )
     )
 
 # The token endpoint's answer for `t` (RFC 6749 § 5.1, OpenID Connect Core

@@ -44,14 +44,38 @@ record State
 # The topics the browser shows.
 function topics() -> [Topic]
     return [
-        Topic(name: "Blocks", text: "A block is a box around an area: borders of twelve kinds, titles on its top and bottom edges against the left, in the middle or against the right, a style under it all and padding inside. What is drawn inside goes in inner_of its area.")
-        Topic(name: "Layout", text: "An area is cut by constraints: lengths, percentages, ratios, minimums, maximums and shares. Where the parts ask more than there is, they give it up in an order; where they ask less, the shares grow, and a flex places what is left.")
-        Topic(name: "Paragraphs", text: "Lines of styled spans, wrapped between words at the width of their area or cut at it, scrolled down and across. A word wider than the area is broken between graphemes; a wide character takes two cells.")
-        Topic(name: "Lists", text: "Items one under another with one selected, kept in view as the selection moves, a symbol before it, its rows highlighted across the whole width. The selection is a value the program keeps.")
-        Topic(name: "Tables", text: "Rows of cells in columns cut by constraints, under a header and over a footer that never scroll, a row, a column and a cell selected.")
-        Topic(name: "Gauges", text: "A bar filled to a ratio with its label in the middle, in whole cells or in eighths of one; a line gauge on one row; a sparkline of small bars.")
-        Topic(name: "Input", text: "One line of text typed, its cursor moved by graphemes, Readline's keys for the rest, drawn scrolled so the cursor stays in view, masked for a password.")
-        Topic(name: "Frames", text: "Each frame is a buffer drawn whole; flush writes only the cells that differ from the frame before, so a program redraws everything and the terminal sees only what changed.")
+        Topic(
+            name: "Blocks",
+            text: "A block is a box around an area: borders of twelve kinds, titles on its top and bottom edges against the left, in the middle or against the right, a style under it all and padding inside. What is drawn inside goes in inner_of its area."
+        )
+        Topic(
+            name: "Layout",
+            text: "An area is cut by constraints: lengths, percentages, ratios, minimums, maximums and shares. Where the parts ask more than there is, they give it up in an order; where they ask less, the shares grow, and a flex places what is left."
+        )
+        Topic(
+            name: "Paragraphs",
+            text: "Lines of styled spans, wrapped between words at the width of their area or cut at it, scrolled down and across. A word wider than the area is broken between graphemes; a wide character takes two cells."
+        )
+        Topic(
+            name: "Lists",
+            text: "Items one under another with one selected, kept in view as the selection moves, a symbol before it, its rows highlighted across the whole width. The selection is a value the program keeps."
+        )
+        Topic(
+            name: "Tables",
+            text: "Rows of cells in columns cut by constraints, under a header and over a footer that never scroll, a row, a column and a cell selected."
+        )
+        Topic(
+            name: "Gauges",
+            text: "A bar filled to a ratio with its label in the middle, in whole cells or in eighths of one; a line gauge on one row; a sparkline of small bars."
+        )
+        Topic(
+            name: "Input",
+            text: "One line of text typed, its cursor moved by graphemes, Readline's keys for the rest, drawn scrolled so the cursor stays in view, masked for a password."
+        )
+        Topic(
+            name: "Frames",
+            text: "Each frame is a buffer drawn whole; flush writes only the cells that differ from the frame before, so a program redraws everything and the terminal sees only what changed."
+        )
     ]
 
 # The topics whose names hold `typed`, in order.

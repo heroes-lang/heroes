@@ -92,26 +92,26 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-17 folders, 49 files and 10,235 lines, this page aside; of them 45 modules, `.hero` files, of 9,862 lines.
+17 folders, 49 files and 10,413 lines, this page aside; of them 45 modules, `.hero` files, of 10,040 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 5 | 575 | 1 | 202 |
-| `alerts/` | 2 | 649 | 2 | 649 |
-| `bench/` | 1 | 131 | 1 | 131 |
+| `alerts/` | 2 | 691 | 2 | 691 |
+| `bench/` | 1 | 137 | 1 | 137 |
 | `cli/` | 2 | 374 | 2 | 374 |
 | `collect/` | 4 | 925 | 4 | 925 |
 | `conf/` | 2 | 905 | 2 | 905 |
 | `control/` | 4 | 424 | 4 | 424 |
-| `dash/` | 3 | 577 | 3 | 577 |
+| `dash/` | 3 | 587 | 3 | 587 |
 | `demo/` | 4 | 896 | 4 | 896 |
-| `engine/` | 5 | 1,429 | 5 | 1,429 |
-| `journal/` | 2 | 286 | 2 | 286 |
+| `engine/` | 5 | 1,434 | 5 | 1,434 |
+| `journal/` | 2 | 295 | 2 | 295 |
 | `series/` | 2 | 372 | 2 | 372 |
-| `services/` | 4 | 989 | 4 | 989 |
-| `standins/` | 4 | 735 | 4 | 735 |
+| `services/` | 4 | 1,006 | 4 | 1,006 |
+| `standins/` | 4 | 758 | 4 | 758 |
 | `system/` | 2 | 434 | 2 | 434 |
-| `telemetry/` | 2 | 384 | 2 | 384 |
+| `telemetry/` | 2 | 450 | 2 | 450 |
 | `workload/` | 1 | 150 | 1 | 150 |
 
 ---

@@ -127,7 +127,10 @@ constant SYNTAX: str
 function refuse<T>(t: lexer.Token, expected: str) -> T?
     return fail(
         code: sql.INVALID,
-        msg: sql.failure_message(database_code: SYNTAX, message: f"syntax error at {lexer.place_of(t)}, {near(t)}: expected {expected}")
+        msg: sql.failure_message(
+            database_code: SYNTAX,
+            message: f"syntax error at {lexer.place_of(t)}, {near(t)}: expected {expected}"
+        )
     )
 
 # Where a syntax error stands, in SQLite's words: `near "FORM"`, or `at the

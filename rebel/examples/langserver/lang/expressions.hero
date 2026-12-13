@@ -52,7 +52,11 @@ function binary(@p: cursor.Parser, level: i64, records: bool) -> i64
         if level == COMPARISONS && operator_of(p, level: level) != ""
             cursor.tell(
                 @p,
-                diagnostics.error(cursor.here(p), code: "chained_comparison", message: "comparisons do not chain: join two with `&&`")
+                diagnostics.error(
+                    cursor.here(p),
+                    code: "chained_comparison",
+                    message: "comparisons do not chain: join two with `&&`"
+                )
             )
 
     return left
@@ -112,7 +116,11 @@ function postfix(@p: cursor.Parser, records: bool) -> i64
             else
                 cursor.tell(
                     @p,
-                    diagnostics.error(cursor.here(p), code: "expected_name", message: f"expected a field's name after `.`, found {cursor.describe(t)}")
+                    diagnostics.error(
+                        cursor.here(p),
+                        code: "expected_name",
+                        message: f"expected a field's name after `.`, found {cursor.describe(t)}"
+                    )
                 )
                 after = syntax.Span(start: dot.end.offset, end: dot.end.offset)
                 span = syntax.cover(first: cursor.span_of(p, i: base), last: lexer.span_of(dot))
@@ -164,7 +172,11 @@ function primary(@p: cursor.Parser, records: bool) -> i64
                 .err _ =>
                     cursor.tell(
                         @p,
-                        diagnostics.error(lexer.span_of(t), code: "too_large", message: f"{t.text} does not fit in an `Int`, which holds 64 bits")
+                        diagnostics.error(
+                            lexer.span_of(t),
+                            code: "too_large",
+                            message: f"{t.text} does not fit in an `Int`, which holds 64 bits"
+                        )
                     )
                     return cursor.missing(@p, span: lexer.span_of(t))
         .string =>
@@ -201,7 +213,11 @@ function primary(@p: cursor.Parser, records: bool) -> i64
 
     cursor.tell(
         @p,
-        diagnostics.error(cursor.here(p), code: "expected_expression", message: f"expected an expression, found {cursor.describe(t)}")
+        diagnostics.error(
+            cursor.here(p),
+            code: "expected_expression",
+            message: f"expected an expression, found {cursor.describe(t)}"
+        )
     )
     return cursor.missing(@p, span: cursor.here(p))
 
@@ -277,7 +293,11 @@ function if_else(@p: cursor.Parser) -> i64
     else
         cursor.tell(
             @p,
-            diagnostics.error(cursor.here(p), code: "missing_else", message: "an `if` answers a value, so it needs an `else` branch")
+            diagnostics.error(
+                cursor.here(p),
+                code: "missing_else",
+                message: "an `if` answers a value, so it needs an `else` branch"
+            )
         )
         otherwise @ cursor.missing(@p, span: cursor.here(p))
     cursor.leave(@p)
@@ -294,7 +314,11 @@ function branch(@p: cursor.Parser, after: str) -> i64
     t = cursor.peek(p)
     cursor.tell(
         @p,
-        diagnostics.error(cursor.here(p), code: "expected_block", message: f"expected `{{` after {after}, found {cursor.describe(t)}")
+        diagnostics.error(
+            cursor.here(p),
+            code: "expected_block",
+            message: f"expected `{{` after {after}, found {cursor.describe(t)}"
+        )
     )
     return cursor.missing(@p, span: cursor.here(p))
 
@@ -321,14 +345,23 @@ function block(@p: cursor.Parser) -> i64
             semicolon = cursor.advance(@p)
             cursor.tell(
                 @p,
-                diagnostics.fixable(lexer.span_of(semicolon), code: "trailing_semicolon", message: "a block's last expression is what it answers, and takes no `;`", replacement: "")
+                diagnostics.fixable(
+                    lexer.span_of(semicolon),
+                    code: "trailing_semicolon",
+                    message: "a block's last expression is what it answers, and takes no `;`",
+                    replacement: ""
+                )
             )
 
         if !cursor.is_op(p, text: "}") && !cursor.at_declaration(p)
             t = cursor.peek(p)
             cursor.tell(
                 @p,
-                diagnostics.error(cursor.here(p), code: "expected_token", message: f"expected `}}` after the block's value, found {cursor.describe(t)}")
+                diagnostics.error(
+                    cursor.here(p),
+                    code: "expected_token",
+                    message: f"expected `}}` after the block's value, found {cursor.describe(t)}"
+                )
             )
             cursor.skip_until(@p, stops: ["}"])
     end = cursor.peek(p)
@@ -364,7 +397,12 @@ function binding(@p: cursor.Parser) -> syntax.Let
     else
         cursor.tell(
             @p,
-            diagnostics.fixable(cursor.after_last(p), code: "missing_semicolon", message: "a `let` ends with `;`", replacement: ";")
+            diagnostics.fixable(
+                cursor.after_last(p),
+                code: "missing_semicolon",
+                message: "a `let` ends with `;`",
+                replacement: ";"
+            )
         )
 
         if !cursor.on_new_line(p)

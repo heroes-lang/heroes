@@ -16,7 +16,10 @@ function declaration() -> flags.Command
     )
     flags.add_command(
         c: @root,
-        sub: flags.command(name: "serve", about: "Serves an editor on the standard input and output, framed as the Language Server Protocol frames its messages.")
+        sub: flags.command(
+            name: "serve",
+            about: "Serves an editor on the standard input and output, framed as the Language Server Protocol frames its messages."
+        )
     )
     check @= flags.command(name: "check", about: "Checks Kite sources and prints what is wrong with each.")
     flags.add(@check, flags.with_arity(flags.positional(name: "FILE", help: "a Kite source, .kite"), .at_least_one))

@@ -89,7 +89,14 @@ function decoded(payload: [u8], encoding: str, bom: bool, chosen: str, confidenc
     match encodings.decode_strict(payload, encoding: encoding)
         .ok text =>
             return ok(
-                Reading(text: text, encoding: encoding, bom: bom, chosen: chosen, confidence: confidence, unreadable: fail(code: "not_found", msg: "every byte was read"))
+                Reading(
+                    text: text,
+                    encoding: encoding,
+                    bom: bom,
+                    chosen: chosen,
+                    confidence: confidence,
+                    unreadable: fail(code: "not_found", msg: "every byte was read")
+                )
             )
         .err e =>
             if e.code != encodings.INVALID
@@ -98,7 +105,14 @@ function decoded(payload: [u8], encoding: str, bom: bool, chosen: str, confidenc
     lossy = encodings.decode_without_bom(payload, encoding: encoding)?
     first = encodings.valid_prefix_len(payload, encoding: encoding)?
     return ok(
-        Reading(text: lossy, encoding: encoding, bom: bom, chosen: chosen, confidence: confidence, unreadable: ok(first))
+        Reading(
+            text: lossy,
+            encoding: encoding,
+            bom: bom,
+            chosen: chosen,
+            confidence: confidence,
+            unreadable: ok(first)
+        )
     )
 
 # `share`, from 0 to 1, as a whole percentage rounded to the nearest.

@@ -57,7 +57,12 @@ function parse_if(@lx: lexer.Lexer) -> ast.Command?
 
     parser.expect_word(@lx, text: "fi", opened: opened, what: "`if`")?
     return ok(
-        .if_then(arms: arms, otherwise: otherwise, redirects: simple.parse_redirects(@lx)?, at: lexer.place(lx, at: opened))
+        .if_then(
+            arms: arms,
+            otherwise: otherwise,
+            redirects: simple.parse_redirects(@lx)?,
+            at: lexer.place(lx, at: opened)
+        )
     )
 
 # `while list; do list; done` and `until list; do list; done`.
@@ -72,7 +77,13 @@ function parse_loop(@lx: lexer.Lexer) -> ast.Command?
     body = parser.parse_list(@lx, ends: ["done"])?
     parser.expect_word(@lx, text: "done", opened: opened, what: "the loop")?
     return ok(
-        .repeat(condition: condition, body: body, until: until, redirects: simple.parse_redirects(@lx)?, at: lexer.place(lx, at: opened))
+        .repeat(
+            condition: condition,
+            body: body,
+            until: until,
+            redirects: simple.parse_redirects(@lx)?,
+            at: lexer.place(lx, at: opened)
+        )
     )
 
 # `for name [in word...]; do list; done`; without `in`, the positional
@@ -123,7 +134,14 @@ function parse_for(@lx: lexer.Lexer) -> ast.Command?
     body = parser.parse_list(@lx, ends: ["done"])?
     parser.expect_word(@lx, text: "done", opened: opened, what: "the loop")?
     return ok(
-        .for_each(name: name, words: found, over_args: over_args, body: body, redirects: simple.parse_redirects(@lx)?, at: lexer.place(lx, at: opened))
+        .for_each(
+            name: name,
+            words: found,
+            over_args: over_args,
+            body: body,
+            redirects: simple.parse_redirects(@lx)?,
+            at: lexer.place(lx, at: opened)
+        )
     )
 
 # `case word in [(]pattern[|pattern]...) list;; ... esac`.
@@ -153,7 +171,12 @@ function parse_case(@lx: lexer.Lexer) -> ast.Command?
         if parser.is_word(next, text: "esac")
             _ = lexer.take(@lx)?
             return ok(
-                .case_of(subject: subject, arms: arms, redirects: simple.parse_redirects(@lx)?, at: lexer.place(lx, at: opened))
+                .case_of(
+                    subject: subject,
+                    arms: arms,
+                    redirects: simple.parse_redirects(@lx)?,
+                    at: lexer.place(lx, at: opened)
+                )
             )
 
         if next.token == .end

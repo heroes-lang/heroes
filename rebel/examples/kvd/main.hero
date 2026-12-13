@@ -66,54 +66,112 @@ function declaration() -> flags.Command
     serving @= flags.command(name: "serve", about: "Serve RESP2 over TCP until SHUTDOWN or Ctrl-C.")
     flags.add(
         @serving,
-        flags.with_default(flags.option(long: "bind", short: "b", value_name: "HOST", help: "the address to listen on"), value: "127.0.0.1")
+        flags.with_default(
+            flags.option(long: "bind", short: "b", value_name: "HOST", help: "the address to listen on"),
+            value: "127.0.0.1"
+        )
     )
     flags.add(
         @serving,
-        number(flags.option(long: "port", short: "p", value_name: "PORT", help: "the port, 0 for one the system chooses"), given: "6379", lowest: 0, highest: 65535)
+        number(
+            flags.option(long: "port", short: "p", value_name: "PORT", help: "the port, 0 for one the system chooses"),
+            given: "6379",
+            lowest: 0,
+            highest: 65535
+        )
     )
     flags.add(
         @serving,
-        flags.with_default(flags.option(long: "dir", short: "d", value_name: "FOLDER", help: "the data folder"), value: ".")
+        flags.with_default(
+            flags.option(long: "dir", short: "d", value_name: "FOLDER", help: "the data folder"),
+            value: "."
+        )
     )
     flags.add(
         @serving,
-        flags.flag(long: "no-appendonly", short: "", help: "keep no append-only file; save only by SAVE, BGSAVE and SHUTDOWN")
+        flags.flag(
+            long: "no-appendonly",
+            short: "",
+            help: "keep no append-only file; save only by SAVE, BGSAVE and SHUTDOWN"
+        )
     )
     flags.add(
         @serving,
-        flags.with_default(flags.with_kind(flags.option(long: "appendfsync", short: "", value_name: "WHEN", help: "when the log is put on the storage"), kind: .choice(among: ["always", "everysec", "no"])), value: "everysec")
+        flags.with_default(
+            flags.with_kind(
+                flags.option(
+                    long: "appendfsync",
+                    short: "",
+                    value_name: "WHEN",
+                    help: "when the log is put on the storage"
+                ),
+                kind: .choice(among: ["always", "everysec", "no"])
+            ),
+            value: "everysec"
+        )
     )
     flags.add(
         @serving,
-        flags.with_default(flags.option(long: "requirepass", short: "", value_name: "PASSWORD", help: "the password clients give with AUTH"), value: "")
+        flags.with_default(
+            flags.option(
+                long: "requirepass",
+                short: "",
+                value_name: "PASSWORD",
+                help: "the password clients give with AUTH"
+            ),
+            value: ""
+        )
     )
     flags.add(
         @serving,
-        number(flags.option(long: "hz", short: "", value_name: "N", help: "active sweeps a second"), given: "10", lowest: 1, highest: 500)
+        number(
+            flags.option(long: "hz", short: "", value_name: "N", help: "active sweeps a second"),
+            given: "10",
+            lowest: 1,
+            highest: 500
+        )
     )
     flags.add(
         @serving,
-        number(flags.option(long: "maxclients", short: "", value_name: "N", help: "the most clients at once"), given: "1000", lowest: 1, highest: 60000)
+        number(
+            flags.option(long: "maxclients", short: "", value_name: "N", help: "the most clients at once"),
+            given: "1000",
+            lowest: 1,
+            highest: 60000
+        )
     )
     flags.add_command(c: @root, sub: serving)
 
     talking @= flags.command(name: "cli", about: "Run commands against a kvd or Redis server.")
     flags.add(
         @talking,
-        flags.with_default(flags.option(long: "host", short: "", value_name: "HOST", help: "the server's host"), value: "127.0.0.1")
+        flags.with_default(
+            flags.option(long: "host", short: "", value_name: "HOST", help: "the server's host"),
+            value: "127.0.0.1"
+        )
     )
     flags.add(
         @talking,
-        number(flags.option(long: "port", short: "p", value_name: "PORT", help: "the server's port"), given: "6379", lowest: 1, highest: 65535)
+        number(
+            flags.option(long: "port", short: "p", value_name: "PORT", help: "the server's port"),
+            given: "6379",
+            lowest: 1,
+            highest: 65535
+        )
     )
     flags.add(
         @talking,
-        flags.with_default(flags.option(long: "password", short: "a", value_name: "PASSWORD", help: "the password"), value: "")
+        flags.with_default(
+            flags.option(long: "password", short: "a", value_name: "PASSWORD", help: "the password"),
+            value: ""
+        )
     )
     flags.add(
         @talking,
-        flags.with_default(flags.option(long: "script", short: "s", value_name: "FILE", help: "a file of command lines"), value: "")
+        flags.with_default(
+            flags.option(long: "script", short: "s", value_name: "FILE", help: "a file of command lines"),
+            value: ""
+        )
     )
     flags.add(@talking, flags.flag(long: "pipeline", short: "", help: "send the standard input's lines in one write"))
     flags.add(

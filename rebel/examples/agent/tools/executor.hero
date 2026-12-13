@@ -35,7 +35,13 @@ function remote_of(@client: mcp.Client) -> Executor?
 
     for t in listed
         specs @ specs.push(
-            toolbox.Spec(name: t.name, title: t.title, description: t.description, schema: t.input_schema, read_only: t.hints.read_only)
+            toolbox.Spec(
+                name: t.name,
+                title: t.title,
+                description: t.description,
+                schema: t.input_schema,
+                read_only: t.hints.read_only
+            )
         )
 
     return ok(.remote(client: client, tools: specs))

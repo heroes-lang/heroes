@@ -77,7 +77,13 @@ function replay_one(@p: pipeline.Pipeline, worker: jobs.Worker, claimed: jobs.In
         .err e =>
             postgres_store.discard(@p.db, claimed: claimed, error: e.msg)?
             return ok(
-                Replayed(id: claimed.id, key: "", attempt: claimed.attempt, etag: fail(code: e.code, msg: e.msg), state: "failed")
+                Replayed(
+                    id: claimed.id,
+                    key: "",
+                    attempt: claimed.attempt,
+                    etag: fail(code: e.code, msg: e.msg),
+                    state: "failed"
+                )
             )
 
     meta = [
@@ -91,7 +97,13 @@ function replay_one(@p: pipeline.Pipeline, worker: jobs.Worker, claimed: jobs.In
         .err e =>
             after = postgres_store.fail_attempt(@p.db, worker: worker, claimed: claimed, error: e.msg)?
             return ok(
-                Replayed(id: claimed.id, key: k.key, attempt: claimed.attempt, etag: fail(code: e.code, msg: e.msg), state: jobs.state_name(after.state))
+                Replayed(
+                    id: claimed.id,
+                    key: k.key,
+                    attempt: claimed.attempt,
+                    etag: fail(code: e.code, msg: e.msg),
+                    state: jobs.state_name(after.state)
+                )
             )
         .ok etag =>
             postgres.begin(@p.db)?

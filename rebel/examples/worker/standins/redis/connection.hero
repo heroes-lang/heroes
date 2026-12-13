@@ -120,7 +120,15 @@ function hello(required: str, @session: Session, words: [str]) -> redis.Reply
 
     session.protocol @ protocol
     return .mapping(
-        entries: [entry("server", value: resp.text_reply("redis")), entry("version", value: resp.text_reply(VERSION)), entry("proto", value: .integer(v: protocol)), entry("id", value: .integer(v: session.id)), entry("mode", value: resp.text_reply("standalone")), entry("role", value: resp.text_reply("master")), entry("modules", value: .array(items: []))]
+        entries: [
+            entry("server", value: resp.text_reply("redis"))
+            entry("version", value: resp.text_reply(VERSION))
+            entry("proto", value: .integer(v: protocol))
+            entry("id", value: .integer(v: session.id))
+            entry("mode", value: resp.text_reply("standalone"))
+            entry("role", value: resp.text_reply("master"))
+            entry("modules", value: .array(items: []))
+        ]
     )
 
 # One entry of a map reply, its key a text.

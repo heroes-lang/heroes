@@ -93,7 +93,14 @@ function entry_of(folder: str, name: str, kind: fs.Kind) -> Entry?
             own = fs.link_info(at)?
             opens = fs.is_dir(at).default(false)
             return ok(
-                Entry(name: name, kind: .link, size: own.size, modified: own.written, type_name: type_of(name: name, kind: .link), opens: opens)
+                Entry(
+                    name: name,
+                    kind: .link,
+                    size: own.size,
+                    modified: own.written,
+                    type_name: type_of(name: name, kind: .link),
+                    opens: opens
+                )
             )
         .file | .directory | .other =>
             facts = fs.info(at)?
@@ -103,7 +110,14 @@ function entry_of(folder: str, name: str, kind: fs.Kind) -> Entry?
                 .file | .link | .other => facts.size
 
             return ok(
-                Entry(name: name, kind: facts.kind, size: size, modified: facts.written, type_name: type_of(name: name, kind: facts.kind), opens: facts.kind == .directory)
+                Entry(
+                    name: name,
+                    kind: facts.kind,
+                    size: size,
+                    modified: facts.written,
+                    type_name: type_of(name: name, kind: facts.kind),
+                    opens: facts.kind == .directory
+                )
             )
 
 # The entry at `at`, its folder and name read from the path.

@@ -215,7 +215,9 @@ function module_text(names: Names lent) -> str?
         tablekit.string_constant(comment: ["# The version of the IANA database the names and the data are."], name: "VERSION", value: VERSION)?
         "# Every name the database holds, sorted by its bytes.\nfunction names() -> [str]\n    return [\n" + written.join("\n") + "\n    ]"
         "# The index in `carried_blobs.blob` of the data of each name, in the order of\n# `names`; names that are aliases share one.\nfunction blob_indices() -> [i64]\n    return [\n" + numbers.join("\n") + "\n    ]"
-        [f"test \"names and blob_indices: {count} names, sorted, each with a blob\"", f"    assert names().len() == {count}", "    assert blob_indices().len() == names().len()", f"    assert names()[0] == {tablekit.literal(names.names[0])?}", f"    assert names()[{count - 1}] == {tablekit.literal(names.names[count - 1])?}"].join("\n")
+        [f"test \"names and blob_indices: {count} names, sorted, each with a blob\"", f"    assert names().len() == {count}", "    assert blob_indices().len() == names().len()", f"    assert names()[0] == {tablekit.literal(names.names[0])?}", f"    assert names()[{count - 1}] == {tablekit.literal(names.names[count - 1])?}"].join(
+            "\n"
+        )
     ]
     return ok(parts.join("\n\n") + "\n")
 

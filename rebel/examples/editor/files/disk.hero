@@ -96,7 +96,13 @@ function new_file(named: str) -> Loaded?
         encodings.name_of(named)?
     format = Format(encoding: chosen_encoding, bom: false, ending: endings.LF, chosen: "new file", confidence: 1.0)
     return ok(
-        Loaded(text: "", format: format, bytes: [], exists: false, unreadable: fail(code: "not_found", msg: "a new file"))
+        Loaded(
+            text: "",
+            format: format,
+            bytes: [],
+            exists: false,
+            unreadable: fail(code: "not_found", msg: "a new file")
+        )
     )
 
 # What a format says of itself in a status line or a message:

@@ -75,7 +75,11 @@ function open(path: str, options: pager.Options) -> Opened?
 
     match cat
         .ok c => return ok(
-            Opened(db: Db(path: path, p: p, cat: c, in_tx: false, failed: false, closed: false), recovery: opened.recovery, created: opened.created)
+            Opened(
+                db: Db(path: path, p: p, cat: c, in_tx: false, failed: false, closed: false),
+                recovery: opened.recovery,
+                created: opened.created
+            )
         )
         .err e =>
             _ = pager.close(@p).is_err()

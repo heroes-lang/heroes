@@ -114,7 +114,17 @@ function read(text: str, compiled: schema.Schema) -> Manifest?
         .err e => return fail(code: INVALID, msg: f"{FILE_NAME}: the version is not SemVer 2.0.0: {e.msg}")
 
     return ok(
-        Manifest(name: name, version: version, description: text_member(package, key: "description"), license: text_member(package, key: "license"), authors: texts_member(package, key: "authors"), keywords: texts_member(package, key: "keywords"), repository: json.text_of(json.member(package, key: "repository").default(.text(v: ""))).default(""), dependencies: dependencies_of(document)?, document: document)
+        Manifest(
+            name: name,
+            version: version,
+            description: text_member(package, key: "description"),
+            license: text_member(package, key: "license"),
+            authors: texts_member(package, key: "authors"),
+            keywords: texts_member(package, key: "keywords"),
+            repository: json.text_of(json.member(package, key: "repository").default(.text(v: ""))).default(""),
+            dependencies: dependencies_of(document)?,
+            document: document
+        )
     )
 
 # The text of the member `key` of `v`, which the schema has made a string.

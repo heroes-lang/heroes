@@ -177,7 +177,16 @@ function with_leaf_key(leaf_key: keypairs.PrivateKey, ca_key: keypairs.PrivateKe
 # `asn1.encode_der` fail, and `invalid` where `spki` is no DER.
 function sign_tbs(signer: keypairs.PrivateKey, issuer: asn1.Value, subject: asn1.Value, spki: [u8], validity: asn1.Value, extensions: [asn1.Value]) -> Signed?
     tbs: asn1.Value = .sequence(
-        items: [der.version_3(), .integer(v: serial_of(spki)), der.ecdsa_sha256(), issuer, validity, subject, asn1.decode_der(spki)?, der.extensions(extensions)]
+        items: [
+            der.version_3()
+            .integer(v: serial_of(spki))
+            der.ecdsa_sha256()
+            issuer
+            validity
+            subject
+            asn1.decode_der(spki)?
+            der.extensions(extensions)
+        ]
     )
     tbs_der = asn1.encode_der(tbs)?
     signature = keypairs.sign(signer, scheme: .ecdsa_sha256, message: tbs_der)?
@@ -264,7 +273,12 @@ function check(identity: Identity, host: str, at: time.Instant) -> Checked?
     options = x509.Verification(roots: [chain[1]], at: at, purpose: x509.SERVER_AUTH, host: host)
     x509.verify_chain(chain, options: options)?
     return ok(
-        Checked(subject: x509.format_name(chain[0].subject), issuer: x509.format_name(chain[0].issuer), names: names_of(chain[0]), verified: true)
+        Checked(
+            subject: x509.format_name(chain[0].subject),
+            issuer: x509.format_name(chain[0].issuer),
+            names: names_of(chain[0]),
+            verified: true
+        )
     )
 
 # The DNS names and addresses a certificate's subjectAltName holds, in its

@@ -87,7 +87,16 @@ function ask(s: Settings, @exec: executor.Executor, turn: str, @clock: timing.Cl
         notes @ notes.push(f"the model still called tools after {rounds} rounds, the most allowed")
 
     return ok(
-        conversation.Answer(provider: "openai", model: reply.model, text: openai.text_of(reply), uses: uses, rounds: rounds, input_tokens: input_tokens, output_tokens: output_tokens, notes: notes)
+        conversation.Answer(
+            provider: "openai",
+            model: reply.model,
+            text: openai.text_of(reply),
+            uses: uses,
+            rounds: rounds,
+            input_tokens: input_tokens,
+            output_tokens: output_tokens,
+            notes: notes
+        )
     )
 
 # What one call answers: its arguments checked whole first, since a model may

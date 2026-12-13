@@ -65,7 +65,22 @@ function release_json(r: releases.Release, base_url: str) -> json.Value
 
     here = f"{base_url}api/v1/packages/{r.package}/{r.version}"
     return .object(
-        members: {"name": .text(v: r.package), "version": .text(v: r.version), "digest": .text(v: r.digest), "size": .number(v: to_f64(r.size)), "packing": .text(v: r.packing), "key_id": .text(v: r.key_id), "yanked": .boolean(v: r.yanked), "published_at": .text(v: time.format(r.published_at, layout: .rfc3339)), "downloads": .number(v: to_f64(r.downloads)), "description": .text(v: r.description), "keywords": .list(items: words), "manifest": json.parse(r.manifest).default(.null_value), "archive_url": .text(v: here + "/archive"), "signature_url": .text(v: here + "/signature")}
+        members: {
+            "name": .text(v: r.package)
+            "version": .text(v: r.version)
+            "digest": .text(v: r.digest)
+            "size": .number(v: to_f64(r.size))
+            "packing": .text(v: r.packing)
+            "key_id": .text(v: r.key_id)
+            "yanked": .boolean(v: r.yanked)
+            "published_at": .text(v: time.format(r.published_at, layout: .rfc3339))
+            "downloads": .number(v: to_f64(r.downloads))
+            "description": .text(v: r.description)
+            "keywords": .list(items: words)
+            "manifest": json.parse(r.manifest).default(.null_value)
+            "archive_url": .text(v: here + "/archive")
+            "signature_url": .text(v: here + "/signature")
+        }
     )
 
 # A package as the API writes it: its owner, its newest version, and every
@@ -78,7 +93,9 @@ function package_json(p: releases.Package, list: [releases.Release]) -> json.Val
 
     for r in resolve.by_precedence(list)
         versions @ versions.push(
-            .object(members: {"version": .text(v: r.version), "digest": .text(v: r.digest), "yanked": .boolean(v: r.yanked)})
+            .object(
+                members: {"version": .text(v: r.version), "digest": .text(v: r.digest), "yanked": .boolean(v: r.yanked)}
+            )
         )
 
     newest: json.Value = match resolve.newest(list)
@@ -90,7 +107,13 @@ function package_json(p: releases.Package, list: [releases.Release]) -> json.Val
         .err _ => ""
 
     return .object(
-        members: {"name": .text(v: p.name), "owner": .text(v: p.publisher), "newest": newest, "description": .text(v: newest_description), "versions": .list(items: versions)}
+        members: {
+            "name": .text(v: p.name)
+            "owner": .text(v: p.publisher)
+            "newest": newest
+            "description": .text(v: newest_description)
+            "versions": .list(items: versions)
+        }
     )
 
 # One line of the package index a package manager reads, a version's JSON on
@@ -110,7 +133,13 @@ function index_line(r: releases.Release) -> str?
         deps @ deps.push(.object(members: {"name": .text(v: name), "req": .text(v: requirement)}))
 
     line: json.Value = .object(
-        members: {"name": .text(v: r.package), "vers": .text(v: r.version), "cksum": .text(v: r.digest), "yanked": .boolean(v: r.yanked), "deps": .list(items: deps)}
+        members: {
+            "name": .text(v: r.package)
+            "vers": .text(v: r.version)
+            "cksum": .text(v: r.digest)
+            "yanked": .boolean(v: r.yanked)
+            "deps": .list(items: deps)
+        }
     )
     return json.format(line)
 
