@@ -64,7 +64,12 @@ WHAT IT NEVER TOUCHES: the main checkout, a worktree with uncommitted work or
 commits of its own (reported, with what it holds), anything outside
 `.claude/worktrees/` but local branches and those loops, a remote, a compiler,
 a test, a harness run, an agent. Before acting it asks the processes again,
-and a thing that came into use since it was judged is kept.
+and a thing that came into use since it was judged is kept; and since defect
+3288 it asks the processes and the files once more immediately before each
+removal, since one removal takes a large tree's time: a worktree or a folder
+a process entered, or something in it changed, after the question before it
+is kept, and where `ps` or `lsof` cannot be asked then, nothing more is
+removed and no loop stopped.
 
 WHAT IT SAYS: one short report, what it removed, what it kept and why, the disk
 freed (`du -sk` before each removal); as a hook, the report is the session's
@@ -869,6 +874,29 @@ def judge_folder(shot, folder, name, standing):
     return False, ""
 
 
+def at_the_act(path, name, skip_build):
+    """Asked immediately before one removal, of the processes and the files as
+    they stand then (defect 3288): until that repair the sweep asked them once,
+    before a loop that removes worktree after worktree for minutes, so a
+    process that entered one after the question lost its tree under it.
+    `("", "")` where the thing may go; `("busy", "")` where a process works
+    inside it or names it, or something in it changed within the quiet hours;
+    `("kept", reason)` where `find` could not read all of it; `("halt",
+    reason)` where `ps` or `lsof` could not be asked, which keeps it and
+    everything not yet removed, since no process is known."""
+    now = snapshot()
+    if not now.complete():
+        return "halt", "`ps` or `lsof` could not be asked again before removing " + name
+    if in_use(now, path, name):
+        return "busy", ""
+    fresh = changed_within(path, QUIET, skip_build=skip_build)
+    if fresh is None:
+        return "kept", "`find` could not read all of it before its removal"
+    if fresh:
+        return "busy", ""
+    return "", ""
+
+
 def citations(root, candidates, origin):
     """For each name, the tracked files that name it, or None where git could
     not be asked."""
@@ -1097,12 +1125,29 @@ def swept(root, folder, dry):
                         if (one.process.pid, one.process.ppid, one.process.command) in alive]
             shot = fresh
 
+    # Each removal asks again at its own moment (defect 3288): a removal takes
+    # a large tree's time, and a process may enter the next one meanwhile.
     removed = set()
+    halted = []
     for wt, name in going:
         line = "worktree " + name + ", " + str(sizes[name] // 1024) + " MB"
         if dry:
             report.did("worktree", "would remove " + line, sizes[name])
             removed.add(wt.path)
+            continue
+        if halted:
+            halted.append("worktree " + name)
+            continue
+        now, why = at_the_act(wt.path, name, skip_build=True)
+        if now == "halt":
+            report.kept.append("everything not yet removed: " + why)
+            halted.append("worktree " + name)
+            continue
+        if now == "busy":
+            report.busy.append(name)
+            continue
+        if now == "kept":
+            report.kept.append("worktree " + name + ": " + why)
             continue
         asked = git(root, "worktree", "remove", wt.path)
         if asked.ok():
@@ -1116,11 +1161,29 @@ def swept(root, folder, dry):
         if dry:
             report.did("folder", "would remove " + line, sizes[name])
             continue
+        if halted:
+            halted.append("folder " + name)
+            continue
+        now, why = at_the_act(path, name, skip_build=False)
+        if now == "halt":
+            report.kept.append("everything not yet removed: " + why)
+            halted.append("folder " + name)
+            continue
+        if now == "busy":
+            report.busy.append(name)
+            continue
+        if now == "kept":
+            report.kept.append("folder " + name + ": " + why)
+            continue
         asked = ask(["rm", "-rf", path])
         if asked.ok() and not os.path.lexists(path):
             report.did("folder", "removed " + line, sizes[name])
         else:
             report.kept.append("folder " + name + ": `rm -rf` failed: " + first_line(asked.err))
+    if halted:
+        halted += ["wait loop " + str(one.process.pid) for one in stopping]
+        stopping = []
+        report.kept.append("kept so, with nothing asked of them: " + ", ".join(halted))
 
     # Branches, once the worktrees removed no longer hold theirs.
     branches(root, records, removed, dry, report)
