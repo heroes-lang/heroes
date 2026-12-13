@@ -1075,12 +1075,19 @@ typedef struct {
     bool lost;
 } HeroRebindEntered;
 
+/* `parts/signest.c`, below: the floor a nest of handlers stops at. */
+static void hero_signal_nest_floor(const HeroSignalStack *own, int sig, uintptr_t handler, uintptr_t me);
+
 __attribute__((noinline)) static HeroRebindEntered hero_rebind_entered(HeroSignalStack *own, uintptr_t me,
-                                                                       void *context) {
+                                                                       void *context, int sig, uintptr_t handler) {
     __asm__ volatile("");
     HeroRebindEntered r = {0, false};
     sigset_t was;
     hero_signal_hold_all(&was);
+    /* No catcher entered inside another below the stack's floor (defect
+     * 3293), asked before anything of this entry's is kept, as
+     * `hero_sig_wrapper` asks it. */
+    hero_signal_nest_floor(own, sig, handler, me);
     hero_rebind_relived(own, me);
     uintptr_t cut_from = 0, cut_to = 0;
     bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
@@ -1148,7 +1155,8 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
     uint64_t mine = 0;
     bool lost = false;
     if (own != NULL) {
-        HeroRebindEntered entered = hero_rebind_entered(own, (uintptr_t)__builtin_frame_address(0), context);
+        HeroRebindEntered entered =
+            hero_rebind_entered(own, (uintptr_t)__builtin_frame_address(0), context, sig, (uintptr_t)catcher);
         mine = entered.mine;
         lost = entered.lost;
     }

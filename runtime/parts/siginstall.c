@@ -178,6 +178,9 @@ static void hero_sig_answer(int sig, struct sigaction *old) {
  * slot sees, with no save or jump between, is told by its bytes). */
 static void hero_jmp_observe(HeroSignalStack *own);
 
+/* `parts/signest.c`, below: the floor a nest of handlers stops at. */
+static void hero_signal_nest_floor(const HeroSignalStack *own, int sig, uintptr_t handler, uintptr_t me);
+
 /* What the kernel runs for every handler a program's C installed: the entry
  * pushed (no prune by this wrapper's own frame, rule 5), the handler called as
  * the program asked, the entry dropped with every entry pushed after it that
@@ -238,8 +241,13 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
          * entry-...`). */
         sigset_t was;
         hero_signal_hold_all(&was);
-        hero_jmp_observe(own);
         uintptr_t me = (uintptr_t)__builtin_frame_address(0);
+        /* AND NO HANDLER ENTERED INSIDE ANOTHER BELOW THE STACK'S FLOOR
+         * (defect 3293, `parts/signest.c`): asked before anything of this
+         * entry's is kept, so a handler slower than its signal stops the
+         * program told, where its nest ran on to the stack's end. */
+        hero_signal_nest_floor(own, sig, h, me);
+        hero_jmp_observe(own);
         hero_sig_relived(own, me);
         uintptr_t cut_from = 0, cut_to = 0;
         bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
