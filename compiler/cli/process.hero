@@ -91,10 +91,6 @@ record Ran
     # `why` of 2 is no program only where this is "" (`cli/shown_answer`).
     found: str
 
-# The runtime's status words. `0` is OK; `1` is "could not be started".
-constant RUN_OK: i64
-    0
-
 # Run `program` with `words`, which must include the program's own name
 # as its first word — argv[0] is a word like any other.
 #
@@ -172,7 +168,7 @@ function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
         unopened @ [input, out, err][stream]
     return Ran(
         code: code,
-        started: status == RUN_OK,
+        started: status == HERO_OS_OK,
         why: hero_run_why(),
         signal: hero_run_signal(),
         stream: stream,
@@ -219,7 +215,7 @@ function mkdir_all(path: str) -> ()?
 # reason travels in it, since asked again after `stands.blocker` it was 0
 # (defect d-lane-blocking-small2-1).
 function made_dir(path: str) -> ()?
-    if hero_fs_mkdir_all(path: path.cstr()) != RUN_OK
+    if hero_fs_mkdir_all(path: path.cstr()) != HERO_OS_OK
         why = os_reason.because()
         blocked = stands.blocker(path)
 
@@ -238,14 +234,14 @@ function is_directory(path: str) -> bool
     return hero_fs_is_directory(path: path.cstr()) == 1
 
 function remove_file(path: str) -> ()?
-    if hero_fs_remove(path: path.cstr()) != RUN_OK
+    if hero_fs_remove(path: path.cstr()) != HERO_OS_OK
         return fail(code: "remove_failed", msg: "could not remove " + path + os_reason.because())
     return ok()
 
 # A directory and everything under it, and one that is not there is
 # success, as `remove_file` says of a file.
 function remove_tree(path: str) -> ()?
-    if hero_dir_remove_tree(path: path.cstr()) != RUN_OK
+    if hero_dir_remove_tree(path: path.cstr()) != HERO_OS_OK
         return fail(code: "remove_failed", msg: "could not remove " + path)
     return ok()
 
@@ -254,7 +250,7 @@ function remove_tree(path: str) -> ()?
 # process reads is published by renaming it into place, so a reader sees
 # the whole of one or the whole of the other (`cli/publish.hero`).
 function rename_over(from: str, to: str) -> ()?
-    if hero_fs_rename(from: from.cstr(), to: to.cstr()) != RUN_OK
+    if hero_fs_rename(from: from.cstr(), to: to.cstr()) != HERO_OS_OK
         return fail(code: "rename_failed", msg: "could not move " + from + " to " + to + os_reason.because())
     return ok()
 
