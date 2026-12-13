@@ -2,9 +2,9 @@
 # a line end and again before a line that can only go on, where each join is
 # `certain` alone, is one repair whose weakest join is `certain`, so
 # `check --apply` writes the whole line and the `.fixed` checks clean; in a
-# statement and in a `match` arm (`selfhost/line_joins.hero`). The other
+# statement and in a `match` arm (`compiler/lex/line_joins.hero`). The other
 # all-`certain` chains, `x = a` over `-` over `b` and `x = a +` over `a +`
-# over `a`, keep their certainty in `selfhost/lexer.hero`'s unit tests, since
+# over `a`, keep their certainty in `compiler/lexer.hero`'s unit tests, since
 # no annotation fits inside them without a comment in the chain.
 
 function end_then_head(a: i64, b: i64, c: i64) -> i64

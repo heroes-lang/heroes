@@ -32,6 +32,8 @@
 # - `math`, `math/complex`: the functions of a float and of a complex number;
 # - `math/linear`: the determinant and inverse of the small float matrices,
 #   rotations of the plane and of space, the cross product;
+# - `math/matrix`: the decompositions in floats, LU, QR, Cholesky's, the
+#   eigenvalues and eigenvectors of a symmetric matrix, and least squares;
 # - `numbers`: numbers written as text and read from it;
 # - `graphs`: the cells' dependencies, their order, their circles, and the
 #   cells an edit reaches;
@@ -39,8 +41,12 @@
 #   whole-number samples, shuffling and sampling;
 # - `stats`: the means, variances, quantiles, correlations and fitted lines;
 # - `bench`: a cell or a line timed;
-# - `image`, `image/png`, `hash`: the plots drawn, written as PNG files, read
-#   back, and told by their CRC-32;
+# - `chart`, `font`, `bytes`: the plots laid out and drawn, their text set
+#   in a Noto Sans the program carries as base 64;
+# - `image/text`, `image/vector`: the fitted line's equation set under a
+#   scatter beside a stroke of the line's colour, which `chart` cannot place;
+# - `image`, `image/png`, `hash`: the plots written as PNG files, read back,
+#   and told by their CRC-32;
 # - `term`: the REPL's line editor, its completion and colours, the tables
 #   and columns of its answers;
 # - `lists`, `maps`, `strings`, `errors`, `flags`, `fs`, `io`, `path`, `time`:

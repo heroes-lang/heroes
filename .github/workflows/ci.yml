@@ -446,7 +446,28 @@ jobs:
       - name: Install clang, pkg-config, and the C libraries the FFI examples bind
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
+          # **Ubuntu's own sources and no others** (defect 3272). The image's
+          # apt reads other repositories beside Ubuntu's archive, Microsoft's
+          # among them (its update's log names both), and an update stops at
+          # exit 100 when any one of them fails: on 2026-12-12 Microsoft's
+          # answered 403 (rebel.yml's run 48873121929, job 150294925916) and
+          # the leg went red before it built anything, though no package
+          # installed in these workflows comes from there. So the update and
+          # the install read one file, `ubuntu.sources`, where the image
+          # writes Ubuntu's archive (actions/runner-images'
+          # `configure-apt-sources.sh`, read that day), and neither
+          # `sources.list` nor the folder beside it, whichever format another
+          # list is written in. A failure of Ubuntu's own archive still stops
+          # the step at exit 100, and `Acquire::Retries` reads three where the
+          # image's `zz-retries` sets one. The test is there because apt
+          # reads no source at all, and exits 0 saying nothing, when that file
+          # is missing. Each reading in `ubuntu:26.04`, 2026-12-12. Every
+          # other `apt-get` of these workflows reads the same sources, by the
+          # same line, and cites this comment.
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
           # raylib is deliberately not installed: `examples/raylib/` is then a
           # live test of the skip rule, which reads the compiler's own
           # `ffi_pkgconfig` diagnostic rather than a list of program names.
@@ -466,7 +487,16 @@ jobs:
           # net's `runtime` suite alone (`tests/runtime/hero_printing_cups.c`),
           # red where the header is missing, so a Linux leg without it would
           # judge them nowhere.
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev
+          # `unixodbc-dev` and `libsecret-1-dev` since task 2593, for the same
+          # reason one member over: the ODBC and keyring members find their
+          # libraries' functions by `dlsym` into slots typed by hand, and
+          # those slots are held to unixODBC's `sql.h` and to libsecret's
+          # header with GLib's beneath it, the headers these two packages
+          # carry, in the shape of the CUPS check (task 2593's units under
+          # `tests/runtime/`). Both read in Ubuntu 26.04's archive on
+          # 2026-12-11: 2.3.14-1 and 0.21.7-2build1 (`apt-cache policy` in
+          # `ubuntu:26.04`, arm64).
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
           # That suite says SKIP where lldb cannot run, which on this leg would
           # be the silent pass above under a new name, so a leg whose lldb does
           # not answer stops here instead.
@@ -676,17 +706,34 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c $STACK -o heroes-from-seed${{ matrix.exe }}
           ./heroes-from-seed${{ matrix.exe }} --version
 
-      # STAGE 2 JUDGES EVERY STEP BELOW (panel 222's R4, ratified 2026-10-17).
-      # The seed is refreshed when the two-stage build goes red and at each
-      # release, so between refreshes the compiler clang builds from it was
-      # compiled from older sources than this commit's, and its verdicts would
-      # be an older compiler's. Stage 2 is this commit's source built by stage
-      # 1: `--version`'s second line says what each was compiled from, both
-      # printed so a leg's log shows which tree judged it.
-      - name: Stage 2, the compiler this commit's source builds
+      # STAGE 3 JUDGES EVERY STEP BELOW (panel 222's R4, ratified 2026-10-17,
+      # which named stage 2; defect 3265). The seed is refreshed when the
+      # two-stage build goes red and at each release, so between refreshes the
+      # compiler clang builds from it was compiled from older sources than
+      # this commit's, and its verdicts would be an older compiler's. Stage 2 is
+      # this commit's source built by stage 1, and a compiler compiles in its
+      # own library, so stage 2 carries the seed's: once
+      # `compiler/library_source.hero` has moved since the refresh, its
+      # `sources` is not the tree's (run 48671805545 at 792b884f2, Darwin arm64,
+      # stage 2 `27306505327f225f` where the tree's was `0d8e35f037428249`).
+      # Stage 3 is this commit's source built by stage 2, which compiles in the
+      # library this commit holds, so stage 3 carries the tree's key by
+      # construction. It is built on every push, not only where stage 2's key
+      # is not the tree's: the tree's key is learnt by an emission of
+      # `compiler/`, and `--emit-c` compiles every unit, so learning it costs
+      # what building stage 3 does (on a MacBook Air at 54cc3f716, each in a
+      # fresh copy: stage 2's emission 197 s, stage 2 itself 178 and 184 s,
+      # and stage 3 built by it as this step builds it, 181 s). Every key is
+      # printed, so a leg's log shows which tree judged it, and the fixpoint
+      # step below holds the judge's key to the one its own emission writes.
+      # This block builds the judge in every job that builds one, here and in
+      # the other workflows.
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.exe }} build compiler/main.hero -o heroes${{ matrix.exe }}
+          ./heroes-from-seed${{ matrix.exe }} build compiler/main.hero -o heroes-next${{ matrix.exe }}
+          ./heroes-next${{ matrix.exe }} --version
+          ./heroes-next${{ matrix.exe }} build compiler/main.hero -o heroes${{ matrix.exe }}
           ./heroes${{ matrix.exe }} --version
 
       # THE TAG'S NUMBER IS THE BINARY'S NUMBER, asserted on the one ref where
@@ -738,7 +785,7 @@ jobs:
       # names clang, the linker's home, the architecture, the runtime and a
       # writable cache — and it has never asked about cargo, which is what makes
       # this a rename rather than a rewrite.
-      - name: heroes doctor, from stage 2
+      - name: heroes doctor, from the judge
         shell: bash
         run: ./heroes${{ matrix.exe }} doctor
 
@@ -923,7 +970,11 @@ jobs:
       - name: Bubblewrap, the sandbox a model's program runs in on Linux
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y bubblewrap
+          # The sources the update of this job read, Ubuntu's own alone:
+          # `ci.yml`'s step "Install clang, pkg-config, and the C libraries
+          # the FFI examples bind" says why (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          sudo apt-get "${ubuntu_only[@]}" install -y bubblewrap
           bwrap --version
           probe() { bwrap --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /bin /bin --dev /dev --proc /proc --unshare-all --die-with-parent /bin/true; }
           if probe; then
@@ -1037,30 +1088,38 @@ jobs:
       #
       # **Two branches since panel 222's R4** (ratified 2026-10-17), since the
       # seed is now refreshed when the two-stage build goes red and at each
-      # release rather than at every batch: where stage 1 and stage 2 say they
+      # release rather than at every batch: where stage 1 and the judge say they
       # were compiled from the same sources, the seed is this tree's and must
-      # be what stage 2 emits, byte for byte; where they differ, the seed is
-      # behind on purpose, and what must hold is that stage 2 reproduces itself
-      # one stage later, the emission of stage 2 and of the stage 3 it builds
-      # the same bytes. The sitting's critic ran both, 40.5 s and 89 s.
-      - name: The seed is what today's source emits, or stage 2 is its own fixpoint
+      # be what the judge emits, byte for byte; where they differ, the seed is
+      # behind on purpose, and what must hold is that the judge reproduces
+      # itself one stage later, the emission of the judge and of the stage it
+      # builds the same bytes. The sitting's critic ran both, 40.5 s and 89 s.
+      # The judge is stage 3 (the step that builds it, above; defect 3265),
+      # and the key its emission of `compiler/` writes beside `main` must be
+      # the key it carries: stage 2 computed the one when it built the judge,
+      # and the judge computes the other, so a key either computes wrong is
+      # red here, at no cost, the emission being this step's anyway.
+      - name: The seed is what today's source emits, or the judge is its own fixpoint
         if: runner.os == 'Linux'
         run: |
           seeded="$(./heroes-from-seed${{ matrix.exe }} --version | sed -n 2p)"
-          staged="$(./heroes${{ matrix.exe }} --version | sed -n 2p)"
-          echo "stage 1: $seeded"
-          echo "stage 2: $staged"
-          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-2.c
-          if [ "$seeded" = "$staged" ]; then
-            cmp seed/heroes.c /tmp/stage-2.c
+          judged="$(./heroes${{ matrix.exe }} --version | sed -n 2p)"
+          echo "stage 1:   $seeded"
+          echo "the judge: $judged"
+          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge.c
+          written="sources $(grep -o 'hero_program_sources(void) { return hero_str_from_bytes("[0-9a-f]*"' /tmp/judge.c | grep -o '[0-9a-f]\{16\}')"
+          echo "its emission: $written"
+          test "$written" = "$judged"
+          if [ "$seeded" = "$judged" ]; then
+            cmp seed/heroes.c /tmp/judge.c
           else
-            ./heroes${{ matrix.exe }} build compiler/main.hero -o heroes-3${{ matrix.exe }}
-            ./heroes-3${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-3.c
-            cmp /tmp/stage-2.c /tmp/stage-3.c
+            ./heroes${{ matrix.exe }} build compiler/main.hero -o heroes-next${{ matrix.exe }}
+            ./heroes-next${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/next.c
+            cmp /tmp/judge.c /tmp/next.c
           fi
 
       # THE COMPILER BUILT AT -O2 EMITS THE C THE COMPILER BUILT AT -O0 EMITS
-      # (the author's decision of 2026-10-25). The step above builds stage 2 at
+      # (the author's decision of 2026-10-25). The judge is built at
       # `heroes build`'s default, -O0, so an optimiser taking an assumption the
       # emitted C makes would change what the compiler emits only in a build
       # that optimises, which no other step runs. Measured the day it was added,
@@ -1071,9 +1130,9 @@ jobs:
         run: |
           ./heroes${{ matrix.exe }} build compiler/main.hero -O2 -o heroes-o2${{ matrix.exe }}
           ./heroes-o2${{ matrix.exe }} --version
-          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-2-o0.c
-          ./heroes-o2${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-2-o2.c
-          cmp /tmp/stage-2-o0.c /tmp/stage-2-o2.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o0.c
+          ./heroes-o2${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o2.c
+          cmp /tmp/judge-o0.c /tmp/judge-o2.c
 
       # THE SEED THROUGH A SECOND C COMPILER (M-witnessed-seed, task 2096). The
       # step above proves the seed reproduces itself under one clang, not that
@@ -1604,13 +1663,14 @@ jobs:
   # The parts, as `net-plan` gives them. Each is the matrix leg's own
   # ground for the net, step for step, the comments of those steps above saying
   # why each is there: SDL3 and a pkg-config from vcpkg, stage 1 built from the
-  # seed with the stack flag `seed/README.md` prints for Windows, stage 2 built
-  # by it from this commit's source, and clang's sanitizer runtime on PATH. **A
-  # part builds its own compilers rather than download them**: a build job's
-  # would reach a part only once that job ended, stage 2 alone reading 1.7 to
-  # 4.1 minutes on the Windows runners of the ten pushes read, and a part pays
-  # the same minutes at its own start, in parallel with the others, with no
-  # artifact to carry between jobs and no action to pin for it. The plan runs
+  # seed with the stack flag `seed/README.md` prints for Windows, the judge,
+  # stage 3, built from this commit's source by the stage 2 it builds, and
+  # clang's sanitizer runtime on PATH. **A part builds its own compilers
+  # rather than download them**: a build job's would reach a part only once
+  # that job ended, stage 2 alone reading 1.7 to 4.1 minutes on the Windows
+  # runners of the ten pushes read, and a part pays the same minutes at its
+  # own start, in parallel with the others, with no artifact to carry between
+  # jobs and no action to pin for it. The plan runs
   # for a dispatch that asks for Darwin alone too, so this job asks for its
   # own leg as the matrix's expression does.
   windows-net:
@@ -1656,10 +1716,15 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c -Wl,/STACK:67108864 -o heroes-from-seed.exe
           ./heroes-from-seed.exe --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # The matrix leg's step of this name, its script line for line; why
+      # stage 3 judges is that step's comment (defect 3265), and the two
+      # change together.
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed.exe build compiler/main.hero -o heroes.exe
+          ./heroes-from-seed.exe build compiler/main.hero -o heroes-next.exe
+          ./heroes-next.exe --version
+          ./heroes-next.exe build compiler/main.hero -o heroes.exe
           ./heroes.exe --version
 
       - name: Put clang's sanitizer runtime on PATH
@@ -1671,7 +1736,7 @@ jobs:
 
       # One harness process per word of the part, the harness's second word
       # selecting the suite and, for a shard, `run:1/2`, its third word the
-      # shard (task 2505), built by stage 1 and judging stage 2 as the
+      # shard (task 2505), built by stage 1 and judging stage 3 as the
       # matrix's step does with the whole net (panel 231's R2). Every word runs
       # whatever the one before it read, so no red hides another, and the step
       # ends with the worst exit, the harness's own: 2 where a suite could not
@@ -1729,11 +1794,12 @@ jobs:
   # the matrix's Darwin leg's own ground for the net, step for step, as the
   # Windows parts are Windows': the Homebrew step that makes pkg-config,
   # raylib and lldb answer, stage 1 built from the seed by `seed/README.md`'s
-  # line, stage 2 built by it from this commit's source, and the part's suites,
-  # each its own harness process, the step ending with the worst exit. The
-  # checks only Darwin makes live in suites and so in their parts: Guard Malloc
-  # in every shard of `run`, the leak oracle's `leaks --atExit` in
-  # `generated`, and the `lldb` suite's seventeen cases in the last part.
+  # line, the judge, stage 3, built from this commit's source by the stage 2
+  # it builds, and the part's suites, each its own harness process, the step
+  # ending with the worst exit. The checks only Darwin makes live in suites
+  # and so in their parts: Guard Malloc in every shard of `run`, the leak
+  # oracle's `leaks --atExit` in `generated`, and the `lldb` suite's
+  # seventeen cases in the last part.
   darwin-net:
     name: Darwin arm64, the net ${{ matrix.part }} (${{ matrix.label }})
     needs: net-plan
@@ -1775,10 +1841,15 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
           ./heroes-from-seed --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # The matrix leg's step of this name, its script line for line; why
+      # stage 3 judges is that step's comment (defect 3265), and the two
+      # change together.
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
       # The Windows parts' loop, its binaries without `.exe`.
@@ -1819,11 +1890,12 @@ jobs:
   # is the matrix's Linux leg's own ground for the net, step for step, the
   # comments of those steps above saying why each is there: clang, lldb,
   # pkg-config, sqlite and curl from apt, SDL3 built from its source, stage 1
-  # built from the seed by `seed/README.md`'s line and stage 2 built by it from
-  # this commit's source; then the part's suites, each its own harness process,
-  # the step ending with the worst exit. Bubblewrap is not installed, since the
-  # matrix's legs ran the net before the step that installs it. The checks only
-  # Linux makes live in suites and so in their parts: LeakSanitizer under
+  # built from the seed by `seed/README.md`'s line and the judge, stage 3,
+  # built from this commit's source by the stage 2 it builds; then the part's
+  # suites, each its own harness process, the step ending with the worst exit.
+  # Bubblewrap is not installed, since the matrix's legs ran the net before
+  # the step that installs it. The checks only Linux makes live in suites and
+  # so in their parts: LeakSanitizer under
   # `--sanitize` in every shard of `run` and in `generated`, the `lldb` suite
   # in the last part.
   #
@@ -1853,8 +1925,11 @@ jobs:
       # comment, and the two change together.
       - name: Install clang, pkg-config, and the C libraries the FFI examples bind
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev unixodbc-dev libsecret-1-dev
           lldb --version \
             || { echo '::error::lldb does not answer `--version` after the install, so the lldb suite of the net would SKIP on a leg meant to run it'; exit 1; }
 
@@ -1883,16 +1958,21 @@ jobs:
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
           ./heroes-from-seed --version
 
-      - name: Stage 2, the compiler this commit's source builds
+      # The matrix leg's step of this name, its script line for line; why
+      # stage 3 judges is that step's comment (defect 3265), and the two
+      # change together.
+      - name: The judge, stage 3, this commit's source built by stage 2
         shell: bash
         run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
           ./heroes --version
 
       # The Windows and Darwin parts' loop: one harness process per word of
       # the part, the harness's second word selecting the suite and, for a
       # shard, `run:1/4`, its third word the shard (task 2505), built by stage
-      # 1 and judging stage 2 as the matrix's net step did (panel 231's R2:
+      # 1 and judging stage 3 as the matrix's net step did (panel 231's R2:
       # the `generated` suite computes every program's answer inside the
       # harness, so a harness built by the compiler it judges shares that
       # compiler's miscompilations, its Q1 in
@@ -1969,7 +2049,14 @@ jobs:
           fi
           refreshes=$(git rev-list --reverse "$BEFORE..HEAD" -- seed/heroes.c)
           if [ -z "$refreshes" ]; then echo "this push brings no refresh of the seed"; exit 0; fi
-          sudo apt-get update && sudo apt-get install -y clang
+          # Ubuntu's own sources alone: the `test` job's step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang
           repo=$PWD
           for c in $refreshes; do
             route=$(git log -1 --format='%(trailers:key=Seed-link,valueonly,separator=%x20)' "$c")
@@ -2064,7 +2151,14 @@ jobs:
           fi
           # bubblewrap is the sandbox the grader runs a program in on Linux
           # (`tests/harness/thesis_sandbox.hero`); without it `dry` refuses to run a case.
-          sudo apt-get update && sudo apt-get install -y clang bubblewrap
+          # Ubuntu's own sources alone: the `test` job's step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang bubblewrap
           # The same question the Linux legs ask, before a program is graded
           # (issue 2162): a sandbox refused its namespaces lifts Ubuntu's
           # AppArmor setting for this job alone, or stops it by name.
@@ -2074,20 +2168,25 @@ jobs:
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
             probe
           fi
-          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
-          ./heroes build compiler/main.hero -o heroes-next
-          ./heroes-next run tests/harness/thesis.hero -- tasks --sealed "$here/suite.enc" --compiler ./heroes-next > "$RUNNER_TEMP/suite.txt"
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          # The judge, as the `test` job's step of that name builds it
+          # (defect 3265).
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
+          ./heroes --version
+          ./heroes run tests/harness/thesis.hero -- tasks --sealed "$here/suite.enc" --compiler ./heroes > "$RUNNER_TEMP/suite.txt"
           grep -v '^archive ' "$RUNNER_TEMP/suite.txt" | diff - "$here/hashes.txt" \
             || { echo "::error::the opened suite's digests are not those of hashes.txt"; exit 1; }
           # Opened by one invocation that exits, graded by another with no key in its
           # environment: a program inside the sandbox can read another process's
           # environment (panel 226, the ffi-pragmatist), and the grader refuses to run
           # while a HEROES_*_KEY is set.
-          ./heroes-next run tests/harness/thesis.hero -- unseal --sealed "$here/suite.enc" --into "$RUNNER_TEMP/opened" --compiler ./heroes-next
-          env -u HEROES_TASKS_KEY -u HEROES_RESERVE_KEY ./heroes-next run tests/harness/thesis.hero -- dry "$RUNNER_TEMP/opened" --mute --compiler ./heroes-next
-          env -u HEROES_TASKS_KEY -u HEROES_RESERVE_KEY ./heroes-next run tests/harness/thesis.hero -- dry "$RUNNER_TEMP/opened" --mute --arm control --compiler ./heroes-next
+          ./heroes run tests/harness/thesis.hero -- unseal --sealed "$here/suite.enc" --into "$RUNNER_TEMP/opened" --compiler ./heroes
+          env -u HEROES_TASKS_KEY -u HEROES_RESERVE_KEY ./heroes run tests/harness/thesis.hero -- dry "$RUNNER_TEMP/opened" --mute --compiler ./heroes
+          env -u HEROES_TASKS_KEY -u HEROES_RESERVE_KEY ./heroes run tests/harness/thesis.hero -- dry "$RUNNER_TEMP/opened" --mute --arm control --compiler ./heroes
           if [ -f "$here/reserve.enc" ] && [ -n "${HEROES_RESERVE_KEY:-}" ]; then
-            ./heroes-next run tests/harness/thesis.hero -- tasks --sealed "$here/reserve.enc" --key HEROES_RESERVE_KEY --compiler ./heroes-next \
+            ./heroes run tests/harness/thesis.hero -- tasks --sealed "$here/reserve.enc" --key HEROES_RESERVE_KEY --compiler ./heroes \
               | grep -v '^archive ' | diff - "$here/hashes-reserve.txt" \
               || { echo "::error::the opened reserve's digests are not those of hashes-reserve.txt"; exit 1; }
           fi

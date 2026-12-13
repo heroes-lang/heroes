@@ -24,7 +24,7 @@
 # returns nothing. A zero default: 120 to 180 lines across six modules, and
 # design.md §4.9 says no default values. An out-parameter needing no initial
 # value: **Rust shipped that and withdrew it in writing**, and this project's own
-# `selfhost/ir/inout.hero` already records a deleted out-cell store printing the
+# `compiler/ir/inout.hero` already records a deleted out-cell store printing the
 # same four lines at -O0 AND under both sanitisers, because the indeterminate
 # local happened to be zero.
 #

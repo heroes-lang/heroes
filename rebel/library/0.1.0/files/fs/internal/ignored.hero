@@ -109,58 +109,83 @@ function put(dir: str, at: str, text: str) -> bool
 
 test "walked: the files git ls-files --others listed on 2026-11-17, and the folders above them"
     dir = fixture.folder("ignored")
-    assert put(dir: dir, at: ".gitignore", text: "*.o\nbuild/\n!keep.o\n")
-    assert put(dir: dir, at: "a.c", text: "") && put(dir: dir, at: "a.o", text: "") && put(dir: dir, at: "keep.o", text: "")
-    assert put(dir: dir, at: "build/x", text: "") && put(dir: dir, at: "src/b.o", text: "") && put(dir: dir, at: "src/gen/y", text: "")
-    assert put(dir: dir, at: "src/c.c", text: "") && put(dir: dir, at: "docs/gen", text: "")
-    assert put(dir: dir, at: "src/.gitignore", text: "!*.o\n/gen\n")
+    put_patterns = put(dir: dir, at: ".gitignore", text: "*.o\nbuild/\n!keep.o\n")
+    put_top = put(dir: dir, at: "a.c", text: "") && put(dir: dir, at: "a.o", text: "") && put(dir: dir, at: "keep.o", text: "")
+    put_below = put(dir: dir, at: "build/x", text: "") && put(dir: dir, at: "src/b.o", text: "") && put(dir: dir, at: "src/gen/y", text: "")
+    put_rest = put(dir: dir, at: "src/c.c", text: "") && put(dir: dir, at: "docs/gen", text: "")
+    put_inner = put(dir: dir, at: "src/.gitignore", text: "!*.o\n/gen\n")
     none = path.parse_ignore("")
-    got = walked(root: dir, ignores: none, name: ".gitignore", asked: "a").must()
-    assert names(got) == [".gitignore", "a.c", "docs", "docs/gen", "keep.o", "src", "src/.gitignore", "src/b.o", "src/c.c"]
-    assert got[2].kind == facts.DIRECTORY && got[3].kind == facts.FILE
-    outside = walked(root: dir, ignores: path.parse_ignore("docs/\n*.c\n"), name: ".gitignore", asked: "a").must()
-    assert names(outside) == [".gitignore", "keep.o", "src", "src/.gitignore", "src/b.o"]
-    other = walked(root: dir, ignores: none, name: ".other", asked: "a").must()
-    assert names(other).len() == 14
+    got = walked(root: dir, ignores: none, name: ".gitignore", asked: "a")
+    outside = walked(root: dir, ignores: path.parse_ignore("docs/\n*.c\n"), name: ".gitignore", asked: "a")
+    other = walked(root: dir, ignores: none, name: ".other", asked: "a")
     assert fixture.cleared(dir)
+    assert put_patterns
+    assert put_top
+    assert put_below
+    assert put_rest
+    assert put_inner
+    found = got.must()
+    assert names(found) == [".gitignore", "a.c", "docs", "docs/gen", "keep.o", "src", "src/.gitignore", "src/b.o", "src/c.c"]
+    assert found[2].kind == facts.DIRECTORY && found[3].kind == facts.FILE
+    assert names(outside.must()) == [".gitignore", "keep.o", "src", "src/.gitignore", "src/b.o"]
+    assert names(other.must()).len() == 14
 
 test "walked: an empty folder, a file of patterns that ignores itself, and a link listed as a file is asked"
     dir = fixture.folder("ignoredlink")
     none = path.parse_ignore("")
     empty: [listing.Found] = []
-    assert walked(root: dir, ignores: none, name: ".gitignore", asked: "a").must() == empty
-    assert put(dir: dir, at: ".gitignore", text: ".gitignore\nl/\n")
-    assert put(dir: dir, at: "t/f", text: "")
-
-    if fixture.linked(target: "t", name: path.join_all([dir, "l"]))
-        got = walked(root: dir, ignores: none, name: ".gitignore", asked: "a").must()
-        assert names(got) == ["l", "t", "t/f"]
-        assert got[0].kind == facts.LINK
+    of_empty = walked(root: dir, ignores: none, name: ".gitignore", asked: "a")
+    put_patterns = put(dir: dir, at: ".gitignore", text: ".gitignore\nl/\n")
+    put_file = put(dir: dir, at: "t/f", text: "")
+    has_link = fixture.linked(target: "t", name: path.join_all([dir, "l"]))
+    got = walked(root: dir, ignores: none, name: ".gitignore", asked: "a")
     assert fixture.cleared(dir)
+    assert of_empty.must() == empty
+    assert put_patterns
+    assert put_file
 
+    if has_link
+        found = got.must()
+        assert names(found) == ["l", "t", "t/f"]
+        assert found[0].kind == facts.LINK
+
+# Each name that is no name answers a code, "ok" where it was walked: every
+# one is `invalid`.
 test "walked fails: a root not there, a root that is a file, a name that is no name, and a file of patterns not UTF-8"
     dir = fixture.folder("ignoredfail")
     none = path.parse_ignore("")
-    assert put(dir: dir, at: "f", text: "x")
-
-    match walked(root: path.join_all([dir, "none"]), ignores: none, name: ".gitignore", asked: "walking")
-        .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "walking: nothing is there"
-
-    match walked(root: path.join_all([dir, "f"]), ignores: none, name: ".gitignore", asked: "a")
-        .ok _  => assert false
-        .err e => assert e.code == codes.NOT_A_DIRECTORY
+    put_file = put(dir: dir, at: "f", text: "x")
+    no_root = walked(root: path.join_all([dir, "none"]), ignores: none, name: ".gitignore", asked: "walking")
+    file_root = walked(root: path.join_all([dir, "f"]), ignores: none, name: ".gitignore", asked: "a")
+    bad_codes: [str] @= []
 
     for bad in ["", ".", "..", "a/b"]
         match walked(root: dir, ignores: none, name: bad, asked: "a")
-            .ok _  => assert false
-            .err e => assert e.code == codes.INVALID
+            .ok _  => bad_codes @ bad_codes.push("ok")
+            .err e => bad_codes @ bad_codes.push(e.code)
 
     raw: [u8] = [0x2a, 0xff, 0x0a]
-    assert !whole.written(at: path.join_all([dir, ".gitignore"]), data: raw, access: hero_stream.HERO_STREAM_ACCESS_WRITE, asked: "a").is_err()
+    wrote_raw = whole.written(
+        at: path.join_all([dir, ".gitignore"]),
+        data: raw,
+        access: hero_stream.HERO_STREAM_ACCESS_WRITE,
+        asked: "a"
+    )
+    not_text = walked(root: dir, ignores: none, name: ".gitignore", asked: "a")
+    assert fixture.cleared(dir)
+    assert put_file
 
-    match walked(root: dir, ignores: none, name: ".gitignore", asked: "a")
+    match no_root
+        .ok _  => assert false
+        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "walking: nothing is there"
+
+    match file_root
+        .ok _  => assert false
+        .err e => assert e.code == codes.NOT_A_DIRECTORY
+
+    assert bad_codes == [codes.INVALID, codes.INVALID, codes.INVALID, codes.INVALID]
+    assert !wrote_raw.is_err()
+
+    match not_text
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_TEXT
-
-    assert fixture.cleared(dir)

@@ -1,0 +1,362 @@
+# How the IMAP stand-in reads a command `imap_frames` found whole, held to
+# RFC 9051's grammar (its section 9): its tag, its name and its arguments,
+# one space between each, a quoted string's escapes and a literal's bytes
+# checked, and the astrings and sequence sets the commands take. What the
+# grammar refuses is refused with the words a `BAD` carries; `imap_server`
+# answers the commands.
+
+use <rebel>/bytes
+use <rebel>/strings
+
+use standins/imap_frames
+
+## Reading
+
+# One argument of a command.
+variant Token
+    # An atom, a number, a sequence set, a flag or a fetch item: the bytes
+    # between two spaces or parentheses, a section's brackets and what they
+    # hold included.
+    word
+        # Its text.
+        text: str
+    # A quoted string or a literal.
+    string
+        # Its bytes, the quoted string's escapes taken off.
+        data: [u8]
+        # Whether it was a literal, `{n}` or `~{n}`, rather than quoted.
+        literal: bool
+        # Whether it was a literal8, `~{n}`.
+        literal8: bool
+    # `(`.
+    open
+    # `)`.
+    close
+
+# A command read: its tag, its name upper case, and its arguments in order.
+record Command
+    # The tag.
+    tag: str
+    # The command's name, upper case: `LOGIN`, `UID`.
+    name: str
+    # The arguments, parentheses as tokens of their own.
+    args: [Token]
+
+# How `parse` answers: a command, or the `BAD` it owes.
+variant Parsed
+    # The command.
+    read
+        # It.
+        command: Command
+    # The bytes break the grammar.
+    refused
+        # The tag, "" where none could be read.
+        tag: str
+        # Why, as a `BAD` says it.
+        why: str
+
+# The command the bytes `data` hold whole, as `frame` found them: its tag,
+# its name and its arguments, each held to the grammar.
+#
+# - `data`: the command, its last line end included.
+function parse(data: [u8]) -> Parsed
+    tag = imap_frames.tag_of(data)
+
+    if tag == ""
+        return .refused(tag: "", why: "a command opens with a tag and one space")
+
+    tokens = match tokens_of(data, from: tag.len() + 1)
+        .ok got => got
+        .err e  => return .refused(tag: tag, why: e.msg)
+
+    if tokens.len() == 0
+        return .refused(tag: tag, why: "a command names what it asks after its tag")
+
+    name = match tokens[0]
+        .word w =>
+            if !imap_frames.is_atom(w.text)
+                return .refused(tag: tag, why: f"\"{w.text}\" is no command's name")
+            strings.to_upper_ascii(w.text)
+        .string _ | .open | .close => return .refused(tag: tag, why: "a command's name is an atom")
+
+    return .read(command: Command(tag: tag, name: name, args: tokens.slice(from: 1, to: tokens.len())))
+
+# The tokens of `data` from `from` to its last line end: one space between
+# two of them, none after `(` or before `)`, and nothing after the last.
+#
+# - `data`: the command.
+# - `from`: where its first token begins.
+#
+# Fails `invalid` where a space is missing or doubled, a quoted string or a
+# literal is broken, or a parenthesis is left open or closes none.
+function tokens_of(data: [u8], from: i64) -> [Token]?
+    out: [Token] @= []
+    at @= from
+    depth @= 0
+    last = data.len() - 2
+
+    while at < last
+        b = data[at]
+
+        if b == '('
+            out @ out.push(.open)
+            depth @ depth + 1
+            at @ at + 1
+            continue
+
+        if b == ')'
+            if depth == 0
+                return fail(code: "invalid", msg: "a `)` closes no `(`")
+
+            out @ out.push(.close)
+            depth @ depth - 1
+            at @ at + 1
+        else if b == '"'
+            q = quoted(data, at: at)?
+            out @ out.push(.string(data: q.data, literal: false, literal8: false))
+            at @ q.next
+        else if b == '{' || b == '~'
+            l = literal(data, at: at)?
+            out @ out.push(.string(data: l.data, literal: true, literal8: b == '~'))
+            at @ l.next
+        else if b == ' '
+            return fail(code: "invalid", msg: "two spaces, or a space after `(`, where one argument should be")
+        else
+            w = word(data, at: at, last: last)?
+            out @ out.push(.word(text: w.text))
+            at @ w.next
+
+        if at < last && data[at] == ' '
+            if at + 1 >= last || data[at + 1] == ')'
+                return fail(code: "invalid", msg: "a space with no argument after it")
+            at @ at + 1
+        else if at < last && data[at] != ')' && out[out.len() - 1] != .open
+            return fail(code: "invalid", msg: "two arguments with no space between them")
+
+    if depth != 0
+        return fail(code: "invalid", msg: "a `(` is never closed")
+
+    return ok(out)
+
+# A token read and where the next byte stands.
+record Taken
+    # The token's text, for a word.
+    text: str
+    # The token's bytes, for a string.
+    data: [u8]
+    # The index after it.
+    next: i64
+
+# The quoted string opening at `at`: its characters up to the closing `"`,
+# `\"` and `\\` read as `"` and `\`.
+#
+# Fails `invalid` where it is never closed, holds a line end or a NUL, or
+# a `\` escapes any other character.
+function quoted(data: [u8], at: i64) -> Taken?
+    out: [u8] @= []
+    i @= at + 1
+
+    while i < data.len()
+        b = data[i]
+
+        if b == '"'
+            return ok(Taken(text: "", data: out, next: i + 1))
+
+        if b == 13 || b == 10 || b == 0
+            return fail(code: "invalid", msg: "a quoted string holds no line end and no NUL")
+
+        if b == '\\'
+            if i + 1 >= data.len() || data[i + 1] != '"' && data[i + 1] != '\\'
+                return fail(code: "invalid", msg: "a `\\` in a quoted string escapes only `\"` and `\\`")
+            out @ out.push(data[i + 1])
+            i @ i + 2
+        else
+            out @ out.push(b)
+            i @ i + 1
+
+    return fail(code: "invalid", msg: "a quoted string is never closed")
+
+# The literal opening at `at`: `{n}`, `{n+}`, `~{n}` or `~{n+}`, a line end,
+# then its n bytes.
+#
+# Fails `invalid` where its marker does not end its line, or a literal that
+# is no literal8 holds a NUL (RFC 9051's CHAR8).
+function literal(data: [u8], at: i64) -> Taken?
+    end = match bytes.index_of_from(s: data, substr: [13, 10], from: at)
+        .ok e  => e
+        .err _ => return fail(code: "invalid", msg: "a literal's size is followed by a line end")
+
+    m = imap_frames.marker_of(data.slice(from: at, to: end))
+    eight = data[at] == '~'
+
+    opening = if eight
+        at + 1
+    else
+        at
+
+    if !m.found || m.start != opening - at
+        return fail(code: "invalid", msg: "a `{` opens no literal: `{n}` ends its line")
+
+    start = end + 2
+    body = data.slice(from: start, to: start + m.size)
+
+    if !eight
+        for b in body
+            if b == 0
+                return fail(code: "invalid", msg: "a literal holds no NUL; a literal8, `~{n}`, does")
+
+    return ok(Taken(text: "", data: body, next: start + m.size))
+
+# The word opening at `at`: bytes up to a space, a parenthesis or the end,
+# what a section's `[` and `]` enclose kept whole.
+#
+# Fails `invalid` where it holds a control, a `"` or a `{`, or a `[` is
+# never closed.
+function word(data: [u8], at: i64, last: i64) -> Taken?
+    i @= at
+    inside @= false
+
+    while i < last
+        b = data[i]
+
+        if !inside && (b == ' ' || b == '(' || b == ')')
+            break
+
+        if b < 32 || b == 127 || b == '"' || b == '{'
+            return fail(code: "invalid", msg: "an atom holds no control, no `\"` and no `{`")
+
+        if b == '['
+            inside @ true
+        else if b == ']'
+            inside @ false
+
+        i @ i + 1
+
+    if inside
+        return fail(code: "invalid", msg: "a `[` is never closed")
+
+    text = match bytes.to_text(data.slice(from: at, to: i))
+        .ok t  => t
+        .err _ => return fail(code: "invalid", msg: "an atom that is not UTF-8")
+
+    return ok(Taken(text: text, data: [], next: i))
+
+## Arguments
+
+# The astring `t` holds: an atom's text or a string's bytes as UTF-8.
+#
+# - `t`: the token.
+#
+# Fails `invalid` where it is a parenthesis, a word no astring writes, or a
+# string that is not UTF-8.
+function astring_of(t: Token) -> str?
+    return match t
+        .word w =>
+            if imap_frames.is_astring_atom(w.text)
+                ok(w.text)
+            else
+                fail(code: "invalid", msg: f"\"{w.text}\" is no astring")
+        .string s      => bytes.to_text(s.data)
+        .open | .close => fail(code: "invalid", msg: "a parenthesis where a string should be")
+
+# The numbers of the sequence set `text`, each range `a:b` written out from
+# its smaller end, `*` read as `largest`; in the order written.
+#
+# - `text`: the set, `1`, `2:4,9`, `5:*`.
+# - `largest`: what `*` stands for, the largest UID in use.
+#
+# Fails `invalid` where it is no set: an empty part, a number that is 0 or
+# past 4,294,967,295, or anything but digits, `:`, `,` and `*`.
+function sequence_of(text: str, largest: i64) -> [i64]?
+    out: [i64] @= []
+
+    for part in strings.split(s: text, sep: ",")
+        ends = strings.split(s: part, sep: ":")
+
+        if ends.len() > 2
+            return fail(code: "invalid", msg: f"\"{text}\" is no sequence set")
+
+        low = set_number(ends[0], largest: largest)?
+
+        high = if ends.len() == 2
+            set_number(ends[1], largest: largest)?
+        else
+            low
+
+        first = if low < high
+            low
+        else
+            high
+
+        final = if low < high
+            high
+        else
+            low
+
+        if final - first > imap_frames.MOST_LITERAL_BYTES
+            return fail(code: "invalid", msg: f"\"{text}\" names more numbers than this server reads")
+
+        for n in range(from: first, to: final + 1)
+            out @ out.push(n)
+
+    return ok(out)
+
+# One number of a sequence set: 1 to 4,294,967,295, or `*`.
+function set_number(text: str, largest: i64) -> i64?
+    if text == "*"
+        return ok(largest)
+
+    if text == "" || text.len() > 10 || text[0] == '0'
+        return fail(code: "invalid", msg: f"\"{text}\" is no number of a sequence set")
+
+    n @= 0
+
+    for b in bytes.from_text(text)
+        if b < '0' || b > '9'
+            return fail(code: "invalid", msg: f"\"{text}\" is no number of a sequence set")
+        n @ n * 10 + to_i64(b - '0').must()
+
+    if n > 4_294_967_295
+        return fail(code: "invalid", msg: f"{text} is past the largest number IMAP writes")
+
+    return ok(n)
+
+## Tests
+
+test "parse: a quoted password, a literal, a flag list and a section kept whole"
+    login = parse(bytes.from_text("a1 LOGIN chat \"a \\\"b\\\"\"\r\n"))
+
+    match login
+        .read r    => assert r.command.name == "LOGIN" && r.command.args == [.word(text: "chat"), .string(data: bytes.from_text("a \"b\""), literal: false, literal8: false)]
+        .refused _ => assert false
+
+    fetched = parse(bytes.from_text("a2 uid fetch 1:2 (UID BODY.PEEK[HEADER.FIELDS (SUBJECT)])\r\n"))
+
+    match fetched
+        .read r =>
+            assert r.command.name == "UID"
+            assert r.command.args == [.word(text: "fetch"), .word(text: "1:2"), .open, .word(text: "UID"), .word(text: "BODY.PEEK[HEADER.FIELDS (SUBJECT)]"), .close]
+        .refused _ => assert false
+
+    appended = parse(bytes.from_text("a3 APPEND INBOX (\\Seen) {2}\r\nhi\r\n"))
+
+    match appended
+        .read r    => assert r.command.args[4] == .string(data: bytes.from_text("hi"), literal: true, literal8: false)
+        .refused _ => assert false
+
+test "parse: two spaces, a tag holding `+`, a bad escape and a NUL in a literal refused"
+    for line in ["a1  NOOP\r\n", "a+1 NOOP\r\n", "a1 LOGIN x \"\\n\"\r\n", "a1 NOOP \r\n", "a1 SELECT (INBOX\r\n"]
+        match parse(bytes.from_text(line))
+            .read _    => assert false
+            .refused _ => _ = 0
+
+    match parse([97, 49, 32, 65, 80, 80, 69, 78, 68, 32, 88, 32, 123, 49, 125, 13, 10, 0, 13, 10])
+        .read _    => assert false
+        .refused r => assert r.tag == "a1"
+
+test "sequence_of: a range either way, a list, `*`, and a zero refused"
+    assert sequence_of("2:4,9", largest: 9).must() == [2, 3, 4, 9]
+    assert sequence_of("3:1", largest: 9).must() == [1, 2, 3]
+    assert sequence_of("5:*", largest: 6).must() == [5, 6]
+    assert sequence_of("0", largest: 9).is_err()
+    assert sequence_of("1,,2", largest: 9).is_err()

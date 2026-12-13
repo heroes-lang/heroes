@@ -9,7 +9,7 @@
 # before the link could refuse anything.
 #
 # FIX: a unit's files are named by the module's stem
-# (`selfhost/cli/unit_names.hero`), and the link's refusal, which names an
+# (`compiler/cli/unit_names.hero`), and the link's refusal, which names an
 # object by its file alone under ld64 and MSVC's `link.exe`, is placed at the
 # module whose stem the object opens with (`cli/needs_placed.hero`): each
 # module told at its own binding, as defect 2495's case tells two modules

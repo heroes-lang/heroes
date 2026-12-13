@@ -135,10 +135,82 @@
  * (`run/fixedbugs-3211-*`, this Mac and Linux arm64). Not instrumented, the
  * read is a load and nothing more; clang inlines no function whose sanitizers
  * differ from its caller's, so a walk's reads of the runtime's own records stay
- * checked. Volatile, as the walks made inside a signal read their words. */
-__attribute__((unused, no_sanitize("address"))) static uintptr_t hero_stack_word(uintptr_t at) {
+ * checked. Volatile, as the walks made inside a signal read their words.
+ *
+ * AND UNCHECKED BY MemorySanitizer, which no build of `heroes` asks and the
+ * CI's instrument leg does (task 3171, `tests/harness/msan.hero`): a record's
+ * two words are written by a prologue's push, which the sanitizer never sees,
+ * so it holds them as the last local that lay there left them: of the 816
+ * runs of `run/` it reported in Linux arm64 (Debian clang 22.1.8,
+ * 2026-12-11), 663 read here or in a walk this read is inlined into, the
+ * locals named those of `hero_ctx_learn_start`, `hero_report_printf` and the
+ * cases' own carvers. Unchecked, the word is answered as written, as it is
+ * to every walk. */
+#if defined(__has_feature)
+#  if __has_feature(memory_sanitizer)
+#    define HERO_STACK_MSAN 1
+#    define HERO_STACK_WORD_UNCHECKED __attribute__((no_sanitize("memory")))
+#  endif
+#endif
+#if !defined(HERO_STACK_WORD_UNCHECKED)
+#  define HERO_STACK_WORD_UNCHECKED
+#endif
+__attribute__((unused, no_sanitize("address"))) HERO_STACK_WORD_UNCHECKED static uintptr_t hero_stack_word(uintptr_t at) {
     return *(const volatile uintptr_t *)at;
 }
+
+/* THE BASE OF A COROUTINE, MADE BY THE RUNTIME (defect 3259). A context
+ * `makecontext` made, that nothing has run, starts at the stack pointer `sp`
+ * on a range `[lo, top)`, `top` the end of the range's last whole word: the
+ * words from `sp` to `top`, what the C library put there for the function to
+ * read (its arguments, its start routine's words), move 16 bytes down, and the
+ * 16 bytes that frees at the top take `w0` and `w1`. The caller then lowers by
+ * 16 every register of the context that names one of the moved words, so the
+ * function and the start routine read them where they read them before. No
+ * frame of the coroutine owns those 16 bytes: its frames lie below its stack
+ * pointer, and the words it was handed below them. So they change only where
+ * something else writes over the range's top, the thread's own frames standing
+ * there once the frame that carved it has returned. Until then the coroutine's
+ * outermost record was found at a switch leaving the range by climbing the
+ * frame register from there, a word C chooses (`run/fixedbugs-3259-*`).
+ * Whether it moved, nothing written where it did not: the words 8-aligned, at
+ * most 4096 bytes of them, 16 bytes free below them. Unchecked as every read
+ * of a word on a stack here is. */
+__attribute__((unused, no_sanitize("address"))) HERO_STACK_WORD_UNCHECKED static bool
+hero_stack_base_make(uintptr_t lo, uintptr_t top, uintptr_t sp, uintptr_t w0, uintptr_t w1) {
+    if (((top | sp) & 7) != 0 || sp > top || top - sp > 4096 || sp < lo || sp - lo < 16) return false;
+    for (uintptr_t at = sp; at < top; at += sizeof(uintptr_t)) {
+        *(volatile uintptr_t *)(at - 16) = *(const volatile uintptr_t *)at;
+    }
+    *(volatile uintptr_t *)(top - 16) = w0;
+    *(volatile uintptr_t *)(top - 8) = w1;
+    return true;
+}
+
+/* A word written where MemorySanitizer never looks, read where the runtime
+ * reads it in place rather than through a walk: a frame record a prologue
+ * pushed (the unwinder's, the doors' and the parked fibres' records), this
+ * runtime's stub's record (`hero_callback_entered_c`), and a jump buffer or
+ * a context the C library saved (`sigjump_decode.c`). A plain read, and
+ * under MemorySanitizer this file's unchecked one, so no other build's code
+ * moves. Read in Linux arm64 before it (Debian clang 22.1.8, 2026-12-11):
+ * of 940 runs, 470 cases of `run/` at `-O0` and `-O2`, the sanitizer
+ * reported 107, and 91 of them at one of these words or a value read from
+ * one. */
+#if defined(HERO_STACK_MSAN)
+#  define HERO_RECORD_WORD(r, i) hero_stack_word((uintptr_t)&(r)[i])
+#else
+#  define HERO_RECORD_WORD(r, i) ((r)[i])
+#endif
+
+/* The same read for the header's macros, which hold no code
+ * (`HERO_FRAME_WORD`, `heroes_runtime.h`): defined where the header calls it,
+ * under MemorySanitizer alone. */
+#if defined(HERO_STACK_MSAN)
+__attribute__((no_sanitize("address"))) HERO_STACK_WORD_UNCHECKED void *hero_frame_word_unchecked(const void *at) {
+    return *(void *const volatile *)at;
+}
+#endif
 
 /* The low addresses this platform will not map, so a fault in them is a
  * dereference of a null pointer plus an offset and never a wild address.
@@ -449,6 +521,21 @@ static const char *hero_stack_spelled(const char *key, size_t n, size_t *len) {
     return NULL;
 }
 
+/* WHETHER `s` IS LED BY THE COMPILER'S OWN MARKER, `0` alone, the one lead no
+ * author's name and no module's component takes. Read at two places of a C
+ * name: right after `h_`, where `emit/ctype.hero`'s `SYNTHETIC` leads every
+ * name the emitter invents outside the program's modules, a callback's thunk
+ * `h_0cb_<module>_<name>` (`emit/callback_thunk.hero`) among them; and right
+ * after `h_<module>_`, where `emit/mangle.hero`'s `INVENTED` leads a name the
+ * compiler invents inside a module's namespace (defect 2234). **Not any
+ * digit**: `1` leads a package's module (`module/names.hero`'s
+ * `component_of`, panel 235's R17), so a package `slots`' function `read_via`
+ * is `h_1slotsslot_read_via`, which a test of any digit read as a thunk's
+ * marker and told `read.via`, a function that exists nowhere, and the walk of
+ * an abort as glue (defect 3244). Every speller of a C name in this runtime
+ * asks here, and `compiler/cli/abort_calls.hero` asks the two constants. */
+static inline int hero_stack_marked(const char *s) { return s[0] == '0'; }
+
 /* `h_<module>_<name>[_<hash>]` → `<module>.<name>[_<hash>]`. The mangler
  * sanitises the module to [A-Za-z0-9], so the first `_` after `h_` ends it
  * (CLAUDE.md §7), and the program's spelling of either half is asked first. A
@@ -463,14 +550,14 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
     }
     if (sym[0] == 'h' && sym[1] == '_' && sym[2] != '\0') {
         const char *rest = sym + 2;
-        /* A component that begins with a digit is the compiler's own marker,
-         * which no source file's component does (`emit/ctype.hero`'s
-         * `SYNTHETIC`): a callback's thunk is `h_0cb_<module>_<name>`
-         * (`emit/callback_thunk.hero`), and at `-O2` the function it calls is
-         * inlined into it, so the frame that runs out is the thunk's. The
-         * marker is told without, as `-O0` tells the function itself
-         * (defect 2277). */
-        if (rest[0] >= '0' && rest[0] <= '9') {
+        /* A component led by `0` is the compiler's own marker, which no
+         * source file's component is (`hero_stack_marked`): a callback's thunk
+         * is `h_0cb_<module>_<name>` (`emit/callback_thunk.hero`), and at
+         * `-O2` the function it calls is inlined into it, so the frame that
+         * runs out is the thunk's. The marker is told without, as `-O0` tells
+         * the function itself (defect 2277). A component led by `1` is a
+         * package's module, kept (defect 3244). */
+        if (hero_stack_marked(rest)) {
             const char *marker = strchr(rest, '_');
             if (marker != NULL && marker[1] != '\0') rest = marker + 1;
         }
@@ -486,11 +573,11 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
             }
             hero_stack_say(".");
             /* A name the compiler invented beside a type, a test or an
-             * instance begins with a digit after the module (defect 2234),
-             * which no author's name does: told without it, as the source
-             * spells what it belongs to. */
+             * instance begins with `0` after the module (defect 2234), which
+             * no author's name does: told without it, as the source spells
+             * what it belongs to. */
             const char *named = us + 1;
-            if (named[0] >= '0' && named[0] <= '9' && named[1] != '\0') named++;
+            if (hero_stack_marked(named) && named[1] != '\0') named++;
             hero_stack_say(named);
             return;
         }
@@ -601,8 +688,8 @@ static void hero_stack_measure(uintptr_t *lo, uintptr_t *hi) {
  * Linux arm64 would have failed the same way. The datum that closes it is x30,
  * live at the fault and nowhere on the stack.
  *
- * Zero on both x86-64 arms and on the fallback, where the chain walk already
- * has what it needs and a stale register would be a second answer. */
+ * Zero on Linux x86-64's arm and on the fallback, where the chain walk
+ * already has what it needs and a stale register would be a second answer. */
 static void hero_stack_regs(void *ctx, uintptr_t *pc, uintptr_t *fp, uintptr_t *sp, uintptr_t *lr) {
     ucontext_t *uc = (ucontext_t *)ctx;
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -610,11 +697,6 @@ static void hero_stack_regs(void *ctx, uintptr_t *pc, uintptr_t *fp, uintptr_t *
     *fp = (uintptr_t)uc->uc_mcontext->__ss.__fp;
     *sp = (uintptr_t)uc->uc_mcontext->__ss.__sp;
     *lr = (uintptr_t)uc->uc_mcontext->__ss.__lr;
-#elif defined(__APPLE__) && defined(__x86_64__)
-    *pc = (uintptr_t)uc->uc_mcontext->__ss.__rip;
-    *fp = (uintptr_t)uc->uc_mcontext->__ss.__rbp;
-    *sp = (uintptr_t)uc->uc_mcontext->__ss.__rsp;
-    *lr = 0;
 #elif defined(__linux__) && defined(__x86_64__)
     *pc = (uintptr_t)uc->uc_mcontext.gregs[REG_RIP];
     *fp = (uintptr_t)uc->uc_mcontext.gregs[REG_RBP];
@@ -647,7 +729,7 @@ static void hero_stack_regs(void *ctx, uintptr_t *pc, uintptr_t *fp, uintptr_t *
  * compiled; `parts/os.c`'s lease handler, which stays there, reads it the same
  * way for a trap a library recovers (defect 2571). */
 typedef struct HeroStackRegfile {
-#if defined(__APPLE__) && (defined(__aarch64__) || defined(__x86_64__))
+#if defined(__APPLE__) && defined(__aarch64__)
     __typeof__(((ucontext_t *)0)->uc_mcontext->__ss) ss;
 #elif defined(__linux__) && defined(__aarch64__)
     __typeof__(((ucontext_t *)0)->uc_mcontext.regs) regs;
@@ -667,7 +749,7 @@ __attribute__((unused)) static int hero_stack_regfile(void *ctx, HeroStackRegfil
      * whatever bytes padding held (memset, memcpy and memcmp are
      * async-signal-safe since POSIX.1-2016). */
     memset(out, 0, sizeof *out);
-#if defined(__APPLE__) && (defined(__aarch64__) || defined(__x86_64__))
+#if defined(__APPLE__) && defined(__aarch64__)
     memcpy(&out->ss, &uc->uc_mcontext->__ss, sizeof out->ss);
     return 1;
 #elif defined(__linux__) && defined(__aarch64__)
@@ -800,10 +882,19 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t lr) {
 #include <windows.h>
 #include <io.h>
 
-/* The end of every stop a vectored handler tells, past the flag above. */
+/* The end of every stop a vectored handler tells, past the flag above, and
+ * it enters no walk of the calls (defect 3252, 2026-12-11). The handler runs
+ * on what is left of the faulting stack, a page where nobody asked a
+ * guarantee, as of a fibre C made with `CreateFiberEx`, and `hero_abort`'s
+ * `hero_calls_tell` makes its frame, the walk's whole record, before it reads
+ * the flag. Built `--sanitize -O2` that frame, at least 11 KiB by its
+ * `__chkstk`, ran off the page: C's recursion on a 256 KiB fibre under a
+ * callback said `panic: stack exhausted` and died 0xC0000005, 24 runs of 24
+ * on the box, the faulting frames read by a debugger. The flag stays, for a
+ * walk some other road would begin. */
 static _Noreturn void hero_stack_veh_abort(void) {
     atomic_store(&hero_stack_handler_stop, 1);
-    hero_abort();
+    hero_abort_said();
 }
 
 static LONG WINAPI hero_stack_asan_veh(EXCEPTION_POINTERS *ep) {
@@ -881,10 +972,10 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx);
  * WnR, is set for a write (this Mac: a read and a write at address 8 read
  * class 0x24 both, WnR 0 and 1). Linux arm64: the same syndrome, in the
  * `esr_context` record the kernel writes among the context's records
- * (`ESR_MAGIC`, 0x45535201), walked by each record's size. x86-64, Linux and
- * Darwin: the page fault's error code (`REG_ERR`, `__es.__err` under trap
- * 14), whose bit 1 is set for a write and bit 4 for an instruction fetch;
- * unrun on both, the CI's Linux x86-64 leg judging the case. Anything else,
+ * (`ESR_MAGIC`, 0x45535201), walked by each record's size. Linux x86-64: the
+ * page fault's error code (`REG_ERR`), whose bit 1 is set for a write and
+ * bit 4 for an instruction fetch; unrun here, the CI's Linux x86-64 leg
+ * judging the case. Anything else,
  * or a syndrome that is no data abort (a fetch from a low address), is a use. */
 static int hero_null_access(void *ctx) {
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -893,12 +984,6 @@ static int hero_null_access(void *ctx) {
     uint32_t ec = (esr >> 26) & 0x3f;
     if (ec != 0x24 && ec != 0x25) return HERO_NULL_USED;
     return ((esr >> 6) & 1) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
-#elif defined(__APPLE__) && defined(__x86_64__)
-    ucontext_t *uc = (ucontext_t *)ctx;
-    if (uc->uc_mcontext->__es.__trapno != 14) return HERO_NULL_USED;
-    unsigned err = (unsigned)uc->uc_mcontext->__es.__err;
-    if ((err & 0x10) != 0) return HERO_NULL_USED;
-    return (err & 2) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
 #elif defined(__linux__) && defined(__x86_64__)
     ucontext_t *uc = (ucontext_t *)ctx;
     unsigned long long err = (unsigned long long)uc->uc_mcontext.gregs[REG_ERR];
@@ -1126,10 +1211,7 @@ static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
  * address of the page just mapped and the store that touched it, which is a
  * refused access's state to every question a handler can ask of it (3 runs of
  * 3 under a loop of page faults); the line beneath says so, and it is the
- * fall-through's alone, since nothing maps under the null window.
- *
- * Darwin on x86-64 keeps the answer it had, ACCESS: no Intel Mac or Rosetta
- * was at hand to measure its `__trapno`, and the CI has no such leg. */
+ * fall-through's alone, since nothing maps under the null window. */
 enum { HERO_RAISED_ACCESS, HERO_RAISED_SENT, HERO_RAISED_UNTOLD };
 
 static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
@@ -1156,11 +1238,6 @@ static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
         }
     }
     return HERO_RAISED_ACCESS;
-#elif defined(__APPLE__)
-    (void)si;
-    (void)ctx;
-    (void)pc;
-    return HERO_RAISED_ACCESS;
 #elif defined(__linux__)
     (void)ctx;
     (void)pc;
@@ -1170,10 +1247,7 @@ static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
 #endif
     return HERO_RAISED_ACCESS;
 #else
-    (void)ctx;
-    (void)pc;
-    if (si->si_code == SI_USER || si->si_code == SI_QUEUE) return HERO_RAISED_SENT;
-    return HERO_RAISED_ACCESS;
+#error "the Heroes runtime does not build for this machine: parts/stack.c tells a sent signal from a refused access on Darwin arm64 and on Linux alone (hero_stack_raised; feature 3172)"
 #endif
 }
 
@@ -1379,8 +1453,7 @@ static void hero_stack_say_recursion(uintptr_t pc, uintptr_t fp, uintptr_t lr, u
  * day the routine is renamed. The name is compared past its leading
  * underscores, the C name's and Mach-O's alike. Where the routine's caller
  * saved no frame record yet, `lr` names it (`hero_stack_blame`), which is
- * AArch64's; on x86-64 Darwin the walk would name its caller instead, unrun,
- * no leg and no machine of this project being one. */
+ * AArch64's, and Darwin is arm64 alone (feature 3172). */
 static int hero_stack_pc_is_probe(uintptr_t pc) {
     const char *name = hero_stack_symbol(pc);
     if (name == NULL) return 0;
@@ -1833,10 +1906,13 @@ static void hero_stack_veh_say_hex(uintptr_t v) {
     hero_stack_veh_say(buf);
 }
 
-/* The end of every stop a vectored handler tells, past the flag above. */
+/* The end of every stop a vectored handler tells, past the flag above, and
+ * it enters no walk of the calls, as the sanitizer's arm's does and for its
+ * reason (defect 3252): this arm's frames fit the page left on a fibre C made
+ * in every run of the box at -O0 and -O2, which is no promise. */
 static _Noreturn void hero_stack_veh_abort(void) {
     atomic_store(&hero_stack_handler_stop, 1);
-    hero_abort();
+    hero_abort_said();
 }
 
 static LONG WINAPI hero_stack_veh(EXCEPTION_POINTERS *ep) {

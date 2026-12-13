@@ -5,8 +5,8 @@
 # plus one, is 41. A surface fixture rather than a `run` case, since every
 # build of a `path` entry says so on stderr. Through fetched entries this
 # ring is unrun: an entry fetched by `version` or `git` carries a `sum`
-# (`selfhost/module/catalogue.hero`) of every file of its tree, its own
-# catalogue among them (`selfhost/module/fingerprint.hero`), so each of two
+# (`compiler/module/catalogue.hero`) of every file of its tree, its own
+# catalogue among them (`compiler/module/fingerprint.hero`), so each of two
 # such packages would name a fingerprint that covers its own (read, not run).
 use <alpha>/a
 

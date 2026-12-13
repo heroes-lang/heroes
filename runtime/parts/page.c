@@ -63,21 +63,36 @@ int64_t hero_memory_page(void) {
     return page;
 }
 
-/* The page's size for the runtime's own stacks and mappings. A system that
- * tells none ends the program here, its words saying so, since no stack,
- * guard page or mapping this runtime makes is sound on a page it does not
- * know; never a size made up, never `SIZE_MAX` cast from -1. */
-static size_t hero_page_size(void) {
-    int64_t page = hero_memory_page();
+/* A system that tells no page's size ends the program here, its words saying
+ * so, since no stack, guard page or mapping this runtime makes is sound on a
+ * page it does not know; never a size made up, never `SIZE_MAX` cast from
+ * -1. `refused` is the `errno` the asking left. */
+__attribute__((cold, noinline, noreturn)) static void hero_page_untold(int refused) {
+    char msg[256];
 
+    snprintf(msg, sizeof msg,
+             "the system told this program no size for its memory's pages, which every stack and guard "
+             "page this runtime makes is measured by (system error %d)",
+             refused);
+    hero_panic(msg);
+}
+
+/* The page's size for the runtime's own stacks and mappings: the kept word
+ * read where it is filled, `hero_memory_page` asked only where it is not.
+ * THE TELLING OF NONE IS A FUNCTION OF ITS OWN (task 3004): with its
+ * 256-byte message in this frame, the Windows x86-64 build at `-O2` kept this
+ * function a call of its own, 16 instructions a callback (lane w-box's
+ * count, 2026-12-11); out of line, the read is a load and a test in every
+ * caller. */
+static inline size_t hero_page_size(void) {
+    int64_t page = atomic_load_explicit(&hero_page_known, memory_order_relaxed);
+
+    if (__builtin_expect(page > 0, 1)) {
+        return (size_t)page;
+    }
+    page = hero_memory_page();
     if (__builtin_expect(page <= 0, 0)) {
-        char msg[256];
-
-        snprintf(msg, sizeof msg,
-                 "the system told this program no size for its memory's pages, which every stack and guard "
-                 "page this runtime makes is measured by (system error %d)",
-                 errno);
-        hero_panic(msg);
+        hero_page_untold(errno);
     }
     return (size_t)page;
 }

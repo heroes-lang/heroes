@@ -9,7 +9,7 @@
 # the lines were joined. The file is now read a second time with its lines
 # apart, and a message the join alone causes is held for the control arm,
 # `check --permissive`, which reads the join as the program
-# (`selfhost/parse/apart.hero`). One shape per function, and the comment line
+# (`compiler/parse/apart.hero`). One shape per function, and the comment line
 # between the two lines too.
 
 function an_arm_left_open(n: i64) -> i64
@@ -61,7 +61,7 @@ function main()
 # audit's 132-06): a line that holds an arm's `=>` below a line that holds
 # one, or below the `match` itself, no longer goes on with it, since no join
 # makes two arms one or puts an arm in a scrutinee
-# (`selfhost/line_above.hero`, `opens_an_arm`). `| 1 => 10` and `* 2 => 3`
+# (`compiler/lex/line_above.hero`, `opens_an_arm`). `| 1 => 10` and `* 2 => 3`
 # are arms whose patterns begin with an operator, told once there as what a
 # pattern may not begin with, `expected_pattern`, and read past it
-# (`selfhost/parse/operator_arm.hero`); still one message each.
+# (`compiler/parse/operator_arm.hero`); still one message each.

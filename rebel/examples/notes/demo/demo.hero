@@ -1,16 +1,26 @@
 # The demo: a whole server and a client driving it, in one process and on
 # loopback, so it needs no network and no service outside it. It makes a
-# fresh folder under `build/`, writes the settings file `notes init` writes
-# with the demo's few changes (a fixed clock, so every moment it stamps is
-# the same on every run; the cheapest password hashes; logs to a file), opens
-# the server on port 0, and runs `client.run` on a thread while the server's
-# loop runs here. The client's last step stops the server through the API;
-# then this side says how the server stopped, reads back what the database
-# and the log hold, and removes the folder.
+# fresh folder under `build/`, starts the comment-check service the server
+# calls out to (a stand-in, `standins/comment_check`), writes the settings
+# file `notes init` writes with the demo's few changes (a fixed clock, so
+# every moment it stamps is the same on every run; the cheapest password
+# hashes; logs to a file; the stand-in's address; the operator's listener on
+# port 0), opens the server on port 0 and the operator's listener beside it,
+# and runs `client.run` on a thread while the server's loop runs here.
+#
+# The client's last steps stop the server through its control mailbox while
+# a comment's handler waits on the comment check, and finish the WebSocket's
+# closing handshake. Then this side says how the server stopped, asks the
+# operator's listener, still serving beside the stopped site, then stops it
+# and the stand-in, each by its own mailbox, reads back what the database and
+# the log hold, and removes the folder. Panel 256's R10 asked these three
+# cases of a Rebel server: a WebSocket's closing exchange, a handler's
+# outbound call in the grace, and one server stopped beside another.
 
 use <rebel>/config
 use <rebel>/errors as failures
 use <rebel>/fs
+use <rebel>/http
 use <rebel>/json
 use <rebel>/net
 use <rebel>/sql
@@ -19,9 +29,13 @@ use <rebel>/strings
 
 use app/state
 use config/settings
+use demo/browse
 use demo/client
+use demo/steps_ops
 use domain/clock
 use http/server
+use ops/listener
+use standins/comment_check
 use store/database
 use views/assets
 
@@ -41,7 +55,8 @@ constant DEMO_TOKEN_KEY: str
 # The demo's changes to the sample settings.
 #
 # - `folder`: the demo's folder.
-function changes(folder: str) -> [settings.Change]
+# - `check_url`: the comment-check service's endpoint, on loopback.
+function changes(folder: str, check_url: str) -> [settings.Change]
     return [
         settings.Change(path: ["server", "port"], value: .integer(v: 0))
         settings.Change(path: ["server", "base_url"], value: .text(v: "https://notes.example"))
@@ -57,6 +72,11 @@ function changes(folder: str) -> [settings.Change]
         settings.Change(path: ["log", "file"], value: .text(v: folder + "/notes.log"))
         settings.Change(path: ["demo", "clock"], value: .text(v: "2026-11-21T09:00:00Z"))
         settings.Change(path: ["demo", "clock_step"], value: .text(v: "1s"))
+        settings.Change(path: ["server", "grace"], value: .text(v: "30s"))
+        settings.Change(path: ["ops", "listen"], value: .text(v: "127.0.0.1:0"))
+        settings.Change(path: ["moderation", "url"], value: .text(v: check_url))
+        settings.Change(path: ["moderation", "key"], value: .text(v: "notes-demo-key"))
+        settings.Change(path: ["moderation", "deadline"], value: .text(v: "60s"))
     ]
 
 # Runs the demo and answers the program's exit code: 0 where every step went
@@ -69,41 +89,89 @@ function run() -> i64
             failures.ignore(fs.remove_all(FOLDER))
             1
 
-# The demo's steps.
+# The demo's steps: the comment-check service started first, since the
+# settings name its address, and stopped by its own mailbox once the site and
+# its operator's listener have.
 function demo() -> i64?
     failures.ignore(fs.remove_all(FOLDER))
     fs.make_dir_all(FOLDER)?
     assets.write_static(FOLDER + "/static")?
-    text = settings.sample_config(cookie_key: DEMO_COOKIE_KEY, token_key: DEMO_TOKEN_KEY, changes: changes(FOLDER))?
+    orders: (mailbox comment_check.Order) = mailbox()
+    heard: (mailbox comment_check.Told) = mailbox()
+    checking = spawn(comment_check.run, comment_check.Start(orders: orders, told: heard))?
+    went = sited(orders: orders, heard: heard)
+    orders.close()
+    checked = checking.wait()
+    whole = went?
+    print(
+        f"the comment-check service stopped by its own mailbox: {checked.checks} comments checked, {checked.held} of them held"
+    )
+    stored(FOLDER + "/notes.db")?
+    logged(FOLDER + "/notes.log")?
+    fs.remove_all(FOLDER)?
+    print("the demo's folder removed")
+
+    if whole
+        return ok(0)
+
+    return ok(1)
+
+# The site served and driven: the settings written with the comment-check
+# service's address, the server and the operator's listener opened, the
+# client run against them until it has stopped the server, then the
+# operator's listener asked, beside the stopped site, and stopped. Answers
+# whether every step went as written.
+#
+# - `orders`: the comment-check service's orders, handed to the client.
+# - `heard`: what the comment-check service tells.
+#
+# Fails as the settings, the state, a listener or a thread fail to be made.
+function sited(orders: (mailbox comment_check.Order), heard: (mailbox comment_check.Told)) -> bool?
+    check_url = comment_check.url_of(comment_check.port_told(heard)?)
+    text = settings.sample_config(cookie_key: DEMO_COOKIE_KEY, token_key: DEMO_TOKEN_KEY, changes: changes(folder: FOLDER, check_url: check_url))?
     write_file(path: FOLDER + "/notes.toml", text: text)?
     s = settings.settings_of([config.read_layer(FOLDER + "/notes.toml")?])?
     business = clock.fixed_from(start: s.fixed_clock?, step: s.clock_step)?
     app @= state.open(s, business: business)?
     print(f"notes demo: a fresh database, its migrations applied: {app.migrated.join(", ")}")
-    print(f"the server: {app.router.routes.len()} routes, listening on loopback")
+    print(f"the server: {app.router.routes.len()} routes, listening on loopback, its operator's listener beside it")
     l @= net.listen(host: s.host, port: s.port)?
+    ops_l @= listener.listen_on(s.ops_listen)?
+    ops_port = ops_l.address.port
+    handed: (mailbox net.Listener) = mailbox()
+    handed.send(@ops_l)?
     control: (mailbox str) = mailbox()
-    driver = spawn(client.run, client.Driven(port: l.address.port, control: control))?
-    served = server.run(@app, l: l, control: control)
+    phases: (mailbox listener.Phase) = mailbox()
+    ops_control: (mailbox i64) = mailbox()
+    operator = spawn(listener.run, listener.Start(listeners: handed, phases: phases, control: ops_control, deadline_ms: 30_000))?
+    driver = spawn(client.run, client.Driven(port: l.address.port, ops_port: ops_port, control: control, orders: orders, heard: heard))?
+    served = server.run(@app, l: l, control: control, phases: phases)
     went = driver.wait()
     net.close_listener(@l)?
     state.close(@app)?
 
     match served
         .ok sv => print(
-            f"the server stopped, asked by the {sv.by}: {sv.requests} requests answered, {sv.sockets_told} WebSocket told 1001"
+            f"the server stopped, asked by the {sv.by}: {sv.requests} requests answered; {sv.sockets_told} WebSocket told 1001, {sv.sockets_answered} answered its close, {sv.sockets_cut} cut"
         )
         .err e => print(f"the server failed: {e.code}: {e.msg}")
 
-    stored(FOLDER + "/notes.db")?
-    logged(FOLDER + "/notes.log")?
-    fs.remove_all(FOLDER)?
-    print("the demo's folder removed")
+    # The site's stop was its own: the operator's listener answers on.
+    ops @= browse.browser(port: to_str(ops_port), language: "en")
+    asked_after = after_the_site(@ops)
+    ops_control.close()
+    ran = operator.wait()
+    print(f"the operator's listener stopped by its own mailbox: {ran.answered} requests answered")
+    asked_after?
+    return ok(went && !served.is_err() && ran.by_control)
 
-    if went && !served.is_err()
-        return ok(0)
-
-    return ok(1)
+# The operator's listener asked once the site has stopped: not ready, and
+# alive.
+#
+# - `ops`: a session whose base is the listener's.
+function after_the_site(@ops: http.Session) -> ()?
+    steps_ops.asked(@ops, path: "/readyz", label: "GET /readyz on the operator's listener, the site stopped")?
+    return steps_ops.asked(@ops, path: "/livez", label: "GET /livez on the operator's listener")
 
 # What the database holds once the server has stopped, read by a connection
 # of its own that only reads.

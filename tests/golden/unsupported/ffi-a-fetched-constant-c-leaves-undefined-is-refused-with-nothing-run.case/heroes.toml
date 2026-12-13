@@ -1,0 +1,5 @@
+# The package of task 2358's refused case, placed in `heroes.packages/`.
+
+[dependencies.pk]
+version = "1.0.0"
+sum = "sha256-d6cb4d152bd014261a249bf7dab452c3fc951cb164aa671e8196b62c05a6f206"

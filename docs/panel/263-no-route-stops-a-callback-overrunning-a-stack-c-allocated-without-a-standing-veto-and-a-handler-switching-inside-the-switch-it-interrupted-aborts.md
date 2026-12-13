@@ -339,6 +339,20 @@ preempted** (*"switched from the handler 0"*, every run), so its *"40 of 40"* is
 compiler-engineer read lie inside the program's own call of `swapcontext` or `setcontext`, none of which is on Linux's
 async-signal-safe list (the historian, § 8.2, verified for `signal-safety(7)`; POSIX 2008's own page unread).
 
+**Corrected 2026-12-11** (task 3018, by the author's answer *5a* of that day, with no sitting): *it refuses no
+correct program measured* counted the critic's mode 4 as a correct program. This sitting's blind reading found it
+ending at `gt_run`'s return in about one run in four on push 6's tree (`624d49c24`, at `-O0` 8 of 33 runs aborted:
+the task's count, not re-run here), its handlers leaving by `swapcontext` and two of them never resumed, the abort
+saying the handler *had not been seen to switch back or to end*. Spec § 13 (line 438 of `spec/heroes-spec.md` at
+`559637217`, its words quoted below entered at `ec8af32bf`, 2026-11-29, by `git log -S`, an ancestor of `624d49c24`
+and changed by no commit since) lets a handler of C's end only by returning or by a
+`longjmp`, `siglongjmp` or `_longjmp` back into the call its signal interrupted; one C leaves by a `swapcontext` has
+not ended, *"and so may a call of C's returning into the program on that thread before the handler ends, as it
+returns"* abort, saying so. **So mode 4 is no program § 13 promises**, its aborts are the stop § 13 names, and it is
+evidence neither for nor against R1: the sentence above holds of the correct programs measured, mode 4 not being one
+of them. Unrun, by the same answer: the rate per build on `de57f9129` and today's tree, the bisect between them, and
+runs keeping the output of step 199j's two sanitised stops.
+
 **R2, the sentence lands once its gap is repaired.** *"aborts ... saying so"* is a promise, and **on Linux arm64 at
 `-O0` one run of `gt.hero` mode 0 in ten ended `exit 135` (Bus error) with nothing said** (the critic, `linux2-runs.txt`,
 on `de57f9129`, which held 214a: whether it happens on today's `main` is unrun, and where the signal landed in that run
@@ -1961,3 +1975,20 @@ third amendment above records it in its own words (*the third amendment is ratif
 route (b'') adopted from push 8's green as § The condition read says. Written beneath on 2026-12-07 in the form
 `records/verdicts` reads, whose reader took neither that heading nor those words as an answer (defect 3185); nothing
 above it changes.
+
+### The author's word on the cost, a third time, 2026-12-11 at about 17:44
+
+Task 3004's count, as lane r-runtime of round 274 read it that day at `dbc306cc1` (instructions per callback
+between `wcost.hero`'s markers at `-O2`, lldb's count, three runs each, the instrument calibrated at three `nop`s
+reading 3 and ten calls of a four-instruction function reading 40): **Darwin arm64** 209.00 on `991f06a12`, 535.00
+on the round's tree, 528.00 with `hero_cb_give` made `always_inline`, **+319**; **Linux arm64** 220.00, 534.00,
+525.00, +305. Of Darwin's rise since push 6, 19 a callback are `-fstack-protector-strong`'s (defect 3188,
+`a340a9139`), the same tree built with that flag taken out reading 516.00. The coordinator's recommendation: widen
+the ceiling to +320, the excess over +310 being the stack protector's, bought by robustness (CLAUDE.md
+§ Precedence, rank 3 over rank 5). The author's answer, meant as: *5a, but I wonder whether a more binary number,
+such as 512, would be better*. So **a callback under route (b'') may take +320 instructions at `-O2`**, by the
+author's decision. The coordinator answered the question in the same exchange: a ceiling is the measured figure
+plus room, never a round figure (CLAUDE.md, CL-069), and +512 would let about 190 instructions a callback of growth
+pass unseen; read as a total, 512 is already below the 528 a callback runs. An answer of the author's choosing 512
+after that is written beneath. The lane's control counts were still running at the decision, and Linux x86-64 and
+Windows x86-64 stay unmeasured, owed by task 3004.

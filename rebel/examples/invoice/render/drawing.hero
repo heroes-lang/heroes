@@ -6,16 +6,22 @@
 # The standard fonts show WinAnsiEncoding's characters alone, and CLDR's
 # French writes a number's groups with a narrow no-break space, U+202F,
 # which they lack: every text is mapped first (`printable`), the spaces
-# Unicode has for numbers made the no-break space the fonts have, and a
-# character no mapping reaches fails the document `unsupported`, naming it,
+# Unicode has for numbers made the no-break space the fonts have. A text
+# that still holds a character the layout's font cannot show is drawn whole
+# in the configuration's font (`render/fallback`), at the same size, where
+# there is one; a table holding such a cell is drawn whole in it. A
+# character neither shows fails the document `unsupported`, naming it,
 # rather than being drawn as a wrong one. A document's information carries
 # its number, its company and its day, never the clock, so the same
 # document makes the same bytes.
 
 use <rebel>/bytes
 use <rebel>/image
+use <rebel>/numbers
 use <rebel>/pdf
 use <rebel>/qr
+use <rebel>/strings
+use <rebel>/unicode
 
 use render/sheet
 
@@ -48,6 +54,9 @@ record Assets
     # The document's information, `Title`, `Author`, `Subject`,
     # `CreationDate`, written as given.
     info: {str: str}
+    # The font a text the standard fonts cannot show is drawn in,
+    # `not_found` where the configuration names none.
+    fallback: pdf.Font?
 
 # The PDF `marks` draw.
 #
@@ -67,6 +76,7 @@ function draw(marks: [sheet.Mark], assets: Assets) -> [u8]?
         pdf.set_info(@doc, key: key, value: assets.info[key].default(""))
 
     font: pdf.Font @= .helvetica
+    size @= 12.0
     cursor @= 0.0
 
     for m in marks
@@ -76,14 +86,22 @@ function draw(marks: [sheet.Mark], assets: Assets) -> [u8]?
                 cursor @ p.size.height
             .font f =>
                 font @ f.font
+                size @ f.size
                 pdf.set_font(@doc, font: f.font, size: f.size)
             .color c =>
                 color: pdf.Color = .rgb(red: c.red, green: c.green, blue: c.blue)
                 pdf.set_fill_color(@doc, color: color)
                 pdf.set_stroke_color(@doc, color: color)
-            .text t => pdf.draw_text(@doc, x: t.x, y: at(t.y, cursor: cursor), text: printable(t.text, font: font)?, align: t.align)?
+            .text t =>
+                shown = chosen(t.text, font: font, fallback: assets.fallback)?
+                lent_font(@doc, shown: shown, size: size)
+                pdf.draw_text(@doc, x: t.x, y: at(t.y, cursor: cursor), text: shown.text, align: t.align)?
+                given_back(@doc, shown: shown, font: font, size: size)
             .para p =>
-                _ = pdf.draw_text_box(@doc, x: p.x, top: at(p.top, cursor: cursor), width: p.width, text: printable(p.text, font: font)?, align: p.align, line_height: p.line_height)?
+                shown = chosen(p.text, font: font, fallback: assets.fallback)?
+                lent_font(@doc, shown: shown, size: size)
+                _ = pdf.draw_text_box(@doc, x: p.x, top: at(p.top, cursor: cursor), width: p.width, text: shown.text, align: p.align, line_height: p.line_height)?
+                given_back(@doc, shown: shown, font: font, size: size)
             .rule r =>
                 y = at(r.y, cursor: cursor)
                 pdf.set_line_width(@doc, width: r.width)
@@ -108,19 +126,12 @@ function draw(marks: [sheet.Mark], assets: Assets) -> [u8]?
                         id = pdf.add_image(@doc, img: code_image(code)?)?
                         pdf.draw_image(@doc, id: id, x: q.x, y: at(q.y, cursor: cursor), width: q.size, height: q.size)
             .table t =>
-                rows: [[str]] @= []
+                drawn = table_cells(t.rows, fallback: assets.fallback)?
+                table @= pdf.table(t.widths, rows: drawn.rows)
 
-                for r in t.rows
-                    cells: [str] @= []
-
-                    # A table draws its cells in Helvetica and its header in
-                    # Helvetica bold, which show the same characters.
-                    for c in r
-                        cells @ cells.push(printable(c, font: .helvetica)?)
-
-                    rows @ rows.push(cells)
-
-                table @= pdf.table(t.widths, rows: rows)
+                if drawn.fell_back
+                    table.font @ drawn.font
+                    table.header_font @ drawn.font
 
                 for i in range(from: 0, to: t.aligns.len())
                     table.columns[i].align @ t.aligns[i]
@@ -163,6 +174,102 @@ function code_image(code: qr.Code) -> image.Image?
 
 ## Text the fonts can show
 
+# A text as it is drawn, and the font it is drawn in.
+record Shown
+    # The text, its number spaces mapped.
+    text: str
+    # The font.
+    font: pdf.Font
+    # Whether the font is the fallback, the layout's font not showing it.
+    fell_back: bool
+
+# The cells of a table as they are drawn, and the font they are drawn in.
+record Cells
+    # The rows, each cell's number spaces mapped.
+    rows: [[str]]
+    # The font of every cell, the header's included.
+    font: pdf.Font
+    # Whether it is the fallback, a cell holding a character Helvetica cannot
+    # show.
+    fell_back: bool
+
+# `s` as it is drawn: in `font` where that shows it, else in `fallback`
+# where there is one and it shows it.
+#
+# - `s`: the text.
+# - `font`: the font the layout draws it in.
+# - `fallback`: the configuration's font, `not_found` for none.
+#
+# Fails `unsupported` where neither shows a character, naming it, the
+# layout's font and the fallback.
+function chosen(s: str, font: pdf.Font, fallback: pdf.Font?) -> Shown?
+    match printable(s, font: font)
+        .ok text => return ok(Shown(text: text, font: font, fell_back: false))
+        .err first =>
+            match fallback
+                .err _ => return fail(
+                    code: first.code,
+                    msg: f"{first.msg}: the standard fonts show Latin-1's letters and the euro, and a TrueType font the configuration names (`font`) the rest"
+                )
+                .ok other =>
+                    match printable(s, font: other)
+                        .ok text => return ok(Shown(text: text, font: other, fell_back: true))
+                        .err e => return fail(
+                            code: e.code,
+                            msg: f"{e.msg}, nor in {pdf.base_font_of(font)}, the layout's font"
+                        )
+
+# The cells of `rows` as a table draws them: in Helvetica, the table's own
+# font, and its header in Helvetica bold, which show the same characters;
+# every cell in `fallback` where a cell holds one they cannot show.
+#
+# - `rows`: the rows, the header first.
+# - `fallback`: the configuration's font, `not_found` for none.
+#
+# Fails `unsupported` as `chosen` fails, naming the first cell neither shows.
+function table_cells(rows: [[str]], fallback: pdf.Font?) -> Cells?
+    font: pdf.Font @= .helvetica
+    fell_back @= false
+
+    for r in rows
+        for c in r
+            shown = chosen(c, font: .helvetica, fallback: fallback)?
+
+            if shown.fell_back
+                font @ shown.font
+                fell_back @ true
+
+    out: [[str]] @= []
+
+    for r in rows
+        cells: [str] @= []
+
+        for c in r
+            cells @ cells.push(printable(c, font: font)?)
+
+        out @ out.push(cells)
+
+    return ok(Cells(rows: out, font: font, fell_back: fell_back))
+
+# Sets the fallback font, at the layout's size, where `shown` is drawn in it.
+#
+# - `doc`: the document.
+# - `shown`: the text and its font.
+# - `size`: the layout's size.
+function lent_font(@doc: pdf.Document, shown: Shown, size: f64)
+    if shown.fell_back
+        pdf.set_font(@doc, font: shown.font, size: size)
+
+# Sets the layout's font back where `shown` was drawn in the fallback.
+#
+# - `doc`: the document.
+# - `shown`: the text and its font.
+# - `font`: the layout's font.
+# - `size`: its size.
+function given_back(@doc: pdf.Document, shown: Shown, font: pdf.Font, size: f64)
+    if shown.fell_back
+        pdf.set_font(@doc, font: font, size: size)
+
 # `s` with every space Unicode writes inside a number made the no-break
 # space, which WinAnsiEncoding holds, and the minus sign made a hyphen.
 #
@@ -192,10 +299,19 @@ function printable(s: str, font: pdf.Font) -> str?
         if !pdf.has_glyphs(font, text: c)
             return fail(
                 code: UNSUPPORTED,
-                msg: f"\"{c}\" (U+{bytes.format_hex(bytes.from_text(c))} in UTF-8) has no glyph in {pdf.base_font_of(font)}: the standard fonts show Latin-1's letters and the euro"
+                msg: f"\"{c}\" ({code_point_of(c)}) has no glyph in {pdf.base_font_of(font)}"
             )
 
     return ok(text)
+
+# The code point of the character `c` as Unicode writes it: `U+`, then its
+# hexadecimal digits in upper case, at least four, `U+0141` for `Ł` and
+# `U+1F600` for a code point past four digits.
+#
+# - `c`: one character.
+function code_point_of(c: str) -> str
+    digits = strings.to_upper_ascii(numbers.format_int(n: unicode.code_point(c), base: 16))
+    return "U+" + strings.pad_zeros(digits, width: 4)
 
 # Whether `c` is one of the spaces CLDR writes between a number's groups or
 # beside a currency: U+202F (narrow no-break), U+2007 (figure), U+2009
@@ -215,18 +331,31 @@ test "printable: French grouping made a no-break space, a minus made a hyphen"
     assert printable(minus + "5", font: .helvetica).must() == "-5"
     assert printable("Città, Müller, Œuvre", font: .times_roman).must() == "Città, Müller, Œuvre"
 
-test "printable: a letter of no Latin font is refused by name"
+test "printable: a letter of no Latin font is refused by name and by its code point"
     match printable("Łódź", font: .helvetica)
         .ok _  => assert false
-        .err e => assert e.code == UNSUPPORTED && e.msg == "\"Ł\" (U+c581 in UTF-8) has no glyph in Helvetica: the standard fonts show Latin-1's letters and the euro"
+        .err e => assert e.code == UNSUPPORTED && e.msg == "\"Ł\" (U+0141) has no glyph in Helvetica"
+
+    match printable("Αθήνα", font: .helvetica)
+        .ok _  => assert false
+        .err e => assert e.msg == "\"Α\" (U+0391) has no glyph in Helvetica"
+
+test "code_point_of: four digits at least, in upper case"
+    assert code_point_of("A") == "U+0041"
+    assert code_point_of("Ł") == "U+0141"
+    assert code_point_of("ή") == "U+03AE"
+    assert code_point_of(bytes.to_text([0xf0, 0x9f, 0x98, 0x80]).must()) == "U+1F600"
 
 test "draw: a page of every mark, its text read back"
     marks = sheet.parse_sheet(
         "page\ta4\nfont\tHelvetica-Bold\t12\ntext\t56\t800\tleft\tHello\ntable\t56\t700\t100\t100,60\tlr\nrow\tItem\tPrice\nrow\tTea\t3,50\nend\nfont\tHelvetica\t9\ntext\t56\t@-20\tleft\tbelow the table\nrule\t56\t@-24\t200\t0.5\nbox\t1\t1\t2\t2\nlogo\t1\t1\t10\nqr\t400\t100\t90"
     ).must()
     code = qr.make(text: "x", level: .medium).must()
-    data = draw(marks, assets: Assets(logo: [], code: ok(code), info: {"Title": "T"})).must()
+    data = draw(
+        marks,
+        assets: Assets(logo: [], code: ok(code), info: {"Title": "T"}, fallback: fail(code: "not_found", msg: "none"))
+    ).must()
     f = pdf.decode(data, password: "", limits: pdf.default_limits()).must()
     assert pdf.text_of(f, page: pdf.pages_of(f)[0]).must() == "Hello\nItem Price\nTea 3,50\nbelow the table"
     assert pdf.info_of(f)["Title"].must() == "T"
-    assert draw(marks, assets: Assets(logo: [], code: ok(code), info: {})).must() == draw(marks, assets: Assets(logo: [], code: ok(code), info: {})).must()
+    assert draw(marks, assets: Assets(logo: [], code: ok(code), info: {}, fallback: fail(code: "not_found", msg: "none"))).must() == draw(marks, assets: Assets(logo: [], code: ok(code), info: {}, fallback: fail(code: "not_found", msg: "none"))).must()

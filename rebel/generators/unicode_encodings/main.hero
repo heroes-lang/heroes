@@ -18,7 +18,10 @@
 # The Encoding Standard is © WHATWG (Apple, Google, Mozilla, Microsoft), under
 # the Creative Commons Attribution 4.0 International License
 # (https://creativecommons.org/licenses/by/4.0/), which lets these files be
-# copied with that notice.
+# copied with that notice; the portions of it in source code, as the tables
+# this program writes, are under the BSD 3-Clause License instead, as the
+# standard's section Intellectual property rights says, and each table
+# carries both at its head (`tablekit.whatwg_notice`, defect 3275).
 #
 # Run from the repository's root:
 #

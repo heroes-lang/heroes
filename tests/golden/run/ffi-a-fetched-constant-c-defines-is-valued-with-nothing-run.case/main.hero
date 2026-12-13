@@ -1,0 +1,17 @@
+# Task 2358, panel 271's R3 (ratified, decision 3247),
+# 2026-12-11, lane l-271.
+#
+# A fetched package's constants C defines, each refused by the reading of
+# defect 2351 because only a run could value it there: a float, a record, a
+# value read through an enumerator or an object, and a float converted to an
+# integer. Now each is judged by clang's front end with nothing of the
+# package run, its integers as enumerators, its floats converted to an
+# integer by that integer's range, exact at each width (`-0x1p63` is
+# `INT64_MIN`), its floats as static initialisers, and C computes each where
+# the program reads it. The header's constructor ran once, at the program's
+# own start, and no build ran it.
+use <pk>/pk
+
+function main()
+    pk.report()
+    print(pk.witnessed())

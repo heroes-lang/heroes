@@ -4,7 +4,7 @@
 # parse stage: `if n >` over a deeper line is joined by the lexer, and the
 # normal arm refuses the join (`continuation_outside_brackets`, a thesis rule);
 # the control arm reads the parse as a language without that rule does
-# (`selfhost/parse.hero`'s `control`), so it tells the joined head's missing
+# (`compiler/parse.hero`'s `control`), so it tells the joined head's missing
 # body, where until defects 130 and 131 it told nothing at all.
 
 function main()

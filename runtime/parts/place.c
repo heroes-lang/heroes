@@ -131,17 +131,25 @@ static bool hero_place_same(const HeroPlace *a, const HeroPlace *b) {
  * taken before it as the list holds; so the pass ends holding exactly those,
  * each with its earliest order, whatever order the table is walked in. An
  * entry an old entry point gave no place is the second pass's to count. */
-static void hero_places_see(HeroPlaces *t, const HeroPlace *where, uint64_t order) {
+/* Two tallies are one line where their places are one site and their calls
+ * into a package are one site or both absent (panel 271's R2). */
+static bool hero_places_one(const HeroPlaceTally *k, const HeroPlace *where, const HeroPlace *entered) {
+    if (!hero_place_same(&k->where, where)) return false;
+    if (k->entered == NULL || entered == NULL) return k->entered == entered;
+    return k->entered == entered || hero_place_same(k->entered, entered);
+}
+
+static void hero_places_see(HeroPlaces *t, const HeroPlace *where, const HeroPlace *entered, uint64_t order) {
     if (where->path == NULL) return;
     size_t latest = 0;
     for (size_t k = 0; k < t->used; k++) {
-        if (hero_place_same(&t->shown[k].where, where)) {
+        if (hero_places_one(&t->shown[k], where, entered)) {
             if (order < t->shown[k].first) t->shown[k].first = order;
             return;
         }
         if (t->shown[k].first > t->shown[latest].first) latest = k;
     }
-    HeroPlaceTally fresh = {*where, order, 0};
+    HeroPlaceTally fresh = {*where, entered, order, 0};
     if (t->used < HERO_PLACES_SHOWN) {
         t->shown[t->used++] = fresh;
     } else if (order < t->shown[latest].first) {
@@ -151,14 +159,14 @@ static void hero_places_see(HeroPlaces *t, const HeroPlace *where, uint64_t orde
 
 /* The second pass: how many entries each kept place holds, how many the table
  * holds, and how many of those name no place. */
-static void hero_places_count(HeroPlaces *t, const HeroPlace *where) {
+static void hero_places_count(HeroPlaces *t, const HeroPlace *where, const HeroPlace *entered) {
     t->seen++;
     if (where->path == NULL) {
         t->unplaced++;
         return;
     }
     for (size_t k = 0; k < t->used; k++) {
-        if (hero_place_same(&t->shown[k].where, where)) {
+        if (hero_places_one(&t->shown[k], where, entered)) {
             t->shown[k].count++;
             return;
         }
@@ -190,6 +198,15 @@ static void hero_places_write(HeroPlaces *t, size_t total) {
         HERO_REPORT_OWN(&r, " taken at ");
         hero_report_where(&r, w->path, w->name, w->line, w->column);
         HERO_REPORT_OWN(&r, "\n");
+        /* The program's call that led there, where one into a package stood
+         * open (panel 271's R2): the line inside the package says what took
+         * it, this one which line of the program asked. */
+        const HeroPlace *e = t->shown[k].entered;
+        if (e != NULL && e->path != NULL) {
+            HERO_REPORT_OWN(&r, "    called from ");
+            hero_report_where(&r, e->path, e->name, e->line, e->column);
+            HERO_REPORT_OWN(&r, "\n");
+        }
         listed += t->shown[k].count;
     }
     size_t elsewhere = t->seen - t->unplaced - listed;

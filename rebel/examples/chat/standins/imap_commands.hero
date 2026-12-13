@@ -1,0 +1,271 @@
+# The IMAP stand-in's commands outside a mailbox (RFC 9051, section 6):
+# CAPABILITY, NOOP and LOGOUT in every state, LOGIN before a login, ENABLE,
+# SELECT and APPEND after one; a command with a mailbox selected goes to
+# `imap_uid`. Each refuses what the RFC refuses: a command in the wrong state
+# or out of its grammar `BAD`, a wrong password `NO [AUTHENTICATIONFAILED]`,
+# a mailbox that does not exist `NO [NONEXISTENT]` to SELECT and
+# `NO [TRYCREATE]` to APPEND, which never makes it (section 6.3.12).
+
+use <rebel>/bytes
+use <rebel>/poll
+use <rebel>/strings
+
+use standins/imap_boxes
+use standins/imap_frames
+use standins/imap_peers
+use standins/imap_uid
+use standins/imap_words
+
+## Commands
+
+# Acts on the command `c` of peer `i`.
+#
+# - `s`: the server.
+# - `set`: the poll set.
+# - `i`: the peer's index.
+# - `c`: the command.
+function on_command(@s: imap_peers.Server, set: poll.Set, i: i64, c: imap_words.Command)
+    if c.name == "CAPABILITY" || c.name == "NOOP" || c.name == "LOGOUT"
+        if c.args.len() > 0
+            imap_peers.bad(@s, i: i, tag: c.tag, why: f"{c.name} takes no argument")
+            return
+
+        if c.name == "CAPABILITY"
+            _ = imap_peers.say(s.peers[i], text: f"* CAPABILITY {imap_peers.CAPABILITIES}\r\n")
+        else if c.name == "LOGOUT"
+            _ = imap_peers.say(s.peers[i], text: "* BYE the chat's IMAP stand-in logs you out\r\n")
+
+        _ = imap_peers.say(s.peers[i], text: f"{c.tag} OK {c.name} completed\r\n")
+
+        if c.name == "LOGOUT"
+            imap_peers.drop_peer(@s, set: set, i: i)
+
+        return
+
+    state = s.peers[i].state
+
+    if state == imap_peers.NOT_AUTHENTICATED
+        if c.name == "LOGIN"
+            on_login(@s, i: i, c: c)
+        else
+            imap_peers.bad(@s, i: i, tag: c.tag, why: f"{c.name} is not taken before a login")
+
+        return
+
+    match c.name
+        "LOGIN"  => imap_peers.bad(@s, i: i, tag: c.tag, why: "LOGIN is taken only before a login")
+        "ENABLE" => on_enable(@s, i: i, c: c)
+        "SELECT" => on_select(@s, i: i, c: c)
+        "APPEND" => on_append(@s, i: i, c: c)
+        "UID" =>
+            if state != imap_peers.SELECTED
+                imap_peers.bad(@s, i: i, tag: c.tag, why: "UID is taken only with a mailbox selected")
+            else
+                imap_uid.on_uid(@s, i: i, c: c)
+        _ => imap_peers.bad(@s, i: i, tag: c.tag, why: f"{c.name} is no command this stand-in serves")
+
+# LOGIN with a user's name and a password, two astrings.
+function on_login(@s: imap_peers.Server, i: i64, c: imap_words.Command)
+    if c.args.len() != 2
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "LOGIN takes a user's name and a password")
+        return
+
+    user = imap_words.astring_of(c.args[0])
+    password = imap_words.astring_of(c.args[1])
+
+    if user.is_err() || password.is_err()
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "LOGIN takes a user's name and a password, each an astring")
+        return
+
+    if user.must() != s.account.user || password.must() != s.account.password
+        imap_peers.no(@s, i: i, tag: c.tag, text: "[AUTHENTICATIONFAILED] Authentication failed")
+        return
+
+    s.peers[i].state @ imap_peers.AUTHENTICATED
+    _ = imap_peers.say(s.peers[i], text: f"{c.tag} OK [CAPABILITY {imap_peers.CAPABILITIES}] LOGIN completed\r\n")
+
+# ENABLE, taken before any mailbox is selected (RFC 9051, section 6.3.1):
+# IMAP4rev2 enabled the first time it is named, every other name passed
+# over.
+function on_enable(@s: imap_peers.Server, i: i64, c: imap_words.Command)
+    if s.peers[i].state == imap_peers.SELECTED
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "ENABLE is taken only before a mailbox is selected")
+        return
+
+    if c.args.len() == 0
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "ENABLE names at least one capability")
+        return
+
+    named @= false
+
+    for t in c.args
+        match t
+            .word w =>
+                if !imap_frames.is_atom(w.text)
+                    imap_peers.bad(@s, i: i, tag: c.tag, why: f"\"{w.text}\" is no capability's name")
+                    return
+
+                if strings.to_upper_ascii(w.text) == "IMAP4REV2"
+                    named @ true
+            .string _ | .open | .close =>
+                imap_peers.bad(@s, i: i, tag: c.tag, why: "ENABLE names capabilities, each an atom")
+                return
+
+    if named && !s.peers[i].enabled
+        s.peers[i].enabled @ true
+        _ = imap_peers.say(s.peers[i], text: "* ENABLED IMAP4rev2\r\n")
+    else
+        _ = imap_peers.say(s.peers[i], text: "* ENABLED\r\n")
+
+    _ = imap_peers.say(s.peers[i], text: f"{c.tag} OK ENABLE completed\r\n")
+
+# SELECT of one mailbox: its counts, its UIDs and its flags, then
+# READ-WRITE; one that does not exist leaves no mailbox selected.
+function on_select(@s: imap_peers.Server, i: i64, c: imap_words.Command)
+    if c.args.len() != 1
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "SELECT takes one mailbox")
+        return
+
+    name = match imap_words.astring_of(c.args[0])
+        .ok n => n
+        .err e =>
+            imap_peers.bad(@s, i: i, tag: c.tag, why: e.msg)
+            return
+
+    s.peers[i].state @ imap_peers.AUTHENTICATED
+    s.peers[i].selected @ -1
+    at = imap_boxes.box_of(s.account, name: name)
+
+    if at < 0
+        imap_peers.no(@s, i: i, tag: c.tag, text: f"[NONEXISTENT] there is no mailbox {name}")
+        return
+
+    b = s.account.boxes[at]
+    flags = imap_boxes.flag_list(imap_boxes.system_flags())
+    permanent = imap_boxes.flag_list(imap_boxes.system_flags().push("\\*"))
+    lines = [
+        f"* {b.mails.len()} EXISTS"
+        f"* OK [UIDVALIDITY {b.uid_validity}] UIDs valid"
+        f"* OK [UIDNEXT {b.uid_next}] Predicted next UID"
+        f"* FLAGS {flags}"
+        f"* OK [PERMANENTFLAGS {permanent}] Limited"
+        f"* LIST () \"/\" {b.name}"
+        f"{c.tag} OK [READ-WRITE] SELECT completed"
+    ]
+    _ = imap_peers.say(s.peers[i], text: lines.join("\r\n") + "\r\n")
+    s.peers[i].state @ imap_peers.SELECTED
+    s.peers[i].selected @ at
+
+# APPEND of a message to a mailbox, with flags and a date where given: a
+# mailbox that does not exist is refused TRYCREATE and never made.
+function on_append(@s: imap_peers.Server, i: i64, c: imap_words.Command)
+    if c.args.len() < 2
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "APPEND takes a mailbox and a message")
+        return
+
+    name = match imap_words.astring_of(c.args[0])
+        .ok n => n
+        .err e =>
+            imap_peers.bad(@s, i: i, tag: c.tag, why: e.msg)
+            return
+
+    flags: [str] @= []
+    at @= 1
+
+    if c.args[at] == .open
+        at @ at + 1
+
+        while at < c.args.len() && c.args[at] != .close
+            match c.args[at]
+                .word w =>
+                    if !imap_boxes.is_settable(w.text)
+                        imap_peers.bad(@s, i: i, tag: c.tag, why: f"{w.text} is no flag a client may set")
+                        return
+                    flags @ flags.push(w.text)
+                .string _ | .open | .close =>
+                    imap_peers.bad(@s, i: i, tag: c.tag, why: "a flag list holds flags")
+                    return
+
+            at @ at + 1
+
+        at @ at + 1
+
+    if at < c.args.len() - 1
+        match c.args[at]
+            .string d =>
+                if d.literal || !is_date_time(d.data)
+                    imap_peers.bad(
+                        @s,
+                        i: i,
+                        tag: c.tag,
+                        why: "APPEND's date is quoted, as \"17-Jul-1996 02:44:25 -0700\""
+                    )
+                    return
+            .word _ | .open | .close =>
+                imap_peers.bad(@s, i: i, tag: c.tag, why: "APPEND's date is a quoted string")
+                return
+
+        at @ at + 1
+
+    if at != c.args.len() - 1
+        imap_peers.bad(@s, i: i, tag: c.tag, why: "APPEND ends with the message, one literal")
+        return
+
+    message = match c.args[at]
+        .string d =>
+            if !d.literal
+                imap_peers.bad(@s, i: i, tag: c.tag, why: "APPEND's message is a literal, never a quoted string")
+                return
+            d
+        .word _ | .open | .close =>
+            imap_peers.bad(@s, i: i, tag: c.tag, why: "APPEND's message is a literal")
+            return
+
+    box = imap_boxes.box_of(s.account, name: name)
+
+    if box < 0
+        imap_peers.no(@s, i: i, tag: c.tag, text: f"[TRYCREATE] there is no mailbox {name}")
+        return
+
+    if message.literal8
+        imap_peers.no(@s, i: i, tag: c.tag, text: "this stand-in keeps no message holding a NUL byte")
+        return
+
+    uid = imap_boxes.append(@s.account, i: box, data: message.data, flags: flags)
+    s.filed @ s.filed + 1
+
+    if s.peers[i].selected == box
+        _ = imap_peers.say(s.peers[i], text: f"* {s.account.boxes[box].mails.len()} EXISTS\r\n")
+
+    _ = imap_peers.say(
+        s.peers[i],
+        text: f"{c.tag} OK [APPENDUID {s.account.boxes[box].uid_validity} {uid}] APPEND completed\r\n"
+    )
+
+# Whether `data` is IMAP's date-time without its quotes: `dd-Mon-yyyy
+# hh:mm:ss +zzzz`, the day's first digit a space where it has one.
+#
+# - `data`: the quoted string's bytes.
+function is_date_time(data: [u8]) -> bool
+    if data.len() != 26
+        return false
+
+    text = match bytes.to_text(data)
+        .ok t  => t
+        .err _ => return false
+
+    month = text.slice(from: 3, to: 6)
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    digits = [1, 7, 8, 9, 10, 12, 13, 15, 16, 18, 19, 22, 23, 24, 25]
+
+    for k in digits
+        if data[k] < '0' || data[k] > '9'
+            return false
+
+    return imap_boxes.has_text(months, text: month) && (data[0] == ' ' || data[0] >= '0' && data[0] <= '3') && data[2] == '-' && data[6] == '-' && data[11] == ' ' && data[14] == ':' && data[17] == ':' && data[20] == ' ' && (data[21] == '+' || data[21] == '-')
+
+test "is_date_time: RFC 9051's form, a day of one digit, and a month of none"
+    assert is_date_time(bytes.from_text("17-Jul-1996 02:44:25 -0700"))
+    assert is_date_time(bytes.from_text(" 7-Jul-1996 02:44:25 +0000"))
+    assert !is_date_time(bytes.from_text("17-Jux-1996 02:44:25 -0700"))
+    assert !is_date_time(bytes.from_text("17-Jul-1996"))

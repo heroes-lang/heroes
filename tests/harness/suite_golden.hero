@@ -498,7 +498,15 @@ function case_ran(@root: str, scratch: str, compiler: str, item: cases.Case, wor
 
     if root.len() == 0
         root @ case_setting.repository_root(scratch)?
-    return case_setting.ran(scratch: scratch, program: compiler, words: words, dir: dir, s: setting, root: root)
+    return case_setting.ran(
+        scratch: scratch,
+        program: compiler,
+        words: words,
+        dir: dir,
+        s: setting,
+        root: root,
+        given: []
+    )
 
 # One case of a form that may skip for a missing library, `unsupported/`.
 #

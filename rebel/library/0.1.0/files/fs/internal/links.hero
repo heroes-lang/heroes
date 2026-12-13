@@ -77,56 +77,73 @@ function absolute(at: str) -> str?
 
 test "target_of: a relative target, an absolute one, a long one, no link, and nothing there"
     dir = fixture.folder("target")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    wrote = write_file(path: dir + "/f", text: "x")
     long = repeat("t", 300)
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    relative = target_of(dir + "/l")
 
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert target_of(dir + "/l").must() == "f"
+    # An absolute target as the system writes one: Windows keeps a
+    # link's target with its own separator, `\`.
+    rooted: str @= "/a/b"
 
-        # An absolute target as the system writes one: Windows keeps a
-        # link's target with its own separator, `\`.
-        rooted: str @= "/a/b"
+    if os.system() == .windows
+        rooted @ "\\a\\b"
 
-        if os.system() == .windows
-            rooted @ "\\a\\b"
+    has_rooted = fixture.linked(target: rooted, name: dir + "/abs")
+    rooted_target = target_of(dir + "/abs")
+    has_long = fixture.linked(target: long + "é", name: dir + "/long")
+    long_target = target_of(dir + "/long")
+    no_link = target_of(dir + "/f")
+    nothing_there = target_of(dir + "/none")
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
 
-        assert fixture.linked(target: rooted, name: dir + "/abs")
-        assert target_of(dir + "/abs").must() == rooted
-        assert fixture.linked(target: long + "é", name: dir + "/long")
-        assert target_of(dir + "/long").must() == long + "é"
+    if has_link
+        assert relative.must() == "f"
+        assert has_rooted
+        assert rooted_target.must() == rooted
+        assert has_long
+        assert long_target.must() == long + "é"
 
-    match target_of(dir + "/f")
+    match no_link
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
 
-    match target_of(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
 
-    assert fixture.cleared(dir)
-
 test "resolved: a relative path made absolute, a chain of links, `..` after a link, and a link to nothing"
     dir = fixture.folder("resolved")
-    assert hero_disk.make_folder(dir + "/real", permission: 0o755) == 0
-    assert !write_file(path: dir + "/real/f", text: "x").is_err()
-    whole = resolved(at: dir + "/real/f", asked: "a").must()
+    made_real = hero_disk.make_folder(dir + "/real", permission: 0o755)
+    wrote = write_file(path: dir + "/real/f", text: "x")
+    real_f = resolved(at: dir + "/real/f", asked: "a")
+    through_dots = resolved(at: dir + "/real/../real/f", asked: "a")
+    has_link = fixture.linked(target: "real", name: dir + "/one")
+    chained = fixture.linked(target: "one", name: dir + "/two")
+    through_chain = resolved(at: dir + "/two/f", asked: "a")
+    dangling = fixture.linked(target: "nothing", name: dir + "/dangling")
+    to_nothing = resolved(at: dir + "/dangling", asked: "a")
+    nothing_there = resolved(at: dir + "/none", asked: "resolving")
+    assert fixture.cleared(dir)
+    assert made_real == 0
+    assert !wrote.is_err()
+    whole = real_f.must()
     assert path.is_abs(whole) && path.has_tail(path: whole, tail: "real/f")
-    assert resolved(at: dir + "/real/../real/f", asked: "a").must() == whole
+    assert through_dots.must() == whole
 
-    if fixture.linked(target: "real", name: dir + "/one")
-        assert fixture.linked(target: "one", name: dir + "/two")
-        assert resolved(at: dir + "/two/f", asked: "a").must() == whole
-        assert fixture.linked(target: "nothing", name: dir + "/dangling")
+    if has_link
+        assert chained
+        assert through_chain.must() == whole
+        assert dangling
 
-        match resolved(at: dir + "/dangling", asked: "a")
+        match to_nothing
             .ok _  => assert false
             .err e => assert e.code == codes.FILE_NOT_FOUND
 
-    match resolved(at: dir + "/none", asked: "resolving")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "resolving: nothing is there"
-
-    assert fixture.cleared(dir)
 
 test "absolute: relative, empty, `..` taken by the text, and absolute only cleaned"
     here = os.working_dir().must()

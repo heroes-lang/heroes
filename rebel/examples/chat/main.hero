@@ -5,18 +5,20 @@
 # that turn into emoji by their Unicode names, and edit their lines and their
 # last message by grapheme clusters, so a flag or a family is one step. A room
 # may be mirrored to an MQTT topic or a NATS subject, both ways, so devices
-# and services talk in it.
+# and services talk in it, or to an IMAP mailbox, whose new mail it reads.
 #
 # Run for real:
 #
 #     chat serve --listen 127.0.0.1:8080 --db chat.db \
 #         --mirror iot=mqtt:chat/rooms/iot --mqtt mqtt://127.0.0.1:1883 \
-#         --mirror ops=nats:chat.rooms.ops --nats nats://127.0.0.1:4222
+#         --mirror ops=nats:chat.rooms.ops --nats nats://127.0.0.1:4222 \
+#         --mirror support=imap:INBOX --imap imaps://support@mail.example.org
 #     chat client http://127.0.0.1:8080 --user alice --register --lang en-US
 #
 # The server's token secret is `CHAT_SECRET` (32 bytes or more); without it a
-# random one is made, and tokens end with the server. `chat demo` plays a
-# whole session on this machine, the brokers replaced by stand-ins the
+# random one is made, and tokens end with the server. The mail account's
+# password is `CHAT_IMAP_PASSWORD`. `chat demo` plays a whole session on
+# this machine, the brokers and the mail server replaced by stand-ins the
 # program carries, and prints its transcript.
 #
 # The Rebel packages it uses, and for what:
@@ -30,6 +32,10 @@
 #   history; `uuid`: messages' version 7 identifiers.
 # - `mqtt` and `nats`: the bridge's clients, and the stand-ins' packets;
 #   `json`: every frame and payload.
+# - `mail/imap`: the mail desk's client, which reads a mirrored mailbox's new
+#   mail and marks it read, and the demo's mail desk, which files mail; `mail`:
+#   a mail composed, and read back into its subject, sender and first
+#   paragraph.
 # - `tui` and `term`: the terminal client's screen and keys;
 #   `unicode/segment`: the line editor's grapheme and word boundaries and the
 #   text's width; `unicode/names`: shortcodes resolved by character names.
@@ -58,27 +64,74 @@ function declaration() -> flags.Command
     serving_command @= flags.command(name: "serve", about: "Serve chat over HTTP and WebSocket until Ctrl-C.")
     flags.add(
         @serving_command,
-        flags.with_default(flags.option(long: "listen", short: "l", value_name: "HOST:PORT", help: "where to listen"), value: "127.0.0.1:8080")
+        flags.with_default(
+            flags.option(long: "listen", short: "l", value_name: "HOST:PORT", help: "where to listen"),
+            value: "127.0.0.1:8080"
+        )
     )
     flags.add(
         @serving_command,
-        flags.with_default(flags.option(long: "db", short: "d", value_name: "FILE", help: "the SQLite file of the history"), value: "chat.db")
+        flags.with_default(
+            flags.option(long: "db", short: "d", value_name: "FILE", help: "the SQLite file of the history"),
+            value: "chat.db"
+        )
     )
     flags.add(
         @serving_command,
-        flags.option(long: "mirror", short: "m", value_name: "ROOM=mqtt:TOPIC|ROOM=nats:SUBJECT", help: "mirror a room to a broker; may repeat")
+        flags.option(
+            long: "mirror",
+            short: "m",
+            value_name: "ROOM=mqtt:TOPIC|ROOM=nats:SUBJECT|ROOM=imap:MAILBOX",
+            help: "mirror a room to a broker or a mailbox; may repeat"
+        )
     )
     flags.add(
         @serving_command,
-        flags.with_default(flags.option(long: "mqtt", short: "", value_name: "URL", help: "the MQTT server of the mirrors"), value: "mqtt://127.0.0.1:1883")
+        flags.with_default(
+            flags.option(long: "mqtt", short: "", value_name: "URL", help: "the MQTT server of the mirrors"),
+            value: "mqtt://127.0.0.1:1883"
+        )
     )
     flags.add(
         @serving_command,
-        flags.with_default(flags.option(long: "nats", short: "", value_name: "URL", help: "the NATS server of the mirrors"), value: "nats://127.0.0.1:4222")
+        flags.with_default(
+            flags.option(long: "nats", short: "", value_name: "URL", help: "the NATS server of the mirrors"),
+            value: "nats://127.0.0.1:4222"
+        )
     )
     flags.add(
         @serving_command,
-        flags.with_kind(flags.with_default(flags.option(long: "token-hours", short: "", value_name: "HOURS", help: "how long a token lives"), value: "24"), kind: .integer)
+        flags.option(
+            long: "imap",
+            short: "",
+            value_name: "URL",
+            help: "the IMAP account of the mirrored mailboxes, imaps://user@host"
+        )
+    )
+    flags.add(
+        @serving_command,
+        flags.with_kind(
+            flags.with_default(
+                flags.option(
+                    long: "mail-seconds",
+                    short: "",
+                    value_name: "SECONDS",
+                    help: "how often the mirrored mailboxes are read"
+                ),
+                value: to_str(settings.MAIL_SECONDS)
+            ),
+            kind: .integer
+        )
+    )
+    flags.add(
+        @serving_command,
+        flags.with_kind(
+            flags.with_default(
+                flags.option(long: "token-hours", short: "", value_name: "HOURS", help: "how long a token lives"),
+                value: "24"
+            ),
+            kind: .integer
+        )
     )
     flags.add_command(c: @root, sub: serving_command)
 
@@ -91,7 +144,12 @@ function declaration() -> flags.Command
     flags.add(@client_command, flags.flag(long: "register", short: "r", help: "make the account first"))
     flags.add(
         @client_command,
-        flags.option(long: "lang", short: "", value_name: "TAG", help: "your language, en-US or it-IT; the environment's by default")
+        flags.option(
+            long: "lang",
+            short: "",
+            value_name: "TAG",
+            help: "your language, en-US or it-IT; the environment's by default"
+        )
     )
     flags.add_command(c: @root, sub: client_command)
 
@@ -160,6 +218,9 @@ function serve(f: flags.Found) -> ()?
     s.token_hours @ flags.int_of(f, name: "token-hours")?
     s.mqtt_url @ flags.value_of(f, name: "mqtt")?
     s.nats_url @ flags.value_of(f, name: "nats")?
+    s.imap_url @ flags.value_of(f, name: "imap").default("")
+    s.imap_password @ os.env("CHAT_IMAP_PASSWORD").default("")
+    s.mail_seconds @ flags.int_of(f, name: "mail-seconds")?
 
     for m in flags.values_of(f, name: "mirror")
         mirrors @= s.mirrors
@@ -186,5 +247,10 @@ function client(f: flags.Found) -> ()?
         "en"
 
     return terminal.run(
-        terminal.Asked(target: flags.value_of(f, name: "url")?, user: flags.value_of(f, name: "user")?, register: flags.is_on(f, name: "register"), language: language)
+        terminal.Asked(
+            target: flags.value_of(f, name: "url")?,
+            user: flags.value_of(f, name: "user")?,
+            register: flags.is_on(f, name: "register"),
+            language: language
+        )
     )

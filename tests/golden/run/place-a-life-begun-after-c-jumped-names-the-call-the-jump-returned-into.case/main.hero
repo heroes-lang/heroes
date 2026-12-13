@@ -1,0 +1,14 @@
+# Panel 271's R2 (route (T), decision 3247): a C jump over a call into a
+# package skips the code that puts the program's call back, so the place the
+# runtime holds would name a call the jump abandoned. The jump lands inside a
+# call of a C library's group, and every such call of a program C can jump in
+# puts the place back as it returns (`compiler/emit/unwind_scope.hero`), so the
+# life `slot.guarded` begins after the jump names `main`'s call, never
+# `body`'s, which the jump left.
+use <slots>/slot
+
+function body(n: i64) -> i64
+    return slot.jumped(n: n)
+
+function main()
+    print(slot.guarded(body: body, x: 5))

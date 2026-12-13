@@ -10,9 +10,11 @@
 # the digest it had then. A retention policy forgets the middle snapshot,
 # a prune removes what only it reached, a check reads every chunk, and the
 # newest snapshot is exported as a tar archive, read back and compared.
-# The repository is then copied to an S3 stand-in and restored from it
-# (`demo/offsite`). Last, one byte of a pack is changed and the check
-# names the chunk it broke.
+# The repository is then copied to an SFTP stand-in, one file given an
+# extended attribute and an access list, the folder backed up there and
+# restored from there with both (`demo/remote`); then copied to an S3
+# stand-in and restored from it (`demo/offsite`). Last, one byte of a pack
+# is changed and the check names the chunk it broke.
 #
 # Determinism: the master key, the salt, the repository's name and the
 # chunker's seed are drawn from fixed texts here instead of the system's
@@ -37,6 +39,7 @@ use demo/compare
 use demo/fixture
 use demo/offsite
 use demo/proofs
+use demo/remote
 use engine/archiver
 use engine/checker
 use engine/pruner
@@ -160,7 +163,14 @@ function setup() -> making.Setup
         material: crypto.sha512_text("backup demo: master key"),
         salt: crypto.sha256_text("backup demo: salt").slice(from: 0, to: 16),
         params: kdf.params_of(1024),
-        config: settings.Settings(version: settings.VERSION, id: bytes.format_hex(crypto.md5_text("backup demo: repository")), seed: 0x5eed_0bac_c0de_2026, cutting: gear.Params(min: 256, bits: 10, max: 4096), pack_bytes: 32_768, level: 3)
+        config: settings.Settings(
+            version: settings.VERSION,
+            id: bytes.format_hex(crypto.md5_text("backup demo: repository")),
+            seed: 0x5eed_0bac_c0de_2026,
+            cutting: gear.Params(min: 256, bits: 10, max: 4096),
+            pack_bytes: 32_768,
+            level: 3
+        )
     )
 
 # One run: the repository opened, the folder backed up, the report
@@ -210,6 +220,10 @@ function with_snapshots(store: storage.Storage, names: [str], first_digest: str)
 
     if code != 0
         return code
+    code_remote = remote.run(remote.Scene(local: local, source: SOURCE, root: ROOT, host: HOST, password: PASSWORD))
+
+    if code_remote != 0
+        return code_remote
     code_offsite = offsite.run(local, source: SOURCE, target: path.join_all([ROOT, "restore-s3"]), password: PASSWORD)
 
     if code_offsite != 0

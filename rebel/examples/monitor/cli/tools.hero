@@ -1,6 +1,7 @@
 # The one-shot commands: `monitor check`, which reads a configuration and
 # prints its plan (the services' start stages, the rules as the monitor
-# reads them) and whether a monitor runs it now, as `nginx -t` checks a
+# reads them, the chimes and their files read back) and whether a monitor
+# runs it now, as `nginx -t` checks a
 # file before a reload; `monitor ctl`, which asks a running monitor one
 # thing over its control socket; and `monitor bench`, which measures the
 # monitor's own work.
@@ -16,6 +17,7 @@ use conf/settings
 use control/client
 use control/lock
 use control/protocol
+use engine/sound
 use services/deps
 
 # How long `monitor ctl` waits for its answer.
@@ -49,6 +51,9 @@ function check(config_path: str) -> [str]?
         lines @ lines.push(
             f"  {r.name}: {rules.format_condition(r.condition)} for {time.format_duration(r.hold)} ({r.severity})"
         )
+
+    for line in sound.check_lines(c.sound)?
+        lines @ lines.push(line)
 
     free = if lock.is_free(c.name)?
         "free: no monitor runs this configuration"

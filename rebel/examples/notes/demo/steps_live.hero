@@ -1,8 +1,10 @@
 # The demo session's steps about the live channel: comments by the API and by
-# the form, what the author's WebSocket is told of each, a note's comments,
-# and at the end the server asked to stop and the WebSocket's close.
+# the form, what the author's WebSocket is told of each, a note's page with
+# its comment, a note's comments, and at the end a reader refused the
+# server's stop and the WebSocket's close.
 
 use <rebel>/errors
+use <rebel>/html
 use <rebel>/http
 use <rebel>/strings
 use <rebel>/websocket
@@ -33,6 +35,25 @@ function comment_form(@s: http.Session, slug: str, body: str) -> ()?
     token = browse.csrf_from(@s, target: f"/notes/{slug}")?
     r = browse.post_form(@s, target: f"/notes/{slug}/comments", pairs: [browse.field(key: "csrf_token", value: token), browse.field(key: "body", value: body)], accept: "text/html")?
     print(f"bob comments on {slug} by the form: {r.status} -> {browse.redirect_of(r)}")
+    return ok()
+
+# A note's page once a comment is on it, as a browser reads it: the note's
+# images, which the note's policy keeps, and the comment's, which the
+# comment's policy drops where the page writes the comment's HTML.
+#
+# - `s`: the session.
+# - `slug`: the note, with a comment and an image in each.
+function comment_shown(@s: http.Session, slug: str) -> ()?
+    r = browse.get(@s, target: f"/notes/{slug}", accept: "text/html")?
+    doc = html.parse(http.text_of(r)?)
+    body = html.select(doc, within: html.ROOT, selector: "div.body")?
+    comment = html.select(doc, within: html.ROOT, selector: "li.comment div.text")?
+    code = html.select(doc, within: comment, selector: "code")?
+    kept = html.select_all(doc, within: body, selector: "img")?.len()
+    dropped = html.select_all(doc, within: comment, selector: "img")?.len()
+    print(
+        f"GET /notes/{slug} as HTML: {r.status}, the note's <img> {kept}, bob's comment's <img> {dropped} and <code> {html.text_of(doc, node: code)}"
+    )
     return ok()
 
 # What the WebSocket was told.
@@ -73,7 +94,9 @@ function stop(@s: http.Session, token: str) -> ()?
     print(f"POST /api/admin/stop: {r.status} {said}")
     return ok()
 
-# What the WebSocket reads once the server has stopped: its close.
+# What the WebSocket reads once the server is stopping: its close, which the
+# read answers with the socket's own, finishing the closing handshake the
+# server awaits (RFC 6455 § 7.1.1 to § 7.1.4).
 #
 # - `ws`: alice's WebSocket; dropped after.
 function closed(@ws: websocket.Conn)
@@ -82,7 +105,7 @@ function closed(@ws: websocket.Conn)
         .err _ =>
             match websocket.closing_of(ws)
                 .ok c => print(
-                    f"  alice's WebSocket closed by the server: {c.code} {websocket.close_name(c.code).default("?")}, \"{c.reason}\""
+                    f"  alice's WebSocket closed by the server: {c.code} {websocket.close_name(c.code).default("?")}, \"{c.reason}\"; it answered {c.sent}"
                 )
                 .err _ => print("  alice's WebSocket: still open")
 

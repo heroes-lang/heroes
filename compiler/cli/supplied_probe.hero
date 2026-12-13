@@ -24,15 +24,23 @@
 # - **the platform alone**, the program's objects with no library of its own,
 #   asked only where a binding of a group naming no library was refused.
 #
+# Each line is written by `cli/supplied_lines.hero`, from the program's own;
+# this module runs it.
+#
 # Every probe lists the files it opened (`-t`, and Apple's map), which is what
 # its answer is kept by (`cli/supplied_kept.hero`), and writes only private
-# names under `build/`, removed before it answers.
+# names under `build/`, removed before it answers. **Its words are handed to
+# clang in a file** (`probe_words`), as the real link's are (defect 583): one
+# word per traced name and per object on a line was a panic past the
+# runtime's 4,096 words (defect 3263).
 
 use cli/clang_asked
 use cli/link_flags
 use cli/process
 use cli/publish
+use cli/response_file
 use cli/strings
+use cli/supplied_lines
 use cli/supplied_names
 use cli/supplied_read
 use cli/supplied_windows
@@ -89,7 +97,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
         return out
     apple = link_flags.apple(t.target)
     msvc = link_flags.msvc(t.target)
-    second = probe(t, line: reversed(line), names: names, tag: "reversed", trace: true)
+    second = probe(t, line: supplied_lines.reversed(line), names: names, tag: "reversed", trace: true)
     out.reversed @ true
     out.reversed_linked @ second.linked
     out.files @ files_of(heard: second, line: line, named: named, msvc: msvc)
@@ -116,7 +124,13 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     if !seen
         return out
     none_traced: [str] = []
-    whole = probe(t, line: whole_line(line, apple: apple, msvc: msvc), names: none_traced, tag: "whole", trace: false)
+    whole = probe(
+        t,
+        line: supplied_lines.whole_line(line, apple: apple, msvc: msvc),
+        names: none_traced,
+        tag: "whole",
+        trace: false
+    )
     out.whole @ true
     out.whole_linked @ whole.linked
     out.files @ with_new(list: out.files, more: files_of(heard: whole, line: line, named: named, msvc: msvc))
@@ -160,90 +174,17 @@ function platform(t: toolchain.Toolchain, line: [str], names: [str]) -> {str: st
 function platform_heard(t: toolchain.Toolchain, line: [str], names: [str]) -> Probe?
     apple = link_flags.apple(t.target)
     msvc = link_flags.msvc(t.target)
-    alone = probe(t, line: platform_only(line, apple: apple, msvc: msvc), names: names, tag: "platform", trace: true)
+    alone = probe(
+        t,
+        line: supplied_lines.platform_only(line, apple: apple, msvc: msvc),
+        names: names,
+        tag: "platform",
+        trace: true
+    )
 
     if !alone.linked
         return fail(code: "refused", msg: alone.said)
     return ok(alone)
-
-# The line with its `-l` words in the other order, every other word where it
-# stood, the group words of GNU ld included.
-function reversed(line: [str]) -> [str]
-    at: [i64] @= []
-
-    for index in range(from: 0, to: line.len())
-        if strings.starts_with(text: line[index], prefix: "-l")
-            at @ at.push(index)
-
-    out: [str] @= line
-    k: i64 @= 0
-
-    while k < at.len()
-        out[at[k]] @ line[at[at.len() - 1 - k]]
-        k @ k + 1
-
-    return out
-
-# The line with every library file of objects loaded whole and unresolved
-# names allowed: GNU ld's and lld's `--whole-archive` around the `-l` words,
-# which leaves a shared library as it was, Apple's `-all_load`, and on Windows
-# `/WHOLEARCHIVE:` of each `<name>.lib`, which the link finds as it finds the
-# `-l` word (measured on the Windows box, lld-link and link.exe, 2026-11-09;
-# a DLL's import library loaded whole duplicates only its own descriptors,
-# names no group binds).
-function whole_line(line: [str], apple: bool, msvc: bool) -> [str]
-    out: [str] @= []
-    first: i64 @= -1
-    last: i64 @= -1
-
-    for index in range(from: 0, to: line.len())
-        if strings.starts_with(text: line[index], prefix: "-l")
-            if first < 0
-                first @ index
-            last @ index
-
-    for index in range(from: 0, to: line.len())
-        if index == first && !apple && !msvc
-            out @ out.push("-Wl,--whole-archive")
-        out @ out.push(line[index])
-
-        if index == last && !apple && !msvc
-            out @ out.push("-Wl,--no-whole-archive")
-
-    if msvc
-        for word in line
-            if strings.starts_with(text: word, prefix: "-l") && word.len() > 2
-                out @ out.push("-Wl,/WHOLEARCHIVE:" + word.slice(from: 2, to: word.len()) + ".lib")
-
-        return out.push("-Wl,/FORCE:UNRESOLVED").push("-Wl,/errorlimit:0")
-
-    if apple
-        return out.push("-Wl,-all_load").push("-Wl,-undefined,dynamic_lookup")
-    return out.push("-Wl,--unresolved-symbols=ignore-all")
-
-# The line with no library of the program's and its unresolved names allowed.
-function platform_only(line: [str], apple: bool, msvc: bool) -> [str]
-    out: [str] @= []
-    skip: bool @= false
-
-    for word in line
-        if skip
-            skip @ false
-            continue
-
-        if word == "-framework"
-            skip @ true
-            continue
-
-        if !strings.starts_with(text: word, prefix: "-l")
-            out @ out.push(word)
-
-    if msvc
-        return out.push("-Wl,/FORCE:UNRESOLVED")
-
-    if apple
-        return out.push("-Wl,-undefined,dynamic_lookup")
-    return out.push("-Wl,--unresolved-symbols=ignore-all")
 
 # The words that ask a link who supplied each of `names`, GNU ld's and lld's
 # trace, or Apple's map or a Windows linker's (`/MAP`, lld-link's and
@@ -283,29 +224,57 @@ function run_words(line: [str]) -> [str]
         return line
     return strings.with_all(list: ["env", "LC_ALL=C"], more: line)
 
+# **The line a probe runs, its words after `clang` in the file `at`**: `line`,
+# with `trace` each of `names` asked (`asking_words`), every file it opened
+# listed, and its output `binary` after the file, as the real link's
+# (`response_file.for_link`, defect 583). The words grow with the program's
+# objects and names, every name the platform layer declares traced since
+# defect 3241, and the runtime starts no line past 4,096 words
+# (`hero_run_arg`) and Windows none past 32,767 characters: on Linux arm64 a
+# program reaching SQLite through Rebel stopped the compiler there (defect
+# 3263). The file holds every word, so the line is these few whatever the
+# program; an error where it cannot be written.
+function probe_words(target: str, line: [str], names: [str], trace: bool, map_path: str, at: str, binary: str) -> [str]?
+    words: [str] @= line
+
+    if trace
+        words @ strings.with_all(
+            list: words,
+            more: asking_words(target: target, names: names, map_path: map_path, listed: true)
+        )
+    else if !link_flags.msvc(target)
+        words @ words.push("-Wl,-t")
+    carried = response_file.through(line: words, at: at, keyed: false)?
+    return ok(run_words(strings.with_all(list: carried, more: ["-o", binary])))
+
 # One probe link of `line`, into private names it removes; with `trace`, each
-# name traced; every file it opened listed.
+# name traced; every file it opened listed. A file of its words that cannot
+# be written is answered as a link that could not run is, refused with the
+# reason (`clang_asked.asked_apart`).
 function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trace: bool) -> Probe
     base = publish.private_name(t.build + "/supplied-" + tag)
     binary = base + process.exe_suffix()
     map_path = base + ".map"
     err_path = base + ".err.txt"
     out_path = base + ".out.txt"
-    words: [str] @= line
+    words_path = base + ".rsp"
+    run = probe_words(
+        target: t.target,
+        line: line,
+        names: names,
+        trace: trace,
+        map_path: map_path,
+        at: words_path,
+        binary: binary
+    )
 
-    if trace
-        words @ strings.with_all(
-            list: words,
-            more: asking_words(target: t.target, names: names, map_path: map_path, listed: true)
-        )
-    else if !link_flags.msvc(t.target)
-        words @ words.push("-Wl,-t")
-    words @ strings.with_all(list: words, more: ["-o", binary])
+    if run.is_err()
+        publish.discard(words_path)
+        return Probe(linked: false, said: failure_of(run), printed: "", listing: "")
     printed: str @= ""
-    run = run_words(words)
     asked = clang_asked.asked_apart(
-        program: run[0],
-        words: run,
+        program: run.must()[0],
+        words: run.must(),
         what: "asking the link which library supplies each name",
         err_path: err_path,
         out_path: out_path,
@@ -313,7 +282,7 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
     )
     map_read = reading.text_of(map_path).default("")
 
-    for path in [map_path, err_path, out_path]
+    for path in [map_path, err_path, out_path, words_path]
         publish.discard(path)
 
     # The binary with the PDB a Windows link writes beside it, and the
@@ -324,16 +293,75 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
         .ok said => return Probe(linked: true, said: printed + said, printed: printed, listing: map_read)
         .err e   => return Probe(linked: false, said: e.msg, printed: printed, listing: "")
 
+# What a run's words that could not be made said.
+function failure_of(made: [str]?) -> str
+    match made
+        .ok    => return ""
+        .err e => return e.msg
+
 ## Tests
 
-test "the reversed, the whole and the platform's lines move the -l words alone (panel 239)"
-    line = ["clang", "-L", "d", "x.o", "-Wl,--start-group", "-la", "-lb", "-lc", "-Wl,--end-group"]
-    assert reversed(line) == ["clang", "-L", "d", "x.o", "-Wl,--start-group", "-lc", "-lb", "-la", "-Wl,--end-group"]
-    assert whole_line(["clang", "x.o", "-la", "-lb"], apple: false, msvc: false) == ["clang", "x.o", "-Wl,--whole-archive", "-la", "-lb", "-Wl,--no-whole-archive", "-Wl,--unresolved-symbols=ignore-all"]
-    assert whole_line(["clang", "x.o", "-la"], apple: true, msvc: false) == ["clang", "x.o", "-la", "-Wl,-all_load", "-Wl,-undefined,dynamic_lookup"]
-    assert platform_only(["clang", "x.o", "-lm", "-framework", "Cocoa"], apple: true, msvc: false) == ["clang", "x.o", "-Wl,-undefined,dynamic_lookup"]
+test "a probe asks a link who supplied each name in its platform's own words (panel 239)"
     assert asking_words(target: "arm64-apple-darwin25.0.0", names: ["pick"], map_path: "m.map", listed: true) == ["-Wl,-map,m.map", "-Wl,-t"]
-    assert whole_line(["clang", "x.obj", "-la", "-lb"], apple: false, msvc: true) == ["clang", "x.obj", "-la", "-lb", "-Wl,/WHOLEARCHIVE:a.lib", "-Wl,/WHOLEARCHIVE:b.lib", "-Wl,/FORCE:UNRESOLVED", "-Wl,/errorlimit:0"]
-    assert platform_only(["clang", "x.obj", "-la"], apple: false, msvc: true) == ["clang", "x.obj", "-Wl,/FORCE:UNRESOLVED"]
     assert asking_words(target: "x86_64-pc-windows-msvc", names: ["pick"], map_path: "m.map", listed: true) == ["-Wl,/MAP:m.map"]
     assert asking_words(target: "aarch64-unknown-linux-gnu", names: ["pick", "puts"], map_path: "", listed: false) == ["-Wl,--trace-symbol=pick", "-Wl,--trace-symbol=puts"]
+
+# **A probe's line is a few words whatever the program** (defect 3263): its
+# words, every object and every traced name, are in the file, by the rule
+# `cli/response_file.hero` writes, on each platform's link. Then a probe of
+# five thousand objects, and on a GNU or LLVM link five thousand traced
+# names, answers as a link refused, where the runtime stopped the compiler
+# at the 4,097th word, and leaves no file of its own behind.
+test "a probe of more objects and names than a line may hold carries them in a file and answers (defect 3263)"
+    dir = "build/selftest-probe-words"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    names: [str] @= []
+    crowded: [str] @= ["clang"]
+
+    for i in range(from: 0, to: 5000)
+        names @ names.push("hero_traced_" + i.to_str())
+        crowded @ crowded.push(dir + "/none-" + i.to_str() + ".o")
+
+    at = dir + "/probe.rsp"
+    map_path = dir + "/probe.map"
+    line = ["clang", "x.o", "-la", "-lb"]
+
+    for target in ["aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu", "arm64-apple-darwin25.0.0", "x86_64-pc-windows-msvc"]
+        words = probe_words(
+            target: target,
+            line: line,
+            names: names,
+            trace: true,
+            map_path: map_path,
+            at: at,
+            binary: dir + "/p"
+        ).must()
+        asked = asking_words(target: target, names: names, map_path: map_path, listed: true)
+        assert words.len() <= 7
+        assert words[words.len() - 3] == "@" + at
+        assert read_file(at).must() == response_file.text_of(strings.with_all(list: line, more: asked))
+
+    assert asking_words(target: "aarch64-unknown-linux-gnu", names: names, map_path: map_path, listed: true).len() == 5001
+    assert probe_words(target: "aarch64-unknown-linux-gnu", line: line, names: names, trace: false, map_path: map_path, at: at, binary: dir + "/p").must().len() <= 7
+    assert read_file(at).must() == response_file.text_of(line.push("-Wl,-t"))
+    assert probe_words(
+        target: "aarch64-unknown-linux-gnu",
+        line: line,
+        names: names,
+        trace: true,
+        map_path: map_path,
+        at: dir + "/no/such/folder/probe.rsp",
+        binary: dir + "/p"
+    ).is_err()
+
+    # The probe itself, run: no such object, so the link is refused, and the
+    # refusal is the answer rather than the end of the compiler.
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ dir + "/build"
+    assert !process.mkdir_all(t.build).is_err()
+    heard = probe(t, line: crowded, names: names, tag: "selftest", trace: true)
+    assert !heard.linked
+    assert strings.holds(text: heard.said, needle: "none-4999.o")
+    assert process.files_under(t.build).must() == []
+    assert !process.remove_tree(dir).is_err()

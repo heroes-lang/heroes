@@ -4,12 +4,12 @@
 # program; the coordinator's witness, `0 => 5` over `-` over `"=>"`, is in the
 # unit tests. Cause: a join wrote an operator against a literal it takes under
 # no type. A join is `certain` now only where its operator takes the literal
-# it is written against (`selfhost/operand_families.hero`, the checker's own
+# it is written against (`compiler/lex/operand_families.hero`, the checker's own
 # answers), so these are a `guess`.
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function at_the_head(a: i64) -> i64

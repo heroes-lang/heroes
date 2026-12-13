@@ -22,7 +22,7 @@
 # programmer *two handles are equal when their addresses are*. The compiler
 # stated the rule in a diagnostic and broke it in the C it generated.
 #
-# CAUSE: `selfhost/emit/structural.hero`'s zero-field arm emitted
+# CAUSE: `compiler/emit/structural.hero`'s zero-field arm emitted
 # `(void)a; (void)b; return true;` under the comment *record E is
 # error[empty_record] in the checker, so this is belt to those braces*. That is
 # a premise about the WORLD and it was true when written; M-handle-verdict

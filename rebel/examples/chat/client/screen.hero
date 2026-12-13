@@ -37,8 +37,8 @@ function words_of(e: views.Entry, room: str, sp: speech.Speech lent) -> str
             m = p.message
 
             author = match m.origin
-                .chat         => m.author
-                .mqtt | .nats => f"{m.author}@{model.origin_name(m.origin)}"
+                .chat                 => m.author
+                .mqtt | .nats | .mail => f"{m.author}@{model.origin_name(m.origin)}"
 
             edited = if m.edited
                 f" ({speech.say(sp, id: "edited", values: [])})"
@@ -73,7 +73,11 @@ function pane_lines(v: views.View lent, i: i64, sp: speech.Speech lent, width: i
 
     if v.rooms[i].more
         lines @ lines.push(
-            segment.truncate(s: speech.say(sp, id: "older messages above: /history", values: []), width: width, ellipsis: "…")
+            segment.truncate(
+                s: speech.say(sp, id: "older messages above: /history", values: []),
+                width: width,
+                ellipsis: "…"
+            )
         )
 
     day @= ""
@@ -120,7 +124,13 @@ function status_of(v: views.View lent, sp: speech.Speech lent, now: time.Instant
     for r in v.rooms
         if r.unread > 0
             unread @ unread.push(
-                speech.say_count(sp, one: "%d unread in %s", many: "%d unread in %s", n: r.unread, values: [shown_name(r.name)])
+                speech.say_count(
+                    sp,
+                    one: "%d unread in %s",
+                    many: "%d unread in %s",
+                    n: r.unread,
+                    values: [shown_name(r.name)]
+                )
             )
 
     if unread.len() > 0

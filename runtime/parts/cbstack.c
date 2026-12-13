@@ -22,9 +22,19 @@
  * 1. A callback's Heroes frames run on a stack this runtime owns, mapped
  *    between two guards of no access, so running out of it is a fault the
  *    stack guard tells (`parts/stack.c`'s handler asks `hero_cb_guard_hit`).
- *    It is sized as the room C's stack gave the callback (R11): the thread's
- *    own stack's size, a known range's (`makecontext`'s), never under 64 KiB,
- *    and 8 MiB where no range is known.
+ *    It is sized as the room left on the stack C called it on (R11, R17):
+ *    from where C called it down to the lowest byte of C's known range, the
+ *    thread's own, a Windows fibre's (the range the thread information block
+ *    names) or one given to `makecontext`, never under 64 KiB, and 8 MiB
+ *    where no range is known (`hero_cb_size_wanted`), as on a stack C
+ *    switched to by hand that is no Windows fibre; spec § 13 says so (panel
+ *    271's R4, task 3006). On Windows a callback runs on past that size into
+ *    `HERO_CB_WIN_LOW`, the reserve below it for the system's growth and the
+ *    guarantee, before EXCEPTION_STACK_OVERFLOW is raised: measured on the
+ *    box 2026-12-12, 186,512 to 187,840 bytes more on the thread's own stack
+ *    with none of it used and where no range is known, 243,344 to 244,304 on
+ *    a fibre (what a fibre has beyond the thread, about 56,000 bytes, is its
+ *    own guarantee: an inference, unrun); never less.
  *
  * 2. The switch is made before anything is decided on C's stack (P4). C is
  *    handed the callback's TRAMPOLINE, which branches to the stub
@@ -246,32 +256,21 @@ __attribute__((no_sanitize("address"))) static HeroCbHeld *hero_cb_held_here(voi
 /* The system's own calls, with no frame of their own and nothing the
  * sanitizer intercepts, since a window is where it may not be entered: the
  * calling thread's mask changed by `how`, and a signal sent to the calling
- * thread alone. */
+ * thread alone. AArch64's alone: Darwin is arm64 alone, and
+ * `heroes_runtime.h` refuses Darwin x86-64 by name (feature 3172). */
 __attribute__((always_inline)) static inline void hero_cb_held_mask(int how, const uint32_t *set, uint32_t *old) {
-#if defined(__aarch64__)
     register uintptr_t x0 __asm__("x0") = (uintptr_t)how;
     register const uint32_t *x1 __asm__("x1") = set;
     register uint32_t *x2 __asm__("x2") = old;
     register uintptr_t x16 __asm__("x16") = SYS___pthread_sigmask;
     __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x16) : "memory", "cc");
-#else
-    uintptr_t ax = 0x2000000 + SYS___pthread_sigmask;
-    uintptr_t dx = (uintptr_t)old;
-    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"((uintptr_t)how), "S"(set) : "rcx", "r11", "memory", "cc");
-#endif
 }
 __attribute__((always_inline)) static inline void hero_cb_held_send(int sig) {
     uintptr_t port = (uintptr_t)pthread_mach_thread_np(pthread_self());
-#if defined(__aarch64__)
     register uintptr_t x0 __asm__("x0") = port;
     register uintptr_t x1 __asm__("x1") = (uintptr_t)sig;
     register uintptr_t x16 __asm__("x16") = SYS___pthread_kill;
     __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x16) : "memory", "cc");
-#else
-    uintptr_t ax = 0x2000000 + SYS___pthread_kill;
-    uintptr_t dx = 0;
-    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"(port), "S"((uintptr_t)sig) : "rcx", "r11", "memory", "cc");
-#endif
 }
 
 /* A fault's own signal, which no hold of this runtime holds or defers. */
@@ -369,6 +368,65 @@ __attribute__((no_sanitize("address"))) static bool hero_cb_held_take(int sig, s
 
 #if defined(HERO_CB_SWITCHED)
 
+/* UNDER MemorySanitizer (task 3171), which no build of `heroes` asks and the
+ * CI's instrument leg does (`tests/harness/msan.hero`): the sanitizer keeps a
+ * value's shadow beside it in memory, and a parameter's and a result's in
+ * slots of the thread that an instrumented caller and callee fill. This
+ * file's stub (`hero_cb_enter_s`) is assembly and fills none, so the two
+ * functions of C it calls around the runner, `hero_cb_decide` and
+ * `hero_cb_left`, are entered through a door built uninstrumented
+ * (`hero_cb_msan_keep`, `hero_cb_msan_give_back`): the slots as the stub
+ * found them are kept, the C is handed clean ones for its one argument, and
+ * the kept ones are put back before the stub goes on, so the runner reads
+ * the shadows C's call of the callback gave its arguments, and C the one the
+ * runner gave its result, never what the decision's own calls left there.
+ * What it keeps true no run has yet shown false without it: the 104 cases of
+ * `run/` that call back, at `-O0` and `-O2`, printed the same bytes with the
+ * doors and without, and the sanitizer reported nothing either way (Linux
+ * arm64, Debian clang 22.1.8, 2026-12-11). The sizes are the sanitizer's,
+ * 800 bytes of each kind of slot, eight a parameter's or a result's and four
+ * an origin's. And what a raw system call writes, unseen by the sanitizer,
+ * is said written (`hero_cb_on_alt`). */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+#define HERO_CB_MSAN 1
+#define HERO_CB_MSAN_SLOTS 100
+extern __thread unsigned long long __msan_param_tls[];
+extern __thread unsigned int __msan_param_origin_tls[];
+extern __thread unsigned long long __msan_retval_tls[];
+extern __thread unsigned int __msan_retval_origin_tls;
+void __msan_unpoison(const volatile void *a, size_t size);
+void __msan_unpoison_param(size_t n);
+/* The slots the stub found, kept in a door's own frame. */
+typedef struct {
+    unsigned long long param[HERO_CB_MSAN_SLOTS];
+    unsigned int param_origin[2 * HERO_CB_MSAN_SLOTS];
+    unsigned long long retval[HERO_CB_MSAN_SLOTS];
+    unsigned int retval_origin;
+} HeroCbMsanSlots;
+__attribute__((always_inline, disable_sanitizer_instrumentation)) static inline void
+hero_cb_msan_keep(HeroCbMsanSlots *k) {
+    for (int i = 0; i < HERO_CB_MSAN_SLOTS; i += 1) {
+        k->param[i] = __msan_param_tls[i];
+        k->retval[i] = __msan_retval_tls[i];
+        k->param_origin[2 * i] = __msan_param_origin_tls[2 * i];
+        k->param_origin[2 * i + 1] = __msan_param_origin_tls[2 * i + 1];
+    }
+    k->retval_origin = __msan_retval_origin_tls;
+}
+__attribute__((always_inline, disable_sanitizer_instrumentation)) static inline void
+hero_cb_msan_give_back(const HeroCbMsanSlots *k) {
+    for (int i = 0; i < HERO_CB_MSAN_SLOTS; i += 1) {
+        __msan_param_tls[i] = k->param[i];
+        __msan_retval_tls[i] = k->retval[i];
+        __msan_param_origin_tls[2 * i] = k->param_origin[2 * i];
+        __msan_param_origin_tls[2 * i + 1] = k->param_origin[2 * i + 1];
+    }
+    __msan_retval_origin_tls = k->retval_origin;
+}
+#endif
+#endif
+
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define HERO_CB_ASAN 1
@@ -455,10 +513,6 @@ __attribute__((always_inline)) static inline void hero_cb_sigs(const uint64_t *s
     register uintptr_t x3 __asm__("x3") = 8;
     register uintptr_t x8 __asm__("x8") = SYS_rt_sigprocmask;
     __asm__ volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3), "r"(x8) : "memory");
-#elif defined(__x86_64__) && defined(__APPLE__)
-    uintptr_t ax = 0x2000000 + SYS___pthread_sigmask;
-    uintptr_t dx = (uintptr_t)old;
-    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"((uintptr_t)SIG_SETMASK), "S"(set) : "rcx", "r11", "memory", "cc");
 #elif defined(__x86_64__)
     uintptr_t ax = SYS_rt_sigprocmask;
     register uintptr_t r10 __asm__("r10") = 8;
@@ -540,37 +594,12 @@ static void hero_cb_let_slot(const uint64_t *slot) {
 #define HERO_CB_LET(at) "mov x0, #" HERO_CB_STR(SIG_SETMASK) "\nmov x1, " at "\nmov x2, #0\n" HERO_CB_SIGS_CALL
 #endif
 #else
-#if defined(__APPLE__)
-#define HERO_CB_SIGS_CALL "movl $(0x2000000 + " HERO_CB_STR(SYS___pthread_sigmask) "), %eax\nsyscall\n"
-#define HERO_CB_EVERY "leaq _hero_cb_every_signal(%rip), %rsi\n"
-#else
+/* x86-64 is Linux's here: Darwin is arm64 alone (feature 3172). */
 #define HERO_CB_SIGS_CALL "movl $8, %r10d\nmovl $" HERO_CB_STR(SYS_rt_sigprocmask) ", %eax\nsyscall\n"
 #define HERO_CB_EVERY "leaq hero_cb_every_signal(%rip), %rsi\n"
-#endif
 /* The same, `at` a memory operand: each takes rax, rcx, rdx, rsi, rdi, r10 and r11. */
-#if defined(__APPLE__)
-/* Darwin's, as AArch64's above: the record into rax, or a branch to `none`; the slot's address kept in r10
- * across the system's call, which writes rax and rdx (and the instruction rcx and r11). */
-#define HERO_CB_RECORD_OF(none)                                                                         \
-    "movq _hero_cb_hkey(%rip), %rax\n"                                                                  \
-    "testq %rax, %rax\n"                                                                                \
-    "jz " none "\n"                                                                                     \
-    "movq %gs:(,%rax,8), %rax\n"                                                                        \
-    "testq %rax, %rax\n"                                                                                \
-    "jz " none "\n"
-#define HERO_CB_HOLD(at)                                                                                \
-    "leaq " at ", %r10\n" HERO_CB_RECORD_OF("61f") "movl $" HERO_CB_STR(SIG_BLOCK) ", %edi\n"             \
-    "leaq _hero_cb_held_by_mask(%rip), %rsi\nmovq %r10, %rdx\n" HERO_CB_SIGS_CALL HERO_CB_RECORD_OF("62f")    \
-    "incq (%rax)\njmp 62f\n"                                                                            \
-    "61:\nmovl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "movq %r10, %rdx\n" HERO_CB_SIGS_CALL    \
-    "62:\n"
-#define HERO_CB_LET(at)                                                                                 \
-    "leaq " at ", %rsi\n" HERO_CB_RECORD_OF("63f") "cmpq $0, (%rax)\nje 63f\ndecq (%rax)\n63:\n"          \
-    "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
-#else
 #define HERO_CB_HOLD(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "leaq " at ", %rdx\n" HERO_CB_SIGS_CALL
 #define HERO_CB_LET(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nleaq " at ", %rsi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
-#endif
 #endif
 #define HERO_CB_HELD(words) words
 /* Where a door's record keeps that mask (`HeroCbDoor.mask`), which its switch reads by this offset. */
@@ -1223,22 +1252,25 @@ _Static_assert(__builtin_offsetof(HeroCbDoor, r_regs) == 64, "the door's switch 
 /* A JUMP'S HOOK AT WORK ON THE THREAD'S DECISION STACK (`hero_cb_hook_run`,
  * defect d-lane-r29measure-3): the switch's frame record on the stack the
  * jump was made on, which the switch writes (`hero_cb_hook_switch`), the work
- * and its argument, and under the sanitizer that stack's range as the
- * sanitizer knew it, kept while the work runs. Those fields stand where the
- * hook is built, not on Windows, whose C library has no `sigset_t` and no
- * jump's hook (push 5's CI, Windows, the runtime sanitised). */
+ * and its argument, the hold it keeps until the jump stands on its landing,
+ * and under the sanitizer that stack's range as the sanitizer knew it, kept
+ * while the work runs. Those fields stand where the hook is built, not on
+ * Windows, whose C library has no `sigset_t` and no jump's hook (push 5's CI,
+ * Windows, the runtime sanitised). */
 typedef struct HeroCbHook {
     uintptr_t rec;
     void (*fn)(void *);
     void *arg;
+#if !defined(_WIN32)
+    /* the signals a held hook held, and under the sanitizer those held from C's stack told again, until the stack
+     * pointer stands on the stack the jump lands on (`hero_cb_hook_unmask`), in every build since defect 3248 */
+    sigset_t mask;
+    bool masked;
+#endif
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     const void *c_bottom;
     size_t c_size;
     bool told;
-    /* the signals held from C's stack told again until the stack pointer stands where the sanitizer is told it
-     * does (`hero_cb_hook_unmask`) */
-    sigset_t mask;
-    bool masked;
     /* the signals held from C's stack, before the switch, until the decision stack is told */
     sigset_t mask_in;
     /* made while a handler stands or from the alternate stack: none let in on the decision stack, the hold kept
@@ -1637,8 +1669,15 @@ static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
  * stack (`hero_cb_left`, a jump's hook on a stack under it), and
  * unmapping it there faulted on the next instruction (lane bpp's first run of
  * the alternation at `-O0`, the guard's handler then faulting in its walk,
- * hung). The next entry unmaps the retired ones from C's stack. */
-static void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
+ * hung). The next entry unmaps the retired ones from C's stack.
+ *
+ * **Inlined in its callers** (task 3004): `hero_cb_left` gives the entry's
+ * stack back at the end of every callback that took one, and clang had made
+ * this a call of its own once its walks were bounded, which a callback paid
+ * at `-O2`: by the records, +18 instructions with `hero_cb_left`'s own -9,
+ * net +9 on Darwin arm64 (panel 263, the author's word on the cost, again,
+ * 2026-12-02). Its four callers are each a callback's end or a jump's. */
+__attribute__((always_inline)) static inline void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
@@ -2630,16 +2669,18 @@ __attribute__((noinline, no_sanitize("address"))) static void hero_cb_hook_body(
 #endif
 }
 
-/* The signals a hook's way back held, let in where the stack pointer stands
- * on the stack the sanitizer was told last: on C's stack once the switch has
- * returned, or on the stack a jump lands on (`parts/sigfiber.c`'s leap). */
+/* The signals a hook held, let in where the stack pointer stands on the stack
+ * the sanitizer was told last: on C's stack once the switch has returned, or
+ * on the stack a jump lands on (`parts/sigfiber.c`'s leap, `parts/
+ * rebind_jump.c`'s move off the alternate stack). In every build since defect
+ * 3248: a held hook's hold, given back where its work ended, let a signal in
+ * on the handler's stack before the jump left it, and its handler nested
+ * below the one jumping (below, `hero_cb_hook_hold`). */
 __attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_unmask(void) {
-#if defined(HERO_CB_ASAN)
     HeroCbHook *h = &hero_cb_thread.hook_space;
     if (!h->masked) return;
     h->masked = false;
     hero_cb_let_all(&h->mask);
-#endif
 }
 
 void hero_cb_hook_switch(void *arg, void (*fn)(void *), uintptr_t top);
@@ -2655,11 +2696,19 @@ void hero_cb_hook_switch(void *arg, void (*fn)(void *), uintptr_t top);
 #if defined(__linux__)
 #include <sys/syscall.h>
 #include <unistd.h>
+/* Under MemorySanitizer (`HERO_CB_MSAN`, above) what the kernel writes
+ * through a raw system call is unseen, so the answer is said written as the
+ * sanitizer's own interceptor of `sigaltstack` would say it. */
+#if defined(HERO_CB_MSAN)
+#define HERO_CB_ALT_WRITTEN(p) __msan_unpoison((p), sizeof *(p))
+#else
+#define HERO_CB_ALT_WRITTEN(p) ((void)0)
+#endif
 __attribute__((no_sanitize("address"))) static bool hero_cb_on_alt(uintptr_t at) {
     stack_t alt;
-    if (syscall(SYS_sigaltstack, NULL, &alt) != 0 || (alt.ss_flags & SS_DISABLE) != 0 || alt.ss_size == 0) {
-        return false;
-    }
+    if (syscall(SYS_sigaltstack, NULL, &alt) != 0) return false;
+    HERO_CB_ALT_WRITTEN(&alt);
+    if ((alt.ss_flags & SS_DISABLE) != 0 || alt.ss_size == 0) return false;
     return at >= (uintptr_t)alt.ss_sp && at - (uintptr_t)alt.ss_sp < (uintptr_t)alt.ss_size;
 }
 #else
@@ -2692,72 +2741,62 @@ static bool hero_cb_in_handler(void) {
 #endif
 }
 
-/* A held jump's hook working where it is called: every signal but a fault's
- * held from here, under the sanitizer until the jump stands on its landing
- * (`hero_cb_hook_unmask`, from the leap), the mask kept in `hook_space`,
- * which a hook this jump abandons (one whose work a handler interrupted)
- * shares: its hold, if it took one, stands for both. Without the sanitizer
- * `was` holds the mask, given back by the caller once the work is done. */
-__attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_hold(sigset_t *was) {
-#if defined(HERO_CB_ASAN)
-    (void)was;
+/* A held jump's hook: every signal but a fault's held from here until the
+ * jump stands on its landing (`hero_cb_hook_unmask`, from the leap), the mask
+ * kept in `hook_space`, which a hook this jump abandons (one whose work a
+ * handler interrupted) shares: its hold, if it took one, stands for both.
+ * THE SAME IN EVERY BUILD SINCE DEFECT 3248. Until then, without the
+ * sanitizer, the hook gave the mask back once its work was done, on the
+ * stack of the handler making the jump, before the leap moved below the
+ * landing: an alarm taken there ran its handler below the one jumping, and
+ * where every jump outlasted the period they nested to the stack's end. With
+ * the leap's own give-back already moved below the landing, this one was
+ * left: MemorySanitizer at `-O0`, Linux arm64, lane r-3248's run of the leg,
+ * 2 of the 6 cases of the class red 2 runs of 2 each,
+ * `run/fixedbugs-a-watchdog-on-main-beside-two-threads-...` and
+ * `run/fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-...`, by
+ * *stack-overflow*, the chain the hook's give-back (`hero_cb_hook_let`, gone
+ * since), `hero_cb_let_all`, the next alarm's handler, its jump's hook again.
+ * Both install their handler `SA_NODEFER`, so the mask given back let the
+ * alarm in. */
+__attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_hold(void) {
     HeroCbHook *h = &hero_cb_thread.hook_space;
     if (h->masked) return;
     hero_cb_hold_all(&h->mask);
     h->masked = true;
-#else
-    hero_cb_hold_all(was);
-#endif
-}
-
-__attribute__((unused, no_sanitize("address"))) static void hero_cb_hook_let(bool held, const sigset_t *was) {
-#if defined(HERO_CB_ASAN)
-    (void)held;
-    (void)was;
-#else
-    if (held) hero_cb_let_all(was);
-#endif
 }
 
 /* `fn(arg)`, a jump's hook's work: on this thread's decision stack where it
  * is free, else where it is called. A jump made while a handler stands, or
  * from the alternate stack, is HELD (defect d-lane-ci17triage-3): every
  * signal but a fault's held from here until the jump stands on its landing,
- * where the sanitizer's leap gives the mask back (`parts/sigfiber.c`), or,
- * without it, until the work is done and the C library's own jump follows. */
+ * where the leap gives the mask back (`parts/sigfiber.c`, in every build
+ * since defect 3248, `hero_cb_hook_hold`). */
 __attribute__((unused, noinline, no_sanitize("address"))) static void hero_cb_hook_run(void *arg, void (*fn)(void *)) {
     HeroCbThread *t = &hero_cb_thread;
     uintptr_t top = t->decide_top, here = (uintptr_t)__builtin_frame_address(0);
     bool held = hero_cb_in_handler() || hero_cb_on_alt(here);
-#if defined(HERO_CB_ASAN)
-    sigset_t *was = NULL;
-#else
-    sigset_t was_kept;
-    sigset_t *was = &was_kept;
-#endif
     if (t->hook != NULL) {
-        if (held) hero_cb_hook_hold(was);
+        if (held) hero_cb_hook_hold();
         fn(arg);
         hero_cb_hook_left();
-        hero_cb_hook_let(held, was);
         return;
     }
     if (top == 0 || (here < top && here >= top - t->decide_size) || !hero_cb_decide_free()) {
-        if (held) hero_cb_hook_hold(was);
+        if (held) hero_cb_hook_hold();
         fn(arg);
-        hero_cb_hook_let(held, was);
         return;
     }
     HeroCbHook *h = &t->hook_space;
     h->rec = 0;
     h->fn = fn;
     h->arg = arg;
+    h->masked = false;
 #if defined(HERO_CB_ASAN)
     h->held = held;
     h->c_bottom = NULL;
     h->c_size = 0;
     h->told = false;
-    h->masked = false;
     /* The shadow of the stack the work and the unwinder run on cleared of
      * what frames left there before, as a jump's own leaving clears the
      * window below it (`hero_rebind_leaving`): the unwinder is not
@@ -2776,7 +2815,7 @@ __attribute__((unused, noinline, no_sanitize("address"))) static void hero_cb_ho
      * stack is told (`hero_cb_hook_body`), as the stub holds them. */
     hero_cb_hold_all(&h->mask_in);
 #else
-    if (held) hero_cb_hold_all(was);
+    if (held) hero_cb_hook_hold();
 #endif
     /* Below the decision's record and 16 bytes more: no frame of the work
      * stands where a walk of records reads a decision's (`hero_cb_from`'s
@@ -2788,7 +2827,6 @@ __attribute__((unused, noinline, no_sanitize("address"))) static void hero_cb_ho
     hero_cb_hook_switch(h, hero_cb_hook_body, top - HERO_CB_DECIDED_BYTES - 16);
     hero_cb_hook_left();
     if (!held) hero_cb_hook_unmask();
-    hero_cb_hook_let(held, was);
 }
 
 /* For the walk of frame records before an unwind (`parts/unwind.c`,
@@ -2861,6 +2899,9 @@ __attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t
 static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b, uintptr_t hi);
 #endif
 
+#if defined(HERO_CB_MSAN)
+#define hero_cb_decide hero_cb_decide_c
+#endif
 __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decide(HeroCbDecided *b) {
 #if defined(_WIN32)
     /* WINDOWS: the block names the decision stack while the decision runs,
@@ -2927,7 +2968,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         if (b->fp < b->c_sp) __builtin_trap();
 #endif
     }
-    void *ret = direct ? (void *)b->lr : ((void *const *)frame)[1];
+    void *ret = direct ? (void *)b->lr : (void *)HERO_RECORD_WORD((const uintptr_t *)frame, 1);
     uintptr_t c_top = hero_cb_decided_top(b);
     /* The thread is one this program claimed: only a claim maps a decision
      * stack (`hero_cb_claimed`, after `hero_signal_measure` keyed the thread),
@@ -2946,7 +2987,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     /* C runs at its stack pointer where it called: a range carved from the
      * thread's own stack below it is gone (lane stalerange). */
 #if defined(HERO_SIG_WRAPS)
-    hero_sig_ranges_seen(t->own, b->c_sp, b->fp);
+    hero_sig_ranges_seen(t->own, b->c_sp);
 #elif defined(HERO_SIG_REBIND)
     hero_rebind_ranges_seen(t->own, b->c_sp);
 #endif
@@ -3120,6 +3161,19 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #endif
     return e;
 }
+#if defined(HERO_CB_MSAN)
+#undef hero_cb_decide
+/* The decision's door under MemorySanitizer (`HERO_CB_MSAN`, above). */
+__attribute__((used, noinline, visibility("hidden"), disable_sanitizer_instrumentation)) HeroCbEntry *
+hero_cb_decide(HeroCbDecided *b) {
+    HeroCbMsanSlots kept;
+    hero_cb_msan_keep(&kept);
+    __msan_unpoison_param(1);
+    HeroCbEntry *e = hero_cb_decide_c(b);
+    hero_cb_msan_give_back(&kept);
+    return e;
+}
+#endif
 
 /* THE ENTRY'S END, on its runtime stack after the runner returned, its result
  * kept by the stub: the thread's Heroes code back where it was, the stack
@@ -3127,6 +3181,9 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
  * next, before the stub's switch back to it. */
 static _Noreturn void hero_cb_moved(const char *who);
 
+#if defined(HERO_CB_MSAN)
+#define hero_cb_left hero_cb_left_c
+#endif
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEntry *e) {
     HeroCbThread *t = e->thread;
     if (t != &hero_cb_thread) hero_cb_moved(e->who);
@@ -3146,6 +3203,19 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEn
     hero_cb_tib_set(e->c_tib);
 #endif
 }
+#if defined(HERO_CB_MSAN)
+#undef hero_cb_left
+/* The entry's end's door under MemorySanitizer (`HERO_CB_MSAN`, above): the
+ * runner's result's shadow, in its slot, is kept across it. */
+__attribute__((used, noinline, visibility("hidden"), disable_sanitizer_instrumentation)) void
+hero_cb_left(HeroCbEntry *e) {
+    HeroCbMsanSlots kept;
+    hero_cb_msan_keep(&kept);
+    __msan_unpoison_param(1);
+    hero_cb_left_c(e);
+    hero_cb_msan_give_back(&kept);
+}
+#endif
 
 #if defined(HERO_CB_ASAN)
 /* THE SANITIZER'S STACKS, told at each of the stub's switches from the stack
@@ -3481,9 +3551,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * rdx, rcx, r8, r9 and xmm0 to xmm7, and the thunk's outgoing arguments above
  * the return address, from C's stack pointer `c_sp` up to the thunk's frame
  * record. The decision stack's top is read from the thread pointer with no
- * call: in Linux a word of the executable's own thread-local block
- * (`%fs`, local-exec), on Darwin the key's slot of the thread's own array
- * (`%gs`, what `pthread_getspecific` reads). Nothing is written on C's stack
+ * call: a word of the executable's own thread-local block (`%fs`,
+ * local-exec), Linux's, since Darwin is arm64 alone (feature 3172). Nothing is written on C's stack
  * before the decision; the decision stack's frame and the record on the
  * runtime stack both hold the thunk's rbp at their first word, its return
  * address at their second and `c_sp` at their fifth, so one CFI, three DWARF
@@ -3502,31 +3571,16 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * says can be read (`hero_cb_bound_copy`): until then C was handed the thunk
  * there, whose saved rbp and call's return address stood below C's stack
  * where C called it with no room left. */
-#if defined(__APPLE__)
-#define HERO_CB_TAKE                                                                                  \
-    "movq _hero_cb_dkey(%rip), %rax\n"                                                                \
-    "testq %rax, %rax\n"                                                                              \
-    "jz 7f\n"                                                                                         \
-    "movq %gs:(,%rax,8), %r10\n"                                                                      \
-    "testq %r10, %r10\n"                                                                              \
-    "jz 7f\n"                                                                                         \
-    "movq $0, %gs:(,%rax,8)\n"
-/* The decision stack given back from its frame at r10, the key in its slot
- * field; rax and r10 are no argument's. */
-#define HERO_CB_GIVE                                                                                  \
-    "movq 40(%r10), %rax\n"                                                                           \
-    "leaq 272(%r10), %r10\n"                                                                          \
-    "movq %r10, %gs:(,%rax,8)\n"
-#else
 #define HERO_CB_TAKE                                                                                  \
     "movq %fs:hero_cb_dtop@tpoff, %r10\n"                                                             \
     "testq %r10, %r10\n"                                                                              \
     "jz 7f\n"                                                                                         \
     "movq $0, %fs:hero_cb_dtop@tpoff\n"
+/* The decision stack given back from its frame at r10; rax and r10 are no
+ * argument's. */
 #define HERO_CB_GIVE                                                                                  \
     "leaq 272(%r10), %rax\n"                                                                          \
     "movq %rax, %fs:hero_cb_dtop@tpoff\n"
-#endif
 
 /* The record's CFI: the caller's stack pointer is the record's fifth word, its
  * rbp and return address the first two (DW_OP_breg6, rbp, then DW_OP_deref;
@@ -4865,7 +4919,7 @@ __attribute__((no_sanitize("address"))) static uint32_t hero_cb_parked_room(Hero
         uintptr_t hi = p[i].hi;
         if (hi == 0 || own == NULL || own->hi <= own->lo || hi < own->lo || hi + 2 * sizeof(uintptr_t) > own->hi) continue;
         const uintptr_t *rec = (const uintptr_t *)hi;
-        if (rec[0] != p[i].rec[0] || rec[1] != p[i].rec[1]) {
+        if (HERO_RECORD_WORD(rec, 0) != p[i].rec[0] || HERO_RECORD_WORD(rec, 1) != p[i].rec[1]) {
             p[i].hi = 0;
             if (free_at == cap) free_at = i;
         }
@@ -4940,7 +4994,7 @@ __attribute__((no_sanitize("address"))) static void hero_cb_park(HeroCbThread *t
             if (fp <= below || fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) break;
             if (fp > here) top = fp;
             below = fp;
-            fp = ((const uintptr_t *)fp)[0];
+            fp = HERO_RECORD_WORD((const uintptr_t *)fp, 0);
         }
     }
     if (top == 0) return;
@@ -4957,8 +5011,8 @@ __attribute__((no_sanitize("address"))) static void hero_cb_park(HeroCbThread *t
     if (at == t->parked_used) t->parked_used = at + 1;
     p[at].lo = here;
     p[at].hi = top;
-    p[at].rec[0] = ((const uintptr_t *)top)[0];
-    p[at].rec[1] = ((const uintptr_t *)top)[1];
+    p[at].rec[0] = HERO_RECORD_WORD((const uintptr_t *)top, 0);
+    p[at].rec[1] = HERO_RECORD_WORD((const uintptr_t *)top, 1);
 }
 
 /* Whether a landing at `target` switches back into frames a jump left: a
@@ -5001,7 +5055,7 @@ __attribute__((no_sanitize("address"))) static bool hero_cb_resumes(HeroCbThread
          * reaches no record above its own fibre's top by (a task switching to
          * another from inside its function). */
         const uintptr_t *rec = (const uintptr_t *)p[in].hi;
-        if (rec[0] != p[in].rec[0] || rec[1] != p[in].rec[1]) {
+        if (HERO_RECORD_WORD(rec, 0) != p[in].rec[0] || HERO_RECORD_WORD(rec, 1) != p[in].rec[1]) {
             hero_cb_parked_free(t, p, in);
             continue;
         }

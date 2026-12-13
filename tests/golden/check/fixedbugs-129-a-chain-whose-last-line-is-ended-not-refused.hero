@@ -4,8 +4,8 @@
 # too: the parser refuses it with `expected_expression`, and no join repairs
 # it. Its statement's other joins were `certain`, so `check --apply` wrote
 # `x = a + b +` over `return x`, refused again. They are a `guess` now
-# (`selfhost/open_line.hero`'s `ended`); a line left open at the file's end is
-# the same, in `selfhost/lexer.hero`'s unit test.
+# (`compiler/lex/open_line.hero`'s `ended`); a line left open at the file's end is
+# the same, in `compiler/lexer.hero`'s unit test.
 #
 # Every join here is a `guess`, so `check --apply` writes the file back
 # unchanged, and `tests/harness/suite_fixes.hero` asserts exactly that of a

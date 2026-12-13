@@ -1,0 +1,156 @@
+# The bridge in the server's loop: the streams of its MQTT and NATS
+# clients, which the poll set waits on, and the mail desk, which reads a
+# mailbox a room is mirrored to on a thread of its own (`bridge/mailroom`)
+# and hands each mail through a mailbox the set waits on too. What either
+# hands over is posted in its room (`actions.bring_in`).
+
+use <rebel>/errors
+use <rebel>/io
+use <rebel>/mqtt
+use <rebel>/nats
+use <rebel>/poll
+
+use bridge/mailroom
+use bridge/mirroring
+use bridge/places
+use server/actions
+use server/settings
+use server/state
+
+# The poll keys of the bridge's streams, and the streams they were added
+# for: a client made again reads a new stream, which `watch` adds in place
+# of the old, and a client closed is taken out.
+record Watch
+    # The MQTT client's key, -1 for none.
+    mqtt_key: i64
+    # The stream the MQTT key was added for.
+    mqtt_streams: [io.Stream]
+    # The NATS client's key, -1 for none.
+    nats_key: i64
+    # The stream the NATS key was added for.
+    nats_streams: [io.Stream]
+
+# The mail desk as the loop reaches it.
+record Desk
+    # The mail the desk hands, each a message for its room.
+    mail: (mailbox places.Inbound)
+    # Its key in the poll set.
+    key: i64
+    # Closed at the stop, which ends the desk's wait.
+    stop: (mailbox i64)
+    # The desk's thread; none where no mirror reads a mailbox.
+    threads: [(thread i64)]
+
+# Takes the messages the bridge's MQTT client has, and posts each in its
+# room.
+#
+# - `srv`: the server.
+function take_mqtt(@srv: state.Server)
+    match mirroring.take_mqtt(@srv.links)
+        .ok got =>
+            for inbound in got
+                state.deliver(@srv, told: actions.bring_in(@srv, inbound: inbound))
+        # A broker gone is reconnected by its client; the room goes on.
+        .err _ => _ = 0
+
+# Takes the messages the bridge's NATS client has, and posts each in its
+# room.
+#
+# - `srv`: the server.
+function take_nats(@srv: state.Server)
+    match mirroring.take_nats(@srv.links)
+        .ok got =>
+            for inbound in got
+                state.deliver(@srv, told: actions.bring_in(@srv, inbound: inbound))
+        .err _ => _ = 0
+
+# Adds each bridge client's stream to the set where it is not there yet, in
+# place of the one a client made again replaced; takes out the stream of a
+# client closed, whose hang-up would otherwise be told at every wait.
+#
+# - `srv`: the server.
+# - `set`: the poll set.
+# - `w`: the bridge's keys.
+function watch(srv: state.Server lent, set: poll.Set, @w: Watch)
+    mqtt_live: [io.Stream] @= []
+
+    if srv.links.mqtt_clients.len() == 1 && !mqtt.is_closed(srv.links.mqtt_clients[0])
+        mqtt_live @ [mqtt.stream_of(srv.links.mqtt_clients[0]).must()]
+
+    if mqtt_live != w.mqtt_streams
+        if w.mqtt_key >= 0
+            errors.ignore(poll.remove(set, key: w.mqtt_key))
+        w.mqtt_key @ -1
+
+        if mqtt_live.len() == 1
+            w.mqtt_key @ poll.add_stream(set, s: mqtt_live[0], interest: .read).default(-1)
+
+        w.mqtt_streams @ mqtt_live
+
+    nats_live: [io.Stream] @= []
+
+    if srv.links.nats_clients.len() == 1 && !nats.is_closed(srv.links.nats_clients[0])
+        nats_live @ [nats.stream_of(srv.links.nats_clients[0]).must()]
+
+    if nats_live != w.nats_streams
+        if w.nats_key >= 0
+            errors.ignore(poll.remove(set, key: w.nats_key))
+        w.nats_key @ -1
+
+        if nats_live.len() == 1
+            w.nats_key @ poll.add_stream(set, s: nats_live[0], interest: .read).default(-1)
+
+        w.nats_streams @ nats_live
+
+# The mail desk, its mailbox in `set`, and its thread started where a
+# mirror reads a mailbox.
+#
+# - `set`: the poll set.
+# - `s`: the settings, checked.
+#
+# Fails as `poll.add_mailbox`, `mailroom.account_of` and `spawn` fail.
+function open_desk(set: poll.Set, s: settings.Settings) -> Desk?
+    mail: (mailbox places.Inbound) = mailbox()
+    key = poll.add_mailbox(set, m: mail)?
+    stop: (mailbox i64) = mailbox()
+    boxes = places.mailboxes_of(s.mirrors)
+    threads: [(thread i64)] @= []
+
+    if boxes.len() > 0
+        desk = mailroom.Desk(
+            account: mailroom.account_of(server_url: s.imap_url, password: s.imap_password)?,
+            mirrors: boxes,
+            every_ms: s.mail_seconds * 1000,
+            found: mail,
+            stop: stop
+        )
+        t = spawn(mailroom.work, desk)?
+        threads @ [t]
+
+    return ok(Desk(mail: mail, key: key, stop: stop, threads: threads))
+
+# Takes the mail the desk handed over, and posts each in its room.
+#
+# - `srv`: the server.
+# - `d`: the desk.
+function take_mail(@srv: state.Server, d: Desk lent)
+    while true
+        match d.mail.receive(within_ms: 0)
+            .err _ => return
+            .ok inbound =>
+                srv.links.received @ srv.links.received + 1
+                state.deliver(@srv, told: actions.bring_in(@srv, inbound: inbound))
+
+# Stops the desk and waits for its thread, then posts the mail it handed
+# before it stopped, which its server holds as read.
+#
+# - `srv`: the server.
+# - `d`: the desk.
+function close_desk(@srv: state.Server, d: Desk lent)
+    d.stop.close()
+
+    for t in d.threads
+        _ = t.wait()
+
+    take_mail(@srv, d: d)
+    d.mail.close()

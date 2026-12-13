@@ -33,14 +33,17 @@
 # C's), then the place's own. A thunk's level (`h_0cb_...`) is glue no line
 # of the program wrote, and is never told.
 
+use cli/abort_files
 use cli/abort_symbolized as symbolized
 use cli/environment
 use cli/io
 use cli/process
 use cli/strings
+use emit/ctype
+use emit/mangle
 use module/listing
-use module/paths
 use module/reading
+use source
 
 constant VARIABLE: str
     "HEROES_CALLS"
@@ -79,15 +82,15 @@ function clear(file: str)
     _ = process.remove_file(file).is_err()
 
 # After the program ended: the calls it told, resolved against `binary`, on
-# stderr after its report, the file gone; `root` is the program's root file
-# as the build was handed it, whose folder a resolved file is named from.
-function tell(file: str, binary: str, root: str)
+# stderr after its report, the file gone; `s` is the program the build read,
+# whose files a resolved file is named from.
+function tell(file: str, binary: str, s: source.Source)
     text = reading.text_of(file)
     clear(file)
 
     if text.is_err()
         return
-    at = Naming(folder: paths.directory_text(root), here: environment.env("PWD").default(""))
+    at = abort_files.naming_of(s, here: environment.env("PWD").default(""))
 
     for line in lines(t: parsed(text.must()), binary: binary, scratch: file + ".out", at: at)
         io.eprint(text: line)
@@ -140,7 +143,7 @@ function call_of(line: str) -> Call?
 
 # The lines told beneath the report: resolved where a symbolizer answers
 # every told address, the runtime's own where none does.
-function lines(t: Told, binary: str, scratch: str, at: Naming) -> [str]
+function lines(t: Told, binary: str, scratch: str, at: abort_files.Naming) -> [str]
     asked: [str] @= []
 
     for one in t.calls
@@ -161,7 +164,7 @@ function plain(t: Told) -> [str]
 
     for one in t.calls
         if one.mark > 0
-            out @ out.push("  called from " + one.address + ", in " + one.name + times(one.times))
+            out @ out.push(runtime_line(one))
 
     return strings.with_all(list: out, more: tail(t))
 
@@ -193,63 +196,52 @@ function times(n: i64) -> str
 # list), `lldb` and `dwarfdump` read `worker` inlined there and `atos -i`
 # named the runner alone, so the frame said nothing. Its address and the
 # function the runtime names, as a binary alone says them, are then the line.
-function told_with(t: Told, levels: [[symbolized.Level]], at: Naming) -> [str]
+#
+# **And so is a frame with a level the symbolizer placed in no file the
+# build read** (defect 3264, `abort_files.read_by_build`): a Heroes
+# function's level at a line of the C the compiler wrote, a door's or the
+# unit's own, or of a header, is an inlined call the symbolizer left out,
+# its line told under the caller's name, `called from twice.c:86, in
+# twice.main` where `twice.hero:11` was owed. No other level of that frame is
+# read as sure, a call being missing from it, so the frame is told by its
+# address and the function the runtime names, never by a line of C.
+function told_with(t: Told, levels: [[symbolized.Level]], at: abort_files.Naming) -> [str]
     out: [str] @= []
     asked: i64 @= 0
 
     for one in t.calls
         if one.mark > 0
-            said: i64 @= 0
+            kept = after_place(levels[asked], trimmed: one.mark == 2)
 
-            for level in after_place(levels[asked], trimmed: one.mark == 2)
-                if told(level.callee)
-                    out @ out.push(
-                        "  called from " + file_named(level.place, at: at) + ", in " + spelled(level.callee, spellings: t.spellings) + times(one.times)
-                    )
-                    said @ said + 1
+            if misplaced(kept, at: at)
+                out @ out.push(runtime_line(one))
+            else
+                said: i64 @= 0
 
-            if said == 0 && glue_only(levels[asked])
-                out @ out.push("  called from " + one.address + ", in " + one.name + times(one.times))
+                for level in kept
+                    if told(level.callee)
+                        out @ out.push(
+                            "  called from " + abort_files.file_named(level.place, at: at) + ", in " + spelled(level.callee, spellings: t.spellings) + times(one.times)
+                        )
+                        said @ said + 1
+
+                if said == 0 && glue_only(levels[asked])
+                    out @ out.push(runtime_line(one))
             asked @ asked + 1
 
     return strings.with_all(list: out, more: tail(t))
 
-# **A resolved file is named as the report's place names it** (panel 230's
-# R1, `emit/stop_place.hero`'s `file_of`): the root by its own name, a module
-# by its path from the root's folder, the library as `<heroes library>`. A
-# `#line` names the root as the build was handed it and a module from the
-# root's folder (`mod/main.hero`, `mod/sub/helper.hero` for a root handed as
-# `mod/main.hero`), and a symbolizer gives that name, `llvm-symbolizer
-# --relativenames` as written and `atos -fullPath` and `addr2line` with the
-# compile's folder before it, which is this process's own, `PWD` where the
-# shell set it. So the root's folder is taken off, with that folder before
-# it where it stands there; a name neither begins with is told as given.
-record Naming
-    folder: str
-    here: str
+# A frame as the runtime tells it, by the file's address and its name.
+function runtime_line(one: Call) -> str
+    return "  called from " + one.address + ", in " + one.name + times(one.times)
 
-function file_named(place: str, at: Naming) -> str
-    colon = symbolized.last_byte(text: place, byte: ':')
+# Whether a level that would be told stands in no file the build read.
+function misplaced(levels: [symbolized.Level], at: abort_files.Naming) -> bool
+    for level in levels
+        if told(level.callee) && !abort_files.read_by_build(level.place, at: at)
+            return true
 
-    if colon <= 0 || strings.starts_with(text: place, prefix: "<")
-        return place
-    file = place.slice(from: 0, to: colon)
-
-    for prefix in prefixes(at)
-        if prefix.len() > 0 && strings.starts_with(text: file, prefix: prefix) && file.len() > prefix.len()
-            return file.slice(from: prefix.len(), to: file.len()) + place.slice(from: colon, to: place.len())
-
-    return place
-
-# The folders a symbolizer's file may begin with: the root's, as written or
-# after the compile's folder where it is relative, and the compile's alone.
-function prefixes(at: Naming) -> [str]
-    if strings.starts_with(text: at.folder, prefix: "/")
-        return [at.folder]
-
-    if at.here.len() == 0
-        return [at.folder]
-    return [at.folder, at.here + "/" + at.folder]
+    return false
 
 # A frame's levels from the first caller of the place: past the leading ones
 # that are not the program's (the library's, which stop at their caller's
@@ -293,14 +285,21 @@ function glue_only(levels: [symbolized.Level]) -> bool
 
     return true
 
-# A C name whose component is the compiler's marker, a digit: a thunk.
+# A C name whose component is the compiler's marker, `ctype.SYNTHETIC`: a
+# thunk. **The marker, and not any digit** (defect 3244): a package's module
+# is led by `1` (`module/names.hero`'s `component_of`, panel 235's R17), so a
+# test of any digit read every level of a package's function as glue, and
+# `told` dropped it: a package's frame said by its raw C name and an address,
+# and a package's call inlined at `-O2` not said at all.
 function is_glue(callee: str) -> bool
-    return strings.starts_with(text: callee, prefix: "h_") && callee.len() > 2 && callee[2] >= '0' && callee[2] <= '9'
+    return strings.starts_with(text: callee, prefix: "h_" + ctype.SYNTHETIC)
 
 # A C name as the runtime spells it (`hero_calls_spell`): the program's own
 # spelling of the whole symbol or of its module, `<module>.<name>`, a marker
-# and an invented name's leading digit left out; a name that is not a Heroes
-# function as it is.
+# (`ctype.SYNTHETIC`) and an invented name's lead (`mangle.INVENTED`) left
+# out; a name that is not a Heroes function as it is. A package's module, led
+# by `1`, is a module like any other, spelled by its row (defect 3244, where
+# `h_1slotsslot_read_via` was told `read.via`).
 function spelled(callee: str, spellings: {str: str}) -> str
     whole = spellings[callee]
 
@@ -311,7 +310,7 @@ function spelled(callee: str, spellings: {str: str}) -> str
         return callee
     rest: str @= callee.slice(from: 2, to: callee.len())
 
-    if rest[0] >= '0' && rest[0] <= '9'
+    if strings.starts_with(text: rest, prefix: ctype.SYNTHETIC)
         marker = symbolized.byte_at(text: rest, byte: '_', from: 0)
 
         if marker >= 0 && marker + 1 < rest.len()
@@ -323,8 +322,8 @@ function spelled(callee: str, spellings: {str: str}) -> str
     component = rest.slice(from: 0, to: us)
     named: str @= rest.slice(from: us + 1, to: rest.len())
 
-    if named.len() > 1 && named[0] >= '0' && named[0] <= '9'
-        named @ named.slice(from: 1, to: named.len())
+    if named.len() > mangle.INVENTED.len() && strings.starts_with(text: named, prefix: mangle.INVENTED)
+        named @ named.slice(from: mangle.INVENTED.len(), to: named.len())
     return spellings[component].default(component) + "." + named
 
 ## Tests
@@ -352,6 +351,44 @@ test "a C name is spelled as the runtime spells it"
     assert spelled("h_deep_0make_one_1a2b", spellings: spellings) == "deep.make_one_1a2b"
     assert spelled("through_c", spellings: spellings) == "through_c"
 
+test "a package's module, led by `1`, is spelled by its row and told, never read as a thunk's marker"
+    spellings: {str: str} = {"1slotsslot": "slot"}
+    assert spelled("h_1slotsslot_read_via", spellings: spellings) == "slot.read_via"
+    assert spelled("h_1slotsslot_twice", spellings: spellings) == "slot.twice"
+    assert spelled("h_1slotsslot_0make_one_1a2b", spellings: spellings) == "slot.make_one_1a2b"
+    assert !is_glue("h_1slotsslot_twice")
+    assert told("h_1slotsslot_twice")
+    t = Told(
+        spellings: spellings,
+        calls: [
+            Call(mark: 0, times: 1, address: "0x8", name: "slot.value")
+            Call(mark: 1, times: 1, address: "0x24", name: "slot.through")
+        ],
+        beyond: 0,
+        cut: false
+    )
+    levels: [[symbolized.Level]] = [
+        [
+            symbolized.Level(
+                callee: "h_1slotsslot_through",
+                place: "heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:36"
+            )
+        ]
+    ]
+    at = abort_files.Naming(
+        folder: "",
+        here: "",
+        names: {"heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero": "<slots>/slot.hero"}
+    )
+    assert told_with(t, levels: levels, at: at) == ["  called from <slots>/slot.hero:36, in slot.through"]
+
+test "a thunk over a package's function is glue, told as the function it enters"
+    spellings: {str: str} = {"1slotsslot": "slot"}
+    assert is_glue("h_0cb_1slotsslot_pick_at")
+    assert !told("h_0cb_1slotsslot_pick_at")
+    assert spelled("h_0cb_1slotsslot_pick_at", spellings: spellings) == "slot.pick_at"
+    assert spelled("h_0rcb_1slotsslot_go_deep", spellings: spellings) == "slot.go_deep"
+
 test "a frame holding the place leaves out its calls up to the place, and a thunk or C is never told"
     t = Told(
         spellings: {},
@@ -375,7 +412,8 @@ test "a frame holding the place leaves out its calls up to the place, and a thun
             symbolized.Level(callee: "h_deep_main", place: "deep.hero:14")
         ]
     ]
-    assert told_with(t, levels: levels, at: Naming(folder: "", here: "")) == ["  called from deep.hero:6, in deep.middle", "  called from deep.hero:10, in deep.outer", "  called from deep.hero:14, in deep.main"]
+    at = abort_files.Naming(folder: "", here: "", names: {"deep.hero": "deep.hero"})
+    assert told_with(t, levels: levels, at: at) == ["  called from deep.hero:6, in deep.middle", "  called from deep.hero:10, in deep.outer", "  called from deep.hero:14, in deep.main"]
 
 test "a thunk's frame the symbolizer names alone is told as the runtime tells it"
     t = Told(
@@ -388,15 +426,53 @@ test "a thunk's frame the symbolizer names alone is told as the runtime tells it
         cut: false
     )
     alone: [[symbolized.Level]] = [[symbolized.Level(callee: "h_0rcb_t_worker", place: "t.hero:15")]]
-    assert told_with(t, levels: alone, at: Naming(folder: "", here: "")) == ["  called from 0x24e5b, in t.worker"]
+    at = abort_files.Naming(folder: "", here: "", names: {"t.hero": "t.hero"})
+    assert told_with(t, levels: alone, at: at) == ["  called from 0x24e5b, in t.worker"]
     read: [[symbolized.Level]] = [
         [
             symbolized.Level(callee: "h_t_worker", place: "t.hero:15")
             symbolized.Level(callee: "h_0rcb_t_worker", place: "t.c:113")
         ]
     ]
-    assert told_with(t, levels: read, at: Naming(folder: "", here: "")) == ["  called from t.hero:15, in t.worker"]
+    assert told_with(t, levels: read, at: at) == ["  called from t.hero:15, in t.worker"]
     assert !glue_only([])
+
+# Defect 3264's readings on this Mac at `-O2`, atos asked of the binary's
+# debug map and of the line tables `dsymutil` linked: a bound call's door
+# inlined into `main`, into `again` inlined into `main`, and a header's C
+# function inlined into `main` above a callback.
+test "a frame with a level placed in C the compiler wrote, or in a header, is told as the runtime tells it"
+    t = Told(
+        spellings: {},
+        calls: [
+            Call(mark: 1, times: 1, address: "0x10003369b", name: "s.again")
+            Call(mark: 1, times: 1, address: "0x100033997", name: "s.main")
+        ],
+        beyond: 0,
+        cut: false
+    )
+    at = abort_files.Naming(folder: "", here: "/w", names: {"s.hero": "s.hero"})
+    dropped: [[symbolized.Level]] = [
+        [
+            symbolized.Level(callee: "h_s_again", place: "/w/s.c:71")
+            symbolized.Level(callee: "h_s_main", place: "/w/s.hero:14")
+        ]
+        [symbolized.Level(callee: "h_s_main", place: "/w/./s4.h:4")]
+    ]
+    assert told_with(t, levels: dropped, at: at) == ["  called from 0x10003369b, in s.again", "  called from 0x100033997, in s.main"]
+    linked: [[symbolized.Level]] = [
+        [
+            symbolized.Level(callee: "hero_ccd_h_s_hero_thread_join", place: "/w/s.c:71")
+            symbolized.Level(callee: "h_s_again", place: "/w/s.hero:9")
+            symbolized.Level(callee: "h_s_main", place: "/w/s.hero:14")
+        ]
+        [
+            symbolized.Level(callee: "s4_through", place: "/w/./s4.h:4")
+            symbolized.Level(callee: "hero_ccd_h_s_s4_through", place: "/w/s.c:239")
+            symbolized.Level(callee: "h_s_main", place: "/w/s.hero:18")
+        ]
+    ]
+    assert told_with(t, levels: linked, at: at) == ["  called from s.hero:9, in s.again", "  called from s.hero:14, in s.main", "  called from s.hero:18, in s.main"]
 
 test "a frame under the library's own stop leaves out the library's levels and the place"
     levels = [
@@ -417,16 +493,3 @@ test "where no symbolizer answers, the runtime's own lines are told, a recursion
         cut: false
     )
     assert plain(t) == ["  called from 0x10, in deep.down, 7 times", "  and more calls above these, 2"]
-
-test "a resolved file is named as the report's place names it, from the root's folder"
-    at = Naming(folder: "mod/", here: "/w")
-    assert file_named("mod/main.hero:4", at: at) == "main.hero:4"
-    assert file_named("mod/sub/helper.hero:3", at: at) == "sub/helper.hero:3"
-    assert file_named("/w/mod/sub/helper.hero:3", at: at) == "sub/helper.hero:3"
-    assert file_named("<heroes library>:120", at: at) == "<heroes library>:120"
-    assert file_named("/elsewhere/x.hero:9", at: at) == "/elsewhere/x.hero:9"
-    alone = Naming(folder: "", here: "/w")
-    assert file_named("main.hero:4", at: alone) == "main.hero:4"
-    assert file_named("/w/sub/helper.hero:3", at: alone) == "sub/helper.hero:3"
-    whole = Naming(folder: "/abs/mod/", here: "/w")
-    assert file_named("/abs/mod/main.hero:4", at: whole) == "main.hero:4"

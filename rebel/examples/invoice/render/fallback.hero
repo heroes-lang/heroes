@@ -1,0 +1,90 @@
+# The font a text is drawn in where the layout's standard font cannot show
+# it: the 14 standard fonts of PDF show Latin-1's letters and the euro, and
+# a customer named in Polish, Czech or Greek needs a font of its own,
+# embedded in the document. The configuration names a TrueType file
+# (`font`), a single font or a collection (`.ttc`), and in a collection the
+# face (`font_face`) by its full name, the way a person knows it,
+# `Noto Sans Regular`.
+#
+# `font` reads the file: how many faces it holds, each face's name, and
+# the characters it has glyphs for, which `pdf` does not tell. `pdf.load_font`
+# then makes the face a font the documents embed, cut down to the glyphs each
+# one draws, so a document that draws nothing in it carries none of it.
+
+use <rebel>/font
+use <rebel>/fs
+use <rebel>/pdf
+
+## Codes
+
+# The code of a file that holds no face of the name the configuration gives.
+constant NOT_FOUND: str
+    "not_found"
+
+## The font
+
+# The face a text is drawn in where the standard fonts cannot show it.
+record Fallback
+    # The face's full name, as its own `name` table writes it.
+    name: str
+    # Its place among the file's faces, from 0.
+    index: i64
+    # How many faces the file holds: 1 for a single font.
+    faces: i64
+    # How many characters it has a glyph for.
+    characters: i64
+    # The face as `pdf` draws with it.
+    font: pdf.Font
+
+# The face of the TrueType `data` that `face` names, the first where `face` is
+# empty.
+#
+# - `data`: the bytes of a `.ttf` or `.ttc` file, or an `.otf` with TrueType
+#   outlines.
+# - `face`: a face's full name, `Noto Sans Bold`; "" for the first.
+# - `file`: the file's name, for the messages.
+#
+# Fails as `font.font_count` and `font.parse` fail on bytes that are no
+# font; `not_found` where no face is named `face`, the message listing the
+# names there are; and as `pdf.load_font` fails, `unsupported` for a face
+# with CFF outlines or one whose licence bars embedding it.
+function fallback_of(data: [u8], face: str, file: str) -> Fallback?
+    count = font.font_count(data)?
+    names: [str] @= []
+
+    for index in range(from: 0, to: count)
+        f = font.parse(data, index)?
+        name = font.name_of(f, id: .full_name).default(f"face {index + 1}")
+
+        if face == "" || name == face
+            match pdf.load_font(data, index)
+                .err e => return fail(code: e.code, msg: f"the font {file}, {name}: {e.msg}")
+                .ok loaded =>
+                    return ok(
+                        Fallback(
+                            name: name,
+                            index: index,
+                            faces: count,
+                            characters: font.code_points_of(f)?.len(),
+                            font: loaded
+                        )
+                    )
+        names @ names.push(f"\"{name}\"")
+
+    return fail(
+        code: NOT_FOUND,
+        msg: f"the font {file} holds no face named \"{face}\": its faces are {names.join(", ")}"
+    )
+
+# The face the configuration names: the file `file` read, its face `face`.
+#
+# - `file`: the file's path.
+# - `face`: the face's full name, "" for the first.
+#
+# Fails as `fs.read_bytes` fails, and as `fallback_of` fails.
+function load(file: str, face: str) -> Fallback?
+    return fallback_of(fs.read_bytes(file)?, face: face, file: file)
+
+test "fallback_of: no font, a face named that the file lacks, and no bytes at all"
+    assert fallback_of([], face: "", file: "none.ttf").is_err()
+    assert fallback_of([0x00, 0x01, 0x00, 0x00], face: "", file: "short.ttf").is_err()

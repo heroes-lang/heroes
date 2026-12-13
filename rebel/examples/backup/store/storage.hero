@@ -1,9 +1,17 @@
-# The storage a repository speaks to: a folder or a bucket, each object
-# put, read, listed and deleted by key through the same four calls, so
-# everything above this module is written once for both. A bucket counts
-# its requests and retries, which is why every call takes the storage
-# with `@`.
+# The storage a repository speaks to: a folder, a bucket or a folder of an
+# SFTP server, each object put, read, listed and deleted by key through the
+# same four calls, so everything above this module is written once for
+# all three. A bucket counts its requests and retries, and a server's
+# connection changes with every call, which is why every call takes the
+# storage with `@`.
+#
+# A server's storage holds a connection, so it is closed once, by `close`,
+# by whoever holds it last: `repository.close` closes the one a repository
+# was opened on. A folder's and a bucket's hold none, and `close` does
+# nothing to them.
 
+use <rebel>/errors
+use <rebel>/os
 use <rebel>/s3
 use <rebel>/time
 
@@ -11,6 +19,7 @@ use store/bucket
 use store/folder
 use store/location
 use store/objects
+use store/server
 
 ## Storages
 
@@ -24,6 +33,10 @@ variant Storage
     remote
         # The bucket, its client and its retries.
         b: bucket.Bucket
+    # A folder of an SFTP server.
+    sftp
+        # The folder, its connection and its session.
+        s: server.Server
 
 # The storage `l` names, its S3 requests signed with `credentials` and
 # tried again up to `attempts` times.
@@ -35,11 +48,16 @@ variant Storage
 #   read from the environment where this is "".
 # - `attempts`: the most attempts of one request, at least 1.
 #
-# Fails `invalid` where the retries' policy is refused, and as
-# `s3.client_from_env` fails for Amazon's own endpoint.
+# Fails `invalid` where the retries' policy is refused or `l` is a
+# server's, which `server_storage` opens with the key to sign in with, and
+# as `s3.client_from_env` fails for Amazon's own endpoint.
 function storage_of(l: location.Location, credentials: s3.Credentials, region: str, attempts: i64) -> Storage?
     match l
         .folder f => return ok(.folder(root: f.root))
+        .server _ => return fail(
+            code: objects.INVALID,
+            msg: f"{location.format_location(l)} is an SFTP server's folder, opened with the key to sign in with"
+        )
         .bucket b =>
             policy = bucket.policy_of(first: time.milliseconds(50), longest: time.seconds(5), attempts: attempts)?
 
@@ -54,6 +72,44 @@ function storage_of(l: location.Location, credentials: s3.Credentials, region: s
             if region != ""
                 client.region @ region
             return ok(.remote(b: bucket.bucket(client, name: b.name, prefix: b.prefix, policy: policy, fraction: -1.0)))
+
+# The storage of the server's folder `l` names, signed in to with
+# `access`'s key, as the user the location names or the one running.
+#
+# - `l`: a server's location.
+# - `access`: the key and the hosts trusted.
+#
+# The storage holds a connection: it is the caller's to close. Fails
+# `invalid` where `l` is not a server's, and as `server.connect` fails.
+function server_storage(l: location.Location, access: server.Access) -> Storage?
+    return match l
+        .server v =>
+            user = if v.user == ""
+                os.user_name()?
+            else
+                v.user
+
+            ok(.sftp(s: server.connect(user: user, host: v.host, port: v.port, folder: v.folder, access: access)?))
+        .folder _ | .bucket _ => fail(
+            code: objects.INVALID,
+            msg: f"{location.format_location(l)} is no SFTP server's folder"
+        )
+
+# Closes `s`'s connection where it holds one: a server's session ended and
+# its connection closed; a folder and a bucket hold none.
+#
+# - `s`: the storage; a server's is closed, and every later call on it
+#   fails `closed`.
+#
+# Fails as closing the connection fails.
+function close(@s: Storage) -> ()?
+    match s
+        .folder _ | .remote _ => return ok()
+        .sftp v =>
+            far @= v.s
+            closed = server.close(@far)
+            s @ .sftp(s: far)
+            return closed
 
 # Writes `data` as the object `key`, replacing any of that key.
 #
@@ -72,6 +128,11 @@ function put(@s: Storage, key: str, data: [u8]) -> ()?
             s @ .remote(b: b)
             _ = answered?
             return ok()
+        .sftp v =>
+            far @= v.s
+            answered = server.put(@far, key: key, data: data)
+            s @ .sftp(s: far)
+            return answered
 
 # The bytes of the object `key`.
 #
@@ -88,6 +149,11 @@ function get(@s: Storage, key: str) -> [u8]?
             answered = bucket.send(@b, r: .get(key: key))
             s @ .remote(b: b)
             return ok(answered?.data)
+        .sftp v =>
+            far @= v.s
+            answered = server.get(@far, key: key)
+            s @ .sftp(s: far)
+            return answered
 
 # Every object whose key begins with `prefix`, sorted by key.
 #
@@ -103,6 +169,11 @@ function list(@s: Storage, prefix: str) -> [objects.Item]?
             answered = bucket.send(@b, r: .listing(prefix: prefix))
             s @ .remote(b: b)
             return ok(answered?.items)
+        .sftp v =>
+            far @= v.s
+            answered = server.list(@far, prefix: prefix)
+            s @ .sftp(s: far)
+            return answered
 
 # Removes the object `key`; one that is not there is no failure.
 #
@@ -119,6 +190,11 @@ function delete(@s: Storage, key: str) -> ()?
             s @ .remote(b: b)
             _ = answered?
             return ok()
+        .sftp v =>
+            far @= v.s
+            answered = server.delete(@far, key: key)
+            s @ .sftp(s: far)
+            return answered
 
 # What a bucket counted: its requests, and those sent again; zero for a
 # folder.
@@ -133,8 +209,8 @@ record Traffic
 # - `s`: the storage.
 function traffic_of(s: Storage lent) -> Traffic
     return match s
-        .folder _ => Traffic(requests: 0, retried: 0)
-        .remote r => Traffic(requests: r.b.requests, retried: r.b.retried)
+        .folder _ | .sftp _ => Traffic(requests: 0, retried: 0)
+        .remote r           => Traffic(requests: r.b.requests, retried: r.b.retried)
 
 # A name a person reads for `s`, its credentials never among it.
 #
@@ -147,6 +223,11 @@ function describe(s: Storage lent) -> str
                 f"s3 bucket {r.b.name}"
             else
                 f"s3 bucket {r.b.name}, prefix {r.b.prefix}"
+        .sftp v =>
+            if v.s.folder == ""
+                f"sftp {v.s.user}@{v.s.host}, the folder its sessions start in"
+            else
+                f"sftp {v.s.user}@{v.s.host}, folder {v.s.folder}"
 
 test "storage_of: a folder is the folder, and counts nothing"
     s = storage_of(
@@ -158,6 +239,20 @@ test "storage_of: a folder is the folder, and counts nothing"
     assert describe(s) == "repo"
     assert traffic_of(s) == Traffic(requests: 0, retried: 0)
 
+test "storage_of and server_storage: a server's folder is refused by the one and a folder by the other"
+    none = s3.Credentials(access_key_id: "", secret_access_key: "", session_token: "")
+    assert storage_of(
+        location.parse_location("sftp:ada@host:repo").must(),
+        credentials: none,
+        region: "",
+        attempts: 1
+    ).is_err()
+    access = server.Access(key_file: "k", known_hosts: "h", unknown: .refuse)
+    assert server_storage(location.parse_location("repo").must(), access: access).is_err()
+    local @= storage_of(location.parse_location("repo").must(), credentials: none, region: "", attempts: 1).must()
+    errors.ignore(close(@local))
+    assert describe(local) == "repo"
+
 test "storage_of: an endpoint's bucket, its client signed for the region given"
     s = storage_of(
         location.parse_location("s3:http://127.0.0.1:9000/repo/hosts/a").must(),
@@ -167,5 +262,5 @@ test "storage_of: an endpoint's bucket, its client signed for the region given"
     ).must()
 
     match s
-        .folder _ => assert false
-        .remote r => assert r.b.client.region == "eu-west-1" && r.b.client.max_attempts == 1 && r.b.prefix == "hosts/a"
+        .folder _ | .sftp _ => assert false
+        .remote r           => assert r.b.client.region == "eu-west-1" && r.b.client.max_attempts == 1 && r.b.prefix == "hosts/a"

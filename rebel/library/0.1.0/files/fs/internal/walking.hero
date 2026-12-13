@@ -239,57 +239,75 @@ function rest_holds_any_depth(rest: str) -> bool
 test "walked: depth first, each folder by bytes, the root not listed, and the empty folder"
     dir = fixture.folder("walked")
     nothing: [listing.Found] = []
-    assert walked(root: dir, follow: false, most_depth: -1, asked: "a").must() == nothing
-    assert !write_file(path: dir + "/b", text: "x").is_err()
-    assert !write_file(path: dir + "/a-c", text: "x").is_err()
-    assert !tree.made_all(dir + "/a/d").is_err()
-    assert !write_file(path: dir + "/a/z", text: "x").is_err()
-    got = walked(root: dir, follow: false, most_depth: -1, asked: "a").must()
+    of_empty = walked(root: dir, follow: false, most_depth: -1, asked: "a")
+    wrote_b = write_file(path: dir + "/b", text: "x")
+    wrote_ac = write_file(path: dir + "/a-c", text: "x")
+    made_ad = tree.made_all(dir + "/a/d")
+    wrote_az = write_file(path: dir + "/a/z", text: "x")
+    got = walked(root: dir, follow: false, most_depth: -1, asked: "a")
+    shallow = walked(root: dir, follow: false, most_depth: 1, asked: "a")
+    assert fixture.cleared(dir)
+    assert of_empty.must() == nothing
+    assert !wrote_b.is_err()
+    assert !wrote_ac.is_err()
+    assert !made_ad.is_err()
+    assert !wrote_az.is_err()
+    found = got.must()
     names: [str] @= []
 
-    for f in got
+    for f in found
         names @ names.push(f.name)
 
     assert names == ["a", path.join_all(["a", "d"]), path.join_all(["a", "z"]), "a-c", "b"]
-    assert got[0].kind == facts.DIRECTORY && got[2].kind == facts.FILE
-    shallow = walked(root: dir, follow: false, most_depth: 1, asked: "a").must()
-    assert shallow.len() == 3
-    assert fixture.cleared(dir)
+    assert found[0].kind == facts.DIRECTORY && found[2].kind == facts.FILE
+    assert shallow.must().len() == 3
 
 test "walked: a root not there, a root that is a file, and a root reached through a link"
     dir = fixture.folder("walkroot")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    wrote = write_file(path: dir + "/f", text: "x")
+    nothing_there = walked(root: dir + "/none", follow: false, most_depth: -1, asked: "walking")
+    file_root = walked(root: dir + "/f", follow: false, most_depth: -1, asked: "a")
+    has_link = fixture.linked(target: ".", name: dir + "/here")
+    through = walked(root: dir + "/here", follow: false, most_depth: -1, asked: "a")
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
 
-    match walked(root: dir + "/none", follow: false, most_depth: -1, asked: "walking")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "walking: nothing is there"
 
-    match walked(root: dir + "/f", follow: false, most_depth: -1, asked: "a")
+    match file_root
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_A_DIRECTORY
 
-    if fixture.linked(target: ".", name: dir + "/here")
-        through = walked(root: dir + "/here", follow: false, most_depth: -1, asked: "a").must()
-        assert through.len() == 2 && through[0].name == "f" && through[1].name == "here"
-        assert through[1].kind == facts.LINK
-    assert fixture.cleared(dir)
+    if has_link
+        found = through.must()
+        assert found.len() == 2 && found[0].name == "f" && found[1].name == "here"
+        assert found[1].kind == facts.LINK
 
 test "walked: links not followed are listed as links; followed, a link to a folder is entered, to nothing and back up are not"
     dir = fixture.folder("walklinks")
-    assert !tree.made_all(dir + "/d").is_err()
-    assert !write_file(path: dir + "/d/f", text: "x").is_err()
+    made_d = tree.made_all(dir + "/d")
+    wrote = write_file(path: dir + "/d/f", text: "x")
+    has_link = fixture.linked(target: "d", name: dir + "/l")
+    up = fixture.linked(target: "..", name: dir + "/d/up")
+    dangling = fixture.linked(target: "none", name: dir + "/x")
+    plain = walked(root: dir, follow: false, most_depth: -1, asked: "a")
+    followed = walked(root: dir, follow: true, most_depth: -1, asked: "a")
+    assert fixture.cleared(dir)
+    assert !made_d.is_err()
+    assert !wrote.is_err()
 
-    if fixture.linked(target: "d", name: dir + "/l")
-        assert fixture.linked(target: "..", name: dir + "/d/up")
-        assert fixture.linked(target: "none", name: dir + "/x")
-        plain = walked(root: dir, follow: false, most_depth: -1, asked: "a").must()
-        assert plain.len() == 5
-        assert plain[3].name == "l" && plain[3].kind == facts.LINK
-        followed = walked(root: dir, follow: true, most_depth: -1, asked: "a").must()
+    if has_link
+        assert up
+        assert dangling
+        listed_plain = plain.must()
+        assert listed_plain.len() == 5
+        assert listed_plain[3].name == "l" && listed_plain[3].kind == facts.LINK
         names: [str] @= []
         kinds: [i64] @= []
 
-        for f in followed
+        for f in followed.must()
             names @ names.push(f.name)
             kinds @ kinds.push(f.kind)
 
@@ -299,20 +317,25 @@ test "walked: links not followed are listed as links; followed, a link to a fold
         l_up = path.join_all(["l", "up"])
         assert names == ["d", d_f, d_up, "l", l_f, l_up, "x"]
         assert kinds == [facts.DIRECTORY, facts.FILE, facts.LINK, facts.DIRECTORY, facts.FILE, facts.LINK, facts.LINK]
-    assert fixture.cleared(dir)
 
 test "walked: a link to itself and a ring of two links are walked once, and the walk ends"
     dir = fixture.folder("walkring")
-    assert !tree.made_all(dir + "/a").is_err()
-    assert !tree.made_all(dir + "/b").is_err()
+    made_a = tree.made_all(dir + "/a")
+    made_b = tree.made_all(dir + "/b")
+    has_link = fixture.linked(target: "../b", name: dir + "/a/to_b")
+    back_link = fixture.linked(target: "../a", name: dir + "/b/to_a")
+    self_link = fixture.linked(target: ".", name: dir + "/a/me")
+    followed = walked(root: dir, follow: true, most_depth: -1, asked: "a")
+    assert fixture.cleared(dir)
+    assert !made_a.is_err()
+    assert !made_b.is_err()
 
-    if fixture.linked(target: "../b", name: dir + "/a/to_b")
-        assert fixture.linked(target: "../a", name: dir + "/b/to_a")
-        assert fixture.linked(target: ".", name: dir + "/a/me")
-        followed = walked(root: dir, follow: true, most_depth: -1, asked: "a").must()
+    if has_link
+        assert back_link
+        assert self_link
         names: [str] @= []
 
-        for f in followed
+        for f in followed.must()
             names @ names.push(f.name)
 
         a = path.join_all(["a", "me"])
@@ -322,7 +345,6 @@ test "walked: a link to itself and a ring of two links are walked once, and the 
         b_a_me = path.join_all(["b", "to_a", "me"])
         b_a_b = path.join_all(["b", "to_a", "to_b"])
         assert names == ["a", a, a_b, a_b_a, "b", b_a, b_a_me, b_a_b]
-    assert fixture.cleared(dir)
 
 test "first_special and rest_holds_any_depth: no special character, each one, and `**`"
     assert first_special("a/b.txt") == -1
@@ -337,22 +359,33 @@ test "first_special and rest_holds_any_depth: no special character, each one, an
 
 test "globbed: one part, a dot name matched by `*`, a part deep, `**`, no special character, a folder not there, and a malformed pattern"
     dir = fixture.folder("glob")
-    assert !tree.made_all(dir + "/src/x").is_err()
-    assert !write_file(path: dir + "/a.txt", text: "x").is_err()
-    assert !write_file(path: dir + "/.h.txt", text: "x").is_err()
-    assert !write_file(path: dir + "/src/m.hero", text: "x").is_err()
-    assert !write_file(path: dir + "/src/x/n.hero", text: "x").is_err()
+    made_x = tree.made_all(dir + "/src/x")
+    wrote_a = write_file(path: dir + "/a.txt", text: "x")
+    wrote_h = write_file(path: dir + "/.h.txt", text: "x")
+    wrote_m = write_file(path: dir + "/src/m.hero", text: "x")
+    wrote_n = write_file(path: dir + "/src/x/n.hero", text: "x")
     sep = path.sep()
-    assert globbed(dir + "/*.txt").must() == [dir + "/" + ".h.txt", dir + "/" + "a.txt"]
-    assert globbed(dir + "/*/*.hero").must() == [dir + "/src" + sep + "m.hero"]
-    assert globbed(dir + "/**/*.hero").must() == [dir + "/src" + sep + "m.hero", dir + "/src" + sep + "x" + sep + "n.hero"]
-    assert globbed(dir + "/a.txt").must() == [dir + "/a.txt"]
+    one_part = globbed(dir + "/*.txt")
+    part_deep = globbed(dir + "/*/*.hero")
+    any_depth = globbed(dir + "/**/*.hero")
+    no_special = globbed(dir + "/a.txt")
     nothing: [str] = []
-    assert globbed(dir + "/none.txt").must() == nothing
-    assert globbed(dir + "/none/*").must() == nothing
+    no_file = globbed(dir + "/none.txt")
+    no_folder = globbed(dir + "/none/*")
+    malformed = globbed(dir + "/[a")
+    assert fixture.cleared(dir)
+    assert !made_x.is_err()
+    assert !wrote_a.is_err()
+    assert !wrote_h.is_err()
+    assert !wrote_m.is_err()
+    assert !wrote_n.is_err()
+    assert one_part.must() == [dir + "/" + ".h.txt", dir + "/" + "a.txt"]
+    assert part_deep.must() == [dir + "/src" + sep + "m.hero"]
+    assert any_depth.must() == [dir + "/src" + sep + "m.hero", dir + "/src" + sep + "x" + sep + "n.hero"]
+    assert no_special.must() == [dir + "/a.txt"]
+    assert no_file.must() == nothing
+    assert no_folder.must() == nothing
 
-    match globbed(dir + "/[a")
+    match malformed
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
-
-    assert fixture.cleared(dir)

@@ -188,7 +188,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2d, "-");
 HERO_STR_STATIC(hero_str_20, " ");
@@ -260,9 +262,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 266 "main.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 268 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_main_0Broken_eq(const struct tm *hero_a, const struct tm *hero_b);
@@ -364,7 +366,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 66 "examples/ctime/main.hero"
 int64_t h_main_C_EPOCH_YEAR(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1900); return t1;
-#line 368 "main.c"
+#line 370 "main.c"
 }
 
 #line 69 "examples/ctime/main.hero"
@@ -374,14 +376,14 @@ int64_t h_main_year_of(const struct tm *hero_in_h0_b) {
 #line 69
     HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t2, t3, t7, t9, t13, t14; HERO_NODEBUG int32_t t1; HERO_NODEBUG int64_t t4, t5, t10, t11, t12; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.tm_year; t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t1}; t13 = h2_own2; h2_own2 = t2; h_0opt_e201354_release(&t13); t14 = h1_f0; h_0opt_e201354_retain(&t2); h1_f0 = t2; h_0opt_e201354_release(&t14); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h1_f0; t10 = t9.hero_as.hero_ok; t11 = h_main_C_EPOCH_YEAR(); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("main.hero", "main.year_of", 70, 12);
-#line 378 "main.c"
+#line 380 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t12;
 hero_bb2:
 #line 70 "examples/ctime/main.hero"
     t7 = h1_f0; t8 = t7.hero_as.hero_err;
-#line 385 "main.c"
+#line 387 "main.c"
     hero_panic_must_at(t8, "main.hero", "main.year_of", 70, 12);
     hero_unreachable();
 }
@@ -397,14 +399,14 @@ int64_t h_main_month_of(const struct tm *hero_in_h0_b) {
 #line 73
     HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t2, t3, t7, t9, t13, t14; HERO_NODEBUG int32_t t1; HERO_NODEBUG int64_t t4, t5, t10, t11, t12; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.tm_mon; t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t1}; t13 = h2_own2; h2_own2 = t2; h_0opt_e201354_release(&t13); t14 = h1_f0; h_0opt_e201354_retain(&t2); h1_f0 = t2; h_0opt_e201354_release(&t14); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h1_f0; t10 = t9.hero_as.hero_ok; t11 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("main.hero", "main.month_of", 74, 12);
-#line 401 "main.c"
+#line 403 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t12;
 hero_bb2:
 #line 74 "examples/ctime/main.hero"
     t7 = h1_f0; t8 = t7.hero_as.hero_err;
-#line 408 "main.c"
+#line 410 "main.c"
     hero_panic_must_at(t8, "main.hero", "main.month_of", 74, 12);
     hero_unreachable();
 }
@@ -420,14 +422,14 @@ int64_t h_main_day_of(const struct tm *hero_in_h0_b) {
 #line 76
     HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t2, t3, t7, t9, t11, t12; HERO_NODEBUG int32_t t1; HERO_NODEBUG int64_t t4, t5, t10; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.tm_mday; t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t1}; t11 = h2_own2; h2_own2 = t2; h_0opt_e201354_release(&t11); t12 = h1_f0; h_0opt_e201354_retain(&t2); h1_f0 = t2; h_0opt_e201354_release(&t12); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h1_f0; t10 = t9.hero_as.hero_ok;
-#line 424 "main.c"
+#line 426 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t10;
 hero_bb2:
 #line 77 "examples/ctime/main.hero"
     t7 = h1_f0; t8 = t7.hero_as.hero_err;
-#line 431 "main.c"
+#line 433 "main.c"
     hero_panic_must_at(t8, "main.hero", "main.day_of", 77, 12);
     hero_unreachable();
 }
@@ -443,14 +445,14 @@ int64_t h_main_hour_of(const struct tm *hero_in_h0_b) {
 #line 79
     HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t2, t3, t7, t9, t11, t12; HERO_NODEBUG int32_t t1; HERO_NODEBUG int64_t t4, t5, t10; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.tm_hour; t2 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t1}; t11 = h2_own2; h2_own2 = t2; h_0opt_e201354_release(&t11); t12 = h1_f0; h_0opt_e201354_retain(&t2); h1_f0 = t2; h_0opt_e201354_release(&t12); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h1_f0; t10 = t9.hero_as.hero_ok;
-#line 447 "main.c"
+#line 449 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t10;
 hero_bb2:
 #line 80 "examples/ctime/main.hero"
     t7 = h1_f0; t8 = t7.hero_as.hero_err;
-#line 454 "main.c"
+#line 456 "main.c"
     hero_panic_must_at(t8, "main.hero", "main.hour_of", 80, 12);
     hero_unreachable();
 }
@@ -515,7 +517,7 @@ __attribute__((__noinline__)) void h_main_made(h_0opt_13b8cf25 *hero_out, int64_
     t49 = h5_y; t50 = h7_m; t51 = h9_d; t52 = h11_h; t53 = *(struct tm *)__builtin_memset(&t53, 0, sizeof t53); t53.tm_year = t49; t53.tm_mon = t50; t53.tm_mday = t51; t53.tm_hour = t52; t54 = *(h_0opt_13b8cf25 *)__builtin_memset(&t54, 0, sizeof t54); t54.hero_tag = ((__INT64_TYPE__)0); t54.hero_as.hero_ok = t53; t67 = h20_own20; h20_own20 = t54; h_0opt_13b8cf25_release(&t67); h12_ret0 = t54; goto hero_bb9; hero_bb8:
 #line 86
     t44 = h10_f3; t45 = t44.hero_as.hero_err; hero_failure_retain(&t45); t46 = *(h_0opt_13b8cf25 *)__builtin_memset(&t46, 0, sizeof t46); t46.hero_tag = ((__INT64_TYPE__)1); t46.hero_as.hero_err = t45; t68 = h21_own21; h21_own21 = t46; h_0opt_13b8cf25_release(&t68); h12_ret0 = t46; goto hero_bb9; hero_bb9:
-#line 519 "main.c"
+#line 521 "main.c"
     t55 = h12_ret0;
     h_0opt_13b8cf25_retain(&t55);
     h_0opt_e1f4933_release(hero_slot_escape(&h4_f0));
@@ -586,7 +588,7 @@ __attribute__((__noinline__)) HeroStr h_main_shown(const struct tm *hero_in_h0_b
 #line 89
     HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t3, t4, t5, t8, t9, t10, t11, t14, t15, t16, t17, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34; HERO_NODEBUG struct tm *const hero_big_t1 = (struct tm *)hero_frame_take(sizeof(struct tm)); HERO_NODEBUG int64_t t2, t7, t13, t19; HERO_NODEBUG struct tm *const hero_big_t6 = (struct tm *)hero_frame_take(sizeof(struct tm)); HERO_NODEBUG struct tm *const hero_big_t12 = (struct tm *)hero_frame_take(sizeof(struct tm)); HERO_NODEBUG struct tm *const hero_big_t18 = (struct tm *)hero_frame_take(sizeof(struct tm)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b; t2 = h_main_year_of(&t1); t3 = hero_int_to_str(t2); t24 = h1_own1; h1_own1 = t3; hero_str_decref(t24); t4 = HERO_STR_LIT(hero_str_2d); t5 = hero_str_concat(t3, t4); t25 = h2_own2; h2_own2 = t5; hero_str_decref(t25); t6 = h0_b; t7 = h_main_month_of(&t6); t8 = h_main_padded(t7); t26 = h3_own3; h3_own3 = t8; hero_str_decref(t26); t9 = hero_str_concat(t5, t8); t27 = h4_own4; h4_own4 = t9; hero_str_decref(t27); t10 = HERO_STR_LIT(hero_str_2d); t11 = hero_str_concat(t9, t10); t28 = h5_own5; h5_own5 = t11; hero_str_decref(t28); t12 = h0_b; t13 = h_main_day_of(&t12); t14 = h_main_padded(t13); t29 = h6_own6; h6_own6 = t14; hero_str_decref(t29); t15 = hero_str_concat(t11, t14); t30 = h7_own7; h7_own7 = t15; hero_str_decref(t30); t16 = HERO_STR_LIT(hero_str_20); t17 = hero_str_concat(t15, t16); t31 = h8_own8; h8_own8 = t17; hero_str_decref(t31); t18 = h0_b; t19 = h_main_hour_of(&t18); t20 = h_main_padded(t19); t32 = h9_own9; h9_own9 = t20; hero_str_decref(t32); t21 = hero_str_concat(t17, t20); t33 = h10_own10; h10_own10 = t21; hero_str_decref(t33); t22 = HERO_STR_LIT(hero_str_f48ca); t23 = hero_str_concat(t21, t22); t34 = h11_own11; h11_own11 = t23; hero_str_decref(t34);
-#line 590 "main.c"
+#line 592 "main.c"
     hero_str_incref(t23);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -617,7 +619,7 @@ __attribute__((__unused__)) HeroStr hero_value_h_main_shown(struct tm h0_b) {
 #line 92 "examples/ctime/main.hero"
 HeroStr h_main_padded(int64_t h0_n) { HERO_NODEBUG HeroStr h1_r0 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, t4, t6, t7, t9, t10, t11, t12, t13, t14, t15; HERO_NODEBUG int64_t t1, t2, t5, t8; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)10); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t10 = h1_r0;
-#line 621 "main.c"
+#line 623 "main.c"
     hero_str_incref(t10);
     hero_str_release_at(&h1_r0);
     hero_str_release_at(&h2_own2);
@@ -633,7 +635,7 @@ hero_bb2:
     t8 = h0_n; t9 = hero_int_to_str(t8); t14 = h4_own4; h4_own4 = t9; hero_str_decref(t14);
 #line 93
     t15 = h1_r0; hero_str_incref(t9); h1_r0 = t9; hero_str_decref(t15); goto hero_bb1;
-#line 637 "main.c"
+#line 639 "main.c"
 }
 
 #line 98 "examples/ctime/main.hero"
@@ -716,7 +718,7 @@ __attribute__((__noinline__)) void h_main_main(void) {
     t25 = ((__INT64_TYPE__)2000); t26 = ((__INT64_TYPE__)1); t27 = ((__INT64_TYPE__)1); t28 = ((__INT64_TYPE__)0); h_main_made(&t29, t25, t26, t27, t28); t61 = h7_own7; h7_own7 = t29; h_0opt_13b8cf25_release(&t61); t62 = h2_f1; h_0opt_13b8cf25_retain(&t29); h2_f1 = t29; h_0opt_13b8cf25_release(&t62); t30 = h2_f1; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 100
     t10 = h0_f0; t11 = t10.hero_as.hero_err;
-#line 720 "main.c"
+#line 722 "main.c"
     hero_panic_must_at(t11, "main.hero", "main.main", 100, 15);
     hero_unreachable();
 hero_bb3:
@@ -729,7 +731,7 @@ hero_bb3:
     t46 = ((__INT64_TYPE__)0); t47 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 118, 11}; t48 = difftime(t46, t47); if (hero_c_watched != 0) hero_c_returned(&hero_here, "difftime"); } hero_print_f64(t48); hero_print_end();
 #line 121
     t49 = ((__INT64_TYPE__)3000000000); t50 = ((__INT64_TYPE__)1); t51 = ((__INT64_TYPE__)1); t52 = ((__INT64_TYPE__)0); h_main_made(&t53, t49, t50, t51, t52); t64 = h9_own9; h9_own9 = t53; h_0opt_13b8cf25_release(&t64); t65 = h4_f2; h_0opt_13b8cf25_retain(&t53); h4_f2 = t53; h_0opt_13b8cf25_release(&t65); t54 = h4_f2; t55 = t54.hero_tag; t56 = ((__INT64_TYPE__)1); t57 = t55 == t56; hero_print_bool(t57); hero_print_end();
-#line 733 "main.c"
+#line 735 "main.c"
     h_0opt_13b8cf25_release(hero_slot_escape(&h0_f0));
     h_0opt_13b8cf25_release(hero_slot_escape(&h2_f1));
     h_0opt_13b8cf25_release(hero_slot_escape(&h4_f2));
@@ -773,7 +775,7 @@ hero_bb3:
 hero_bb4:
 #line 112 "examples/ctime/main.hero"
     t34 = h2_f1; t35 = t34.hero_as.hero_err;
-#line 777 "main.c"
+#line 779 "main.c"
     hero_panic_must_at(t35, "main.hero", "main.main", 112, 18);
     hero_unreachable();
 }

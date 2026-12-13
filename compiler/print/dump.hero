@@ -277,6 +277,16 @@ test "the dump prints a function type's marks"
     got = dump_ast(parsed.tree, s, parsed.uses, parsed.decls)
     assert got == "file t.hero\n  function f(h: (function(@i64) -> ()), g: (function(i64 lent) -> ())) -> ()\n    bind _ = h\n    bind _ = g\n"
 
+test "the dump prints `consumes` on a parameter and in a function type"
+    # Panel 271's R1: the word after an `@` parameter's type and after an `@`
+    # position's, which the formatter's self-check sees only where this
+    # printer prints it.
+    text = "function f(@s: i64 consumes, h: (function(@i64 consumes) -> ()))\n    h(@s)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    got = dump_ast(parsed.tree, s, parsed.uses, parsed.decls)
+    assert got == "file t.hero\n  function f(@s: i64 consumes, h: (function(@i64 consumes) -> ())) -> ()\n    expr h(@s)\n"
+
 # Defect 290: an ESC in each place the dump prints the file's own text, a doc
 # comment, a string literal and a test's title, reaches the terminal by its
 # code, and the guard's dump keeps the byte.

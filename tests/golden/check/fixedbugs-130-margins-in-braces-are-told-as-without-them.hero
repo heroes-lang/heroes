@@ -7,7 +7,7 @@
 # shapes). Cause: inside a `{` the lexer took for a bracket a margin is not
 # structural, and the parser's view of the braces laid their lines out again
 # and said nothing of them. Repair: the lexer lays a body's braces out as the
-# block their fix leaves (`selfhost/brace_layout.hero`): its lines are
+# block their fix leaves (`compiler/lex/brace_layout.hero`): its lines are
 # judged at four spaces a level as every line is, an indentation habit's run
 # told once with its fix, a jump as a jump; a line holding only a body's `{`,
 # Allman's or GNU's, or only its `}`, takes no margin. Each block's braces

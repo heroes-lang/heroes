@@ -11,7 +11,7 @@
 #
 # FIX: the binary's own name in its home holds at most 48 bytes: the
 # module's whole up to that, and past it its first 31, `-` and a digest of
-# the whole (`selfhost/cli/link_output.hero`'s `home_name`). This root's
+# the whole (`compiler/cli/link_output.hero`'s `home_name`). This root's
 # name takes 196 characters, 195 of them letters, so the `run` form's
 # `heroes run` with no `-o` builds and runs it under that shorter name on
 # every platform. It cannot show the refusal from the CI's folder: the form

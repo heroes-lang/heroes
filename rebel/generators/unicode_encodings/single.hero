@@ -64,7 +64,40 @@ function module_text(encodings: [Single]) -> str?
             sources @ sources.push(indexes.source_line(one.index))
 
     return ok(
-        layout.module_text(intro: [f"# The {encodings.len()} single-byte encodings of the WHATWG Encoding Standard: the code", "# point of each byte from 0x80 up, and the byte of each code point, the", "# tables `single.hero` reads."], sources: sources, constants: [tablekit.numbers_constant(comment: ["# For the encoding numbered `e` from 0, in the standard's order of the", f"# single-byte encodings, the {WORDS_EACH} words from `{WORDS_EACH} * e`: the code point of the byte", "# `0x80 + p` is bits `21 * (p % 3)` up of word `p / 3`, 21 bits, 0 where the", "# byte is none."], name: "DECODE", items: decode), tablekit.numbers_constant(comment: ["# For the encoding numbered `e`, the words from `ENCODE_STARTS[e]` up to the", "# next start, each `code point << 7 | byte - 0x80`, ascending: the byte of each", "# code point the encoding writes, the first where two bytes read as one."], name: "ENCODE", items: encode), tablekit.numbers_constant(comment: ["# Where each encoding's words of `ENCODE` begin, and their end last."], name: "ENCODE_STARTS", items: starts)])
+        layout.module_text(
+            intro: [
+                f"# The {encodings.len()} single-byte encodings of the WHATWG Encoding Standard: the code"
+                "# point of each byte from 0x80 up, and the byte of each code point, the"
+                "# tables `single.hero` reads."
+            ],
+            sources: sources,
+            constants: [
+                tablekit.numbers_constant(
+                    comment: [
+                        "# For the encoding numbered `e` from 0, in the standard's order of the"
+                        f"# single-byte encodings, the {WORDS_EACH} words from `{WORDS_EACH} * e`: the code point of the byte"
+                        "# `0x80 + p` is bits `21 * (p % 3)` up of word `p / 3`, 21 bits, 0 where the"
+                        "# byte is none."
+                    ],
+                    name: "DECODE",
+                    items: decode
+                )
+                tablekit.numbers_constant(
+                    comment: [
+                        "# For the encoding numbered `e`, the words from `ENCODE_STARTS[e]` up to the"
+                        "# next start, each `code point << 7 | byte - 0x80`, ascending: the byte of each"
+                        "# code point the encoding writes, the first where two bytes read as one."
+                    ],
+                    name: "ENCODE",
+                    items: encode
+                )
+                tablekit.numbers_constant(
+                    comment: ["# Where each encoding's words of `ENCODE` begin, and their end last."],
+                    name: "ENCODE_STARTS",
+                    items: starts
+                )
+            ]
+        )
     )
 
 # The code point of `pointer` in `index`, which has it.
@@ -94,7 +127,8 @@ test "module_text: two encodings sharing an index, written once among the source
     )
     text = module_text([Single(name: "A", index: index), Single(name: "A-I", index: index)]).must()
     assert strings.contains(s: text, substr: "# The 2 single-byte encodings")
-    assert strings.contains(s: text, substr: "Date d\n\n# For the encoding")
+    notice = tablekit.whatwg_notice(standard: "Encoding Standard", url: "https://encoding.spec.whatwg.org/")
+    assert strings.contains(s: text, substr: "Date d\n#\n" + notice.join("\n") + "\n\n# For the encoding")
     assert strings.contains(
         s: text,
         substr: "constant ENCODE: [i64]\n    [\n        133120\n        1070719\n        133120\n        1070719\n    ]"

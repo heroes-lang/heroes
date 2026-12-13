@@ -138,102 +138,156 @@ function removed_all(root: str) -> ()?
 
 test "made_all: one level, several, there already, a trailing separator, a file in the way, and the empty path"
     dir = fixture.folder("madeall")
-    assert !made_all(dir + "/a").is_err()
-    assert !made_all(dir + "/b/c/d").is_err()
-    assert facts.presence(at: dir + "/b/c/d", through: true, asked: "a").must() == facts.DIRECTORY
-    assert !made_all(dir + "/b/c/d").is_err()
-    assert !made_all(dir + "/e/f/").is_err()
-    assert facts.presence(at: dir + "/e/f", through: true, asked: "a").must() == facts.DIRECTORY
-    assert !write_file(path: dir + "/file", text: "x").is_err()
+    one_level = made_all(dir + "/a")
+    several = made_all(dir + "/b/c/d")
+    several_kind = facts.presence(at: dir + "/b/c/d", through: true, asked: "a")
+    there_already = made_all(dir + "/b/c/d")
+    trailing = made_all(dir + "/e/f/")
+    trailing_kind = facts.presence(at: dir + "/e/f", through: true, asked: "a")
+    wrote = write_file(path: dir + "/file", text: "x")
+    on_file = made_all(dir + "/file")
+    through_file = made_all(dir + "/file/g/h")
+    empty_path = made_all("")
+    assert fixture.cleared(dir)
+    assert !one_level.is_err()
+    assert !several.is_err()
+    assert several_kind.must() == facts.DIRECTORY
+    assert !there_already.is_err()
+    assert !trailing.is_err()
+    assert trailing_kind.must() == facts.DIRECTORY
+    assert !wrote.is_err()
 
-    match made_all(dir + "/file")
+    match on_file
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_A_DIRECTORY
 
-    match made_all(dir + "/file/g/h")
+    match through_file
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_A_DIRECTORY && e.msg == f"making the folder \"{dir}/file/g/h\" and those above it: \"{path.clean(dir + "/file")}\" is there and is no folder"
 
-    match made_all("")
+    match empty_path
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "making the folder \"\" and those above it: the empty path names no folder"
 
-    assert fixture.cleared(dir)
-
 test "made_all through a link to a folder, and a path with `..` in it"
     dir = fixture.folder("madelink")
-    assert !made_all(dir + "/real").is_err()
-
-    if fixture.linked(target: "real", name: dir + "/l")
-        assert !made_all(dir + "/l/x/y").is_err()
-        assert facts.presence(at: dir + "/real/x/y", through: true, asked: "a").must() == facts.DIRECTORY
-    assert !made_all(dir + "/p/../q").is_err()
-    assert facts.presence(at: dir + "/q", through: true, asked: "a").must() == facts.DIRECTORY
+    made_real = made_all(dir + "/real")
+    has_link = fixture.linked(target: "real", name: dir + "/l")
+    through_link = made_all(dir + "/l/x/y")
+    reached = facts.presence(at: dir + "/real/x/y", through: true, asked: "a")
+    dotted = made_all(dir + "/p/../q")
+    dotted_kind = facts.presence(at: dir + "/q", through: true, asked: "a")
     assert fixture.cleared(dir)
+    assert !made_real.is_err()
+
+    if has_link
+        assert !through_link.is_err()
+        assert reached.must() == facts.DIRECTORY
+    assert !dotted.is_err()
+    assert dotted_kind.must() == facts.DIRECTORY
 
 # Python 3.15.2's `os.makedirs(p, exist_ok=True)` and Go 1.27.4's
 # `os.MkdirAll` made every folder below for each path here, observed
 # 2026-11-22, and both refused `file/.` and `file/x/.` with `ENOTDIR`.
 test "made_all: a last part `.`, `./`, `./.` and `.//`, a `.` inside, `..` last, `.` alone, and `.` after a file"
     dir = fixture.folder("madedot")
+    dotted: [()?] @= []
 
     for written in ["/a/b/.", "/c/d/./", "/g/h/./.", "/r/s/.//", "/e/./f", "/m/n/.."]
-        assert !made_all(dir + written).is_err()
+        dotted @ dotted.push(made_all(dir + written))
+
+    kinds: [i64?] @= []
 
     for folder in ["/a/b", "/c/d", "/g/h", "/r/s", "/e/f", "/m/n"]
-        assert facts.presence(at: dir + folder, through: true, asked: "a").must() == facts.DIRECTORY
+        kinds @ kinds.push(facts.presence(at: dir + folder, through: true, asked: "a"))
 
-    assert !made_all(".").is_err() && !made_all(dir + "/a/b/.").is_err()
-    assert !write_file(path: dir + "/file", text: "x").is_err()
+    alone = made_all(".")
+    again = made_all(dir + "/a/b/.")
+    wrote = write_file(path: dir + "/file", text: "x")
+    after_file = ["/file/.", "/file/x/."]
+    refused: [()?] @= []
 
-    for written in ["/file/.", "/file/x/."]
-        match made_all(dir + written)
-            .ok _  => assert false
-            .err e => assert e.code == codes.NOT_A_DIRECTORY && e.msg == f"making the folder \"{dir}{written}\" and those above it: \"{path.clean(dir + "/file")}\" is there and is no folder"
+    for written in after_file
+        refused @ refused.push(made_all(dir + written))
 
     assert fixture.cleared(dir)
+
+    for made in dotted
+        assert !made.is_err()
+
+    for kind in kinds
+        assert kind.must() == facts.DIRECTORY
+
+    assert !alone.is_err() && !again.is_err()
+    assert !wrote.is_err()
+
+    for at in range(from: 0, to: after_file.len())
+        match refused[at]
+            .ok _  => assert false
+            .err e => assert e.code == codes.NOT_A_DIRECTORY && e.msg == f"making the folder \"{dir}{after_file[at]}\" and those above it: \"{path.clean(dir + "/file")}\" is there and is no folder"
 
 test "removed_all: a tree of files and folders, an empty folder, a file alone, and nothing there"
     dir = fixture.folder("removeall")
-    assert !made_all(dir + "/t/a/b/c").is_err()
-    assert !write_file(path: dir + "/t/f", text: "x").is_err()
-    assert !write_file(path: dir + "/t/a/b/c/g", text: "x").is_err()
-    assert !write_file(path: dir + "/t/a/é", text: "x").is_err()
-    assert !removed_all(dir + "/t").is_err()
-    assert facts.presence(at: dir + "/t", through: false, asked: "a").must() == facts.NOTHING
-    assert !made_all(dir + "/empty").is_err()
-    assert !removed_all(dir + "/empty").is_err()
-    assert !write_file(path: dir + "/alone", text: "x").is_err()
-    assert !removed_all(dir + "/alone").is_err()
-    assert facts.presence(at: dir + "/alone", through: false, asked: "a").must() == facts.NOTHING
+    made_tree = made_all(dir + "/t/a/b/c")
+    wrote_f = write_file(path: dir + "/t/f", text: "x")
+    wrote_g = write_file(path: dir + "/t/a/b/c/g", text: "x")
+    wrote_e = write_file(path: dir + "/t/a/é", text: "x")
+    tree_gone = removed_all(dir + "/t")
+    tree_kind = facts.presence(at: dir + "/t", through: false, asked: "a")
+    made_empty = made_all(dir + "/empty")
+    empty_gone = removed_all(dir + "/empty")
+    wrote_alone = write_file(path: dir + "/alone", text: "x")
+    alone_gone = removed_all(dir + "/alone")
+    alone_kind = facts.presence(at: dir + "/alone", through: false, asked: "a")
+    nothing_there = removed_all(dir + "/none")
+    assert fixture.cleared(dir)
+    assert !made_tree.is_err()
+    assert !wrote_f.is_err()
+    assert !wrote_g.is_err()
+    assert !wrote_e.is_err()
+    assert !tree_gone.is_err()
+    assert tree_kind.must() == facts.NOTHING
+    assert !made_empty.is_err()
+    assert !empty_gone.is_err()
+    assert !wrote_alone.is_err()
+    assert !alone_gone.is_err()
+    assert alone_kind.must() == facts.NOTHING
 
-    match removed_all(dir + "/none")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND
 
-    assert fixture.cleared(dir)
-
 test "removed_all removes a link and never what it names, a link to a folder included"
     dir = fixture.folder("removelink")
-    assert !made_all(dir + "/kept").is_err()
-    assert !write_file(path: dir + "/kept/f", text: "x").is_err()
-    assert !made_all(dir + "/t").is_err()
-
-    if fixture.linked(target: "../kept", name: dir + "/t/l")
-        assert !removed_all(dir + "/t").is_err()
-        assert facts.presence(at: dir + "/t", through: false, asked: "a").must() == facts.NOTHING
-        assert read_file(dir + "/kept/f").must() == "x"
+    made_kept = made_all(dir + "/kept")
+    wrote = write_file(path: dir + "/kept/f", text: "x")
+    made_t = made_all(dir + "/t")
+    has_link = fixture.linked(target: "../kept", name: dir + "/t/l")
+    t_gone = removed_all(dir + "/t")
+    t_kind = facts.presence(at: dir + "/t", through: false, asked: "a")
+    kept_back = read_file(dir + "/kept/f")
     assert fixture.cleared(dir)
+    assert !made_kept.is_err()
+    assert !wrote.is_err()
+    assert !made_t.is_err()
+
+    if has_link
+        assert !t_gone.is_err()
+        assert t_kind.must() == facts.NOTHING
+        assert kept_back.must() == "x"
 
 test "removed_all: a tree forty-one folders deep, emptied from the bottom up"
     dir = fixture.folder("deep")
     at: str @= dir + "/d"
-    assert hero_disk.make_folder(at, permission: 0o755) == 0
+    made: bool @= hero_disk.make_folder(at, permission: 0o755) == 0
 
     for _ in range(from: 0, to: 40)
         at @ at + "/d"
-        assert hero_disk.make_folder(at, permission: 0o755) == 0
+        made @ hero_disk.make_folder(at, permission: 0o755) == 0 && made
 
-    assert !removed_all(dir + "/d").is_err()
-    assert facts.presence(at: dir + "/d", through: false, asked: "a").must() == facts.NOTHING
+    tree_gone = removed_all(dir + "/d")
+    tree_kind = facts.presence(at: dir + "/d", through: false, asked: "a")
     assert fixture.cleared(dir)
+    assert made
+    assert !tree_gone.is_err()
+    assert tree_kind.must() == facts.NOTHING

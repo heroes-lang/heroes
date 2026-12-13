@@ -1,5 +1,5 @@
 # Fixed 2026-10-01, defect 139's class, lane flow (the coordinator's next item
-# for the lane, `selfhost/check/decls.hero:54`). Symptom: a constant whose body
+# for the lane, `compiler/check/decls.hero:54`). Symptom: a constant whose body
 # ends on a statement, an `assert`, a loop, a `for`, was told twice at one
 # place, the block's *this branch ends on a statement* and then *this `i64`
 # produces no value — every branch jumps*, which no branch had; a body that

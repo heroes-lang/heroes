@@ -101,7 +101,7 @@ function link_mqtt(@b: Bridge) -> ()?
                 s @= mqtt.subscription(t.topic, qos: 1)
                 s.no_local @ true
                 wanted @ wanted.push(s)
-            .nats _ => _ = 0
+            .nats _ | .imap _ => _ = 0
 
     match mqtt.subscribe_many(@client, subscriptions: wanted, properties: [])
         .ok _ =>
@@ -137,7 +137,7 @@ function link_nats(@b: Bridge) -> ()?
                     .err e =>
                         errors.ignore(nats.close(@client))
                         return fail(code: e.code, msg: e.msg)
-            .mqtt _ => _ = 0
+            .mqtt _ | .imap _ => _ = 0
 
     b.nats_clients @ [client]
     return ok()
@@ -207,6 +207,8 @@ function mirror_out(@b: Bridge, m: model.Message) -> i64?
                     if m.origin != .nats && b.nats_clients.len() == 1
                         nats.publish(@b.nats_clients[0], subject: s.subject, data: places.payload_of(m))?
                         went @ went + 1
+                # A mailbox is read, never written: `mailroom`.
+                .imap _ => _ = 0
 
     b.sent @ b.sent + went
     return ok(went)

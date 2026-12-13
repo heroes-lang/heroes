@@ -13,7 +13,7 @@
 # a lend at an UNMARKED parameter lands in the next commit, with the marks on the
 # compiler's own bindings that it forces. Two commits, because the seed compiler
 # that builds the next one has to parse the marks that one writes — the one-commit
-# landing was run and breaks at `selfhost/cli/process.hero:42:40` with no binary.
+# landing was run and breaks at `compiler/cli/process.hero:42:40` with no binary.
 # So a `lent` on a `cstr` below is quiet here: read by the parser, unread by any
 # rule yet, and deliberately not refused, or the next commit could not be built.
 #

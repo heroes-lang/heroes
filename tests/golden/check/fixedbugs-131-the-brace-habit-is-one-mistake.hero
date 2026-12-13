@@ -58,7 +58,7 @@ function main() {  #~ missing_body
 # (`fixedbugs-130-members-in-braces-are-read`). The members here have none,
 # so this case reads the same.
 
-# Read again 2026-10-01, lane recovery-b5 (ruling 1, `selfhost/brace_layout.hero`):
+# Read again 2026-10-01, lane recovery-b5 (ruling 1, `compiler/lex/brace_layout.hero`):
 # the lexer lays out a body's braces as the block their fix leaves, so the
 # `,` after `x: i64` and after `red` are told as they are with no braces,
 # each its declaration's one `,` report, certain; `check --apply` deletes

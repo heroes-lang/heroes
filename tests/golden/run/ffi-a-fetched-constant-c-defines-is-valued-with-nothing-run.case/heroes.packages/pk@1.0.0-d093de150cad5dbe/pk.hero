@@ -1,0 +1,69 @@
+# The package `pk` of the case two folders up, as `heroes fetch` places it: a
+# module binding constants of the header it ships beside it, each one C
+# defines (task 2358, panel 271's R3).
+extern "pk.h"
+    record Rgba tag pk_rgba
+        r: u8
+        g: u8
+        b: u8
+        a: u8
+    record Pair tag pk_pair
+        x: i32
+        y: i32
+    constant PK_HALF: f64
+    constant PK_GREEN: i64
+    constant PK_OBJECT: i32
+    constant PK_OBJECT_SUM: i32
+    constant PK_FDIV: i32
+    constant PK_FDIV_OBJECT: i32
+    constant PK_I8: i8
+    constant PK_I16: i16
+    constant PK_I32_LOW: i32
+    constant PK_I32_HIGH: i32
+    constant PK_I64_LOW: i64
+    constant PK_I64_HIGH: i64
+    constant PK_U8: u8
+    constant PK_U16: u16
+    constant PK_U32: u32
+    constant PK_U64: u64
+    constant PK_INF: f64
+    constant PK_DEG: f64
+    constant PK_RAYWHITE: Rgba
+    constant PK_PAIR: Pair
+    constant PK_PAIR_OBJECT: Pair
+    function pk_witnessed() -> i64
+
+# Every value, one a line, in the order the header writes them.
+function report()
+    print(PK_HALF)
+    print(PK_GREEN)
+    print(PK_OBJECT)
+    print(PK_OBJECT_SUM)
+    print(PK_FDIV)
+    print(PK_FDIV_OBJECT)
+    print(PK_I8)
+    print(PK_I16)
+    print(PK_I32_LOW)
+    print(PK_I32_HIGH)
+    print(PK_I64_LOW)
+    print(PK_I64_HIGH)
+    print(PK_U8)
+    print(PK_U16)
+    print(PK_U32)
+    print(PK_U64)
+    print(PK_INF)
+    print(PK_DEG > 0.0174 && PK_DEG < 0.0175)
+    white = PK_RAYWHITE
+    print(white.r)
+    print(white.a)
+    pair = PK_PAIR
+    print(pair.x)
+    print(pair.y)
+    held = PK_PAIR_OBJECT
+    print(held.x)
+    print(held.y)
+
+# How many times the header's code ran before this was asked: the program's
+# own start, once, and nothing else.
+function witnessed() -> i64
+    return pk_witnessed()

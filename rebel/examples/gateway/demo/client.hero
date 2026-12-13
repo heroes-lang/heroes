@@ -1,14 +1,15 @@
 # The demo's client: one scripted session against the gateway over TLS,
 # trusting only the demo's own authority. First a connection on which ALPN
 # chooses HTTP/1.1: routed calls, a retry, a cache hit and a 304, a
-# transcoded gRPC call, a request no route takes. Then a connection on which
-# ALPN chooses HTTP/2, shared by plain requests and a gRPC channel: a rate
-# limit reached, a gRPC call and a gRPC stream relayed, a method refused,
-# GraphQL answered from two upstreams and refused when invalid, and the
-# gateway's own metrics. Each call is written as one or two stable lines,
-# none holding a port, a time or a key, and the session's transcript is what
-# the thread answers; then it asks the program to stop, which ends the
-# gateway's and the stand-ins' loops.
+# transcoded gRPC call, a request no route takes. Then a connection to the
+# pass route's listener, handed whole to `web/proxy` (`demo/pass_route`).
+# Then a connection on which ALPN chooses HTTP/2, shared by plain requests
+# and a gRPC channel: a rate limit reached, a gRPC call and a gRPC stream
+# relayed, a method refused, GraphQL answered from two upstreams and refused
+# when invalid, and the gateway's own metrics. Each call is written as one
+# or two stable lines, none holding a port, a time or a key, and the
+# session's transcript is what the thread answers; then it asks the program
+# to stop, which ends the gateway's and the stand-ins' loops.
 
 use <rebel>/bytes
 use <rebel>/errors
@@ -21,6 +22,7 @@ use <rebel>/strings
 use <rebel>/time
 use <rebel>/tls
 
+use demo/pass_route
 use demo/rpc
 
 ## The session
@@ -46,6 +48,8 @@ constant CALL_SECONDS: i64
 record Start
     # The gateway's port on 127.0.0.1.
     port: i64
+    # The port of the pass route's listener on 127.0.0.1.
+    pass_port: i64
     # The PEM of the authority to trust.
     roots: str
 
@@ -53,10 +57,11 @@ record Start
 # trusting `start`'s authority alone, then the program's stop asked.
 # Answers the session's transcript.
 #
-# - `start`: the gateway's port and the authority to trust.
+# - `start`: the gateway's ports and the authority to trust.
 function run(start: Start) -> str
     lines: [str] @= []
     over_h1(@lines, port: start.port, roots: start.roots)
+    pass_route.over_pass(@lines, port: start.pass_port, roots: start.roots)
     over_h2(@lines, port: start.port, roots: start.roots)
     os.ask_stop()
     return lines.join("\n")
@@ -83,7 +88,13 @@ function over_h1(@lines: [str], port: i64, roots: str)
             )
             lines @ lines.push("  the upstream saw: " + header_or(first, name: "X-Seen-Forwarded"))
             lines @ lines.push(
-                said(method: "GET", host: API_HOST, target: "/catalog/items", answer: asked_h1(@reader, method: "GET", host: API_HOST, target: "/catalog/items", extra: []), detail: items_of)
+                said(
+                    method: "GET",
+                    host: API_HOST,
+                    target: "/catalog/items",
+                    answer: asked_h1(@reader, method: "GET", host: API_HOST, target: "/catalog/items", extra: []),
+                    detail: items_of
+                )
             )
             lamp = asked_h1(@reader, method: "GET", host: API_HOST, target: "/catalog/items/A-100", extra: [])
             lines @ lines.push(
@@ -98,13 +109,31 @@ function over_h1(@lines: [str], port: i64, roots: str)
                 extra: [http.Header(name: "If-None-Match", value: tag)]
             )
             lines @ lines.push(
-                said(method: "GET", host: API_HOST, target: "/catalog/items/A-100 (If-None-Match)", answer: again, detail: nothing)
+                said(
+                    method: "GET",
+                    host: API_HOST,
+                    target: "/catalog/items/A-100 (If-None-Match)",
+                    answer: again,
+                    detail: nothing
+                )
             )
             lines @ lines.push(
-                said(method: "GET", host: API_HOST, target: "/stock/A-100", answer: asked_h1(@reader, method: "GET", host: API_HOST, target: "/stock/A-100", extra: []), detail: body_text)
+                said(
+                    method: "GET",
+                    host: API_HOST,
+                    target: "/stock/A-100",
+                    answer: asked_h1(@reader, method: "GET", host: API_HOST, target: "/stock/A-100", extra: []),
+                    detail: body_text
+                )
             )
             lines @ lines.push(
-                said(method: "GET", host: API_HOST, target: "/nowhere", answer: asked_h1(@reader, method: "GET", host: API_HOST, target: "/nowhere", extra: []), detail: error_of)
+                said(
+                    method: "GET",
+                    host: API_HOST,
+                    target: "/nowhere",
+                    answer: asked_h1(@reader, method: "GET", host: API_HOST, target: "/nowhere", extra: []),
+                    detail: error_of
+                )
             )
             errors.ignore(io.close(@conn.stream))
 
@@ -153,7 +182,19 @@ function over_h2(@lines: [str], port: i64, roots: str)
             lines @ lines.push("ALPN chose h2")
             channel @= rpc.channel_over(made, authority: API_HOST)
             lines @ lines.push(
-                said(method: "GET", host: API_HOST, target: "/catalog/items/B-200", answer: asked_h2(@channel.conn, method: "GET", host: API_HOST, target: "/catalog/items/B-200", body: ""), detail: name_of)
+                said(
+                    method: "GET",
+                    host: API_HOST,
+                    target: "/catalog/items/B-200",
+                    answer: asked_h2(
+                        @channel.conn,
+                        method: "GET",
+                        host: API_HOST,
+                        target: "/catalog/items/B-200",
+                        body: ""
+                    ),
+                    detail: name_of
+                )
             )
 
             for _ in range(from: 0, to: 3)

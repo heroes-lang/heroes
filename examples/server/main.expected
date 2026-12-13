@@ -1,3 +1,4 @@
 GET /hello: 200, hello, world
 GET /nowhere: 404, 404 page not found: /nowhere
-served 2 requests on 1 connection, each connection on a thread of its own, 0 failed
+served 1026 requests on 33 connections, each connection on a thread of its own, 0 failed
+blocks live after them: as many as before the first, none kept

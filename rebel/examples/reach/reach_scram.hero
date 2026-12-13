@@ -8,4 +8,4 @@ use <rebel>/scram
 
 function main()
     password = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
-    print(bytes.to_text(scram.prepared_password(password)).must())
+    print(bytes.to_text(scram.prepared_password(password, preparation: .saslprep)).must())

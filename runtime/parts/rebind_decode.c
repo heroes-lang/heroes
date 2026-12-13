@@ -79,7 +79,8 @@ static uintptr_t hero_rebind_word(const unsigned char *buf, size_t at) {
     return w;
 }
 
-#if defined(__aarch64__)
+/* The decode below is Darwin arm64's, the one Darwin there is: Darwin
+ * x86-64 is refused by name in `heroes_runtime.h` (feature 3172). */
 static inline uintptr_t hero_rebind_strip_d(uintptr_t p) {
     __asm__("xpacd %0" : "+r"(p));
     return p;
@@ -545,26 +546,5 @@ __attribute__((no_sanitize("address"))) static void hero_rebind_calibrate(void) 
     hero_rebind_cal_mask();
     if ((bad & HERO_REBIND_CTX) == 0) hero_rebind_cal_set();
 }
-#else
-/* Darwin x86-64: no decode is read here (no machine to calibrate it on), so
- * both families stay on route A, by construction, and no buffer's mask is
- * read: its jumps are the C library's own. */
-static inline uintptr_t hero_rebind_strip_d(uintptr_t p) { return p; }
-static void hero_rebind_calibrate(void) {}
-#define HERO_REBIND_JMP_MASK 0
-#define HERO_REBIND_JMP_SAVED 0
-#define HERO_REBIND_JMP_ONSTACK 0
-static _Atomic int hero_rebind_mask_read = 0;
-static uint32_t hero_rebind_word32(const unsigned char *buf, size_t at) {
-    (void)buf;
-    (void)at;
-    return 0;
-}
-#define HERO_REBIND_CTX_ONSTACK_WORD 0
-#define HERO_REBIND_CTX_MASK 0
-#define HERO_REBIND_CTX_LINK 0
-typedef void (*hero_rebind_load_fn)(void *);
-static _Atomic(hero_rebind_load_fn) hero_rebind_real__setcontext = NULL;
-#endif
 
 #endif

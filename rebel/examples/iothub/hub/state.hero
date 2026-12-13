@@ -2,8 +2,9 @@
 # and registry, the `.proto` schema its protobuf devices are read by, its
 # clock, one poll set every stream of it waits in, a link to each broker and
 # a port of the gateway, each with where its recovery stands, the outbox of
-# what a down broker owes, the feed and its HTTP server, and its metrics.
-# Everything lives on one thread, so nothing here is shared or locked.
+# what a down broker owes, the feed and its HTTP server, its metrics, and
+# its announcement on the local network. Everything but the announcement's
+# responder lives on one thread, so nothing here is shared or locked.
 #
 # What happens is told as events: on the feed, to every dashboard, and, for
 # a hub that serves in a terminal, as a line of its journal with the wall
@@ -27,6 +28,7 @@ use config/registry
 use config/settings
 use feed/messages
 use feed/server
+use hub/announce
 use hub/clock
 use hub/telemetry
 use serial/gateway
@@ -92,6 +94,9 @@ record Hub
     quiet: bool
     # What it has done.
     counts: Counts
+    # Its announcement on the local network, one at most; none where its
+    # settings ask for none, or until `loop.announce_hub`.
+    announcer: [announce.Announcer]
 
 # Tells an event: on the feed, and in the journal unless the hub is quiet.
 #
@@ -100,7 +105,7 @@ record Hub
 # - `text`: what happened.
 function emit(@h: Hub, topic: str, text: str)
     m: messages.Message = .event(topic: topic, text: text)
-    server.broadcast(@h.feed, set: h.set, text: messages.message_text(m))
+    server.broadcast(@h.feed, set: h.set, m: m)
 
     if !h.quiet
         at = match time.now()
@@ -178,7 +183,30 @@ function begin(s: settings.Settings, quiet: bool) -> Hub?
         port_states @ port_states.push(recovery.up_under(p))
 
     return ok(
-        Hub(s: s, devices: devices, devices_text: registry.format(devices), schema: schema, clock: c, set: set, mqtt: mqtt_link.down(), mqtt_state: recovery.up_under(p), amqp: amqp_link.down(), amqp_state: recovery.up_under(p), nats: nats_link.down(), nats_state: recovery.up_under(p), ports: ports, port_states: port_states, held: outbox.new_outbox(MOST_HELD), feed: feed, telemetry: telemetry.new_telemetry()?, chance: chance_of(s.retry)?, policy: p, quiet: quiet, counts: Counts(readings: 0, refused: 0, unregistered: 0, published: 0, held: 0))
+        Hub(
+            s: s,
+            devices: devices,
+            devices_text: registry.format(devices),
+            schema: schema,
+            clock: c,
+            set: set,
+            mqtt: mqtt_link.down(),
+            mqtt_state: recovery.up_under(p),
+            amqp: amqp_link.down(),
+            amqp_state: recovery.up_under(p),
+            nats: nats_link.down(),
+            nats_state: recovery.up_under(p),
+            ports: ports,
+            port_states: port_states,
+            held: outbox.new_outbox(MOST_HELD),
+            feed: feed,
+            telemetry: telemetry.new_telemetry()?,
+            chance: chance_of(s.retry)?,
+            policy: p,
+            quiet: quiet,
+            counts: Counts(readings: 0, refused: 0, unregistered: 0, published: 0, held: 0),
+            announcer: []
+        )
     )
 
 # The reconnections every link and port made.
@@ -192,11 +220,20 @@ function reconnections(h: Hub lent) -> i64
 
     return n
 
-# Ends the hub: every dashboard told it is going away, every link and port
-# closed, the poll set closed; answers what it did.
+# Ends the hub: its announcement withdrawn with a goodbye, which a hub that
+# serves in a terminal tells in its journal, every dashboard told it is
+# going away, every link and port closed, the poll set closed; answers what
+# it did.
 #
 # - `h`: the hub.
 function end(@h: Hub) -> str
+    for i in range(from: 0, to: h.announcer.len())
+        said = announce.finish(@h.announcer[i])
+
+        if !h.quiet
+            print(f"iothub: {said}")
+
+    h.announcer @ []
     server.close(@h.feed, set: h.set)
     mqtt_link.close(@h.mqtt)
     amqp_link.close(@h.amqp)

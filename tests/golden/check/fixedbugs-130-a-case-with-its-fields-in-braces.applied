@@ -6,9 +6,9 @@
 # below a case, Allman's style. Cause: nothing past a case's name read braces
 # as its fields, where a record's in braces were read. Now the `{` is told
 # once, as any junk past a case's name is, the fields are read through the
-# view of the braces (`selfhost/parse/braced_lines.hero`), and what stands
+# view of the braces (`compiler/parse/braced_lines.hero`), and what stands
 # past the `}` on its line is junk past the case
-# (`selfhost/parse/member_lines.hero`).
+# (`compiler/parse/member_lines.hero`).
 
 variant Shape {  #~ expected_end_of_line
     circle {  #~ expected_end_of_line
@@ -34,7 +34,7 @@ variant Figure
 function main()
     print(1)
 
-# Read again 2026-10-01, lane recovery-b5 (ruling 1, `selfhost/brace_layout.hero`):
+# Read again 2026-10-01, lane recovery-b5 (ruling 1, `compiler/lex/brace_layout.hero`):
 # the lexer lays out a body's braces as the block their fix leaves, so the
 # lines in them are judged as without the braces. `square,` is told as it is
 # with no braces, the variant's one `,` report, certain, and the `},` above it

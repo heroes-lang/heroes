@@ -1,0 +1,139 @@
+# A document printed: its PDF as it was kept, the one the customer was
+# sent, submitted as one job to the print queue the configuration names, or
+# to the system's default where it names none, with the options it gives
+# (`conf/settings`, `print.options`), and waited for until the job ends or
+# `WAIT_MS` passes. A job that has not ended by then is left to the system,
+# which goes on printing it: the command says so and fails `timeout`, and a
+# person cancels it from the queue if they want it gone.
+#
+# Nothing is drawn again: what is printed is the file the books keep, so a
+# printed copy is the copy that was mailed. The demo prints nothing, since a
+# printer is outside the machine; a test prints only on the printer
+# `TEST_PRINTER` names, a virtual one, never on a real one by chance.
+
+use <rebel>/fs
+use <rebel>/os
+use <rebel>/pdf
+use <rebel>/printing
+
+use conf/settings
+use ops/workspace
+use render/files
+use store/ledger
+
+## Bounds
+
+# The longest a print waits for its job to end: two minutes, a few pages on
+# an office printer with time to spare.
+constant WAIT_MS: i64
+    120_000
+
+# The variable naming the printer a test may print on, the one Rebel's own
+# tests of `printing` print on: a CUPS queue over a virtual printer
+# (`cups-pdf`), or Windows' Microsoft Print to PDF on a file's port.
+constant TEST_PRINTER: str
+    "REBEL_PRINT_TEST_PRINTER"
+
+## Printing
+
+# What a print did.
+record Printed
+    # The queue it went to.
+    printer: str
+    # The job's number on that queue.
+    job: i64
+    # How the job ended.
+    status: printing.Status
+
+# The settings a job is sent with: `p`'s options read for the printer it
+# names, or for the system's default one where it names none.
+#
+# - `p`: the configuration's print settings.
+#
+# Fails as `printing.default_printer` fails, `not_found` where the machine
+# has no default printer, and as `settings.job_settings` fails.
+function on_a_printer(p: settings.Print) -> printing.Settings?
+    if p.printer != ""
+        return settings.job_settings(p, printer: p.printer)
+    return settings.job_settings(p, printer: printing.default_printer()?.name)
+
+# Prints the PDF `document` as one job titled `title` and waits at most
+# `within_ms` for it to end.
+#
+# - `asked`: the job's settings, its printer named.
+# - `title`: the job's title, the document's number.
+# - `document`: the PDF's bytes.
+# - `within_ms`: the longest wait.
+#
+# Fails as `printing.submit` fails, and as `printing.wait` does, `timeout`
+# where the job had not ended in time, which then goes on.
+function print_pdf(asked: printing.Settings, title: str, document: [u8], within_ms: i64) -> Printed?
+    job = printing.submit(asked, title: title, pdf: document)?
+
+    match printing.wait(job, within_ms: within_ms)
+        .ok status => return ok(Printed(printer: job.printer, job: job.id, status: status))
+        .err e     => return fail(code: e.code, msg: f"job {job.id} on {job.printer}: {e.msg}")
+
+# Prints the document `number` as the books keep it.
+#
+# - `ws`: the workspace.
+# - `number`: the document's number.
+#
+# Fails as `ledger.document_named` fails, as `fs.read_bytes` fails where its
+# PDF was never written, and as `on_a_printer` and `print_pdf` fail.
+function print_document(@ws: workspace.Workspace, number: str) -> Printed?
+    doc = ledger.document_named(@ws.db, number: number)?
+    kept = fs.read_bytes(files.file_of(data_dir: ws.settings.data_dir, doc: doc, ext: "pdf"))?
+    return print_pdf(on_a_printer(ws.settings.print)?, title: doc.number, document: kept, within_ms: WAIT_MS)
+
+# The words for how a job ended: `completed, 1 page`.
+#
+# - `status`: the job's status.
+function told(status: printing.Status) -> str
+    state = match status.state
+        .pending    => "pending"
+        .held       => "held"
+        .processing => "processing"
+        .stopped    => "stopped"
+        .cancelled  => "cancelled"
+        .aborted    => "aborted"
+        .completed  => "completed"
+
+    pages = if status.pages_printed == 1
+        "1 page"
+    else
+        f"{status.pages_printed} pages"
+    return f"{state}, {pages}"
+
+## Tests
+
+test "on_a_printer: a printer the configuration names is the job's, with its options"
+    s @= printing.default_settings("Office")
+    s.copies @ 2
+    assert on_a_printer(settings.Print(printer: "Office", options: "copies=2")).must() == s
+    assert on_a_printer(settings.Print(printer: "Office", options: "copies=0")).is_err()
+
+test "told: the words for an ended job, one page and several"
+    assert told(printing.Status(state: .completed, reasons: [], message: "", pages_printed: 1)) == "completed, 1 page"
+    assert told(printing.Status(state: .cancelled, reasons: ["job-canceled-by-user"], message: "", pages_printed: 0)) == "cancelled, 0 pages"
+
+# An invoice's page printed and waited for, only on the printer
+# `TEST_PRINTER` names, a virtual one; skipped where it names none.
+test "print_pdf: a page submitted to the test printer, waited for until it ends"
+    match os.env(TEST_PRINTER)
+        .err _ => skip_test(reason: f"no printer a test may print on: {TEST_PRINTER} names none")
+        .ok name =>
+            if name == ""
+                skip_test(reason: f"no printer a test may print on: {TEST_PRINTER} is empty")
+            else
+                doc @= pdf.document()
+                pdf.add_page(@doc, size: pdf.size_of(.a4))
+                pdf.set_font(@doc, font: .helvetica, size: 12.0)
+                pdf.draw_text(@doc, x: 56.0, y: 780.0, text: "INV-2026-0001", align: .left).must()
+                p = print_pdf(
+                    printing.default_settings(name),
+                    title: "invoice test",
+                    document: pdf.encode(doc).must(),
+                    within_ms: 60_000
+                ).must()
+                assert p.printer == name && p.job > 0 && printing.is_ended(p.status.state)

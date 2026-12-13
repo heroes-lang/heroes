@@ -16,6 +16,7 @@ use domain/model
 use domain/permissions
 use domain/slugs
 use domain/validate
+use moderation/moderation
 use ops/ops
 use realtime/realtime
 use store/comment_store
@@ -29,6 +30,15 @@ use store/user_store
 # never said, so the answer tells nobody which names exist.
 constant INVALID: str
     "invalid"
+
+# What a client is told of a comment the comment check could not judge; the
+# service's own words go to the log alone.
+constant CHECK_UNAVAILABLE: str
+    "the comment check did not answer, so the comment was not written; try again later"
+
+# What the body of a comment the comment check took for spam is told.
+constant TAKEN_FOR_SPAM: str
+    "was taken for spam by the comment check"
 
 ## What happened
 
@@ -55,6 +65,8 @@ variant CommentOutcome
     # Not allowed, and why.
     refused
         reason: str
+    # Not written: the comment check, which the settings ask, did not answer.
+    unavailable
 
 # What making an account came to.
 variant AccountOutcome
@@ -147,7 +159,11 @@ function give_role(@app: state.App, admin: model.User, name: str, role: model.Ro
     _ = log.info(
         app.logger,
         msg: "role given",
-        fields: [log.text(key: "user", value: name), log.text(key: "role", value: model.role_name(role)), log.text(key: "by", value: admin.name)]
+        fields: [
+            log.text(key: "user", value: name)
+            log.text(key: "role", value: model.role_name(role))
+            log.text(key: "by", value: admin.name)
+        ]
     ).is_err()
     return ok(.allowed)
 
@@ -249,8 +265,9 @@ function remove_note(@app: state.App, user: model.User, note: model.Note) -> per
 
 ## Comments
 
-# Writes a comment by `user` on `note`, and tells the note's author over the
-# live channel, unless the author wrote it.
+# Writes a comment by `user` on `note`, once the comment check the settings
+# name has judged it no spam, and tells the note's author over the live
+# channel, unless the author wrote it.
 #
 # - `app`: the state; the database, the counters and the hub change, and the
 #   keys of sockets a push found gone are added to `app.gone`.
@@ -258,7 +275,13 @@ function remove_note(@app: state.App, user: model.User, note: model.Note) -> per
 # - `note`: the note.
 # - `body`: the comment in Markdown.
 # - `now`: when; the comment's UUID of version 7 carries it.
-function write_comment(@app: state.App, user: model.User, note: model.Note, body: str, now: time.Instant) -> CommentOutcome?
+# - `remote`: the commenter's address, as the request's `remote` holds it.
+# - `agent`: the commenter's `User-Agent`, "" for none.
+#
+# The check is an outbound call the handler waits on (`moderation`): spam is
+# answered `invalid` on the body, and a check that did not answer
+# `unavailable`, the comment written in neither case.
+function write_comment(@app: state.App, user: model.User, note: model.Note, body: str, now: time.Instant, remote: str, agent: str) -> CommentOutcome?
     match permissions.decide(user, action: .comment)
         .refused r => return ok(.refused(reason: r.reason))
         .allowed   => _ = 0
@@ -267,6 +290,39 @@ function write_comment(@app: state.App, user: model.User, note: model.Note, body
 
     if errors.len() > 0
         return ok(.invalid(errors: errors))
+
+    checker = moderation.Checker(
+        url: app.settings.moderation_url,
+        key: app.settings.moderation_key,
+        site: app.settings.base_url,
+        deadline: app.settings.moderation_deadline
+    )
+
+    if moderation.is_on(checker)
+        asked = moderation.Asked(
+            remote: remote,
+            agent: agent,
+            permalink: f"{app.settings.base_url}/notes/{note.slug}",
+            author: user.name,
+            content: body
+        )
+
+        match moderation.check(checker, a: asked)
+            .ok verdict =>
+                if verdict == .spam
+                    _ = log.info(
+                        app.logger,
+                        msg: "comment taken for spam",
+                        fields: [log.text(key: "slug", value: note.slug), log.text(key: "user", value: user.name)]
+                    ).is_err()
+                    return ok(.invalid(errors: [validate.FieldError(field: "body", message: TAKEN_FOR_SPAM)]))
+            .err e =>
+                _ = log.warn(
+                    app.logger,
+                    msg: "comment check failed",
+                    fields: [log.text(key: "why", value: e.msg)]
+                ).is_err()
+                return ok(.unavailable)
 
     uid = uuid.format(uuid.new_v7_at(time.unix_milliseconds(now))?)
     _ = comment_store.insert(@app.db, uid: uid, note_id: note.id, author_id: user.id, body: body, at: now)?

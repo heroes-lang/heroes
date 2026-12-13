@@ -6,7 +6,7 @@
 # emitted `exit` reaches (lane b15-emit's repair left it standing). Panel
 # 199's R1 spares the function (reading R4: the callee may end the program),
 # and since R3 clang's warning is not passed on (`-Wno-infinite-recursion`,
-# `selfhost/cli/flags.hero`), the checker the witness of what it could tell.
+# `compiler/cli/flags.hero`), the checker the witness of what it could tell.
 # It prints 1, 2 and 3 and exits 0 at every level; the `warnings` suite holds
 # its build to no clang warning, which it gave before.
 function next(n: i64) -> i64

@@ -1,0 +1,235 @@
+# A certificate exported as one PKCS #12 file (RFC 7292), the `.p12` or
+# `.pfx` a load balancer, IIS and Windows' certificate store, or Java's
+# keytool imports where it takes no PEM: the current version's key from
+# the key store and its chain from `live/`, the key shrouded and the
+# certificates enciphered under a password by AES-256 under PBKDF2 with an
+# HMAC-SHA-256 MAC, OpenSSL 3's and Java's default, which Windows 10
+# (1709) and Server 2019 read, both named by the certificate's name, the
+# alias Windows and Java show (`x509/pkcs12`). The file holds the private
+# key, so it is this user's alone (0600) from its first byte and renamed
+# into place in one step; then it is read back from the disk with the same
+# password, and only a file that opens as the key kept and the chain
+# served is answered. A password is asked: an empty one would leave the key
+# open to whoever copies the file.
+
+use <rebel>/big
+use <rebel>/crypto/keypairs
+use <rebel>/errors
+use <rebel>/fs
+use <rebel>/io
+use <rebel>/path
+use <rebel>/time
+use <rebel>/tls
+use <rebel>/x509
+use <rebel>/x509/pkcs12
+
+use issue/order
+use pki/facts
+use store/lineage as history
+use store/vault
+
+## Codes
+
+# The code of an empty password, and of a file that does not read back as
+# what was written.
+constant INVALID: str
+    "invalid"
+
+## Exporting
+
+# What a file exported holds.
+record Exported
+    # The version of the certificate.
+    version: i64
+    # The certificates of its chain, its own first.
+    certificates: i64
+    # Its serial number, hexadecimal.
+    serial: str
+    # The protection, as a person is told it.
+    protection: str
+    # The name the file gives its key, read back.
+    name: str
+
+# The certificate `name` exported to `file` under `password`, then read
+# back from the disk.
+#
+# - `folder`: the store's folder.
+# - `store`: the key store.
+# - `name`: the certificate's name, the friendlyName written.
+# - `file`: the file written, replaced where it is there.
+# - `password`: the password, not empty.
+#
+# Fails `invalid` where `password` is empty or the file does not read back
+# as the key and the chain kept; as `history.current`, `vault.get`,
+# `keypairs.parse_private_pem`, `pkcs12.encode`, `written` and `opened`
+# fail.
+function export_to(folder: str, store: vault.Store, name: str, file: str, password: str) -> Exported?
+    if password == ""
+        return fail(code: INVALID, msg: "an empty password would leave the private key open to whoever copies the file")
+    kept = history.current(folder: folder, name: name)?
+    key @= keypairs.parse_private_pem(vault.get(store, name: order.key_name(name))?)?
+    sealed = sealed_of(key: key, chain: kept.chain, name: name, password: password)
+    errors.ignore(keypairs.close_private(@key))
+    made = sealed?
+    written(file: file, data: made.file)?
+    back = opened(file: file, password: password)?
+
+    if back.key != made.key || !same_chain(chain: back.chain, kept: kept.chain)
+        return fail(code: INVALID, msg: f"{file} does not read back as the key and the chain of \"{name}\"")
+    return ok(
+        Exported(
+            version: kept.version,
+            certificates: kept.chain.len(),
+            serial: facts.serial_of(kept.chain[0]),
+            protection: made.protection,
+            name: back.name
+        )
+    )
+
+# A file made, and the key it holds as PKCS #8, to compare with what is
+# read back.
+record Sealed
+    # The file's bytes.
+    file: [u8]
+    # The key's PrivateKeyInfo.
+    key: [u8]
+    # The protection it was written with, as a person is told it.
+    protection: str
+
+# `key` and `chain` made one file under `password` by
+# `pkcs12.default_options()`: AES-256 with Java's 10000 iterations.
+#
+# - `key`: the private key, which stays open.
+# - `chain`: the certificate first, then its authorities.
+# - `name`: the friendlyName.
+# - `password`: the password.
+#
+# Fails as `keypairs.encode_private_der` and `pkcs12.encode` fail.
+function sealed_of(key: keypairs.PrivateKey, chain: [x509.Certificate], name: str, password: str) -> Sealed?
+    der = keypairs.encode_private_der(key)?
+    options = pkcs12.default_options()
+    file = pkcs12.encode(key: key, chain: chain, name: name, password: password, options: options)?
+    return ok(Sealed(file: file, key: der, protection: protection_words(options.protection)))
+
+# How `protection` is told to a person.
+#
+# - `protection`: the protection a file is written with.
+function protection_words(protection: pkcs12.Protection) -> str
+    return match protection
+        .aes256     => "AES-256 under PBKDF2 with an HMAC-SHA-256 MAC"
+        .triple_des => "triple DES with an HMAC-SHA-1 MAC"
+
+# Whether `chain` holds the certificates of `kept`, in its order.
+#
+# - `chain`: the chain read back.
+# - `kept`: the chain kept.
+function same_chain(chain: [x509.Certificate], kept: [x509.Certificate]) -> bool
+    if chain.len() != kept.len()
+        return false
+
+    for i in range(from: 0, to: chain.len())
+        if chain[i].der != kept[i].der
+            return false
+
+    return true
+
+## Reading back
+
+# What an exported file holds, read back.
+record Opened
+    # The key's PrivateKeyInfo (PKCS #8).
+    key: [u8]
+    # Its chain, its certificate first.
+    chain: [x509.Certificate]
+    # The key's friendlyName, the alias an importer shows.
+    name: str
+
+# The key, the chain and the name the file at `file` holds, opened by
+# `password`, its MAC checked before anything is deciphered.
+#
+# - `file`: the file.
+# - `password`: the password it was written with.
+#
+# Fails `invalid` where it holds more than one key; `pkcs12.PERMISSION`
+# where the password does not open it; as `fs.read_bytes`, `pkcs12.decode`
+# and `pkcs12.identities_of` fail.
+function opened(file: str, password: str) -> Opened?
+    contents = pkcs12.decode(der: fs.read_bytes(file)?, password: password)?
+    found = pkcs12.identities_of(contents)?
+
+    if found.len() != 1 || contents.keys.len() != 1
+        return fail(code: INVALID, msg: f"{file} holds {contents.keys.len()} keys, where an export holds one")
+    return ok(Opened(key: found[0].key, chain: found[0].chain, name: contents.keys[0].name))
+
+## Writing
+
+# `data` written as the whole of `file`, readable by this user alone from
+# its first byte: a new file of the same folder made 0600, written, put on
+# the storage, closed, and renamed over `file` in one step.
+#
+# - `file`: the file, replaced where it is there.
+# - `data`: the bytes.
+#
+# Fails as `fs.make_temp_file`, `io.write`, `io.sync`, `io.close` and
+# `fs.rename` fail; the new file is removed on every failure.
+function written(file: str, data: [u8]) -> ()?
+    made = fs.make_temp_file(dir: path.parent(file), pattern: ".certs-export-*")?
+    stream @= made.stream
+    wrote = filled(stream, data: data)
+    closed = io.close(@stream)
+
+    if wrote.is_err() || closed.is_err()
+        errors.ignore(fs.remove(made.path))
+        wrote?
+        return closed
+
+    match fs.rename(from: made.path, to: file)
+        .ok _ => return ok()
+        .err e =>
+            errors.ignore(fs.remove(made.path))
+            return fail(code: e.code, msg: e.msg)
+
+# `data` written to `stream` and put on the storage.
+#
+# - `stream`: the new file, open to write; its owner closes it.
+# - `data`: the bytes.
+#
+# Fails as `io.write` and `io.sync` fail.
+function filled(stream: io.Stream, data: [u8]) -> ()?
+    io.write(stream, data: data)?
+    return io.sync(stream)
+
+test "sealed_of, written and opened: a key and its certificate read back from the disk, another password refused"
+    key @= keypairs.generate(.p256).must()
+    start = time.date(year: 2026, month: 1, day: 1).must()
+    subject = x509.new_name([[x509.new_attribute(oid: x509.COMMON_NAME, text: "certs.test").must()]]).must()
+    template = x509.CertificateTemplate(
+        serial: big.from_int(7),
+        subject: subject,
+        not_before: time.to_date_time(start),
+        not_after: time.to_date_time(time.add(start, d: time.days(90)).must()),
+        profile: x509.default_profile(),
+        ocsp_urls: [],
+        issuer_urls: [],
+        crl_urls: []
+    )
+    certificate = x509.create_self_signed(template, signer: key, scheme: .ecdsa_sha256).must()
+    made = sealed_of(key: key, chain: [certificate], name: "site", password: "load balancer").must()
+    keypairs.close_private(@key).must()
+    folder = fs.make_temp_dir(dir: "", pattern: "certs-bundle-*").must()
+    file = path.join_all([folder, "site.p12"])
+    written(file: file, data: made.file).must()
+    back = opened(file: file, password: "load balancer").must()
+    assert back.key == made.key && same_chain(chain: back.chain, kept: [certificate]) && back.name == "site"
+    assert made.protection == protection_words(.aes256)
+    refused = opened(file: file, password: "another")
+    gone = fs.remove_all(folder)
+    assert refused.is_err() && !gone.is_err()
+
+test "same_chain: the same certificates in the same order, and no other"
+    assert same_chain(chain: [], kept: [])
+    assert !same_chain(chain: [], kept: [x509.parse_certificate(tls.TEST_ROOT).must()])
+
+test "protection_words: each protection told apart"
+    assert protection_words(.aes256) == "AES-256 under PBKDF2 with an HMAC-SHA-256 MAC"
+    assert protection_words(.triple_des) == "triple DES with an HMAC-SHA-1 MAC"

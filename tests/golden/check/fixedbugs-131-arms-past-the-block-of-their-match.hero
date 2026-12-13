@@ -9,7 +9,7 @@
 # `match`'s arms. Now they are the `match`'s where that block is no `match`'s
 # arms: read as arms, their one report the arms named missing, their own
 # mistakes told, and to the block around them their lines are the blank
-# lines they are to it (`selfhost/parse/margin_arms.hero`).
+# lines they are to it (`compiler/parse/margin_arms.hero`).
 
 function main()
     n = 1

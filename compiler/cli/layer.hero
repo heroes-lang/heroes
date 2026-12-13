@@ -49,6 +49,8 @@ use cli/digest
 use cli/files
 use cli/flags
 use cli/frozen
+use cli/layer_compiled
+use cli/layer_left
 use cli/layer_reach
 use cli/layer_refused
 use cli/layer_swift
@@ -61,7 +63,7 @@ use cli/reached_each
 use cli/read_back
 use cli/runtime_key
 use cli/served
-use cli/stood
+use cli/shadowed_members
 use cli/strings
 use cli/supplied
 use cli/supplied_kept
@@ -89,7 +91,13 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     # opening*), where Apple clang 21 makes it, measured 2026-11-12; a fresh
     # `build/` keyed its first archive as unread there, and archived again.
     process.mkdir_all(t.build)?
-    reach = reached_each.of_members(build: t.build, runtime: t.runtime, members: members, words: words, @memo)
+    each = reached_each.of_members(build: t.build, runtime: t.runtime, members: members, words: words, @memo)
+
+    # A member reading a header of the C library from a folder the
+    # environment names stops the build whole, before any member compiles
+    # (defect 3242, `cli/shadowed_members.hero`).
+    shadowed_members.stopped(t, members: members, rows: reached_each.rows_of(each))?
+    reach = reached_each.whole_record(each)
     key = digest.digest(
         t.fingerprint + "|" + t.compiler_key + "|" + toolchain.build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|layer|reaches:" + opening.key_text(reach) + layer_swift.key_text(swift, level: level, sanitize: sanitize, answer: t.asked_answer)
     )
@@ -101,9 +109,10 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     if !reach.is_err() && !known.is_err() && served.serves(stem + "-" + known.must() + suffix) && process.path_exists(supplied_kept.layer_needs_path(stem + "-" + known.must() + suffix)) && !swift_runtime.kept(stem + "-" + known.must() + suffix).is_err()
         return swift_runtime.linked(stem + "-" + known.must() + suffix)
     folder = publish.private_name(stem)
-    made = compiled(
+    made = layer_compiled.compiled(
         t,
         reach: reach.default(""),
+        rules: reached_each.rows_of(each),
         members: members,
         swift: swift,
         words: words,
@@ -122,87 +131,6 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     if built.held && opening.covers(reach, listed: built.covered)
         publish.write_whole(path: listed, text: built.listing, keyed: true)?
     return swift_runtime.linked(built.path)
-
-# What a cold archive came to: where it was published, the record naming it,
-# and the C members' rows, which the reach covers (`cli/layer_swift.hero`).
-record Archived
-    path: str
-    listing: str
-    covered: str
-    held: bool
-
-# Every member compiled into `folder` under its own name, the archive written
-# there, sealed and published beside `stem`; the folder is the caller's to
-# remove. A member clang refuses stops the archive, its refusal carried up as
-# the member's (`cli/layer_refused.hero`, panel 266's R2).
-function compiled(t: toolchain.Toolchain, reach: str, members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
-    process.mkdir_all(folder)?
-    since = stood.now()
-    objects: [str] @= []
-    rows: [str] @= []
-    needs: [str] @= []
-
-    for member in members
-        name = base_of(member)
-        object = folder + "/" + name + ".o"
-        depfile = folder + "/" + name + ".d"
-        line: [str] @= strings.with_all(list: ["clang"], more: words)
-        line @ strings.with_all(
-            list: line,
-            more: ["-c", "-MD", "-MT", "dep", "-MF", depfile, member, "-I", t.runtime, "-o", object]
-        )
-        line @ strings.with_all(list: line, more: toolchain.object_words(t, named: stem + "-" + name + ".o"))
-        layer_refused.of(toolchain.run_clang(line: line, what: "compiling the platform layer's " + name, err_path: folder + "/" + name + ".err.txt"), member: member, by: "clang")?
-        read = deps.rows_of(depfile: depfile, skip: t.runtime + "/", @memo)
-
-        if read.is_err()
-            return fail(code: "failed", msg: "cannot record what the platform layer's " + name + " read")
-        rows @ rows.push(read.must())
-        objects @ objects.push(object)
-
-        # What the member needs from outside it, asked while its object
-        # stands, so the names it calls are judged as the runtime's are
-        # (defect 2489, `cli/supplied.hero`).
-        for name_needed in supplied_kept.alone_needs(t, object: object, what: "asking which names the platform layer's " + name + " needs")
-            needs @ needs.push(name + "\t" + name_needed)
-
-    # The members in Swift the program reaches, on an Apple target: archived,
-    # asked, vouched for by the record as a C member is, and kept out of what
-    # the reach covers.
-    covered = rows.join("\n")
-    in_swift = layer_swift.compiled(t, named: swift, stem: stem, folder: folder, level: level, sanitize: sanitize, @memo)?
-    objects @ strings.with_all(list: objects, more: in_swift.objects)
-    rows @ strings.with_all(list: rows, more: in_swift.rows)
-    needs @ strings.with_all(list: needs, more: in_swift.needs)
-
-    staged = folder + "/layer" + suffix
-    archiver.archived(t, staged: staged, objects: objects, err_path: folder + "/archiver.err.txt")?
-    listing = deps.pointer_text(rows.join("\n"))
-
-    # Named by its record's digest only where every file its key and its rows
-    # name stood still (`cli/stood.hero`, defect 3129); else by a private name
-    # outside `folder`, its suffix kept for the linker, for this build alone.
-    held = stood.held(rows.join("\n"), since: since, memo: memo) && stood.held(reach, since: since, memo: memo)
-    path: str @= publish.private_name(stem) + suffix
-
-    if held
-        path @ stem + "-" + listing.slice(from: 0, to: 16) + suffix
-    served.seal(staged: staged, object: path)?
-
-    # The records first: an archive that stands has its members' needs and its link words.
-    publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: held)?
-    swift_runtime.keep(path, words: in_swift.search, keyed: held)?
-    publish.publish(staged: staged, path: path, keyed: held)?
-    return ok(Archived(path: path, listing: listing, covered: covered, held: held))
-
-# A member's name without its folder or `.c`: `hero_net`.
-function base_of(member: str) -> str
-    cut: i64 @= member.len()
-
-    while cut > 0 && member[cut - 1] != '/'
-        cut @ cut - 1
-
-    return member.slice(from: cut, to: member.len() - 2)
 
 ## Tests
 
@@ -227,6 +155,10 @@ function linked_program(t: toolchain.Toolchain, dir: str, name: str, body: str) 
         swift: layer_reach.reached(t, named: layer_reach.includes(body)).must()
     ).must()
     assert words.len() == 1
+
+    # The tree's own members all compile here, on every target, MSVC's
+    # included: one left out is the project's bug, red here (panel 272's R4).
+    assert layer_left.read(words[0]).len() == 0
     none: [str] = []
     no_output: str? = fail(code: "none", msg: "no -o")
     binary = link.link_objects(
@@ -245,6 +177,34 @@ function linked_program(t: toolchain.Toolchain, dir: str, name: str, body: str) 
     ran = process.run(program: binary, words: [binary], out: process.discard(), err: process.discard())
     assert ran.started && ran.code == 0
     return binary
+
+# A C unit's `main`, `body`, compiled in `t.build` under the runtime's words
+# and linked beside `runtime` and the layer's `words` by the link every build
+# runs; the binary, or the link's refusal as a build's link would meet it.
+function left_linked(t: toolchain.Toolchain, words: [str], runtime: str, name: str, body: str) -> str?
+    source = t.build + "/" + name + ".c"
+    object = t.build + "/" + name + ".o"
+    assert !write_file(path: source, text: body).is_err()
+    line = strings.with_all(
+        list: strings.with_all(list: ["clang"], more: flags.level_words(level: "-O0", sanitize: false)),
+        more: ["-c", source, "-I", t.runtime, "-o", object]
+    )
+    assert !toolchain.run_clang(line: line, what: "a test's unit", err_path: t.build + "/" + name + ".err.txt").is_err()
+    none: [str] = []
+    no_output: str? = fail(code: "none", msg: "no -o")
+    return link.link_objects(
+        t,
+        objects: strings.with_all(list: [runtime, object], more: words),
+        module: name,
+        output: no_output,
+        level: "-O0",
+        sanitize: false,
+        search_library: none,
+        pkgconfig_flags: none,
+        link_names: none,
+        layer: [],
+        judging: supplied.nothing()
+    )
 
 # A function a file defines and exports, and the member of an archive that
 # holds it, `hero_time` for `hero_time.o`; "" where the file is no archive.
@@ -296,7 +256,7 @@ function member_of(line: str) -> str
 
     if strings.ends_with(text: line, suffix: ".o):")
         close @ close - 1
-    return base_of(line.slice(from: open, to: close))
+    return layer_compiled.base_of(line.slice(from: open, to: close))
 
 # Where the symbol's name starts on an `nm` line, its type two bytes before.
 function name_at(line: str) -> i64
@@ -408,7 +368,7 @@ test "a link carrying the layer takes only the members a program calls (feature 
         layered: [str] @= []
 
         for member in runtime_key.layer_members(t.runtime).must()
-            layered @ layered.push(base_of(member))
+            layered @ layered.push(layer_compiled.base_of(member))
 
         assert sort(names) == sort(layered)
         assert taken(members: members, by: defined_by(t, path: archived)).len() + bare == layered.len()
@@ -579,10 +539,16 @@ test "an archive is one archive byte for byte, and a cache wiped mid-way archive
     # A header written into the members' search after the archive, ahead of
     # the one they read, moves the reach the one run that asks every member
     # answers (defect 2289, `cli/reached_each.hero`): the archive is asked of
-    # clang again, which refuses it as a build with no `build/` would; gone
-    # again, the archive is served again.
+    # clang again, which refuses every member as a build with no `build/`
+    # would. Since panel 272's R1 each member clang refuses is left out of
+    # this build's archive alone, so the answer is a private archive that left
+    # every member out, never the first, and it goes with its records once
+    # released (R5); gone again, the archive is served again.
     assert !write_file(path: copy + "/stdint.h", text: "#error a stdint.h written after the archive\n").is_err()
-    assert archive(gone, level: "-O0", sanitize: false, swift: layer_reach.no_members()).is_err()
+    refused = archive(gone, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()
+    assert refused[0] != a && layer_left.left_whole(refused[0])
+    layer_left.release(refused)
+    assert !process.path_exists(refused[0])
     assert !process.remove_file(copy + "/stdint.h").is_err()
     assert archive(gone, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()[0] == a
     assert !process.remove_tree(copy).is_err()
@@ -614,10 +580,12 @@ test "an archive is one archive byte for byte, and a cache wiped mid-way archive
     assert !process.remove_tree(t.build).is_err()
 
 # A runtime whose `runtime.c` names no member has no layer and puts nothing
-# on the line; one whose member clang refuses is clang's refusal, which a
-# build tells as the compiler's (`for_build`), never an archive with a member
-# left out.
-test "a runtime with no layer adds nothing to the link, and a member clang refuses is its refusal (feature 2295)"
+# on the line; one whose member clang refuses leaves it out of this build's
+# archive alone, which no key names, its refusal kept beside it as clang said
+# it, the path and the level first, compiled again by the next build, and
+# released with its records once linked (panel 272's R1 and R5; until then
+# the archive stopped whole and `for_build` told it, panel 266's R2).
+test "a runtime with no layer adds nothing to the link, and a member clang refuses is left out of a private archive (feature 2295, panel 272's R1)"
     t = fresh_toolchain("build/selftest-layer-runtimes")
     copy = t.build + "/runtime"
     assert !runtime_key.copy_made(runtime: t.runtime, copy: copy).is_err()
@@ -642,24 +610,80 @@ test "a runtime with no layer adds nothing to the link, and a member clang refus
     assert !write_file(path: copy + "/runtime.c", text: read_file(t.runtime + "/runtime.c").must()).is_err()
     assert !write_file(path: copy + "/platform/hero_time.c", text: "#include \"hero_time.h\"\nint hero_time_monotonic_ns(void) { return 0; }\n").is_err()
 
-    match archive(bare, level: "-O0", sanitize: false, swift: layer_reach.no_members())
+    words = archive(bare, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()
+    left = layer_left.read(words[0])
+    assert left.len() == 1 && !layer_left.left_whole(words[0])
+    assert strings.starts_with(text: left[0], prefix: "clang\t" + copy + "/platform/hero_time.c\t-O0\n")
+    assert strings.holds(text: left[0], needle: "conflicting types for 'hero_time_monotonic_ns'")
+    assert strings.holds(text: words[0], needle: ".tmp")
+
+    # Asked again, it is compiled again: nothing of the refusal was kept.
+    again = archive(bare, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()
+    assert again[0] != words[0] && layer_left.read(again[0]).len() == 1
+    layer_left.release(words)
+    layer_left.release(again)
+    assert !process.path_exists(words[0]) && !process.path_exists(layer_left.count_path(again[0]))
+    assert !process.remove_tree(t.build).is_err()
+
+# Panel 272's R1 and R3 end to end, on a copy of the runtime whose clock
+# member disagrees with its header: a program calling the clock does not
+# link, and the link is told the member, where clang stopped and its level,
+# the machine's, never that the member defines the name; one calling the
+# sockets links and runs, the clock left out of its archive; and the archive
+# goes with its records once linked (R5).
+test "a link needing a member this build left out is told that member, and one needing none of it builds (panel 272's R1, R3)"
+    t = fresh_toolchain("build/selftest-layer-needed")
+    copy = t.build + "/runtime"
+    assert !runtime_key.copy_made(runtime: t.runtime, copy: copy).is_err()
+    assert !write_file(path: copy + "/platform/hero_time.c", text: "#include \"hero_time.h\"\nint hero_time_monotonic_ns(void) { return 0; }\n").is_err()
+    bare: toolchain.Toolchain @= t
+    bare.runtime @ copy
+    words = archive(bare, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()
+    assert layer_left.read(words[0]).len() == 1
+    runtime = toolchain.runtime_object(bare, level: "-O0", sanitize: false).must()
+    clock = left_linked(
+        bare,
+        words: words,
+        runtime: runtime,
+        name: "clock",
+        body: "#include \"hero_time.h\"\nint main(void) { return hero_time_monotonic_ns() >= 0 ? 0 : 1; }\n"
+    )
+
+    match layer_left.told_at_link(clock, lead: layer_refused.build_lead("clock.hero"), t: bare, layer: words)
         .ok => assert false
         .err e =>
-            assert e.code == layer_refused.CODE
-            assert strings.starts_with(text: e.msg, prefix: "clang\t" + copy + "/platform/hero_time.c\n")
-            assert strings.holds(text: e.msg, needle: "conflicting types for 'hero_time_monotonic_ns'")
+            assert e.code == "failed"
+            assert strings.starts_with(
+                text: e.msg,
+                prefix: "cannot build `clock.hero` on this machine: its link needs `hero_time_monotonic_ns`, which no member of the platform layer this build compiled defines; its member `hero_time`, `" + copy + "/platform/hero_time.c`, was left out of this build because it does not compile here at `-O0`: clang stopped at `" + copy + "/platform/hero_time.c:2`: conflicting types for 'hero_time_monotonic_ns'."
+            )
+            assert !strings.holds(text: e.msg, needle: "internal error")
 
+    net = left_linked(
+        bare,
+        words: words,
+        runtime: runtime,
+        name: "net",
+        body: "#include \"hero_net.h\"\nint main(void) { return hero_net_close(0) == -1 && hero_net_last_error() == HERO_NET_NOT_OPEN ? 0 : 1; }\n"
+    )
+    told = layer_left.told_at_link(net, lead: layer_refused.build_lead("net.hero"), t: bare, layer: words).must()
+    ran = process.run(program: told, words: [told], out: process.discard(), err: process.discard())
+    assert ran.started && ran.code == 0
+    layer_left.release(words)
+    assert !process.path_exists(words[0]) && !process.path_exists(layer_left.count_path(words[0]))
     assert !process.remove_tree(t.build).is_err()
 
 # Panel 266's R2, the sitting's reproduction and a header of the machine's: an
 # `#error` planted in a copy of `hero_printing.c`, which stops clang in the
 # runtime's own text, and a `termios.h` in a folder searched ahead of the
 # system's, which stops it in the header, the serial member's POSIX arm
-# reading it and its Windows arm nothing. Each member, compiled alone, goes up
-# as that member's refusal, its path first and clang's words after, which a
-# build tells as the machine's (`cli/layer_refused.hero`); until then both
-# were *internal error: the platform layer did not compile*.
-test "a member that does not compile here goes up as that member's, wherever clang stopped (panel 266's R2)"
+# reading it and its Windows arm nothing. Each member, compiled alone, is left
+# out as that member's refusal, its path and level first and clang's words
+# after, which the link tells as the machine's (`cli/layer_left.hero`), and
+# an archive no member compiled for holds the one object naming nothing a
+# program names (panel 272's R1, its corner); until panel 266 both were
+# *internal error: the platform layer did not compile*.
+test "a member that does not compile here is left out as that member's, wherever clang stopped (panel 266's R2, panel 272's R1)"
     t = fresh_toolchain("build/selftest-layer-refused")
     copy = t.build + "/runtime"
     assert !runtime_key.copy_made(runtime: t.runtime, copy: copy).is_err()
@@ -687,15 +711,29 @@ test "a member that does not compile here goes up as that member's, wherever cla
         memo: {str: str} @= {}
         stem = t.build + "/layer-refused-" + at.to_str()
 
-        match compiled(asked[at], reach: "", members: [members[at]], swift: layer_reach.no_members(), words: under[at], stem: stem, folder: publish.private_name(stem), suffix: archiver.suffix_of(t.target), level: "-O0", sanitize: false, @memo)
-            .ok => assert false
-            .err e =>
-                assert e.code == layer_refused.CODE
-                assert strings.starts_with(
-                    text: e.msg,
-                    prefix: "clang\t" + members[at] + "\ncompiling the platform layer's "
-                )
-                assert strings.holds(text: e.msg, needle: says[at])
+        made = layer_compiled.compiled(
+            asked[at],
+            reach: "",
+            rules: [],
+            members: [members[at]],
+            swift: layer_reach.no_members(),
+            words: under[at],
+            stem: stem,
+            folder: publish.private_name(stem),
+            suffix: archiver.suffix_of(t.target),
+            level: "-O0",
+            sanitize: false,
+            @memo
+        ).must()
+        assert !made.held && made.left.len() == 1 && layer_left.left_whole(made.path)
+        assert strings.starts_with(
+            text: made.left[0],
+            prefix: "clang\t" + members[at] + "\t-O0\ncompiling the platform layer's "
+        )
+        assert strings.holds(text: made.left[0], needle: says[at])
+        assert layer_left.read(made.path) == made.left
+        layer_left.release([made.path])
+        assert !process.path_exists(made.path)
 
         at @ at + 1
 
@@ -703,8 +741,8 @@ test "a member that does not compile here goes up as that member's, wherever cla
 
 # A member's name, cut where its bytes say.
 test "a member is named by its file (feature 2295)"
-    assert base_of("runtime/platform/hero_net.c") == "hero_net"
-    assert base_of("hero_time.c") == "hero_time"
+    assert layer_compiled.base_of("runtime/platform/hero_net.c") == "hero_net"
+    assert layer_compiled.base_of("hero_time.c") == "hero_time"
 
 # Defect 2489: an archive stands beside the record of what each member
 # needs, asked while its object stood, `hero_net` the C library's `socket`

@@ -5,7 +5,7 @@
 # `x` after them as a digit no octal number has. The advice is now one zero,
 # `0x7` once applied. The letters after the zeros are still told a second
 # time, `expected_end_of_line`, as they were; the advice is
-# `selfhost/number.hero`'s test of defect 324.
+# `compiler/lex/number.hero`'s test of defect 324.
 #
 # 2026-10-05, defect 329, lane b11-misc: the letters are told once. What
 # joins the zeros is the refused literal's, said in its note, so the second

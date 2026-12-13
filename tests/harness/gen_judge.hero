@@ -79,13 +79,15 @@ constant RUN_SECONDS: i64
 constant RUN_BYTES: i64
     1048576
 
-# The two fills the sanitised binary runs under, ASan's options handed
-# through `env` as `freed_bytes.FILL` is: every block filled at its whole
-# length, the largest the option takes in a 32-bit word.
+# The two fills the sanitised binary runs under, ASan's options given at the
+# spawn as `freed_bytes.fill` is: every block filled at its whole length, the
+# largest the option takes in a 32-bit word. Through an `env` word until
+# defect 3257, whose status on Windows is Git's `env` translating the
+# program's (`freed_bytes.hero`).
 constant FILLS: [str]
     [
-        "ASAN_OPTIONS=max_malloc_fill_size=2147483647:malloc_fill_byte=0"
-        "ASAN_OPTIONS=max_malloc_fill_size=2147483647:malloc_fill_byte=190"
+        "max_malloc_fill_size=2147483647:malloc_fill_byte=0"
+        "max_malloc_fill_size=2147483647:malloc_fill_byte=190"
     ]
 
 # The bounds every child of a judgement runs under, as the C arm's checks
@@ -251,9 +253,9 @@ function judged(compiler: str, source: str, work: str) -> Verdict?
         if !fell_here.is_err()
             return fell_here
 
-        for words_run in runs_of(level, binary: leveled)
-            ran = shell.run_bounded(scratch: work, program: words_run[0], words: words_run, seconds: RUN_SECONDS, bytes: program_bytes(), stdin_path: "")?
-            at_level = missed(want, ran: ran, where: where + fill_named(words_run))
+        for given in runs_of(level)
+            ran = shell.run_bounded_given(scratch: work, program: leveled, words: [leveled], seconds: RUN_SECONDS, bytes: program_bytes(), stdin_path: "", given: given)?
+            at_level = missed(want, ran: ran, where: where + fill_named(given))
 
             if !at_level.is_err()
                 return at_level
@@ -273,9 +275,9 @@ function judged(compiler: str, source: str, work: str) -> Verdict?
             return ok(.wrong(where: " --emit-c", said: artifact))
     return formatted(compiler: compiler, source: source, work: work, plain: plain, declared: declared)
 
-# How a configuration's binary is run: once, or under each of `FILLS`
-# where it is the sanitised one.
-function runs_of(level: [str], binary: str) -> [[str]]
+# How a configuration's binary is run, by the variables each run is given:
+# once with none, or under each of `FILLS` where it is the sanitised one.
+function runs_of(level: [str]) -> [[shell.Variable]]
     sanitised: bool @= false
 
     for flag in level
@@ -283,19 +285,20 @@ function runs_of(level: [str], binary: str) -> [[str]]
             sanitised @ true
 
     if !sanitised
-        return [[binary]]
-    runs: [[str]] @= []
+        none: [shell.Variable] = []
+        return [none]
+    runs: [[shell.Variable]] @= []
 
     for fill in FILLS
-        runs @ runs.push(["env", fill, binary])
+        runs @ runs.push([shell.Variable(name: "ASAN_OPTIONS", value: fill)])
 
     return runs
 
 # The fill a run was given, for its verdict's place: ` fill 0`, or "".
-function fill_named(words: [str]) -> str
-    if words.len() < 3 || words[0] != "env"
+function fill_named(given: [shell.Variable]) -> str
+    if given.len() == 0 || given[0].name != "ASAN_OPTIONS"
         return ""
-    return " fill " + strings.without_prefix(text: words[1], prefix: "ASAN_OPTIONS=max_malloc_fill_size=2147483647:malloc_fill_byte=")
+    return " fill " + strings.without_prefix(text: given[0].value, prefix: "max_malloc_fill_size=2147483647:malloc_fill_byte=")
 
 # Oracle 4's question, asked only where `build` refused: whether `check`
 # accepted what `build` refused, which names the stage the defect is in.
@@ -424,15 +427,16 @@ test "a run is wrong where it prints otherwise, ends otherwise, or a sanitiser s
     assert word(missed(want, ran: spoke, where: " --sanitize -O0").must()) == "SANITIZED"
     assert word(missed(want, ran: hung, where: " -O2").must()) == "WRONG -O2"
 
-test "the sanitised binary runs under both fills, every other once"
-    once = runs_of(["-O2"], binary: "b")
+test "the sanitised binary runs under both fills, given at the spawn, every other once with none"
+    once = runs_of(["-O2"])
     assert once.len() == 1
-    assert once[0] == ["b"]
-    filled = runs_of(["--sanitize", "-O0"], binary: "b")
+    assert once[0].len() == 0
+    filled = runs_of(["--sanitize", "-O0"])
     assert filled.len() == 2
-    assert filled[0] == ["env", FILLS[0], "b"]
+    assert filled[0].len() == 1 && filled[0][0].name == "ASAN_OPTIONS" && filled[0][0].value == FILLS[0]
+    assert fill_named(filled[0]) == " fill 0"
     assert fill_named(filled[1]) == " fill 190"
-    assert fill_named(["b"]) == ""
+    assert fill_named(once[0]) == ""
 
 test "the last part of a path"
     assert base_name("build/g/g12") == "g12"

@@ -5,7 +5,7 @@
 # was probed at its entry: `before` was never printed and the abort named
 # `main`, where `-O0` printed it and named `go` (panel 236's ffi-pragmatist's
 # report, § 5). A function whose frame may not be had is kept out of line now
-# (`selfhost/emit/out_of_line.hero`), so every level prints `before` and names
+# (`compiler/emit/out_of_line.hero`), so every level prints `before` and names
 # `go`. Windows' guard names no function, so this case is judged where a name
 # is said (`tests/harness/platform_skips.hero`).
 extern "fixedbugs-2339-held.h"

@@ -6,6 +6,7 @@
 # again, as after any overflow.
 
 use fs
+use fs/internal/fixture
 use fs/watch
 use fs/watch/hero_watch
 use fs/watch/internal/failure
@@ -148,16 +149,24 @@ test "read: UTF-8 of one and of two bytes a character, nothing, and bytes that a
     assert read(bytes, from: 3, count: 1) == Read(text: "", ok: false)
     assert read(bytes, from: 1, count: 1) == Read(text: "", ok: false)
 
+# A test's folder is `fs`'s fixture's, under `build/`, whose sweep removes
+# what a process that has ended left there; the test takes every answer while
+# it stands, closes its watch, removes it, and only then asserts (task 3128).
+# A watch that did not open is `nullptr`, which `hero_watch_next` refuses
+# after a look-up in its table of slots, never a read through it.
 test "taken: none within a limit of 0, then a file made told created with its path, then none again"
-    root = fs.make_temp_dir(dir: "", pattern: "hero-watch-taken-*").must()
+    root = fixture.folder("hero-watch-taken")
     w @= hero_watch.open(root, flags: 0, most: 16)
-    assert taken(w, limit_ns: 0, watched: root, asked: "waiting").must().len() == 0
-    fs.touch(root + "/one").must()
-    got = taken(w, limit_ns: 2000000000, watched: root, asked: "waiting").must()
-    assert got.len() >= 1
-    assert got[0] == watch.Event(path: paths.join_all([root, "one"]), change: .created, directory: false)
+    before = taken(w, limit_ns: 0, watched: root, asked: "waiting")
+    touched = fs.touch(root + "/one")
+    got = taken(w, limit_ns: 2000000000, watched: root, asked: "waiting")
     _ = hero_watch.close(@w)
     _ = fs.remove_all(root).is_err()
+    assert before.must().len() == 0
+    touched.must()
+    told = got.must()
+    assert told.len() >= 1
+    assert told[0] == watch.Event(path: paths.join_all([root, "one"]), change: .created, directory: false)
 
 test "taken: a closed watch fails closed with what was asked; one whose folder is gone ends after it told gone"
     none: hero_watch.Watch = nullptr
@@ -169,7 +178,7 @@ test "taken: a closed watch fails closed with what was asked; one whose folder i
             assert e.code == failure.CLOSED
             assert e.msg == "waiting on \"x\": the watch is closed"
 
-    root = fs.make_temp_dir(dir: "", pattern: "hero-watch-gone-*").must()
+    root = fixture.folder("hero-watch-taken-gone")
     w @= hero_watch.open(root, flags: 0, most: 16)
     fs.remove_all(root).must()
     told = taken(w, limit_ns: 2000000000, watched: root, asked: "waiting").must()

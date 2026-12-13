@@ -1,0 +1,13 @@
+# fixedbugs, defect 3244, 2026-12-11: an abort in a package's function,
+# `slot.value`, called by another whose name holds no `_`, `slot.twice`.
+# Read as a thunk's marker, the `1` that leads a package's module in C made
+# `heroes run` take every level of `h_1slotsslot_twice` for glue, and it
+# told the frame by its C name and an address, `in h_1slotsslot_twice`,
+# never by its line or its `module.name`, and the place's own function
+# again beneath the place. A thunk's marker is `0` alone now.
+use <slots>/slot
+
+function main()
+    a @= slot.open(n: 7)
+    slot.close(@a)
+    print(slot.twice(s: a))

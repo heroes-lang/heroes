@@ -8,21 +8,28 @@ and, on a euro invoice, the payment QR code of a SEPA credit transfer, and
 as an XLSX sheet beside it, mails the PDF to the customer in the
 customer's language, and at the year's end exports the accountant's CSV,
 reports the totals by VAT rate and makes the year's archive of every
-document, checked against its manifest.
+document, checked against its manifest. Its customers come from a CSV or
+from vCards and go out as vCards to an address book, and the payments
+due on a year's invoices go out as an iCalendar a calendar program
+subscribes to.
 
 Run for real:
 
     heroes build rebel/examples/invoice/main.hero -o invoice
     ./invoice init invoice.toml                  # the data folder and books
     ./invoice import invoice.toml customers customers.csv
+    ./invoice import invoice.toml customers address-book.vcf
     ./invoice import invoice.toml items items.csv
     ./invoice issue invoice.toml ROSSI 2026-03-02 BOOK-ATLAS=3 DESIGN-HOUR=6.5
     ./invoice issue invoice.toml HARBOR today BOOK-ATLAS=40 --rate 1.0850
     ./invoice credit invoice.toml INV-2026-0001 today BOOK-ATLAS=1
     ./invoice mail invoice.toml INV-2026-0001
+    ./invoice print invoice.toml INV-2026-0001
     ./invoice export invoice.toml 2026 accounts-2026.csv
     ./invoice report invoice.toml 2026
     ./invoice archive invoice.toml 2026
+    ./invoice contacts invoice.toml customers.vcf
+    ./invoice calendar invoice.toml 2026 due-2026.ics
 
 `conf/settings.hero` documents the configuration file, which names the
 data folder the books (`books.db`), the documents
@@ -36,10 +43,15 @@ The demo, `./invoice demo` (`main.args`), starts on loopback the SMTP
 server it carries (`standins/smtp_server`), which checks each message and
 its PDF before it takes it, and runs a month of a publisher's invoicing
 under a fixed clock: three customers in Italy, France and the United
-States, three invoices and a credit note, two requests refused, every
-document mailed and one login refused, the CSV, the totals and the
-archive. Each document is told by digests of what its files hold read
-back, never by a timestamp.
+States, one of them with a Polish name drawn in the font the company
+names, three invoices and a credit note, two requests refused, every
+document mailed and one login refused, the CSV, the totals, the
+archive, the customers as vCards, imported again beside an address
+book's file with a card that lacks what the books need, and the payments
+due as an iCalendar, read back. It prints nothing on paper: it says what
+a print job would ask.
+Each document is told by digests of what its files hold read back, never
+by a timestamp.
 
 Rebel's packages, and what for:
 
@@ -53,9 +65,20 @@ Rebel's packages, and what for:
 - `template`: the page's layout and the mail's subject and text;
 - `pdf`, `image`, `image/png`, `qr`: the document drawn, the logo read and,
   in the demo, drawn, the payment code made and drawn;
+- `font`: the company's TrueType font read, its face found by name and
+  the characters it shows told, for the texts the standard fonts cannot
+  show, which `pdf` embeds;
+- `unicode`: the code point a refusal names, of a character no font of the
+  document shows;
+- `printing`: a document's PDF sent to a print queue and its job waited
+  for, with the options the configuration keeps;
 - `xlsx`: the spreadsheet of each document;
 - `mail`, `mail/smtp`: the message built, sent, and read by the stand-in;
 - `csv`: the imports and the accountant's export;
+- `ical/vcard`: the customers written as vCards and read from them, what
+  invoicing alone keeps in `X-INVOICE-` properties;
+- `ical`: the payments due on a year's invoices as an iCalendar, an
+  all-day event on each due day, and in the demo read back and placed;
 - `archive`, `crypto`: the year's archive and its manifest of SHA-256;
 - `config`, `json`: the configuration in layers, TOML's file under the
   environment, and the values a template reads;
@@ -71,27 +94,27 @@ Run from the repository's root with the words of `main.args`, as the check of Re
 
 ## The packages it uses
 
-Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 29 faces on its `packages` line, each linked here to its reference: [`archive`](https://heroes-lang.org/rebel/archive/), [`big`](https://heroes-lang.org/rebel/big/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`config`](https://heroes-lang.org/rebel/config/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`csv`](https://heroes-lang.org/rebel/csv/), [`errors`](https://heroes-lang.org/rebel/errors/), [`fs`](https://heroes-lang.org/rebel/fs/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`image`](https://heroes-lang.org/rebel/image/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`mail`](https://heroes-lang.org/rebel/mail/), [`mail/smtp`](https://heroes-lang.org/rebel/mail/smtp/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`pdf`](https://heroes-lang.org/rebel/pdf/), [`qr`](https://heroes-lang.org/rebel/qr/), [`sql`](https://heroes-lang.org/rebel/sql/), [`sql/sqlite`](https://heroes-lang.org/rebel/sql/sqlite/), [`strings`](https://heroes-lang.org/rebel/strings/), [`template`](https://heroes-lang.org/rebel/template/), [`time`](https://heroes-lang.org/rebel/time/), [`xlsx`](https://heroes-lang.org/rebel/xlsx/).
+Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and lists 34 faces on its `packages` line, each linked here to its reference: [`archive`](https://heroes-lang.org/rebel/archive/), [`big`](https://heroes-lang.org/rebel/big/), [`bytes`](https://heroes-lang.org/rebel/bytes/), [`config`](https://heroes-lang.org/rebel/config/), [`crypto`](https://heroes-lang.org/rebel/crypto/), [`csv`](https://heroes-lang.org/rebel/csv/), [`errors`](https://heroes-lang.org/rebel/errors/), [`font`](https://heroes-lang.org/rebel/font/), [`fs`](https://heroes-lang.org/rebel/fs/), [`i18n`](https://heroes-lang.org/rebel/i18n/), [`i18n/dates`](https://heroes-lang.org/rebel/i18n/dates/), [`i18n/numbers`](https://heroes-lang.org/rebel/i18n/numbers/), [`ical`](https://heroes-lang.org/rebel/ical/), [`ical/vcard`](https://heroes-lang.org/rebel/ical/vcard/), [`image`](https://heroes-lang.org/rebel/image/), [`image/png`](https://heroes-lang.org/rebel/image/png/), [`io`](https://heroes-lang.org/rebel/io/), [`json`](https://heroes-lang.org/rebel/json/), [`mail`](https://heroes-lang.org/rebel/mail/), [`mail/smtp`](https://heroes-lang.org/rebel/mail/smtp/), [`net`](https://heroes-lang.org/rebel/net/), [`numbers`](https://heroes-lang.org/rebel/numbers/), [`os`](https://heroes-lang.org/rebel/os/), [`path`](https://heroes-lang.org/rebel/path/), [`pdf`](https://heroes-lang.org/rebel/pdf/), [`printing`](https://heroes-lang.org/rebel/printing/), [`qr`](https://heroes-lang.org/rebel/qr/), [`sql`](https://heroes-lang.org/rebel/sql/), [`sql/sqlite`](https://heroes-lang.org/rebel/sql/sqlite/), [`strings`](https://heroes-lang.org/rebel/strings/), [`template`](https://heroes-lang.org/rebel/template/), [`time`](https://heroes-lang.org/rebel/time/), [`unicode`](https://heroes-lang.org/rebel/unicode/), [`xlsx`](https://heroes-lang.org/rebel/xlsx/).
 
 ## Its folders
 
-16 folders, 38 files and 7,864 lines, this page aside; of them 35 modules, `.hero` files, of 7,738 lines.
+16 folders, 44 files and 9,579 lines, this page aside; of them 41 modules, `.hero` files, of 9,428 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
-| `./` | 4 | 213 | 1 | 87 |
+| `./` | 4 | 261 | 1 | 110 |
 | `bank/` | 3 | 567 | 3 | 567 |
 | `billing/` | 2 | 315 | 2 | 315 |
-| `books/` | 2 | 411 | 2 | 411 |
-| `cli/` | 1 | 320 | 1 | 320 |
-| `conf/` | 1 | 320 | 1 | 320 |
-| `demo/` | 3 | 575 | 3 | 575 |
+| `books/` | 3 | 590 | 3 | 590 |
+| `cli/` | 1 | 412 | 1 | 412 |
+| `conf/` | 1 | 461 | 1 | 461 |
+| `demo/` | 5 | 1,128 | 5 | 1,128 |
 | `l10n/` | 2 | 434 | 2 | 434 |
 | `mailing/` | 1 | 175 | 1 | 175 |
 | `model/` | 2 | 443 | 2 | 443 |
 | `money/` | 1 | 349 | 1 | 349 |
-| `ops/` | 2 | 402 | 2 | 402 |
-| `render/` | 6 | 1,426 | 6 | 1,426 |
+| `ops/` | 4 | 855 | 4 | 855 |
+| `render/` | 7 | 1,675 | 7 | 1,675 |
 | `standins/` | 3 | 577 | 3 | 577 |
 | `store/` | 3 | 852 | 3 | 852 |
 | `tax/` | 2 | 485 | 2 | 485 |

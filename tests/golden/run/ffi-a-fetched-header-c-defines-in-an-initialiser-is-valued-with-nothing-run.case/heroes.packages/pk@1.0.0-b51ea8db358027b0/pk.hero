@@ -1,0 +1,39 @@
+# The package `pk` of the case two folders up, as `heroes fetch` places it: a
+# module binding defect 2109's defined header, which it ships, each constant
+# one C defines (task 2358, panel 271's R3).
+extern "defined.h"
+    record Pt tag pt
+        x: i32
+        y: i32
+    constant E_B: i32
+    constant E_NEXT: i32
+    constant E_SIZE: i32
+    constant E_OFF: i32
+    constant E_30: i32
+    constant E_FDIV: i32
+    constant S_FROME: i32
+    constant S_WRAP: u32
+    constant S_NEGOK: i32
+    constant S_FOK: f64
+    constant S_BCPV: i32
+    constant R_OK: Pt
+    constant M_ROBJ_OK: Pt
+
+# Every value, one a line, in the order the header writes them.
+function report()
+    print(E_B)
+    print(E_NEXT)
+    print(E_SIZE)
+    print(E_OFF)
+    print(E_30)
+    print(E_FDIV)
+    print(S_FROME)
+    print(S_WRAP)
+    print(S_NEGOK)
+    print(S_FOK)
+    print(S_BCPV)
+    r = R_OK
+    print(r.x)
+    o = M_ROBJ_OK
+    print(o.x)
+    print(o.y)

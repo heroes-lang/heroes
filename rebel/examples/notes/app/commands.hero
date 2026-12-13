@@ -13,6 +13,7 @@ use <rebel>/net
 use <rebel>/openapi
 use <rebel>/os
 use <rebel>/sql/sqlite
+use <rebel>/time
 use <rebel>/web
 
 use api/api_doc
@@ -20,6 +21,7 @@ use app/state
 use config/settings
 use http/routes
 use http/server
+use ops/listener
 use store/database
 use views/assets
 
@@ -55,7 +57,10 @@ function failed(msg: str) -> i64
 
 # Serves until SIGTERM or Ctrl-C, or the API's stop, then stops gracefully:
 # the two signals are counted, not caught as the process's stop, so the
-# server's shutdown may still wait on what it closes (panel 256's R10).
+# server's shutdown may still wait on what it closes (panel 256's R10). Where
+# the settings name `ops.listen`, the operator's listener answers `/livez`
+# and `/readyz` there on a thread of its own, `/readyz` 503 from the stop, and
+# is stopped by its own mailbox once the site has stopped.
 #
 # - `path`: the settings file.
 # - `found`: what the command line gave.
@@ -76,18 +81,70 @@ function serving(path: str, found: flags.Found) -> ()?
     app @= state.open(s, business: .wall)?
     l @= net.listen(host: s.host, port: s.port)?
     address = net.format_address(l.address)
+    phases: (mailbox listener.Phase) = mailbox()
+    ops_control: (mailbox i64) = mailbox()
+    ops = operator(s, phases: phases, control: ops_control)?
     _ = log.info(
         app.logger,
         msg: "listening",
         fields: [log.text(key: "address", value: address), log.text(key: "migrated", value: app.migrated.join(","))]
     ).is_err()
     print(f"notes: serving on http://{address}; Ctrl-C stops it")
-    served = server.run(@app, l: l, control: control)
+    served = server.run(@app, l: l, control: control, phases: phases)
+
+    # The site has stopped; its operator's listener is stopped now, by its own
+    # mailbox, and waited for before anything here may fail.
+    ops_control.close()
+
+    for t in ops
+        _ = t.wait()
+
     net.close_listener(@l)?
     state.close(@app)?
     sv = served?
-    print(f"notes: stopped by the {sv.by}, {sv.requests} requests answered, {sv.sockets_told} WebSockets told 1001")
+    print(
+        f"notes: stopped by the {sv.by}, {sv.requests} requests answered, {sv.in_grace} of them in the grace; {sv.sockets_told} WebSockets told 1001, {sv.sockets_answered} answered"
+    )
     return ok()
+
+# The operator's listener, where `s.ops_listen` names an address: listening
+# at once, so a port taken is told at start, and serving on a thread of its
+# own; none where the setting is "".
+#
+# - `s`: the settings.
+# - `phases`: the site's phases, which its server sends.
+# - `control`: closed by the caller to stop the listener.
+#
+# Fails as `listener.listen_on` and `spawn` fail.
+function operator(s: settings.Settings, phases: (mailbox listener.Phase), control: (mailbox i64)) -> [(thread listener.Ran)]?
+    if s.ops_listen == ""
+        return ok([])
+
+    l @= listener.listen_on(s.ops_listen)?
+    address = net.format_address(l.address)
+    handed: (mailbox net.Listener) = mailbox()
+
+    match handed.send(@l)
+        .ok _ => _ = 0
+        .err e =>
+            errors.ignore(net.close_listener(@l))
+            return fail(code: e.code, msg: e.msg)
+
+    deadline_ms = time.to_units(s.deadline, unit: .millisecond)
+
+    match spawn(listener.run, listener.Start(listeners: handed, phases: phases, control: control, deadline_ms: deadline_ms))
+        .ok t =>
+            print(f"notes: the operator's listener on http://{address}/readyz")
+            return ok([t])
+        .err e =>
+            # No thread took the listener: it is taken back and closed.
+            match handed.receive(within_ms: 0)
+                .ok back =>
+                    unused @= back
+                    errors.ignore(net.close_listener(@unused))
+                .err _ => _ = 0
+
+            return fail(code: e.code, msg: e.msg)
 
 # SIGTERM and Ctrl-C counted, for the server's set to tell (`poll.add_signals`);
 # where the system counts no SIGTERM (Windows, whose set waits on sockets

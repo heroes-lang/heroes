@@ -2,7 +2,7 @@
 # repair must not do is hide a real mistake: where a line the lexer joined
 # holds a mistake of its own, the joined reading may never reach it, having
 # refused the join's debris first, and the lines read apart still say it
-# (`selfhost/parse/apart.hero`). So each of these costs the break and the
+# (`compiler/parse/apart.hero`). So each of these costs the break and the
 # stray `)`. Measured on the trunk's compiler of 2026-09-29 (`bbd61312`): it
 # reported the `)` of the two sums, and in place of the others the next arm's
 # `=>` twice, `for_missing_in` for the `for` and nothing for the `if`; after

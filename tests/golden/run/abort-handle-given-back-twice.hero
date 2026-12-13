@@ -12,8 +12,8 @@
 # that afternoon and the message named one; it now names all three, worst
 # first, and this is the worst.
 #
-# Why the counter and not a rule: `selfhost/check/leasing.hero:29` and
-# `selfhost/check/consuming.hero:22` both state that the checker has no flow
+# Why the counter and not a rule: `compiler/check/leasing.hero:29` and
+# `compiler/check/consuming.hero:22` both state that the checker has no flow
 # analysis, and *how many times does this path run* is a flow question.
 #
 # **Since 2026-09-25 the second release goes through a copy** (panel 177's

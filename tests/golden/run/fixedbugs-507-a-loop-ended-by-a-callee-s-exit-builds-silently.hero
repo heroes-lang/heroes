@@ -3,7 +3,7 @@
 # it, the call before the self-call being one that may end the program
 # (reading R4), and it prints 0, 1 and 2 and exits 0 at every level. Since R3
 # clang's `-Winfinite-recursion` is not passed on (`-Wno-infinite-recursion`,
-# `selfhost/cli/flags.hero`), the checker its witness, and the `warnings`
+# `compiler/cli/flags.hero`), the checker its witness, and the `warnings`
 # suite holds this build to no clang warning. Reading R1 refused it, which
 # is why R4 was built (`calleeexit` in the sitting).
 function work(n: i64)

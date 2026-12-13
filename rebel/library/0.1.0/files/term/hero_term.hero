@@ -144,6 +144,10 @@ test "write: no bytes is 0 on a terminal, or not a terminal where the process ha
     written = write(@none, n: 0)
     assert written == 0 || written == -1 && last_error() == HERO_TERM_NOT_A_TERMINAL
 
+# The file's answers are taken while its folder stands and asserted once the
+# folder is removed (task 3128): a file that did not open is `nullptr`, which
+# `sequences` answers -1 and `close` -1 without reaching it, so the test fails
+# after the removal and leaves nothing under `build/`.
 test "sequences: a pipe's two ends and a file take none, nullptr is no open stream, and the process's output takes them exactly where it is a terminal"
     reader: hero_stream.Stream @= nullptr
     writer: hero_stream.Stream @= nullptr
@@ -156,8 +160,10 @@ test "sequences: a pipe's two ends and a file take none, nullptr is no open stre
     assert last_error() == HERO_TERM_NOT_OPEN
     folder = hero_stream.scratch("term-file")
     file @= hero_stream.open(path: folder + "/f", access: hero_stream.HERO_STREAM_ACCESS_CREATE, perm: 420)
-    assert sequences(file) == 0
-    assert hero_stream.close(@file) == 0
+    file_takes = sequences(file)
+    file_closed = hero_stream.close(@file)
     assert hero_stream.cleared(folder)
+    assert file_takes == 0
+    assert file_closed == 0
     out = hero_stream.std(hero_stream.HERO_STREAM_STD_OUT)
     assert sequences(out) == hero_stream.is_terminal(out)

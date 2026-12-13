@@ -7,12 +7,23 @@
 # so each is tried in turn and the first that starts, ends at 0 and answers
 # every address with a place is read:
 #
-# - `atos -fullPath -i -o <binary>`, Darwin's, which reads the line tables
-#   through the binary's debug map from the build's own objects (the binary
-#   carries none on Darwin, panel 253's brief, `otool -l`); per address a line
+# - `atos -fullPath -i -o <linked>`, Darwin's, asked of the line tables
+#   `dsymutil --flat` links from the build's own objects through the binary's
+#   debug map (the binary carries none on Darwin, panel 253's brief, `otool
+#   -l`), into a file beside the calls' and removed after; per address a line
 #   per level, `<function> (in <image>) (<file>:<line>)`, and a blank line,
 #   the file whole, the compile's folder before it, where without the flag
-#   it gives the file's last part alone;
+#   it gives the file's last part alone. **Never of the binary itself**
+#   (defect 3264): atos reading the debug map leaves out an inlined call whose
+#   address lies in its range list's second range, and tells the frame's own
+#   function at the inlined function's line. Measured on this Mac at `-O2`
+#   (Apple clang 21, DWARF 5): `main` joining a thread twice, the bound call's
+#   door (`emit/callback_door.hero`) inlined twice and its direct branch
+#   moved past the `ret`, was answered `h_twice_main (twice.c:86)`, a line of
+#   the door's C, where lldb and atos on the linked file read the door at
+#   `twice.c:86` inlined at `twice.hero:11`; the same for a door inlined into
+#   another function, into a function itself inlined, and a header's C
+#   function inlined into `main` told at `./s4.h:4`;
 # - the PDB beside a Windows binary, read by the runtime's own reader
 #   (`runtime/parts/pdb_door.c`, `hero_pdb_symbolized`), in
 #   `llvm-symbolizer`'s words below; asked before it, because
@@ -91,16 +102,20 @@ record Level
 
 # Each address's levels, from the first symbolizer that answers every one.
 function resolved(binary: str, addresses: [str], scratch: str) -> [[Level]]?
-    atos = asked(
-        words: strings.with_all(list: ["atos", "-fullPath", "-i", "-o", binary], more: addresses),
-        scratch: scratch
-    )
+    linked = linked_tables(binary: binary, scratch: scratch)
 
-    if !atos.is_err()
-        read = atos_levels(atos.must())
+    if !linked.is_err()
+        atos = asked(
+            words: strings.with_all(list: ["atos", "-fullPath", "-i", "-o", linked.must()], more: addresses),
+            scratch: scratch
+        )
+        _ = process.remove_file(linked.must()).is_err()
 
-        if complete(read, count: addresses.len())
-            return ok(read)
+        if !atos.is_err()
+            read = atos_levels(atos.must())
+
+            if complete(read, count: addresses.len())
+                return ok(read)
     status: i64 @= 0
     pdb = hero_pdb_symbolized(binary: binary.cstr(), addresses: addresses.join(" ").cstr(), status: @status)
 
@@ -155,6 +170,28 @@ function asked(words: [str], scratch: str) -> str?
     if !ran.started || ran.code != 0
         return fail(code: "unasked", msg: words[0] + " did not answer")
     return text
+
+# The binary's line tables linked whole into one file, `<scratch>.dwarf`,
+# by `dsymutil`, which reads them through the debug map from the build's
+# objects; or a failure where none starts, ends at 0 and writes the file.
+# atos is asked of that file by its path, so no other answers for it: asked
+# of a binary alone, atos also reads a dSYM the system finds by the binary's
+# UUID, and a binary once linked so was answered whole with nothing beside
+# it, where its twin never linked kept the one level (defect 3264).
+function linked_tables(binary: str, scratch: str) -> str?
+    linked = scratch + ".dwarf"
+    _ = process.remove_file(linked).is_err()
+    ran = process.run(
+        program: "dsymutil",
+        words: ["dsymutil", "--flat", "-o", linked, binary],
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if ran.started && ran.code == 0 && process.path_exists(linked)
+        return ok(linked)
+    _ = process.remove_file(linked).is_err()
+    return fail(code: "unlinked", msg: "dsymutil did not link " + binary)
 
 # One block of levels per address, each level with a place.
 function complete(read: [[Level]], count: i64) -> bool
@@ -360,3 +397,8 @@ test "a count is read from its decimal digits alone"
     assert decimal("1_0").is_err()
     assert decimal("0x1").is_err()
     assert decimal("1234567890123456789").is_err()
+
+test "no line tables are linked from a file that is no binary, and nothing is left beside it"
+    scratch = "build/abort-symbolized-linked-test-" + process.pid().to_str()
+    assert linked_tables(binary: "compiler/cli/abort_symbolized.hero", scratch: scratch).is_err()
+    assert !process.path_exists(scratch + ".dwarf")

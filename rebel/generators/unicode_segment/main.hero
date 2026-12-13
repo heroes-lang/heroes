@@ -63,10 +63,38 @@ function properties() -> [Property]
     return [
         Property(name: "Line_Break", file: "LineBreak.txt", tag: "", prefix: "LB", list: "LINE_NAMES", shift: 0)
         Property(name: "Word_Break", file: "WordBreakProperty.txt", tag: "", prefix: "WB", list: "WORD_NAMES", shift: 6)
-        Property(name: "Sentence_Break", file: "SentenceBreakProperty.txt", tag: "", prefix: "SB", list: "SENTENCE_NAMES", shift: 11)
-        Property(name: "Grapheme_Cluster_Break", file: "GraphemeBreakProperty.txt", tag: "", prefix: "GB", list: "GRAPHEME_NAMES", shift: 15)
-        Property(name: "Indic_Conjunct_Break", file: "DerivedCoreProperties.txt", tag: "InCB", prefix: "INCB", list: "CONJUNCT_NAMES", shift: 19)
-        Property(name: "East_Asian_Width", file: "EastAsianWidth.txt", tag: "", prefix: "EA", list: "WIDTH_NAMES", shift: 21)
+        Property(
+            name: "Sentence_Break",
+            file: "SentenceBreakProperty.txt",
+            tag: "",
+            prefix: "SB",
+            list: "SENTENCE_NAMES",
+            shift: 11
+        )
+        Property(
+            name: "Grapheme_Cluster_Break",
+            file: "GraphemeBreakProperty.txt",
+            tag: "",
+            prefix: "GB",
+            list: "GRAPHEME_NAMES",
+            shift: 15
+        )
+        Property(
+            name: "Indic_Conjunct_Break",
+            file: "DerivedCoreProperties.txt",
+            tag: "InCB",
+            prefix: "INCB",
+            list: "CONJUNCT_NAMES",
+            shift: 19
+        )
+        Property(
+            name: "East_Asian_Width",
+            file: "EastAsianWidth.txt",
+            tag: "",
+            prefix: "EA",
+            list: "WIDTH_NAMES",
+            shift: 21
+        )
     ]
 
 # The text of the input `name` in `folder`, held to its pinned SHA-256.
@@ -264,7 +292,11 @@ function module_text(folder: str) -> str?
 
         for name in values.names
             section @ section.push(
-                tablekit.number_constant(comment: [f"# The index of {name}."], name: property.prefix + "_" + strings.to_upper(name), value: number)
+                tablekit.number_constant(
+                    comment: [f"# The index of {name}."],
+                    name: property.prefix + "_" + strings.to_upper(name),
+                    value: number
+                )
             )
             number @ number + 1
 
@@ -333,7 +365,11 @@ function module_text(folder: str) -> str?
 #
 # Fails as `module_text` fails and as writing or reading the table fails.
 function run(command: str, folder: str) -> i64?
-    return tablekit.settle(command: command, path: TABLE, text: module_text(folder)?)
+    return tablekit.settle(
+        command: command,
+        path: TABLE,
+        text: tablekit.noticed(text: module_text(folder)?, notice: tablekit.ucd_notice(source: "the Unicode Character Database 17.0.0", url: UCD_URL))?
+    )
 
 function main()
     words = tablekit.command_words("unicode_segment")

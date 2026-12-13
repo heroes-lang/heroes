@@ -49,7 +49,7 @@ test "adds" {  #~ missing_body
         assert n + 1 == 2
 }
 
-# Read again 2026-10-01, lane recovery-b5 (ruling 1, `selfhost/brace_layout.hero`):
+# Read again 2026-10-01, lane recovery-b5 (ruling 1, `compiler/lex/brace_layout.hero`):
 # the lexer lays out a body's braces as the block their fix leaves, so `z = 1
 # +` over a deeper `2` is the break the lexer refuses with no braces around
 # it, `continuation_outside_brackets` where its line ends, in the place of

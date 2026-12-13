@@ -1,8 +1,11 @@
 # A Heroes module's declarations read as text, with the comments that
 # document them: its top-level functions, the comment directly above a row, the
-# module's own doc, a doc's paragraphs and a paragraph's first sentence. The
-# `packages` suite asks whether every function has a doc (`package_rules.hero`),
-# and a package's card is written from these docs (`package_face.hero`).
+# module's own doc, a doc's paragraphs and a paragraph's first sentence. A
+# face of Rebel is read through these docs for the `rebel` suite
+# (`package_face.hero`), and `package_rules.hero` reads its names and constants
+# with them. A package's card was written from them until task 2619 retired
+# the cards' program (2026-12-11), and `sentences`, which only a card's codes
+# read, left with it.
 #
 # **Kept apart from `module_text.hero`**, which reads a module's code, its
 # literals and its comments dropped: this reads the comments themselves, and the
@@ -139,18 +142,6 @@ function first_sentence(paragraph: str) -> str
 
     return paragraph
 
-# The sentences of `paragraph`, in order, each as `first_sentence` ends one.
-function sentences(paragraph: str) -> [str]
-    out: [str] @= []
-    rest: str @= strings.trimmed(paragraph)
-
-    while rest.len() > 0
-        one = first_sentence(rest)
-        out @ out.push(one)
-        rest @ strings.trimmed(rest.slice(from: one.len(), to: rest.len()))
-
-    return out
-
 function ends_sentence(text: str, at: i64) -> bool
     if at + 1 == text.len()
         return true
@@ -197,10 +188,6 @@ test "a `str` constant's plain literal is its value, and any other constant has 
     assert str_constant(rows: rows, at: 2).is_err()
     assert str_constant(rows: rows, at: 4).is_err()
     assert str_constant(rows: ["constant LAST: str"], at: 0).is_err()
-
-test "a paragraph's sentences are read one after another"
-    assert sentences("It fails `a`. It answers `b.c` too. Then") == ["It fails `a`.", "It answers `b.c` too.", "Then"]
-    assert sentences("").len() == 0
 
 test "a first sentence ends at a `.` outside backticks that a capital or the end follows"
     assert first_sentence("Whether `s` begins with `prefix`. Every text begins with \"\".") == "Whether `s` begins with `prefix`."

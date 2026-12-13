@@ -19,11 +19,22 @@
  * index and the life the slot held when it was issued, so a handle released
  * already names a life that ended and is `HERO_PROC_NOT_OPEN`, as are NULL
  * and a value this layer never issued. The table is fixed, 4,096 processes
- * held or still watched, since the runtime's allocator is reached only
- * through `parts/alloc.c` (the net's `runtime` suite, rule 1) and a member
- * of the layer cannot reach that file's functions: so this member allocates
- * nothing. Its lists are built on the calling thread's stack, each with a
- * bound the header states, and a launch past one is `HERO_PROC_LIMIT`.
+ * held or still watched.
+ *
+ * A START'S LISTS ARE AS LONG AS THE START: the pointers to its words and
+ * its variables on POSIX, and on Windows its line and its block of
+ * variables, are taken from `hero_layer_alloc.h` and given back before the
+ * start returns, and a list this process has no memory for is
+ * `HERO_PROC_LIMIT`, told as such. Until defect 3271 (2026-12-12) they stood
+ * on the calling thread's stack, on the premise that a member of the layer
+ * cannot reach the allocator, and a start past 4,096 words or variables, or
+ * past 32,768 units of variables on Windows, was refused by bounds of this
+ * layer's own; that premise has been dead since the layer's memory had a
+ * header (M-rebel-library, 2026-11-16). What bounds a start now is the
+ * system: E2BIG on POSIX, told with `sysconf(_SC_ARG_MAX)`, and on Windows
+ * `CreateProcessW`'s line of 32,767 characters. Windows sets no bound on an
+ * environment block since Vista (Microsoft's "Environment Variables", read
+ * that day).
  *
  * NO SIGNAL EVER GOES TO A PID THE SYSTEM MAY HAVE GIVEN AWAY (POSIX). A pid
  * is the child's until the child is waited for, and from then the system
@@ -125,6 +136,10 @@
 
 #include "hero_proc.h"
 
+/* A start's lists (defect 3271), and on Linux the page E2BIG's words name. */
+#include "hero_layer_alloc.h"
+#include "hero_layer_page.h"
+
 /* The tag that keeps this table's handles apart from every other member's
  * (2026-11-16): `HERO_HANDLE_TAG_PROC`. */
 #include "hero_handle_tag.h"
@@ -212,11 +227,6 @@ _Static_assert((HERO_PROC_LIFE_MOST << HERO_PROC_INDEX_BITS) < (UINT64_C(1) << H
 #define HERO_PROC_SLOTS 4096u
 _Static_assert(HERO_PROC_SLOTS <= HERO_PROC_INDEX_MASK, "an index plus one fits below a handle's life");
 
-/* The most arguments and variables one launch takes: the pointers to them
- * stand on the calling thread's stack. */
-#define HERO_PROC_WORDS_MOST 4096u
-#define HERO_PROC_VARIABLES_MOST 4096u
-
 /* The kinds this member hands on from `hero_stream.h` are that header's
  * numbers, and the three streams are numbered as it numbers them. */
 _Static_assert(HERO_PROC_INVALID == HERO_STREAM_INVALID && HERO_PROC_NOT_OPEN == HERO_STREAM_NOT_OPEN &&
@@ -246,8 +256,6 @@ _Static_assert(HERO_PROC_INPUT == HERO_STREAM_STD_IN && HERO_PROC_OUTPUT == HERO
 #define HERO_PROC_LINE_UNITS 32767
 #define HERO_PROC_LINE_BYTES (3 * HERO_PROC_LINE_UNITS)
 #define HERO_PROC_FOLDER_UNITS 4096
-/* The most a given environment holds, in UTF-16 units with every zero. */
-#define HERO_PROC_BLOCK_UNITS 32768
 /* Room for an attribute list of one attribute, which takes far less. */
 #define HERO_PROC_ATTRIBUTE_BYTES 1024
 /* The exit code of a process `hero_proc_kill` ended. */
@@ -345,7 +353,12 @@ static _Thread_local int64_t hero_proc_why;
 #define HERO_PROC_FACT_LONGEST 3
 #define HERO_PROC_FACT_LINE 4
 #define HERO_PROC_FACT_LENGTH 5
-#define HERO_PROC_FACTS 6
+/* E2BIG's (defect 3271): `sysconf(_SC_ARG_MAX)` when the start failed, and
+ * on Linux the most one word takes, 32 pages (execve(2)'s
+ * MAX_ARG_STRLEN); 0 where the system named none. */
+#define HERO_PROC_FACT_LIMIT 6
+#define HERO_PROC_FACT_ALONE 7
+#define HERO_PROC_FACTS 8
 static _Thread_local int64_t hero_proc_facts[HERO_PROC_FACTS];
 
 /* How much of a script's first line the layer reads to say why the system
@@ -485,8 +498,10 @@ static void hero_proc_clear(void) {
  * another path; `{nothing}` the words of a program not there, by its name or
  * by its path; `{folder}`; `{interpreter}` as the `#!` line writes it;
  * `{number}` the system's; `{room}` the row's own number, the bound a layer
- * row holds; and the counts the failure measured, `{arguments}`,
- * `{variables}`, `{bytes}`, `{longest}`, `{line}`, `{length}`. */
+ * row holds; the counts the failure measured, `{arguments}`,
+ * `{variables}`, `{bytes}`, `{longest}`, `{line}`, `{length}`; and
+ * `{most}`, E2BIG's limits as the system named them when the start failed
+ * (`hero_proc_put_most`), nothing where it named none. */
 typedef struct {
     int16_t why;
     int8_t stage;
@@ -513,11 +528,15 @@ typedef struct {
 #define HERO_PROC_BANG "\"{program}\"{at} may be run, and the interpreter its `#!` line names, \"{interpreter}\", "
 
 static const hero_proc_reason hero_proc_reasons[] = {
-    /* The layer's own measure, before the system is asked. */
-    HERO_PROC_ROW(ARGUMENTS, LAYER, HERO_PROC_WORDS_MOST, LIMIT, true,
-                  "{arguments} arguments were given, and a start takes at most {room}"),
-    HERO_PROC_ROW(VARIABLES, LAYER, HERO_PROC_VARIABLES_MOST, LIMIT, true,
-                  "{variables} variables were given, and a start takes at most {room}"),
+    /* The layer's own refusals, before the system is asked. A start's lists
+     * are as long as it needs, so the first two are this process's memory,
+     * never a count (defect 3271: until then *{arguments} arguments were
+     * given, and a start takes at most 4,096*, and the same of the
+     * variables). */
+    HERO_PROC_ROW(ARGUMENTS, LAYER, 0, LIMIT, true,
+                  "this process had no memory left for the list of the {arguments} arguments given"),
+    HERO_PROC_ROW(VARIABLES, LAYER, 0, LIMIT, true,
+                  "this process had no memory left for the list of the {variables} variables given"),
     HERO_PROC_ROW(PROCESSES, LAYER, HERO_PROC_SLOTS, LIMIT, true,
                   "this program holds {room} children already, as many as it can: each one started and not "
                   "released, or released while it runs and not yet ended"),
@@ -528,9 +547,12 @@ static const hero_proc_reason hero_proc_reasons[] = {
     HERO_PROC_ROW(LINE, LAYER, HERO_PROC_LINE_UNITS, LIMIT, true,
                   "the program's name and its arguments ({arguments}) make a line longer than the {room} units "
                   "Windows hands a program"),
-    HERO_PROC_ROW(BLOCK, LAYER, HERO_PROC_BLOCK_UNITS, LIMIT, true,
-                  "the variables given ({variables}) make a block longer than the {room} units this layer hands "
-                  "Windows"),
+    /* `MultiByteToWideChar` counts its bytes in an `int`; Windows itself sets
+     * no bound on a block (defect 3271: until then 32,768 units, this
+     * layer's own). */
+    HERO_PROC_ROW(BLOCK, LAYER, INT_MAX, LIMIT, true,
+                  "the variables given ({variables}) are {bytes} bytes in all, more than the {room} Windows "
+                  "converts to UTF-16 in one call (`MultiByteToWideChar`)"),
     HERO_PROC_ROW(BATCH, LAYER, 0, NOT_A_PROGRAM, true,
                   "\"{program}\" is a batch file, which `cmd.exe` runs and reads by rules no quoting here can "
                   "meet: a batch file runs through `shell`"),
@@ -767,11 +789,13 @@ static const hero_proc_reason hero_proc_reasons[] = {
      * one argument past 32 pages (execve(2)'s MAX_ARG_STRLEN); measured the
      * same day, 4,000 arguments of 300 bytes refused here and started there,
      * one of 200,000 bytes started here and refused there. Never the 4,096
-     * the layer counts itself (defect 3091). */
+     * the layer counted itself (defect 3091), which it counts no more
+     * (defect 3271), and since that day the system's own limit named,
+     * `{most}`. */
     HERO_PROC_ROW(ARGUMENT_BYTES, START, E2BIG, LIMIT, true,
                   "the program's name, its arguments ({arguments}) and the variables handed to it ({variables}) "
                   "are {bytes} bytes in all, the longest of them {longest}: more than this system takes for a "
-                  "start, in all or one alone (system error {number})"),
+                  "start{most} (system error {number})"),
     HERO_PROC_ROW(NO_MEMORY, START, ENOMEM, LIMIT, true,
                   "the system had no memory for a new process, or \"{program}\"{at} asks more than this user may "
                   "take (system error {number})"),
@@ -1119,9 +1143,26 @@ typedef struct {
     const int64_t *facts;
 } hero_proc_told;
 
+/* E2BIG's `{most}`: the system's limits as it named them when the start
+ * failed (defect 3271), nothing where it named none. */
+static void hero_proc_put_most(hero_proc_pen *pen, const int64_t *facts) {
+    if (facts[HERO_PROC_FACT_LIMIT] <= 0) {
+        return;
+    }
+    hero_proc_put_text(pen, ", at most ");
+    hero_proc_put_number(pen, facts[HERO_PROC_FACT_LIMIT], true);
+    hero_proc_put_text(pen, " bytes in all by `sysconf(_SC_ARG_MAX)`");
+    if (facts[HERO_PROC_FACT_ALONE] > 0) {
+        hero_proc_put_text(pen, " and at most ");
+        hero_proc_put_number(pen, facts[HERO_PROC_FACT_ALONE], true);
+        hero_proc_put_text(pen, ", 32 pages, in any one of them");
+    }
+}
+
 static void hero_proc_put_slot(hero_proc_pen *pen, const hero_proc_reason *row, const hero_proc_told *told,
                                const char *slot, size_t length) {
-    const char *const counts[HERO_PROC_FACTS] = {"arguments", "variables", "bytes", "longest", "line", "length"};
+    const char *const counts[HERO_PROC_FACTS] = {"arguments", "variables", "bytes", "longest",
+                                                 "line",      "length",    "limit", "alone"};
 
     if (length == 7 && memcmp(slot, "program", 7) == 0) {
         hero_proc_put_text(pen, told->program);
@@ -1145,6 +1186,8 @@ static void hero_proc_put_slot(hero_proc_pen *pen, const hero_proc_reason *row, 
         hero_proc_put_number(pen, told->number, false);
     } else if (length == 4 && memcmp(slot, "room", 4) == 0) {
         hero_proc_put_number(pen, row->number, true);
+    } else if (length == 4 && memcmp(slot, "most", 4) == 0) {
+        hero_proc_put_most(pen, told->facts);
     } else {
         for (size_t k = 0; k < HERO_PROC_FACTS; k += 1) {
             if (strlen(counts[k]) == length && memcmp(slot, counts[k], length) == 0) {
@@ -1713,8 +1756,10 @@ static bool hero_proc_done(hero_proc_slot *slot) {
 /* -- what a launch is asked ----------------------------------------------- */
 
 /* How many words `count` bytes hold, each followed by a zero byte: -1 where
- * the bytes do not end with one, -2 where they hold more than `most`. */
-static int64_t hero_proc_counted(const unsigned char *bytes, uint64_t count, uint64_t most) {
+ * the bytes do not end with one. No count is too many here: a start's lists
+ * are as long as it needs, and the system's bound is the system's to tell
+ * (defect 3271). */
+static int64_t hero_proc_counted(const unsigned char *bytes, uint64_t count) {
     uint64_t words = 0;
 
     if (count == 0) {
@@ -1724,31 +1769,14 @@ static int64_t hero_proc_counted(const unsigned char *bytes, uint64_t count, uin
         return -1;
     }
     for (uint64_t at = 0; at < count; at += 1) {
-        if (bytes[at] == 0) {
-            words += 1;
-            if (words > most) {
-                return -2;
-            }
-        }
+        words += bytes[at] == 0 ? 1 : 0;
     }
     return (int64_t)words;
 }
 
-/* How many words `count` bytes ending with a zero byte hold, each counted:
- * what a list past its bound is told as. */
-static int64_t hero_proc_words_in(const unsigned char *bytes, uint64_t count) {
-    int64_t words = 0;
-
-    for (uint64_t at = 0; at < count; at += 1) {
-        words += bytes[at] == 0 ? 1 : 0;
-    }
-    return words;
-}
-
 /* Whether a launch's arguments are ones the layer takes, the error set
- * where they are not; how many words and variables its lists hold. A list
- * past its bound is `HERO_PROC_WHY_ARGUMENTS` or `HERO_PROC_WHY_VARIABLES`,
- * its whole count kept; anything else refused `HERO_PROC_WHY_FORM`. */
+ * where they are not; how many words and variables its lists hold. What
+ * the layer does not take is refused `HERO_PROC_WHY_FORM`. */
 static bool hero_proc_asked(const char *program, const unsigned char *arguments, uint64_t arguments_count,
                             int64_t environment_kind, const unsigned char *environment, uint64_t environment_count,
                             const char *folder, const int64_t kinds[3], uint64_t *words, uint64_t *variables) {
@@ -1767,12 +1795,7 @@ static bool hero_proc_asked(const char *program, const unsigned char *arguments,
             return false;
         }
     }
-    found = hero_proc_counted(arguments, arguments_count, HERO_PROC_WORDS_MOST);
-    if (found == -2) {
-        hero_proc_fail_why(HERO_PROC_WHY_ARGUMENTS, 0);
-        hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = hero_proc_words_in(arguments, arguments_count);
-        return false;
-    }
+    found = hero_proc_counted(arguments, arguments_count);
     if (found < 0) {
         hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
         return false;
@@ -1781,12 +1804,7 @@ static bool hero_proc_asked(const char *program, const unsigned char *arguments,
     if (environment_kind == HERO_PROC_ENV_PARENT) {
         return true;
     }
-    found = hero_proc_counted(environment, environment_count, HERO_PROC_VARIABLES_MOST);
-    if (found == -2) {
-        hero_proc_fail_why(HERO_PROC_WHY_VARIABLES, 0);
-        hero_proc_facts[HERO_PROC_FACT_VARIABLES] = hero_proc_words_in(environment, environment_count);
-        return false;
-    }
+    found = hero_proc_counted(environment, environment_count);
     if (found < 0) {
         hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
         return false;
@@ -2023,33 +2041,55 @@ static int hero_proc_variable_order(const void *x, const void *y) {
     return by_name != 0 ? by_name : wcscmp(a, b);
 }
 
-/* The given variables as the block `CreateProcessW` takes: UTF-16, sorted,
- * each ended by a zero and the block by one more. `scratch` and `entries`
- * are the caller's room. False with the error set. */
-static bool hero_proc_block(const unsigned char *environment, uint64_t count, wchar_t *scratch, wchar_t *block,
-                            const wchar_t **entries) {
+/* The given variables as the block `CreateProcessW` takes, into `*made`:
+ * UTF-16, sorted, each ended by a zero and the block by one more, as long as
+ * the variables need (defect 3271: until then at most 32,768 units and 4,096
+ * variables, room on the calling thread's stack, where Windows sets a block
+ * no bound since Vista). The caller gives `*made` back with
+ * `hero_layer_free`. False with the error set and nothing held. */
+static bool hero_proc_block(const unsigned char *environment, uint64_t count, uint64_t variables, wchar_t **made) {
     size_t held = 0;
     size_t put = 0;
+    int units = 0;
 
-    if (count == 0) {
-        block[0] = 0;
-        block[1] = 0;
-        return true;
-    }
+    *made = NULL;
     if (count > (uint64_t)INT_MAX) {
+        hero_proc_facts[HERO_PROC_FACT_BYTES] = (int64_t)count;
         hero_proc_fail_why(HERO_PROC_WHY_BLOCK, 0);
         return false;
     }
-    /* The count is given, so every zero byte is converted too and the units
-     * end with the last entry's zero. */
-    int units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)environment, (int)count, scratch,
-                                    HERO_PROC_BLOCK_UNITS);
+    /* Asked for its length first. The count is given, so every zero byte is
+     * converted too and the units end with the last entry's zero. */
+    if (count > 0) {
+        units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)environment, (int)count, NULL, 0);
+        if (units <= 0) {
+            hero_proc_fail_text(HERO_PROC_WHY_BLOCK);
+            return false;
+        }
+    }
+    /* Each zeroed, so the block's last two units are zeros already: an
+     * empty block is those two alone. */
+    wchar_t *scratch = hero_layer_alloc_zero((size_t)units + 1, sizeof(wchar_t));
+    const wchar_t **entries = hero_layer_alloc_zero((size_t)variables + 1, sizeof(const wchar_t *));
+    wchar_t *block = hero_layer_alloc_zero((size_t)units + 2, sizeof(wchar_t));
 
-    if (units <= 0) {
-        hero_proc_fail_text(HERO_PROC_WHY_BLOCK);
+    if (scratch == NULL || entries == NULL || block == NULL) {
+        hero_layer_free(scratch);
+        hero_layer_free((void *)entries);
+        hero_layer_free(block);
+        hero_proc_fail_why(HERO_PROC_WHY_VARIABLES, 0);
         return false;
     }
-    for (size_t at = 0; at < (size_t)units && held < HERO_PROC_VARIABLES_MOST; at += wcslen(scratch + at) + 1) {
+    if (units > 0 &&
+        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)environment, (int)count, scratch, units) !=
+            units) {
+        hero_proc_fail_text(HERO_PROC_WHY_BLOCK);
+        hero_layer_free(scratch);
+        hero_layer_free((void *)entries);
+        hero_layer_free(block);
+        return false;
+    }
+    for (size_t at = 0; at < (size_t)units && held < variables; at += wcslen(scratch + at) + 1) {
         entries[held] = scratch + at;
         held += 1;
     }
@@ -2061,6 +2101,9 @@ static bool hero_proc_block(const unsigned char *environment, uint64_t count, wc
         put += length;
     }
     block[put] = 0;
+    hero_layer_free(scratch);
+    hero_layer_free((void *)entries);
+    *made = block;
     return true;
 }
 
@@ -2083,20 +2126,25 @@ static bool hero_proc_names_folder(const char *program) {
     return is != INVALID_FILE_ATTRIBUTES && (is & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
-/* Starts the program in `slot`'s name: true with the slot's process, id and
- * pipes set, or false with the error set and nothing started or left open. */
-static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const unsigned char *arguments,
-                             uint64_t words, bool given_environment, const unsigned char *environment,
-                             uint64_t environment_count, uint64_t variables, const char *folder,
-                             const int64_t kinds[3], hero_stream *const given[3], int64_t group) {
-    /* Always the parent's: the start refused every other kind before. */
-    (void)group;
-    char line_bytes[HERO_PROC_LINE_BYTES];
-    wchar_t line[HERO_PROC_LINE_UNITS];
+/* What a start holds of the heap while it is made (defect 3271): the line's
+ * bytes and its units, as long as Windows' line, and the block of variables,
+ * each NULL until taken and given back by `hero_proc_launch` whatever the
+ * start answered. Until that day the first two stood on the calling thread's
+ * stack, 160 KiB of it. */
+typedef struct {
+    char *line_bytes;
+    wchar_t *line;
+    wchar_t *block;
+} hero_proc_held;
+
+/* `hero_proc_launch` with the line's room taken. */
+static bool hero_proc_launch_held(hero_proc_held *held, hero_proc_slot *slot, const char *program,
+                                  const unsigned char *arguments, uint64_t words, bool given_environment,
+                                  const unsigned char *environment, uint64_t environment_count, uint64_t variables,
+                                  const char *folder, const int64_t kinds[3], hero_stream *const given[3]) {
+    char *line_bytes = held->line_bytes;
+    wchar_t *line = held->line;
     wchar_t folder_units[HERO_PROC_FOLDER_UNITS];
-    wchar_t scratch[HERO_PROC_BLOCK_UNITS];
-    wchar_t block[HERO_PROC_BLOCK_UNITS + 1];
-    const wchar_t *entries[HERO_PROC_VARIABLES_MOST];
     union {
         void *aligned;
         unsigned char bytes[HERO_PROC_ATTRIBUTE_BYTES];
@@ -2114,9 +2162,6 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     const char *word = (const char *)arguments;
     size_t at = 0;
 
-    /* What a line or a block past its room is told by. */
-    hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = (int64_t)words;
-    hero_proc_facts[HERO_PROC_FACT_VARIABLES] = (int64_t)variables;
     if (hero_proc_is_batch(program)) {
         hero_proc_fail_why(HERO_PROC_WHY_BATCH, 0);
         return false;
@@ -2125,11 +2170,11 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     /* The line: the program's name first, as every word. No application
      * name is handed beside it, so the system's own search runs and tries
      * `.exe`. */
-    bool fits = hero_proc_quote(program, line_bytes, sizeof line_bytes, &at);
+    bool fits = hero_proc_quote(program, line_bytes, HERO_PROC_LINE_BYTES, &at);
 
     for (uint64_t k = 0; k < words && fits; k += 1) {
-        fits = hero_proc_put(line_bytes, sizeof line_bytes, &at, ' ') &&
-               hero_proc_quote(word, line_bytes, sizeof line_bytes, &at);
+        fits = hero_proc_put(line_bytes, HERO_PROC_LINE_BYTES, &at, ' ') &&
+               hero_proc_quote(word, line_bytes, HERO_PROC_LINE_BYTES, &at);
         word += strlen(word) + 1;
     }
     if (!fits) {
@@ -2163,7 +2208,7 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
         }
         where = folder_units;
     }
-    if (given_environment && !hero_proc_block(environment, environment_count, scratch, block, entries)) {
+    if (given_environment && !hero_proc_block(environment, environment_count, variables, &held->block)) {
         return false;
     }
     if (!hero_proc_stdio_open_all(io, kinds, given)) {
@@ -2216,7 +2261,8 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     /* With no stream to hand on the child inherits no handle at all. Read
      * on the very next line: every call below may reset the last error. */
     if (failed == 0 && !CreateProcessW(NULL, line, NULL, NULL, count > 0 ? TRUE : FALSE, flags,
-                                       given_environment ? block : NULL, where, &startup.StartupInfo, &made)) {
+                                       given_environment ? held->block : NULL, where, &startup.StartupInfo,
+                                       &made)) {
         failed = GetLastError();
     }
     if (attributes != NULL) {
@@ -2243,6 +2289,36 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
         slot->pipes[which] = io[which].kept;
     }
     return true;
+}
+
+/* Starts the program in `slot`'s name: true with the slot's process, id and
+ * pipes set, or false with the error set and nothing started or left open.
+ * Room for the line this process has no memory for is
+ * `HERO_PROC_WHY_ARGUMENTS`, and for the block `HERO_PROC_WHY_VARIABLES`. */
+static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const unsigned char *arguments,
+                             uint64_t words, bool given_environment, const unsigned char *environment,
+                             uint64_t environment_count, uint64_t variables, const char *folder,
+                             const int64_t kinds[3], hero_stream *const given[3], int64_t group) {
+    /* Always the parent's: the start refused every other kind before. */
+    (void)group;
+    hero_proc_held held = {NULL, NULL, NULL};
+    bool started = false;
+
+    /* What a line or a block it cannot hold is told by. */
+    hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = (int64_t)words;
+    hero_proc_facts[HERO_PROC_FACT_VARIABLES] = (int64_t)variables;
+    held.line_bytes = hero_layer_alloc(HERO_PROC_LINE_BYTES);
+    held.line = hero_layer_alloc_zero(HERO_PROC_LINE_UNITS, sizeof(wchar_t));
+    if (held.line_bytes == NULL || held.line == NULL) {
+        hero_proc_fail_why(HERO_PROC_WHY_ARGUMENTS, 0);
+    } else {
+        started = hero_proc_launch_held(&held, slot, program, arguments, words, given_environment, environment,
+                                        environment_count, variables, folder, kinds, given);
+    }
+    hero_layer_free(held.line_bytes);
+    hero_layer_free(held.line);
+    hero_layer_free(held.block);
+    return started;
 }
 
 #else
@@ -2754,6 +2830,17 @@ static void hero_proc_fail_start(const char *path, const char *where, int failed
         hero_proc_facts[HERO_PROC_FACT_VARIABLES] = variables_count;
         hero_proc_facts[HERO_PROC_FACT_BYTES] = bytes;
         hero_proc_facts[HERO_PROC_FACT_LONGEST] = longest;
+
+        /* The system's own limits, read as it refused (defect 3271). */
+        long most = sysconf(_SC_ARG_MAX);
+
+        hero_proc_facts[HERO_PROC_FACT_LIMIT] = most > 0 ? (int64_t)most : 0;
+        hero_proc_facts[HERO_PROC_FACT_ALONE] = 0;
+#if defined(__linux__)
+        int64_t page = hero_memory_page();
+
+        hero_proc_facts[HERO_PROC_FACT_ALONE] = page > 0 ? 32 * page : 0;
+#endif
     } else {
         hero_proc_failed_at(HERO_PROC_AT_START, (int64_t)failed);
     }
@@ -3055,34 +3142,23 @@ static int hero_proc_fork(pid_t *pid, const char *path, char *const words[], cha
     return got == sizeof said && said[1] != 0 ? said[1] : EIO;
 }
 
-/* Starts the program in `slot`'s name: true with the slot's pid, id and
- * pipes set, or false with the error set and nothing started or left open. */
-static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const unsigned char *arguments,
-                             uint64_t words, bool given_environment, const unsigned char *environment,
-                             uint64_t environment_count, uint64_t variables, const char *folder,
-                             const int64_t kinds[3], hero_stream *const given[3], int64_t group) {
-    char *word_list[HERO_PROC_WORDS_MOST + 2];
-    char *variable_list[HERO_PROC_VARIABLES_MOST + 1];
+/* `hero_proc_launch` with its two lists made: `word_list` the program's
+ * name, then its words, then NULL; `variable_list` the given variables then
+ * NULL, or NULL for this process's own. */
+static bool hero_proc_launch_listed(hero_proc_slot *slot, const char *program, char **word_list,
+                                    char **variable_list, const char *folder, const int64_t kinds[3],
+                                    hero_stream *const given[3], int64_t group) {
     char *none[1] = {NULL};
     char path[2 * HERO_PROC_PATH_ROOM];
     hero_proc_stdio io[3];
     int sources[3] = {-1, -1, -1};
     int copies[3] = {-1, -1, -1};
     const char *where = folder[0] != '\0' ? folder : NULL;
-    char **child_variables = environ != NULL ? environ : none;
+    char **child_variables = variable_list != NULL ? variable_list : environ != NULL ? environ : none;
     int stage = HERO_PROC_STAGE_PROGRAM;
     int failed = 0;
     pid_t pid = -1;
 
-    (void)environment_count;
-    word_list[0] = (char *)(uintptr_t)program;
-    hero_proc_point(word_list + 1, arguments, words);
-    word_list[words + 1] = NULL;
-    if (given_environment) {
-        hero_proc_point(variable_list, environment, variables);
-        variable_list[variables] = NULL;
-        child_variables = variable_list;
-    }
     if (where != NULL && !hero_proc_folder_ok(where)) {
         return false;
     }
@@ -3132,6 +3208,52 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
         slot->pipes[which] = io[which].kept;
     }
     return true;
+}
+
+/* Starts the program in `slot`'s name: true with the slot's pid, id and
+ * pipes set, or false with the error set and nothing started or left open.
+ * Its two lists are the heap's, as long as the start needs, and given back
+ * before it returns, a child that was started having its own copy of them
+ * from the system (defect 3271: until then arrays of 4,096 on the calling
+ * thread's stack, and a start past them refused). A list this process has no
+ * memory for is `HERO_PROC_WHY_ARGUMENTS` or `HERO_PROC_WHY_VARIABLES`. */
+static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const unsigned char *arguments,
+                             uint64_t words, bool given_environment, const unsigned char *environment,
+                             uint64_t environment_count, uint64_t variables, const char *folder,
+                             const int64_t kinds[3], hero_stream *const given[3], int64_t group) {
+    char **word_list = NULL;
+    char **variable_list = NULL;
+
+    (void)environment_count;
+    hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = (int64_t)words;
+    hero_proc_facts[HERO_PROC_FACT_VARIABLES] = (int64_t)variables;
+    if (words < SIZE_MAX / sizeof(char *) - 2) {
+        word_list = hero_layer_alloc_zero((size_t)words + 2, sizeof(char *));
+    }
+    if (word_list == NULL) {
+        hero_proc_fail_why(HERO_PROC_WHY_ARGUMENTS, 0);
+        return false;
+    }
+    if (given_environment) {
+        if (variables < SIZE_MAX / sizeof(char *) - 1) {
+            variable_list = hero_layer_alloc_zero((size_t)variables + 1, sizeof(char *));
+        }
+        if (variable_list == NULL) {
+            hero_layer_free(word_list);
+            hero_proc_fail_why(HERO_PROC_WHY_VARIABLES, 0);
+            return false;
+        }
+        hero_proc_point(variable_list, environment, variables);
+    }
+    /* Zeroed, so each list ends with its NULL already. */
+    word_list[0] = (char *)(uintptr_t)program;
+    hero_proc_point(word_list + 1, arguments, words);
+
+    bool started = hero_proc_launch_listed(slot, program, word_list, variable_list, folder, kinds, given, group);
+
+    hero_layer_free(word_list);
+    hero_layer_free(variable_list);
+    return started;
 }
 
 #endif
@@ -4133,7 +4255,7 @@ int64_t hero_proc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t
 int64_t hero_proc_why_words(int64_t why, int64_t number, const char *program, const char *found,
                             const char *folder, void *buffer, uint64_t count) {
     const hero_proc_reason *row = hero_proc_row(why);
-    const int64_t none[HERO_PROC_FACTS] = {0, 0, 0, 0, 0, 0};
+    const int64_t none[HERO_PROC_FACTS] = {0};
     bool last = why == hero_proc_why;
     hero_proc_told told = {
         program != NULL ? program : "",

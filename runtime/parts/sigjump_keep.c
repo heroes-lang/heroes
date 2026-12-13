@@ -80,7 +80,24 @@
 #if !defined(_WIN32) && !defined(__APPLE__)
 
 #define HERO_CTX_KEEPS 32
-#define HERO_CTX_KEEP_WORDS 384
+/* UNDER MemorySanitizer, which no build of `heroes` asks and the CI's
+ * instrument leg does (task 3171, `tests/harness/msan.hero`), the wrapper's
+ * frame is larger than any above: 4,000 bytes at `-O0` in Linux arm64
+ * (Debian clang 22.1.8's `-fstack-usage`, 2026-12-11), past the 3,072 the
+ * keep holds, so a swap kept nothing and the wrapper read, after it, what a
+ * program running below the context had written there
+ * (`run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-
+ * left-form-0-on-the-own-stack-is-refused` and its form 2, the sanitizer's
+ * report at the wrapper's first read of its own `own`). Twice that build's
+ * frame. */
+#if defined(__has_feature)
+#  if __has_feature(memory_sanitizer)
+#    define HERO_CTX_KEEP_WORDS 1024
+#  endif
+#endif
+#if !defined(HERO_CTX_KEEP_WORDS)
+#  define HERO_CTX_KEEP_WORDS 384
+#endif
 
 /* `state` is the generation times two, plus one while a swap holds the
  * keep; `stamp` when it was last taken. */

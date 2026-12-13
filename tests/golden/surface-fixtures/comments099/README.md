@@ -25,7 +25,7 @@ comment as its block's last line and adds only the blank line that separates
 two declarations, which is what `tests/harness/suite_surface.hero` pins as
 the output.
 
-The repair is `selfhost/print/page.hero`'s `block_end`, called as every block
+The repair is `compiler/print/page.hero`'s `block_end`, called as every block
 closes, innermost first: a comment is the block's when it opens its line at
 the block's column or deeper, with only blank lines between it and the line
 printed last. A comment at a shallower column still goes to the item after it.

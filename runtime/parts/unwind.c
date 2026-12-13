@@ -948,7 +948,7 @@ __attribute__((no_sanitize("address"))) static uintptr_t hero_unwind_chained(uin
     bool passed = false;
     for (int steps = 0; steps < 100000; steps += 1) {
         bool readable = fp >= at_lo && fp + 2 * sizeof(uintptr_t) <= at_hi && (fp & (sizeof(uintptr_t) - 1)) == 0;
-        uintptr_t next = readable ? ((const uintptr_t *)fp)[0] : 0;
+        uintptr_t next = readable ? HERO_RECORD_WORD((const uintptr_t *)fp, 0) : 0;
         walk->stretch_to[walk->stretches_n - 1] = fp;
         uintptr_t to_lo = at_lo, to_hi = at_hi;
         bool crossed = readable && hero_cb_crosses(target, fp, next, &to_lo, &to_hi);

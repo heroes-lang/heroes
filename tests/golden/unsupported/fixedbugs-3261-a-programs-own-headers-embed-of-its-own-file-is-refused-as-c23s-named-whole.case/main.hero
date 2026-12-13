@@ -1,0 +1,13 @@
+# fixedbugs, defect 3261, lane r-3261, 2026-12-11.
+#
+# The twin of the case named relative: the same `own.h` writing
+# `#embed "data.bin"` of the file beside it, the case's `directory`
+# starting its compiler in a copy of this folder with every path written
+# whole. Before the repair it was refused `shadowed_header`, told its own
+# `data.bin` stands in for the system's; since the repair the refusal is the
+# `#embed` itself, C23's, named either way. Needs clang 19 or later.
+extern "own.h"  #~ ffi_header_refused
+    function own_first() -> i64
+
+function main()
+    print(own_first())

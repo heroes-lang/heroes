@@ -1,0 +1,4 @@
+42
+!called from: fixedbugs-3264-a-bound-call-from-a-function-inlined-into-main-is-told-by-its-own-line.hero:16, in fixedbugs-3264-a-bound-call-from-a-function-inlined-into-main-is-told-by-its-own-line.again
+!called from: fixedbugs-3264-a-bound-call-from-a-function-inlined-into-main-is-told-by-its-own-line.hero:21, in fixedbugs-3264-a-bound-call-from-a-function-inlined-into-main-is-told-by-its-own-line.main
+!panic: a thread was joined twice, or joined before it was started — a handle is spent once the thread it names has been waited for

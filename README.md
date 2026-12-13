@@ -35,10 +35,11 @@ mistypes a variable name, the error can include a fix ready to apply. The
 experiment asks whether catching mistakes early saves enough rewrites to
 reduce the total number of tokens it takes to get a working program.
 
-**Who writes it.** Giuseppe Arici reads every design review and makes the
-final decision. Claude writes the compiler, its tests and most of the project
-records, following the rules in [CLAUDE.md](CLAUDE.md). For a test of the
-specification, a fresh reader gets just the text and a programming task.
+**Who writes it.** [The language's author](https://heroes-lang.org/about/) reads
+every design review and makes the final decision. An AI model writes the
+compiler, its tests and most of the project records, following the rules in
+[CLAUDE.md](CLAUDE.md). For a test of the specification, a fresh reader gets
+just the text and a programming task.
 [How the reviews work](https://heroes-lang.org/about/symbiosis/).
 Heroes tries to follow, as far as it can, the principles of
 [No AI Slop](https://www.slopmanifesto.com/), a manifesto written by the
@@ -140,7 +141,7 @@ cmp out.c seed/heroes.c
 
 Between two refreshes the seed is an earlier day's compiler: it builds today's
 from `compiler/`, and that one reproduces itself a stage later, which the CI
-checks on every push that touches code. That is why *Build and try it* below builds in two steps.
+checks on every push that touches code. That is why *Build and try it* below builds in three steps.
 `heroes --version` says which compiler you hold on its second line, `sources`,
 the key of the modules, the library and the runtime it was compiled from.
 
@@ -265,13 +266,14 @@ one journal each, indexed at `docs/records/journal/README.md`.
 written in C, which is what it emits when it compiles itself, so there is no
 chicken and egg and no Rust. It is refreshed at each release and, between two,
 only when it has to be, so it is often an earlier day's compiler; the build
-takes two steps, clang making that compiler and that compiler making today's
-from `compiler/`:
+takes three steps, clang making that compiler, that compiler making today's
+from `compiler/`, and today's making itself once more:
 
 ```sh
 git clone --depth 1 https://github.com/heroes-lang/heroes && cd heroes   # the tree alone; drop --depth 1 for the history
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed   # seconds: the seed's compiler
-./heroes-seed build compiler/main.hero -o heroes                  # minutes: today's, from its own source
+./heroes-seed build compiler/main.hero -o heroes-next             # minutes: today's, built by the seed's
+./heroes-next build compiler/main.hero -o heroes                  # minutes: today's, built by today's
 ./heroes doctor                                                   # what this machine has
 ./heroes run examples/gallery/00-first.hero
 ./heroes test examples/calculator/main.hero
@@ -281,16 +283,21 @@ The compiler you get is today's. It compiled `compiler/`, its own source,
 **more than 200,000 lines of Heroes across more than 900 files**, and the second
 line of `./heroes --version`, `sources`, names that source; it differs from
 `./heroes-seed --version`'s whenever the source has moved since the seed was
-refreshed. `seed/README.md` is the seed's ritual: when it is refreshed,
-how a release reproduces it byte for byte, and how to get a compiler back if it
-ever stops building today's source. The digits behind those thresholds are
+refreshed. The third step is what makes that line today's: a compiler puts a
+small library into every program it builds, the library of the source it was
+built from, so `heroes-next`, built by the seed's compiler, runs on the seed's
+library and names another source whenever that library has moved since the
+refresh, while the compiler it builds runs on today's. `seed/README.md` is the
+seed's ritual: when it is refreshed, how a release reproduces it byte for
+byte, and how to get a compiler back if it ever stops building today's source. The digits behind those thresholds are
 whatever the commands above print on your machine, which is the only place a
 timing means anything.
 
 On Windows the first build line takes `-Wl,/STACK:67108864` before `-o`
-(`seed/README.md` says why), and both binaries end in `.exe`, `heroes-seed.exe`
-and `heroes.exe`, because Windows runs a file only by that ending; the CI's
-Windows leg builds its two stages the same way.
+(`seed/README.md` says why), and the three binaries end in `.exe`,
+`heroes-seed.exe`, `heroes-next.exe` and `heroes.exe`, because Windows runs a
+file only by that ending. The CI's legs build the same three and judge with
+the third.
 
 Every capability is a subcommand or a flag of the one binary, never a second
 binary, never a script, never a Makefile; `heroes --help` prints the current

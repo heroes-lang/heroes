@@ -3,7 +3,7 @@
 # THE QUESTION THIS ANSWERS. `spec:106` says that when two parameters in a
 # signature share a type, named arguments are mandatory at the call site.
 # `spec:146` presents the failure constructor as `fail(code, msg)`, and both of
-# its parameters are `str` — `selfhost/check/walk.hero` checks each against
+# its parameters are `str` — `compiler/check/walk.hero` checks each against
 # `str_ty` and never consults a label. So a reader who applies the rule and a
 # reader who copies the line write different programs, and the document does not
 # say which is right.

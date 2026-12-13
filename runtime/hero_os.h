@@ -458,6 +458,20 @@ int64_t hero_run_signal(void);
  * (defect 2858). `parts/run.c` carries why. */
 int64_t hero_run_stream(void);
 
+/* THE LONGEST LINE THIS SYSTEM STARTS A PROGRAM WITH, AND WHETHER THE LAST
+ * LAUNCH'S WAS REFUSED FOR ITS LENGTH (defect 3267). No count of words bounds
+ * a launch, the list growing as it is pushed; the system's limit does, in its
+ * own unit. `hero_run_line_limit`: on POSIX the bytes of a program's words and
+ * its environment together, `sysconf(_SC_ARG_MAX)`, -1 where the system names
+ * none; on Windows the characters of its one command line, the closing NUL
+ * among them, 32,767. `hero_run_line_refused(why)`: where `why`, read after a
+ * launch that answered HERO_OS_NOT_FOUND, is this system's refusal of that
+ * launch's line for its length, the clause that says so, the limit and the
+ * line's measure named; "" for any other reason. Read before this thread's
+ * next launch. `parts/run.c` carries why each is so. */
+int64_t hero_run_line_limit(void);
+HeroStr hero_run_line_refused(int64_t why);
+
 /* The file the last `hero_run_go` on this thread found where it searched and
  * could not start, where it answered HERO_OS_NOT_FOUND and a file stood at one
  * of the paths it tried: POSIX's `execve` answers ENOENT, 2, for a file whose
@@ -543,6 +557,27 @@ int64_t hero_thread_spawn_str_sized(HeroStr (*body)(HeroStr), HeroStr arg, int64
 /* How many may run at once, so a program can ask instead of meeting the panic.
  * A value rather than a form — `hero_word_bits`'s precedent. */
 int64_t hero_thread_limit(void);
+
+/* -- the blocks the program's values hold (task 1072) ---------------------
+ *
+ * How many blocks of the heap the program's values hold at this moment, all
+ * its threads' together: a `str`'s bytes, an array's elements, a map's table,
+ * the count the end of `main` asks to be 0 (`hero_runtime_check_leaks`,
+ * `parts/alloc.c`). A program that runs for a long time reads it where no
+ * other thread of its own runs, before a stretch of work and after it, and
+ * the two are equal where the work kept nothing: a count off by one a request
+ * is a count that grows by one a request. Read while another of its threads
+ * runs, it is that moment's, every thread counting into it. It counts no
+ * scratch a runtime call borrows, no lease, no C handle and none of the
+ * platform layer's own memory (`platform/hero_layer_alloc.h`), which no
+ * counter of this runtime weighs.
+ *
+ * A DOOR OF ITS OWN, and not `heroes_runtime.h`'s `hero_runtime_live`, which
+ * answers the same: that header's functions count the references of the
+ * program's own values and free them, and no program binds one (panel 232's
+ * R6, defect 2256); this one reads and changes nothing. `examples/server/`
+ * reads it around its long run. */
+int64_t hero_blocks_live(void);
 
 /* -- a signal counted, never handled in Heroes (panel 247's G) -------------
  *

@@ -1,0 +1,6 @@
+# The package `inner` of defect 3244's case, placed in `heroes.packages/`
+# and reached through the package `relay`: its module `deep` is
+# `h_1innerdeep_<name>` in C.
+function pick_one(at: i64) -> i64
+    xs: [i64] = [1, 2, 3]
+    return xs[at]

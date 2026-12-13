@@ -5,7 +5,7 @@
 # frame of its own; at `-O2` `pick` and `middle` are inlined into `outer`, so
 # the frame the abort is raised in is `outer`'s, and `heroes run` reads the
 # two inlined calls from the line tables at that frame's own address
-# (`selfhost/cli/abort_calls.hero`): the calls are the same at every level.
+# (`compiler/cli/abort_calls.hero`): the calls are the same at every level.
 
 function pick(xs: [i64], at: i64) -> i64
     return xs[at]

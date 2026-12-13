@@ -6,7 +6,7 @@
 # missing too. Now the parser asks the tokens the lexer's own question, by
 # the lexer's own stack, and where no closer closes the opener it names no
 # closer and recovers past none, so the lexer's report is the one message
-# (`selfhost/parse/unclosed.hero`). The lexer reads every line after an
+# (`compiler/parse/unclosed.hero`). The lexer reads every line after an
 # opener that never closes as inside it, so this case holds one, on its
 # last line.
 

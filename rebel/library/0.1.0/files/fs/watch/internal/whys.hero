@@ -481,10 +481,10 @@ function among(list: [i64], n: i64) -> bool
     return false
 
 # Whether every row this platform holds is walked, each reason once, and the
-# folder the walk made is gone.
+# folder the walk made is gone. The folder is `fixture.folder`'s, so one a
+# run that ended before its removal left is swept by the next run (task 3128).
 function walked_all() -> bool
-    fs.make_dir_all("build").must()
-    place = fs.make_temp_dir(dir: "build", pattern: "rebel-watch-whys-*").must()
+    place = fixture.folder("watch-whys")
     every: bool @= shapes(place)
 
     if !every

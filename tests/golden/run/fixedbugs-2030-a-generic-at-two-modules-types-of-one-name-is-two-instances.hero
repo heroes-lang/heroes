@@ -4,7 +4,7 @@
 # 'h_one_failure_9c07dcd'`. An instance's name was hashed over the rendering
 # of its type arguments alone, `Held?` for both; it is hashed now as a
 # synthetic type's is, over that rendering and the declared types it names,
-# module-qualified (`selfhost/emit/synth.hero`, `instance_key`).
+# module-qualified (`compiler/emit/synth.hero`, `instance_key`).
 #
 # The shapes beside it, each a second instance at the other module's `Held`:
 # an optional, a list, a map, two type parameters and a function type; then

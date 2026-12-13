@@ -59,8 +59,19 @@ static uintptr_t shc_left;
 static uintptr_t shc_redzone;
 
 #if !defined(_WIN32)
-/* The first frame record above this call's that lies outside C's frames. */
-__attribute__((noinline)) static uintptr_t shc_runtime_record(void) {
+/* The first frame record above this call's that lies outside C's frames.
+ * Under MemorySanitizer (task 3171's leg, `tests/harness/msan.hero`) read
+ * unchecked, as the runtime reads the records its walks cross: a prologue
+ * writes them, and the sanitizer never sees it. */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+#define SHC_UNCHECKED __attribute__((no_sanitize("memory")))
+#endif
+#endif
+#if !defined(SHC_UNCHECKED)
+#define SHC_UNCHECKED
+#endif
+SHC_UNCHECKED __attribute__((noinline)) static uintptr_t shc_runtime_record(void) {
     uintptr_t fp = (uintptr_t)__builtin_frame_address(0);
     uintptr_t low = fp;
     for (int i = 0; i < 64 && fp != 0; i += 1) {

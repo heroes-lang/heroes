@@ -41,16 +41,19 @@ record Verifier
     server_key: [u8]
 
 # The verifier of `password` under `salt` and `iterations`, the password
-# prepared by SASLprep as `scram.prepared_password` prepares it, so a
-# client and this server salt the same bytes.
+# salted as `preparation` says (`scram.prepared_password`), so a client that
+# names the same preparation and this server salt the same bytes.
 #
 # - `password`: the password.
 # - `salt`: the salt, 16 bytes as PostgreSQL chooses.
 # - `iterations`: PBKDF2's count, 4096 as PostgreSQL's default.
+# - `preparation`: `.saslprep` for the PostgreSQL stand-in, as PostgreSQL
+#   stores a password; `.as_written` for the Kafka stand-in, as Kafka's
+#   broker does.
 #
 # Fails as `crypto.pbkdf2` fails for a count below 1.
-function verifier_of(password: str, salt: [u8], iterations: i64) -> Verifier?
-    salted = crypto.pbkdf2(.sha256, password: scram.prepared_password(password), salt: salt, iterations: iterations, length: 32)?
+function verifier_of(password: str, salt: [u8], iterations: i64, preparation: scram.Preparation) -> Verifier?
+    salted = crypto.pbkdf2(.sha256, password: scram.prepared_password(password, preparation: preparation), salt: salt, iterations: iterations, length: 32)?
     client_key = crypto.hmac_text(.sha256, key: salted, s: "Client Key")
     server_key = crypto.hmac_text(.sha256, key: salted, s: "Server Key")
     return ok(
@@ -170,16 +173,26 @@ function unescape(s: str) -> str
     return strings.replace_all(s: strings.replace_all(s: s, old: "=2C", new: ","), old: "=3D", new: "=")
 
 test "first, final: a client of the scram package logs in, and the client checks the server's signature"
-    v = verifier_of("pencil", salt: bytes.from_text("0123456789abcdef"), iterations: 4096).must()
-    c @= scram.start(.sha256, user: "", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
+    v = verifier_of(
+        "pencil",
+        salt: bytes.from_text("0123456789abcdef"),
+        iterations: 4096,
+        preparation: .saslprep
+    ).must()
+    c @= scram.start(.sha256, user: "", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096, preparation: .saslprep)
     e = first(client_first: scram.client_first(c), v: v, server_nonce: "%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0").must()
     client_final = scram.client_final(@c, password: "pencil", server_first: e.server_first).must()
     server_final = final(e, client_final: client_final, v: v).must()
     scram.verify(c, server_final: server_final).must()
 
 test "final: a wrong password is refused, and a nonce the server did not answer"
-    v = verifier_of("pencil", salt: bytes.from_text("0123456789abcdef"), iterations: 4096).must()
-    c @= scram.start(.sha256, user: "", nonce: "abc", least_iterations: 4096)
+    v = verifier_of(
+        "pencil",
+        salt: bytes.from_text("0123456789abcdef"),
+        iterations: 4096,
+        preparation: .saslprep
+    ).must()
+    c @= scram.start(.sha256, user: "", nonce: "abc", least_iterations: 4096, preparation: .saslprep)
     e = first(client_first: scram.client_first(c), v: v, server_nonce: "xyz").must()
     wrong = scram.client_final(@c, password: "pen", server_first: e.server_first).must()
 
@@ -189,8 +202,28 @@ test "final: a wrong password is refused, and a nonce the server did not answer"
 
     assert final(e, client_final: "c=biws,r=abc,p=AAAA", v: v).is_err()
 
+test "first, final: the Kafka stand-in's verifier, salted as written, takes a password SASLprep changes from a client by as_written alone"
+    hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
+    v = verifier_of(
+        hyphened,
+        salt: bytes.from_text("0123456789abcdef"),
+        iterations: 4096,
+        preparation: .as_written
+    ).must()
+    written @= scram.start(.sha256, user: "rebel", nonce: "abc", least_iterations: 1, preparation: .as_written)
+    e = first(client_first: scram.client_first(written), v: v, server_nonce: "xyz").must()
+    proof = scram.client_final(@written, password: hyphened, server_first: e.server_first).must()
+    scram.verify(written, server_final: final(e, client_final: proof, v: v).must()).must()
+    prepared @= scram.start(.sha256, user: "rebel", nonce: "abc", least_iterations: 1, preparation: .saslprep)
+    f = first(client_first: scram.client_first(prepared), v: v, server_nonce: "xyz").must()
+    refused = scram.client_final(@prepared, password: hyphened, server_first: f.server_first).must()
+
+    match final(f, client_final: refused, v: v)
+        .ok _  => assert false
+        .err x => assert x.code == PERMISSION
+
 test "first: channel binding, an extension and no nonce are refused; a user's escapes are read"
-    v = verifier_of("p", salt: [1, 2, 3], iterations: 1).must()
+    v = verifier_of("p", salt: [1, 2, 3], iterations: 1, preparation: .saslprep).must()
     assert first(client_first: "y,,n=,r=abc", v: v, server_nonce: "s").is_err()
     assert first(client_first: "n,,m=x,n=,r=abc", v: v, server_nonce: "s").is_err()
     assert first(client_first: "n,,n=a", v: v, server_nonce: "s").is_err()

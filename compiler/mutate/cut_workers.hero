@@ -16,6 +16,7 @@
 # singles, each chosen mutant planted beside its program and judged in
 # both arms; the halves, the singles a pair's fallback added, judged so.
 
+use cli/cache_folder
 use cli/process
 use module/reading as file_reading
 use mutate/brief
@@ -51,8 +52,10 @@ record Job
 function job_path() -> str
     return "build/cut-" + process.pid().to_str() + ".job"
 
+# Written in the build's cache, made with its `.gitignore` where it is not
+# yet (`cli/cache_folder.hero`, defect 3274).
 function write_job(job: Job) -> ()?
-    process.mkdir_all("build")?
+    cache_folder.made("build")?
 
     if write_file(path: job_path(), text: job.compiler + "\n" + job.out + "\n").is_err()
         return fail(code: "unwritable", msg: "cannot write " + job_path())

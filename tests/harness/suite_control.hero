@@ -145,8 +145,12 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
 
     if judged(@r, item: item, level: "--permissive -O2", want: want, said: shell.run(scratch: scratch, program: compiler, words: [compiler, "run", item.source, "--permissive"]))
         return
-    words = freed_bytes.filled([compiler, "run", item.source, "--permissive", "--sanitize"])
-    sanitised = shell.run(scratch: scratch, program: words[0], words: words)
+    sanitised = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", item.source, "--permissive", "--sanitize"],
+        given: [freed_bytes.fill()]
+    )
 
     if sanitised.is_err()
         report.keep_failure(
@@ -167,7 +171,7 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
                 return
             report.keep_pass(@r)
             return
-        missing = expectation.sanitizer_unmet(want, err: sanitised.must().err)
+        missing = expectation.sanitizer_unmet(want, err: sanitised.must().err, code: sanitised.must().code)
 
         if !missing.is_err()
             report.keep_failure(

@@ -3,7 +3,7 @@
 # on to the end that no other case under `check/` holds: a `for` and a `while`
 # with a `return` inside and none after, since a loop counts as finishing, and
 # a function whose result is a `T?`. The notes' text is pinned by
-# `selfhost/flow_errors.hero`'s test; this file is the witness that what they
+# `compiler/flow_errors.hero`'s test; this file is the witness that what they
 # say of a loop is what the checker does. The `if` with no `else` is
 # `missing-return.hero`; the last line's value is the first function of
 # `fixedbugs-135-a-dropped-value-that-ends-its-function.hero`.

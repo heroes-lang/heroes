@@ -7,8 +7,8 @@
 # was mended: a turn per part, where `if n > )` over nothing and `function
 # f() -> )` over nothing told both. Cause: a failed head dropped its line
 # and read a block below it, and asked nothing where none stood. Now it is
-# asked as under any head that refused something (`selfhost/parse/tails.hero`,
-# `owed_body`; `selfhost/parse/members_below.hero`, `here_or_told`), and
+# asked as under any head that refused something (`compiler/parse/tails.hero`,
+# `owed_body`; `compiler/parse/members_below.hero`, `here_or_told`), and
 # told at the next line, or at its head for a record or a variant. Beside
 # it, and unchanged: over a body the body is read, never called absent
 # (`fixedbugs-131-a-declaration-head-cut-short`); `constant MAX = 5` holds

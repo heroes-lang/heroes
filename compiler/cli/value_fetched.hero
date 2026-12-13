@@ -1,6 +1,7 @@
-# A fetched package's header constants, read from clang's front end with
-# nothing run (panel 235's R9, its C5, provisional until measured on the four
-# CI legs; defect 2351, 2026-11-08; design.md §4.19, §1.12; spec § 13).
+# A fetched package's header constants, judged by clang's front end with
+# nothing run (panel 271's R3, ratified, decision 3247; task
+# 2358; panel 235's R9, its C5; defect 2351; design.md §4.19, §1.12; spec §
+# 13).
 #
 # **No code of a fetched package runs at build.** A program's own unit is run
 # in trap mode to judge its constants (panel 216's probe, `cli/value_ask.hero`,
@@ -9,29 +10,44 @@
 # run the same way: a header placed by `heroes fetch` with a
 # `__attribute__((constructor))` appending a line to a file grew it by two at
 # one build, the binary never run (measured 2026-11-08 by lane pm-close and the
-# coordinator). So a fetched unit's constants take C5's route
-# (`cli/constant_dump.hero`): the unit's own opening under its own words, each
-# constant asked as an enumerator, `-fsyntax-only`, the value clang's constant
-# evaluator folds read from its AST dump.
+# coordinator).
 #
-# **What that reading holds, and what it refuses.** An integer or a `bool`
-# whose expression is an integer constant expression C defines, under the two
-# warnings that make a GNU fold and a shift into the sign bit errors: its
-# value, nothing run. Every other constant is refused, never run, as R9 rules
-# until the route is measured on the four legs: a value C leaves undefined, one
-# that is no integer constant expression, one that moves with where it is
-# expanded, a float and a record (no enumerator holds either), and **a value
-# that reads a declaration**, an enumerator or an object, since the reading
-# folds that declaration's initialiser and no error on the constant's line sees
-# what C left undefined there (`constant_dump.Read.refers`; defect 2109's five
-# constants read so at exit 0): judging it is panel 218's C2, which runs.
+# **The route since task 2358** (`cli/value_judged.hero`): the unit
+# preprocessed, clang's dump of it read for every initialiser each constant
+# reaches, as C2 reads them, and each written as lines clang's front end alone
+# judges, `-fsyntax-only` under C5's words (`constant_dump.STRICT`): an
+# integer as an enumerator, a float converted to an integer by that integer's
+# range, a float as a static initialiser. Until then each constant was asked
+# as one enumerator of its name (`cli/constant_dump.hero`), so a float, a
+# record and a value read through an enumerator or an object were refused,
+# however defined, and a fetched raylib's `KEY_A`, `PI` and `RAYWHITE` with
+# them; and panel 244's static initialiser, the route that would have valued
+# them, accepts `INT_MIN / -1` and `(int)1e10`, which panel 271 measured and
+# vetoed.
+#
+# **The canaries** (C2's condition 4, kept): an enumerator C leaves undefined
+# read through a second and a float out of an `int`'s range, each beside its
+# defined twin, asked before the package's constants, so a dump or a verdict
+# this compiler misreads is its own failure, never a silence.
 
 use ast
 use check/state
 use check/table
 use cli/constant_dump
-use cli/opening
+use cli/digest
+use cli/kept as kept_answers
+use cli/libraries
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/response_file
+use cli/stood
+use cli/strings
 use cli/toolchain
+use cli/value_c2
+use cli/value_init
+use cli/value_judged
+use cli/value_judged_lines as lines
 use cli/value_run
 use diag
 use emit/ffi_lookup
@@ -41,57 +57,154 @@ use ir/containers
 use source
 
 # The refusals of the constants `accessors` asks of the fetched package's unit
-# `one`, a diagnostic for each the reading cannot value, in the order they
-# are bound; absent where clang wrote no dump, which is the compiler's failure.
+# `one`, a diagnostic for each clang's front end cannot value, in the order
+# they are bound; absent where a canary or clang's dump says the judgment
+# itself failed, which is the compiler's failure.
 function refusals(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor], p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl]) -> [diag.Diagnostic]?
-    asked: [constant_dump.Asked] @= []
+    asked: [value_probe.Accessor] @= []
     why: [str] @= []
 
-    # Why each constant is refused, `""` for one asked of the dump, whose
-    # answer fills it below.
     for accessor in accessors
-        kind = kind_of(accessor, p: p, c: c, decls: decls)
-
-        if kind == "integer" || kind == "unsigned"
-            asked @ asked.push(
-                constant_dump.Asked(name: source.span_text(s, decls[accessor.decl].name), unsigned: kind == "unsigned")
-            )
-            why @ why.push("")
+        if kind_of(accessor, p: p, c: c, decls: decls) == "not a number"
+            why @ why.push("it is not a number, which this reading never values")
         else
-            why @ why.push("it is " + kind + ", which no enumerator holds")
+            asked @ asked.push(accessor)
+            why @ why.push("")
 
     if asked.len() > 0
-        read = constant_dump.values(build: t.build, words: one.words, opening: opening.given_back(one.text), asked: asked)?
+        found = verdict(t, one: one, accessors: asked)?
+        told: {i64: str} @= {}
+
+        for line in ffi_lookup.lines(text: found)
+            tab = ffi_lookup.after(text: line, marker: "\t")
+            index = constant_dump.leading_number(line)
+
+            if !tab.is_err() && index >= 0
+                told[index] @ tab.must()
+
         at: i64 @= 0
 
         for index in range(from: 0, to: why.len())
             if why[index] == ""
-                why[index] @ unread(read[at])
+                why[index] @ told[at].default("")
                 at @ at + 1
 
     out: [diag.Diagnostic] @= []
 
     for index in range(from: 0, to: why.len())
         if why[index] != ""
-            told = refused(accessors[index], why: why[index], s: s, decls: decls)
+            d = refused(accessors[index], why: why[index], s: s, decls: decls)
 
-            if !told.is_err()
-                out @ out.push(told.must())
+            if !d.is_err()
+                out @ out.push(d.must())
 
     return ok(out)
 
-# Why the dump's answer is no value the reading takes, `""` where it is one.
-function unread(answer: constant_dump.Read) -> str
-    match answer.value
-        .ok _ =>
-            if answer.refers.len() > 0
-                return "its value is read through `" + answer.refers.join("`, `") + "`, an enumerator or object whose own initialiser that reading folds without judging what C leaves undefined there"
-            return ""
-        .err e => return e.msg
+# The verdict on the unit's constants, kept under its key: a line per refused
+# constant, its index among `accessors`, a tab, and why; empty where none is.
+# The key names every file the unit's headers read (`Unit.reads`), so a warm
+# build asks clang nothing and a header changed since is asked again.
+function verdict(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor]) -> str?
+    names: [str] @= CANARIES
 
-# What a constant is to the reading: `integer` or `unsigned`, which it asks
-# of the dump, `a bool` asked as a signed one, or what it is otherwise, named
-# for the refusal.
+    for accessor in accessors
+        names @ names.push(accessor.name)
+
+    key = digest.digest(
+        t.fingerprint + "|fetched|" + t.compiler_key + "|" + one.module + "|" + one.text + "|words:" + libraries.key_text(one.words) + "|" + t.target + "|" + CANARY + "|" + names.join(" ") + "|" + constant_dump.STRICT.join(" ") + "|reads:" + one.reads
+    )
+    dir = t.build + "/fetched-" + key
+    known = kept_answers.read(dir + "/verdict.txt")
+
+    if !known.is_err()
+        return known
+    none: {str: str} = {}
+    by = stood.Vouched(rows: one.reads, since: stood.now(), memo: none)
+    process.mkdir_all(dir)?
+    base = value_run.preprocessed(dir: dir, one: one, defines: false)? + CANARY
+    tree = value_c2.dumped(dir: dir, one: one, base: base)?
+    qs = value_judged.questions(tree, text: base, names: names)?
+    judged = value_judged.judgments(tree, text: base, qs: qs)
+    said = asked_of_clang(dir: dir, one: one, text: lines.text_of(base, judged: judged))?
+    found = lines.verdicts(said, judged: judged)
+    whys: [str] @= []
+
+    for _ in names
+        whys @ whys.push("")
+
+    for index in range(from: 0, to: judged.len())
+        if found[index].len() > 0
+            q = qs[judged[index].question]
+
+            for reader in q.readers
+                if whys[reader].len() == 0
+                    whys[reader] @ where(q) + ": " + found[index]
+
+    if whys[0].len() == 0 || whys[1].len() > 0 || whys[2].len() == 0 || whys[3].len() > 0
+        return fail(
+            code: "broken",
+            msg: "the judgment of a fetched package's constants did not refuse its undefined canaries and value its defined ones, so clang's dump or its errors were not read"
+        )
+    out: [str] @= []
+
+    for index in range(from: CANARIES.len(), to: whys.len())
+        if whys[index].len() > 0
+            out @ out.push((index - CANARIES.len()).to_str() + "\t" + whys[index] + "\n")
+
+    text = out.join("")
+    stood.kept_if_held(path: dir + "/verdict.txt", text: text, by: by)?
+    return ok(text)
+
+# Which part of a constant's value a judgment asked: its own, a field of its
+# brace list, or the initialiser of an enumerator or object it reads.
+function where(q: value_init.Question) -> str
+    if q.member.len() > 0
+        return "the initialiser of `" + q.member + "`, which its value reads"
+
+    if q.cast.len() > 0
+        return "a field of its value"
+    return "its value"
+
+# What clang's front end says of `text`, under the unit's words and C5's,
+# `-fsyntax-only`, nothing linked or run; the text this build's alone, by a
+# private name removed once clang has run (`value_c2.dumped`'s reason).
+function asked_of_clang(dir: str, one: value_run.Unit, text: str) -> str?
+    file = publish.private_name(dir + "/judged.i")
+    publish.write_whole(path: file, text: text, keyed: false)?
+    err = publish.private_name(dir + "/judged-said.txt")
+    words = strings.with_all(
+        list: strings.with_all(list: ["clang", "-x", "cpp-output"], more: one.words),
+        more: strings.with_all(list: constant_dump.STRICT, more: ["-fsyntax-only"])
+    )
+    ran = process.run(
+        program: "clang",
+        words: response_file.carried(line: words, dir: dir).push(file),
+        out: process.discard(),
+        err: err
+    )
+    publish.discard(file)
+    said = read_back.words(err).default("")
+    publish.discard(err)
+
+    if !ran.started
+        return fail(code: "broken", msg: "clang did not start to judge a fetched package's constants")
+    return ok(said)
+
+# The canaries' accessors, asked first: the undefined enumerator's and its
+# defined twin's, then the float out of range's and its twin's.
+constant CANARIES: [str]
+    [
+        "hero_c5_enum_u"
+        "hero_c5_enum_d"
+        "hero_c5_range_u"
+        "hero_c5_range_d"
+    ]
+
+constant CANARY: str
+    "\nenum { hero_c5_ua = 1 << 31, hero_c5_ub = hero_c5_ua + 1 };\nenum { hero_c5_da = 1 << 30, hero_c5_db = hero_c5_da + 1 };\nint hero_c5_enum_u(void) { return hero_c5_ub; }\nint hero_c5_enum_d(void) { return hero_c5_db; }\nint hero_c5_range_u(void) { return (int)(1e10 * 1.0); }\nint hero_c5_range_d(void) { return (int)(1000.0 / 60); }\n"
+
+# What a constant is to the reading: `integer`, a `bool` counted, `a float`,
+# `a record`, which it judges, or `not a number`, which it never values.
 function kind_of(accessor: value_probe.Accessor, p: containers.Program, c: state.Checked, decls: [ast.Decl]) -> str
     for f in p.functions
         if f.decl == accessor.decl && record_constant.is_record_value(c, decls, f)
@@ -101,7 +214,7 @@ function kind_of(accessor: value_probe.Accessor, p: containers.Program, c: state
         .int_ty ik =>
             match ik.kind
                 .i8 | .i16 | .i32 | .i64 => return "integer"
-                .u8 | .u16 | .u32 | .u64 => return "unsigned"
+                .u8 | .u16 | .u32 | .u64 => return "integer"
         .bool                                                  => return "integer"
         .float_ty                                              => return "a float"
         .str | .ptr | .cstr | .unit | .named | .array | .fixed => return "not a number"
@@ -117,22 +230,17 @@ function refused(accessor: value_probe.Accessor, why: str, s: source.Source, dec
     known = ffi_lookup.declared_at(s, decls, index: accessor.decl)?
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_constant_type",
-        message: "`" + name + "` in `" + known.header + "` cannot be read without running its header's code, which a fetched package's header never does at build: " + why,
+        message: "`" + name + "` in `" + known.header + "` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: " + why,
         span: known.span
     )
     d.notes @ d.notes.push(NOTE)
     return ok(d)
 
 # What every such refusal says under it: what the reading takes, and what the
-# reader of the refusal can do (panel 244's R4, defect 2458). It said *"Write
-# the value so in the package's header, or compute it in Heroes from
-# constants that are"*: the reader is the package's consumer, whose placed
-# tree is held to its fingerprint (a header changed there is refused
-# `package_unread`, panel 244's `e5/`), and no header rescues a float or a
-# record, which the reading refuses by its kind before any header is read.
-# What works, measured by that sitting: the package's author binds the value
-# as a `function` over a `static inline` of a header the package ships, which
-# a fetched build reads with nothing run (its `e6/`), and a copy of the
-# package named by a `path` entry builds as the program's own (its `e2/`).
+# reader of the refusal can do (panel 244's R4, defect 2458; panel 271's R3).
+# The reader is the package's consumer, whose placed tree is held to its
+# fingerprint (a header changed there is refused `package_unread`, panel
+# 244's `e5/`), and a copy of the package named by a `path` entry builds as
+# the program's own (its `e2/`).
 constant NOTE: str
-    "a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is read by clang's front end alone, nothing of the package run (panel 235's R9, its C5): an integer or `bool` whose expression is an integer constant expression C defines and reads no enumerator or object. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to bind the value as a `function` of a header the package ships, a `static inline` that returns it, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build"
+    "a group's `constant` is the value C computes from the header (§ 13), and a fetched package's is judged by clang's front end alone, nothing of the package run (panel 271's R3): every integer it computes as an integer constant expression, every float converted to an integer by that integer's range, every float as a static initialiser, the enumerators and `const` objects it reads followed. A value C leaves undefined has none; one that only a run could compute is told in clang's words. The package's placed tree is held to its fingerprint, so no edit of it is this program's: ask the package's author to correct the value, or develop a copy of the package through a `path` entry of the catalogue, whose units build as this program's own, their header's code run at build"

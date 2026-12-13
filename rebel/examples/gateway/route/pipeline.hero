@@ -80,7 +80,10 @@ function admit(@gw: state.Gateway, host: str, target: str, client: str) -> Admis
                     headers = http.with_header(refusal.headers, name: "Retry-After", value: f"{wait}")
                     return .refused(
                         route: routed.route.name,
-                        response: with_headers(refusal, headers: http.with_header(headers, name: "X-RateLimit-Remaining", value: "0"))
+                        response: with_headers(
+                            refusal,
+                            headers: http.with_header(headers, name: "X-RateLimit-Remaining", value: "0")
+                        )
                     )
 
 # The name of the client of `r`: the routing file's client header where the
@@ -155,6 +158,11 @@ function dispatched(@gw: state.Gateway, r: http.Request, routed: routes.Routed, 
             415,
             route: routed.route.name,
             message: "a gRPC route takes gRPC calls over HTTP/2, content-type application/grpc"
+        )
+        .pass p => replies.problem(
+            421,
+            route: routed.route.name,
+            message: f"the route {routed.route.name} takes the connections of port {p.port} whole, and no request routed by its host and path"
         )
 
 ## Proxying through the cache

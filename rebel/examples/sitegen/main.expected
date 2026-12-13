@@ -11,16 +11,16 @@ public/
       610  3b3381837930  de/feed.xml.br
      2334  cc81c75d2a46  de/index.html
       975  3a96cba69a52  de/index.html.br
-     2301  c4fd36a3206a  de/posts/ankunft/index.html
-     1073  5482afe988ec  de/posts/ankunft/index.html.br
+     2346  00f10da0db13  de/posts/ankunft/index.html
+     1111  b4443d71afa9  de/posts/ankunft/index.html.br
      2093  1ea91af7b718  de/posts/apfel-am-hafen/index.html
       990  928e40af89a1  de/posts/apfel-am-hafen/index.html.br
      2211  73c446809c88  de/posts/index.html
       897  8481adfdea87  de/posts/index.html.br
-     1880  36473ab44df4  de/posts/oresundbrucke/index.html
-      917  df7f6c19a473  de/posts/oresundbrucke/index.html.br
-     1885  fd144e7999b4  de/posts/zebrastreifen/index.html
-      855  208e64583622  de/posts/zebrastreifen/index.html.br
+     1925  4a60472cf22e  de/posts/oresundbrucke/index.html
+      952  6e4a197d0145  de/posts/oresundbrucke/index.html.br
+     1972  66dac2b92f74  de/posts/zebrastreifen/index.html
+      897  1b25853e7f28  de/posts/zebrastreifen/index.html.br
      1099  4454e0f4f787  de/tags/boote/index.html
       622  2b7827f8bd3c  de/tags/boote/index.html.br
      1101  b687b4e991c6  de/tags/brucken/index.html
@@ -54,14 +54,14 @@ public/
       945  db20cb76e196  index.html.br
      2061  95b38f2a54d5  posts/apples-by-the-harbour/index.html
       951  f100082c5368  posts/apples-by-the-harbour/index.html.br
-     2260  681f548bdf8d  posts/arrival/index.html
-     1014  369412238d4c  posts/arrival/index.html.br
+     2305  432810b5d963  posts/arrival/index.html
+     1052  87504aa39793  posts/arrival/index.html.br
      2186  f7fd17928a15  posts/index.html
       869  5f4eff144ebe  posts/index.html.br
-     1939  203c6bc960ba  posts/oresund-bridge/index.html
-      899  5f160f9fdea8  posts/oresund-bridge/index.html.br
-     1848  fdd0157a96a9  posts/zebra-crossing/index.html
-      815  ea03e7d6152b  posts/zebra-crossing/index.html.br
+     1984  00eacb66b1ed  posts/oresund-bridge/index.html
+      934  685968fde9c6  posts/oresund-bridge/index.html.br
+     1935  008495a4a544  posts/zebra-crossing/index.html
+      857  d01fa361d7c5  posts/zebra-crossing/index.html.br
        23  16ceb5ee3e0d  robots.txt
     10628  0ffa03d10618  sitemap.xml
       651  9bfb0883fb58  sitemap.xml.br
@@ -73,16 +73,16 @@ public/
       604  1532038eea28  sv/feed.xml.br
      2316  20d976eec198  sv/index.html
       953  a07d0372b2c9  sv/index.html.br
-     2308  7a830dac2f83  sv/posts/ankomst/index.html
-     1080  8b81eb79740a  sv/posts/ankomst/index.html.br
+     2353  e32b34301dcb  sv/posts/ankomst/index.html
+     1117  57d90e7a8229  sv/posts/ankomst/index.html.br
      2078  1be154493e51  sv/posts/applen-vid-hamnen/index.html
       977  8b112694c6f8  sv/posts/applen-vid-hamnen/index.html.br
      2191  9ef781cb7712  sv/posts/index.html
       879  821b181368b2  sv/posts/index.html.br
-     1836  7466a2507a73  sv/posts/oresundsbron/index.html
-      879  317cd5bbfb25  sv/posts/oresundsbron/index.html.br
-     1859  d0c58d976d07  sv/posts/zebra-vid-kajen/index.html
-      845  31bf3a2e5fcd  sv/posts/zebra-vid-kajen/index.html.br
+     1881  f20457c1a16c  sv/posts/oresundsbron/index.html
+      917  c6b94906d7e6  sv/posts/oresundsbron/index.html.br
+     1946  bf093287a521  sv/posts/zebra-vid-kajen/index.html
+      888  81cfad59396c  sv/posts/zebra-vid-kajen/index.html.br
      1097  36ab9c09c061  sv/tags/batar/index.html
       620  02155786dfab  sv/tags/batar/index.html.br
      1076  791d2a454738  sv/tags/broar/index.html
@@ -106,7 +106,7 @@ rendered:
   en date   March 14, 2026 · 1 minute read
   de date   14. März 2026 · 1 Minute Lesezeit
   sv date   14 mars 2026 · 1 minuts läsning
-  de image  <a href="/images/lighthouse.png" class="image"><img src="/images/lighthouse.thumb.png" alt="Der Leuchtturm" width="24" height="48" loading="lazy" title="40 × 80, 0,1 kB"></a>
+  de image  <a href="/images/lighthouse.png" class="image"><img src="/images/lighthouse.thumb.png" alt="Der Leuchtturm" width="24" height="48" loading="lazy" style="background-color: hsl(218, 33%, 78%)" title="40 × 80, 0,1 kB"></a>
   en link   https://xn--bcher-kva.example/%C3%A4pfel
   en toc    #the-harbour-master #where-to-moor
   sitemap   35 URLs, the first https://xn--hafenbcher-feb.example/

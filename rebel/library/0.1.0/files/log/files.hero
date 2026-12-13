@@ -268,6 +268,14 @@ function old_name(path: str, last: time.Instant) -> str?
 
 ## Tests
 
+# Every test that makes a folder takes its answers first, removes the folder,
+# and only then asserts them (task 3128): a failing assert or `.must()`
+# leaves nothing under `build/`. Its times are read before the folder is
+# made, since `fixture.at` aborts on a text that is no time. A log that did
+# not open stands in with `fixture.shut()`'s stream, closed already, so every
+# line written to it fails `closed`; the opening itself is asserted first
+# after the removal.
+
 test "open: a rotation below 0 in each field, and a path that ends in no name"
     for bad in [Rotation(max_bytes: -1, daily: false, keep: 0, keep_days: 0, compress: false), Rotation(max_bytes: 0, daily: false, keep: -1, keep_days: 0, compress: false), Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: -1, compress: false)]
         match open("build/x.log", rotation: bad)
@@ -279,164 +287,376 @@ test "open: a rotation below 0 in each field, and a path that ends in no name"
         .err e => assert e.code == INVALID
 
 test "write_line: by size, every line kept, the line that passes the bound first in the new file, and one longer than the bound alone"
+    first_at = fixture.at("2026-11-17T10:00:00.001Z")
+    second_at = fixture.at("2026-11-17T10:00:00.002Z")
+    third_at = fixture.at("2026-11-17T10:00:00.003Z")
+    longer_at = fixture.at("2026-11-17T10:00:00.004Z")
+    fifth_at = fixture.at("2026-11-17T10:00:00.005Z")
+    by_size = Rotation(max_bytes: 10, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
     log_at = paths.join_all([dir, "app.log"])
-    file @= open(log_at, rotation: Rotation(max_bytes: 10, daily: false, keep: 0, keep_days: 0, compress: false)).must()
-    assert !write_line(@file, line: "1234", at: fixture.at("2026-11-17T10:00:00.001Z")).is_err()
-    assert !write_line(@file, line: "5678", at: fixture.at("2026-11-17T10:00:00.002Z")).is_err()
-    assert !write_line(@file, line: "abc", at: fixture.at("2026-11-17T10:00:00.003Z")).is_err()
-    assert !write_line(@file, line: "a line longer than ten", at: fixture.at("2026-11-17T10:00:00.004Z")).is_err()
-    assert !write_line(@file, line: "z", at: fixture.at("2026-11-17T10:00:00.005Z")).is_err()
-    assert !close(@file).is_err()
-    assert !close(@file).is_err()
-    assert read_file(log_at).must() == "z\n"
-    olds = old_files(log_at).must()
-    assert olds == [paths.join_all([dir, "app-2026-11-17T10-00-00.004.log"]), paths.join_all([dir, "app-2026-11-17T10-00-00.003.log"]), paths.join_all([dir, "app-2026-11-17T10-00-00.002.log"])]
-    assert read_file(olds[0]).must() == "a line longer than ten\n"
-    assert read_file(olds[1]).must() == "abc\n"
-    assert read_file(olds[2]).must() == "1234\n5678\n"
+    opened = open(log_at, rotation: by_size)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: by_size,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    first = write_line(@file, line: "1234", at: first_at)
+    second = write_line(@file, line: "5678", at: second_at)
+    third = write_line(@file, line: "abc", at: third_at)
+    longer = write_line(@file, line: "a line longer than ten", at: longer_at)
+    fifth = write_line(@file, line: "z", at: fifth_at)
+    closed = close(@file)
+    closed_again = close(@file)
+    back = read_file(log_at)
+    olds = old_files(log_at)
+
+    # Each old file is read by the name the list is asserted to hold below,
+    # so no index of a list not yet asserted is taken while the folder stands.
+    newest = paths.join_all([dir, "app-2026-11-17T10-00-00.004.log"])
+    middle = paths.join_all([dir, "app-2026-11-17T10-00-00.003.log"])
+    oldest = paths.join_all([dir, "app-2026-11-17T10-00-00.002.log"])
+    newest_back = read_file(newest)
+    middle_back = read_file(middle)
+    oldest_back = read_file(oldest)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !first.is_err()
+    assert !second.is_err()
+    assert !third.is_err()
+    assert !longer.is_err()
+    assert !fifth.is_err()
+    assert !closed.is_err()
+    assert !closed_again.is_err()
+    assert back.must() == "z\n"
+    assert olds.must() == [newest, middle, oldest]
+    assert newest_back.must() == "a line longer than ten\n"
+    assert middle_back.must() == "abc\n"
+    assert oldest_back.must() == "1234\n5678\n"
 
 test "write_line: by day, a later day setting the file aside, an earlier one not, and a file there already read by its time"
+    monday_at = fixture.at("2026-11-16T23:59:59.999Z")
+    tuesday_at = fixture.at("2026-11-17T00:00:00Z")
+    earlier_at = fixture.at("2026-11-16T12:00:00Z")
+    touched_at = fixture.at("2026-11-17T08:00:00Z")
+    wednesday_at = fixture.at("2026-11-18T01:00:00Z")
+    daily = Rotation(max_bytes: 0, daily: true, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
     log_at = paths.join_all([dir, "day.log"])
-    daily = Rotation(max_bytes: 0, daily: true, keep: 0, keep_days: 0, compress: false)
-    file @= open(log_at, rotation: daily).must()
-    assert !write_line(@file, line: "monday", at: fixture.at("2026-11-16T23:59:59.999Z")).is_err()
-    assert !write_line(@file, line: "tuesday", at: fixture.at("2026-11-17T00:00:00Z")).is_err()
-    assert !write_line(@file, line: "back", at: fixture.at("2026-11-16T12:00:00Z")).is_err()
-    assert !close(@file).is_err()
-    assert read_file(log_at).must() == "tuesday\nback\n"
-    assert old_files(log_at).must() == [paths.join_all([dir, "day-2026-11-16T23-59-59.999.log"])]
-    assert !fs.set_times(log_at, written: fixture.at("2026-11-17T08:00:00Z"), read: fixture.at("2026-11-17T08:00:00Z")).is_err()
-    again @= open(log_at, rotation: daily).must()
-    assert !write_line(@again, line: "wednesday", at: fixture.at("2026-11-18T01:00:00Z")).is_err()
-    assert !close(@again).is_err()
-    assert read_file(log_at).must() == "wednesday\n"
-    assert read_file(paths.join_all([dir, "day-2026-11-17T08-00-00.000.log"])).must() == "tuesday\nback\n"
+    opened = open(log_at, rotation: daily)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: daily,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    monday = write_line(@file, line: "monday", at: monday_at)
+    tuesday = write_line(@file, line: "tuesday", at: tuesday_at)
+    earlier = write_line(@file, line: "back", at: earlier_at)
+    closed = close(@file)
+    two_days = read_file(log_at)
+    olds = old_files(log_at)
+    timed = fs.set_times(log_at, written: touched_at, read: touched_at)
+    reopened = open(log_at, rotation: daily)
+    again @= reopened.default(
+        Rotating(
+            path: log_at,
+            rotation: daily,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    wednesday = write_line(@again, line: "wednesday", at: wednesday_at)
+    closed_again = close(@again)
+    third_day = read_file(log_at)
+    aside = read_file(paths.join_all([dir, "day-2026-11-17T08-00-00.000.log"]))
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !monday.is_err()
+    assert !tuesday.is_err()
+    assert !earlier.is_err()
+    assert !closed.is_err()
+    assert two_days.must() == "tuesday\nback\n"
+    assert olds.must() == [paths.join_all([dir, "day-2026-11-16T23-59-59.999.log"])]
+    assert !timed.is_err()
+    assert !reopened.is_err()
+    assert !wednesday.is_err()
+    assert !closed_again.is_err()
+    assert third_day.must() == "wednesday\n"
+    assert aside.must() == "tuesday\nback\n"
 
 test "rotate: old files kept by count and compressed, the newest named by its last line"
-    dir = fixture.folder()
-    log_at = paths.join_all([dir, "r.log"])
-    kept = Rotation(max_bytes: 0, daily: false, keep: 2, keep_days: 0, compress: true)
-    file @= open(log_at, rotation: kept).must()
+    stamps: [time.Instant] @= []
 
     for n in range(from: 1, to: 5)
-        assert !write_line(@file, line: f"line {n}", at: time.from_unix_milliseconds(1763380800000 + n).must()).is_err()
-        assert !rotate(@file, at: time.from_unix_milliseconds(1763380800000 + n).must()).is_err()
+        stamps @ stamps.push(time.from_unix_milliseconds(1763380800000 + n).must())
 
-    olds = old_files(log_at).must()
-    assert olds.len() == 2
-    assert olds[0] == paths.join_all([dir, "r-2025-11-17T12-00-00.004.log.gz"])
-    assert !close(@file).is_err()
+    kept = Rotation(max_bytes: 0, daily: false, keep: 2, keep_days: 0, compress: true)
+    dir = fixture.folder()
+    log_at = paths.join_all([dir, "r.log"])
+    opened = open(log_at, rotation: kept)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: kept,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    lines_written: bool @= true
+    rotated: bool @= true
+    n: i64 @= 0
+
+    for at in stamps
+        n @ n + 1
+        line = write_line(@file, line: f"line {n}", at: at)
+        turned = rotate(@file, at: at)
+        lines_written @ lines_written && !line.is_err()
+        rotated @ rotated && !turned.is_err()
+
+    olds = old_files(log_at)
+    closed = close(@file)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert lines_written
+    assert rotated
+    listed = olds.must()
+    assert listed.len() == 2
+    assert listed[0] == paths.join_all([dir, "r-2025-11-17T12-00-00.004.log.gz"])
+    assert !closed.is_err()
 
 test "write_line: a rename the system refuses, the line written to the file that stays and the failure said"
+    first_at = fixture.at("2026-11-17T10:00:00Z")
+    second_at = fixture.at("2026-11-17T10:00:01Z")
+    third_at = fixture.at("2026-11-17T10:00:02Z")
+    bound = Rotation(max_bytes: 8, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
     log_at = paths.join_all([dir, "f.log"])
-    file @= open(log_at, rotation: Rotation(max_bytes: 8, daily: false, keep: 0, keep_days: 0, compress: false)).must()
-    assert !write_line(@file, line: "first", at: fixture.at("2026-11-17T10:00:00Z")).is_err()
+    opened = open(log_at, rotation: bound)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: bound,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    first = write_line(@file, line: "first", at: first_at)
     locked = fs.set_permission(dir, permission: 0o555)
-    turned = write_line(@file, line: "second", at: fixture.at("2026-11-17T10:00:01Z"))
-    assert !fs.set_permission(dir, permission: 0o755).is_err() || locked.is_err()
+    turned = write_line(@file, line: "second", at: second_at)
+    unlocked = fs.set_permission(dir, permission: 0o755)
+    after_turn = read_file(log_at)
+    third = write_line(@file, line: "third", at: third_at)
+    closed = close(@file)
+    after_third = read_file(log_at)
+    assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !first.is_err()
+    assert !unlocked.is_err() || locked.is_err()
 
     match turned
         .err e =>
             assert e.code == fs.PERMISSION
             assert e.msg.slice(from: 0, to: 22) == "the line is written to"
-            assert read_file(log_at).must() == "first\nsecond\n"
+            assert after_turn.must() == "first\nsecond\n"
         .ok _ =>
             # The system let the rename through: a superuser, or Windows,
             # whose folder takes a rename read-only or not, or will not be
             # made read-only at all.
-            assert read_file(log_at).must() == "second\n"
+            assert after_turn.must() == "second\n"
 
-    assert !write_line(@file, line: "third", at: fixture.at("2026-11-17T10:00:02Z")).is_err()
-    assert !close(@file).is_err()
-    assert read_file(log_at).must() == "third\n"
-    assert !fs.remove_all(dir).is_err()
+    assert !third.is_err()
+    assert !closed.is_err()
+    assert after_third.must() == "third\n"
 
 test "close and write_line: a line after a close opens the file again, and a second close does nothing"
+    before_at = fixture.at("2026-11-17T10:00:00Z")
+    after_at = fixture.at("2026-11-17T10:00:01Z")
+    unbound = Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
     log_at = paths.join_all([dir, "c.log"])
-    file @= open(log_at, rotation: Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: 0, compress: false)).must()
-    assert !write_line(@file, line: "before", at: fixture.at("2026-11-17T10:00:00Z")).is_err()
-    assert !close(@file).is_err() && !file.is_open
-    assert !write_line(@file, line: "after", at: fixture.at("2026-11-17T10:00:01Z")).is_err()
-    assert file.is_open && file.size == 13
-    assert !close(@file).is_err() && !close(@file).is_err()
-    assert read_file(log_at).must() == "before\nafter\n"
+    opened = open(log_at, rotation: unbound)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: unbound,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    before = write_line(@file, line: "before", at: before_at)
+    closed = close(@file)
+    open_after_close = file.is_open
+    after = write_line(@file, line: "after", at: after_at)
+    open_after_line = file.is_open
+    size_after_line = file.size
+    closed_again = close(@file)
+    closed_twice = close(@file)
+    back = read_file(log_at)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !before.is_err()
+    assert !closed.is_err() && !open_after_close
+    assert !after.is_err()
+    assert open_after_line && size_after_line == 13
+    assert !closed_again.is_err() && !closed_twice.is_err()
+    assert back.must() == "before\nafter\n"
 
 ## Examples
 
 # A log kept to one mebibyte a file: opened, a line written, closed.
 test "open: a log kept to a size"
+    started_at = fixture.at("2026-11-17T10:00:00Z")
+    to_size = Rotation(max_bytes: 1 << 20, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
-    file @= open(
-        paths.join_all([dir, "app.log"]),
-        rotation: Rotation(max_bytes: 1 << 20, daily: false, keep: 0, keep_days: 0, compress: false)
-    ).must()
-    assert !write_line(@file, line: "started", at: fixture.at("2026-11-17T10:00:00Z")).is_err()
-    assert !close(@file).is_err()
+    log_at = paths.join_all([dir, "app.log"])
+    opened = open(log_at, rotation: to_size)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: to_size,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    started = write_line(@file, line: "started", at: started_at)
+    closed = close(@file)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !started.is_err()
+    assert !closed.is_err()
 
 # A logger's line written to a rotating file, its time fixed by a clock.
 test "write: a logger's line in a rotating file"
-    dir = fixture.folder()
-    file @= open(
-        paths.join_all([dir, "app.log"]),
-        rotation: Rotation(max_bytes: 1 << 20, daily: false, keep: 0, keep_days: 0, compress: false)
-    ).must()
+    to_size = Rotation(max_bytes: 1 << 20, daily: false, keep: 0, keep_days: 0, compress: false)
     logger = log.with_clock(log.to(io.stderr()), clock: fixture.ten_o_clock)
-    assert !write(@file, logger, .info, msg: "started", fields: [log.integer(key: "port", value: 8080)]).is_err()
-    assert !close(@file).is_err()
-    assert read_file(paths.join_all([dir, "app.log"])).must() == "2026-11-17T10:00:00.000Z INFO started port=8080\n"
+    dir = fixture.folder()
+    log_at = paths.join_all([dir, "app.log"])
+    opened = open(log_at, rotation: to_size)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: to_size,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    written = write(@file, logger, .info, msg: "started", fields: [log.integer(key: "port", value: 8080)])
+    closed = close(@file)
+    back = read_file(log_at)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !written.is_err()
+    assert !closed.is_err()
+    assert back.must() == "2026-11-17T10:00:00.000Z INFO started port=8080\n"
 
 # A line that would pass the bound, written to a new file.
 test "write_line: the line past the bound in a new file"
+    first_at = fixture.at("2026-11-17T10:00:00Z")
+    second_at = fixture.at("2026-11-17T10:00:01Z")
+    bound = Rotation(max_bytes: 8, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
-    file @= open(
-        paths.join_all([dir, "app.log"]),
-        rotation: Rotation(max_bytes: 8, daily: false, keep: 0, keep_days: 0, compress: false)
-    ).must()
-    assert !write_line(@file, line: "first", at: fixture.at("2026-11-17T10:00:00Z")).is_err()
-    assert !write_line(@file, line: "second", at: fixture.at("2026-11-17T10:00:01Z")).is_err()
-    assert !close(@file).is_err()
-    assert read_file(paths.join_all([dir, "app.log"])).must() == "second\n"
+    log_at = paths.join_all([dir, "app.log"])
+    opened = open(log_at, rotation: bound)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: bound,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    first = write_line(@file, line: "first", at: first_at)
+    second = write_line(@file, line: "second", at: second_at)
+    closed = close(@file)
+    back = read_file(log_at)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !first.is_err()
+    assert !second.is_err()
+    assert !closed.is_err()
+    assert back.must() == "second\n"
 
 # A file set aside on the program's own schedule.
 test "rotate: set aside at midnight"
+    last_at = fixture.at("2026-11-17T23:59:00Z")
+    midnight = fixture.at("2026-11-18T00:00:00Z")
+    unbound = Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
-    file @= open(
-        paths.join_all([dir, "app.log"]),
-        rotation: Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: 0, compress: false)
-    ).must()
-    assert !write_line(@file, line: "the day's last", at: fixture.at("2026-11-17T23:59:00Z")).is_err()
-    assert !rotate(@file, at: fixture.at("2026-11-18T00:00:00Z")).is_err()
-    assert !close(@file).is_err()
-    assert old_files(paths.join_all([dir, "app.log"])).must() == [paths.join_all([dir, "app-2026-11-17T23-59-00.000.log"])]
+    log_at = paths.join_all([dir, "app.log"])
+    opened = open(log_at, rotation: unbound)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: unbound,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    written = write_line(@file, line: "the day's last", at: last_at)
+    turned = rotate(@file, at: midnight)
+    closed = close(@file)
+    olds = old_files(log_at)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !written.is_err()
+    assert !turned.is_err()
+    assert !closed.is_err()
+    assert olds.must() == [paths.join_all([dir, "app-2026-11-17T23-59-00.000.log"])]
 
 # A file closed once the program ends.
 test "close: the log closed at the end"
+    unbound = Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: 0, compress: false)
     dir = fixture.folder()
-    file @= open(
-        paths.join_all([dir, "app.log"]),
-        rotation: Rotation(max_bytes: 0, daily: false, keep: 0, keep_days: 0, compress: false)
-    ).must()
-    assert !close(@file).is_err()
+    log_at = paths.join_all([dir, "app.log"])
+    opened = open(log_at, rotation: unbound)
+    file @= opened.default(
+        Rotating(
+            path: log_at,
+            rotation: unbound,
+            stream: fixture.shut(),
+            is_open: true,
+            size: 0,
+            last: time.Instant(unix_nanoseconds: 0)
+        )
+    )
+    closed = close(@file)
     assert !fs.remove_all(dir).is_err()
+    assert !opened.is_err()
+    assert !closed.is_err()
 
 # The old files of a log, the newest first.
 test "old_files: none before the first rotation"
     dir = fixture.folder()
-    none: [str] = []
-    assert old_files(paths.join_all([dir, "app.log"])).must() == none
+    olds = old_files(paths.join_all([dir, "app.log"]))
     assert !fs.remove_all(dir).is_err()
+    none: [str] = []
+    assert olds.must() == none
 
 # The name a file is set aside under.
 test "old_name: the stamp of the last line"

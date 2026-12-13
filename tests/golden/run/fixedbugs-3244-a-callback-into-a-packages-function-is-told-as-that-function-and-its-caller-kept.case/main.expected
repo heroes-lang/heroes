@@ -1,0 +1,4 @@
+!called from: <slots>/slot.hero:36, in slot.through
+!called from: main.hero:13, in main.main
+!at: <slots>/slot.hero:33:12
+!panic: array index out of range

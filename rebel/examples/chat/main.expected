@@ -1,7 +1,8 @@
 == the servers ==
 the MQTT stand-in listens on the loopback
 the NATS stand-in listens on the loopback
-the chat server listens, #iot mirrored to MQTT chat/rooms/iot, #ops to NATS chat.rooms.ops
+the IMAP stand-in listens on the loopback
+the chat server listens, #iot mirrored to MQTT chat/rooms/iot, #ops to NATS chat.rooms.ops, #support reading IMAP INBOX
 
 == accounts ==
 alice registers: a new account
@@ -103,6 +104,24 @@ alice answered; the bot heard on chat.rooms.ops: alice: thanks 🎉
   1 unread in @bob
   >
 
+== #support, reading the IMAP mailbox INBOX ==
+the mail desk filed Dana's mail in INBOX: UID 1
+the mail desk files one in Sales, a mailbox nobody made: refused, not_found: NO [TRYCREATE] there is no mailbox Sales: the server refused APPEND
+the mail came in; alice's client got from dana by IMAP: Printer on floor 2: The printer on floor 2 jams on every page.
+[alice's screen]
+   alice · #support · 2 people online
+  ┌ support ─────────────────────────────────────────────────────┐
+  │── Saturday, November 21, 2026 ──                             │
+  │9:10 AM dana@mail: Printer on floor 2: The printer on floor 2 │
+  │  jams on every page.                                         │
+  │                                                              │
+  │                                                              │
+  │                                                              │
+  │                                                              │
+  └──────────────────────────────────────────────────────────────┘
+  1 unread in @bob
+  >
+
 == the HTTP API ==
 GET /rooms/general/messages?limit=2 with a token: 200, coffee first ☕ | team 👩‍💻 ready, more true
 the same with no token: 401, the request carries no token
@@ -125,7 +144,8 @@ bob pressed Ctrl-C: done true
   >
 
 == the stop ==
-chat server: 11 requests, 45 commands; 2 users, 3 rooms, 9 messages, 1 direct; bridge 2 out, 2 in
+chat server: 11 requests, 48 commands; 2 users, 4 rooms, 10 messages, 1 direct; bridge 2 out, 3 in
+imap stand-in: 1 filed, 1 refused, 1 fetched, 1 marked
 nats stand-in: 2 connections, 2 published, 2 delivered
 mqtt stand-in: 2 connections, 2 published, 2 delivered
 the demo's database folder removed: true

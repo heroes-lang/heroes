@@ -206,14 +206,18 @@ function run(command: str, folder: str) -> i64?
     read = conformance.read_cases(source(folder: folder, name: "IdnaTestV2.txt", sha256: TEST_SHA256)?)?
     mapping = tables.mapping(source(folder: folder, name: "IdnaMappingTable.txt", sha256: MAPPING_SHA256)?)?
     runs = tables.properties(bidi: source(folder: folder, name: "DerivedBidiClass.txt", sha256: BIDI_SHA256)?, joining: source(folder: folder, name: "DerivedJoiningType.txt", sha256: JOINING_SHA256)?, combining: source(folder: folder, name: "DerivedCombiningClass.txt", sha256: COMBINING_SHA256)?)?
-    code @= tablekit.settle(command: command, path: TABLES + "mapping_table.hero", text: mapping_text(mapping))?
+    notice = tablekit.ucd_notice(
+        source: "the data files of Unicode 17.0.0",
+        url: "https://www.unicode.org/Public/17.0.0/"
+    )
+    code @= tablekit.settle(command: command, path: TABLES + "mapping_table.hero", text: tablekit.noticed(text: mapping_text(mapping), notice: notice)?)?
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "property_table.hero", text: property_text(runs))?
+        b: tablekit.settle(command: command, path: TABLES + "property_table.hero", text: tablekit.noticed(text: property_text(runs), notice: notice)?)?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "conformance_cases.hero", text: module_text(read))?
+        b: tablekit.settle(command: command, path: TABLES + "conformance_cases.hero", text: tablekit.noticed(text: module_text(read), notice: notice)?)?
     )
     return ok(code)
 

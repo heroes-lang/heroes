@@ -1,0 +1,7 @@
+# The package of the case beside it, placed in `heroes.packages/` at its
+# fingerprint: a version its publisher wrote, whose marks the program
+# cannot write (panel 271's R1).
+
+[dependencies.slots]
+version = "1.0.0"
+sum = "sha256-004c3476febc39bc079e8abdd33176e0e147cc840e737ecff15881a94983a99e"

@@ -8,11 +8,11 @@
 # ends with a comment, and a comment line before such a line. Cause: each join
 # was judged alone. A break that offers no join makes every other join of its
 # statement a `guess` now, since applying them leaves it standing
-# (`selfhost/line_joins.hero`).
+# (`compiler/lex/line_joins.hero`).
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function comment_after_the_second(y: i64, z: i64, w: i64) -> i64

@@ -1,0 +1,8 @@
+use <kbd>/kbd
+
+function main()
+    print(kbd.b())
+    print(kbd.escape())
+    print(kbd.delay())
+    print(kbd.most_held())
+    print(kbd.highlight_green())

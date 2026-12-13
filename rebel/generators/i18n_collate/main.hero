@@ -95,11 +95,23 @@ function module_text(release: cldrkit.Release lent) -> str?
     parts = [
         head().join("\n")
         tablekit.string_constant(comment: ["# The characters a number is written with."], name: "ALPHABET", value: allkeys.ALPHABET)?
-        tablekit.number_constant(comment: ["# The last primary weight of the spaces and of the punctuation, the first", "# of the currency signs, and the last of the letters before the implicit", "# weights: the bounds of the groups a collator may treat as variable."], name: "LAST_SPACE", value: bounds.last_space)
+        tablekit.number_constant(
+            comment: [
+                "# The last primary weight of the spaces and of the punctuation, the first"
+                "# of the currency signs, and the last of the letters before the implicit"
+                "# weights: the bounds of the groups a collator may treat as variable."
+            ],
+            name: "LAST_SPACE",
+            value: bounds.last_space
+        )
         tablekit.number_constant(comment: [], name: "LAST_PUNCT", value: bounds.last_punct)
         tablekit.number_constant(comment: [], name: "FIRST_CURRENCY", value: bounds.first_currency)
         tablekit.number_constant(comment: [], name: "LAST_REGULAR", value: root.last_regular)
-        tablekit.number_constant(comment: ["# How many characters have an entry."], name: "SINGLE_COUNT", value: points.len())
+        tablekit.number_constant(
+            comment: ["# How many characters have an entry."],
+            name: "SINGLE_COUNT",
+            value: points.len()
+        )
         tablekit.strings_constant(comment: ["# The characters' entries, in the order of their code points, 512 to a", "# chunk."], name: "SINGLES", items: chunks(singles, size: CHUNK))?
         tablekit.strings_constant(comment: ["# The collation elements, 512 to a chunk."], name: "ELEMENTS", items: chunks(elements, size: CHUNK))?
         tablekit.strings_constant(comment: ["# The contractions, texts of more than one character, in the order of their", "# bytes."], name: "CONTRACTION_KEYS", items: contraction_keys)?
@@ -115,7 +127,11 @@ function module_text(release: cldrkit.Release lent) -> str?
 # fail.
 function run(command: str, path: str) -> i64?
     release = cldrkit.open_common(path)?
-    return tablekit.settle(command: command, path: TABLE, text: module_text(release)?)
+    return tablekit.settle(
+        command: command,
+        path: TABLE,
+        text: tablekit.noticed(text: module_text(release)?, notice: cldrkit.notice(release, source: "CLDR 49's core data, `cldr-common-49.zip`", url: cldrkit.COMMON_URL)?)?
+    )
 
 function main()
     words = tablekit.command_words("i18n_collate")

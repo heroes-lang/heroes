@@ -251,7 +251,7 @@ function connect(name: str, space: i64, within_ms: i64) -> hero_stream.Stream
 #
 # - `l`: the listener ended and given back; a path's socket file is removed
 #   where it is still the one the listen made.
-function close_listener(@l: Listener) -> i64
+function close_listener(@l: Listener consumes) -> i64
     return hero_ipc_listener_close(l)
 
 # 0 once every read and write of the channel `s` ends by `ms` milliseconds
@@ -381,7 +381,7 @@ function memory_swap(m: Memory, offset: i64, expected: i64, desired: i64, @found
 # - `m`: the memory unmapped and given back; it stays for every other process
 #   that has it, and on POSIX for every later open, until `memory_remove`. A
 #   copy another thread is in runs to its end first.
-function memory_close(@m: Memory) -> i64
+function memory_close(@m: Memory consumes) -> i64
     return hero_ipc_memory_close(m)
 
 # 0 once the name `name` is taken from its memory, or -1.
@@ -436,7 +436,7 @@ function semaphore_post(s: Semaphore) -> i64
 #
 # - `s`: the semaphore given back; it stays for every other process that has
 #   it, as memory does.
-function semaphore_close(@s: Semaphore) -> i64
+function semaphore_close(@s: Semaphore consumes) -> i64
     return hero_ipc_semaphore_close(s)
 
 # 0 once the name `name` is taken from its semaphore, or -1.
@@ -482,7 +482,7 @@ function lock_release(l: Lock) -> i64
 #
 # - `l`: the lock given back, released first where the calling thread holds
 #   it.
-function lock_close(@l: Lock) -> i64
+function lock_close(@l: Lock consumes) -> i64
     return hero_ipc_lock_close(l)
 
 # 0 once the name `name` is taken from its lock, or -1.
@@ -565,7 +565,7 @@ function why_words(why: i64, os_number: i64, @buffer: [u8], n: u64) -> i64
 #
 # - `pipe`: a listener of `HERO_IPC_SPACE_PIPE` on `name`, closed here.
 # - `name`: the pipe's name, which the walk listens on a second time.
-function round_trip_on_a_pipe(@pipe: Listener, name: str) -> i64
+function round_trip_on_a_pipe(@pipe: Listener consumes, name: str) -> i64
     step: i64 @= 0
     second @= listen(name, space: HERO_IPC_SPACE_PIPE, perm: 0)
 

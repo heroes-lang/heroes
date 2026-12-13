@@ -1,0 +1,379 @@
+# Rule 9 of the runtime suite (`suite_runtime.hero`): **Darwin is arm64
+# alone** (feature 3172; the author's answer *4c* of 2026-12-07, meant as *we
+# no longer support Intel Macs*, and *2a* of 2026-12-11, the refusal made by
+# name as defect 2849 made it; `.claude/rules/platforms.md`).
+#
+# **WHY IT IS A CHECK.** No leg of the CI ever ran Darwin x86-64, and the
+# runtime held code for it all the same, compiled and never run: the system
+# calls of its signal holds, its signal context's registers, its assembly
+# entries. Defect 3194's repair added a branch for it on 2026-12-08, the day
+# after the author's *4c*, by copying a ladder of platforms (feature 3172's
+# comment of 2026-12-09). A rule that nothing holds is undone by the next
+# repair that copies a ladder, so the tree is held to it here.
+#
+# **WHAT IS CHECKED**, on every leg, since clang preprocesses for any machine
+# it names and nothing here reads a machine's own headers:
+#
+# 1. **The refusal by name**: the first error clang gives preprocessing the
+#    runtime for Darwin x86-64 is `REFUSAL`, `heroes_runtime.h`'s `#error`,
+#    which every unit the runtime or a build compiles reads first.
+# 2. **No line kept for that machine alone**: every line the preprocessor
+#    keeps of `runtime.c` and of each member of the platform layer for
+#    Darwin x86-64, plain and under the sanitizers, it keeps for one of
+#    `OTHERS` too, the machines the runtime builds for (defect 2849's matrix:
+#    Linux on x86-64, AArch64, riscv64, s390x and 32-bit ARM; Darwin on arm64;
+#    Windows on x86-64 and arm64). A `#define` counts, `-dD` keeping it.
+#
+# **HOW**: each header the runtime includes in angle brackets is an empty
+# file under the scratch folder, read with `-nostdinc`, so the preprocessor
+# follows the runtime's own conditions alone and no leg needs another's C
+# library. Measured on 2026-12-11 at 792b884f2, before feature 3172's repair:
+# 98 lines kept for Darwin x86-64 alone, in six files (`heroes_runtime.h` 2,
+# `parts/cbstack.c` 16, `parts/rebind_decode.c` 16, `parts/rebind_jump.c` 49,
+# `parts/sigguard.c` 2, `parts/stack.c` 13), the same 98 as with each
+# machine's own headers (the Mac's SDK, and `zig cc` 0.15.2's glibc and
+# mingw-w64), since a system header decides none of the runtime's branches
+# for a machine; after it, none.
+
+use floors
+use layer_compiles
+use report
+use shell
+use strings
+
+# The machine refused, by the triple clang reads.
+constant MACHINE: str
+    "x86_64-apple-macos11"
+
+# The machines the runtime builds for, every one of them, so a line one of
+# them keeps is no line of Darwin x86-64 alone.
+constant OTHERS: [str]
+    [
+        "arm64-apple-macos11"
+        "x86_64-unknown-linux-gnu"
+        "aarch64-unknown-linux-gnu"
+        "riscv64-unknown-linux-gnu"
+        "s390x-unknown-linux-gnu"
+        "armv7-unknown-linux-gnueabihf"
+        "x86_64-pc-windows-msvc"
+        "aarch64-pc-windows-msvc"
+    ]
+
+# The words of a build that decide a branch of the runtime: none, and the
+# sanitizers' (`compiler/cli/flags.hero`, `sanitizers`), which the runtime
+# asks by `__has_feature`.
+constant VARIANTS: [[str]]
+    [
+        []
+        ["-fsanitize=address,undefined", "-fno-sanitize=function"]
+    ]
+
+# The refusal's opening words, `heroes_runtime.h`'s `#error`.
+constant REFUSAL: str
+    "the Heroes runtime does not build for Darwin x86-64"
+
+# How many `alone` lines a failure names, the rest counted.
+constant SHOWN: i64
+    40
+
+# A line marker of clang's `-E`: the file it names and the number of the line
+# after it.
+record Marker
+    file: str
+    line: i64
+
+# Both facts over `runtime`'s `runtime.c` and the members of the layer under
+# `layer` among `sources`, the headers named by `sources`' text; the lines
+# kept for Darwin x86-64 held to `floor`.
+function keep_alone(@r: report.Report, scratch: str, sources: [str], runtime: str, layer: str, floor: i64)
+    stubs = scratch + "/darwin-alone-stubs"
+    made = stub_headers(stubs: stubs, sources: sources)
+
+    if made.is_err()
+        report.keep_failure(
+            @r,
+            label: "runtime/darwin-x86-64",
+            detail: "  the empty headers could not be written under " + stubs + ": " + said(made)
+        )
+        return
+    units: [str] @= [runtime + "/runtime.c"]
+
+    for path in sources
+        if layer_compiles.is_member(path: path, layer: layer)
+            units @ units.push(path)
+
+    machine: {str: bool} @= {}
+    others: {str: bool} @= {}
+    refused: [str] @= []
+    first: str @= ""
+
+    targets: [str] @= [MACHINE]
+
+    for other in OTHERS
+        targets @ targets.push(other)
+
+    for target in targets
+        for extra in VARIANTS
+            words: [str] @= [
+                "clang"
+                "--target=" + target
+                "-nostdinc"
+                "-isystem"
+                stubs
+                "-std=gnu11"
+                "-D_USE_MATH_DEFINES"
+                "-D_CRT_SECURE_NO_WARNINGS"
+                "-I"
+                runtime
+                "-E"
+                "-dD"
+            ]
+
+            for word in extra
+                words @ words.push(word)
+
+            for unit in units
+                words @ words.push(unit)
+
+            ran = shell.attempted(scratch: scratch, program: "clang", words: words)
+
+            if ran.is_err()
+                refused @ refused.push("    " + target + ": clang could not be asked: " + shell.refusal(ran))
+                continue
+            lines = kept(ran.must().out)
+
+            if lines.len() == 0
+                refused @ refused.push(
+                    "    `clang " + words.slice(from: 1, to: words.len()).join(" ") + "` kept no line of the runtime, exit " + ran.must().code.to_str() + ":\n" + ran.must().err
+                )
+                continue
+
+            if target == MACHINE
+                if extra.len() == 0
+                    first @ first_error(ran.must().err)
+
+                for key in lines
+                    machine[key] @ true
+            else
+                for key in lines
+                    others[key] @ true
+
+    if refused.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/darwin-x86-64",
+            detail: "  the runtime could not be preprocessed for every machine, so no line of it is known to be kept for Darwin x86-64 alone:\n" + refused.join("\n")
+        )
+        return
+
+    if strings.contains(s: first, substr: REFUSAL)
+        report.keep_pass(@r)
+    else
+        report.keep_failure(
+            @r,
+            label: "runtime/darwin-x86-64",
+            detail: "  the runtime preprocessed for " + MACHINE + " does not open with its refusal by name, `" + REFUSAL + "` (`runtime/heroes_runtime.h`, feature 3172): Darwin is arm64 alone, and a build for an Intel Mac is told so before any other word. clang's first error: " + shown(first)
+        )
+    alone = only_in(machine: machine, others: others)
+
+    if alone.len() == 0
+        report.keep_pass(@r)
+    else
+        report.keep_failure(
+            @r,
+            label: "runtime/darwin-x86-64",
+            detail: "  " + alone.len().to_str() + " lines of the runtime are kept for Darwin x86-64 and for no machine the runtime builds for, a branch for a machine that is no platform of Heroes (feature 3172): remove it, and name the machines a ladder serves, Darwin's arm64 alone:\n    " + alone.slice(from: 0, to: min(a: alone.len(), b: SHOWN)).join("\n    ")
+        )
+    floors.check(
+        @r,
+        label: "runtime/darwin-x86-64",
+        found: keys(machine).len(),
+        floor: floor,
+        what: "lines of the runtime kept for Darwin x86-64"
+    )
+
+# An empty file under `stubs` for every header `sources` include in angle
+# brackets.
+function stub_headers(stubs: str, sources: [str]) -> ()?
+    texts: [str] @= []
+
+    for path in sources
+        texts @ texts.push(read_file(path)?)
+
+    for name in bracketed(texts)
+        path = stubs + "/" + name
+        shell.mkdir_all(path.slice(from: 0, to: last_slash(path)))?
+        write_file(path: path, text: "")?
+
+    return ok()
+
+# The headers `texts` include in angle brackets, `#include <x>` and
+# `#include_next <x>`, a `#` and its word apart or together, each once, in
+# the order first met.
+function bracketed(texts: [str]) -> [str]
+    seen: {str: bool} @= {}
+    out: [str] @= []
+
+    for text in texts
+        for row in strings.lines(text)
+            name = included(row)
+
+            if name != "" && seen[name].is_err()
+                seen[name] @ true
+                out @ out.push(name)
+
+    return out
+
+# The header `row` includes in angle brackets, "" where it includes none.
+function included(row: str) -> str
+    line = strings.trimmed(row)
+
+    if !strings.has_prefix(s: line, prefix: "#")
+        return ""
+    word = strings.trimmed(line.slice(from: 1, to: line.len()))
+    rest: str @= ""
+
+    if strings.has_prefix(s: word, prefix: "include_next")
+        rest @ strings.trimmed(word.slice(from: 12, to: word.len()))
+    else if strings.has_prefix(s: word, prefix: "include")
+        rest @ strings.trimmed(word.slice(from: 7, to: word.len()))
+    else
+        return ""
+
+    if !strings.has_prefix(s: rest, prefix: "<")
+        return ""
+    end = strings.index_of(text: rest, needle: ">")
+
+    if end.is_err()
+        return ""
+    return rest.slice(from: 1, to: end.must())
+
+# The lines `text`, clang's `-E` output, keeps of the files it read, each
+# `file:line`: a line marker names the file and the number of the line after
+# it, and every other line not blank is kept at its number. clang's own text,
+# `<built-in>` and `<command line>`, is no file.
+function kept(text: str) -> [str]
+    out: [str] @= []
+    file: str @= ""
+    at: i64 @= 0
+
+    for row in strings.lines(text)
+        marked = marker(row)
+
+        if !marked.is_err()
+            file @ marked.must().file
+            at @ marked.must().line
+            continue
+
+        if file != "" && !strings.has_prefix(s: file, prefix: "<") && strings.trimmed(row) != ""
+            out @ out.push(file + ":" + at.to_str())
+        at @ at + 1
+
+    return out
+
+# The marker `row` is, `# <line> "<file>"` and its flags, as clang's `-E`
+# writes one; a failure where `row` is none, as a `#define` `-dD` keeps is
+# not.
+function marker(row: str) -> Marker?
+    if row.len() < 6 || row[0] != '#' || row[1] != ' ' || row[2] < '0' || row[2] > '9'
+        return fail(code: "unmarked", msg: "no line marker")
+    open = strings.index_of(text: row, needle: " \"")
+
+    if open.is_err()
+        return fail(code: "unmarked", msg: "no line marker")
+    number = strings.to_number(row.slice(from: 2, to: open.must()))
+
+    if number.is_err()
+        return fail(code: "unmarked", msg: "no line marker")
+    at: i64 @= open.must() + 2
+
+    while at < row.len() && row[at] != '"'
+        if row[at] == '\\'
+            at @ at + 1
+        at @ at + 1
+
+    if at >= row.len()
+        return fail(code: "unmarked", msg: "no line marker")
+    return ok(Marker(file: row.slice(from: open.must() + 2, to: at), line: number.must()))
+
+# The first line of `err` that tells an error, "" where none does.
+function first_error(err: str) -> str
+    for row in strings.lines(err)
+        if strings.contains(s: row, substr: " error: ") || strings.has_prefix(s: row, prefix: "error: ")
+            return row
+
+    return ""
+
+# The keys of `machine` that `others` does not hold, sorted.
+function only_in(machine: {str: bool}, others: {str: bool}) -> [str]
+    out: [str] @= []
+
+    for key in keys(machine)
+        if others[key].is_err()
+            out @ out.push(key)
+
+    return sort(out)
+
+# Where a path's last `/` stands, 0 where it has none.
+function last_slash(path: str) -> i64
+    at: i64 @= path.len() - 1
+
+    while at > 0 && path[at] != '/'
+        at @ at - 1
+
+    return at
+
+function min(a: i64, b: i64) -> i64
+    if a < b
+        return a
+    return b
+
+# What a refusal said, or what clang's silence was.
+function shown(first: str) -> str
+    if first == ""
+        return "none, the runtime compiled for it"
+    return first
+
+# The words a refusal carries.
+function said(got: ()?) -> str
+    return match got
+        .ok    => ""
+        .err e => e.msg
+
+## Tests
+
+test "a line marker names its file and its line, a `#define` and a flagged marker read as they are"
+    assert marker("# 46 \"runtime/heroes_runtime.h\" 2").must() == Marker(file: "runtime/heroes_runtime.h", line: 46)
+    assert marker("# 1 \"<built-in>\"").must() == Marker(file: "<built-in>", line: 1)
+    assert marker("# 3 \"C:\\\\a\\\\b.c\"").must().file == "C:\\\\a\\\\b.c"
+    assert marker("#define HERO_CB_SWITCHED 1").is_err()
+    assert marker("# define X").is_err()
+    assert marker("#").is_err()
+
+test "the lines kept are counted from each marker, blank ones numbered and never kept, clang's own text never a file's"
+    text = "# 1 \"<built-in>\"\n#define __x86_64__ 1\n# 10 \"runtime/a.c\"\nint a;\n\n#define B 2\n# 40 \"runtime/b.h\" 1\n  \nvoid f(void);\n"
+    assert kept(text) == ["runtime/a.c:10", "runtime/a.c:12", "runtime/b.h:41"]
+    assert kept("") == []
+
+test "a header included in angle brackets is named once, whatever the spacing, and a quoted one is not"
+    texts = [
+        "#include <stdint.h>\n#  include <sys/types.h>\n#include \"heroes_runtime.h\"\n"
+        "# include_next <stdint.h>\n#if 1\n#include_next <limits.h>\n#endif\n// #include <not.h> is a comment's\n"
+    ]
+    assert bracketed(texts) == ["stdint.h", "sys/types.h", "limits.h"]
+    assert included("#define INCLUDE <x.h>") == ""
+    assert included("#include <unclosed.h") == ""
+
+test "the first error is the first line that tells one, with or without a file before it"
+    err = "In file included from runtime/runtime.c:12:\nruntime/heroes_runtime.h:46:2: error: \"the Heroes runtime does not build for Darwin x86-64: ...\"\nruntime/parts/stack.c:1154:2: error: \"other\"\n"
+    assert strings.contains(s: first_error(err), substr: REFUSAL)
+    assert first_error("error: unknown target triple 'x'\n") == "error: unknown target triple 'x'"
+    assert first_error("warning: w\n") == ""
+
+test "a line kept for the refused machine alone is told, one kept for another machine too is not"
+    machine = {"runtime/a.c:3": true, "runtime/a.c:4": true, "runtime/b.c:1": true}
+    others = {"runtime/a.c:4": true, "runtime/c.c:9": true}
+    assert only_in(machine: machine, others: others) == ["runtime/a.c:3", "runtime/b.c:1"]
+    assert only_in(machine: others, others: others) == []
+    assert last_slash("a/b/c.h") == 3
+    assert last_slash("c.h") == 0

@@ -4,11 +4,11 @@
 # `1 => 10` and `0` over `| 1` over `| 2 => 10` each cost the break, whose
 # certain join writes the arm the author meant, and `missing_match_arms`,
 # and then `expected_end_of_line` at the arm's `=>`, a third message for two
-# mistakes. Cause: the lines read apart (`selfhost/parse/apart.hero`) leave
+# mistakes. Cause: the lines read apart (`compiler/parse/apart.hero`) leave
 # the `|` out, and the line of patterns alone above it was no arm at the
 # margin, so it was read as a statement and the arm below it refused. A
 # line of patterns alone over an arm, or over a run of such lines that ends
-# at one, is an arm broken inside its patterns (`selfhost/parse/margin_arms.hero`).
+# at one, is an arm broken inside its patterns (`compiler/parse/margin_arms.hero`).
 # Beside it, unbroken: `0` over `1 => 10` at the margin is told its missing
 # `=>`, and a run of patterns alone that ends at no arm is no arm. The
 # annotation line between each `match` and its first arm leaves these joins

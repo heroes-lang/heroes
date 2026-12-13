@@ -1,7 +1,7 @@
 # The golden `error[nested_fallible]` did not have, and CLAUDE.md §9 says
 # every verifier check has a test that makes it fire. Written 2026-09-04 at
 # panel 110, which measured the gap: the code existed in exactly ONE place,
-# `selfhost/parse/type.hero:55`, with one in-module test at `:390`, no golden
+# `compiler/parse/type.hero:55`, with one in-module test at `:390`, no golden
 # anywhere under `tests/golden/`, and no sentence in the spec — so a refactor
 # could have deleted the refusal in silence.
 #

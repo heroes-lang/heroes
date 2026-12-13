@@ -1,0 +1,18 @@
+# Task 2358, panel 271's R3 (ratified, decision 3247),
+# 2026-12-11, lane l-271.
+#
+# A fetched package's constants whose values C leaves undefined, each refused
+# by clang's front end with nothing of the package run: a division's
+# overflow, written and read through an enumerator and an object; a float
+# converted to an integer outside its range at every width, NaN and an
+# infinity among them; a float whose integer part overflows; and records
+# holding such a leaf, as a brace list, a compound literal, an object, a field
+# of an unnamed enumeration and a float leaf. Panel 244's static initialiser
+# accepted the division, the conversion and the records (panel 271's critic,
+# § 1; the compiler-engineer's veto), and the bound per width is exact in
+# `double`, so `0x1p63` is refused as an `int64_t` and `-0x1p63` is not (the
+# valued case beside this one in `tests/golden/run/`).
+use <pk>/pk
+
+function main()
+    print(pk.sum())

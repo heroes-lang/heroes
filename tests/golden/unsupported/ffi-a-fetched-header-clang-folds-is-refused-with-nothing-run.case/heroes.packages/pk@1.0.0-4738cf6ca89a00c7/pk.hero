@@ -1,0 +1,28 @@
+# The package `pk` of the case two folders up, as `heroes fetch` places it: a
+# module binding defect 2109's folded header, which it ships, each constant
+# one C leaves undefined (task 2358, panel 271's R3).
+extern "folded.h"
+    record Pair tag pair
+        x: i32
+        y: i32
+    constant E_SHIFT: i32  #~ ffi_constant_type
+    constant S_DIV: i32  #~ ffi_constant_type
+    constant R_BRACE: Pair  #~ ffi_constant_type
+    constant EB: i32  #~ ffi_constant_type
+    constant TB: i64  #~ ffi_constant_type
+    constant IC: i32  #~ ffi_constant_type
+    constant M_OBJ: i32  #~ ffi_constant_type
+    constant M_ROBJ: Pair  #~ ffi_constant_type
+    record Holder tag holder
+        a: i32[2]
+        b: i32
+    record Ae tag ae
+        k: i32
+        y: i32
+    constant K_QCH: i32  #~ ffi_constant_type
+    constant R_FILL: Holder  #~ ffi_constant_type
+    constant R_AE: Ae  #~ ffi_constant_type
+
+# One value read: every constant of the group is judged, read or not.
+function first() -> i32
+    return E_SHIFT

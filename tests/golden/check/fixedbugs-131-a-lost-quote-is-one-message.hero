@@ -9,7 +9,7 @@
 # the recovery instrument's `string-open`). Cause: nothing read the line as
 # the lost quote's. Repair: on a line that ends inside a literal that never
 # closes, past its first quote, the lexer reports no character, no foreign
-# word and no opener whose closer a string took (`selfhost/lost_quote.hero`),
+# word and no opener whose closer a string took (`compiler/lex/lost_quote.hero`),
 # an f-string's piece that never closes takes its closers as a plain string
 # does (`lex_interp`), and the parser holds its own reports there
 # (`parse/quote_held.hero`): the literal's report is the line's one message.

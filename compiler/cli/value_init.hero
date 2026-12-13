@@ -2,7 +2,8 @@
 # (panel 218's R1, provisional 2026-10-17; defect 2109; design.md §4.19,
 # §1.12): an enumerator's, a const object's and a record's initialiser, read
 # from clang's dump of the probe's own text (`cli/clang_tree.hero`) and
-# written back as functions the probe runs under its checks at `-O0`. It never
+# written back as functions the probe runs under its checks at `-O0`
+# (`cli/value_c2.hero`'s `function_of`). It never
 # parses C: every text is a slice of what clang read, cut at the offsets
 # clang's dump gives, and clang evaluates it.
 #
@@ -29,13 +30,15 @@
 
 use cli/clang_tree
 use cli/strings
+use cli/value_types
 
 # One question: the C text whose value is asked; the declaration it is the
 # initialiser of, or whose brace list it is a leaf of, by its name, `member`,
 # or `""` for a leaf of an accessor's own list; whether it is a `leaf`, asked
 # at the type it is converted to, `cast`, or an initialiser, compared with the
-# value clang folded for `member`; where it begins in the probe's text; and
-# which asked accessors read it, by their index.
+# value clang folded for `member`; where it begins in the probe's text; which
+# asked accessors read it, by their index; and the node of the dump it is,
+# which a fetched unit's judgment walks (`cli/value_judged.hero`).
 record Question
     member: str
     leaf: bool
@@ -43,6 +46,7 @@ record Question
     cast: str
     begin: i64
     readers: [i64]
+    at: i64
 
 # The questions every accessor of `names` reaches, in the order first reached;
 # an accessor the dump does not define asks none.
@@ -84,7 +88,7 @@ function body_of(tree: clang_tree.Tree, at: i64) -> i64
 # added to each question's readers.
 function asked(@out: [Question], @seen: {str: i64}, tree: clang_tree.Tree, text: str, root: i64, reader: i64)
     pending: [str] @= []
-    value = value_of(tree, body: body_of(tree, at: root))
+    value = list_under(tree, at: value_of(tree, body: body_of(tree, at: root)))
 
     if value < 0
         return
@@ -133,7 +137,8 @@ function asked(@out: [Question], @seen: {str: i64}, tree: clang_tree.Tree, text:
                 text: spliced(tree, text: text, at: init),
                 cast: "",
                 begin: tree.nodes[at].begin,
-                readers: []
+                readers: [],
+                at: init
             ),
             reader: reader
         )
@@ -157,6 +162,29 @@ function value_of(tree: clang_tree.Tree, body: i64) -> i64
 
     return -1
 
+# The brace list a record's value is, read through the parentheses, the
+# compound literal and the conversions that wrap it, `((Colour){255, 200, 0,
+# 255})` as a header writes one; the value itself where none stands under
+# it. Until task 2358's landing a value so wrapped asked none of its leaves,
+# and a fetched unit's judgment, which reads nothing else of a record, would
+# have judged none (panel 271's R3).
+function list_under(tree: clang_tree.Tree, at: i64) -> i64
+    if at < 0
+        return at
+    here: i64 @= at
+
+    while tree.nodes[here].kind != "InitListExpr"
+        kind = tree.nodes[here].kind
+
+        if kind != "ParenExpr" && kind != "CompoundLiteralExpr" && kind != "ImplicitCastExpr" && kind != "ConstantExpr"
+            return at
+
+        if tree.children[here].len() != 1
+            return at
+        here @ tree.children[here][0]
+
+    return here
+
 # A brace list's leaves, each a question at the type C converts it to where
 # that type is arithmetic; any other value is one question of its own text,
 # never cast, and the references of either followed.
@@ -173,14 +201,14 @@ function leaves(@out: [Question], @seen: {str: i64}, @pending: [str], tree: clan
         return
     reached(@pending, tree: tree, at: at)
     sliced = spliced(tree, text: text, at: at)
-    cast: str @= arithmetic(one)
+    cast: str @= value_types.arithmetic(one)
 
     # An enumeration clang names `(unnamed ...)`, `enum ae::(unnamed at f.h:3:13)`
     # read through, has no spelling, so its
     # leaf is asked at its own type and every operation in it is still checked
     # (panel 220's hole 2: `{ (unsigned)(INT_MIN / -1), 2 }` into such a field
     # was never asked and built).
-    if cast.len() == 0 && strings.starts_with(text: bare(one), prefix: "enum ") && strings.holds(text: bare(one), needle: "(")
+    if cast.len() == 0 && strings.starts_with(text: value_types.bare(one), prefix: "enum ") && strings.holds(text: value_types.bare(one), needle: "(")
         cast @ "__typeof__((" + sliced + "))"
 
     if cast.len() > 0
@@ -188,7 +216,7 @@ function leaves(@out: [Question], @seen: {str: i64}, @pending: [str], tree: clan
             @out,
             @seen,
             key: "leaf " + at.to_str(),
-            q: Question(member: owner, leaf: true, text: sliced, cast: cast, begin: one.begin, readers: []),
+            q: Question(member: owner, leaf: true, text: sliced, cast: cast, begin: one.begin, readers: [], at: at),
             reader: reader
         )
 
@@ -257,60 +285,6 @@ function constant_object(tree: clang_tree.Tree, at: i64) -> bool
     qual = tree.nodes[at].qual
     return strings.starts_with(text: qual, prefix: "const ") && !strings.holds(text: qual, needle: "*")
 
-# The arithmetic type a node's value is, as C spells it, or `""`: its typedef
-# read through, an `enum` counted, anything else (a pointer, an array, a
-# record, a type clang names `(unnamed ...)`) not.
-function arithmetic(one: clang_tree.Node) -> str
-    t = bare(one)
-
-    if strings.holds(text: t, needle: "(") || strings.holds(text: t, needle: "[") || strings.holds(text: t, needle: "*")
-        return ""
-
-    if strings.starts_with(text: t, prefix: "enum ")
-        return t
-
-    for one_type in ARITHMETIC
-        if t == one_type
-            return t
-
-    return ""
-
-# A node's type, its typedef read through and its qualifiers taken off.
-function bare(one: clang_tree.Node) -> str
-    t: str @= one.qual
-
-    if one.desugared.len() > 0
-        t @ one.desugared
-
-    while strings.starts_with(text: t, prefix: "const ") || strings.starts_with(text: t, prefix: "volatile ")
-        if strings.starts_with(text: t, prefix: "const ")
-            t @ t.slice(from: 6, to: t.len())
-        else
-            t @ t.slice(from: 9, to: t.len())
-
-    return t
-
-constant ARITHMETIC: [str]
-    [
-        "_Bool"
-        "char"
-        "signed char"
-        "unsigned char"
-        "short"
-        "unsigned short"
-        "int"
-        "unsigned int"
-        "long"
-        "unsigned long"
-        "long long"
-        "unsigned long long"
-        "__int128"
-        "unsigned __int128"
-        "float"
-        "double"
-        "long double"
-    ]
-
 # The text of the expression at `at`, each reference in it to an arithmetic
 # enumerator or object written `((T)(NAME))` at the type the dump gives it.
 function spliced(tree: clang_tree.Tree, text: str, at: i64) -> str
@@ -324,7 +298,7 @@ function spliced(tree: clang_tree.Tree, text: str, at: i64) -> str
 
     for ref in references(tree, at: at)
         r = tree.nodes[ref]
-        cast = arithmetic(r)
+        cast = value_types.arithmetic(r)
 
         if cast.len() > 0 && r.begin >= from && r.end + r.end_length <= stop
             parts @ parts.push(text.slice(from: from, to: r.begin))
@@ -349,19 +323,6 @@ function references(tree: clang_tree.Tree, at: i64) -> [i64]
 
     return out
 
-## The probe's functions
-
-# One question as a function of the probe: its value converted and kept in a
-# `volatile`, and, for a declaration's initialiser, compared with the value
-# clang folded for it, `1` where they differ.
-function function_of(q: Question, index: i64) -> str
-    name = "hero_init_" + index.to_str()
-
-    if q.leaf
-        return "int " + name + "(void) { volatile " + q.cast + " hero_v = (" + q.cast + ")(" + q.text + "); (void)hero_v; return 0; }"
-    t = "__typeof__(" + q.member + ")"
-    return "int " + name + "(void) { volatile " + t + " hero_v = (" + t + ")(" + q.text + "); " + t + " hero_a = hero_v; " + t + " hero_b = " + q.member + "; return __builtin_memcmp(&hero_a, &hero_b, sizeof hero_a) != 0; }"
-
 ## Tests
 
 # `enum { EA = 1 << 31, EB = EA + 1, EC };` and an accessor returning `EB`, as
@@ -383,22 +344,15 @@ test "an accessor's reference is followed through EB to EA, each initialiser sli
     assert got[1].text == "1 << 31"
     assert got[1].readers == [0]
     assert !got[1].leaf
-    assert function_of(got[1], index: 1) == "int hero_init_1(void) { volatile __typeof__(EA) hero_v = (__typeof__(EA))(1 << 31); __typeof__(EA) hero_a = hero_v; __typeof__(EA) hero_b = EA; return __builtin_memcmp(&hero_a, &hero_b, sizeof hero_a) != 0; }"
 
-test "an enumerator with no initialiser asks its predecessor, and a type is arithmetic by what it names"
+test "an enumerator with no initialiser asks its predecessor, and a record's brace list is read through its compound literal"
     tree = clang_tree.read(DUMP).must()
     assert predecessor(tree, at: tree.by_id["0x8"].must()) == tree.by_id["0x5"].must()
     assert predecessor(tree, at: tree.by_id["0x3"].must()) == -1
-    one: clang_tree.Node @= tree.nodes[0]
-    one.qual @ "const uint32_t"
-    one.desugared @ "const unsigned int"
-    assert arithmetic(one) == "unsigned int"
-    one.desugared @ ""
-    one.qual @ "struct pt"
-    assert arithmetic(one) == ""
-    one.qual @ "char *"
-    assert arithmetic(one) == ""
-    one.qual @ "enum T"
-    assert arithmetic(one) == "enum T"
-    q = Question(member: "", leaf: true, text: "1e20", cast: "int", begin: 0, readers: [2])
-    assert function_of(q, index: 4) == "int hero_init_4(void) { volatile int hero_v = (int)(1e20); (void)hero_v; return 0; }"
+    wrapped = clang_tree.read(
+        "{\"id\": \"0x1\", \"kind\": \"ParenExpr\", \"inner\": [{\"id\": \"0x2\", \"kind\": \"CompoundLiteralExpr\", \"inner\": [{\"id\": \"0x3\", \"kind\": \"InitListExpr\"}]}]}"
+    ).must()
+    assert list_under(wrapped, at: 0) == 2
+    assert list_under(wrapped, at: 2) == 2
+    assert list_under(tree, at: tree.by_id["0x3"].must()) == tree.by_id["0x3"].must()
+    assert list_under(tree, at: -1) == -1

@@ -10,7 +10,7 @@ wx-1       18897650-a764-4346-b6c4-2dd6ee7916b4  serial bench  nmea xdr
 wx-1 speaks on a pseudo-terminal at 4800 baud, its other side the hub's port bench
 
 == the hub ==
-the hub serves its feed and metrics on the loopback, linked to MQTT, AMQP and NATS, its gateway reading bench
+the hub serves its feed, its event stream and its metrics on the loopback, linked to MQTT, AMQP and NATS, its gateway reading bench
 rule cold-chain: mqtt:devices/+/up when temperature > 8 to amqp:alerts/coldchain.{device}
 rule vibration-high: amqp:plant/line1.# when vibration_rms > 4.5 to mqtt:plant/alarms/{device}
 rule battery-low: nats:fleet.> when battery < 20 to amqp:alerts/battery.{device}
@@ -19,7 +19,7 @@ every reading is re-published as JSON to nats:iothub.readings.{device}
 the historian subscribes to iothub.readings.> on NATS
 the pager reads its durable queue oncall.alerts on AMQP, bound to alerts by coldchain.# and battery.#
 the panel subscribes to plant/alarms/# and weather/# on MQTT
-the dashboard opens the hub's feed, a WebSocket
+the dashboard finds the hub by mDNS, browsing _iothub._tcp on the loopback, and opens the feed its TXT record names, a WebSocket
 
 == fridge-07: SenML in CBOR over MQTT ==
 fridge-07 sends a pack of 70 bytes: temp 4.5 Cel, hum 61 %RH
@@ -66,6 +66,11 @@ dashboard: ! refused: fridge-07: no CBOR: byte 68: 3 items of 1 bytes or more wh
 ghost-1, which nobody registered, sends a pack on its own uplink
 dashboard: ! unregistered: no device is registered at mqtt devices/ghost-1/up
 
+== the operator's log, an event stream ==
+the operator's log opens /events?after=0, asking for every message the hub keeps
+the operator's log reads 14 messages, 7 readings and 7 events, numbered 1 to 14
+the operator's log closes, keeping 14, the number of the last it read
+
 == the AMQP broker restarts ==
 fridge-07 sends temp 10.4 Cel; the alert it raises is the broker's third publish to alerts, where it restarts
 dashboard: fridge-07 (mqtt, cbor) at 09:00:07: temperature 10.4 Cel, humidity 64 %RH
@@ -81,6 +86,16 @@ press-2 publishes rms 3.0 mm/s; the hub reads it from its durable queue again
 dashboard: press-2 (amqp, protobuf) at 09:00:08: vibration_rms 3 mm/s, vibration_peak 0.6 g
 historian: iothub.readings.press-2: press-2 vibration_rms 3 mm/s, vibration_peak 0.6 g
 
+== the operator's log comes back ==
+the operator's log opens /events?after=14 and is told the 7 messages it missed
+operator's log: 15 fridge-07 (mqtt, cbor) at 09:00:07: temperature 10.4 Cel, humidity 64 %RH
+operator's log: 16 ! amqp: lost: 320 CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'; next attempt in 54 ms
+operator's log: 17 ! cold-chain: fridge-07 held for amqp, 1 waiting
+operator's log: 18 ! amqp: attempt 1 refused (permission); next attempt in 118 ms
+operator's log: 19 ! amqp: attempt 2 refused (permission); next attempt in 151 ms
+operator's log: 20 ! amqp: up again after 3 attempts; held publishes sent: 1
+operator's log: 21 press-2 (amqp, protobuf) at 09:00:08: vibration_rms 3 mm/s, vibration_peak 0.6 g
+
 == the dashboard's board ==
 fridge-07  09:00:07  temperature 10.4 Cel, humidity 64 %RH
 press-2    09:00:08  vibration_rms 3 mm/s, vibration_peak 0.6 g
@@ -93,6 +108,7 @@ iothub_broker_reconnections_total{broker="amqp"} 1
 iothub_broker_up{broker="amqp"} 1
 iothub_broker_up{broker="mqtt"} 1
 iothub_broker_up{broker="nats"} 1
+iothub_event_followers 1
 iothub_feed_clients 1
 iothub_held_publishes{broker="amqp"} 0
 iothub_payload_bytes_sum{encoding="cbor"} 222
@@ -118,7 +134,7 @@ iothub_unregistered_messages_total{source="mqtt"} 1
 /devices serves the registry of 4 devices
 
 == the stop ==
-the hub: 9 readings, 2 refused, 1 unregistered, 14 published, 1 held; links made again after a loss: 1; requests served: 3
+the hub: 9 readings, 2 refused, 1 unregistered, 14 published, 1 held; links made again after a loss: 1; requests served: 5
 the NATS stand-in: 3 connections, 11 published, 11 delivered
 the AMQP stand-in: 8 connections, 6 published, 6 delivered, 6 acknowledged, 1 restart, 2 refused
 the MQTT stand-in: 4 connections, 7 published, 7 delivered, 0 taken over

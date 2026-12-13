@@ -25,7 +25,7 @@
 # which get no probe. So the form landed at step 4 without ever meeting the one
 # position that breaks it — and the sentence that said so was too wide by three.
 #
-# CAUSE: `selfhost/emit/extern_record.hero` decides each field's zero by asking
+# CAUSE: `compiler/emit/extern_record.hero` decides each field's zero by asking
 # what KIND of type it is, and a handle is declared with `record`, so its type is
 # `.named` and the arm braced it with every other named type. But a handle emits
 # as `Thing *` — a scalar — while the nested record beside it emits as a struct

@@ -1,18 +1,24 @@
-# The three charts the lab draws, each an image on the canvas of
-# `plot/canvas`: a function's graph over an interval, a histogram of a data
-# series, and a scatter of pairs with the line of least squares through them
-# (`stats.linear_regression`).
+# The three charts the lab draws, each laid out and drawn by `chart` in the
+# font of `plot/noto`: a function's graph over an interval, a histogram of a
+# data series, and a scatter of pairs with the line of least squares through
+# them (`stats.linear_regression`), whose equation `plot/caption` writes
+# under the chart, since `chart` places no text on a plot.
 #
 # A chart takes its data already computed, floats in lists; sampling a
 # function is the evaluator's, which knows how to call one. A point that is
 # not a finite number (a pole, a logarithm below zero) is left out, and a
-# graph's line is broken there rather than drawn through it.
+# graph's line is broken there rather than drawn through it. A character of a
+# title the font has no glyph for is drawn as `?`, so a title never fails a
+# cell.
 
+use <rebel>/chart
+use <rebel>/font
 use <rebel>/image
 use <rebel>/math
 use <rebel>/stats
 
-use plot/canvas
+use plot/caption
+use plot/noto
 
 # The code of data a chart cannot draw.
 constant INVALID: str
@@ -21,6 +27,14 @@ constant INVALID: str
 # The most bins a histogram is drawn with.
 constant MOST_BINS: i64
     200
+
+# The width of a chart in pixels.
+constant WIDTH: i64
+    640
+
+# The height of a chart in pixels, a caption under it aside.
+constant HEIGHT: i64
+    400
 
 # What `histogram` answers: the image and the counts it drew.
 record Histogram
@@ -33,20 +47,49 @@ record Histogram
 
 # What `scatter` answers: the image and the line drawn through the points.
 record Scatter
-    # The chart.
+    # The chart, and the line's equation under it where there is a line.
     picture: image.Image
     # The line of least squares, where the points have one: at least two and
     # not every x one value.
     fit: stats.Line?
 
-# `low` to `high` with a twentieth of the span added on each side, so no
-# point stands on the frame.
+# The font every chart is set in.
+function typeface() -> font.Font
+    return font.parse(noto.truetype(), 0).must()
+
+# `s` with each character `f` has no glyph for written as `?`.
 #
-# - `low`: the least value.
-# - `high`: the greatest value.
-function padded(low: f64, high: f64) -> [f64]
-    margin = (high - low) * 0.05
-    return [low - margin, high + margin]
+# - `f`: the font.
+# - `s`: a title.
+function shown(f: font.Font lent, s: str) -> str
+    out @= ""
+
+    for c in s.chars()
+        if font.has_glyphs(f, c)
+            out @ out + c
+        else
+            out @ out + "?"
+
+    return out
+
+# The frame of a chart: `WIDTH` by `HEIGHT`, `title` over it as `f` shows it,
+# and no legend, since every series of the lab's charts goes unnamed.
+#
+# - `f`: the font.
+# - `title`: the title, or empty for none.
+function framed(f: font.Font lent, title: str) -> chart.Look
+    look @= chart.look(title: shown(f, title), width: WIDTH, height: HEIGHT)
+    look.legend @ false
+    return look
+
+# `c` laid out in `f` and drawn.
+#
+# - `c`: the chart.
+# - `f`: the font its text is set in.
+#
+# Fails with `chart`'s codes where it cannot be laid out or drawn.
+function drawn(c: chart.Chart, f: font.Font) -> image.Image?
+    return chart.to_image(chart.lay_out(c, f)?)
 
 # The least and the greatest finite value of `xs`, nothing where none is
 # finite.
@@ -77,39 +120,30 @@ function finite_range(xs: [f64]) -> [f64]
 function graph(xs: [f64], ys: [f64], title: str) -> image.Image?
     if xs.len() != ys.len() || xs.len() < 2
         return fail(code: INVALID, msg: "a graph needs two points or more, an ordinate for each abscissa")
-    y_range = finite_range(ys)
 
-    if y_range.len() == 0
+    if finite_range(ys).len() == 0
         return fail(code: INVALID, msg: "the function has no real value on the interval")
-    y_span = padded(low: y_range[0], high: y_range[1])
-    f = canvas.frame(x_low: xs[0], x_high: xs[xs.len() - 1], y_low: y_span[0], y_high: y_span[1])
-    img @= canvas.blank()
-    canvas.draw_axes(@img, f: f, title: title)
+    line: [f64] @= []
 
-    if f.y_low < 0.0 && f.y_high > 0.0
-        zero = canvas.row_of(f, y: 0.0)
-        image.draw_line(
-            @img,
-            from_x: f.left,
-            from_y: zero,
-            to_x: f.left + f.width - 1,
-            to_y: zero,
-            color: image.Color(r: 150, g: 150, b: 150, a: 255)
-        )
+    for y in ys
+        if math.is_finite(y)
+            line @ line.push(y)
+        else
+            line @ line.push(math.NAN)
 
-    for k in range(from: 1, to: xs.len())
-        if math.is_finite(ys[k - 1]) && math.is_finite(ys[k])
-            x0 = canvas.column_of(f, x: xs[k - 1])
-            y0 = canvas.row_of(f, y: ys[k - 1])
-            x1 = canvas.column_of(f, x: xs[k])
-            y1 = canvas.row_of(f, y: ys[k])
-            image.draw_line(@img, from_x: x0, from_y: y0, to_x: x1, to_y: y1, color: canvas.blue())
-            image.draw_line(@img, from_x: x0, from_y: y0 + 1, to_x: x1, to_y: y1 + 1, color: canvas.blue())
-
-    return ok(img)
+    f = typeface()
+    p = chart.Plot(
+        look: framed(f, title: title),
+        x: chart.axis(""),
+        y: chart.axis(""),
+        series: [chart.Series(name: "", xs: xs, ys: line, mark: .line)],
+        stacked: false
+    )
+    return drawn(.plot(plot: p), f)
 
 # The histogram of `data` in `bins` bins of one width from its least value
-# to its greatest, the greatest counted in the last bin.
+# to its greatest, the greatest counted in the last bin, as `chart.bin` cuts
+# them by a count (NumPy's rule).
 #
 # - `data`: the values, finite, at least one.
 # - `bins`: the bins, 1 to `MOST_BINS`.
@@ -120,53 +154,35 @@ function graph(xs: [f64], ys: [f64], title: str) -> image.Image?
 function histogram(data: [f64], bins: i64, title: str) -> Histogram?
     if bins < 1 || bins > MOST_BINS
         return fail(code: INVALID, msg: f"a histogram has 1 to {MOST_BINS} bins, not {bins}")
-    range_of = finite_range(data)
 
-    if range_of.len() == 0 || data.len() == 0
+    if data.len() == 0
         return fail(code: INVALID, msg: "a histogram needs at least one value")
 
     for x in data
         if !math.is_finite(x)
             return fail(code: INVALID, msg: "a histogram counts finite values; one is not")
 
-    bounds = canvas.opened(low: range_of[0], high: range_of[1])
-    width = (bounds[1] - bounds[0]) / to_f64(bins)
     counts: [i64] @= []
     edges: [f64] @= []
 
-    for k in range(from: 0, to: bins)
-        counts @ counts.push(0)
-        edges @ edges.push(bounds[0] + to_f64(k) * width)
+    for b in chart.bin(values: data, bins: .count(count: bins))?
+        counts @ counts.push(b.count)
+        edges @ edges.push(b.low)
 
-    edges @ edges.push(bounds[1])
-
-    for x in data
-        at = math.min_i64(a: to_i64(math.floor((x - bounds[0]) / width)).must(), b: bins - 1)
-        counts[at] @ counts[at] + 1
-
-    tallest @= 1
-
-    for c in counts
-        tallest @ math.max_i64(a: tallest, b: c)
-
-    f = canvas.frame(x_low: bounds[0], x_high: bounds[1], y_low: 0.0, y_high: to_f64(tallest) * 1.08)
-    img @= canvas.blank()
-    canvas.draw_axes(@img, f: f, title: title)
-    fill = canvas.bar_blue()
-    base = canvas.row_of(f, y: 0.0)
-
-    for k in range(from: 0, to: bins)
-        if counts[k] > 0
-            x0 = canvas.column_of(f, x: edges[k])
-            x1 = canvas.column_of(f, x: edges[k + 1])
-            y = canvas.row_of(f, y: to_f64(counts[k]))
-            image.fill_rect(@img, x: x0, y: y, width: x1 - x0 + 1, height: base - y + 1, color: fill)
-            image.draw_rect(@img, x: x0, y: y, width: x1 - x0 + 1, height: base - y + 1, color: canvas.blue())
-
-    return ok(Histogram(picture: img, counts: counts, edges: edges))
+    edges @ edges.push(chart.bin(values: data, bins: .count(count: bins))?[bins - 1].high)
+    f = typeface()
+    h = chart.Histogram(
+        look: framed(f, title: title),
+        values: data,
+        bins: .edges(edges: edges),
+        x: chart.axis(""),
+        y: chart.axis("")
+    )
+    return ok(Histogram(picture: drawn(.histogram(histogram: h), f)?, counts: counts, edges: edges))
 
 # The scatter of the points (`xs[k]`, `ys[k]`), and the line of least
-# squares through them where they have one.
+# squares through them where they have one, drawn from the least x to the
+# greatest, its equation written under the chart.
 #
 # - `xs`: the abscissas, finite.
 # - `ys`: the ordinates, finite, one for each of `xs`.
@@ -182,52 +198,56 @@ function scatter(xs: [f64], ys: [f64], title: str) -> Scatter?
         if !math.is_finite(xs[k]) || !math.is_finite(ys[k])
             return fail(code: INVALID, msg: f"point {k + 1} of the scatter is not finite")
 
-    x_range = finite_range(xs)
-    y_range = finite_range(ys)
-    x_span = padded(low: x_range[0], high: x_range[1])
-    y_span = padded(low: y_range[0], high: y_range[1])
-    f = canvas.frame(x_low: x_span[0], x_high: x_span[1], y_low: y_span[0], y_high: y_span[1])
-    img @= canvas.blank()
-    canvas.draw_axes(@img, f: f, title: title)
-
-    for k in range(from: 0, to: xs.len())
-        image.fill_circle(
-            @img,
-            center_x: canvas.column_of(f, x: xs[k]),
-            center_y: canvas.row_of(f, y: ys[k]),
-            radius: 3,
-            color: canvas.blue()
-        )
-
+    f = typeface()
+    look = framed(f, title: title)
+    series: [chart.Series] @= [chart.Series(name: "", xs: xs, ys: ys, mark: .points)]
     fit = stats.linear_regression(x: xs, y: ys)
 
     match fit
         .ok line =>
-            left = canvas.row_of(f, y: line.slope * f.x_low + line.intercept)
-            right = canvas.row_of(f, y: line.slope * f.x_high + line.intercept)
-            last = f.left + f.width - 1
-            image.draw_line(@img, from_x: f.left, from_y: left, to_x: last, to_y: right, color: canvas.red())
-            image.draw_line(@img, from_x: f.left, from_y: left + 1, to_x: last, to_y: right + 1, color: canvas.red())
+            ends = finite_range(xs)
+            at = [line.slope * ends[0] + line.intercept, line.slope * ends[1] + line.intercept]
+            series @ series.push(chart.Series(name: "", xs: ends, ys: at, mark: .line))
         .err _ => _ = 0
 
-    return ok(Scatter(picture: img, fit: fit))
+    p = chart.Plot(look: look, x: chart.axis(""), y: chart.axis(""), series: series, stacked: false)
+    plotted = drawn(.plot(plot: p), f)?
+
+    match fit
+        .ok line =>
+            # The line is the second series, so it took the palette's second
+            # colour.
+            words = caption.equation(line)
+            under = caption.under(plotted, f: f, words: words, key: look.palette[1], ink: look.ink, ground: look.background)?
+            return ok(Scatter(picture: under, fit: fit))
+        .err _ => return ok(Scatter(picture: plotted, fit: fit))
+
+test "shown: a character the font lacks written as a question mark"
+    f = typeface()
+    assert shown(f, s: "a normal sample") == "a normal sample"
+    assert shown(f, s: "pi ≈ 3") == "pi ? 3"
 
 test "graph: a line drawn, a function with no real value refused"
     img = graph(xs: [0.0, 1.0, 2.0], ys: [0.0, 1.0, 4.0], title: "x^2").must()
-    assert img.width == canvas.WIDTH
+    assert img.width == WIDTH && img.height == HEIGHT
+    assert graph(xs: [0.0, 1.0, 2.0], ys: [1.0, math.INF, 4.0], title: "a pole").must().width == WIDTH
     assert graph(xs: [0.0, 1.0], ys: [math.NAN, math.INF], title: "none").is_err()
     assert graph(xs: [0.0], ys: [1.0], title: "one").is_err()
 
 test "histogram: the counts of each bin, the greatest value in the last"
     h = histogram(data: [1.0, 2.0, 2.0, 3.0, 4.0], bins: 3, title: "h").must()
     assert h.counts == [1, 2, 2]
-    assert h.edges.len() == 4
+    assert h.edges == [1.0, 2.0, 3.0, 4.0]
+    assert h.picture.width == WIDTH && h.picture.height == HEIGHT
     assert histogram(data: [], bins: 3, title: "h").is_err()
     assert histogram(data: [1.0], bins: 0, title: "h").is_err()
     assert histogram(data: [5.0, 5.0], bins: 2, title: "h").must().counts == [0, 2]
 
-test "scatter: the fitted line of points on a line, a single point with none"
+test "scatter: the fitted line of points on a line under the chart, a single point with none"
     s = scatter(xs: [1.0, 2.0, 3.0], ys: [3.0, 5.0, 7.0], title: "s").must()
     assert s.fit.must().slope == 2.0
-    assert scatter(xs: [1.0], ys: [2.0], title: "s").must().fit.is_err()
+    assert s.picture.height == HEIGHT + caption.HEIGHT
+    lone = scatter(xs: [1.0], ys: [2.0], title: "s").must()
+    assert lone.fit.is_err()
+    assert lone.picture.height == HEIGHT
     assert scatter(xs: [1.0, 2.0], ys: [1.0], title: "s").is_err()

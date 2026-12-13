@@ -6,10 +6,13 @@ dns: ready
 catalog: ready
 inventory: ready
 reviews: ready
+files-a: ready
+files-b: ready
 == upstreams registered in DNS by RFC 2136 updates
 _http._tcp.catalog.shop.internal: catalog-0 (priority 10, a port where nothing listens), catalog-1 (priority 20)
 _grpc._tcp.inventory.shop.internal: inventory-1
 _http._tcp.reviews.shop.internal: reviews-a and reviews-b (weights 50 and 50)
+_http._tcp.files.shop.internal: files-a and files-b (weights 2 and 1)
 == over TLS, HTTP/1.1
 ALPN chose http/1.1
 GET api.shop.test/catalog/items -> 200, x-gateway-route catalog, x-cache miss, x-gateway-upstream catalog-1.shop.internal, x-gateway-attempts 2, x-ratelimit-remaining 19, 3 items
@@ -19,6 +22,14 @@ GET api.shop.test/catalog/items/A-100 -> 200, x-gateway-route catalog, x-cache m
 GET api.shop.test/catalog/items/A-100 (If-None-Match) -> 304, x-gateway-route catalog, x-cache hit, age 0, x-ratelimit-remaining 16
 GET api.shop.test/stock/A-100 -> 200, x-gateway-route stock, x-gateway-upstream inventory-1.shop.internal, {"sku":"A-100","count":12,"warehouse":"north"}
 GET api.shop.test/nowhere -> 404, no route takes api.shop.test/nowhere
+== over TLS, the pass route: the connection handed whole to web/proxy
+ALPN chose http/1.1
+PUT files.shop.test/uploads/stock.csv (3 chunks) -> 201, x-instance files-a, it took 28 bytes, chunked
+  the upstream saw: for=127.0.0.1;host=files.shop.test;proto=https, via 1.1 gateway
+GET files.shop.test/downloads/prices.csv -> 200, x-instance files-b, transfer-encoding chunked, 4 lines
+WebSocket files.shop.test/live -> switched, x-instance files-a
+  sent "stock.csv uploaded", heard "files-a heard: stock.csv uploaded"
+  closed by the client with 1000, and the gateway ended the connection
 == over TLS, HTTP/2
 ALPN chose h2
 GET api.shop.test/catalog/items/B-200 -> 200, x-gateway-route catalog, x-cache miss, x-gateway-upstream catalog-1.shop.internal, x-gateway-attempts 1, x-ratelimit-remaining 15, Notebook
@@ -42,7 +53,7 @@ GET admin.shop.test/metrics -> 200, x-gateway-route metrics
   gateway_cache_lookups_total{result="miss",route="catalog"} 3
   gateway_cache_lookups_total{result="not_modified",route="catalog"} 1
   gateway_connections_total{protocol="h2"} 1
-  gateway_connections_total{protocol="http/1.1"} 1
+  gateway_connections_total{protocol="http/1.1"} 2
   gateway_graphql_operations_total{result="executed"} 1
   gateway_graphql_operations_total{result="invalid"} 1
   gateway_grpc_calls_total{method="/shop.inventory.v1.Inventory/DeleteStock",status="UNIMPLEMENTED"} 1
@@ -51,6 +62,8 @@ GET admin.shop.test/metrics -> 200, x-gateway-route metrics
   gateway_grpc_messages_total{method="/shop.inventory.v1.Inventory/DeleteStock"} 0
   gateway_grpc_messages_total{method="/shop.inventory.v1.Inventory/GetStock"} 1
   gateway_grpc_messages_total{method="/shop.inventory.v1.Inventory/WatchMovements"} 3
+  gateway_passed_requests_total{result="relayed",route="files"} 2
+  gateway_passed_requests_total{result="switched",route="files"} 1
   gateway_rate_limited_total{route="orders"} 1
   gateway_requests_total{code="200",route="catalog"} 4
   gateway_requests_total{code="200",route="graphql"} 2
@@ -79,8 +92,10 @@ GET admin.shop.test/metrics -> 200, x-gateway-route metrics
   gateway_upstream_attempts_total{outcome="refused",upstream="catalog"} 1
   gateway_upstream_attempts_total{outcome="skipped",upstream="catalog"} 4
 == what each service served
-gateway: connections 2, requests 16, handshakes failed 0
-dns: queries answered 3, updates answered 3
+gateway: connections 3, requests 19, handshakes failed 0
+dns: queries answered 4, updates answered 4
 catalog: requests answered 5, orders taken 2
 inventory: calls answered 4
 reviews: requests answered 1
+files-a: requests answered 2, bytes uploaded 28, websocket messages 1
+files-b: requests answered 1, bytes uploaded 0, websocket messages 0

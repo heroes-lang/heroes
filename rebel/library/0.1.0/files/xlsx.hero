@@ -1738,21 +1738,26 @@ test "parse_cell_name, format_column_name, parse_area and format_value: the firs
     assert format_value(.date(v: time.DateTime(year: 1900, month: 1, day: 1, hour: 0, minute: 0, second: 1, nanosecond: 5000000))) == "1900-01-01T00:00:01.005"
     assert format_value(.number(v: -0.5)) == "-0.5" && format_value(.empty) == "" && format_value(.boolean(v: false)) == "FALSE"
 
+# The workbook is built before the folder is made, and what the disk answers
+# is asserted once the folder is removed (task 3128), so a failing assert
+# leaves nothing in the system's folder.
 test "save and load: a workbook on the disk, and a path that is not there"
-    dir = fs.make_temp_dir(dir: "", pattern: "rebel-xlsx-*").must()
-    file = dir + "/book.xlsx"
     wb @= new_workbook()
     s @= new_sheet("S")
     add_row(@s, values: [.text(v: "a")]).must()
     add_sheet(@wb, s).must()
-    save(wb, path: file).must()
-    assert value_at(load(file).must().sheets[0], row: 0, column: 0) == .text(v: "a")
+    dir = fs.make_temp_dir(dir: "", pattern: "rebel-xlsx-*").must()
+    file = dir + "/book.xlsx"
+    saved = save(wb, path: file)
+    loaded = load(file)
+    absent = load(dir + "/absent.xlsx")
+    fs.remove_all(dir).must()
+    saved.must()
+    assert value_at(loaded.must().sheets[0], row: 0, column: 0) == .text(v: "a")
 
-    match load(dir + "/absent.xlsx")
+    match absent
         .ok _  => assert false
         .err e => assert e.code == "file_not_found"
-
-    fs.remove_all(dir).must()
 
 test "decode and encode: openpyxl's links, read, written and read back, and links refused"
     wb = decode(samples.of(samples.PY_LINKS), options: default_read_options()).must()
@@ -1831,9 +1836,11 @@ test "save: a workbook of one cell"
     set_value(@s, row: 0, column: 0, value: .number(v: 42.0)).must()
     add_sheet(@wb, s).must()
     dir = fs.make_temp_dir(dir: "", pattern: "rebel-xlsx-*").must()
-    save(wb, path: dir + "/one.xlsx").must()
-    assert value_at(load(dir + "/one.xlsx").must().sheets[0], row: 0, column: 0) == .number(v: 42.0)
+    saved = save(wb, path: dir + "/one.xlsx")
+    loaded = load(dir + "/one.xlsx")
     fs.remove_all(dir).must()
+    saved.must()
+    assert value_at(loaded.must().sheets[0], row: 0, column: 0) == .number(v: 42.0)
 
 # A workbook written to a stream the program opened.
 test "write: a workbook to a stream"

@@ -1,0 +1,128 @@
+# The MemorySanitizer leg's two live controls (task 3171; the leg is
+# `tests/harness/msan.hero`), run on every run before any case, at `-O0` and at
+# `-O2`, built and judged by the cases' own route (`msan_case.hero`), so a
+# green corpus is never a leg that sees nothing:
+#
+# - **the instrument fires**: a header's C builds a record by its two members,
+#   its seven bytes of padding written by nobody, and reads it whole. It must
+#   be reported, and not as the ABI's; a run where it is not is the leg
+#   blind, and fails it. Measurement 046 § 1's control, reported on Linux
+#   arm64 and x86-64; this one read at both levels in Linux arm64 on
+#   2026-12-11 (`'local'`, `'local.i'` at `-O2`, in `gap_local_padding`).
+# - **shape 4 is told apart**: the same record handed to a header's C by
+#   value and read whole there. Where it is reported (Linux x86-64 at `-O0`,
+#   measurement 046 § 2) every block must be told apart as the ABI's; where
+#   it reads clean (arm64, and `-O2`) the line says so. A block not told apart
+#   fails the leg, since then every such case would be red for the ABI.
+
+use msan_case
+use msan_report
+use shell
+
+# The header both controls bind.
+constant GAP_H: str
+    "#include <stdint.h>\ntypedef struct Gap { uint8_t c; int64_t n; } Gap;\n/* Branches on every byte it is handed. */\n__attribute__((noinline)) static int64_t gap_all_bytes(const unsigned char *p, int64_t size) {\n    int64_t set = 0;\n    for (int64_t i = 0; i < size; i++) {\n        if (p[i] != 0) set++;\n    }\n    return set;\n}\n/* Shape 4: the record handed by value, the callee's own copy read whole. */\nstatic inline int64_t peek_gap_value(Gap g) { return gap_all_bytes((const unsigned char *)&g, (int64_t)sizeof g); }\n/* A local built by its two members, its padding never written, read whole. */\nstatic inline int64_t gap_local_padding(void) {\n    Gap local;\n    local.c = 1;\n    local.n = 2;\n    return gap_all_bytes((const unsigned char *)&local, (int64_t)sizeof local);\n}\n"
+
+constant LOCAL_HERO: str
+    "extern \"gap.h\"\n    function gap_local_padding() -> i64\n\nfunction main()\n    print(gap_local_padding())\n"
+
+constant VALUE_HERO: str
+    "extern \"gap.h\"\n    record Gap\n        c: u8\n        n: i64\n    function peek_gap_value(g: Gap) -> i64\n\nfunction main()\n    g = Gap(c: 1, n: 2)\n    print(peek_gap_value(g: g))\n"
+
+# What the controls found: the failures, and a line for each reading.
+record Controlled
+    failures: [str]
+    said: [str]
+
+# Both controls at both levels, in a folder of the run's scratch.
+function controls(s: msan_case.Setting) -> Controlled
+    failures: [str] @= []
+    said: [str] @= []
+    dir = shell.whole_path(s.scratch + "/controls")
+    _ = shell.remove_tree(dir).is_err()
+    made = shell.mkdir_all(dir)
+
+    if made.is_err()
+        return Controlled(failures: ["cannot make " + dir], said: said)
+
+    for file in [["gap.h", GAP_H], ["local.hero", LOCAL_HERO], ["value.hero", VALUE_HERO]]
+        wrote = write_file(path: dir + "/" + file[0], text: file[1])
+
+        if wrote.is_err()
+            return Controlled(failures: ["cannot write " + dir + "/" + file[0]], said: said)
+
+    for name in ["local", "value"]
+        c = dir + "/" + name + ".c"
+        emitted = shell.run(
+            scratch: s.scratch,
+            program: s.compiler,
+            words: [s.compiler, "build", dir + "/" + name + ".hero", "--emit-c", "-o", c]
+        )
+
+        if emitted.is_err()
+            failures @ failures.push("the control `" + name + "` was not emitted: " + shell.refusal(emitted))
+            continue
+
+        if emitted.must().code != 0
+            failures @ failures.push(
+                "the control `" + name + "` was not emitted, exit " + emitted.must().code.to_str() + ":\n" + emitted.must().err
+            )
+            continue
+
+        for level in ["-O0", "-O2"]
+            binary = dir + "/" + name + level
+            built = msan_case.build(s: s, level: level, dir: dir, c: c, binary: binary)
+
+            match built
+                .ok _ => _ = 0
+                .err e =>
+                    failures @ failures.push("the control `" + name + "` was not built at " + level + ": " + e.msg)
+                    continue
+
+            ran = shell.run_bounded(
+                scratch: s.scratch,
+                program: binary,
+                words: [binary],
+                seconds: msan_case.RUN_SECONDS,
+                bytes: msan_case.RUN_BYTES,
+                stdin_path: ""
+            )
+
+            if ran.is_err()
+                failures @ failures.push(
+                    "the control `" + name + "` did not run at " + level + ": " + shell.refusal(ran)
+                )
+                continue
+            abi: [msan_report.Told] @= []
+            unwritten: [msan_report.Told] @= []
+
+            for t in msan_case.distinct(msan_report.told(ran.must().err))
+                if msan_case.abi_padding(s: s, t: t, level: level, dir: dir, c: c)
+                    abi @ abi.push(t)
+                else
+                    unwritten @ unwritten.push(t)
+
+            if name == "local"
+                if unwritten.len() == 0
+                    failures @ failures.push(
+                        "MemorySanitizer is blind on this leg at " + level + ": a header's local whose padding nothing wrote, read whole, was not reported as bytes nothing wrote (" + abi.len().to_str() + " blocks told as the ABI's)"
+                    )
+                else
+                    said @ said.push(
+                        "the instrument fires at " + level + ": " + unwritten[0].kind + ", " + unwritten[0].origin
+                    )
+            else if unwritten.len() > 0
+                failures @ failures.push(
+                    "a record handed by value and read whole was reported at " + level + " and not told apart as the ABI's (measurement 046's shape 4):\n" + msan_report.said(unwritten[0])
+                )
+            else if abi.len() == 0
+                said @ said.push(
+                    "a record handed by value reads clean at " + level + ": this machine's ABI leaves the callee's copy no unwritten byte"
+                )
+            else
+                said @ said.push(
+                    "measurement 046's shape 4 is told apart at " + level + ": `" + msan_report.allocated(abi[0].origin) + "` of `" + msan_report.frame_function(abi[0].made_in) + "`"
+                )
+
+    _ = shell.remove_tree(dir).is_err()
+    return Controlled(failures: failures, said: said)

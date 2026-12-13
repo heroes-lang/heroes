@@ -1,0 +1,10 @@
+# fixedbugs, defect 3244, 2026-12-11: an abort in the package `inner`'s
+# function `deep.pick_one`, called by the package `relay`'s `relay.into_inner`.
+# Both modules are led by `1` in C, `h_1innerdeep_pick_one` and
+# `h_1relayrelay_into_inner`, which every speller of a C name took for a
+# callback thunk's marker, `0` alone: the walk told `pick.one` beneath the
+# place and `into.inner` above it, two functions that exist nowhere.
+use <relay>/relay
+
+function main()
+    print(relay.into_inner(at: 9))

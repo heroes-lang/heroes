@@ -1,7 +1,7 @@
 # `sort` on a TYPE PARAMETER is refused inside the generic's own body, and this
 # file is what pins it to a program. The rule is panel 084 R1's, ratified
 # 2026-08-16; until 2026-09-16 its only witness was a unit test in
-# `selfhost/check/ordering.hero`, which asserts `is_refusable` on a `.generic`
+# `compiler/check/ordering.hero`, which asserts `is_refusable` on a `.generic`
 # type id — a fact about a table entry, not about anything anybody would write.
 #
 # WHAT IT CLOSED, measured 2026-09-16 against a compiler built from the seed:

@@ -1,0 +1,26 @@
+extern "keys.h"
+    constant KEY_B: i64
+    constant KEY_ESCAPE: i64
+    constant KEY_REPEAT_DELAY: f64
+    constant KEY_MAX_HELD: i64
+    record Colour
+        r: u8
+        g: u8
+        b: u8
+        a: u8
+    constant KEY_HIGHLIGHT: Colour
+
+function b() -> i64
+    return KEY_B
+
+function escape() -> i64
+    return KEY_ESCAPE
+
+function delay() -> f64
+    return KEY_REPEAT_DELAY
+
+function most_held() -> i64
+    return KEY_MAX_HELD
+
+function highlight_green() -> u8
+    return KEY_HIGHLIGHT.g

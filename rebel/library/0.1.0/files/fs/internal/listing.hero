@@ -87,46 +87,61 @@ function listed(dir: str, asked: str) -> [Found]?
 test "listed: an empty folder, entries of each kind sorted by bytes, names of more than one byte, and a listing past the first room"
     dir = fixture.folder("listed")
     nothing: [Found] = []
-    assert listed(dir: dir, asked: "a").must() == nothing
-    assert !write_file(path: dir + "/b", text: "x").is_err()
-    assert !write_file(path: dir + "/caffè", text: "x").is_err()
-    assert !write_file(path: dir + "/.hidden", text: "x").is_err()
-    assert !write_file(path: dir + "/Z", text: "x").is_err()
-    assert hero_disk.make_folder(dir + "/a", permission: 0o755) == 0
-    got = listed(dir: dir, asked: "a").must()
+    of_empty = listed(dir: dir, asked: "a")
+    wrote_b = write_file(path: dir + "/b", text: "x")
+    wrote_caffe = write_file(path: dir + "/caffè", text: "x")
+    wrote_hidden = write_file(path: dir + "/.hidden", text: "x")
+    wrote_z = write_file(path: dir + "/Z", text: "x")
+    made_a = hero_disk.make_folder(dir + "/a", permission: 0o755)
+    got = listed(dir: dir, asked: "a")
+    long = repeat("n", 200)
+    wrote_many: bool @= true
+
+    for i in range(from: 0, to: 40)
+        wrote_many @ !write_file(path: f"{dir}/a/{long}{i}", text: "").is_err() && wrote_many
+
+    many = listed(dir: dir + "/a", asked: "a")
+    assert fixture.cleared(dir)
+    assert of_empty.must() == nothing
+    assert !wrote_b.is_err()
+    assert !wrote_caffe.is_err()
+    assert !wrote_hidden.is_err()
+    assert !wrote_z.is_err()
+    assert made_a == 0
+    found = got.must()
     names: [str] @= []
 
-    for f in got
+    for f in found
         names @ names.push(f.name)
 
     assert names == [".hidden", "Z", "a", "b", "caffè"]
-    assert got[2].kind == facts.DIRECTORY && got[3].kind == facts.FILE
-    long = repeat("n", 200)
-
-    for i in range(from: 0, to: 40)
-        assert !write_file(path: f"{dir}/a/{long}{i}", text: "").is_err()
-
-    many = listed(dir: dir + "/a", asked: "a").must()
-    assert many.len() == 40
-    assert many[0].name == long + "0" && many[39].name == long + "9"
-    assert fixture.cleared(dir)
+    assert found[2].kind == facts.DIRECTORY && found[3].kind == facts.FILE
+    assert wrote_many
+    past_room = many.must()
+    assert past_room.len() == 40
+    assert past_room[0].name == long + "0" && past_room[39].name == long + "9"
 
 test "listed: a link listed as a link, never followed, and a folder not there or no folder"
     dir = fixture.folder("listlink")
-    assert hero_disk.make_folder(dir + "/d", permission: 0o755) == 0
+    made_d = hero_disk.make_folder(dir + "/d", permission: 0o755)
+    has_link = fixture.linked(target: "d", name: dir + "/l")
+    got = listed(dir: dir, asked: "a")
+    not_there = listed(dir: dir + "/none", asked: "reading the folder")
+    wrote = write_file(path: dir + "/f", text: "x")
+    no_folder = listed(dir: dir + "/f", asked: "a")
+    assert fixture.cleared(dir)
+    assert made_d == 0
 
-    if fixture.linked(target: "d", name: dir + "/l")
-        got = listed(dir: dir, asked: "a").must()
-        assert got.len() == 2 && got[1].name == "l" && got[1].kind == facts.LINK
+    if has_link
+        found = got.must()
+        assert found.len() == 2 && found[1].name == "l" && found[1].kind == facts.LINK
 
-    match listed(dir: dir + "/none", asked: "reading the folder")
+    match not_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "reading the folder: nothing is there, or a link on the path names nothing"
 
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    assert !wrote.is_err()
 
-    match listed(dir: dir + "/f", asked: "a")
+    match no_folder
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_A_DIRECTORY
-
-    assert fixture.cleared(dir)

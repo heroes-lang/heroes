@@ -10,7 +10,7 @@
 # module's header list is asked before any unit compiles which of the
 # layer's functions it declares itself, and a binding whose macro or body
 # reaches one is told, with both declarations' types where they differ
-# (`selfhost/cli/layer_declared.hero`).
+# (`compiler/cli/layer_declared.hero`).
 extern "hero_time.h" layer
     function hero_time_wall_ns() -> i64
 

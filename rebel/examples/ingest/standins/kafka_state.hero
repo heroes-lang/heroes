@@ -193,14 +193,14 @@ function forget(@b: Broker, peer: i64)
     b.logins @ kept
 
 test "new, partitions_of, log_at: a log per partition, a topic it has not"
-    v = scram_server.verifier_of("p", salt: [1], iterations: 1).must()
+    v = scram_server.verifier_of("p", salt: [1], iterations: 1, preparation: .as_written).must()
     b = new(9092, topics: [Topic(name: "a", partitions: 2), Topic(name: "b", partitions: 1)], user: "", verifier: v)
     assert b.logs.len() == 3 && partitions_of(b, topic: "a") == 2 && partitions_of(b, topic: "z") == -1
     assert log_at(b, topic: "b", partition: 0) == 2 && log_at(b, topic: "b", partition: 1) == -1
     assert is_logged_in(b, peer: 1)
 
 test "group_at, login_at, forget: made once, found again, and forgotten"
-    v = scram_server.verifier_of("p", salt: [1], iterations: 1).must()
+    v = scram_server.verifier_of("p", salt: [1], iterations: 1, preparation: .as_written).must()
     b @= new(9092, topics: [], user: "u", verifier: v)
     assert group_at(@b, group_id: "g") == 0 && group_at(@b, group_id: "g") == 0 && b.groups.len() == 1
     at = login_at(@b, peer: 4)

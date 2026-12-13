@@ -2,7 +2,7 @@
    pointer to bytes it only reads, each returning the first byte. Every one
    must take a `cstr`, however the program lends it. The `const unsigned
    char *` family is held by the pointee check's own test in
-   `selfhost/cli/pointee.hero`, since clang warns on it today. */
+   `compiler/cli/pointee.hero`, since clang warns on it today. */
 #include <stdint.h>
 
 typedef const char *hero_text;

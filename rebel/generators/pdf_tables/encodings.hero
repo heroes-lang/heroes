@@ -130,7 +130,14 @@ function read_encodings(cp1252: str, roman: str, helvetica: afm.Font lent, symbo
                 .err _    => _ = 0
 
     return ok(
-        Encodings(standard: built_in(helvetica, points: points)?, win_ansi: read_mapping(cp1252)?, mac_roman: mac, symbol: built_in(symbol, points: points)?, dingbats: built_in(dingbats, points: points)?, symbol_extra: extra)
+        Encodings(
+            standard: built_in(helvetica, points: points)?,
+            win_ansi: read_mapping(cp1252)?,
+            mac_roman: mac,
+            symbol: built_in(symbol, points: points)?,
+            dingbats: built_in(dingbats, points: points)?,
+            symbol_extra: extra
+        )
     )
 
 # A function of `match` arms, each key padded to the longest, `_` last.
@@ -228,11 +235,15 @@ function arms_of(pairs: [i64] lent, hex_codes: bool) -> Arms
 
 # The whole text of `encodings.hero`.
 #
+# - `encodings`: the five encodings.
+# - `notice`: its sources' notices, as `notices.encodings_notice` answers
+#   them, carried after the paragraph saying what made the module.
+#
 # Fails `invalid` where WinAnsiEncoding is not Latin-1 at 0x20 to 0x7E and
 # 0xA0 to 0xFF, which `win_ansi_code_of` answers without a table, and as
 # writing the table fails.
-function module_text(encodings: Encodings lent) -> str?
-    head = [
+function module_text(encodings: Encodings lent, notice: [str]) -> str?
+    head: [str] @= [
         "# The single-byte encodings of PDF as code points, 256 to a table, 0 for a"
         "# code an encoding leaves undefined: StandardEncoding from Helvetica's AFM"
         "# file, WinAnsiEncoding as Windows code page 1252 (PDF 32000-1:2008 Annex"
@@ -253,6 +264,10 @@ function module_text(encodings: Encodings lent) -> str?
         "# lists, each held to its SHA-256, and wrote this module whole; its `check`"
         "# command says whether this module is still what it writes."
     ]
+
+    for line in notice
+        head @ head.push(line)
+
     win = encodings.win_ansi
     windows: [i64] @= []
     code @= 0
@@ -270,15 +285,72 @@ function module_text(encodings: Encodings lent) -> str?
     dingbat_arms = arms_of(inverse(encoding: encodings.dingbats, extra: [])?, hex_codes: false)
     parts = [
         head.join("\n")
-        tablekit.numbers_constant(comment: ["# StandardEncoding: the code point of each code, 0 where none."], name: "STANDARD", items: encodings.standard)
-        tablekit.numbers_constant(comment: ["# WinAnsiEncoding: the code point of each code, 0 where none."], name: "WIN_ANSI", items: win)
-        tablekit.numbers_constant(comment: ["# MacRomanEncoding: the code point of each code, 0 where none."], name: "MAC_ROMAN", items: encodings.mac_roman)
-        tablekit.numbers_constant(comment: ["# Symbol's built-in encoding: the code point of each code, 0 where none."], name: "SYMBOL", items: encodings.symbol)
-        tablekit.numbers_constant(comment: ["# ZapfDingbats' built-in encoding: the code point of each code, 0 where none."], name: "DINGBATS", items: encodings.dingbats)
-        match_function(head: ["# The WinAnsiEncoding code of the character `point`, or -1 where it has", "# none: Latin-1's own code from U+0020 to U+007E and U+00A0 to U+00FF, and the", f"# {win_arms.labels.len()} characters Windows put in 0x80 to 0x9F.", "function win_ansi_code_of(point: i64) -> i64"], before: ["    if point >= 0x20 && point <= 0x7e || point >= 0xa0 && point <= 0xff", "        return point", ""], labels: win_arms.labels, values: win_arms.values, otherwise: "-1")
-        match_function(head: ["# The code of the character `point` in Symbol' built-in encoding, or -1", "# where the font has no glyph for it.", "function symbol_code_of(point: i64) -> i64"], before: [], labels: symbol_arms.labels, values: symbol_arms.values, otherwise: "-1")
-        match_function(head: ["# The code of the character `point` in ZapfDingbats' built-in encoding, or -1", "# where the font has no glyph for it.", "function dingbats_code_of(point: i64) -> i64"], before: [], labels: dingbat_arms.labels, values: dingbat_arms.values, otherwise: "-1")
-        ["test \"the encodings: a few codes of each, read from the generator's sources\"", "    assert STANDARD[0x41] == 0x41 && STANDARD[0x27] == 0x2019 && STANDARD[0xa4] == 0x2044", "    assert WIN_ANSI[0x80] == 0x20ac && WIN_ANSI[0x81] == 0 && WIN_ANSI[0x92] == 0x2019", "    assert MAC_ROMAN[0x80] == 0xc4 && MAC_ROMAN[0xdb] == 0xa4", "    assert SYMBOL[0x61] == 0x3b1 && DINGBATS[0x21] == 0x2701", "    assert win_ansi_code_of(0x20ac) == 0x80 && win_ansi_code_of(0x100) == -1 && win_ansi_code_of(0xe9) == 0xe9", "    assert dingbats_code_of(0x20) == 0x20 && DINGBATS[0x20] == 0x20", "    assert symbol_code_of(0x3c0) == 0x70 && dingbats_code_of(0x2701) == 0x21 && symbol_code_of(0x391) == 0x41 && symbol_code_of(0x41) == -1"].join("\n")
+        tablekit.numbers_constant(
+            comment: ["# StandardEncoding: the code point of each code, 0 where none."],
+            name: "STANDARD",
+            items: encodings.standard
+        )
+        tablekit.numbers_constant(
+            comment: ["# WinAnsiEncoding: the code point of each code, 0 where none."],
+            name: "WIN_ANSI",
+            items: win
+        )
+        tablekit.numbers_constant(
+            comment: ["# MacRomanEncoding: the code point of each code, 0 where none."],
+            name: "MAC_ROMAN",
+            items: encodings.mac_roman
+        )
+        tablekit.numbers_constant(
+            comment: ["# Symbol's built-in encoding: the code point of each code, 0 where none."],
+            name: "SYMBOL",
+            items: encodings.symbol
+        )
+        tablekit.numbers_constant(
+            comment: ["# ZapfDingbats' built-in encoding: the code point of each code, 0 where none."],
+            name: "DINGBATS",
+            items: encodings.dingbats
+        )
+        match_function(
+            head: [
+                "# The WinAnsiEncoding code of the character `point`, or -1 where it has"
+                "# none: Latin-1's own code from U+0020 to U+007E and U+00A0 to U+00FF, and the"
+                f"# {win_arms.labels.len()} characters Windows put in 0x80 to 0x9F."
+                "function win_ansi_code_of(point: i64) -> i64"
+            ],
+            before: [
+                "    if point >= 0x20 && point <= 0x7e || point >= 0xa0 && point <= 0xff"
+                "        return point"
+                ""
+            ],
+            labels: win_arms.labels,
+            values: win_arms.values,
+            otherwise: "-1"
+        )
+        match_function(
+            head: [
+                "# The code of the character `point` in Symbol' built-in encoding, or -1"
+                "# where the font has no glyph for it."
+                "function symbol_code_of(point: i64) -> i64"
+            ],
+            before: [],
+            labels: symbol_arms.labels,
+            values: symbol_arms.values,
+            otherwise: "-1"
+        )
+        match_function(
+            head: [
+                "# The code of the character `point` in ZapfDingbats' built-in encoding, or -1"
+                "# where the font has no glyph for it."
+                "function dingbats_code_of(point: i64) -> i64"
+            ],
+            before: [],
+            labels: dingbat_arms.labels,
+            values: dingbat_arms.values,
+            otherwise: "-1"
+        )
+        ["test \"the encodings: a few codes of each, read from the generator's sources\"", "    assert STANDARD[0x41] == 0x41 && STANDARD[0x27] == 0x2019 && STANDARD[0xa4] == 0x2044", "    assert WIN_ANSI[0x80] == 0x20ac && WIN_ANSI[0x81] == 0 && WIN_ANSI[0x92] == 0x2019", "    assert MAC_ROMAN[0x80] == 0xc4 && MAC_ROMAN[0xdb] == 0xa4", "    assert SYMBOL[0x61] == 0x3b1 && DINGBATS[0x21] == 0x2701", "    assert win_ansi_code_of(0x20ac) == 0x80 && win_ansi_code_of(0x100) == -1 && win_ansi_code_of(0xe9) == 0xe9", "    assert dingbats_code_of(0x20) == 0x20 && DINGBATS[0x20] == 0x20", "    assert symbol_code_of(0x3c0) == 0x70 && dingbats_code_of(0x2701) == 0x21 && symbol_code_of(0x391) == 0x41 && symbol_code_of(0x41) == -1"].join(
+            "\n"
+        )
     ]
     return ok(parts.join("\n\n") + "\n")
 

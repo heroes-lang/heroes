@@ -2,6 +2,8 @@
 smtp: ready
 == the books
 company: Tessera Editions S.r.l., Ravenna, IT; EUR; logo 96 by 96 pixels
+font: Noto Sans Regular, face 1 of 1 in noto-sans.ttf, 195 characters, for the texts the standard fonts cannot show
+print, as a job would ask it: printer=Accounts; copies=2; media=; orientation-requested=3; sides=two-sided-long-edge; print-color-mode=auto; multiple-document-handling=separate-documents-collated-copies; page-ranges=
 customers.csv: 3 written, 1 refused
   line 5: a country is its ISO 3166 code of two letters, and "AUT" is not
 items.csv: 5 written, 1 refused
@@ -43,8 +45,9 @@ INV-2026-0001 to ROSSI (it-IT, domestic), 2 marzo 2026: 798,54 €, due 1 april
     | Inquadra per pagare
     | Tessera Editions S.r.l. · Partita IVA IT02468135790 · billing@tessera.example
 INV-2026-0002 to DUBOIS (fr-FR, oss), 5 mars 2026: 1 399,52 €, due 20 mars 2026
-  pdf: 1 page, its text e53114559ea8; xlsx: 19 rows, its cells 2c3d25da69be
+  pdf: 1 page, its text 59c41433fbbb; xlsx: 19 rows, its cells 7b5b2bdf6f8b
   payment code: version 5, BCD|002|1|SCT||Tessera Editions S.r.l.|IT60X0542811101000000123456|EUR1399.52||RF86INV20260002
+  its page shows "Zofia Łęcka-Dubois", read back
 INV-2026-0003 to HARBOR (en-US, export), March 9, 2026: $2,935.80, due April 23, 2026
   pdf: 1 page, its text 58264fb83961; xlsx: 19 rows, its cells 320b8a825745
   no payment code: a SEPA credit transfer is in euro, and this invoice is in USD
@@ -64,8 +67,8 @@ accounts-2026.csv: 6 rows, read back:
   date,number,kind,credits,customer,name,country,vat_id,regime,currency,exchange_rate,rate,net,tax,company_currency,company_net,company_tax
   2026-03-02,INV-2026-0001,invoice,,ROSSI,Studio Rossi Architetti,IT,IT12345670017,domestic,EUR,1,4,119.70,4.79,EUR,119.70,4.79
   2026-03-02,INV-2026-0001,invoice,,ROSSI,Studio Rossi Architetti,IT,IT12345670017,domestic,EUR,1,22,552.50,121.55,EUR,552.50,121.55
-  2026-03-05,INV-2026-0002,invoice,,DUBOIS,Claire Dubois,FR,,oss,EUR,1,5.5,18.50,1.02,EUR,18.50,1.02
-  2026-03-05,INV-2026-0002,invoice,,DUBOIS,Claire Dubois,FR,,oss,EUR,1,20,1150.00,230.00,EUR,1150.00,230.00
+  2026-03-05,INV-2026-0002,invoice,,DUBOIS,Zofia Łęcka-Dubois,FR,,oss,EUR,1,5.5,18.50,1.02,EUR,18.50,1.02
+  2026-03-05,INV-2026-0002,invoice,,DUBOIS,Zofia Łęcka-Dubois,FR,,oss,EUR,1,20,1150.00,230.00,EUR,1150.00,230.00
   2026-03-09,INV-2026-0003,invoice,,HARBOR,"Harbor Books, LLC",US,,export,USD,1.085,0,2935.80,0.00,EUR,2705.81,0.00
   2026-03-12,CN-2026-0001,credit-note,INV-2026-0001,ROSSI,Studio Rossi Architetti,IT,IT12345670017,domestic,EUR,1,4,-39.90,-1.60,EUR,-39.90,-1.60
 == totals per tax rate, 2026, in EUR
@@ -88,5 +91,22 @@ archives/2026.tar.gz: 10 members, every one as its manifest says
   2026/CN-2026-0001.xlsx
   2026/accounts-2026.csv
   2026/MANIFEST.sha256
+== the customers as vCards
+customers.vcf: 3 cards of vCard 4.0, read back:
+  DUBOIS: Zofia Łęcka-Dubois, zofia.dubois@courriel.example, fr-FR, EUR in 15 days
+  HARBOR: Harbor Books, LLC, ap@harborbooks.example, en-US, USD in 45 days
+  ROSSI: Studio Rossi Architetti, amministrazione@studiorossi.example, it-IT, EUR in 30 days
+customers.vcf, imported again: 3 written, 0 refused
+address-book.vcf: 1 written, 1 refused
+  card 2 (Ana Costa): no X-INVOICE-KEY, the key the books name the customer by
+the books now keep 4 customers
+== the payments due on the invoices of 2026, as iCalendar
+due-2026.ics: 3 events, "Tessera Editions S.r.l.: payments due", read back and placed:
+  2026-03-20  INV-2026-0002 due: 1399.52 EUR from Zofia Łęcka-Dubois
+    INV-2026-0002@tessera.example
+  2026-04-01  INV-2026-0001 due: 757.04 EUR from Studio Rossi Architetti
+    INV-2026-0001@tessera.example
+  2026-04-23  INV-2026-0003 due: 2935.80 USD from Harbor Books, LLC
+    INV-2026-0003@tessera.example
 == the mail server, stopped
 smtp stand-in: 5 connections, 4 messages taken, 0 refused, 1 login refused

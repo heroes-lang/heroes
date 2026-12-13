@@ -1,0 +1,13 @@
+# Task 3004's callback loop (`wcost.h`): ten callbacks first, uncounted, so
+# the thread's first callback, which maps its runtime stack, stands in
+# neither pair; then pair 1, 100 callbacks, and pair 2, 200.
+extern "wcost.h"
+    function w_loop(cb: (function(i64) -> i64), n: i64) -> i64
+
+function step(n: i64) -> i64
+    return n % 3
+
+function main()
+    print("warm ", w_loop(cb: step, n: 10))
+    print("pair 1 ", w_loop(cb: step, n: 100))
+    print("pair 2 ", w_loop(cb: step, n: 200))

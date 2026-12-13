@@ -1,0 +1,27 @@
+# The package `slots` of defect 3250's case, read from the folder beside the
+# case by a `path` entry rather than placed in `heroes.packages/`.
+extern "slot.h"
+    record Slot tag Slot
+    function slot_open(n: i64) -> Slot acquires slot_close
+    function slot_close(s: Slot consumes)
+    function slot_value(s: Slot) -> i64
+
+function open(n: i64) -> Slot
+    return slot_open(n: n)
+
+function value(s: Slot) -> i64
+    return slot_value(s: s)
+
+function close(@s: Slot)
+    end_if(@s, really: true)
+
+function read_via(s: Slot) -> i64
+    return value(s: s)
+
+# Ends `s` only where `really` holds, so no path of `close` is sure to end it
+# and its signature carries no `consumes`: the read after the call is the
+# run's to stop (panel 271's R1 refuses a helper that ends its `@` parameter
+# on every path unmarked, and a read after a marked one).
+function end_if(@s: Slot, really: bool)
+    if really
+        slot_close(s)

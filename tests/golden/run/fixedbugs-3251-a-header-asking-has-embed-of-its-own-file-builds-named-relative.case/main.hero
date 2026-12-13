@@ -1,0 +1,15 @@
+# fixedbugs, defect 3251, lane r-3251, 2026-12-11.
+#
+# The twin of the case named whole: the same `own.h` asking
+# `__has_embed("data.bin")` of the file beside it, the program named by the
+# path the `run` form gives every case, relative to the repository's root.
+# Built so, it printed 2 before the repair as well, since no folder the build
+# names held the whole path clang writes for an embed's target, and nothing
+# judged the file; since the repair the file is judged where the filesystem
+# places it, and a quoted question of its header's own file is its own, so
+# both spellings build.
+extern "own.h"
+    constant OWN_FOUND: i64
+
+function main()
+    print(OWN_FOUND)

@@ -232,7 +232,7 @@ double h_1pkpk_half(void);
 
 #line 11 "tests/golden/run/fixedbugs-2458-a-fetched-packages-float-bound-through-a-function-of-its-header-reads.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1pkpk_half(); hero_print_f64(t1); hero_print_end(); return;
+    { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 12, 11}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; t1 = h_1pkpk_half(); hero_entered = hero_was; } hero_print_f64(t1); hero_print_end(); return;
 #line 237 "main.c"
 }
 

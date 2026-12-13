@@ -8,7 +8,7 @@
 # `expected_parameter` and `missing_body`. Cause: the lexer joins the lines,
 # and read apart each head is refused at its own line's end, the break told
 # in the parser's words, so what the join made the parser say is held for the
-# control arm (`selfhost/parse/apart.hero`); and the joins, which the joined
+# control arm (`compiler/parse/apart.hero`); and the joins, which the joined
 # reading shows repair nothing, are a `guess`, where `check --apply` wrote
 # `record x: i64` and `constant 3`.
 

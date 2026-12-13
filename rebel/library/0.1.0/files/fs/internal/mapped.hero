@@ -137,48 +137,73 @@ function closed(@handle: hero_disk.Mapping, at: str) -> ()?
 
 ## Tests
 
+# A map that did not open stands in as a handle `nullptr` of size 0, which
+# every function here refuses `closed` before `hero_disk` is called, so a
+# test takes every answer, closes every map and removes its folder before
+# it asserts the opening (task 3128).
+#
+# - `opening`: what `opened` answered.
+function map_of(opening: Opened?) -> Opened
+    return opening.default(Opened(handle: nullptr, size: 0))
+
 test "opened and closed: a file mapped with its size, closed, and closed again"
     dir = fixture.folder("mapped")
-    assert !write_file(path: dir + "/f", text: "abc").is_err()
-    made @= opened(at: dir + "/f", how: hero_disk.HERO_DISK_MAP_READ).must()
-    assert made.size == 3
-    assert !closed(@made.handle, at: dir + "/f").is_err()
-    assert made.handle == nullptr
+    wrote = write_file(path: dir + "/f", text: "abc")
+    opening = opened(at: dir + "/f", how: hero_disk.HERO_DISK_MAP_READ)
+    made @= map_of(opening)
+    mapped_size = made.size
+    first = closed(@made.handle, at: dir + "/f")
+    emptied = made.handle == nullptr
+    second = closed(@made.handle, at: dir + "/f")
+    after_close = read_at(made.handle, at: "f", size: 3, offset: 0, count: 1)
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    assert !opening.is_err()
+    assert mapped_size == 3
+    assert !first.is_err()
+    assert emptied
 
-    match closed(@made.handle, at: dir + "/f")
+    match second
         .ok _  => assert false
         .err e => assert e.code == codes.CLOSED && e.msg == f"closing the map of \"{dir}/f\": the map is closed"
 
-    match read_at(made.handle, at: "f", size: 3, offset: 0, count: 1)
+    match after_close
         .ok _  => assert false
         .err e => assert e.code == codes.CLOSED
 
+test "opened: nothing there, a folder, an empty file of size 0, and a zero byte"
+    zero: [u8] = ['a', 0]
+    zero_path = zero.validated_bytes().must()
+    dir = fixture.folder("mapopened")
+    nothing_there = opened(at: dir + "/none", how: hero_disk.HERO_DISK_MAP_READ)
+    of_folder = opened(at: dir, how: hero_disk.HERO_DISK_MAP_READ)
+    wrote = write_file(path: dir + "/e", text: "")
+    opening = opened(at: dir + "/e", how: hero_disk.HERO_DISK_MAP_READ_WRITE)
+    empty @= map_of(opening)
+    empty_size = empty.size
+    nothing: [u8] = []
+    read_back = read_at(empty.handle, at: "e", size: 0, offset: 0, count: 0)
+    let_go = closed(@empty.handle, at: "e")
+    zero_byte = opened(at: zero_path, how: hero_disk.HERO_DISK_MAP_READ)
     assert fixture.cleared(dir)
 
-test "opened: nothing there, a folder, an empty file of size 0, and a zero byte"
-    dir = fixture.folder("mapopened")
-
-    match opened(at: dir + "/none", how: hero_disk.HERO_DISK_MAP_READ)
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == f"mapping \"{dir}/none\": nothing is there, or a link on the path names nothing"
 
-    match opened(at: dir, how: hero_disk.HERO_DISK_MAP_READ)
+    match of_folder
         .ok _  => assert false
         .err e => assert e.code == codes.IS_A_DIRECTORY
 
-    assert !write_file(path: dir + "/e", text: "").is_err()
-    empty @= opened(at: dir + "/e", how: hero_disk.HERO_DISK_MAP_READ_WRITE).must()
-    assert empty.size == 0
-    nothing: [u8] = []
-    assert read_at(empty.handle, at: "e", size: 0, offset: 0, count: 0).must() == nothing
-    assert !closed(@empty.handle, at: "e").is_err()
-    zero: [u8] = ['a', 0]
+    assert !wrote.is_err()
+    assert !opening.is_err()
+    assert empty_size == 0
+    assert read_back.must() == nothing
+    assert !let_go.is_err()
 
-    match opened(at: zero.validated_bytes().must(), how: hero_disk.HERO_DISK_MAP_READ)
+    match zero_byte
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
-
-    assert fixture.cleared(dir)
 
 test "inside: the whole, nothing at the end, one past, a negative offset or count, and counts past the largest i64"
     assert !inside(offset: 0, count: 5, size: 5, asked: "a").is_err()
@@ -196,27 +221,46 @@ test "inside: the whole, nothing at the end, one past, a negative offset or coun
 test "read_at and write_at: a read-write map reaches the file once synced and closed, a map to read refuses a write, and a copy never reaches the file"
     dir = fixture.folder("mapwrites")
     at = dir + "/f"
-    assert !write_file(path: at, text: "hello").is_err()
-    shared @= opened(at: at, how: hero_disk.HERO_DISK_MAP_READ_WRITE).must()
-    reader @= opened(at: at, how: hero_disk.HERO_DISK_MAP_READ).must()
-    copy @= opened(at: at, how: hero_disk.HERO_DISK_MAP_COPY).must()
-    assert !write_at(shared.handle, at: at, size: 5, writes: true, offset: 1, data: ['E', 'L']).is_err()
-    assert read_at(reader.handle, at: at, size: 5, offset: 0, count: 5).must() == ['h', 'E', 'L', 'l', 'o']
+    wrote = write_file(path: at, text: "hello")
+    opening_shared = opened(at: at, how: hero_disk.HERO_DISK_MAP_READ_WRITE)
+    shared @= map_of(opening_shared)
+    opening_reader = opened(at: at, how: hero_disk.HERO_DISK_MAP_READ)
+    reader @= map_of(opening_reader)
+    opening_copy = opened(at: at, how: hero_disk.HERO_DISK_MAP_COPY)
+    copy @= map_of(opening_copy)
+    shared_written = write_at(shared.handle, at: at, size: 5, writes: true, offset: 1, data: ['E', 'L'])
+    reader_read = read_at(reader.handle, at: at, size: 5, offset: 0, count: 5)
+    read_alone = write_at(reader.handle, at: at, size: 5, writes: false, offset: 0, data: ['x'])
+    past_end = write_at(shared.handle, at: at, size: 5, writes: true, offset: 4, data: ['x', 'y'])
+    copy_written = write_at(copy.handle, at: at, size: 5, writes: true, offset: 4, data: ['!'])
+    copy_read = read_at(copy.handle, at: at, size: 5, offset: 4, count: 1)
+    shared_synced = synced(shared.handle, at: at)
+    copy_synced = synced(copy.handle, at: at)
+    copy_closed = closed(@copy.handle, at: at)
+    reader_closed = closed(@reader.handle, at: at)
+    shared_closed = closed(@shared.handle, at: at)
+    back = read_file(at)
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    assert !opening_shared.is_err()
+    assert !opening_reader.is_err()
+    assert !opening_copy.is_err()
+    assert !shared_written.is_err()
+    assert reader_read.must() == ['h', 'E', 'L', 'l', 'o']
 
-    match write_at(reader.handle, at: at, size: 5, writes: false, offset: 0, data: ['x'])
+    match read_alone
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID && e.msg == f"writing 1 bytes at 0 of the map of \"{at}\": it was mapped to be read alone"
 
-    match write_at(shared.handle, at: at, size: 5, writes: true, offset: 4, data: ['x', 'y'])
+    match past_end
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
 
-    assert !write_at(copy.handle, at: at, size: 5, writes: true, offset: 4, data: ['!']).is_err()
-    assert read_at(copy.handle, at: at, size: 5, offset: 4, count: 1).must() == ['!']
-    assert !synced(shared.handle, at: at).is_err()
-    assert !synced(copy.handle, at: at).is_err()
-    assert !closed(@copy.handle, at: at).is_err()
-    assert !closed(@reader.handle, at: at).is_err()
-    assert !closed(@shared.handle, at: at).is_err()
-    assert read_file(at).must() == "hELlo"
-    assert fixture.cleared(dir)
+    assert !copy_written.is_err()
+    assert copy_read.must() == ['!']
+    assert !shared_synced.is_err()
+    assert !copy_synced.is_err()
+    assert !copy_closed.is_err()
+    assert !reader_closed.is_err()
+    assert !shared_closed.is_err()
+    assert back.must() == "hELlo"

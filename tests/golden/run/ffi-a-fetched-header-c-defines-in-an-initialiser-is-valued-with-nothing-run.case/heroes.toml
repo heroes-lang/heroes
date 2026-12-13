@@ -1,0 +1,5 @@
+# The package of task 2358's case on defect 2109's defined header, placed in `heroes.packages/`.
+
+[dependencies.pk]
+version = "1.0.0"
+sum = "sha256-8b68058fbb84522d0dafd97f294a40a2f0fc9d96adf7ececb5b45dcf5c9f71fd"

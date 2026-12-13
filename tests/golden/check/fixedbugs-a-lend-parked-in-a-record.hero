@@ -4,7 +4,7 @@
 # the field under `--sanitize` reports `AddressSanitizer: heap-use-after-free`,
 # READ of size 7.
 #
-# CAUSE: `selfhost/emit/gate.hero` refused `cstr` as the element of an array, a
+# CAUSE: `compiler/emit/gate.hero` refused `cstr` as the element of an array, a
 # map and a `T?`, and a record FIELD was the hole. Worse, that refusal's own
 # note prescribed this shape: *"hold the pointer in a `record` and make an
 # array of that instead"*. The emitter was sending readers through the one

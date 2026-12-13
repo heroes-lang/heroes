@@ -1,0 +1,304 @@
+# The files service, the demo's upstream behind a pass route: two
+# instances, `files-a` and `files-b`, each on a listener of its own over
+# HTTP/1.1 in plain text, as a service scaled to two stands behind its SRV
+# records. `PUT /uploads/{name}` takes a body read as it comes, piece by
+# piece, and says how many bytes came and how they were framed;
+# `GET /downloads/{name}` answers a price list written in pieces, as chunks;
+# `GET /live` becomes a WebSocket (RFC 6455) whose every text message is
+# answered with the instance's name before it, until the client closes it.
+# Every answer names its instance in `X-Instance`, and an upload's says, in
+# `X-Seen-Forwarded` and `X-Seen-Via`, what the gateway told it of the
+# client. Each instance runs on a thread of its own, tells its port on a
+# mailbox its supervisor waits on, and serves one connection after another
+# until the program is asked to stop.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/http
+use <rebel>/io
+use <rebel>/json
+use <rebel>/net
+use <rebel>/strings
+use <rebel>/websocket
+
+use demo/notify
+
+## The service
+
+# How long a connection may stay silent, in milliseconds.
+constant CONNECTION_MS: i64
+    10_000
+
+# The most bytes of a body read at once.
+constant PIECE_BYTES: i64
+    4096
+
+# The price list `GET /downloads/{name}` answers, one line a piece.
+constant PRICES: [str]
+    ["sku,price_cents\n", "A-100,3900\n", "B-200,450\n", "C-300,1200\n"]
+
+# What one instance served.
+record Served
+    # The instance's name, `files-a`.
+    name: str
+    # The requests answered.
+    answered: i64
+    # The bytes of the uploads taken.
+    uploaded: i64
+    # The WebSocket messages answered.
+    messages: i64
+
+## Serving
+
+# The instance `files-a`'s thread: as `run` serves it.
+#
+# - `told`: where the supervisor waits to hear the instance listens.
+function run_a(told: (mailbox notify.Ready)) -> str
+    return run(told, name: "files-a")
+
+# The instance `files-b`'s thread: as `run` serves it.
+#
+# - `told`: where the supervisor waits to hear the instance listens.
+function run_b(told: (mailbox notify.Ready)) -> str
+    return run(told, name: "files-b")
+
+# An instance's thread: listens on a port the system chooses, tells the
+# supervisor on `told`, and serves until stopped. Answers what it served,
+# as a line.
+#
+# - `told`: closed as the thread ends, so an instance that ends before
+#   telling is told at once.
+# - `name`: the instance's name, which it notifies with.
+function run(told: (mailbox notify.Ready), name: str) -> str
+    outcome = served(told, name: name)
+    told.close()
+
+    match outcome
+        .ok s => return f"{s.name}: requests answered {s.answered}, bytes uploaded {s.uploaded}, websocket messages {s.messages}"
+        .err e => return f"{name}: {e.msg}"
+
+# Every connection accepted served until the program is asked to stop.
+#
+# - `told`: where the supervisor waits to hear the instance listens.
+# - `name`: the instance's name.
+#
+# Fails as `net.listen` and `notify.ready` fail.
+function served(told: (mailbox notify.Ready), name: str) -> Served?
+    listener @= net.listen(host: "127.0.0.1", port: 0)?
+
+    match notify.ready(told, service: name, port: listener.address.port)
+        .err e =>
+            errors.ignore(net.close_listener(@listener))
+            return fail(code: e.code, msg: e.msg)
+        .ok _ => _ = 0
+
+    done @= Served(name: name, answered: 0, uploaded: 0, messages: 0)
+
+    while true
+        match net.accept(listener, deadline_ms: CONNECTION_MS)
+            .err _   => break
+            .ok conn => conversation(@done, conn: conn)
+
+    errors.ignore(net.close_listener(@listener))
+    return ok(done)
+
+# The requests of one connection answered until it ends, the connection
+# closed: by its reader's stream, or by the WebSocket it became.
+#
+# - `done`: what the instance served, which grows.
+# - `conn`: the connection, whose stream the reader takes.
+function conversation(@done: Served, conn: net.Conn)
+    reader @= io.reader(conn.stream)
+
+    while true
+        match http.read_request_head(@reader, limits: http.default_limits())
+            .err _ => break
+            .ok h =>
+                path = h.request.url.path
+
+                if h.request.method == http.METHOD_PUT && strings.has_prefix(s: path, prefix: "/uploads/")
+                    if !uploaded(@done, @reader, h: h)
+                        break
+                else if h.request.method == http.METHOD_GET && strings.has_prefix(s: path, prefix: "/downloads/")
+                    if !downloaded(@done, stream: reader.stream, r: h.request)
+                        break
+                else if path == "/live" && websocket.is_upgrade(h.request)
+                    live(@done, @reader, r: h.request)
+                    return
+                else
+                    done.answered @ done.answered + 1
+                    missing = json_answer(404, value: .object(members: {"error": .text(v: f"no file at {path}")}))
+
+                    if http.write_answer(reader.stream, r: h.request, response: named(missing, name: done.name)).is_err()
+                        break
+
+                if h.request.closing
+                    break
+
+    errors.ignore(io.close(@reader.stream))
+
+# `PUT /uploads/{name}`: the body read as it comes, its bytes counted, and
+# answered 201 with what came. Answers whether the connection goes on.
+#
+# - `done`: what the instance served.
+# - `reader`: the connection's reader, advanced past the body.
+# - `h`: the request's head.
+function uploaded(@done: Served, @reader: io.Reader, h: http.RequestHead) -> bool
+    match http.request_body_reader(h, limits: http.default_limits())
+        .err _ => return false
+        .ok made =>
+            body @= made
+            count @= 0
+
+            while true
+                match http.read_piece(@reader, @body, most: PIECE_BYTES)
+                    .err _ => return false
+                    .ok piece =>
+                        if piece.len() == 0
+                            break
+                        count @ count + piece.len()
+
+            framing = match http.framing_of(body)
+                .chunked  => "chunked"
+                .length _ => "with its length"
+                .none     => "with no body"
+                .to_end   => "to the connection's end"
+
+            done.answered @ done.answered + 1
+            done.uploaded @ done.uploaded + count
+            took = json_answer(
+                201,
+                value: .object(members: {"bytes": .number(v: to_f64(count)), "framing": .text(v: framing)})
+            )
+            told @= http.with_header(
+                took.headers,
+                name: "X-Seen-Forwarded",
+                value: http.value_of(h.request.headers, name: "Forwarded").default("none")
+            )
+            told @ http.with_header(
+                told,
+                name: "X-Seen-Via",
+                value: http.value_of(h.request.headers, name: "Via").default("none")
+            )
+            answer = http.Response(
+                status: took.status,
+                reason: took.reason,
+                headers: told,
+                body: took.body,
+                closing: took.closing
+            )
+            return !http.write_answer(reader.stream, r: h.request, response: named(answer, name: done.name)).is_err()
+
+# `GET /downloads/{name}`: the price list written in pieces as it is made,
+# one chunk a line. Answers whether the connection goes on.
+#
+# - `done`: what the instance served.
+# - `stream`: the connection's stream.
+# - `r`: the request.
+function downloaded(@done: Served, stream: io.Stream, r: http.Request) -> bool
+    done.answered @ done.answered + 1
+    head = http.Response(
+        status: 200,
+        reason: "",
+        headers: [
+            http.Header(name: "Content-Type", value: "text/csv")
+            http.Header(name: "X-Instance", value: done.name)
+        ],
+        body: [],
+        closing: r.closing
+    )
+
+    match http.write_response_head_framed(stream, response: head, framing: .chunked)
+        .err _ => return false
+        .ok made =>
+            body @= made
+
+            for line in PRICES
+                if http.write_piece(stream, @body, data: bytes.from_text(line)).is_err()
+                    return false
+
+            return !http.end_pieces(stream, @body).is_err()
+
+# `GET /live`: the connection becomes a WebSocket, each text message
+# answered `<instance> heard: <text>`, until the client closes it or it
+# breaks; the WebSocket then owns the stream and ends it.
+#
+# - `done`: what the instance served.
+# - `reader`: the connection's reader, whose stream the WebSocket takes.
+# - `r`: the opening request.
+function live(@done: Served, @reader: io.Reader, r: http.Request)
+    server @= websocket.default_server()
+    server.headers @ [http.Header(name: "X-Instance", value: done.name)]
+    done.answered @ done.answered + 1
+
+    match websocket.upgrade(@reader, r: r, server: server)
+        .err _ => errors.ignore(io.close(@reader.stream))
+        .ok made =>
+            socket @= made
+
+            while true
+                match websocket.read_message(@socket)
+                    .err _ => break
+                    .ok m =>
+                        match m
+                            .text t =>
+                                done.messages @ done.messages + 1
+
+                                if websocket.write_text(@socket, text: f"{done.name} heard: {t.text}").is_err()
+                                    break
+                            .binary _ => _ = 0
+
+            if websocket.is_open(socket)
+                errors.ignore(websocket.drop(@socket))
+
+## Answers
+
+# `response` naming the instance that made it.
+#
+# - `response`: the answer.
+# - `name`: the instance's name.
+function named(response: http.Response, name: str) -> http.Response
+    return http.Response(
+        status: response.status,
+        reason: response.reason,
+        headers: http.with_header(response.headers, name: "X-Instance", value: name),
+        body: response.body,
+        closing: response.closing
+    )
+
+# A JSON answer.
+#
+# - `status`: its status.
+# - `value`: its body; never a NaN or an infinity here.
+function json_answer(status: i64, value: json.Value) -> http.Response
+    return http.respond_json(status, value: value).default(http.respond_status(500))
+
+test "named: the instance told in X-Instance"
+    a = named(json_answer(404, value: .null_value), name: "files-b")
+    assert a.status == 404 && http.value_of(a.headers, name: "X-Instance").must() == "files-b"
+
+test "uploaded and downloaded: a chunked upload counted, the price list sent as chunks"
+    two = net.pair(deadline_ms: 5_000).must()
+    r @= http.request(method: "PUT", target: "/uploads/stock.csv").must()
+    r.headers @ [http.Header(name: "Host", value: "files.test")]
+    w @= http.write_request_head(two.first.stream, r: r, framing: .chunked).must()
+    http.write_piece(two.first.stream, @w, data: bytes.from_text("sku,count\n")).must()
+    http.write_piece(two.first.stream, @w, data: bytes.from_text("A-100,12\n")).must()
+    http.end_pieces(two.first.stream, @w).must()
+    server @= io.reader(two.second.stream)
+    h = http.read_request_head(@server, limits: http.default_limits()).must()
+    done @= Served(name: "files-a", answered: 0, uploaded: 0, messages: 0)
+    assert uploaded(@done, @server, h: h)
+    assert done.uploaded == 19 && done.answered == 1
+    client @= io.reader(two.first.stream)
+    answer = http.read_response(@client, method: "PUT", limits: http.default_limits()).must()
+    assert answer.status == 201 && http.value_of(answer.headers, name: "X-Instance").must() == "files-a"
+    assert downloaded(
+        @done,
+        stream: two.second.stream,
+        r: http.request(method: "GET", target: "/downloads/p.csv").must()
+    )
+    prices = http.read_response(@client, method: "GET", limits: http.default_limits()).must()
+    assert http.text_of(prices).must() == PRICES.join("")
+    io.close(@server.stream).must()
+    io.close(@client.stream).must()

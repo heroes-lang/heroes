@@ -1,0 +1,8 @@
+--- spec-now.md
++++ spec-1C.md
+@@ -164 +164 @@
+-    Param       = "@" ident ":" Type | ident ":" Type [ "lent" ] .
++    Param       = "@" ident ":" Type [ "consumes" ] | ident ":" Type [ "lent" ] .
+@@ -497 +497 @@
+-runs. Giving one back ends it: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
++runs. Giving one back ends it, and so does handing it to a function's `@` parameter marked `consumes`, `function close(@s: Slot consumes)`, which a function writes exactly where it ends that parameter on every path: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands

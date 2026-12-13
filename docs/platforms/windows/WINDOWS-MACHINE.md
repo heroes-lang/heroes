@@ -145,6 +145,35 @@ it), and then, before concluding the box is down, **reads `tailscale status` on
 this Mac**: at 23:52 the same evening it read *Tailscale is stopped* here, and
 `ssh win` failed to resolve the box's name for that reason alone.
 
+**2026-12-11, the unattended mode set on the box** (task 3159). The box's
+Tailscale, 1.104.7, its service starting automatically, had been brought up
+with `up --unattended`, and `tailscale debug prefs` there printed no
+`ForceDaemon` on 2026-12-05 and again at 16:56 that day, the preference
+`--unattended` sets; on 2026-12-05 the box had stayed off the tailnet after a
+start until a desktop logged on (`power-on.py`'s step 6), and whether the
+missing preference was the cause is the question the start below asks.
+`tailscale set --unattended`, which sets that one preference where `up` asks
+every flag again, ran over SSH at 17:14:37 and exited 0; the preferences then
+differed by the one line `"ForceDaemon": true`, `ssh win` answered at
+17:14:43, and this Mac read the box Online and Active. `provision.ps1` and the
+manual half below set it and read it back. **Whether a start with no desktop
+session now joins the tailnet is unrun** until the box's next start:
+`power-on.py --no-connect` is that experiment.
+
+**2026-12-11, the start with no desktop session** (task 3159), each time read
+by `date` on this Mac. The box's own timer stopped it: `ssh win` answered at
+22:03:54 and not at 22:04:32, and the portal read Stopped at 22:04:45.
+`power-on.py --no-connect` asked the start at 22:05:04, read Running at
+22:05:36 and `ssh win` answering at 22:05:38, having pressed no Connect and
+opened no remote desktop. On the box, by its own clock at 22:05:55, Windows had
+booted at 22:05:20; `query user` answered *No User exists for \**, no
+`explorer` ran, and `tailscale debug prefs` read `"ForceDaemon": true`. This
+Mac's Tailscale read the box active and direct at 22:06:04. **So with the
+unattended mode set, a start joins the tailnet with no desktop session**. That
+rests on one start, and the 2026-12-05 starts that stayed off the tailnet were
+made without the preference. `power-on.py` still presses Connect unless told
+`--no-connect`, and its default is left as it was.
+
 ## Rebuilding the box
 
 Written 2026-09-21, the day the first one died. The work splits in two at one
@@ -210,6 +239,10 @@ rather than described.
    winget install --id Tailscale.Tailscale --exact --silent `
        --accept-source-agreements --accept-package-agreements
    & 'C:\Program Files\Tailscale\tailscale.exe' up --hostname apponfly-vps --unattended
+   # the unattended mode, set again and read back (task 3159, 2026-12-11):
+   # it must print "ForceDaemon": true
+   & 'C:\Program Files\Tailscale\tailscale.exe' set --unattended
+   & 'C:\Program Files\Tailscale\tailscale.exe' debug prefs | Select-String ForceDaemon
    ```
 
    **`--exact` matches the id case sensitively**, learned here on 2026-09-21

@@ -3,8 +3,9 @@
 # account's and whose names are exactly the order's, the certificate then
 # issued by `standins/authority`'s intermediate for 90 days; the chain
 # downloaded; a certificate revoked by the account that ordered it (RFC
-# 8555 § 7.6); and its renewal window (RFC 9773), the last third of its
-# life, or open at once once revoked.
+# 8555 § 7.6), the moment kept for its OCSP answers; and its renewal
+# window (RFC 9773), the last third of its life, or open at once once
+# revoked.
 
 use <rebel>/bytes
 use <rebel>/http
@@ -19,6 +20,7 @@ use standins/authority
 use standins/jws
 use standins/objects
 use standins/replies
+use standins/revocations
 
 ## The certificate
 
@@ -64,7 +66,7 @@ function finalize(@s: objects.State, a: authority.Authority, r: http.Request, id
     for i in o.identifiers
         domains @ domains.push(i.value)
 
-    issued_der = match authority.issue(a, asked: authority.Asked(request: asked, domains: domains, serial: serial, not_before: not_before, not_after: not_after, issuer_url: s.base + "/acme/issuer/1"))
+    issued_der = match authority.issue(a, asked: authority.Asked(request: asked, domains: domains, serial: serial, not_before: not_before, not_after: not_after, issuer_url: s.base + "/acme/issuer/1", ocsp_url: s.base + revocations.PATH))
         .ok der => der
         .err e  => return objects.problem_response(kind: "serverInternal", detail: "issuing: " + e.msg)
 
@@ -79,7 +81,8 @@ function finalize(@s: objects.State, a: authority.Authority, r: http.Request, id
         not_before: not_before,
         not_after: not_after,
         revoked: false,
-        reason: 0
+        reason: 0,
+        revoked_at: not_before
     )
     s.issued @ s.issued.push(made)
     s.counts.issued @ s.counts.issued + 1
@@ -203,6 +206,7 @@ function revoke(@s: objects.State, r: http.Request) -> http.Response
                 return objects.problem_response(kind: "alreadyRevoked", detail: "the certificate is revoked already")
             s.issued[k].revoked @ true
             s.issued[k].reason @ reason
+            s.issued[k].revoked_at @ s.now
             s.counts.revoked @ s.counts.revoked + 1
             return http.respond(200, content_type: "application/json", body: [])
 

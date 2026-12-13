@@ -17,7 +17,7 @@
 # bytes). The case stated a GNU fact as everyone's; it holds the zero-length
 # array alone now, 0 bytes on every target measured, and the empty struct is
 # witnessed both ways, missing for MSVC's target and complete for a GNU one,
-# by `selfhost/cli/layout.hero`'s test, which asks this machine's clang for
+# by `compiler/cli/layout.hero`'s test, which asks this machine's clang for
 # each.
 
 extern "fixedbugs-151-unions.h"

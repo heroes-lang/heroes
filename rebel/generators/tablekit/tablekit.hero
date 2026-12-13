@@ -159,6 +159,224 @@ function list_constant(comment: [str], head: str, lines: [str]) -> str
     out @ out.push("    ]")
     return out.join("\n")
 
+# The notice a module made from a standard of the WHATWG carries at its
+# head, after the paragraph saying what made it (defect 3275): the words of
+# the standard's section Intellectual property rights, which the HTML
+# Standard and the Encoding Standard give alike (read on
+# html.spec.whatwg.org and encoding.spec.whatwg.org, 2026-12-12), then the
+# BSD 3-Clause License they name for the portions of the standard in source
+# code, which such a module is, as SPDX's `BSD-3-Clause` text gives it with
+# the WHATWG's copyright in its first line. Every line is a comment.
+#
+# - `standard`: the standard's name, `HTML Standard` or `Encoding Standard`.
+# - `url`: where the standard is served.
+function whatwg_notice(standard: str, url: str) -> [str]
+    return [
+        f"# Taken from the WHATWG's {standard}, {url},"
+        "# whose notice travels with it here, as its section Intellectual property"
+        "# rights states it:"
+        "#"
+        "# Copyright © WHATWG (Apple, Google, Mozilla, Microsoft). This work is"
+        "# licensed under a Creative Commons Attribution 4.0 International"
+        "# License (https://creativecommons.org/licenses/by/4.0/). To the extent"
+        "# portions of it are incorporated into source code, such portions in the"
+        "# source code are licensed under the BSD 3-Clause License"
+        "# (https://opensource.org/licenses/BSD-3-Clause) instead."
+        "#"
+        "# This module is such a portion, the standard's data written as source"
+        "# code, so the licence it carries is the BSD 3-Clause License:"
+        "#"
+        "# Copyright © WHATWG (Apple, Google, Mozilla, Microsoft)."
+        "#"
+        "# Redistribution and use in source and binary forms, with or without"
+        "# modification, are permitted provided that the following conditions are"
+        "# met:"
+        "#"
+        "# 1. Redistributions of source code must retain the above copyright"
+        "# notice, this list of conditions and the following disclaimer."
+        "#"
+        "# 2. Redistributions in binary form must reproduce the above copyright"
+        "# notice, this list of conditions and the following disclaimer in the"
+        "# documentation and/or other materials provided with the distribution."
+        "#"
+        "# 3. Neither the name of the copyright holder nor the names of its"
+        "# contributors may be used to endorse or promote products derived from"
+        "# this software without specific prior written permission."
+        "#"
+        "# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS"
+        "# \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT"
+        "# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A"
+        "# PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT"
+        "# HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,"
+        "# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED"
+        "# TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR"
+        "# PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF"
+        "# LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING"
+        "# NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS"
+        "# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
+    ]
+
+# The Unicode License V3, line by line, as https://www.unicode.org/license.txt
+# served it on 2026-12-12: SHA-256
+# e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96 for the
+# lines joined by line feeds and ended by one (`unicode_license`, held to it
+# by a test). Unicode's terms of use, https://www.unicode.org/copyright.html,
+# put every Unicode data file under it, and it asks its copyright and
+# permission notice to appear with all copies (defect 3279). This is the one
+# copy of the text among the generators.
+constant UNICODE_LICENSE: [str]
+    [
+        "UNICODE LICENSE V3"
+        ""
+        "COPYRIGHT AND PERMISSION NOTICE"
+        ""
+        "Copyright © 1991-2026 Unicode, Inc."
+        ""
+        "NOTICE TO USER: Carefully read the following legal agreement. BY"
+        "DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR"
+        "SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE"
+        "TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT"
+        "DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE."
+        ""
+        "Permission is hereby granted, free of charge, to any person obtaining a"
+        "copy of data files and any associated documentation (the \"Data Files\") or"
+        "software and any associated documentation (the \"Software\") to deal in the"
+        "Data Files or Software without restriction, including without limitation"
+        "the rights to use, copy, modify, merge, publish, distribute, and/or sell"
+        "copies of the Data Files or Software, and to permit persons to whom the"
+        "Data Files or Software are furnished to do so, provided that either (a)"
+        "this copyright and permission notice appear with all copies of the Data"
+        "Files or Software, or (b) this copyright and permission notice appear in"
+        "associated Documentation."
+        ""
+        "THE DATA FILES AND SOFTWARE ARE PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY"
+        "KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF"
+        "MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF"
+        "THIRD PARTY RIGHTS."
+        ""
+        "IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE"
+        "BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,"
+        "OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,"
+        "WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,"
+        "ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA"
+        "FILES OR SOFTWARE."
+        ""
+        "Except as contained in this notice, the name of a copyright holder shall"
+        "not be used in advertising or otherwise to promote the sale, use or other"
+        "dealings in these Data Files or Software without prior written"
+        "authorization of the copyright holder."
+    ]
+
+# The SHA-256 `UNICODE_LICENSE`'s text is pinned to, in lowercase hexadecimal.
+constant UNICODE_LICENSE_SHA256: str
+    "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+
+# The Unicode License V3 as one text, `UNICODE_LICENSE` joined by line feeds
+# and ended by one, the bytes license.txt served.
+function unicode_license() -> str
+    return UNICODE_LICENSE.join("\n") + "\n"
+
+# A licence a module's data came with: where it stands and its whole text.
+record Licence
+    # Where the text stands, as the notice names it, in its own words:
+    # "the zip's `LICENSE`".
+    name: str
+    # The text, line feeds and all.
+    text: str
+
+# `text` as comment lines: each line of it `# ` and the line, an empty line
+# `#` alone. The line feed that ends the text writes no line.
+#
+# - `text`: the text, a licence as its file holds it.
+function comment_lines(text: str) -> [str]
+    out: [str] @= []
+
+    for line in strings.lines(text)
+        if line == ""
+            out @ out.push("#")
+        else
+            out @ out.push("# " + line)
+
+    return out
+
+# The notice a module made from Unicode's data files carries at its head
+# (defect 3279): where the data came from, why the notice travels, and the
+# Unicode License V3 as `UNICODE_LICENSE` holds it. Every line is a comment.
+#
+# - `source`: what was read: `the Unicode Character Database 17.0.0`.
+# - `url`: where it is served.
+function ucd_notice(source: str, url: str) -> [str]
+    out: [str] @= [
+        f"# Taken from {source},"
+        f"# {url}."
+        "# Unicode's terms of use, https://www.unicode.org/copyright.html, put every"
+        "# Unicode data file under the Unicode License V3, which asks its copyright"
+        "# and permission notice to appear with all copies of the files; it travels"
+        "# here as https://www.unicode.org/license.txt served it on 2026-12-12:"
+        "#"
+    ]
+
+    for line in comment_lines(unicode_license())
+        out @ out.push(line)
+
+    return out
+
+# The notice a module made from a release that ships its own licence carries
+# at its head (defect 3279): where the data came from, why the notice
+# travels, and each licence as the release holds it, named. Every line is a
+# comment.
+#
+# - `source`: what was read: `CLDR 49's JSON`.
+# - `url`: where it is served.
+# - `licences`: each licence file the release holds for the data read, in
+#   the order the notice gives them.
+function shipped_notice(source: str, url: str, licences: [Licence]) -> [str]
+    out: [str] @= [
+        f"# Taken from {source},"
+        f"# {url},"
+        "# which holds the copyright and permission notice of its licence in the"
+        "# files below; the notice asks to appear with all copies of the data, so"
+        "# each travels here as the release holds it."
+    ]
+
+    for one in licences
+        out @ out.push("#")
+        out @ out.push(f"# {one.name}:")
+        out @ out.push("#")
+
+        for line in comment_lines(one.text)
+            out @ out.push(line)
+
+    return out
+
+# `text`, a module's whole text, with `notice` at the end of its opening
+# comment, after a line `#`. The opening comment is every line before the
+# text's first empty one.
+#
+# - `text`: the module as its generator makes it.
+# - `notice`: the notice's lines, each a comment.
+#
+# Fails `invalid` where the text holds no empty line, or where a line of its
+# opening comment, or of `notice`, is no comment: the notice would then stand
+# outside the comment it belongs to.
+function noticed(text: str, notice: [str]) -> str?
+    halves = match strings.split_once(s: text, sep: "\n\n")
+        .ok found => found
+        .err _ => return fail(
+            code: "invalid",
+            msg: "the module's text holds no empty line, so its opening comment has no end"
+        )
+
+    for line in strings.split(s: halves.before, sep: "\n")
+        if !strings.has_prefix(s: line, prefix: "#")
+            return fail(code: "invalid", msg: f"the line `{line}` of the module's opening comment is no comment")
+
+    for line in notice
+        if !strings.has_prefix(s: line, prefix: "#")
+            return fail(code: "invalid", msg: f"the line `{line}` of the notice is no comment")
+
+    return ok(halves.before + "\n#\n" + notice.join("\n") + "\n\n" + halves.after)
+
 # The SHA-256 of `data`, in lowercase hexadecimal.
 #
 # - `data`: the bytes.
@@ -282,6 +500,70 @@ test "strings_constant, numbers_constant, number_constant and string_constant: t
     assert numbers_constant(comment: [], name: "E", items: []) == "constant E: [i64]\n    [\n    ]"
     assert number_constant(comment: ["# One.", "# Two."], name: "C", value: 42) == "# One.\n# Two.\nconstant C: i64\n    42"
     assert string_constant(comment: [], name: "D", value: "a\nb").must() == "constant D: str\n    \"a\\nb\""
+
+test "whatwg_notice: the standard and its address first, every line a comment of at most 80 bytes, the WHATWG's copyright twice, and the licence's disclaimer last"
+    for standard in [["HTML Standard", "https://html.spec.whatwg.org/"], ["Encoding Standard", "https://encoding.spec.whatwg.org/"]]
+        notice = whatwg_notice(standard: standard[0], url: standard[1])
+        assert notice[0] == "# Taken from the WHATWG's " + standard[0] + ", " + standard[1] + ","
+        copyrights @= 0
+
+        for line in notice
+            assert strings.has_prefix(s: line, prefix: "#")
+            assert line.len() <= 80
+
+            if strings.has_prefix(s: line, prefix: "# Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).")
+                copyrights @ copyrights + 1
+
+        assert copyrights == 2
+        assert notice[notice.len() - 1] == "# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
+
+test "unicode_license: the text license.txt served, held to its SHA-256, 39 lines from its title to its last sentence"
+    assert sha256_hex(bytes.from_text(unicode_license())) == UNICODE_LICENSE_SHA256
+    assert UNICODE_LICENSE.len() == 39
+    assert UNICODE_LICENSE[0] == "UNICODE LICENSE V3"
+    assert UNICODE_LICENSE[38] == "authorization of the copyright holder."
+
+test "comment_lines: a line, an empty line, and the line feed that ends the text writing none"
+    assert comment_lines("a\n\nb c\n") == ["# a", "#", "# b c"]
+    assert comment_lines("a") == ["# a"]
+    assert comment_lines("") == []
+
+test "ucd_notice: the source and its address first, every line a comment of at most 80 bytes, the licence whole and last"
+    notice = ucd_notice(
+        source: "the Unicode Character Database 17.0.0",
+        url: "https://www.unicode.org/Public/17.0.0/ucd/"
+    )
+    assert notice[0] == "# Taken from the Unicode Character Database 17.0.0,"
+    assert notice[1] == "# https://www.unicode.org/Public/17.0.0/ucd/."
+
+    for line in notice
+        assert strings.has_prefix(s: line, prefix: "#")
+        assert line.len() <= 80
+
+    licence = comment_lines(unicode_license())
+    at = notice.len() - licence.len()
+    assert notice[at - 1] == "#"
+    assert notice[at] == "# UNICODE LICENSE V3"
+    assert notice[notice.len() - 1] == "# authorization of the copyright holder."
+
+test "shipped_notice: each licence named before its text, in the order given, every line a comment"
+    notice = shipped_notice(
+        source: "a release",
+        url: "https://example.org/r.zip",
+        licences: [Licence(name: "`LICENSE`", text: "One.\n\nTwo.\n"), Licence(name: "`p/LICENSE`", text: "Three.\n")]
+    )
+    assert notice[0] == "# Taken from a release,"
+    tail = notice.slice(from: notice.len() - 10, to: notice.len())
+    assert tail == ["#", "# `LICENSE`:", "#", "# One.", "#", "# Two.", "#", "# `p/LICENSE`:", "#", "# Three."]
+
+    for line in notice
+        assert strings.has_prefix(s: line, prefix: "#")
+
+test "noticed: the notice closes the opening comment after a `#`, and a text with no end to it, a head line or a notice line that is no comment, are refused"
+    assert noticed(text: "# A.\n# B.\n\nconstant C: i64\n    1\n", notice: ["# N.", "# M."]).must() == "# A.\n# B.\n#\n# N.\n# M.\n\nconstant C: i64\n    1\n"
+    assert noticed(text: "# A.\nconstant C: i64\n", notice: ["# N."]).is_err()
+    assert noticed(text: "# A.\nuse x\n\nconstant C: i64\n", notice: ["# N."]).is_err()
+    assert noticed(text: "# A.\n\nconstant C: i64\n", notice: ["N."]).is_err()
 
 test "first_difference: the same text, a line changed, and a text longer than the other"
     assert first_difference(present: "a\nb\n", wanted: "a\nb\n") == 0

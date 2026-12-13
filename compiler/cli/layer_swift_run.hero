@@ -1,0 +1,106 @@
+# One member of the platform layer written in Swift, compiled and held to its
+# C header (design.md §4.19, §1.12; panel 253's R3; panel 272's R1). Split
+# out of `cli/layer_swift.hero`, which names, keys and archives the Swift
+# members, when panel 272's R1 took that file past its ceiling (its R5): the
+# seam between what a Swift member's object is and the commands that make it.
+#
+# **THE COMMANDS**: `xcrun --find swiftc` once a cold archive (`located`),
+# `swiftc` with `TMPDIR` its private folder's (`swift`), and a C unit
+# including the header `swiftc` wrote beside the member's own, compiled under
+# the layer's words with nothing written (`held`): a declaration of the
+# member's header that differs from the Swift is clang's `conflicting types`.
+#
+# **A MEMBER WHOSE COMPILE FAILS IS LEFT OUT OF THIS BUILD'S ARCHIVE** (panel
+# 272's R1): `swiftc`'s refusal and the header's, each carried as
+# `cli/layer_refused.hero` carries a C member's; an `xcrun` that could not
+# start, or no `swiftc` on this Mac, is the machine's failure, which stops
+# the build.
+
+use cli/flags
+use cli/layer_refused
+use cli/os_reason
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/strings
+use cli/toolchain
+
+# `member`, named `name`, compiled by `line` and held to its C header, at
+# `level`, `said` as the build says it: its failure as `layer_refused.of`
+# carries it.
+function compiled(t: toolchain.Toolchain, line: [str], member: str, name: str, level: str, sanitize: bool, said: str, folder: str) -> ()?
+    layer_refused.of(swift(line: line, folder: folder, what: "compiling the platform layer's " + name), member: member, by: "swiftc", level: said)?
+    return layer_refused.of(
+        held(t, name: name, level: level, sanitize: sanitize, folder: folder),
+        member: member,
+        by: "clang",
+        level: said
+    )
+
+# `swiftc` as `xcrun` finds it, or the machine's failure naming it.
+function located() -> ()?
+    ran = process.run(
+        program: "xcrun",
+        words: ["xcrun", "--find", "swiftc"],
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if ran.started && ran.code == 0
+        return ok()
+    return fail(
+        code: "failed",
+        msg: "this Mac has no swiftc, which the platform layer needs on macOS for a program that reaches CryptoKit's ciphers or AppKit's windows (`xcrun --find swiftc` found none); the Command Line Tools carry it: `xcode-select --install`, and `heroes doctor` says what this machine has"
+    )
+
+# The failure `failed` carries where it is a member's
+# (`layer_refused.CODE`), "" for anything else, a success included.
+function gone(failed: ()?) -> str
+    match failed
+        .ok => return ""
+        .err e =>
+            if e.code == layer_refused.CODE
+                return e.msg
+            return ""
+
+# One `swiftc` line run, `TMPDIR` its private folder's; its words on failure.
+function swift(line: [str], folder: str, what: str) -> ()?
+    err_path = folder + "/swiftc.err.txt"
+    ran = process.run_given(
+        program: line[0],
+        words: line,
+        out: process.discard(),
+        err: err_path,
+        given: [process.Variable(name: "TMPDIR", value: folder)]
+    )
+    told = read_back.words(err_path).default("")
+    publish.discard(err_path)
+
+    if !ran.started
+        return fail(
+            code: "failed",
+            msg: "xcrun could not be started, so " + what + " did not run; " + os_reason.told(ran.why)
+        )
+
+    if ran.code != 0
+        return fail(code: "clang", msg: what + " failed: swiftc exited " + ran.code.to_str() + "\n" + told)
+    return ok()
+
+# The member's own C header held to the one `swiftc` wrote: a unit including
+# both, compiled under the layer's words with nothing written.
+function held(t: toolchain.Toolchain, name: str, level: str, sanitize: bool, folder: str) -> ()?
+    unit = folder + "/" + name + "-check.c"
+    own = "platform/" + name + ".h"
+
+    # The unit stands beside the header, which it names alone: a quoted name
+    # is read from the unit's own folder first.
+    write_file(path: unit, text: "#include \"" + name + "-swift.h\"\n#include \"" + own + "\"\n")?
+    line = strings.with_all(
+        list: strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize)),
+        more: strings.with_all(list: toolchain.compile_words(t), more: ["-fsyntax-only", "-I", t.runtime, unit])
+    )
+    return toolchain.run_clang(
+        line: line,
+        what: "holding " + own + " to the header swiftc wrote for its member",
+        err_path: folder + "/check.err.txt"
+    )

@@ -1,28 +1,55 @@
 # What the tests of `fs/xattr` stand on, and nothing else calls: a folder each
 # test makes under `build/` and removes, the question every test that writes
-# an attribute asks first, and a count of one name in a list.
+# an attribute asks first, and a count of one name in a list. Its folders are
+# named as `fs`'s own fixture names its tests' folders, so that fixture's
+# sweep removes one a process that has ended left (task 3128).
 
 use fs
+use fs/internal/fixture as shared
 use fs/xattr/hero_xattr
 use fs/xattr/internal/calls
 
 # A folder of its own for one test, under `build/` of the folder the tests run
-# from, so nothing is written outside it.
+# from, so nothing is written outside it: named for this process under the
+# shared fixture's prefix, and made once that fixture has swept away what
+# processes that have ended left.
 #
 # - `name`: the test's own word, in the folder's name.
 function folder(name: str) -> str
+    shared.sweep()
     fs.make_dir_all("build").must()
-    return fs.make_temp_dir(dir: "build", pattern: f"rebel-xattr-{name}-*").must()
+    return fs.make_temp_dir(dir: "build", pattern: shared.named(f"xattr-{name}-*")).must()
 
 # Whether the volume under `path` keeps a `user.` attribute: true where one
-# is written and removed, false where the writing answers `unsupported`; any
-# other answer fails the test.
+# is written and removed, false where the writing answers `unsupported` or
+# the removal fails; any other failure of the writing is answered, never
+# asserted, so the walk that asks while its folder stands removes the folder
+# before it tells the failure (task 3128, the shape of defect 3127).
 #
 # - `path`: a file or a folder the test made.
-function kept(path: str) -> bool
+function kept(path: str) -> bool?
     match calls.written(path: path, name: "user.rebel.probe", value: [1], mode: hero_xattr.HERO_XATTR_EITHER, follow: 1)
-        .ok _ => return !calls.removed(path: path, name: "user.rebel.probe", follow: 1).is_err()
+        .ok _ => return ok(!calls.removed(path: path, name: "user.rebel.probe", follow: 1).is_err())
         .err e =>
+            if e.code == calls.UNSUPPORTED
+                return ok(false)
+            return fail(code: e.code, msg: e.msg)
+
+# Whether the volume under `path` keeps a `user.` attribute, as `kept` asks:
+# true where it does; false where it does not, `dir` removed first so the
+# test skips leaving nothing behind. Any other failure removes `dir` and then
+# fails the test (task 3128).
+#
+# - `dir`: the test's folder, which holds `path`.
+# - `path`: a file or a folder the test made.
+function kept_or_cleared(dir: str, path: str) -> bool
+    match kept(path)
+        .ok yes =>
+            if !yes
+                fs.remove_all(dir).must()
+            return yes
+        .err e =>
+            fs.remove_all(dir).must()
             assert e.code == calls.UNSUPPORTED
             return false
 

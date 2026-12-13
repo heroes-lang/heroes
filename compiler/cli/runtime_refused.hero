@@ -27,6 +27,10 @@ use source
 # one error, so the failure goes up `told_failure.CODE` (defect 3236: the
 # verb printed `error: no runtime object` under it).
 function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source, note: str) -> str
+    if refused_by_name(note)
+        io.eprint(text: machine_refused(t.target) + "\n" + note)
+        return "a machine the runtime refuses"
+
     if options.sanitize && sanitizer_absent(note)
         io.eprint(text: NO_SANITIZER + "\n" + note)
         return "no sanitizer runtime"
@@ -53,6 +57,31 @@ constant NO_SANITIZER: str
 function sanitizer_absent(note: str) -> bool
     return !bytes.locate(text: note, needle: "'sanitizer/", from: 0).is_err() && !bytes.locate(text: note, needle: "file not found", from: 0).is_err()
 
+# **Whether clang's words on the runtime are the runtime's refusal of the
+# machine clang compiles for**, by name: an `#error` of the runtime opening
+# `the Heroes runtime` (`heroes_runtime.h`'s of Darwin x86-64, feature 3172;
+# `parts/sigjump_save.c`'s of 64-bit POWER and `parts/siglookup.c`'s of a
+# glibc machine whose `dlsym` it has not read, defect 2849), or the
+# refcount's static assertion saying it does not build for the machine (32-bit
+# x86). Until defect 3238 each was told *internal error: the runtime did not
+# compile*, exit 2, the machine's refusal blamed on the compiler (measured
+# 2026-12-11 with a clang that compiles for `x86_64-apple-macos11`).
+function refused_by_name(note: str) -> bool
+    for needle in ["error: \"the Heroes runtime ", ": the Heroes runtime does not build for"]
+        if !bytes.locate(text: note, needle: needle, from: 0).is_err()
+            return true
+
+    return false
+
+# What a build says where the runtime refused the machine `target` names,
+# clang's own `Target:`, "" where it named none.
+function machine_refused(target: str) -> str
+    machine: str @= "a machine"
+
+    if target != ""
+        machine @ "`" + target + "`, a machine"
+    return "error: this machine's clang compiles for " + machine + " the Heroes runtime refuses by name, so no program builds with it: the runtime's words below name the machine and why. Build with a clang that compiles for a machine Heroes builds for; `clang -dumpmachine` names the one a clang compiles for"
+
 ## Tests
 
 # Defect 2108: clang's words on a missing sanitizer header are the machine's,
@@ -62,3 +91,20 @@ test "a clang without its sanitizer runtime is told so, and nothing else is (def
     assert sanitizer_absent(said)
     assert !sanitizer_absent("runtime/parts/os.c:12:3: error: use of undeclared identifier 'x'\n")
     assert !sanitizer_absent("fatal error: 'stdio.h' file not found\n")
+
+# Defect 3238: a runtime's refusal by name, its `#error` or the refcount's static
+# assertion, is the machine's; clang's other words on the runtime, and the
+# `#error` line clang quotes beneath its message, are not.
+test "the runtime refusing the machine clang compiles for is told as that machine's, never as an internal error (defect 3238)"
+    darwin = "In file included from runtime/runtime.c:12:\nruntime/heroes_runtime.h:46:2: error: \"the Heroes runtime does not build for Darwin x86-64: Darwin is arm64 alone (feature 3172)\"\n   46 | #error \"the Heroes runtime does not build for Darwin x86-64\"\n"
+    assert refused_by_name(darwin)
+    assert refused_by_name(
+        "runtime/parts/siglookup.c:131:2: error: \"the Heroes runtime names no first glibc version of dlsym for this machine\"\n"
+    )
+    assert refused_by_name(
+        "runtime/heroes_runtime.h:766:1: error: static assertion failed due to requirement '_Alignof(HeroRefcount) == _Alignof(int64_t)': the Heroes runtime does not build for this machine: its refcount\n"
+    )
+    assert !refused_by_name("runtime/parts/os.c:12:3: error: use of undeclared identifier 'x'\n")
+    assert !refused_by_name("   46 | #error \"the Heroes runtime does not build for Darwin x86-64\"\n")
+    assert machine_refused("x86_64-apple-macos11") == "error: this machine's clang compiles for `x86_64-apple-macos11`, a machine the Heroes runtime refuses by name, so no program builds with it: the runtime's words below name the machine and why. Build with a clang that compiles for a machine Heroes builds for; `clang -dumpmachine` names the one a clang compiles for"
+    assert machine_refused("") == "error: this machine's clang compiles for a machine the Heroes runtime refuses by name, so no program builds with it: the runtime's words below name the machine and why. Build with a clang that compiles for a machine Heroes builds for; `clang -dumpmachine` names the one a clang compiles for"

@@ -15,7 +15,7 @@
 # emitted C of a division or a remainder at a width narrower than `i64`
 # compares it with `INT64_MIN`, and clang warns on that at `-O2`, as it does
 # for `b % 3` with `b: u8` on the base (found beside this repair, reported
-# apart: `selfhost/emit/operator.hero`).
+# apart: `compiler/emit/operator.hero`).
 
 function main()
     a: u8 = 300 + 1  #~ int_out_of_range

@@ -11,9 +11,9 @@
 # was appended through a field place, which copies the array; an `if`
 # chain's branches and a `match`'s arms were pushed with a `.must()` inside
 # the push, which keeps it from growing in place. Repair: the text's outline
-# is read once, at the first word that asks (`selfhost/text_outline.hero`);
+# is read once, at the first word that asks (`compiler/lex/text_outline.hero`);
 # the parser reads the certain swap the lexer wrote for each word
-# (`selfhost/swap_words.hero`); every append grows in place. Nothing said
+# (`compiler/lex/swap_words.hero`); every append grows in place. Nothing said
 # moves: this case pins each shape's diagnostics, and the compiler's own
 # tests witness what is read once.
 

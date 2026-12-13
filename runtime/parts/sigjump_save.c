@@ -125,15 +125,18 @@ __attribute__((noinline)) static void hero_jmp_leaving(void) {
 /* `parts/sigfiber.c`, included later: under AddressSanitizer, the stack a
  * switch or a jump lands on told to the sanitizer, by the stack pointer it
  * will install (0 for one this runtime does not know), and the stack of the
- * caller's own frame, once a switch has come back to it (defect 2896). */
+ * caller's own frame, once a switch has come back to it (defect 2896); in
+ * every build, a jump of the setjmp family made from below its landing
+ * (`hero_fiber_leap`, defect 3248). */
 static void hero_fiber_jump(uintptr_t t);
 static void hero_fiber_here(void);
 typedef void (*hero_fiber_real_fn)(void *, int);
 static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t);
 
 /* The jump itself: what it leaves cleared on the stack it leaves, then the
- * C library's own, made where the stack it lands on, `t`, is told to the
- * sanitizer (`hero_fiber_leap`, defect d-lane-route-1). */
+ * C library's own, made from below the landing `t` on the stack it lands on
+ * where that stack is known and has room, and told to the sanitizer in its
+ * build (`hero_fiber_leap`, defects d-lane-route-1 and 3248). */
 __attribute__((no_sanitize("address"))) static _Noreturn void
 hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t t) {
     hero_jmp_leaving();
@@ -167,9 +170,11 @@ static void hero_jmp_across(const HeroSignalStack *own, uintptr_t t) {
  * callback refused (lane r264's gate, three of lane-route's run cases). */
 static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_sig_own();
-    if (own == NULL || env == NULL) return 0;
-    hero_sig_ranges_seen(own, here, here);
-    hero_sig_range_leaving(own, here);
+    if (own == NULL || env == NULL) {
+        hero_sig_range_moved(own, here, 0);
+        return 0;
+    }
+    hero_sig_ranges_seen(own, here);
     uintptr_t judged = 0;
     hero_sig_relived(own, here);
     bool standing = hero_sig_standing(own);
@@ -187,6 +192,7 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
         }
         hero_cb_jumped(t, here);
         hero_sig_reenter_at(own, t, here);
+        hero_sig_range_moved(own, here, t);
     } else {
         uintptr_t t = 0;
         bool back = false;
@@ -203,6 +209,9 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
             }
             hero_cb_jumped(t, here);
             hero_jmp_landed_at(own, t, back, here);
+            hero_sig_range_moved(own, here, t);
+        } else {
+            hero_sig_range_moved(own, here, 0);
         }
     }
     if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
@@ -216,9 +225,11 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
  * none was. */
 __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
     HeroSignalStack *own = hero_sig_own();
-    if (own == NULL || ucp == NULL) return 0;
-    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)__builtin_frame_address(0));
-    hero_sig_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
+    if (own == NULL || ucp == NULL) {
+        hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
+        return 0;
+    }
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     hero_sig_relived(own, (uintptr_t)__builtin_frame_address(0));
     bool standing = hero_sig_standing(own);
     uintptr_t t = 0;
@@ -232,6 +243,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
         if (!hero_jmp_switch_target(own, ucp, made, &t, &back)) {
             hero_jmp_unfollowed(own, ucp, standing);
             if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
+            hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
             return 0;
         }
     }
@@ -281,6 +293,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
         hero_jmp_landed(own, t, back);
     }
     if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
+    hero_sig_range_moved(own, here, t);
     return t;
 }
 
@@ -290,7 +303,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
 static void hero_jmp_saving(void) {
     hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     HeroSignalStack *own = hero_sig_own();
-    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)__builtin_frame_address(0));
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     if (own == NULL || (own->left_n == 0 && own->depth == 0)) return;
     uintptr_t below = hero_jmp_below();
     if (own->left_n > 0) hero_sig_relived(own, below);
@@ -521,8 +534,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
         hero_signal_entry_done(slots);
         hero_signal_switch_none(&outer);
     }
-    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)__builtin_frame_address(0));
-    hero_sig_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     hero_jmp_find();
     if (own != NULL) {
         hero_jmp_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), oucp, ucp);
@@ -571,6 +583,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     }
     if (!hero_ctx_recording()) hero_ctx_watch_end(ucp);
     hero_fiber_jump(toward);
+    hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), toward);
     int r = hero_ctx_swap_kept(atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), oucp, ucp,
                                hero_ctx_keep_top(own, slots));
     hero_fiber_here();

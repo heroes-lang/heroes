@@ -1707,7 +1707,13 @@ test "subscribe live: a consumer of a group joined, its partitions assigned, rea
             delete_topics(@c, names: [topic]).must()
             close(@c).must()
 
-test "connect live, a login by PLAIN, SCRAM-SHA-256 and SCRAM-SHA-512 and a password refused, against the brokers REBEL_KAFKA_SASL_BROKERS names"
+# The broker holds the user "rebel", password "secret", for PLAIN (its JAAS
+# configuration) and for both SCRAM mechanisms, and the user "hyphen",
+# password "pen" U+00AD "cil", for both SCRAM mechanisms, each SCRAM
+# credential made by Kafka's own `kafka-configs`. Kafka salts a password as
+# written, so "hyphen" logs in with the password as it was set, and SASLprep's
+# form of it, "pencil", is refused.
+test "connect live, a login by PLAIN, SCRAM-SHA-256 and SCRAM-SHA-512, a password SASLprep changes logged in as written, and passwords refused, against the brokers REBEL_KAFKA_SASL_BROKERS names"
     match os.env("REBEL_KAFKA_SASL_BROKERS")
         .err _ => skip_test(reason: "REBEL_KAFKA_SASL_BROKERS names no broker")
         .ok text =>
@@ -1724,6 +1730,25 @@ test "connect live, a login by PLAIN, SCRAM-SHA-256 and SCRAM-SHA-512 and a pass
                 c @= connect(o).must()
                 assert metadata(@c, topics: []).must().brokers.len() == 1
                 close(@c).must()
+
+            hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
+
+            for way in [1, 2]
+                for password in [hyphened, "pencil"]
+                    o @= options([text])
+
+                    o.sasl @ if way == 1
+                        .scram_sha256(username: "hyphen", password: password)
+                    else
+                        .scram_sha512(username: "hyphen", password: password)
+
+                    match connect(o)
+                        .ok first =>
+                            c @= first
+                            assert password == hyphened
+                            assert metadata(@c, topics: []).must().brokers.len() == 1
+                            close(@c).must()
+                        .err e => assert password == "pencil" && e.code == "permission"
 
             wrong @= options([text])
             wrong.sasl @ .scram_sha256(username: "rebel", password: "not the password")

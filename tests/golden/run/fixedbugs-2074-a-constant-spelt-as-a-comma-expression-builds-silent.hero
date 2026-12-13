@@ -9,7 +9,7 @@
 # value builds silent and prints its right operand at `-O0`, `-O2` and under
 # `--sanitize`, on Apple clang 21 and on Linux arm64's clang 22.1.8, and so
 # does the emitted unit compiled by hand with the build's own flags. The
-# accessor it names, `selfhost/emit/constant_accessor.hero`, was last changed
+# accessor it names, `compiler/emit/constant_accessor.hero`, was last changed
 # by defects 2071 and 2072 the day it was filed, by the lane that filed it;
 # that this is what repaired it is an inference from the dates, unrun.
 #

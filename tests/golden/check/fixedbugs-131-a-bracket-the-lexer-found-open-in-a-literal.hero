@@ -7,7 +7,7 @@
 # block cost `expected_expression`. Now a literal whose opener the lexer
 # found never closed ends at the first line end with no `,` before it, where
 # its author ended it, and names no closer: the lexer's report is the one
-# message (`selfhost/parse/unclosed.hero`).
+# message (`compiler/parse/unclosed.hero`).
 
 function main()
     x = [1, 2  #~ unclosed_bracket

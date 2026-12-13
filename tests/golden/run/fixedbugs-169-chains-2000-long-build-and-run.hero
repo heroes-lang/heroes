@@ -6,7 +6,7 @@
 # Cause: the parser climbs a chain in a loop and builds a tree as deep as the
 # chain is long, and every later pass recurses once per level of it; the
 # stack was the shell's. Every command now runs on a thread whose stack the
-# compiler chooses (`selfhost/main.hero`).
+# compiler chooses (`compiler/main.hero`).
 # This case: a `+` chain and a method chain each 2,000 long, panel 184's
 # floor as measured under that thread
 # (`docs/records/log/2026-10-03-1130-panel-184-r5-landed-every-command-runs-on-a-thread-whose-stack-the-compiler-chooses.md`),

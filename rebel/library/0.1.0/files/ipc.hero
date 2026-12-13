@@ -889,12 +889,17 @@ test "remove_memory, remove_semaphore and remove_lock after the last close: kept
 # saying so, where Darwin answered `failed` and Linux and Windows `not_found`
 # as for a socket file nothing listens on. A file is `invalid`, the words
 # `failure`'s own test holds; the floor's test asks each shape of the disk.
+# Since defect 3243 the message is the floor's reason, the same words on
+# every platform and then the system's own number, which differs.
 test "connect: a folder at the path is is_a_directory, told what is there, on every platform (defect 2609)"
+    said = "connecting to \".\": a folder stands at the path, where a listener's socket file would be (system error "
+
     match connect(".", within: time.nanoseconds(0))
         .ok _ => assert false
         .err e =>
             assert e.code == IS_A_DIRECTORY
-            assert e.msg == "connecting to \".\": a folder is there, where a listener's socket file would be"
+            assert e.msg.len() > said.len() && e.msg.slice(from: 0, to: said.len()) == said
+            assert e.msg[e.msg.len() - 1] == ')'
 
 ## Examples
 

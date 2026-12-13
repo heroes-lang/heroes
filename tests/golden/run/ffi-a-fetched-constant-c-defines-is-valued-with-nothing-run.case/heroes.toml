@@ -1,0 +1,5 @@
+# The package of task 2358's valued case, placed in `heroes.packages/`.
+
+[dependencies.pk]
+version = "1.0.0"
+sum = "sha256-5351fe54227f4ec250ad3907b7b29e75d4a09c125afc19d0f10cd158f2ba7be8"

@@ -10,7 +10,7 @@
 # look at it*, naming neither the `use` nor the length nor the limit.
 #
 # FIX: a source's path is asked of the system's limit before its failure is
-# read (`selfhost/cli/path_room.hero`'s `beyond`, the whole path and each
+# read (`compiler/cli/path_room.hero`'s `beyond`, the whole path and each
 # name in it), and one past it is told on its `use` line, the path, its
 # length and the limit, with no repair: no spelling of the line makes the
 # folder shorter. The words are POSIX's, a name of 256 bytes past NAME_MAX's

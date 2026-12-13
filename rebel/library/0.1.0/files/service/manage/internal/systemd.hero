@@ -396,19 +396,25 @@ test "user_manager_of: a bus named reaches the user's manager; neither variable,
             assert e.code == failure.UNSUPPORTED
             assert strings.contains(s: e.msg, substr: "neither DBUS_SESSION_BUS_ADDRESS nor XDG_RUNTIME_DIR")
 
-    folder = fs.make_temp_dir(dir: "", pattern: "hero-user-manager-*").must()
+    # Every answer is taken while the folder stands and asserted once it is
+    # removed (task 3128).
+    root = fs.make_temp_dir(dir: "", pattern: "hero-user-manager-*").must()
+    empty = user_manager_of(bus: "", runtime: root)
+    nothing = user_manager_of(bus: "", runtime: root + "/nothing-here")
+    bus_made = fs.write_new_text(path: root + "/bus", text: "")
+    with_bus = user_manager_of(bus: "", runtime: root)
+    fs.remove_all(root).must()
 
-    match user_manager_of(bus: "", runtime: folder)
+    match empty
         .ok _  => assert false
         .err e => assert e.code == failure.UNSUPPORTED
 
-    match user_manager_of(bus: "", runtime: folder + "/nothing-here")
+    match nothing
         .ok _  => assert false
         .err e => assert e.code == failure.UNSUPPORTED
 
-    fs.write_new_text(path: folder + "/bus", text: "").must()
-    user_manager_of(bus: "", runtime: folder).must()
-    fs.remove_all(folder).must()
+    bus_made.must()
+    with_bus.must()
 
 test "state_of: every state systemd 257 writes, a failure's exit code and signal, a word it does not know"
     assert state_of(active: "active", code_kind: "", status: 0).must() == .running

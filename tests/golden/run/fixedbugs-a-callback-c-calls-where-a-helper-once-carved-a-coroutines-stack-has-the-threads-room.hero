@@ -14,9 +14,13 @@
 # (`hero_sig_live_range`, `hero_rebind_live_range`): one no switch entered,
 # or whose coroutine ended, is the memory it lies in again
 # (`runtime/parts/cbstack.c`, `hero_cb_c_range_in`).
+# Its depth is the header's since 2026-12-11 (task 3171): 20,000 levels, but
+# under MemorySanitizer at `-O0`, whose frames hold fewer in the thread's
+# 8 MiB (`co_deep_n`); each call back prints whether `deep` answered it.
 extern "fixedbugs-carved-once.h"
     function co_carve(kind: i64) -> i64
     function co_at(cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+    function co_deep_n() -> i64
 
 function rec(n: i64, a: i64, b: i64, c: i64) -> i64
     if n == 0
@@ -28,7 +32,8 @@ function deep(n: i64) -> i64
     return rec(n: n, a: 0, b: 0, c: 0)
 
 function main()
+    n = co_deep_n()
     print("carved, its coroutine run to its end: ", co_carve(kind: 1))
-    print("C calls back over the block, 20,000 deep: ", co_at(cb: deep, n: 20000, above: 8192))
+    print("C calls back over the block, `co_deep_n()` deep, answering it: ", co_at(cb: deep, n: n, above: 8192) == n)
     print("carved, its context made and never entered: ", co_carve(kind: 3))
-    print("C calls back over the block, 20,000 deep: ", co_at(cb: deep, n: 20000, above: 8192))
+    print("C calls back over the block, `co_deep_n()` deep, answering it: ", co_at(cb: deep, n: n, above: 8192) == n)

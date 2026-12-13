@@ -6,20 +6,28 @@
 #
 #     invoice init CONFIG
 #     invoice import CONFIG customers|items FILE.csv
+#     invoice import CONFIG customers FILE.vcf
 #     invoice issue CONFIG CUSTOMER DAY SKU=QUANTITY... [--rate RATE]
 #     invoice credit CONFIG INVOICE DAY [SKU=QUANTITY...]
 #     invoice render CONFIG NUMBER
 #     invoice mail CONFIG NUMBER
+#     invoice print CONFIG NUMBER
 #     invoice export CONFIG YEAR FILE.csv
 #     invoice report CONFIG YEAR
 #     invoice archive CONFIG YEAR
+#     invoice contacts CONFIG FILE.vcf
+#     invoice calendar CONFIG YEAR FILE.ics
 #
 # A DAY is `2026-03-14` or `today`, the clock's day in UTC. `--rate` is the
 # exchange rate of a customer invoiced in another currency than the
 # company's: how many of the customer's units one of the company's buys.
 # A credit with no SKU credits everything the invoice has left. The
 # configuration's environment is the process's own, so
-# `INVOICE_SMTP__PASSWORD` gives the mail server's password.
+# `INVOICE_SMTP__PASSWORD` gives the mail server's password. `print` sends a
+# document's PDF as kept to the configuration's print queue and waits for
+# the job to end (`ops/printed`). Customers come from a CSV or from vCards,
+# and `contacts` writes them all as vCards (`ops/cards`); `calendar` writes
+# the payments due on a year's invoices as an iCalendar (`books/due`).
 
 use <rebel>/errors
 use <rebel>/fs
@@ -30,10 +38,14 @@ use <rebel>/strings
 use <rebel>/time
 
 use billing/issue
+use books/due
 use model/documents
 use money/amount
+use ops/cards
 use ops/imports
+use ops/printed
 use ops/workspace
+use store/registry
 
 ## Exit codes
 
@@ -60,7 +72,7 @@ function run(words: [str]) -> i64
     verb = words[0]
     known @= false
 
-    for k in ["init", "import", "issue", "credit", "render", "mail", "export", "report", "archive"]
+    for k in ["init", "import", "issue", "credit", "render", "mail", "print", "export", "report", "archive", "contacts", "calendar"]
         if k == verb
             known @ true
 
@@ -118,9 +130,29 @@ function dispatched(@ws: workspace.Workspace, verb: str, rest: [str]) -> i64
                         return DONE
                     .err e => return failed(f"{rest[0]}: {e.msg}")
 
+    if verb == "print"
+        if rest.len() != 1
+            return usage("print takes a document's number")
+
+        match printed.print_document(@ws, number: rest[0])
+            .ok p =>
+                print(f"{rest[0]}: printed on {p.printer}, job {p.job}, {printed.told(p.status)}")
+                return DONE
+            .err e => return failed(f"{rest[0]}: {e.msg}")
+
+    if verb == "contacts"
+        if rest.len() != 1
+            return usage("contacts takes a vCard file to write")
+        return contacts(@ws, file: rest[0])
+
     year = match year_of(rest)
         .ok y  => y
         .err e => return usage(e.msg)
+
+    if verb == "calendar"
+        if rest.len() != 2
+            return usage("calendar takes a year and an iCalendar file to write")
+        return calendar(@ws, year: year, file: rest[1])
 
     if verb == "export"
         if rest.len() != 2
@@ -150,22 +182,18 @@ function dispatched(@ws: workspace.Workspace, verb: str, rest: [str]) -> i64
             print(f"{a.file}: {a.checked.names.len()} members, every one as its manifest says")
             return DONE
 
-# `import`: a CSV of customers or items read into the books.
+# `import`: a CSV of customers or items, or a vCard file of customers, read
+# into the books.
 #
 # - `ws`: the workspace.
 # - `rest`: `customers` or `items`, then the file.
 function imported(@ws: workspace.Workspace, rest: [str]) -> i64
     if rest.len() != 2 || rest[0] != "customers" && rest[0] != "items"
-        return usage("import takes customers or items, and a CSV file")
+        return usage("import takes customers or items, and a CSV file, or customers and a vCard file")
 
-    text = match read_file(path: rest[1])
-        .ok t  => t
-        .err e => return failed(f"{rest[1]}: {e.msg}")
-
-    outcome = if rest[0] == "customers"
-        imports.customers(@ws.db, text: text)
-    else
-        imports.items(@ws.db, text: text)
+    if is_cards(rest[1]) && rest[0] != "customers"
+        return usage("a vCard file holds customers, and no items")
+    outcome = imported_from(@ws, what: rest[0], file: rest[1])
 
     match outcome
         .err e => return failed(f"{rest[1]}: {e.msg}")
@@ -178,6 +206,29 @@ function imported(@ws: workspace.Workspace, rest: [str]) -> i64
             if got.refused.len() > 0
                 return FAILED
             return DONE
+
+# Whether `file` is read as vCards: its name ends in `.vcf`, in any case.
+#
+# - `file`: the file's name.
+function is_cards(file: str) -> bool
+    return strings.has_suffix(s: strings.to_lower_ascii(file), suffix: ".vcf")
+
+# What an import of `file` did: vCards of customers read by `ops/cards`
+# where `is_cards` says so, a CSV of `what` by `ops/imports` elsewhere.
+#
+# - `ws`: the workspace.
+# - `what`: `customers` or `items`; only `customers` where `file` is vCards.
+# - `file`: the file.
+#
+# Fails as the file cannot be read, and as the import fails.
+function imported_from(@ws: workspace.Workspace, what: str, file: str) -> imports.Imported?
+    if is_cards(file)
+        return cards.import_cards(@ws.db, data: fs.read_bytes(file)?)
+    text = read_file(path: file)?
+
+    if what == "customers"
+        return imports.customers(@ws.db, text: text)
+    return imports.items(@ws.db, text: text)
 
 # `issue`: an invoice from the customer, the day, the quantities and the
 # exchange rate given.
@@ -238,6 +289,44 @@ function credited(@ws: workspace.Workspace, rest: [str]) -> i64
         .ok done => return told(done)
         .err e   => return failed(e.msg)
 
+# `contacts`: every customer written as a vCard into `file`.
+#
+# - `ws`: the workspace.
+# - `file`: the file to write.
+function contacts(@ws: workspace.Workspace, file: str) -> i64
+    match registry.customers(@ws.db)
+        .err e => return failed(e.msg)
+        .ok found =>
+            match cards.cards_text(found)
+                .err e => return failed(e.msg)
+                .ok text =>
+                    match fs.write_atomic_text(path: file, text: text)
+                        .ok _ =>
+                            print(f"{file}: {found.len()} customers as vCards")
+                            return DONE
+                        .err e => return failed(f"{file}: {e.msg}")
+
+# `calendar`: the payments due on the invoices of `year` written as an
+# iCalendar into `file`, stamped with the clock.
+#
+# - `ws`: the workspace.
+# - `year`: the year.
+# - `file`: the file to write.
+function calendar(@ws: workspace.Workspace, year: i64, file: str) -> i64
+    match time.now()
+        .err e => return failed(e.msg)
+        .ok now =>
+            company = ws.settings.company
+
+            match due.calendar_text(@ws.db, year: year, company: company, stamp: now)
+                .err e => return failed(e.msg)
+                .ok text =>
+                    match fs.write_atomic_text(path: file, text: text)
+                        .ok _ =>
+                            print(f"{file}: the payments due on the invoices of {year}")
+                            return DONE
+                        .err e => return failed(f"{file}: {e.msg}")
+
 ## Words
 
 # The SKUs and quantities `words` write, each `SKU=QUANTITY`.
@@ -252,7 +341,10 @@ function quantities(words: [str]) -> [issue.Ordered]?
         match strings.split_once(s: w, sep: "=")
             .err _ => return fail(code: "invalid", msg: f"\"{w}\" is no SKU=QUANTITY")
             .ok h  => found @ found.push(
-                issue.Ordered(sku: h.before, quantity: amount.parse_quantity(text: h.after, what: f"the quantity of {h.before}")?)
+                issue.Ordered(
+                    sku: h.before,
+                    quantity: amount.parse_quantity(text: h.after, what: f"the quantity of {h.before}")?
+                )
             )
 
     return ok(found)
@@ -305,7 +397,7 @@ function usage(message: str) -> i64
         errors.ignore(io.write_line(io.stderr(), line: "invoice: " + message))
     _ = io.write_line(
         io.stderr(),
-        line: "usage: invoice init|import|issue|credit|render|mail|export|report|archive CONFIG ..., or invoice demo"
+        line: "usage: invoice init|import|issue|credit|render|mail|print|export|report|archive|contacts|calendar CONFIG ..., or invoice demo"
     ).is_err()
     return USAGE
 

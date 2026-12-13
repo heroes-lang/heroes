@@ -6,7 +6,7 @@
 # (`parse/statement_end.close`). Repair: a `,` that ends a statement's line or
 # an arm's opens a run, told once with its deletion `certain`, and every later
 # one in the same declaration, with no other report between, is one more
-# certain deletion of that report (`selfhost/separator_runs.hero`), appended in
+# certain deletion of that report (`compiler/lex/separator_runs.hero`), appended in
 # place. One message a declaration below, and the deletions check clean.
 
 function statements()

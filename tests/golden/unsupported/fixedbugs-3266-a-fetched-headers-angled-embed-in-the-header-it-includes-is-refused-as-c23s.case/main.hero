@@ -1,0 +1,14 @@
+# fixedbugs, defect 3266, lane r-3261, 2026-12-12.
+#
+# A shape beside defect 3266's: the package's `pk.h` includes its own
+# `inner.h`, which writes `#embed <data.bin>`. Clang names `inner.h` and its
+# line, a header under the package's root, so the refusal names that header,
+# not the one the group binds.
+# Symptom: as defect 3266's case, it was told `ffi_missing_header`,
+# `data.bin` not found where a unit of the package looks for a header, the
+# package's own root among those places, which holds the file: a false
+# message, and the file is no header.
+use <pk>/pk
+
+function main()
+    print(pk.first())

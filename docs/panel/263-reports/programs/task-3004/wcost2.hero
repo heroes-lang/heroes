@@ -1,0 +1,18 @@
+# Task 3004's `HERO_CB_DIRECT 2` road (`wcost2.h`), counted as `wcost.hero`
+# is: ten callbacks uncounted, then 100 and 200.
+extern "wcost2.h"
+    record WP
+        x: f64
+        y: f64
+    record WQ
+        u: f32
+        v: f32
+    function w_loop2(cb: (function(WP, WQ, i64) -> i64), n: i64) -> i64
+
+function step(_: WP, _: WQ, n: i64) -> i64
+    return n % 3
+
+function main()
+    print("warm ", w_loop2(cb: step, n: 10))
+    print("pair 1 ", w_loop2(cb: step, n: 100))
+    print("pair 2 ", w_loop2(cb: step, n: 200))

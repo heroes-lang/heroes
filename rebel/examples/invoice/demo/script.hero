@@ -6,9 +6,10 @@
 # command line drives (`ops/workspace`): the customers and items imported,
 # three invoices and a credit note issued with their PDF and XLSX, two
 # requests the books refuse, every document mailed and one mail refused
-# for a wrong password, the accountant's CSV, the totals by rate, and the
-# archive of the year, made and checked. Then it stops the stand-in and
-# removes the folder.
+# for a wrong password, the accountant's CSV, the totals by rate, the
+# archive of the year, made and checked, and the books handed to other
+# programs, the customers as vCards and the payments due as an iCalendar
+# (`demo/interchange`). Then it stops the stand-in and removes the folder.
 #
 # The clock is fixed: documents bear the days the script gives, and the
 # mail says it was sent at `SENT_AT`. Nothing printed holds a port, a path,
@@ -24,6 +25,8 @@ use <rebel>/time
 
 use billing/issue
 use demo/fixtures
+use demo/interchange
+use demo/noto
 use demo/readback
 use mailing/message
 use model/documents
@@ -145,6 +148,7 @@ function scripted(folder: str, smtp_port: i64) -> i64
 # Fails as `fs` fails.
 function written(folder: str, smtp_port: i64) -> ()?
     fs.write_bytes(folder + "/logo.png", data: fixtures.logo_png()?)?
+    fs.write_bytes(folder + "/noto-sans.ttf", data: noto.noto_sans())?
     fs.write_atomic_text(path: folder + "/invoice.toml", text: fixtures.config_toml(smtp_port))?
     fs.make_dir_all(folder + "/po")?
     fs.write_atomic_text(path: folder + "/po/it.po", text: fixtures.italian_po())?
@@ -164,6 +168,8 @@ function month(@ws: workspace.Workspace, folder: str) -> ()?
     print(
         f"company: {c.name}, {c.city}, {c.country}; {c.currency}; logo {fixtures.LOGO_SIDE} by {fixtures.LOGO_SIDE} pixels"
     )
+    print(readback.font_line(ws.kit.fallback, file: "noto-sans.ttf"))
+    print(readback.print_line(ws.settings.print)?)
     told_import("customers.csv", got: imports.customers(@ws.db, text: read_file(path: folder + "/customers.csv")?)?)
     told_import("items.csv", got: imports.items(@ws.db, text: read_file(path: folder + "/items.csv")?)?)
     print("== invoices and credit notes")
@@ -175,6 +181,7 @@ function month(@ws: workspace.Workspace, folder: str) -> ()?
 
     second = workspace.invoice(@ws, order: order(customer: "DUBOIS", day: "2026-03-05", lines: [["PRINT-CANVAS", "1"], ["BOOK-GUIDE", "1"]], rate: "0")?)?
     told(ws, done: second)?
+    print(readback.name_line(second)?)
     third = workspace.invoice(@ws, order: order(customer: "HARBOR", day: "2026-03-09", lines: [["BOOK-ATLAS", "40"], ["BOOK-GUIDE", "60"]], rate: "1.0850")?)?
     told(ws, done: third)?
     refused("an invoice to ROSSI dated 2026-03-08", outcome: workspace.invoice(@ws, order: order(customer: "ROSSI", day: "2026-03-08", lines: [["BOOK-GUIDE", "1"]], rate: "0")?))?
@@ -211,7 +218,8 @@ function month(@ws: workspace.Workspace, folder: str) -> ()?
     for name in a.checked.names
         print("  " + name)
 
-    return ok()
+    interchange.cards_shown(@ws, folder: folder)?
+    return interchange.due_shown(@ws, folder: folder, year: 2026, stamp: sent_at())
 
 ## The steps
 

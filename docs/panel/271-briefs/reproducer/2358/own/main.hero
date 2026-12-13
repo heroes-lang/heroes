@@ -1,0 +1,11 @@
+extern "pk.h"
+    constant PK_HALF: f64
+    constant PK_RED: i64
+    constant PK_GREEN: i64
+    constant PK_FINE: i64
+
+function main()
+    print(PK_HALF)
+    print(PK_RED)
+    print(PK_GREEN)
+    print(PK_FINE)

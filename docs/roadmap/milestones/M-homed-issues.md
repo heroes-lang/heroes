@@ -180,3 +180,23 @@ storage a header defines is one object per unit that reads it (`0` printed for
 `42` at exit 0, the compiler silent). The sitting filed defects 3175 to 3183 on
 this row, seven of them `blocking`, and 3175's refusal owes a full sitting.
 
+
+**The author's answers of 2026-12-11**, on the coordinator's triage of the
+24 features and tasks still open here that night (24 by `heroes run
+tests/harness/issues.hero -- open --milestone M-homed-issues --json`, run just
+after 00:12:33; no defect open by the same program's `--kind defect` at
+00:33:24, TOOLCHAIN's seven closed after its push of `792b884f2`). *1a*:
+task 2714's `audio` face goes to `monitor`, a sound notifier writing an alert's
+tone as a WAV and playing it on the device, the demo writing and reading the
+WAV back on every leg and the device's play named in `main.skips` or
+`main.varies`. *2a*: feature 3172 owes no sitting, the refusal made by name as
+defect 2849 made it for 64-bit POWER and 32-bit x86, with `heroes doctor`
+saying so. *3a*: task 3171's leg is a module of the harness and a job of
+`ci.yml` over measurement 046's `--emit-c` route, with no new flag of
+`heroes`. *4a*: task 3128 takes both routes, the tests reshaped so a folder is
+removed before the asserts, and a sweep in the shared fixture removing a dead
+process's `build/rebel-fs-*` folders. *5a*: task 3018's mode 4 is ruled from
+spec § 13's words as not promised, panel 263's R1 corrected beneath its line,
+with no sitting. *6a*: the two sittings this row convenes (tasks 2298, 2358
+and 3006 together; feature 3094 apart) seat the blind reader, a paid run of at
+most 20 USD each.

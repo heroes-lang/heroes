@@ -118,7 +118,17 @@ function run_run(path: str, s: source.Source, inv: argv.Invocation, t: toolchain
     abort_calls.clear(calls)
     given = abort_calls.given(file: calls, beside: symbolized.prepare(sanitize: options.sanitize))
     ran = process.run_given(program: binary, words: words, out: "", err: "", given: given)
-    abort_calls.tell(file: calls, binary: made.must().binary, root: path)
+    abort_calls.tell(file: calls, binary: made.must().binary, s: s)
+
+    # **A line the system refuses for its length is the words' doing, told
+    # with the system's limit** (defect 3267): no count of words bounds the
+    # line the runtime builds, so the system's limit is the one met, and the
+    # words are the caller's input, exit 1.
+    if !ran.started && ran.refused != ""
+        io.eprint(
+            text: "error: " + made.must().binary + " was not started: " + ran.refused + "; hand it fewer or shorter words, or a file that holds them"
+        )
+        return .diagnostics_exit
 
     if !ran.started
         io.eprint(text: "error: cannot execute " + made.must().binary)
@@ -219,9 +229,10 @@ function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchai
             err: "",
             given: given
         )
-        abort_calls.tell(file: calls, binary: made.must().binary, root: path)
+        abort_calls.tell(file: calls, binary: made.must().binary, s: s)
         outcome = test_outcome.of(ended_at_zero: one.started && one.code == 0, told: file_reading.text_of(told))
-        print(test_outcome.line(outcome, title: title))
+        ending = test_outcome.how_ended(started: one.started, code: one.code, signal: one.signal)
+        print(test_outcome.line(outcome, title: title, ending: ending))
 
         match outcome
             .passed    => _ = 0

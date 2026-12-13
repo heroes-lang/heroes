@@ -58,26 +58,43 @@ function unlocked(s: io.Stream) -> ()?
 
 ## Tests
 
+# Both streams are closed before the folder is removed, so no lock is held
+# across the removal; a stream that did not open is a closed one, which
+# `locked` and `unlocked` refuse before the floor is called.
 test "locked and unlocked: an exclusive lock refused beside a shared one without a wait, given once let go, and a closed stream"
     dir = fixture.folder("locks")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
+    wrote = write_file(path: dir + "/f", text: "x")
     read = hero_stream.HERO_STREAM_ACCESS_READ
-    a @= whole.opened(at: dir + "/f", access: read, permission: 0, asked: "a").must()
-    b @= whole.opened(at: dir + "/f", access: read, permission: 0, asked: "b").must()
-    assert locked(a, exclusive: false, wait: true).must()
-    assert !locked(b, exclusive: true, wait: false).must()
-    assert !unlocked(a).is_err()
-    assert locked(b, exclusive: true, wait: false).must()
-    assert !unlocked(b).is_err()
-    assert !io.close(@a).is_err()
-
-    match locked(a, exclusive: false, wait: true)
-        .ok _  => assert false
-        .err e => assert e.code == codes.CLOSED
-
-    match unlocked(a)
-        .ok _  => assert false
-        .err e => assert e.code == codes.CLOSED
-
-    assert !io.close(@b).is_err()
+    opened_a = whole.opened(at: dir + "/f", access: read, permission: 0, asked: "a")
+    a @= fixture.stream_of(opened_a)
+    opened_b = whole.opened(at: dir + "/f", access: read, permission: 0, asked: "b")
+    b @= fixture.stream_of(opened_b)
+    shared = locked(a, exclusive: false, wait: true)
+    refused = locked(b, exclusive: true, wait: false)
+    a_let_go = unlocked(a)
+    given = locked(b, exclusive: true, wait: false)
+    b_let_go = unlocked(b)
+    a_closed = io.close(@a)
+    lock_closed = locked(a, exclusive: false, wait: true)
+    unlock_closed = unlocked(a)
+    b_closed = io.close(@b)
     assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    assert !opened_a.is_err()
+    assert !opened_b.is_err()
+    assert shared.must()
+    assert !refused.must()
+    assert !a_let_go.is_err()
+    assert given.must()
+    assert !b_let_go.is_err()
+    assert !a_closed.is_err()
+
+    match lock_closed
+        .ok _  => assert false
+        .err e => assert e.code == codes.CLOSED
+
+    match unlock_closed
+        .ok _  => assert false
+        .err e => assert e.code == codes.CLOSED
+
+    assert !b_closed.is_err()

@@ -1,6 +1,6 @@
 # Rebel 0.1.0: every package, for a program that uses it
 
-Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,614 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
+Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,151 functions, 1,064 records, 415 variants and 1,614 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
 
 ## How to take Rebel
 
@@ -805,6 +805,7 @@ The process's world: its environment, its working folder, the folders the system
 - `function system_version() -> str?`, called `os.system_version()`: The system's version as the system writes it. Fails `not_text`.
 - `function user_name() -> str?`, called `os.user_name()`: The name of the user the process runs as. Fails `not_found`, `not_text`.
 - `function process_times() -> ProcessTimes?`, called `os.process_times()`: The processor time the process has spent so far, in its own code and in the system's on its behalf, every thread counted. Fails `does_not_fit`.
+- `function blocks_live() -> i64`, called `os.blocks_live()`: How many blocks of the heap the program's values hold at this moment, every thread's together: a text's bytes, a list's elements, a map's table, each a block.
 - `function load_average() -> LoadAverage?`, called `os.load_average()`: The system's load averages over the last one, five and fifteen minutes, in thousandths, in one reading. Fails `unsupported`.
 - `function memory() -> Memory?`, called `os.memory()`: The machine's memory, all of it and what is available now, in bytes, in one reading. Fails `unsupported`, `does_not_fit`.
 - `variant AccountId = .number(value: i64) | .sid(text: str)`: The id of a user or of a group as the system writes it: a number where the system numbers its accounts, a security identifier where it does not.
@@ -4490,14 +4491,15 @@ Both sides of SCRAM (RFC 5802, RFC 7677), the login that proves a password to a 
 - `constant PERMISSION: str`, value `"permission"`: The code of a server that refuses the login, or whose signature is not the one the password makes, so it does not know the password (`verify`).
 - `constant MOST_ITERATIONS: i64`, value `10000000`: The largest iteration count `client_final` accepts from a server, so that a server cannot make the client spend without end: PBKDF2 of ten million iterations of SHA-512 takes seconds.
 - `variant Hash = .sha1 | .sha256 | .sha512`: The hash an exchange is made of: SCRAM-SHA-1, SCRAM-SHA-256 or SCRAM-SHA-512.
-- `record Exchange(hash: Hash, nonce: str, first_bare: str, least_iterations: i64, salted: [u8], auth_message: str)`: A SCRAM exchange in progress, the client's side: what it said first, and what it computed once the server answered.
+- `variant Preparation = .saslprep | .as_written`: The bytes a password is salted as, which the server chose when the password was set: a client that salts other bytes is refused with the right password, so each login names its server's.
+- `record Exchange(hash: Hash, preparation: Preparation, nonce: str, first_bare: str, least_iterations: i64, salted: [u8], auth_message: str)`: A SCRAM exchange in progress, the client's side: what it said first, and what it computed once the server answered.
 - `function new_nonce() -> str?`, called `scram.new_nonce()`: A fresh nonce: 24 bytes of the system's generator for keys, in base 64, 32 printable characters with no comma. Fails where `os.random_bytes` fails, with its code.
-- `function start(hash: Hash, user: str, nonce: str, least_iterations: i64) -> Exchange`, called `scram.start(hash, user: user, nonce: nonce, least_iterations)`: An exchange of `hash` opened by `user` with `nonce`.
+- `function start(hash: Hash, user: str, nonce: str, least_iterations: i64, preparation: Preparation) -> Exchange`, called `scram.start(hash, user: user, nonce: nonce, least_iterations, preparation)`: An exchange of `hash` opened by `user` with `nonce`.
 - `function client_first(e: Exchange) -> str`, called `scram.client_first(e)`: The client's first message: the header `n,,`, no channel binding, then the bare message.
 - `function client_final(@e: Exchange, password: str, server_first: str) -> str?`, called `scram.client_final(@e, password: password, server_first: server_first)`: The client's final message, its proof made from `password` and the server's first message. Fails `invalid`.
 - `function verify(e: Exchange, server_final: str) -> ()?`, called `scram.verify(e, server_final)`: Checks the server's final message, which proves that the server knew the password too. Fails `permission`, `invalid`.
 - `record Verifier(hash: Hash, iterations: i64, salt: [u8], stored_key: [u8], server_key: [u8])`: A user's SCRAM credentials as a server keeps them (RFC 5802 section 3): the password cannot be read back from them, and a server that holds them checks a login without ever seeing the password.
-- `function new_verifier(hash: Hash, password: str, salt: [u8], iterations: i64) -> Verifier?`, called `scram.new_verifier(hash, password, salt, iterations)`: The credentials `password` makes with `salt` and `iterations`: what a server stores when a user sets a password. Fails `invalid`.
+- `function new_verifier(hash: Hash, password: str, salt: [u8], iterations: i64, preparation: Preparation) -> Verifier?`, called `scram.new_verifier(hash, password, salt, iterations, preparation)`: The credentials `password` makes with `salt` and `iterations`: what a server stores when a user sets a password. Fails `invalid`.
 - `function format_verifier(v: Verifier) -> str`, called `scram.format_verifier(v)`: `v` in PostgreSQL's stored form, `SCRAM-SHA-256$<iterations>:<salt>$<StoredKey>:<ServerKey>`, each of the three in base 64; SCRAM-SHA-1 and SCRAM-SHA-512 are written alike under their own names.
 - `function parse_verifier(text: str) -> Verifier?`, called `scram.parse_verifier(text)`: The credentials `text` writes in PostgreSQL's stored form, as `format_verifier` writes it. Fails `invalid`.
 - `record ClientFirst(header: str, identity: str, user: str, nonce: str, bare: str)`: What a client's first message says: who logs in, as whom, with which nonce, and the header its final message must carry back.
@@ -4508,7 +4510,7 @@ Both sides of SCRAM (RFC 5802, RFC 7677), the login that proves a password to a 
 - `variant Verdict = .accepted(message: str) | .refused(message: str, why: str)`: What `server_verdict` decided of a client's proof: in both cases the message the server sends the client last.
 - `function server_verdict(s: ServerExchange, message: str) -> Verdict`, called `scram.server_verdict(s, message)`: The server's check of the client's final message: its channel binding the first message's header, its nonce the exchange's, and its proof made by the password the verifier was made from, compared in constant time.
 - `function saslprep(s: str) -> str?`, called `scram.saslprep(s)`: `s` prepared by SASLprep (RFC 4013), as a stored string: RFC 3454's table B.1 left out (the soft hyphen, the joiners), C.1.2's spaces written as U+0020, the result in NFKC, then refused where it holds a prohibited code point or one unassigned in Unicode 3.2, or breaks the bidirectional rule. Fails `invalid`.
-- `function prepared_password(password: str) -> [u8]`, called `scram.prepared_password(password)`: The bytes SCRAM salts for `password`: its SASLprep where SASLprep accepts it, its own UTF-8 where SASLprep refuses it, as PostgreSQL stores a password (its documentation, *SASL Authentication*), and so as MongoDB does for every password its users can hold.
+- `function prepared_password(password: str, preparation: Preparation) -> [u8]`, called `scram.prepared_password(password, preparation)`: The bytes SCRAM salts for `password` as `preparation` says.
 
 
 ### tokenizer/tables
@@ -5920,7 +5922,7 @@ Another program run, fed, read and waited for: a command built as a record, run 
 - `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads: a zero byte in a word, a variable's name that names none, a time limit not above 0, a child given up already, a program's path the system does not take (its links loop, or it or a name in it is longer than the system takes), a file that is no program this system starts, a script whose `#!` line it will not read, and one whose interpreter or loader is missing among them; the message says which.
 - `constant CLOSED: str`, value `codes.CLOSED`: A stream given to a child is closed.
 - `constant TIMEOUT: str`, value `codes.TIMEOUT`: A child ran past its command's time limit and was ended.
-- `constant LIMIT: str`, value `codes.LIMIT`: The system has no process, descriptor or memory left; its arguments and variables are more bytes than the system takes for a start; or a command holds more than 4,096 arguments or variables, the most a start takes.
+- `constant LIMIT: str`, value `codes.LIMIT`: The system has no process, descriptor or memory left; or its arguments and variables are more bytes than the system takes for a start, the system's limit named.
 - `constant UNSUPPORTED: str`, value `codes.UNSUPPORTED`: This platform has no such thing: a request to end a child on Windows, a script holding `"` for Windows' shell.
 - `constant NOT_TEXT: str`, value `codes.NOT_TEXT`: A child's output read as text is not UTF-8.
 - `constant FAILED: str`, value `codes.FAILED`: A child did not end with the exit code 0, or the system refused for a reason none of the other codes names; the message says which.

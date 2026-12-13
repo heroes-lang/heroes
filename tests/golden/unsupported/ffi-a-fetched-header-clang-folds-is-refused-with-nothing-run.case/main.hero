@@ -1,0 +1,16 @@
+# Task 2358, panel 271's R3 (ratified, decision 3247),
+# 2026-12-11, lane l-271.
+#
+# Defect 2109's folded header shipped by a fetched package: every value C
+# leaves undefined that a program's own module refuses through panel 218's
+# C2, which runs its questions, is refused here by clang's front end with
+# nothing of the package run, C2's questions written as enumerators: an
+# enumerator, a const object, a brace list leaf by leaf, a chain through a
+# second enumerator, an enumerator whose type moves when its enum completes,
+# an implicit successor, a macro naming a const object or a record object, a
+# `;` inside a literal, an array filled in part, and a leaf converted to an
+# enumeration with no name.
+use <pk>/pk
+
+function main()
+    print(pk.first())

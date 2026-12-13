@@ -644,7 +644,7 @@ function main()
     # R1) — and unlike every other suite here, its subject is `runtime/`
     # rather than `compiler/`, the goldens or the corpus.
     if only == "" || only == "runtime"
-        got = suite_runtime.run_all(scratch)
+        got = suite_runtime.run_all(scratch: scratch, compiler: compiler)
 
         if got.is_err()
             print("harness: the runtime invariants could not run" + why(got))
@@ -822,29 +822,38 @@ constant GENERATOR_PROGRAM: str
 constant LATENCY_PROGRAM: str
     "tests/harness/latency.hero"
 
-# **AND THE SIXTH, the package cards' program** (M-core-packages, 2026-11-06,
-# task 2294): `package_cards.hero` and its word, and the modules that write
-# and judge a card, which only it reaches since the `packages` suite retired
-# (M-rebel-library step 55f), so their tests run here alone. Tested the same
-# way, one test for the root.
-constant CARDS_PROGRAM: str
-    "tests/harness/package_cards.hero"
-
-# **AND THE SEVENTH, the coherence review's readout** (M-rebel-library's item
+# **AND THE SIXTH, the coherence review's readout** (M-rebel-library's item
 # 31, 2026-11-19): `rebel_review.hero`, which only it reaches; the modules of
 # the review's instruments are reached from this root as well, through the
 # `rebel` suite, so their tests run twice and the readout's once. Tested the
 # same way, one test for the root.
+#
+# **The sixth was the package cards' program until task 2619** (2026-12-11):
+# `package_cards.hero` and the two modules only it reached, `package_judge`
+# and `package_card`, held a card per face of Rebel to panel 234's R5, which
+# the register of invalidated decisions lists as no longer holding (issue
+# 2610, entry 7), and no card stood in Rebel's tree; the program left the
+# tree whole, with its test here.
 constant REVIEW_PROGRAM: str
     "tests/harness/rebel_review.hero"
 
-# **AND THE EIGHTH, the check of Rebel's programs** (M-rebel-library,
+# **AND THE SEVENTH, the check of Rebel's programs** (M-rebel-library,
 # `rebel/examples/README.md` § A10): `rebel_apps.hero` and the modules only it
 # reaches, which find, build, run and judge the programs of `rebel/examples/`
 # and ask the applications' coverage of Rebel's faces. Tested the same way,
 # one test for the root.
 constant APPS_PROGRAM: str
     "tests/harness/rebel_apps.hero"
+
+# **AND THE NINTH, the MemorySanitizer leg** (task 3171, 2026-12-11):
+# `msan.hero` and the modules only it reaches, which build a case's `--emit-c`
+# under the sanitizer and read its reports, a program the CI runs on Linux
+# x86-64 alone (`.github/workflows/owed-runs.yml`'s `msan` job, task `3171`,
+# dispatched by hand until a run of it reads green, the author's 1B of
+# 2026-12-11). Tested the same way, one test for the root, on every machine:
+# its tests run no sanitizer.
+constant MSAN_PROGRAM: str
+    "tests/harness/msan.hero"
 
 # Every module the root `root` reaches through its `use` lines, the root among
 # them, each named by its path under `dir` without `.hero`, in the order they
@@ -1240,33 +1249,6 @@ test "the latency instrument's own tests run with the net's own, every block its
     assert said == [held.to_str() + " tests, all passed"]
     assert !shell.remove_tree(scratch).is_err()
 
-test "the package cards' program's own tests run with the net's own, every block its modules hold and all passed"
-    compiler = shell.some_compiler().must()
-    scratch = shell.own_scratch()
-    ran = shell.run(scratch: scratch, program: compiler, words: [compiler, "test", CARDS_PROGRAM]).must()
-    failed: [str] @= []
-
-    for line in strings.lines(ran.out)
-        if strings.has_prefix(s: line, prefix: "FAIL \"")
-            failed @ failed.push(line)
-
-    for line in skips_in(ran.out)
-        print(CARDS_PROGRAM + ": " + line)
-
-    assert failed.join("\n") == ""
-    assert unexplained(ran) == ""
-    assert ran.code == 0
-    assert strays(out: ran.out, modules: reached(dir: "tests/harness", root: "package_cards").must()).join("\n") == ""
-    held = blocks(dir: "tests/harness", root: "package_cards").must()
-    said: [str] @= []
-
-    for line in strings.lines(ran.out)
-        if counts(strings.words(line))
-            said @ said.push(line)
-
-    assert said == [held.to_str() + " tests, all passed"]
-    assert !shell.remove_tree(scratch).is_err()
-
 test "the coherence review's readout's own tests run with the net's own, every block its modules hold and all passed"
     compiler = shell.some_compiler().must()
     scratch = shell.own_scratch()
@@ -1312,6 +1294,33 @@ test "the check of Rebel's programs' own tests run with the net's own, every blo
     assert ran.code == 0
     assert strays(out: ran.out, modules: reached(dir: "tests/harness", root: "rebel_apps").must()).join("\n") == ""
     held = blocks(dir: "tests/harness", root: "rebel_apps").must()
+    said: [str] @= []
+
+    for line in strings.lines(ran.out)
+        if counts(strings.words(line))
+            said @ said.push(line)
+
+    assert said == [held.to_str() + " tests, all passed"]
+    assert !shell.remove_tree(scratch).is_err()
+
+test "the MemorySanitizer leg's own tests run with the net's own, every block its modules hold and all passed"
+    compiler = shell.some_compiler().must()
+    scratch = shell.own_scratch()
+    ran = shell.run(scratch: scratch, program: compiler, words: [compiler, "test", MSAN_PROGRAM]).must()
+    failed: [str] @= []
+
+    for line in strings.lines(ran.out)
+        if strings.has_prefix(s: line, prefix: "FAIL \"")
+            failed @ failed.push(line)
+
+    for line in skips_in(ran.out)
+        print(MSAN_PROGRAM + ": " + line)
+
+    assert failed.join("\n") == ""
+    assert unexplained(ran) == ""
+    assert ran.code == 0
+    assert strays(out: ran.out, modules: reached(dir: "tests/harness", root: "msan").must()).join("\n") == ""
+    held = blocks(dir: "tests/harness", root: "msan").must()
     said: [str] @= []
 
     for line in strings.lines(ran.out)

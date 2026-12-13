@@ -9,9 +9,9 @@
 # that line holds an arm or the `match` itself: the joined line holds two
 # arms, or an arm inside the scrutinee, and the lines read apart had lost
 # the operator that was the pattern. Such a line is now an arm of its own
-# (`selfhost/line_above.hero`, `opens_an_arm`), its operator told once where
+# (`compiler/lex/line_above.hero`, `opens_an_arm`), its operator told once where
 # it stands as what a pattern may not begin with, and the arm read past it,
-# so that its body's own mistake is told too (`selfhost/parse/operator_arm.hero`).
+# so that its body's own mistake is told too (`compiler/parse/operator_arm.hero`).
 # A `-` signs its pattern's literal and stays the pattern's own. One shape
 # per function.
 

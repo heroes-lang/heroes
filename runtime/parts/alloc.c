@@ -163,6 +163,9 @@ typedef pthread_mutex_t hero_handle_mutex;
 #define HERO_HANDLES_MIN 16
 static hero_handle_mutex hero_handle_lock = HERO_HANDLE_MUTEX_INIT;
 
+/* `heroes_runtime.h` says what it holds and who writes it (panel 271's R2). */
+_Thread_local const HeroPlace *hero_entered = NULL;
+
 /* One entry per live address, and beside it the RELEASERS its acquiring mark
  * named, `a|b` (panel 175's route A, landed at panel 176's item 1; defect 075).
  * Compared by CONTENT, token by token: each module is its own translation
@@ -192,6 +195,12 @@ typedef struct {
      * exit when nothing ended it (M-panic-location step 9); kept by value,
      * `parts/panic.c` says why. */
     HeroPlace where;
+    /* THE PROGRAM'S CALL INTO A PACKAGE that stood open on the thread that
+     * began this life (panel 271's R2, route (T)): `hero_entered` as the
+     * beginning read it, NULL where none stood. Kept by its address, which is
+     * a record of static storage in the program's C, never a copy on a stack
+     * (`compiler/emit/entered.hero`), so it lives as long as the program. */
+    const HeroPlace *entered;
     /* THE THREAD HOLDING THIS LIFE (panel 254's R3), by this runtime's own
      * thread number (`hero_this_thread`), never a `pthread_t`, which Darwin
      * gives a new thread after an old one ended; HERO_HELD_IN_TRANSIT while a
@@ -261,13 +270,17 @@ static uint64_t hero_lease_takings = 0;
 static void hero_lease_places(HeroPlaces *t) {
     hero_handle_lock_take(&hero_lease_lock);
     for (size_t i = 0; i < hero_lease_cap; i++)
-        if (hero_lease_set[i].p != NULL) hero_places_see(t, &hero_lease_set[i].where, hero_lease_set[i].order);
+        if (hero_lease_set[i].p != NULL) hero_places_see(t, &hero_lease_set[i].where, NULL, hero_lease_set[i].order);
     for (size_t i = 0; i < hero_lease_cap; i++)
-        if (hero_lease_set[i].p != NULL) hero_places_count(t, &hero_lease_set[i].where);
+        if (hero_lease_set[i].p != NULL) hero_places_count(t, &hero_lease_set[i].where, NULL);
     hero_handle_lock_drop(&hero_lease_lock);
 }
 
 int64_t hero_runtime_live(void) { return hero_live_blocks; }
+
+/* The same count through `hero_os.h`'s door, the one a program binds (task
+ * 1072): that header says why it is a door of its own and what it counts. */
+int64_t hero_blocks_live(void) { return hero_live_blocks; }
 
 /* THE STRAY MESSAGE, WRITTEN ONCE AND CALLED FROM TWO PLACES — defect 071,
  * 2026-09-20. It is raised at the moment of detection, inside
@@ -336,6 +349,7 @@ static void hero_lend_audit_given(const char *when);
  * program gives back by `hero_run_reset()` and `hero_dir_release()` (defect
  * 573). */
 static int64_t hero_run_words_held_at_exit(void);
+static int64_t hero_run_blocks_held_at_exit(void);
 static int64_t hero_run_variables_held_at_exit(void);
 static int64_t hero_run_folders_held_at_exit(void);
 static int64_t hero_run_found_held_at_exit(void);
@@ -412,7 +426,10 @@ void hero_runtime_check_leaks(void) {
         int64_t found = hero_run_found_held_at_exit();
         int64_t names = hero_dir_names_held_at_exit();
         int64_t listing = names + hero_dir_blocks_held_at_exit();
-        int64_t rest = scratch - words - variables - folders - found - listing;
+        /* A launch's lists of pointers, told by the words and variables they
+         * hold, never apart (defect 3267). */
+        int64_t lists = hero_run_blocks_held_at_exit();
+        int64_t rest = scratch - words - variables - folders - found - listing - lists;
         hero_report_begin();
         if (words > 0) {
             hero_report_printf("panic: a launch's argument list still holds %lld word(s) at exit — "
@@ -566,10 +583,11 @@ void hero_runtime_check_leaks(void) {
             if (with_mail < 8) mail_begun[with_mail] = hero_handle_set[i].dropped_in;
             with_mail++;
         }
-        hero_places_see(&taken, &hero_handle_set[i].where, hero_handle_set[i].life);
+        hero_places_see(&taken, &hero_handle_set[i].where, hero_handle_set[i].entered, hero_handle_set[i].life);
     }
     for (size_t i = 0; i < hero_handle_cap; i++)
-        if (hero_handle_set[i].h != NULL) hero_places_count(&taken, &hero_handle_set[i].where);
+        if (hero_handle_set[i].h != NULL)
+            hero_places_count(&taken, &hero_handle_set[i].where, hero_handle_set[i].entered);
     hero_handle_lock_drop(&hero_handle_lock);
 
     /* DEFENCE IN DEPTH SINCE defect 071: `hero_handle_held` raises this at
@@ -973,6 +991,7 @@ static void hero_handle_grow(void) {
         /* Every life sets its own place; an empty one is never garbage, so a
          * later path that began a life and set none reads as no place kept. */
         fresh[i].where = (HeroPlace){NULL, NULL, 0, 0};
+        fresh[i].entered = NULL;
         fresh[i].holder = 0;
         fresh[i].dropped_in = NULL;
     }
@@ -1432,6 +1451,7 @@ void hero_handle_acquired_at(const void *h, const char *by, const HeroPlace *sit
     hero_handle_set[i].pending = 0;
     hero_handle_set[i].life = ++hero_handle_lives;
     hero_handle_set[i].where = hero_place_kept(site);
+    hero_handle_set[i].entered = hero_entered;
     hero_handle_set[i].holder = hero_this_thread();
     hero_handle_set[i].dropped_in = NULL;
     /* C handed this address out again, so whatever ended there is over: a copy
@@ -1617,6 +1637,7 @@ void hero_handle_retained_at(const void *h, const char *releasers, int ends_here
         hero_handle_set[i].pending = 0;
         hero_handle_set[i].life = ++hero_handle_lives;
         hero_handle_set[i].where = hero_place_kept(site);
+        hero_handle_set[i].entered = hero_entered;
         hero_handle_set[i].holder = hero_this_thread();
         hero_handle_set[i].dropped_in = NULL;
     } else if (hero_handle_set[i].h == h) {
@@ -1633,6 +1654,7 @@ void hero_handle_retained_at(const void *h, const char *releasers, int ends_here
         hero_handle_set[i].pending = 0;
         hero_handle_set[i].life = ++hero_handle_lives;
         hero_handle_set[i].where = hero_place_kept(site);
+        hero_handle_set[i].entered = hero_entered;
         hero_handle_set[i].holder = hero_this_thread();
         hero_handle_set[i].dropped_in = NULL;
         hero_handle_live++;

@@ -1,0 +1,7 @@
+use <slots>/slot
+
+function main()
+    a @= slot.open(n: 7)
+    slot.close_if(@a, really: false)
+    print(slot.value(s: a))
+    slot.close(@a)

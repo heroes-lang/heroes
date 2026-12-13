@@ -2,7 +2,7 @@
 # built naming exactly one member of each union, an anonymous struct's fields
 # counting as one, and every field outside them (spec § 13). What a
 # construction leaves out is judged by `build`, from the header's layout, at
-# the construction (`selfhost/emit/layout_sites.hero`).
+# the construction (`compiler/emit/layout_sites.hero`).
 #
 # Each construction is judged on its own: the one naming `kind`, `f` and `x`
 # builds, and the one leaving `x` out is told alone.

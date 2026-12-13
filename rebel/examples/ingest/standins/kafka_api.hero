@@ -282,4 +282,4 @@ test "metadata: the null list asks every topic, an unknown topic is told"
 
 # A verifier for the tests, of a password nobody uses.
 function standins_verifier() -> scram_server.Verifier
-    return scram_server.verifier_of("unused", salt: [1, 2, 3, 4], iterations: 1).must()
+    return scram_server.verifier_of("unused", salt: [1, 2, 3, 4], iterations: 1, preparation: .as_written).must()

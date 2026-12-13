@@ -65,6 +65,8 @@ constant LOCALS: [str]
         "hero_arg"
         "hero_box"
         "hero_caller"
+        "hero_entered_was"
+        "hero_entry"
         "hero_found"
         "hero_head"
         "hero_here"
@@ -76,6 +78,7 @@ constant LOCALS: [str]
         "hero_thread"
         "hero_vb_status"
         "hero_vb_text"
+        "hero_was"
         "hero_when"
         "hero_why"
     ]

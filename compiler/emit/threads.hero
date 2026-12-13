@@ -18,6 +18,7 @@ use emit/counted
 use emit/crossing
 use emit/ctype
 use emit/descriptors
+use emit/entered
 use emit/nodebug
 use emit/stop_place
 use emit/writer
@@ -117,7 +118,14 @@ function call(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source
                 statements @ statements.push(line)
         statements @ statements.push("hero_thread_box_free(hero_box);")
     else
-        statements @ started(c, names, s, decls, arguments: arguments, types: types, result: result, target: target)
+        # The thread begins inside the spawn, as a call through its value
+        # does (panel 271's R2): the runtime hands the place to it.
+        statements @ entered.spawned(
+            s,
+            f,
+            offset: site,
+            lines: started(c, names, s, decls, arguments: arguments, types: types, result: result, target: target)
+        )
 
     writer.line(@w, text: "    { " + stop_place.declared(s, f, offset: site))
 

@@ -12,7 +12,7 @@
 # 2^90 the 16 digits read back two doubles below, so they take 17 as well;
 # 2^-96 reads back at 16. The literal 1.000000000000001 is not exact, so it is
 # read by the compiling machine's own C library (`atof`,
-# `selfhost/emit/literal.hero`) before the runtime writes it back.
+# `compiler/emit/literal.hero`) before the runtime writes it back.
 #
 # Below the normals the ladder starts at one digit (design.md §4.9), so the
 # least double prints `5e-324` and twice it `1e-323`, and the least `f32`

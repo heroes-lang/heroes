@@ -1,0 +1,87 @@
+# The demo session's step about a request in flight when the server is
+# asked to stop: bob's comment, whose handler waits on its outbound call to
+# the comment-check service, which the demo has told to hold that check.
+# While it is held, the server's control mailbox asks the server to stop, as
+# a signal would; then the check is released. The stop is the server's own
+# (panel 256's R10), so the handler's wait is never failed `stopped`: the
+# check is answered in the grace, and the comment's answer reaches bob before
+# the server stops.
+
+use <rebel>/errors
+use <rebel>/http
+
+use demo/browse
+use domain/jsonv
+use standins/comment_check
+
+# What the step reaches besides the server: its control mailbox, and the
+# comment-check service's orders and news.
+record Stopper
+    # A reason sent to it stops the server, and no other wait.
+    control: (mailbox str)
+    # The comment-check service's orders.
+    orders: (mailbox comment_check.Order)
+    # What the comment-check service tells.
+    heard: (mailbox comment_check.Told)
+
+# A comment sent from a thread of its own, so the session's thread may ask
+# the stop while the server answers it.
+record Commenting
+    # The session, copied.
+    s: http.Session
+    # The commenter's token.
+    token: str
+    # The note.
+    slug: str
+    # The comment.
+    body: str
+
+# The answer to `c`, as one line: its status and author, or what failed.
+#
+# - `c`: the comment.
+function commented(c: Commenting) -> str
+    s @= c.s
+    target = f"/api/notes/{c.slug}/comments"
+
+    return match browse.call(@s, method: "POST", target: target, token: c.token, body: jsonv.object({"body": jsonv.text(c.body)}))
+        .ok r  => f"{r.status} by {browse.shown(browse.json_body(r), key: "author")}"
+        .err e => f"no answer: {e.code}"
+
+# Bob's comment on `slug`, its check held while the server is asked to stop,
+# then released: the lines say each in turn.
+#
+# - `s`: bob's session, copied to the comment's thread.
+# - `token`: bob's token.
+# - `slug`: the note.
+# - `d`: the mailboxes.
+#
+# Fails where the comment-check service never says it holds the check, the
+# check released and the comment's thread waited for first.
+function in_grace(s: http.Session, token: str, slug: str, d: Stopper) -> ()?
+    d.orders.send(.hold)?
+    sending = spawn(commented, Commenting(s: s, token: token, slug: slug, body: "Asked to stop mid-sentence, and still answered."))?
+
+    held: str? = match d.heard.receive(within_ms: 60_000)
+        .ok told =>
+            match told
+                .held h => ok(h.author)
+                .listening _ | .failed _ => fail(
+                    code: "failed",
+                    msg: "the comment-check service told something other than the check it holds"
+                )
+        .err e => fail(code: e.code, msg: f"the comment-check service never told the check it holds: {e.msg}")
+
+    match held
+        .ok author => print(f"bob comments on {slug}, and the comment check holds {author}'s comment")
+        .err e =>
+            errors.ignore(d.orders.send(.release))
+            _ = sending.wait()
+            return fail(code: e.code, msg: e.msg)
+
+    stop_asked = d.control.send("operator")
+    errors.ignore(d.orders.send(.release))
+    line = sending.wait()
+    stop_asked?
+    print("  the server asked to stop through its mailbox, while its handler waits on the check")
+    print(f"  the check released in the grace: bob's comment answered {line}")
+    return ok()

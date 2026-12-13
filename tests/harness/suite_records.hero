@@ -191,6 +191,12 @@ constant GENERATED: [str]
 # did not report there has no row.
 constant FOREIGN_DATA: [str]
     [
+        # The TrueType font of `pdf/internal/font_samples.hero` below, in
+        # base64, `M0Nx...`, copied into invoice's demo by task 2714
+        # (`e36f97491`). **A row added after the list's day, 2026-12-12**
+        # (defect 3284): `records/numbered` reported the copy at round 274's
+        # gate, as it had the original at its own.
+        "rebel/examples/invoice/demo/noto.hero numbered"
         # CLDR 49's collation elements, six characters each of an alphabet
         # holding `+` and `/`.
         "rebel/library/0.1.0/files/i18n/collate/internal/collate_tables.hero numbered"
@@ -229,6 +235,13 @@ constant FOREIGN_DATA: [str]
         # A checksum in base64, `M3eFcAZSQlc=`.
         "rebel/library/0.1.0/files/s3.hero numbered"
         "rebel/library/0.1.0/files/s3/internal/checksums.hero numbered"
+        # SCRAM's proofs and signatures in base64, RFC 5802's `p=` and `v=`,
+        # `M7kA...` among them. **A row added after the list's day,
+        # 2026-12-11** (task 2630): the package's test of the three logins
+        # gained the proofs Python's `hashlib` and `hmac` computed for Kafka's
+        # login with a password SASLprep changes, and `records/numbered`
+        # reported the file at that lane's run (`M7kA`).
+        "rebel/library/0.1.0/files/scram.hero numbered"
         # POSIX TZ rules, `M3.5.0` the last Sunday of March.
         "rebel/library/0.1.0/files/time.hero numbered"
         "rebel/library/0.1.0/files/time/internal/tzif.hero numbered"
@@ -853,7 +866,10 @@ constant CONTRACT: str
 # past `HERO_RUN_MAX_ARGS` 256 words, and a token costs two words, so 126 is the
 # hard ceiling and this leaves room for the four words the command itself takes,
 # `git -C <tree> check-ignore`, plus any that grow later. `ignored_by_git`
-# carries the measurement.
+# carries the measurement. **Corrected 2026-12-12** (defect 3267): the cap
+# had been raised to 4,096 words and is gone, the runtime's list growing as
+# it is pushed; what bounds one call now is the system's line, on Windows
+# 32,767 characters, so the batch stands, for that reason.
 constant IGNORE_BATCH: i64
     100
 
@@ -3823,7 +3839,9 @@ function slashes(token: str) -> i64
 # `HERO_RUN_MAX_ARGS` to 256 and panics past it, so one call per run is a
 # promise this function cannot keep: two words per token means 127 tokens is the
 # whole budget, and a tree with more unresolved citations than that kills the
-# suite instead of reporting them. Measured 2026-09-07 on the Windows box, whose
+# suite instead of reporting them (the cap is gone since defect 3267,
+# 2026-12-12, and the batches stand for Windows' line of 32,767 characters, as
+# `IGNORE_BATCH` says). Measured 2026-09-07 on the Windows box, whose
 # checkout sat at an older commit and therefore had plenty:
 #
 #     panic: a command line reached 256 arguments

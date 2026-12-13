@@ -30,7 +30,7 @@ an order for example.org: refused, the server answered 400 rejectedIdentifier: t
 == day 30
 wild: revoked by its account, for its key's compromise (reason 1)
 site: 59 days left; the CA's renewal window opens in 29 days: not due
-wild: 59 days left; the CA's renewal window is open: renewing
+wild: 59 days left; the CA's renewal window is open; revoked for its key's compromise, as its issuer's OCSP responder answers: renewing
   *.certs.test: dns-01, TXT _acme-challenge.certs.test published by an update signed with TSIG, seen by the CA, then withdrawn: valid
 wild: version 2 kept, serial 58c2feb07621ee74e39d6f5b1b706dd3, issued by Certs Stand-in Issuer R1, valid 90 days, 89 days left
 == day 61, today
@@ -45,10 +45,14 @@ GET https://127.0.0.1/ trusting the stand-in CA's root alone: 200, served by cer
 its chain verified by x509 at the demo's clock for certs.test and 127.0.0.1: true
 GET https://127.0.0.1/ trusting the system's own authorities alone: refused, the stand-in's root being no authority of the system
 == what is kept, as `certs show` lists it
-site: certs.test, www.certs.test, 127.0.0.1; version 2, serial 3511a94f8592481e6e80246e114bd66e, 89 days left, its key kept
-wild: *.certs.test; version 2, serial 58c2feb07621ee74e39d6f5b1b706dd3, 58 days left, its key kept
+site: certs.test, www.certs.test, 127.0.0.1; version 2, serial 3511a94f8592481e6e80246e114bd66e, 89 days left, its key kept; its issuer's OCSP responder answers good
+wild: *.certs.test; version 2, serial 58c2feb07621ee74e39d6f5b1b706dd3, 58 days left, its key kept; its issuer's OCSP responder answers good
+== the certificate site exported for a load balancer, as `certs export` writes it
+site.p12: its key and its chain of 2 certificates, version 2, serial 3511a94f8592481e6e80246e114bd66e, sealed under a password by AES-256 under PBKDF2 with an HMAC-SHA-256 MAC
+read back from the disk with that password: the key kept and the chain served, its MAC holding, the key named site
+opened with another password: refused, its MAC not holding for it
 == what each stand-in served
 dns: queries answered 23, updates applied 4, updates refused 3
 http-01 responder: requests answered 8
-acme: accounts made 1, orders 6, authorizations proved 8 and failed 2, certificates issued 4 and revoked 1; refused 1 used nonce, 1 signature that did not hold, 0 other
+acme: accounts made 1, orders 6, authorizations proved 8 and failed 2, certificates issued 4 and revoked 1, OCSP requests answered 6; refused 1 used nonce, 1 signature that did not hold, 0 other
 https: served until the stop

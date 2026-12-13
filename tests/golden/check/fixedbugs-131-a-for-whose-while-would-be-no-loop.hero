@@ -8,7 +8,7 @@
 # Cause: the certainty asked only the token after `for`. It asks the `while`
 # now: the rest of the line is read as its condition, on a copy of the
 # cursor, and the fix is certain only where that reading refused nothing and
-# ended where the head's line ends (`selfhost/parse/loop_habit.hero`). Here
+# ended where the head's line ends (`compiler/parse/loop_habit.hero`). Here
 # each is a guess, and `check --apply` leaves the file as it is.
 
 function c_style()

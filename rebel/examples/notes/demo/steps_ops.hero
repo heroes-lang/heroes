@@ -1,0 +1,30 @@
+# The demo's steps against the operator's listener, the program's second
+# server (`ops/listener`): its readiness while the site serves, asked by the
+# client, and its readiness and liveness once the site has stopped, asked by
+# the demo's own thread, the listener answering on beside a stopped site.
+
+use <rebel>/http
+use <rebel>/strings
+
+use demo/browse
+
+# `GET path` on the operator's listener, told as one line: the status and
+# the text it answers, after `label`.
+#
+# - `s`: a session whose base is the listener's.
+# - `path`: `/readyz` or `/livez`.
+# - `label`: what the line says before the colon.
+function asked(@s: http.Session, path: str, label: str) -> ()?
+    r = browse.get(@s, target: path, accept: "text/plain")?
+    print(f"{label}: {r.status} {said(r)}")
+    return ok()
+
+# The first line of what `r` answers, trimmed.
+#
+# - `r`: the response.
+function said(r: http.Response) -> str
+    return strings.trim(http.text_of(r).default(""))
+
+test "said: a probe's text, its line end trimmed"
+    assert said(http.respond_text(503, text: "stopped\n")) == "stopped"
+    assert said(http.respond_status(404)) == ""

@@ -1,0 +1,14 @@
+# Defect 3249, lane r-3249, 2026-12-11: one module's header defines a
+# `static` function of the C library's name `rand`, and another module's
+# header declares `extern int rand(void);` inside a function, the C
+# library's. `build` prints -4 and 1; in the one file `--emit-c` wrote the
+# second header's declaration named the first header's function, and it
+# printed -4 and 0 at exit 0.
+use drawn
+
+extern "onefile3249extern-own.h"
+    function own_rand() -> i64
+
+function main()
+    print(own_rand())
+    print(drawn.at_least_zero())

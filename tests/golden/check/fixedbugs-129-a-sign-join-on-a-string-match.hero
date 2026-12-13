@@ -3,11 +3,11 @@
 # `check --apply` wrote `-"a" => 10`, which is `bad_operand`: a sign takes an
 # integer or a character, never a string. Cause: the sign's join did not ask
 # what it signs. It is a `guess` now, before the arm's `=>` and before a `|`
-# (`selfhost/line_joins.hero`).
+# (`compiler/lex/line_joins.hero`).
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 #
 # Corrected 2026-10-02, defect 159, lane h158: the deletion of the `-` is

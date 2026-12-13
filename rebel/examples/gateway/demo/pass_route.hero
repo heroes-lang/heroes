@@ -1,0 +1,158 @@
+# The demo's client on the pass route's listener: one TLS connection on
+# which ALPN chooses HTTP/1.1, handed whole by the gateway to `web/proxy`.
+# An upload sent as chunks while it is written, a download the instance
+# writes in chunks, then the same connection switched to a WebSocket that
+# carries one message each way and is closed by the client. The instance
+# that answered each request says its name, so the lines show nginx's
+# weighted round-robin choosing among the route's two instances; none holds
+# a port, a time or a key.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/http
+use <rebel>/io
+use <rebel>/json
+use <rebel>/strings
+use <rebel>/time
+use <rebel>/tls
+use <rebel>/websocket
+
+## The session
+
+# The host the client asks for on the pass route.
+constant FILES_HOST: str
+    "files.shop.test"
+
+# The upload's pieces, each written as it is made.
+constant UPLOAD: [str]
+    ["sku,count\n", "A-100,12\n", "B-200,40\n"]
+
+# The message the WebSocket carries to the instance.
+constant SAID: str
+    "stock.csv uploaded"
+
+# The calls made on the pass route's listener at `port`, trusting `roots`.
+#
+# - `lines`: the transcript, which gains the calls' lines.
+# - `port`: the pass route's listener's port on 127.0.0.1.
+# - `roots`: the PEM of the authority trusted.
+function over_pass(@lines: [str], port: i64, roots: str)
+    lines @ lines.push("== over TLS, the pass route: the connection handed whole to web/proxy")
+
+    match tls.connect(host: "127.0.0.1", port: port, deadline: time.seconds(10), client: tls.Client(roots: roots, protocols: ["http/1.1"]))
+        .err e => lines @ lines.push("connect: " + e.msg)
+        .ok made =>
+            conn = made
+            lines @ lines.push("ALPN chose " + tls.protocol_of(conn.stream).default("nothing"))
+            reader @= io.reader(conn.stream)
+
+            match upload(@reader)
+                .err e => lines @ lines.push("PUT: failed: " + e.msg)
+                .ok answer =>
+                    for line in upload_lines(answer)
+                        lines @ lines.push(line)
+
+            match http.round_trip(@reader, r: asked(method: "GET", target: "/downloads/prices.csv"), limits: http.default_limits())
+                .err e     => lines @ lines.push("GET: failed: " + e.msg)
+                .ok answer => lines @ lines.push(download_line(answer))
+
+            # The connection becomes the WebSocket's, which closes it.
+            live(@lines, @reader)
+
+# The upload: its head, then each piece written as a chunk, then the
+# instance's answer.
+#
+# - `reader`: the connection's reader.
+#
+# Fails as `http.write_request_head`, `http.write_piece` and
+# `http.read_response` fail.
+function upload(@reader: io.Reader) -> http.Response?
+    r @= asked(method: "PUT", target: "/uploads/stock.csv")
+    r.headers @ http.with_header(r.headers, name: "Content-Type", value: "text/csv")
+    body @= http.write_request_head(reader.stream, r: r, framing: .chunked)?
+
+    for piece in UPLOAD
+        http.write_piece(reader.stream, @body, data: bytes.from_text(piece))?
+
+    http.end_pieces(reader.stream, @body)?
+    return http.read_response(@reader, method: "PUT", limits: http.default_limits())
+
+# A request for `target` on the files host.
+#
+# - `method`: the method.
+# - `target`: the path.
+function asked(method: str, target: str) -> http.Request
+    r @= http.request(method: method, target: target).must()
+    r.headers @ [http.Header(name: "Host", value: FILES_HOST)]
+    return r
+
+# The connection switched to a WebSocket, one message sent and its answer
+# read, then closed by the client with 1000.
+#
+# - `lines`: the transcript.
+# - `reader`: the connection's reader, whose stream the WebSocket takes.
+function live(@lines: [str], @reader: io.Reader)
+    client @= websocket.default_client()
+    client.headers @ [http.Header(name: "Host", value: FILES_HOST)]
+
+    match websocket.client_over(@reader.stream, target: f"wss://{FILES_HOST}/live", client: client)
+        .err e =>
+            lines @ lines.push("WebSocket: failed: " + e.msg)
+            errors.ignore(io.close(@reader.stream))
+        .ok made =>
+            socket @= made
+            instance = http.value_of(socket.headers, name: "X-Instance").default("none")
+            lines @ lines.push(f"WebSocket {FILES_HOST}/live -> switched, x-instance {instance}")
+
+            heard = match websocket.write_text(@socket, text: SAID)
+                .err e => "failed: " + e.msg
+                .ok _ =>
+                    match websocket.read_message(@socket)
+                        .err e => "failed: " + e.msg
+                        .ok m =>
+                            match m
+                                .text t   => t.text
+                                .binary _ => "a binary message"
+
+            lines @ lines.push(f"  sent \"{SAID}\", heard \"{heard}\"")
+
+            match websocket.close(@socket, code: 1000, reason: "done")
+                .ok _  => lines @ lines.push("  closed by the client with 1000, and the gateway ended the connection")
+                .err e => lines @ lines.push("  close: " + e.msg)
+
+## Lines
+
+# The upload's lines: what the instance took, and what the gateway told it.
+#
+# - `answer`: the instance's answer.
+function upload_lines(answer: http.Response) -> [str]
+    v = http.json_of(answer).default(.null_value)
+    count = json.int_of(json.member(v, key: "bytes").default(.null_value)).default(-1)
+    framing = json.text_of(json.member(v, key: "framing").default(.null_value)).default("")
+    pieces = UPLOAD.len()
+    return [
+        f"PUT {FILES_HOST}/uploads/stock.csv ({pieces} chunks) -> {answer.status}, x-instance {instance_of(answer)}, it took {count} bytes, {framing}"
+        "  the upstream saw: " + header_or(answer, name: "X-Seen-Forwarded") + ", via " + header_or(answer, name: "X-Seen-Via")
+    ]
+
+# The download's line: who answered, how the body came, its lines.
+#
+# - `answer`: the answer.
+function download_line(answer: http.Response) -> str
+    framing = header_or(answer, name: "Transfer-Encoding")
+    text = http.text_of(answer).default("")
+    rows = strings.lines(strings.trim(text)).len()
+    return f"GET {FILES_HOST}/downloads/prices.csv -> {answer.status}, x-instance {instance_of(answer)}, transfer-encoding {framing}, {rows} lines"
+
+# The instance an answer names.
+#
+# - `answer`: the answer.
+function instance_of(answer: http.Response) -> str
+    return header_or(answer, name: "X-Instance")
+
+# A field of `answer`, "none" where it has none.
+#
+# - `answer`: the answer.
+# - `name`: the field's name.
+function header_or(answer: http.Response, name: str) -> str
+    return http.value_of(answer.headers, name: name).default("none")

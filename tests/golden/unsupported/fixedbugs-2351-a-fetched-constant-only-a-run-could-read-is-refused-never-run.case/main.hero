@@ -8,6 +8,14 @@
 # enumerator, whose own initialiser it folds unjudged; a division C leaves
 # undefined; an object, which is no integer constant expression. `PK_FINE`,
 # an integer constant expression C defines, is read and told nothing.
+#
+# Corrected 2026-12-11 by task 2358 (panel 271's R3, ratified,
+# decision 3247; lane l-271): the float, the enumerator and the
+# object are valued by clang's front end with nothing of the package run,
+# each initialiser its value reads judged as C2 asks it, an integer as an
+# enumerator and a float by a static initialiser; the division C leaves
+# undefined is the one refusal left, told in clang's words. The case keeps
+# its name, the refusal of a run standing.
 use <pk>/pk
 
 function main()

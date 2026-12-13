@@ -1,6 +1,6 @@
 # Defect 015, kept as the fixture that pins its repair (2026-09-06).
 #
-# THE SYMPTOM. Every foreign word in `selfhost/keywords.hero` carried a
+# THE SYMPTOM. Every foreign word in `compiler/keywords.hero` carried a
 # word-for-word repair tagged `certain`, which CLAUDE.md §8 says is
 # machine-applicable. Measured with `check --apply`, some of them produced a
 # program that does not compile: the word `int` became a call to a TYPE NAME

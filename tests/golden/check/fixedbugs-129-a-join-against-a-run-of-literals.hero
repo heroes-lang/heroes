@@ -4,8 +4,8 @@
 # over `("s")`, and `while` over `1 + 2` joined to programs `check` refuses.
 # Cause: only a lone literal was judged. A run of literals, a prefix operator
 # on one, a bracketed run and a binary run that binds tighter than the join,
-# takes its family by `selfhost/operand_families.hero`'s table
-# (`selfhost/literal_operands.hero`), and a name beside a literal takes the
+# takes its family by `compiler/lex/operand_families.hero`'s table
+# (`compiler/lex/literal_operands.hero`), and a name beside a literal takes the
 # literal's family, both sides of an operator being of one type (spec § 7):
 # `x = a &&` over `1 + b`.
 #

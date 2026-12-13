@@ -2,7 +2,7 @@
 # line and the parser says what it lacks in its own words: a line that
 # begins a statement of its own is never the rest of the one above, whatever
 # that one ended with. One diagnostic each, and none of them is
-# `continuation_outside_brackets` (`selfhost/open_line.hero`). Which
+# `continuation_outside_brackets` (`compiler/lex/open_line.hero`). Which
 # diagnostic the author reads is all these branches decide: every one of them
 # is refused, as it was before the rule.
 

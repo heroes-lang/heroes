@@ -5,7 +5,7 @@
 # Cause: the parser reads `-` by reading the operand after it, and every pass
 # after it recurses once per operator; the stack was the shell's. Every
 # command now runs on a thread whose stack the compiler chooses
-# (`selfhost/main.hero`).
+# (`compiler/main.hero`).
 # This case: each run 2,000 long, panel 184's floor as measured under that
 # thread
 # (`docs/records/log/2026-10-03-1130-panel-184-r5-landed-every-command-runs-on-a-thread-whose-stack-the-compiler-chooses.md`),

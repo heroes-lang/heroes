@@ -1,0 +1,49 @@
+# The package `pk` of the case two folders up, as `heroes fetch` places it: a
+# module binding constants of the header it ships, each a value C leaves
+# undefined (task 2358, panel 271's R3).
+extern "pk.h"
+    record Pair tag pk_pair
+        x: i32
+        y: i32
+    record Ae tag pk_ae
+        k: i32
+        y: i32
+    record Mixed tag pk_mixed
+        x: i32
+        y: f64
+    constant PK_MINDIV: i64  #~ ffi_constant_type
+    constant PK_INTDIV: i32  #~ ffi_constant_type
+    constant PK_AFTER: i32  #~ ffi_constant_type
+    constant PK_FOLDED: i32  #~ ffi_constant_type
+    constant PK_CAST: i32  #~ ffi_constant_type
+    constant PK_CAST_PRODUCT: i32  #~ ffi_constant_type
+    constant PK_NAN: i32  #~ ffi_constant_type
+    constant PK_INF: i32  #~ ffi_constant_type
+    constant PK_I8: i8  #~ ffi_constant_type
+    constant PK_I16: i16  #~ ffi_constant_type
+    constant PK_I32: i32  #~ ffi_constant_type
+    constant PK_I64: i64  #~ ffi_constant_type
+    constant PK_U8: u8  #~ ffi_constant_type
+    constant PK_U16: u16  #~ ffi_constant_type
+    constant PK_U32: u32  #~ ffi_constant_type
+    constant PK_U64: u64  #~ ffi_constant_type
+    constant PK_FLOAT_DIV: f64  #~ ffi_constant_type
+    constant PK_BRACE: Pair  #~ ffi_constant_type
+    constant PK_LITERAL: Pair  #~ ffi_constant_type
+    constant PK_PAIR_OBJECT: Pair  #~ ffi_constant_type
+    constant PK_AE: Ae  #~ ffi_constant_type
+    constant PK_MIXED: Mixed  #~ ffi_constant_type
+
+# Every value read, so each accessor is asked.
+function sum() -> f64
+    total: f64 @= PK_MINDIV.to_f64() + PK_INTDIV.to_f64() + PK_AFTER.to_f64() + PK_FOLDED.to_f64()
+    total @ total + PK_CAST.to_f64() + PK_CAST_PRODUCT.to_f64() + PK_NAN.to_f64() + PK_INF.to_f64()
+    total @ total + PK_I8.to_f64() + PK_I16.to_f64() + PK_I32.to_f64() + PK_I64.to_f64()
+    total @ total + PK_U8.to_f64() + PK_U16.to_f64() + PK_U32.to_f64() + PK_U64.to_f64() + PK_FLOAT_DIV
+    brace = PK_BRACE
+    literal = PK_LITERAL
+    held = PK_PAIR_OBJECT
+    ae = PK_AE
+    mixed = PK_MIXED
+    total @ total + brace.x.to_f64() + literal.x.to_f64() + held.x.to_f64() + ae.y.to_f64() + mixed.y
+    return total

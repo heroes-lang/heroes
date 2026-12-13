@@ -1,0 +1,10 @@
+# The packages of defect 3244's case, placed in `heroes.packages/`: `relay`,
+# whose module calls the package `inner`'s.
+
+[dependencies.relay]
+version = "1.0.0"
+sum = "sha256-2b008e52d758df7675dec6f6507e778d4eed5806a56f56afea8974fa4255701a"
+
+[dependencies.inner]
+version = "1.0.0"
+sum = "sha256-2f7d05b00350f80adc3df4d95943e89baea278a56dac75c90780f8fd28ceb7c5"

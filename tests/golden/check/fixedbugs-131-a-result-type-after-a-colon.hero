@@ -8,7 +8,7 @@
 # asked for `->` or nothing, and whatever stood there was the head's junk.
 # Now where what follows reads as a result to the line's end, the token is
 # told once, `-> i64` in its words, with the certain fix that writes `->`,
-# and the result is read as after `->` (`selfhost/parse/signature.hero`).
+# and the result is read as after `->` (`compiler/parse/signature.hero`).
 
 function ts(): i64  #~ expected_end_of_line
     return 1

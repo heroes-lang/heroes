@@ -2,7 +2,7 @@
 # places a fixed array can be written from: a local cell and an `@` parameter.
 #
 # The index is COMPUTED, so the checker cannot judge it and the bound is checked
-# where it runs: `fixed_subscript` in `selfhost/emit/container.hero`, the same
+# where it runs: `fixed_subscript` in `compiler/emit/container.hero`, the same
 # text the read of `q.a[i]` goes through. Every index below is in range, and
 # `abort-a-fixed-array-element-written-past-its-length.hero` is the one past it.
 #

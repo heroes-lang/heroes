@@ -12,6 +12,8 @@ packages = [
     "io",
     "jose",
     "json",
+    "mail",
+    "mail/imap",
     "math",
     "mqtt",
     "nats",

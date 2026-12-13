@@ -1,0 +1,237 @@
+# The names of internal linkage the one file `--emit-c` writes makes one
+# where a module's unit reads them apart, read from clang's dumps
+# (design.md §4.1, §4.19, §1.12; defect 3249). Each module's unit reads its
+# own groups' headers, so two headers each declaring `static int64_t n;`,
+# named by two modules, are two objects, one in each unit; the one file
+# reads both, and C makes two declarations of one name of internal linkage
+# in one file one object, a tentative pair silently. `build` printed `1 10 2
+# 20` and the one file, compiled, `1 11 12 22`, at exit 0.
+#
+# **What is asked is how C reads each name's declarations together**, in
+# the one file's dump and in each unit's: every declaration at file scope,
+# and every one inside a function that names something outside it, a
+# block-scope `extern` or a function, each joined to the one before it by
+# clang's `prev`. A name is told where the one file gives it internal
+# linkage, its first declaration at file scope `static`, and a unit that
+# declares it:
+#
+# - **reads it with external linkage**: its `extern char **environ;` inside
+#   a function is the C library's object in its unit and, in the one file,
+#   the `static` another module's header declares before it;
+# - **or, for an object, declares it another number of times**: its own
+#   `n` and another header's are one object in the one file, two units'
+#   copies joined, or a copy no other unit reaches taking the other
+#   header's initialiser. A `static const` pair is told too, since one
+#   header's initialiser would be the other's value.
+#
+# A function the one file joins is passed over where the unit reads it
+# with internal linkage: a header's declaration and another's definition
+# are one function in either reading, and a unit that calls one its headers
+# do not define is refused by clang at `build`
+# (`-Wundefined-internal`). A pair one unit never reaches is told all the
+# same: whether a unit's code reaches an object is its `-O0` code's answer
+# (`cli/held_ir.hero`), which no dump gives, and the one file cannot hold
+# the two objects the units do.
+
+use bytes
+use cli/dump_tops
+
+# One name's declarations as C reads them together in one dump: how many
+# there are, whether its first is `static` at file scope, and whether it
+# names an object.
+record Chain
+    count: i64
+    internal: bool
+    object: bool
+
+# What the one file does to a name a unit declares: `name`, and
+# `linkage`, true where the unit reads it with external linkage, false where
+# it declares the object another number of times.
+record Joined
+    name: str
+    linkage: bool
+
+# Each name a dump declares with linkage, its declarations read together:
+# every `VarDecl` and `FunctionDecl` at file scope, and one inside a
+# function that `prev` joins to another, an `extern` or a function.
+function chains(dumped: str) -> {str: Chain}
+    root_of: {str: str} @= {}
+    roots: [str] @= []
+    named: {str: str} @= {}
+    rows: {str: Chain} @= {}
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at <= dumped.len()
+        if at == dumped.len() || dumped[at] == 10
+            one = declared(dumped.slice(from: start, to: at))
+
+            if one.counted
+                root: str @= one.address
+
+                if one.prev != "" && !root_of[one.prev].is_err()
+                    root @ root_of[one.prev].must()
+                root_of[one.address] @ root
+
+                if root == one.address
+                    roots @ roots.push(root)
+                    named[root] @ one.name
+                    rows[root] @ Chain(count: 1, internal: one.internal, object: one.object)
+                else
+                    was = rows[root].must()
+                    rows[root] @ Chain(count: was.count + 1, internal: was.internal, object: was.object)
+            start @ at + 1
+        at @ at + 1
+
+    out: {str: Chain} @= {}
+
+    for root in roots
+        name = named[root].must()
+        chain = rows[root].must()
+
+        if out[name].is_err()
+            out[name] @ chain
+        else
+            before = out[name].must()
+            out[name] @ Chain(
+                count: before.count + chain.count,
+                internal: before.internal || chain.internal,
+                object: before.object || chain.object
+            )
+
+    return out
+
+# The first name, in the order of the names, that the one file, read as
+# `fused`, makes otherwise than a unit read as `own` does; absent where none.
+function joined(fused: {str: Chain}, own: {str: Chain}) -> Joined?
+    # ORDER: by the name, as `sort` orders a `str`: the walk stops at the
+    # first name the one file joins otherwise, and that name is the one
+    # `one_file_told.joined_told` writes into the refusal, so a unit with two
+    # such names is told the same one in every build.
+    for name in sort(keys(fused))
+        one = fused[name].must()
+        mine = own[name]
+
+        if one.internal && !mine.is_err()
+            if !mine.must().internal
+                return ok(Joined(name: name, linkage: true))
+
+            if one.object && mine.must().count != one.count
+                return ok(Joined(name: name, linkage: false))
+
+    return fail(code: "none", msg: "the one file joins no name a unit reads apart")
+
+# One line of a dump read as a declaration: its address, the declaration
+# `prev` names, its name, and whether it is counted, at file scope `static`,
+# and an object.
+record Declared
+    counted: bool
+    address: str
+    prev: str
+    name: str
+    internal: bool
+    object: bool
+
+function declared(row: str) -> Declared
+    lead: i64 @= 0
+
+    while lead < row.len() && (row[lead] == '|' || row[lead] == ' ' || row[lead] == '`' || row[lead] == '-')
+        lead @ lead + 1
+
+    none = Declared(counted: false, address: "", prev: "", name: "", internal: false, object: false)
+
+    # The kind is asked of the bytes first: a dump is mostly other nodes.
+    object = bytes.bytes_at(text: row, at: lead, needle: "VarDecl ")
+
+    if lead < 2 || row[lead - 1] != '-' || !object && !bytes.bytes_at(text: row, at: lead, needle: "FunctionDecl ")
+        return none
+    top = dump_tops.top_of(row.slice(from: lead - 2, to: row.len()))
+    words = before_range(row.slice(from: lead, to: row.len()))
+
+    if words.len() < 2
+        return none
+    prev: str @= ""
+    index: i64 @= 2
+
+    while index + 1 < words.len()
+        if words[index] == "prev"
+            prev @ words[index + 1]
+        index @ index + 1
+
+    at_file = lead == 2
+    stat = holds(top.flags, one: "static")
+    linked = at_file || prev != "" || !object || holds(top.flags, one: "extern")
+    return Declared(
+        counted: linked && top.name != "",
+        address: words[1],
+        prev: prev,
+        name: top.name,
+        internal: at_file && stat,
+        object: object
+    )
+
+# A dump line's words up to its source range, the kind first.
+function before_range(row: str) -> [str]
+    out: [str] @= []
+    from: i64 @= 0
+    index: i64 @= 0
+
+    while index <= row.len()
+        if index == row.len() || row[index] == ' '
+            if index > from
+                word = row.slice(from: from, to: index)
+
+                if word[0] == '<'
+                    return out
+                out @ out.push(word)
+            from @ index + 1
+        index @ index + 1
+
+    return out
+
+function holds(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false
+
+## Tests
+
+# The reproducer's two headers, the block-scope `extern` that takes the
+# other header's `static`, a function declared in one header and defined in
+# another, and a function's own `static` object, as clang 21 dumped them on
+# this Mac (2026-12-11), addresses shortened.
+test "chains: declarations at file scope and a block-scope extern join by prev, a function's own object does not (defect 3249)"
+    dumped = "TranslationUnitDecl 0x1 <<invalid sloc>> <invalid sloc>\n|-VarDecl 0x338 <a/s3249-a.h:4:1, col:16> col:16 used n 'int64_t':'long long' static\n|-FunctionDecl 0x4e0 <line:5:1, col:59> col:23 a_bump 'int64_t (void)' static inline\n| `-CompoundStmt 0x9 <col:39, col:59>\n|   `-DeclStmt 0xa <col:41, col:57>\n|     `-VarDecl 0xb <col:41, col:55> col:55 used k 'int64_t':'long long' static\n|-VarDecl 0x6d0 prev 0x338 <a/s3249-b.h:4:1, col:16> col:16 used n 'int64_t':'long long' static cinit\n|-VarDecl 0x7f0 <line:5:1, col:15> col:15 used environ 'char **' static\n`-FunctionDecl 0x730 <line:6:1, col:82> col:23 b_env 'int64_t (void)' static inline\n  `-CompoundStmt 0xc <col:39, col:82>\n    `-DeclStmt 0xd <col:41, col:60>\n      `-VarDecl 0x8f0 parent 0x1 prev 0x7f0 <col:41, col:52> col:52 used environ 'char **' extern\n"
+    got = chains(dumped)
+    assert got["n"].must() == Chain(count: 2, internal: true, object: true)
+    assert got["environ"].must() == Chain(count: 2, internal: true, object: true)
+    assert got["a_bump"].must() == Chain(count: 1, internal: true, object: false)
+    assert got["k"].is_err()
+    own = chains(
+        "`-FunctionDecl 0x730 <b.h:6:1, col:82> col:23 b_env 'int64_t (void)' static inline\n  `-CompoundStmt 0xc <col:39, col:82>\n    `-DeclStmt 0xd <col:41, col:60>\n      `-VarDecl 0x8f0 parent 0x1 <col:41, col:52> col:52 used environ 'char **' extern\n"
+    )
+    assert own["environ"].must() == Chain(count: 1, internal: false, object: true)
+
+# The one file's `n`, two declarations, against a unit holding one; its
+# `environ` against a unit reading the C library's; a function declared in
+# one header and defined in another, and a name both read alike, never told.
+test "joined: an object declared another number of times, or a name read with external linkage, is told; a function and an equal reading are not (defect 3249)"
+    fused = {
+        "n": Chain(count: 2, internal: true, object: true)
+        "environ": Chain(count: 2, internal: true, object: true)
+        "helper": Chain(count: 2, internal: true, object: false)
+        "m": Chain(count: 1, internal: true, object: true)
+    }
+    assert joined(fused: fused, own: {"n": Chain(count: 1, internal: true, object: true)}).must() == Joined(name: "n", linkage: false)
+    assert joined(fused: fused, own: {"environ": Chain(count: 1, internal: false, object: true)}).must() == Joined(name: "environ", linkage: true)
+    assert joined(
+        fused: fused,
+        own: {
+            "helper": Chain(count: 1, internal: true, object: false)
+            "m": Chain(count: 1, internal: true, object: true)
+        }
+    ).is_err()
+    assert joined(fused: fused, own: {"n": Chain(count: 2, internal: true, object: true)}).is_err()
+    assert joined(fused: fused, own: {}).is_err()

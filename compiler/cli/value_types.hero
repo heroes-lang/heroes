@@ -1,0 +1,120 @@
+# The C types clang's dump gives a node, read as a header constant's
+# judgment asks them (panel 218's C2, `cli/value_init.hero`; panel 271's R3,
+# `cli/value_judged.hero`; design.md §4.19): a type's spelling with its
+# typedef read through and its qualifiers taken off, whether it is one C's
+# arithmetic spells, and whether a value of it is an integer or a float.
+# Split out of `cli/value_init.hero` at task 2358's landing, the two walks
+# asking the same three questions of a node.
+
+use cli/clang_tree
+use cli/strings
+
+# The arithmetic type a node's value is, as C spells it, or `""`: its typedef
+# read through, an `enum` counted, anything else (a pointer, an array, a
+# record, a type clang names `(unnamed ...)`) not.
+function arithmetic(one: clang_tree.Node) -> str
+    t = bare(one)
+
+    if strings.holds(text: t, needle: "(") || strings.holds(text: t, needle: "[") || strings.holds(text: t, needle: "*")
+        return ""
+
+    if strings.starts_with(text: t, prefix: "enum ")
+        return t
+
+    for one_type in ARITHMETIC
+        if t == one_type
+            return t
+
+    return ""
+
+# A node's type, its typedef read through and its qualifiers taken off.
+function bare(one: clang_tree.Node) -> str
+    t: str @= one.qual
+
+    if one.desugared.len() > 0
+        t @ one.desugared
+
+    while strings.starts_with(text: t, prefix: "const ") || strings.starts_with(text: t, prefix: "volatile ")
+        if strings.starts_with(text: t, prefix: "const ")
+            t @ t.slice(from: 6, to: t.len())
+        else
+            t @ t.slice(from: 9, to: t.len())
+
+    return t
+
+constant ARITHMETIC: [str]
+    [
+        "_Bool"
+        "char"
+        "signed char"
+        "unsigned char"
+        "short"
+        "unsigned short"
+        "int"
+        "unsigned int"
+        "long"
+        "unsigned long"
+        "long long"
+        "unsigned long long"
+        "__int128"
+        "unsigned __int128"
+        "float"
+        "double"
+        "long double"
+    ]
+
+# What a node's value is to the judgment: `integer`, `float`, or `other`.
+function class_of(one: clang_tree.Node) -> str
+    t = bare(one)
+
+    for f in FLOATS
+        if t == f
+            return "float"
+
+    if arithmetic(one).len() > 0 || strings.starts_with(text: t, prefix: "enum ")
+        return "integer"
+    return "other"
+
+constant FLOATS: [str]
+    [
+        "float"
+        "double"
+        "long double"
+        "_Float16"
+        "__fp16"
+        "__float128"
+    ]
+
+## Tests
+
+test "a type is arithmetic by what it names, and an integer or a float by what that is"
+    one: clang_tree.Node @= clang_tree.Node(
+        parent: -1,
+        id: "",
+        kind: "",
+        name: "",
+        qual: "const uint32_t",
+        desugared: "const unsigned int",
+        begin: 0,
+        end: 0,
+        end_length: 0,
+        ref_id: "",
+        ref_kind: "",
+        ref_name: "",
+        value: ""
+    )
+    assert arithmetic(one) == "unsigned int"
+    assert class_of(one) == "integer"
+    one.desugared @ ""
+    one.qual @ "struct pt"
+    assert arithmetic(one) == ""
+    assert class_of(one) == "other"
+    one.qual @ "char *"
+    assert arithmetic(one) == ""
+    one.qual @ "enum T"
+    assert arithmetic(one) == "enum T"
+    assert class_of(one) == "integer"
+    one.qual @ "const double"
+    assert class_of(one) == "float"
+    one.qual @ "enum (unnamed at f.h:3:13)"
+    assert class_of(one) == "integer"

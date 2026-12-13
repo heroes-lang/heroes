@@ -5,10 +5,10 @@
 # statement on one line*, and `check --apply` wrote `-1 => "one"`, which
 # checks clean and prints `many`; deleting the `-` gives `1 => "one"`, which
 # prints `one`. Cause: the lexer joined the `-` to the pattern below as its
-# sign and weighed no other reading (`selfhost/open_line.hero`). Over an
+# sign and weighed no other reading (`compiler/lex/open_line.hero`). Over an
 # integer or a character both readings are programs that mean two things,
 # so the join and the deletion of the `-`'s line are both guesses
-# (`selfhost/sign_above.hero`), panel 185 R6's rule for the same `-` set
+# (`compiler/lex/sign_above.hero`), panel 185 R6's rule for the same `-` set
 # apart on the arm's own line, and `--apply` writes neither.
 
 function pick(n: i64) -> str

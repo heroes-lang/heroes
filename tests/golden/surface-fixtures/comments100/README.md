@@ -2,7 +2,7 @@
 
 Defect 100 (the skeptic seat over defect 096's repair, 2026-09-25). The
 parser takes as an item's doc the run of comments directly above it at its
-own column (`selfhost/cursor.hero`'s `take_docs`). `fmt` prints every comment
+own column (`compiler/cursor.hero`'s `take_docs`). `fmt` prints every comment
 above an item at that item's column, so a comment the parser did NOT take,
 because it sat at another column or under a second `extern` head that `fmt`
 merges away, came out directly above the item at its column, and the
@@ -20,7 +20,7 @@ under it, the one layout that keeps it a remark; the output is pinned in
 head and a remark under it. Merged, the remark would stand between the
 member and its doc and the re-parse would take it instead, so no layout that
 keeps the comments in source order holds both; `fmt` keeps the second head
-(`selfhost/print/page.hero`'s `keeps_head`, named `comment_under_doc` until
+(`compiler/print/page.hero`'s `keeps_head`, named `comment_under_doc` until
 defect 101 gave it a second reason), where the trunk refused at exit 2. That
 file is canonical.
 
@@ -33,7 +33,7 @@ the doc. A `##` heading is never read as one, so it gains none.
 **Amended 2026-11-22 by defect 2634.** The parser gives a group's first
 member the comment directly above it inside the block, as it gives every
 other member, and the group's comment above the head only where the member
-has none of its own (`selfhost/doc_comments.hero`'s `member_doc`). So a
+has none of its own (`compiler/doc_comments.hero`'s `member_doc`). So a
 comment directly under a head and directly above that head's first member
 is that member's doc, and each remark under a head in these two files has a
 blank line under it, which keeps it the remark the shape is about; the
@@ -41,4 +41,4 @@ output of `members.hero` is the same bytes, and `kepthead.hero` is
 canonical with that blank line. A second head whose first member is
 documented under it and has a comment above it is kept too, since merged
 that comment would stand among the members above (`page.hero`'s
-`keeps_head`); `selfhost/print/fmt.hero`'s tests pin it.
+`keeps_head`); `compiler/print/fmt.hero`'s tests pin it.

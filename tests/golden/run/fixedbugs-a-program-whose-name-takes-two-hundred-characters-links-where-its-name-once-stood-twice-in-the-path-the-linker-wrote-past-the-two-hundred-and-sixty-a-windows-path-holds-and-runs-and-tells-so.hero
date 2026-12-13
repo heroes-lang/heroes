@@ -11,7 +11,7 @@
 # rename to refuse, `the operating system's own reason is 3`, exit 2 either
 # way. Now the folder is `link.<pid>-<n>.tmp`, named by the process alone, the
 # name stands in it once, and a path no name could fit is told with its length
-# and the limit (`selfhost/cli/link_room.hero`). On Windows this binary takes
+# and the limit (`compiler/cli/link_room.hero`). On Windows this binary takes
 # 233 characters under the checkout's folder and its PDB 237, so the case is
 # held to a checkout whose folder takes at most 22 with its separator, as the
 # CI's `D:\a\heroes\heroes\` does in 19; past that, the build says so.

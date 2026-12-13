@@ -51,7 +51,7 @@ function service_login(s: scene.Scene) -> str?
 #
 # Fails `invalid` where the server refuses the login, and as `scram` fails where its signature does not hold.
 function scram_login(s: scene.Scene, password: str, nonce: str, quiet: bool) -> str?
-    e @= scram.start(.sha256, user: SERVICE, nonce: nonce, least_iterations: 4096)
+    e @= scram.start(.sha256, user: SERVICE, nonce: nonce, least_iterations: 4096, preparation: .saslprep)
     first = sent(s, header: "SCRAM-SHA-256 data=" + encoded(scram.client_first(e)))?
     asked = parameters(http.value_of(first.headers, name: "WWW-Authenticate")?)?
     server_first = decoded(asked["data"]?)?

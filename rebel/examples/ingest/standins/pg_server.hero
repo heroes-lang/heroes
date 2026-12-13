@@ -77,7 +77,7 @@ function account(shared: pg_state.Shared) -> str
 # Fails as `serve.open` and `scram_server.verifier_of` fail.
 function served(setup: Setup) -> pg_state.Shared?
     salt = os.random_bytes(16)?
-    verifier = scram_server.verifier_of(setup.password, salt: salt, iterations: ITERATIONS)?
+    verifier = scram_server.verifier_of(setup.password, salt: salt, iterations: ITERATIONS, preparation: .saslprep)?
     loop @= serve.open("postgres", told: setup.told)?
     shared @= pg_state.Shared(
         db: sql_tree.empty_database(),
@@ -165,7 +165,7 @@ function let_go(@shared: pg_state.Shared, s: pg_state.Session)
     shared.locks @ kept
 
 test "account: tables by name and their rows"
-    v = scram_server.verifier_of("p", salt: [1], iterations: 1).must()
+    v = scram_server.verifier_of("p", salt: [1], iterations: 1, preparation: .saslprep).must()
     t = sql_tree.Table(name: "b", columns: [], rows: [[], []], indexes: [], checks: [], next_serial: 1)
     u = sql_tree.Table(name: "a", columns: [], rows: [], indexes: [], checks: [], next_serial: 1)
     shared = pg_state.Shared(

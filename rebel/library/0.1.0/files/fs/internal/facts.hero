@@ -109,40 +109,54 @@ function presence(at: str, through: bool, asked: str) -> i64?
 
 test "of: a file's kind, size and times, a folder, through a link and of the link, and nothing there"
     dir = fixture.folder("facts")
-    assert !write_file(path: dir + "/f", text: "hello").is_err()
-    file = of(at: dir + "/f", through: true, asked: "a").must()
-    assert file.kind == FILE && file.size == 5 && file.links == 1
-    assert file.permission & 0o400 != 0
-    assert file.written.unix_nanoseconds > 1_577_836_800_000_000_000
-    assert of(at: dir, through: false, asked: "a").must().kind == DIRECTORY
+    wrote = write_file(path: dir + "/f", text: "hello")
+    file = of(at: dir + "/f", through: true, asked: "a")
+    folder_facts = of(at: dir, through: false, asked: "a")
+    has_link = fixture.linked(target: "f", name: dir + "/l")
+    through = of(at: dir + "/l", through: true, asked: "a")
+    own = of(at: dir + "/l", through: false, asked: "a")
+    nothing_there = of(at: dir + "/none", through: true, asked: "reading \"none\"")
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    found = file.must()
+    assert found.kind == FILE && found.size == 5 && found.links == 1
+    assert found.permission & 0o400 != 0
+    assert found.written.unix_nanoseconds > 1_577_836_800_000_000_000
+    assert folder_facts.must().kind == DIRECTORY
 
-    if fixture.linked(target: "f", name: dir + "/l")
-        assert of(at: dir + "/l", through: true, asked: "a").must().kind == FILE
-        assert of(at: dir + "/l", through: false, asked: "a").must().kind == LINK
+    if has_link
+        assert through.must().kind == FILE
+        assert own.must().kind == LINK
 
-    match of(at: dir + "/none", through: true, asked: "reading \"none\"")
+    match nothing_there
         .ok _  => assert false
         .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "reading \"none\": nothing is there, or a link on the path names nothing"
 
-    assert fixture.cleared(dir)
-
 test "presence: nothing there, a file on the way, a link to nothing followed and not, and a zero byte"
-    dir = fixture.folder("presence")
-    assert !write_file(path: dir + "/f", text: "x").is_err()
-    assert presence(at: dir + "/none", through: true, asked: "a").must() == NOTHING
-    assert presence(at: dir + "/f/below", through: true, asked: "a").must() == NOTHING
-    assert presence(at: dir + "/f", through: false, asked: "a").must() == FILE
-
-    if fixture.linked(target: "none", name: dir + "/dangling")
-        assert presence(at: dir + "/dangling", through: true, asked: "a").must() == NOTHING
-        assert presence(at: dir + "/dangling", through: false, asked: "a").must() == LINK
     zero: [u8] = ['a', 0]
+    zero_path = zero.validated_bytes().must()
+    dir = fixture.folder("presence")
+    wrote = write_file(path: dir + "/f", text: "x")
+    nothing_there = presence(at: dir + "/none", through: true, asked: "a")
+    on_the_way = presence(at: dir + "/f/below", through: true, asked: "a")
+    a_file = presence(at: dir + "/f", through: false, asked: "a")
+    has_link = fixture.linked(target: "none", name: dir + "/dangling")
+    followed = presence(at: dir + "/dangling", through: true, asked: "a")
+    unfollowed = presence(at: dir + "/dangling", through: false, asked: "a")
+    zero_byte = presence(at: zero_path, through: true, asked: "a")
+    assert fixture.cleared(dir)
+    assert !wrote.is_err()
+    assert nothing_there.must() == NOTHING
+    assert on_the_way.must() == NOTHING
+    assert a_file.must() == FILE
 
-    match presence(at: zero.validated_bytes().must(), through: true, asked: "a")
+    if has_link
+        assert followed.must() == NOTHING
+        assert unfollowed.must() == LINK
+
+    match zero_byte
         .ok _  => assert false
         .err e => assert e.code == codes.INVALID
-
-    assert fixture.cleared(dir)
 
 test "index_of_kind: each kind of the floor, and the kind it would not say"
     assert index_of_kind(hero_disk.HERO_DISK_KIND_FILE) == FILE

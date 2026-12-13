@@ -1,6 +1,6 @@
 # A fixed defect, named after it (CLAUDE.md §9; Go's `test/fixedbugs`), and
 # the test that fires if the premise behind the instantiation key dies again
-# (CLAUDE.md §11 — `selfhost/check/state.hero`'s `instantiations` field names
+# (CLAUDE.md §11 — `compiler/check/state.hero`'s `instantiations` field names
 # this file).
 #
 # SYMPTOM, 2026-09-02: `heroes check` was exit 0 and `heroes run` was exit 2,
@@ -16,7 +16,7 @@
 # CAUSE: the checker recorded each generic call's type arguments in a table
 # keyed by the call's span **start**, on a premise its own comment stated —
 # *"a span is a byte range and two calls cannot share one"* — and repeated in
-# `selfhost/ir/containers.hero` as *"at check time a span occurs once"*. Both
+# `compiler/ir/containers.hero` as *"at check time a span occurs once"*. Both
 # false, and false at the parser: `grammar_expr.hero` gives a method-call node
 # its span START from its RECEIVER, so in a UFCS chain the inner call and the
 # outer call begin on the same byte. `fold`'s bindings overwrote `map`'s.

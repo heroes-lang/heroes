@@ -101,6 +101,9 @@ constant STATIC_3177_ELSEWHERE: str
 constant STATIC_MAIN_ON_WINDOWS: str
     "the Windows target reads a header's `static int main` after the runtime's own declaration of `main` as Microsoft's extension, refused in a header's region in clang's words for it, `redeclaring non-static 'main' as static is a Microsoft extension [-Werror,-Wmicrosoft-redeclare-static]` (the CI's Windows x86-64 leg, run 41045262788, 2026-10-30), where this Mac's clang and Linux's say `static declaration of 'main' follows non-static declaration`; the runtime's `main` is declared before any group's header since defect 2253, and defect 2280's case judges the Windows words there"
 
+constant TERMIOS_IS_POSIXS: str
+    "`termios.h` is POSIX's, and the platform layer's members `hero_serial` and `hero_term` read it on every target but Windows, where they read `windows.h` (`runtime/platform/hero_serial.c`, `hero_term.c`): a folder `CPATH` names holding a `termios.h` reaches no member there, so the case's shape does not exist and the build is not refused; the same refusal of a member's header is judged on the POSIX platforms (defect 3242)"
+
 constant STATIC_MAIN_ELSEWHERE: str
     "its words are the Windows target's, Microsoft's extension refused in a header's region (the CI's Windows x86-64 leg, run 41045262788, 2026-10-30), where this Mac's clang and Linux's say `static declaration of 'main' follows non-static declaration`, which `ffi-a-header-defining-a-static-main-is-told` judges on them; its mark is judged on every platform (defect 2280)"
 
@@ -312,6 +315,22 @@ function windows() -> [Skip]
         Skip(name: "fixedbugs-3187-a-sigsegv-the-program-sends-itself-is-told-as-sent", why: SENT_IS_POSIXS)
         Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: GS_ENDS_UNHEARD)
         Skip(name: "fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules", why: STATIC_3177_ON_WINDOWS)
+        Skip(
+            name: "fixedbugs-3242-a-folder-cpath-names-holds-a-header-a-platform-layer-member-reads",
+            why: TERMIOS_IS_POSIXS
+        )
+        Skip(
+            name: "fixedbugs-3242-a-folder-c-include-path-names-holds-a-header-a-platform-layer-member-reads",
+            why: TERMIOS_IS_POSIXS
+        )
+        Skip(
+            name: "fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole",
+            why: CALLBACK_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3244-a-packages-function-exhausting-the-stack-is-named-whole",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1626,6 +1645,70 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-that-leaves-runs.hero",
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-helper-with-no-unwind-table-leaving-its-callers-record-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-helper-with-no-unwind-table-writing-its-own-record-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-above-the-block-changed-before-the-switch-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-above-the-block-left-as-written-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-changed-while-the-coroutine-is-suspended-keeps-its-bound-once-resumed.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-inside-the-block-changed-before-the-switch-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-pair-inside-the-block-left-as-written-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-forged-at-makecontext-and-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-inside-the-block-naming-a-record-above-it-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-frame-register-of-0-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-an-unaligned-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-stale-record-a-switch-names-in-a-reused-block-keeps-a-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-two-carvers-a-callback-on-the-upper-block-keeps-the-lower-coroutines-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-coroutine-moved-onto-a-heap-stack-by-cs-own-call-and-back-keeps-its-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3259-a-coroutine-moved-onto-a-carved-stack-by-cs-own-call-and-back-keeps-its-bound.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -1963,7 +2046,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 34
+    assert windows().len() == 38
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2021,6 +2104,17 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # and Linux's, its Windows twin `elsewhere()`'s (defect 3210).
     assert shell.exists("tests/golden/unsupported/" + windows()[33].name + ".hero")
     assert shell.exists("tests/golden/unsupported/" + windows()[33].name + "-on-windows.hero")
+
+    # A folder `CPATH` or `C_INCLUDE_PATH` names holding the `termios.h` two
+    # members of the layer read on the POSIX platforms alone (defect 3242).
+    for one in windows().slice(from: 34, to: 36)
+        assert shell.exists("tests/golden/unsupported/" + one.name + ".case/main.hero")
+
+    # Defect 3244's two package functions whose frame runs the stack out,
+    # one through a callback, pinned by the name Windows' guard does not
+    # say (the box, 2026-12-11, at -O0).
+    for one in windows().slice(from: 36, to: 38)
+        assert shell.exists("tests/golden/run/" + one.name + ".case/main.hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).
@@ -2290,7 +2384,16 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # below it: their one header refused at `ucontext.h` not found by `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, on 2026-12-09
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 327
+    # Then the 14 of lane r-3259 (defect 3259), a coroutine's range kept when
+    # C forges, moves or leaves the frame records above or inside its block:
+    # their three headers refused at `ucontext.h` not found by `zig cc` 0.15.2
+    # for both Windows targets, the header alone, on 2026-12-12
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    # Then the 2 of defect 3259's costs (lane r-3259), a coroutine moved off
+    # its stack by C's own call and back: their one header refused at
+    # `alloca.h` not found by `zig cc` 0.15.2 for both Windows targets, the
+    # header alone, on 2026-12-12 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 343
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

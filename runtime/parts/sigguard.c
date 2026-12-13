@@ -524,6 +524,12 @@ typedef struct {
     /* The switch of contexts this thread has begun and not yet been seen to
      * end (defect 2871). */
     HeroSigSwitch switching;
+    /* The carved ranges the last switch or jump this runtime saw on this
+     * thread entered (`range_in`) and left (`range_out`), each its slot plus
+     * one, 0 for none: hints, believed only where the slot as it stands still
+     * holds the address asked (`hero_sig_range_moved`, defect 3259's costs). */
+    volatile sig_atomic_t range_in;
+    volatile sig_atomic_t range_out;
     /* What AddressSanitizer was last told of this thread's stack, under the
      * sanitizer alone (defect 2896, `parts/sigfiber.c`): the stack told last,
      * `fiber_lo == fiber_hi` for none; the sanitizer's own extent of the
@@ -720,8 +726,8 @@ static _Thread_local HeroSignalStack hero_signal_stack;
  * `setitimer` before the first switch); a load the C library makes of a
  * context no wrapper asked for (glibc's of a coroutine's `uc_link` when its
  * function returns) and the load's last steps where its bounds are not known
- * (Darwin x86-64, a Darwin whose `setcontext` reads otherwise than
- * `rebind_decode.c` expects); the first steps of a call on an architecture
+ * (a Darwin whose `setcontext` reads otherwise than `rebind_decode.c`
+ * expects); the first steps of a call on an architecture
  * with no entry of assembly (glibc's others); and a handler installed where
  * no route stands. */
 #define HERO_SIG_SWITCH_WALK 8
@@ -953,7 +959,7 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const H
         if (fp < lo || fp > f || fp + 16 > hi || (fp & 7) != 0) return false;
         uintptr_t next = 0;
         if (known) {
-            next = *(const uintptr_t *)fp;
+            next = HERO_RECORD_WORD((const uintptr_t *)fp, 0);
         } else if (!hero_signal_word(fp, &next)) {
             return false;
         }
@@ -982,18 +988,16 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const H
  * noted frame. A load the C library makes of another context, as glibc's of
  * a coroutine's `uc_link` when its function returns, is no switch noted. The
  * two words of the target are copied by the kernel, and only for a delivery
- * inside such a load. Where no load's bounds are known (Darwin x86-64, a
- * Darwin whose `setcontext` reads otherwise) this reaches nothing, as before. */
+ * inside such a load. Where no load's bounds are known (a Darwin whose
+ * `setcontext` reads otherwise) this reaches nothing, as before. */
 static _Atomic uintptr_t hero_signal_load_lo[2];
 static _Atomic uintptr_t hero_signal_load_hi[2];
 
-#if !defined(__APPLE__) || defined(__aarch64__)
 static void hero_signal_load_is(int k, uintptr_t lo, uintptr_t hi) {
     if (k < 0 || k > 1 || hi <= lo) return;
     atomic_store_explicit(&hero_signal_load_hi[k], hi, memory_order_relaxed);
     atomic_store_explicit(&hero_signal_load_lo[k], lo, memory_order_release);
 }
-#endif
 
 /* Where a context keeps its stack and frame pointers, which the load takes. */
 #if defined(__APPLE__) && defined(__aarch64__)
@@ -1069,9 +1073,6 @@ static void hero_signal_args(void *ctx, uintptr_t *a0, uintptr_t *a1) {
 #if defined(__APPLE__) && defined(__aarch64__)
     *a0 = (uintptr_t)uc->uc_mcontext->__ss.__x[0];
     *a1 = (uintptr_t)uc->uc_mcontext->__ss.__x[1];
-#elif defined(__APPLE__) && defined(__x86_64__)
-    *a0 = (uintptr_t)uc->uc_mcontext->__ss.__rdi;
-    *a1 = (uintptr_t)uc->uc_mcontext->__ss.__rsi;
 #elif defined(__linux__) && defined(__x86_64__)
     *a0 = (uintptr_t)uc->uc_mcontext.gregs[REG_RDI];
     *a1 = (uintptr_t)uc->uc_mcontext.gregs[REG_RSI];
@@ -1079,9 +1080,7 @@ static void hero_signal_args(void *ctx, uintptr_t *a0, uintptr_t *a1) {
     *a0 = (uintptr_t)uc->uc_mcontext.regs[0];
     *a1 = (uintptr_t)uc->uc_mcontext.regs[1];
 #else
-    (void)uc;
-    *a0 = 0;
-    *a1 = 0;
+#error "the Heroes runtime does not build for this machine: parts/sigguard.c reads the interrupted code's first two arguments on Darwin arm64 and on Linux's AArch64 and x86-64 alone (hero_signal_args; feature 3172)"
 #endif
 }
 
@@ -1300,118 +1299,14 @@ __attribute__((unused)) static bool hero_signal_on_another(const HeroSignalStack
     return false;
 }
 
-/* THE FRAME A CARVED RANGE LIES IN (lane stalerange, d-lane-stalerange-2). A
- * range `makecontext` is handed inside the calling thread's own stack lies in
- * the frame of a function of that thread, which carved it (an `alloca`, a
- * local array); it is memory only while that frame stands, and nothing the
- * runtime sees marks the frame's return. So at `makecontext` the chain of
- * frame records is climbed from the call to the first record at or above the
- * range's top: the carving function's own, or a caller's, every one of them a
- * frame that stands at least as long as the carving one, since the frames
- * between the call and the range are the carving function's callees. Its two
- * words, the frame pointer and the return address it saved, are kept; a frame
- * writes them in its prologue and never again while it stands, so once they
- * differ the carving frame has returned and the range names memory that is no
- * longer the coroutine's: dead to every question of its life, whatever a
- * switch once did. Measured before it was written (lane stalerange's `chain`
- * probe, the four builds, this Mac and Linux arm64, clang): the first record
- * above a block carved by `alloca` or as a local array is the carving
- * helper's own, and its words change once the helper returned and another
- * call stood there.
- *
- * On AArch64, whose two systems here keep frame records (Darwin's ABI, and
- * clang's default on Linux, measured), and on x86-64, where the units this
- * compiler builds and its runtime keep them (`-fno-omit-frame-pointer`,
- * `compiler/cli/flags.hero`; measured under Rosetta, Linux x86-64, glibc
- * 2.39, step 261c); a record is believed only where it is 16-aligned, rises
- * inside the thread's stack, and the return address it saved follows a call
- * instruction (`BL`, `BLR` or an authenticated `BLR`; `CALL`), so a register
- * holding something else is never read as one. Where the chain
- * is not so (C built without frame records between the call and the carving
- * frame) no record is kept, and the range is read by its life alone, as
- * before. A record that comes back unchanged though its frame returned (the
- * same call made again at the same depth, lane stalerange's ABA probes, this
- * Mac and Linux arm64 at `-O0`) is answered by the coroutine's own outermost
- * frame, kept when the runtime sees it leave (`hero_sig_range_leaving`), and
- * on glibc by the thread's own frames found standing in the range
- * (`hero_sig_ranges_seen`); and every hook that sees the thread run on its own
- * stack above a carved range ends it. */
-#if defined(__aarch64__)
-static bool hero_stack_called(uintptr_t ret) {
-    if ((ret & 3) != 0 || ret < 8) return false;
-    uintptr_t at = ret - 4, word = 0;
-    if (!hero_signal_word(at & ~(uintptr_t)7, &word)) return false;
-    uint32_t insn = (uint32_t)((at & 4) != 0 ? word >> 32 : word);
-    return (insn & 0xFC000000u) == 0x94000000u || (insn & 0xFFFFFC1Fu) == 0xD63F0000u ||
-           (insn & 0xFEFFF800u) == 0xD63F0800u;
-}
-#elif defined(__x86_64__)
-/* On x86-64 the return address follows a `call`: `E8` and a 32-bit offset, or
- * `FF` with a ModRM byte whose reg field is 2, its length read from the ModRM
- * (and SIB) byte, a REX prefix before it moving nothing (Intel's manual, the CALL
- * instruction). The eight bytes before `ret` copied by the kernel. */
-static bool hero_stack_called(uintptr_t ret) {
-    if (ret < 16) return false;
-    uintptr_t lo = (ret - 8) & ~(uintptr_t)7, w[2] = {0, 0};
-    if (!hero_signal_word(lo, &w[0]) || !hero_signal_word(lo + 8, &w[1])) return false;
-    const unsigned char *bytes = (const unsigned char *)w;
-    size_t end = (size_t)(ret - lo);
-    if (end >= 5 && bytes[end - 5] == 0xE8) return true;
-    for (size_t len = 2; len <= 7 && len <= end; len += 1) {
-        size_t at = end - len;
-        if (bytes[at] != 0xFF || at + 1 >= end) continue;
-        unsigned modrm = bytes[at + 1], mod = modrm >> 6, rm = modrm & 7;
-        if ((modrm & 0x38) != 0x10) continue;
-        size_t want = 2;
-        if (mod != 3 && rm == 4) {
-            want += 1;
-            if (at + 2 >= end) continue;
-            if (mod == 0 && (bytes[at + 2] & 7) == 5) want += 4;
-        }
-        if (mod == 0 && rm == 5) want += 4;
-        if (mod == 1) want += 1;
-        if (mod == 2) want += 4;
-        if (want == len) return true;
-    }
-    return false;
-}
-#endif
-
-/* The record above `[range_lo, range_hi)` in the chain from `fp`, on the
- * stack `[lo, hi)`: true with its address and its two words where every
- * record on the way is believed. Called by `makecontext`'s hook, never inside
- * a signal; the words below `hi` and above the calling frame are mapped. */
-__attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t range_lo,
-                                                           uintptr_t range_hi, uintptr_t *at, uintptr_t *w0,
-                                                           uintptr_t *w1) {
-#if defined(__aarch64__) || defined(__x86_64__)
-    for (int step = 0; step < 4096; step += 1) {
-        if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return false;
-        if (fp >= range_lo && fp < range_hi) return false;
-        uintptr_t next = hero_stack_word(fp), ret = hero_stack_word(fp + sizeof(uintptr_t));
-        if (!hero_stack_called(ret)) return false;
-        if (fp >= range_hi) {
-            *at = fp;
-            *w0 = next;
-            *w1 = ret;
-            return true;
-        }
-        if (next <= fp) return false;
-        fp = next;
-    }
-#else
-    (void)fp, (void)lo, (void)hi, (void)range_lo, (void)range_hi, (void)at, (void)w0, (void)w1;
-#endif
-    return false;
-}
-
-/* Whether the record kept at `at` no longer holds `w0` and `w1`: its frame
- * returned. Read by a load on the thread whose stack `[lo, hi)` (`own`, NULL
- * for none) holds it, else copied by the kernel (`hero_signal_word`), which
- * answers for a stack already gone rather than faulting: a record the kernel
- * cannot copy where it copies this frame's own word is memory that is gone. A
- * kernel refusing every copy says nothing, and the record stands. Atomic
- * loads and system calls alone: inside a signal. */
+/* Whether the pair kept at `at`, a coroutine's base (`hero_stack_base_make`),
+ * no longer holds `w0` and `w1`: something wrote over the range's top. Read by
+ * a load on the thread whose stack `[lo, hi)` (`own`, NULL for none) holds it,
+ * else copied by the kernel (`hero_signal_word`), which answers for a stack
+ * already gone rather than faulting: a pair the kernel cannot copy where it
+ * copies this frame's own word is memory that is gone. A kernel refusing every
+ * copy says nothing, and the pair stands. Atomic loads and system calls alone:
+ * inside a signal. */
 __attribute__((unused)) static bool hero_stack_anchor_moved(const HeroSignalStack *own, uintptr_t at, uintptr_t w0,
                                                             uintptr_t w1) {
     if (own != NULL && own->hi > own->lo && at >= own->lo && own->hi - at >= 16) {
@@ -1724,9 +1619,10 @@ void hero_callback_entered(const char *what, void *ret, void *frame) {
 void hero_callback_entered_c(const char *what, const void *record) {
     const uintptr_t *r = (const uintptr_t *)record;
 #if defined(HERO_CB_RECORD_SP)
-    hero_callback_asked(what, (void *)r[1], r[HERO_CB_RECORD_SP], r[0], true);
+    hero_callback_asked(what, (void *)HERO_RECORD_WORD(r, 1), HERO_RECORD_WORD(r, HERO_CB_RECORD_SP),
+                        HERO_RECORD_WORD(r, 0), true);
 #else
-    hero_callback_asked(what, (void *)r[1], (uintptr_t)record, 0, false);
+    hero_callback_asked(what, (void *)HERO_RECORD_WORD(r, 1), (uintptr_t)record, 0, false);
 #endif
     hero_callback_in();
 }
@@ -1898,6 +1794,12 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
     hero_signal_stop(said, sizeof said / sizeof said[0]);
 }
 
+#if defined(HERO_SIG_WRAPS)
+static void hero_sig_ranges_seen(const HeroSignalStack *own, uintptr_t sp);
+#elif defined(HERO_SIG_REBIND)
+static void hero_rebind_ranges_seen(const HeroSignalStack *own, uintptr_t sp);
+#endif
+
 /* The question at a return from C (panel 264's R3), asked only once
  * `hero_c_watched` reads 1: any entry of this thread standing refuses, as at
  * a callback (`hero_callback_asked`), told in the words of the state of the
@@ -1908,7 +1810,20 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
 void hero_c_returned(const HeroPlace *here, const char *name) {
     if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2) return;
     HeroSignalStack *own = pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed));
-    if (own == NULL || (own->depth == 0 && own->lost == 0)) return;
+    if (own == NULL) return;
+    /* THE PROGRAM'S OWN CODE RUNS HERE (defect 3259): a range carved from the
+     * thread's own stack that lies wholly below this frame, which is the
+     * thread's own, is gone (`hero_sig_ranges_seen`); where a range is carved
+     * `hero_c_watched` reads 1, so every return from C asks. Until then only C's
+     * stack pointer was read, at a hook or a callback, and a helper that
+     * carved a block and returned into the program before C called back over
+     * the block left its range alive wherever no unwind table agreed. */
+#if defined(HERO_SIG_WRAPS)
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+#elif defined(HERO_SIG_REBIND)
+    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+#endif
+    if (own->depth == 0 && own->lost == 0) return;
 #if defined(HERO_SIG_WRAPS)
     int inside = hero_sig_inside(own);
 #elif defined(HERO_SIG_REBIND)

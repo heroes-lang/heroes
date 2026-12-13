@@ -109,6 +109,9 @@ record Issued
     revoked: bool
     # The CRL reason it was revoked for.
     reason: i64
+    # When it was revoked, the stand-in's clock then: read only where
+    # `revoked` is true, its `not_before` until then.
+    revoked_at: time.Instant
 
 # What the stand-in did, which it tells when it stops.
 record Counts
@@ -124,6 +127,8 @@ record Counts
     issued: i64
     # Certificates revoked.
     revoked: i64
+    # OCSP requests answered, an error answered included.
+    ocsp: i64
     # Requests refused for a nonce used or unknown.
     bad_nonces: i64
     # Requests refused for a signature that does not hold.
@@ -372,7 +377,18 @@ test "fresh_nonce: kept until used, and two never the same"
         orders: [],
         authzs: [],
         issued: [],
-        counts: Counts(accounts: 0, orders: 0, proved: 0, failed: 0, issued: 0, revoked: 0, bad_nonces: 0, bad_signatures: 0, refused: 0)
+        counts: Counts(
+            accounts: 0,
+            orders: 0,
+            proved: 0,
+            failed: 0,
+            issued: 0,
+            revoked: 0,
+            ocsp: 0,
+            bad_nonces: 0,
+            bad_signatures: 0,
+            refused: 0
+        )
     )
     a = fresh_nonce(@s)
     b = fresh_nonce(@s)

@@ -1,7 +1,7 @@
 # Panel 186 R7, lane land186, 2026-10-02: a group's record over a C union is
 # built naming exactly one member of each union, so a construction may name
 # fewer fields than the record declares, and `check` holds only its labels
-# (`selfhost/check/group_fields.hero`); what it leaves out is `build`'s.
+# (`compiler/check/group_fields.hero`); what it leaves out is `build`'s.
 #
 # An argument with no label is told with every field it may be, the fields
 # between the ones named before and after it that could take its value: here

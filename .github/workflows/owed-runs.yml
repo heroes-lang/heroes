@@ -1,0 +1,586 @@
+# The runs M-homed-issues owes on machines the project has only as GitHub's
+# runners: native Linux x86-64 above all, `ubuntu-26.04`, since its local
+# Linux x86-64 container runs under Rosetta, whose silent deaths are among the
+# very things asked (task 3015's notes), and Darwin arm64 where a thousand
+# aborting runs would feed this Mac's crash reporter (task 3013's item 3).
+# Dispatched by hand, one task at a time, never on a push: `gh workflow run
+# owed-runs.yml -f task=<n>` once this file is on `main`. Each job prints its
+# counts to the run's summary and keeps its raw readings as an artifact,
+# which settles the task's items as written below them; nothing here goes red
+# on a reading, since a reading is what is asked (a run outside the words is
+# a `blocking` defect by the task's own rule, filed from the artifact by
+# whoever reads it). Task 3171's job alone is a verdict and not a reading:
+# its leg's exit is the job's, since a run of it reading green is what moves
+# the leg into `ci.yml` (the author's 1B of 2026-12-11).
+#
+# **A workflow of its own and not a job of `ci.yml`**: `ci.yml`'s concurrency
+# group is the workflow and the ref, so a dispatch of it on `main` would cancel
+# the push's run there, and the next push would cancel hours of these runs.
+# This one's group names the task, and a run is never cancelled by another.
+#
+# **A step that reads exits turns `-e` off** (defect 3262): GitHub runs a step
+# whose `shell:` is `bash` as `bash --noprofile --norc -e -o pipefail {0}`, the
+# command line its log prints, and `set -uo pipefail` turns nothing off, so
+# until 2026-12-11 each loop below stopped at its first run that did not exit
+# 0, before its summary: task 3013's Darwin job read one run of a thousand
+# (run 48887925504, `Abort trap: 6`, the step's exit 134). Each step whose runs
+# end otherwise than 0 on purpose opens `set +e -uo pipefail`, every exit there
+# a reading; the steps that build keep `-e`, where a failure stops the job.
+
+name: owed runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases; 3012, the stale-range witnesses of steps 261a to 261d where they were not run'
+        type: choice
+        default: '3013'
+        options:
+          - '3013'
+          - '3015'
+          - '3171'
+          - '3012'
+
+concurrency:
+  group: owed-runs-${{ github.ref }}-${{ inputs.task }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # TASK 3013, ITEM 1: `gt.hero` mode 0 (panel 263's ffi-pragmatist,
+  # `docs/panel/263-reports/evidence.tar.xz`, its digest held to
+  # `evidence.md`'s), a thousand runs at each of the four builds, with step
+  # 264a's runtime and without it, alternated. **Three runtimes and not
+  # two**: "without" was to be e061a2c55 reverted onto today's tree, and that
+  # revert conflicts in six places of four runtime files (`git revert
+  # --no-commit e061a2c55` onto 792b884f2, 2026-12-11), defect 3214 having
+  # rewritten the very entries the step added; so `before` is the step's
+  # parent, `step` the step on that same tree, and `today` the tree this
+  # workflow runs on, what a program is built with now. Beside them, `c`,
+  # `gt_main.c` in C alone, which tells gt.h's own race from the runtime's:
+  # the issue reads every run outside the stop's words that is not that race
+  # as a `blocking` defect naming 2916. Each run is bounded at 30 s (the
+  # program asks two of its scheduler), its core kept where it died and read
+  # by lldb.
+  switch-entries:
+    name: Task 3013, `gt.hero` mode 0 at ${{ matrix.build }}, three runtimes and C alone, a thousand runs each
+    if: inputs.task == '3013'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ['-O0', '-O2', '--sanitize -O2', '--sanitize -O0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install clang and lldb
+        run: |
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb
+          clang --version
+
+      - name: The program out of panel 263's archive, its digest held to the record
+        shell: bash
+        run: |
+          set -euo pipefail
+          want=$(sed -nE 's/^- archive: 49512 bytes, sha256 `([0-9a-f]{64})`$/\1/p' docs/panel/263-reports/evidence.md)
+          got=$(sha256sum docs/panel/263-reports/evidence.tar.xz | cut -d' ' -f1)
+          test -n "$want" && test "$want" = "$got" \
+            || { echo "::error::evidence.tar.xz is $got and evidence.md records '$want'"; exit 1; }
+          p=docs/panel/263-reports/programs/ffi-pragmatist
+          mkdir -p "$RUNNER_TEMP/gt"
+          tar -xJf docs/panel/263-reports/evidence.tar.xz -C "$RUNNER_TEMP/gt" "$p/gt.hero" "$p/gt.h" "$p/gt_main.c"
+          echo "GT=$RUNNER_TEMP/gt/$p" >> "$GITHUB_ENV"
+
+      - name: Each runtime's compiler from its own seed, and `gt.hero` built by it at ${{ matrix.build }}
+        shell: bash
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          set -euo pipefail
+          w=$RUNNER_TEMP/gt
+          # A runtime whose tree cannot build the program at this build is
+          # said and left out of the rounds, never the job's end. Tried in
+          # Linux arm64 on 2026-12-11, three rounds: the three trees built
+          # it at -O0, -O2 and `--sanitize -O2`, every run of theirs in the
+          # stop's words (exit 134); `--sanitize -O0` was not reached.
+          for one in today:HEAD step:e061a2c55 before:e061a2c55^; do
+            name=${one%%:*}
+            git worktree add --quiet --detach "$w/$name" "${one#*:}"
+            echo "$name: $(git -C "$w/$name" rev-parse HEAD)"
+            mkdir -p "$w/src-$name"
+            cp "$GT/gt.hero" "$GT/gt.h" "$w/src-$name/"
+            if ! (cd "$w/$name" && clang -I runtime seed/heroes.c runtime/runtime.c -o heroes && ./heroes --version \
+                  && ./heroes build "$w/src-$name/gt.hero" $BUILD -o "$w/gt-$name"); then
+              echo "::warning::the $name runtime did not build gt.hero at $BUILD, and its runs are left out"
+              rm -f "$w/gt-$name"
+            fi
+          done
+          case "$BUILD" in
+            -O0) c=(-O0) ;;
+            -O2) c=(-O2) ;;
+            '--sanitize -O2') c=(-O2 -fsanitize=address,undefined) ;;
+            '--sanitize -O0') c=(-O0 -fsanitize=address,undefined) ;;
+          esac
+          clang -std=gnu11 -g "${c[@]}" -I "$GT" "$GT/gt_main.c" -o "$w/gt-c"
+
+      # One thousand rounds, each running the four binaries in turn, so the
+      # machine's drift falls on all four alike. A run is in the stop's words
+      # where its stderr holds the five `fixedbugs-2916-*` cases' common
+      # words; `c` has no stop and ends `checks failed <n>` at exit 0.
+      - name: A thousand rounds of the four
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          w=$RUNNER_TEMP/gt
+          mkdir -p "$w/cores" "$w/told"
+          ulimit -c unlimited
+          sudo sysctl -q -w kernel.core_pattern="$w/cores/core.%p"
+          words='naming a context that the code the signal interrupted was itself switching from or to'
+          printf 'round\truntime\texit\tending\tlast line of stderr\n' > "$w/runs.tsv"
+          for round in $(seq 1 1000); do
+            for name in today step before c; do
+              [ -x "$w/gt-$name" ] || continue
+              rm -f "$w/cores/"core.*
+              GT_MODE=0 timeout -k 5 30 "$w/gt-$name" > "$w/out.txt" 2> "$w/err.txt"
+              code=$?
+              if grep -qF "$words" "$w/err.txt"; then
+                ending=stop
+              elif [ "$name" = c ] && [ "$code" -eq 0 ] && grep -q '^checks failed ' "$w/out.txt"; then
+                ending=ended
+              elif [ "$code" -eq 0 ]; then
+                ending=ended
+              else
+                ending=other
+              fi
+              last=$(tail -n 1 "$w/err.txt" | head -c 300 | tr '\t' ' ')
+              printf '%s\t%s\t%s\t%s\t%s\n' "$round" "$name" "$code" "$ending" "$last" >> "$w/runs.tsv"
+              core=$(ls "$w/cores/"core.* 2>/dev/null | head -n 1 || true)
+              if [ "$ending" = other ] && [ -n "$core" ] && [ "$(ls "$w/told" | grep -c "^$name-" || true)" -lt 25 ]; then
+                lldb --batch -c "$core" -o 'thread backtrace all' "$w/gt-$name" > "$w/told/$name-$round.txt" 2>&1 || true
+                cp "$w/err.txt" "$w/told/$name-$round.stderr"
+              fi
+            done
+          done
+          {
+            echo "### Task 3013, \`gt.hero\` mode 0 at \`${{ matrix.build }}\` on $(uname -m), $(clang --version | head -n 1)"
+            echo
+            echo '| runtime | runs | in the stop'"'"'s words | ended | other |'
+            echo '|---|---|---|---|---|'
+            for name in today step before c; do
+              awk -F'\t' -v n="$name" 'NR > 1 && $2 == n { all++; e[$4]++ } END { printf "| %s | %d | %d | %d | %d |\n", n, all, e["stop"], e["ended"], e["other"] }' "$w/runs.tsv"
+            done
+            echo
+            echo 'Exits outside the stop'"'"'s words, by runtime and code:'
+            echo '```'
+            awk -F'\t' 'NR > 1 && $4 == "other" { print $2, $3 }' "$w/runs.tsv" | sort | uniq -c
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3013-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/gt/runs.tsv
+            ${{ runner.temp }}/gt/told/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3013, ITEM 3: this Mac's at `--sanitize -O2`, a thousand runs of
+  # today's runtime, made on the CI's Darwin arm64 runner, as the triage
+  # recommends, since a thousand aborting runs feed this Mac's crash reporter.
+  switch-entries-darwin:
+    name: Task 3013, `gt.hero` mode 0 at --sanitize -O2 on Darwin arm64, a thousand runs
+    if: inputs.task == '3013'
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: The program, the compiler and its build
+        shell: bash
+        run: |
+          set -euo pipefail
+          want=$(sed -nE 's/^- archive: 49512 bytes, sha256 `([0-9a-f]{64})`$/\1/p' docs/panel/263-reports/evidence.md)
+          got=$(shasum -a 256 docs/panel/263-reports/evidence.tar.xz | cut -d' ' -f1)
+          test -n "$want" && test "$want" = "$got" \
+            || { echo "::error::evidence.tar.xz is $got and evidence.md records '$want'"; exit 1; }
+          p=docs/panel/263-reports/programs/ffi-pragmatist
+          w=$RUNNER_TEMP/gt
+          mkdir -p "$w"
+          tar -xJf docs/panel/263-reports/evidence.tar.xz -C "$w" "$p/gt.hero" "$p/gt.h"
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
+          ./heroes --version
+          ./heroes build "$w/$p/gt.hero" --sanitize -O2 -o "$w/gt"
+
+      - name: A thousand runs
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          w=$RUNNER_TEMP/gt
+          words='naming a context that the code the signal interrupted was itself switching from or to'
+          printf 'run\texit\tending\tlast line of stderr\n' > "$w/runs.tsv"
+          for run in $(seq 1 1000); do
+            GT_MODE=0 perl -e 'alarm 30; exec @ARGV' "$w/gt" > "$w/out.txt" 2> "$w/err.txt"
+            code=$?
+            if grep -qF "$words" "$w/err.txt"; then ending=stop; elif [ "$code" -eq 0 ]; then ending=ended; else ending=other; fi
+            printf '%s\t%s\t%s\t%s\n' "$run" "$code" "$ending" "$(tail -n 1 "$w/err.txt" | head -c 300 | tr '\t' ' ')" >> "$w/runs.tsv"
+          done
+          {
+            echo "### Task 3013 item 3, \`gt.hero\` mode 0 at \`--sanitize -O2\` on $(uname -m) Darwin, $(clang --version | head -n 1)"
+            echo '```'
+            awk -F'\t' 'NR > 1 { print $3, $2 }' "$w/runs.tsv" | sort | uniq -c
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3013-darwin
+          path: ${{ runner.temp }}/gt/runs.tsv
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3015, ITEMS 1 AND 2: R26's alternations, Heroes to C to Heroes n deep
+  # on a coroutine's 256 KiB stack, one, two and fifty past the deepest that
+  # runs right, at the four builds (the sanitised two being item 2), on a
+  # native Linux x86-64 machine, where Rosetta's silent end at one past was
+  # the question (`docs/panel/263-reports/r29-runs.md`). The programs were
+  # lost with lane r29measure's scratch and are written again from that
+  # record and the critic's `alt.hero` (`evidence-3015.tar.xz`, its digest
+  # held to `evidence.md`'s): `alt` the critic's alternation of integers,
+  # `altd`, `alta` and `altu` R26's three kept shapes, each crossing by value
+  # each way and C counting every wrong answer. Their stack and the 256 KiB
+  # below it are a file mapped shared (`alt.h`), read after the process has
+  # ended however it ended (`canary_read.c`); every word written below is
+  # named by `llvm-symbolizer` where it lies in the executable. The judge,
+  # the task's: one past, anything but the runtime's own words, or a byte of
+  # the program's below C's stack, is a `blocking` defect naming 2913.
+  alternations:
+    name: Task 3015, R26's alternations past the deepest at ${{ matrix.build }}
+    if: inputs.task == '3015'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ['-O0', '-O2', '--sanitize -O2', '--sanitize -O0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install clang and its symbolizer
+        run: |
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang llvm
+          clang --version
+          llvm-symbolizer --version
+
+      - name: The programs out of their archive, its digest held to the record
+        shell: bash
+        run: |
+          set -euo pipefail
+          want=$(sed -nE 's/^- archive: [0-9]+ bytes, sha256 `([0-9a-f]{64})`, task 3015$/\1/p' docs/panel/263-reports/evidence.md)
+          got=$(sha256sum docs/panel/263-reports/evidence-3015.tar.xz | cut -d' ' -f1)
+          test -n "$want" && test "$want" = "$got" \
+            || { echo "::error::evidence-3015.tar.xz is $got and evidence.md records '$want'"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/alt"
+          tar -xJf docs/panel/263-reports/evidence-3015.tar.xz -C "$RUNNER_TEMP/alt"
+          echo "ALT=$RUNNER_TEMP/alt/docs/panel/263-reports/programs/task-3015" >> "$GITHUB_ENV"
+
+      - name: The compiler, the four programs at ${{ matrix.build }} and the canary's reader
+        shell: bash
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          set -euo pipefail
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          # The judge, as `ci.yml`'s step of that name builds it (defect 3265).
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
+          ./heroes --version
+          w=$RUNNER_TEMP/alt/w
+          mkdir -p "$w"
+          clang -O2 -o "$w/canary_read" "$ALT/canary_read.c"
+          for p in alt altd alta altu; do
+            ./heroes build "$ALT/$p.hero" $BUILD -o "$w/$p"
+          done
+
+      # The deepest `n` printing exactly its line at exit 0 with no byte
+      # below, bisected between 1 and 20,000 as lane r29measure's `band.sh`
+      # did; then `n` + 1, + 2 and + 50, each run bounded at 60 s.
+      - name: Each program's deepest, then one, two and fifty past it
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          w=$RUNNER_TEMP/alt/w
+          cd "$w" || exit 1
+          mkdir -p readings
+          line_of() { if [ "$1" = alt ]; then echo "depth reached: $2"; else echo "depth reached: $2, wrong: 0"; fi; }
+          one() {
+            rm -f "$w/$1.bin"
+            CO_FILE="$w/$1.bin" CO_N="$2" timeout -k 5 60 "./$1" > "readings/$1-$3.out" 2> "readings/$1-$3.err"
+            echo $? > "readings/$1-$3.exit"
+            ./canary_read "$1.bin" > "readings/$1-$3.below" 2>&1 || true
+          }
+          right() {
+            one "$1" "$2" probe
+            [ "$(cat "readings/$1-probe.exit")" = 0 ] && [ "$(cat "readings/$1-probe.out")" = "$(line_of "$1" "$2")" ] \
+              && grep -q '^below: 0 bytes' "readings/$1-probe.below"
+          }
+          {
+            echo "### Task 3015, R26's alternations at \`${{ matrix.build }}\` on $(uname -m), $(clang --version | head -n 1)"
+            echo
+            echo '| program | deepest | past | exit | below | words below, by K | named | the last line it wrote to stderr |'
+            echo '|---|---|---|---|---|---|---|---|'
+          } > summary.md
+          for p in alt altd alta altu; do
+            lo=0
+            hi=20001
+            while [ $((hi - lo)) -gt 1 ]; do
+              mid=$(((lo + hi) / 2))
+              if right "$p" "$mid"; then lo=$mid; else hi=$mid; fi
+            done
+            for past in 1 2 50; do
+              n=$((lo + past))
+              one "$p" "$n" "past$past"
+              grep -oE 'exe\+0x[0-9a-f]+' "readings/$p-past$past.below" | sed 's/^exe+//' | sort -u \
+                | while read -r at; do printf '%s ' "$at"; llvm-symbolizer --obj="./$p" "$at" | head -n 2 | tr '\n' ' '; echo; done \
+                > "readings/$p-past$past.named"
+              below=$(sed -nE 's/^below: ([0-9]+) bytes.*/\1/p' "readings/$p-past$past.below")
+              words=$(sed -nE 's/^word (K=[0-9]+ 0x[0-9a-f]+).*/\1/p' "readings/$p-past$past.below" | head -n 4 | tr '\n' ' ')
+              named=$(cut -d' ' -f2 "readings/$p-past$past.named" | head -n 4 | tr '\n' ' ')
+              last=$(tail -n 1 "readings/$p-past$past.err" | head -c 200 | tr '|' '/')
+              echo "| $p | $lo | +$past | $(cat "readings/$p-past$past.exit") | ${below:-unread} | $words | $named | $last |" >> summary.md
+            done
+          done
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat summary.md
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3015-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/alt/w/readings/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3171: THE MemorySanitizer LEG, dispatched by hand until a run of it
+  # here reads green, then a job of `ci.yml` again (the author's 1B of
+  # 2026-12-11): it stood there from 85370991c, and its first run, by hand in
+  # Linux arm64 (lane c-ci, 2026-12-11), read 1,261 passed and 54 failed,
+  # classified by cause, the leg's own causes repaired in the lane. The steps
+  # are the ones it had there. AddressSanitizer is blind to a read of bytes
+  # nothing wrote; MemorySanitizer sees it, on Linux alone, and run by hand on
+  # 2026-10-17 it found defect 2112 on x86-64 at `-O0`, which no leg had seen
+  # (measurement 046). `tests/harness/msan.hero` builds every case of
+  # `tests/golden/run/` from its `--emit-c` with the runtime, both under the
+  # sanitizer at `-O0` and `-O2`, with the compiler's own words, runs it, and
+  # is red on a report it does not tell apart: measurement 046's shape 4, the
+  # x86-64 ABI's padding, is told apart by its origin and never silenced, and
+  # two live controls prove the instrument fires and tells it. **x86-64 and
+  # not arm64**: the two shapes measurement 046 saw reach C, the ABI's and
+  # defect 2112's, were x86-64's alone. **The checkout is a repository**:
+  # twelve cases ask git for its root (`tests/harness/case_setting.hero`), and
+  # reach the leg's written skip only where it answers.
+  msan:
+    name: Task 3171, MemorySanitizer over the run cases on Linux x86-64
+    if: inputs.task == '3171'
+    runs-on: ubuntu-26.04
+    # The leg over every case at both levels, four at a time, read 1,970 s in
+    # Linux arm64 on this project's Mac (lane c-ci's container, three CPUs,
+    # 2026-12-11: 1,261 passed, 54 failed, 95 skipped); the ceiling is about
+    # three and a half times that.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # clang, its MemorySanitizer runtime with it; `llvm` for
+      # `llvm-symbolizer`, which names a report's frames (a report's origin it
+      # reads from the binary, but the frame that read, and the origin's
+      # function, are the symbolizer's to name); and `pkg-config`, so a case
+      # binding a library this runner lacks is told by the compiler's own
+      # `ffi_pkgconfig` and skipped as the `run` form skips it.
+      - name: Install clang, its symbolizer and pkg-config
+        run: |
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang llvm pkg-config
+          llvm-symbolizer --version \
+            || { echo '::error::llvm-symbolizer does not answer `--version` after the install, so a report of MemorySanitizer would name no frame'; exit 1; }
+
+      - name: Build the compiler from the seed
+        shell: bash
+        run: |
+          clang --version
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed --version
+
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
+        shell: bash
+        run: |
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
+          ./heroes --version
+
+      # Built by stage 1 and judging stage 3, as the net's parts are. The
+      # leg's every line is kept, and its counts, every reading told apart,
+      # every skip and every failure go to the run's summary; the job ends as
+      # the leg does.
+      - name: The run cases under MemorySanitizer
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          mkdir -p "$RUNNER_TEMP/msan"
+          ./heroes-from-seed run tests/harness/msan.hero -- ./heroes > "$RUNNER_TEMP/msan/leg.out" 2> "$RUNNER_TEMP/msan/leg.err"
+          code=$?
+          {
+            echo "### Task 3171, the MemorySanitizer leg on $(uname -m), $(clang --version | head -n 1): exit $code"
+            echo
+            echo '```'
+            grep -E '^msan: ' "$RUNNER_TEMP/msan/leg.out" || echo 'msan: no count line'
+            echo '```'
+            for kind in FAIL TOLD SKIP; do
+              echo
+              echo "$kind, $(grep -c "^$kind " "$RUNNER_TEMP/msan/leg.out") lines, each cut at 300 bytes:"
+              echo '```'
+              grep "^$kind " "$RUNNER_TEMP/msan/leg.out" | cut -c 1-300 || true
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 3 "$RUNNER_TEMP/msan/leg.out"
+          exit "$code"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3171
+          path: ${{ runner.temp }}/msan/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3012: the stale-range witnesses of steps 261a to 261d where they were
+  # not run. Their programs, the C libraries they link and their runner are in
+  # `docs/measurements/task-3012/`, whose README says what each item asks and
+  # how to read its lines. The legs are native Linux x86-64, the third machine
+  # item 1 owes, and Linux AArch64 beside it. `run-items.sh` runs items 1, 3, 5
+  # and 7 and item 6's clang control. Then item 6 proper: item 1's library
+  # built by gcc with its frame records kept, at -O2 and at -O0. On AArch64,
+  # gcc's record stands at the bottom of a frame, so it lies below a block
+  # carved as a local. **Item 4 is not run**: it counted the frame records the
+  # runtime kept for a range carved from a thread's own stack, and defect
+  # 3259's commit f6566efeeff2b03fb7bbcc0b0daa150eeb7ef9e6 removed that record.
+  # This job takes a reading, never a verdict: it ends green whatever the
+  # programs say. A line that is not `right`, or a `READ` line showing a run
+  # past its bound, is a `blocking` defect naming 3012, read from the artifact.
+  stale-ranges:
+    name: Task 3012, the stale-range witnesses on ${{ matrix.os }}
+    if: inputs.task == '3012'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, ubuntu-26.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install clang and gcc
+        run: |
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang gcc
+          clang --version
+          gcc --version
+
+      - name: Build the compiler from the seed
+        shell: bash
+        run: |
+          clang --version
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed --version
+
+      # `ci.yml`'s step of this name, its script line for line: stage 3,
+      # since stage 2 carries the seed's library and stage 3 the tree's
+      # (defect 3265).
+      - name: The judge, stage 3, this commit's source built by stage 2
+        shell: bash
+        run: |
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          ./heroes-next build compiler/main.hero -o heroes
+          ./heroes --version
+
+      # The programs run in a copy of the folder, by the judge against the
+      # tree's runtime, as the lane ran them on this project's Mac. Runs that
+      # end otherwise than 0 are readings, so `-e` is off (defect 3262); only
+      # the copy failing stops the job.
+      - name: Items 1, 3, 5, 6 and 7
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          T="$RUNNER_TEMP/t3012"
+          cp -R docs/measurements/task-3012 "$T" \
+            || { echo "::error::docs/measurements/task-3012 could not be copied to $T"; exit 1; }
+          export HEROES_RUNTIME="$GITHUB_WORKSPACE/runtime"
+          H="$GITHUB_WORKSPACE/heroes"
+          (cd "$T" && ./run-items.sh "$H") > "$T/items.txt" 2>&1
+          (cd "$T/item1" && CC=gcc OUT=out-gcc-O2 LIBFLAGS="-O2 -fno-omit-frame-pointer" ./run1.sh "$H" | sed 's/^/gcc-O2 /') >> "$T/items.txt" 2>&1
+          (cd "$T/item1" && CC=gcc OUT=out-gcc-O0 LIBFLAGS="-O0 -fno-omit-frame-pointer" ./run1.sh "$H" | sed 's/^/gcc-O0 /') >> "$T/items.txt" 2>&1
+          {
+            echo "### Task 3012 on $(uname -m): items 1, 3, 5, 6 and 7"
+            echo
+            echo "$(clang --version | head -n 1); $(gcc --version | head -n 1)"
+            echo
+            echo "$(grep -cE '(^| )right ' "$T/items.txt") lines right, $(grep -cE 'WRONG|EXIT-|BUILD-FAILED' "$T/items.txt") not, $(grep -c 'READ ' "$T/items.txt") to read; each line cut at 300 bytes:"
+            echo '```'
+            cut -c 1-300 "$T/items.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 3 "$T/items.txt"
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3012-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/t3012/
+          if-no-files-found: warn
+          retention-days: 90

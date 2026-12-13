@@ -8,13 +8,30 @@
 #
 # Run with no words it is the loopback shape: server and client in one
 # process, the client on a thread of its own sending two requests on one
-# connection and printing each answer, then asking the program's stop
-# (`os.ask_stop`), the server taking that connection on a thread of its own
-# until the stop ends its accepts, so it prints the same on every run. Run as
-# `serve <port>` it listens on 127.0.0.1 at that port, 0 for one the system
-# chooses, until Ctrl-C or a request to end (SIGINT, SIGTERM), then lets every
-# connection finish what it holds, says what it served, and returns from
-# `main`, so the runtime's count of what was never freed is asked at its end.
+# connection and printing each answer, then the long run below, then asking
+# the program's stop (`os.ask_stop`), the server taking each connection on a
+# thread of its own until the stop ends its accepts, so it prints the same on
+# every run. Run as `serve <port>` it listens on 127.0.0.1 at that port, 0 for
+# one the system chooses, until Ctrl-C or a request to end (SIGINT, SIGTERM),
+# then lets every connection finish what it holds, says what it served, and
+# returns from `main`, so the runtime's count of what was never freed is asked
+# at its end.
+#
+# THE LONG RUN, the original's (task 1072; defect 3268, which found this
+# program printing the shape before it). After its two printed requests the
+# client opens `LONG_CONNECTIONS` connections more, one after another, sending
+# `LONG_REQUESTS` requests on each and holding every answer to what `answer`
+# gives, printing nothing unless one differs. The program reads how many
+# blocks its values hold, `os.blocks_live`, before the client starts and again
+# once every thread is joined, two moments when nothing else of the program
+# runs, so the two readings are equal on every run where no request kept a
+# block, Rebel's code serving and asking included; and the count's check at
+# the end of `main` runs after the long run and not after a short one. The
+# work between the two readings is one function, `long_run`, so that every
+# value it makes is dropped at its return, before the second reading, and the
+# client's thread and every connection's are joined inside it. Why so few
+# connections and so many requests on each, and what the count does not see,
+# is the original's opening comment.
 #
 # What Rebel does here that `examples/server/` writes for itself:
 #
@@ -29,7 +46,8 @@
 #   its `net.hero` (the sockets, the number a connection crosses to a thread
 #   as, the deadline and the stop);
 # - `threads.start` and `threads.wait` start and join a thread, every one
-#   started owed its wait, in place of its own `extern "hero_os.h"` group;
+#   started owed its wait, and `os.blocks_live` reads the blocks the
+#   program's values hold, in place of its own `extern "hero_os.h"` group;
 # - `net.parse_port` reads the port, in place of its `numbers.hero` (`atoi`);
 #   `strings.trim` trims an answer's body, in place of its `strings.hero`.
 #
@@ -55,10 +73,28 @@ use <rebel>/threads
 constant CONNECTION_MS: i64
     60_000
 
-# How long the loopback client's connection may last, in milliseconds: a
-# server that never answers ends the demonstration rather than hanging it.
+# How long each of the loopback client's connections may last, in
+# milliseconds: a server that never answers ends the demonstration rather
+# than hanging it.
 constant CLIENT_MS: i64
     10_000
+
+# The long run's size: connections one after another, and requests on each,
+# `LONG_CONNECTIONS` times `LONG_REQUESTS` in all (the original's opening
+# comment, why so few connections).
+constant LONG_CONNECTIONS: i64
+    32
+
+# The requests sent on each connection of the long run.
+constant LONG_REQUESTS: i64
+    32
+
+# The targets the client asks for, in turn.
+constant TARGETS: [str]
+    [
+        "/hello"
+        "/nowhere"
+    ]
 
 # What the server served, once it stopped accepting: its connections, the
 # requests answered on them, and the connections that failed.
@@ -97,25 +133,56 @@ function main()
         exit(code: 2)
 
 # The loopback shape: a listener on a port the system chooses, the client
-# started on a thread of its own, and the server taking the one connection the
-# client makes.
+# started on a thread of its own, and the server taking every connection the
+# client makes; the blocks the program's values hold read before the client
+# starts and after every thread is joined.
 function loopback()
     match listening(0)
         .err e => print(e.msg)
         .ok opened =>
             listener: net.Listener @= opened
+            before = os.blocks_live()
+            done = long_run(listener)
+            after = os.blocks_live()
 
-            match threads.start(body: client, arg: listener.address.port)
-                .err e => print(e.msg)
-                .ok started =>
-                    asking: threads.Thread @= started
-                    done = served(listener, room: threads.max_running() - 1)
-                    failed = threads.wait(@asking) + done.failed
-                    print(
-                        f"served {done.requests} requests on {done.connections} connection, each connection on a thread of its own, {failed} failed"
-                    )
+            if done.connections >= 0
+                print(
+                    f"served {done.requests} requests on {done.connections} connections, each connection on a thread of its own, {done.failed} failed"
+                )
+                print(kept(before: before, after: after))
 
             closed(@listener)
+
+# The client started on a thread of its own and every connection it makes
+# served, then the client's thread joined: what was served, its failures and
+# the client's counted together, or `connections` -1 where the client's thread
+# could not be started, which is said. Every value made here is dropped when
+# it returns.
+#
+# - `listener`: the listener, listening; its owner closes it.
+function long_run(listener: net.Listener) -> Served
+    match threads.start(body: client, arg: listener.address.port)
+        .err e =>
+            print(e.msg)
+            return Served(connections: -1, requests: 0, failed: 1)
+        .ok started =>
+            asking: threads.Thread @= started
+            done = served(listener, room: threads.max_running() - 1)
+            failed = threads.wait(@asking) + done.failed
+            return Served(connections: done.connections, requests: done.requests, failed: failed)
+
+# What the run kept, from the blocks the program's values held before it,
+# `before`, and after it, `after`: nothing where the two are equal.
+#
+# - `before`: the count before the client started.
+# - `after`: the count once every thread was joined.
+function kept(before: i64, after: i64) -> str
+    if after > before
+        return f"blocks live after them: {after - before} more than before the first, kept by the run"
+
+    if after < before
+        return f"blocks live after them: {before - after} fewer than before the first"
+    return "blocks live after them: as many as before the first, none kept"
 
 # The server alone, at `written`'s port, until it is asked to stop.
 #
@@ -251,25 +318,39 @@ function answer(request: http.Request) -> http.Response
         return http.respond_text(http.STATUS_OK, text: "hello, world\n")
     return http.respond_text(http.STATUS_NOT_FOUND, text: "404 page not found: " + request.url.path + "\n")
 
-# The client's half, on a thread of its own: one connection to the server at
-# `port`, two requests sent on it one after another, each answer printed as it
-# comes, then the connection closed and the program's stop asked, which ends
-# the server's accepts, a connection that failed included. Answers how many
-# failed.
+# The client's half, on a thread of its own: two requests on one connection to
+# the server at `port`, each answer printed, then the long run, then the
+# program's stop asked, which ends the server's accepts, a connection that
+# failed included. Answers how many failed.
 #
 # - `port`: the server's port on 127.0.0.1.
 function client(port: i64) -> i64
+    failed: i64 @= greeted(port)
+    run: i64 @= 0
+
+    while failed == 0 && run < LONG_CONNECTIONS
+        failed @ failed + long_connection(port: port, run: run)
+        run @ run + 1
+
+    os.ask_stop()
+    return failed
+
+# One connection to the server at `port`, `TARGETS` asked for on it one after
+# another, each answer printed as it comes, then the connection closed.
+# Answers how many failed.
+#
+# - `port`: the server's port on 127.0.0.1.
+function greeted(port: i64) -> i64
     match net.connect(host: "127.0.0.1", port: port, deadline_ms: CLIENT_MS)
         .err e =>
             print(e.msg)
-            os.ask_stop()
             return 1
         .ok made =>
             conn: net.Conn @= made
             reader: io.Reader @= io.reader(conn.stream)
             failed: i64 @= 0
 
-            for target in ["/hello", "/nowhere"]
+            for target in TARGETS
                 match asked(@reader, target: target)
                     .ok text => print(f"GET {target}: {text}")
                     .err e =>
@@ -277,11 +358,78 @@ function client(port: i64) -> i64
                         failed @ failed + 1
 
             match io.close(@conn.stream)
-                .ok _  => _ = 0
-                .err _ => failed @ failed + 1
+                .ok _  => return failed
+                .err _ => return failed + 1
 
-            os.ask_stop()
-            return failed
+# One connection of the long run, the `run`th counted from 0, to the server at
+# `port`: `LONG_REQUESTS` requests sent on it one after another, `TARGETS` in
+# turn, each answer held to what `answer` gives for its request, nothing
+# printed unless one differs; then the connection closed. Answers 1 where a
+# request failed, which ends the connection there, or where the connection
+# could not be closed, else 0.
+#
+# - `port`: the server's port on 127.0.0.1.
+# - `run`: which connection of the long run this is, from 0, as a failure
+#   names it counted from 1.
+function long_connection(port: i64, run: i64) -> i64
+    match net.connect(host: "127.0.0.1", port: port, deadline_ms: CLIENT_MS)
+        .err e =>
+            print(f"long run, connection {run + 1}: {e.msg}")
+            return 1
+        .ok made =>
+            conn: net.Conn @= made
+            reader: io.Reader @= io.reader(conn.stream)
+            failed: i64 @= 0
+            sent: i64 @= 0
+
+            while failed == 0 && sent < LONG_REQUESTS
+                target = TARGETS[sent % TARGETS.len()]
+                failed @ held_to_answer(@reader, target: target, run: run)
+                sent @ sent + 1
+
+            match io.close(@conn.stream)
+                .ok _ => return failed
+                .err e =>
+                    print(f"long run, connection {run + 1}: {e.msg}")
+                    return 1
+
+# One request of the long run, a `GET` of `target` on the connection
+# `reader` reads, its answer held to what `answer` gives for the same
+# request: 0 where the status and the body are those, else 1, the answer or
+# the failure printed.
+#
+# - `reader`: the reader of the connection; advanced past the answer.
+# - `target`: the path asked for.
+# - `run`: which connection of the long run this is, from 0, as a failure
+#   names it counted from 1.
+function held_to_answer(@reader: io.Reader, target: str, run: i64) -> i64
+    match sent_request(target)
+        .err e =>
+            print(f"long run, connection {run + 1}, GET {target}: {e.msg}")
+            return 1
+        .ok r =>
+            want = answer(r)
+
+            match http.round_trip(@reader, r: r, limits: http.default_limits())
+                .err e =>
+                    print(f"long run, connection {run + 1}, GET {target}: {e.msg}")
+                    return 1
+                .ok got =>
+                    if got.status == want.status && got.body == want.body
+                        return 0
+
+                    print(f"long run, connection {run + 1}, GET {target}: {got.status}, {got.body.len()} bytes")
+                    return 1
+
+# The `GET` of `target` the client sends, its `Host` field set.
+#
+# - `target`: the path asked for.
+#
+# Fails as `http.request` fails, where `target` is no request's target.
+function sent_request(target: str) -> http.Request?
+    r: http.Request @= http.request(method: http.METHOD_GET, target: target)?
+    r.headers @ http.with_header(r.headers, name: "Host", value: "127.0.0.1")
+    return ok(r)
 
 # One `GET` sent on the client's connection, and its answer as the
 # transcript shows it: the status, then the body trimmed.
@@ -292,8 +440,7 @@ function client(port: i64) -> i64
 # Fails as `http.round_trip` fails, and as `http.text_of` fails where the body
 # is not text.
 function asked(@reader: io.Reader, target: str) -> str?
-    r: http.Request @= http.request(method: http.METHOD_GET, target: target)?
-    r.headers @ http.with_header(r.headers, name: "Host", value: "127.0.0.1")
+    r = sent_request(target)?
     got = http.round_trip(@reader, r: r, limits: http.default_limits())?
     return ok(f"{got.status}, {strings.trim(http.text_of(got)?)}")
 
@@ -306,6 +453,18 @@ test "the handler greets at /hello and answers 404 everywhere else"
 test "the handler answers through a whole exchange, with no network"
     got = http.exchange(http.request(method: http.METHOD_GET, target: "/nowhere").must(), handler: answer).must()
     assert got.status == 404 && http.text_of(got).must() == "404 page not found: /nowhere\n"
+
+test "kept says none where the two readings agree, and how many where they do not"
+    assert kept(before: 7, after: 7) == "blocks live after them: as many as before the first, none kept"
+    assert kept(before: 7, after: 10) == "blocks live after them: 3 more than before the first, kept by the run"
+    assert kept(before: 7, after: 5) == "blocks live after them: 2 fewer than before the first"
+
+test "sent_request asks for the target with its Host field, and answer gives what the long run holds it to"
+    r = sent_request("/nowhere").must()
+    assert r.method == http.METHOD_GET && r.url.path == "/nowhere"
+    assert r.headers.len() == 1 && r.headers[0].name == "Host" && r.headers[0].value == "127.0.0.1"
+    want = answer(r)
+    assert want.status == 404 && http.text_of(want).must() == "404 page not found: /nowhere\n"
 
 test "a port is digits from 0 to 65535, and nothing else"
     assert net.parse_port("8080").must() == 8080

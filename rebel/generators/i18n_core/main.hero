@@ -84,18 +84,19 @@ function run(command: str, path: str) -> i64?
     keyword_text = keywords.module_text(release, generated: generated_lines(keyword_files))?
     plural_text = plurals.module_text(release, generated: generated_lines(plural_files))?
     locale_text = locales.module_text(release, generated: generated_lines(locale_files))?
-    code @= tablekit.settle(command: command, path: TABLES + "plural_tables.hero", text: plural_text)?
+    notice = cldrkit.notice(release, source: "CLDR 49's JSON, `cldr-49.0.0-json-full.zip`", url: cldrkit.SOURCE_URL)?
+    code @= tablekit.settle(command: command, path: TABLES + "plural_tables.hero", text: tablekit.noticed(text: plural_text, notice: notice)?)?
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "locale_tables.hero", text: locale_text)?
+        b: tablekit.settle(command: command, path: TABLES + "locale_tables.hero", text: tablekit.noticed(text: locale_text, notice: notice)?)?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: LOCALES + "locale_data.hero", text: alias_text)?
+        b: tablekit.settle(command: command, path: LOCALES + "locale_data.hero", text: tablekit.noticed(text: alias_text, notice: notice)?)?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "keyword_tables.hero", text: keyword_text)?
+        b: tablekit.settle(command: command, path: TABLES + "keyword_tables.hero", text: tablekit.noticed(text: keyword_text, notice: notice)?)?
     )
     return ok(code)
 

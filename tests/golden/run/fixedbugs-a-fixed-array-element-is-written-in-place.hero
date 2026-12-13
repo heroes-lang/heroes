@@ -8,9 +8,9 @@
 # so did writing the whole record.
 #
 # CAUSE: a store whose place holds an index goes to `write_element` in
-# `selfhost/emit/container.hero`, which knew a `[T]` and a map and read a
+# `compiler/emit/container.hero`, which knew a `[T]` and a map and read a
 # `T[N]` as "not a container step". The failure came back to
-# `selfhost/emit/inst.hero`, which spelled it `hero_unreachable()`.
+# `compiler/emit/inst.hero`, which spelled it `hero_unreachable()`.
 #
 # FIX: a fixed-array step writes the element where it lies, as a field step
 # does, through `fixed_subscript`: the one spelling of the bound check, which

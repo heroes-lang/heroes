@@ -6,12 +6,12 @@
 # `== 1` to `a && true == 1`. Each is refused. Cause: only a literal alone on
 # its line was judged. A literal is the whole operand wherever nothing beside
 # it binds tighter, by spec § 7's precedence (`operand_families.power`, which
-# `selfhost/cli/grammar.hero`'s test holds to the parser's), so these are a
+# `compiler/cli/grammar.hero`'s test holds to the parser's), so these are a
 # `guess`.
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function true_plus_one(a: bool) -> bool

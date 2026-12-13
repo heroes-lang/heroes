@@ -12,7 +12,7 @@ the lane's, each output a fixpoint.
 
 A value printed where no bracket of the page is open around it, whose
 printing would break a line for a comment outside every bracket it prints,
-is printed as a group now (`selfhost/print/bare.hero`, asked by
+is printed as a group now (`compiler/print/bare.hero`, asked by
 `print/brackets.hero`'s `spread`): inside the author's innermost pair of
 parentheses around it, or inside `fmt`'s own where the author wrote none.
 The same rule `fmt` already followed for a comment after an operator, whose

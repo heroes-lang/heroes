@@ -5,7 +5,7 @@
 # messages. Cause: nothing asked where that `while` stands. A `while` on the
 # line of the `}` that closes braces whose `{` a report names is their tail:
 # its condition is read, and says its own mistakes, and where no body follows
-# it none is asked for (`selfhost/parse/loop_habit.hero`).
+# it none is asked for (`compiler/parse/loop_habit.hero`).
 
 function main()
     x: i64 @= 0

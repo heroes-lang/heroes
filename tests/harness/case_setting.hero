@@ -201,9 +201,10 @@ function repository_root(scratch: str) -> str?
 
 # The run of `words` for the case in `dir` as `s` asks it, what it printed
 # written back as the case's own: in a copy holding its links or starting in
-# its folder, every variable given to its run alone at the spawn, and its
+# its folder, every variable given to its run alone at the spawn, the case's
+# and then the caller's `given` (a sanitised leg's fill, defect 3257), and its
 # folder given there too where it starts in one of its own.
-function ran(scratch: str, program: str, words: [str], dir: str, s: Setting, root: str) -> shell.Run?
+function ran(scratch: str, program: str, words: [str], dir: str, s: Setting, root: str, given: [shell.Variable]) -> shell.Run?
     at: str @= dir
     line: [str] @= words
 
@@ -229,13 +230,12 @@ function ran(scratch: str, program: str, words: [str], dir: str, s: Setting, roo
         line @ folder_line(line, at: whole(root: root, path: at), root: root)
         started @ line[0]
         folder @ whole(root: root, path: at) + "/" + s.directory
-    said = shell.run_in(
-        scratch: scratch,
-        program: started,
-        words: line,
-        given: given_all(s: s, root: root, windows: shell.exe_suffix() == ".exe"),
-        folder: folder
-    )
+    variables: [shell.Variable] @= given_all(s: s, root: root, windows: shell.exe_suffix() == ".exe")
+
+    for one in given
+        variables @ variables.push(one)
+
+    said = shell.run_in(scratch: scratch, program: started, words: line, given: variables, folder: folder)
 
     if at != dir
         _ = shell.remove_tree(at).is_err()
@@ -247,12 +247,19 @@ function ran(scratch: str, program: str, words: [str], dir: str, s: Setting, roo
 # **The words that start a case's compiler in a folder of its copy `at`**:
 # the compiler and the copy's paths written whole, since a word the compiler
 # reads is read in the folder it starts in, where the runtime reads the
-# program path itself in this process's folder (`hero_run_dir`).
+# program path itself in this process's folder (`hero_run_dir`). The first
+# word is the compiler on every leg since defect 3257, the sanitised legs'
+# fill given at the spawn (`freed_bytes.fill`); from defect 3251 until then
+# their line opened with `env` and its fill, which this function stepped
+# over, and before 3251 it wrote `env` whole, a file no folder holds.
 function folder_line(words: [str], at: str, root: str) -> [str]
-    out: [str] @= [whole(root: root, path: words[0])]
+    out: [str] @= []
 
-    for word in words.slice(from: 1, to: words.len())
-        out @ out.push(swapped(text: word, old: unwhole(root: root, path: at), new: at))
+    for word in words
+        if out.len() == 0
+            out @ out.push(whole(root: root, path: word))
+        else
+            out @ out.push(swapped(text: word, old: unwhole(root: root, path: at), new: at))
 
     return out
 
@@ -443,6 +450,13 @@ test "a variable clang reads is given to the case's run alone, and a directory i
     moved = Setting(environment: ["C_INCLUDE_PATH=:"], links: [], directory: "here")
     assert started_in_folder(moved) && skip_here(moved) == ""
     assert folder_line(words, at: "/r/build/h-1/set/x.case", root: "/r") == ["/r/heroes-next", "build", "/r/build/h-1/set/x.case/main.hero"]
+
+    # The sanitised legs' line opens with the compiler too since defect
+    # 3257, its fill given at the spawn, so the compiler is written whole as
+    # on every other leg.
+    sanitised = ["./heroes-next", "run", "build/h-1/set/x.case/main.hero", "--sanitize"]
+    moved_line = folder_line(sanitised, at: "/r/build/h-1/set/x.case", root: "/r")
+    assert moved_line == ["/r/heroes-next", "run", "/r/build/h-1/set/x.case/main.hero", "--sanitize"]
     assert inside("here") && inside("a/b") && !inside("../up") && !inside("/abs") && !inside("a/../..")
     assert whole(root: "/r", path: "/abs") == "/abs" && unwhole(root: "/r", path: "/r/b/c") == "b/c"
 
@@ -527,7 +541,8 @@ test "a case's variables reach its run at the spawn on every platform, and a dir
         words: [probe, "CPATH", "C_INCLUDE_PATH", "PKG_CONFIG_PATH", "PATH"],
         dir: dir,
         s: s,
-        root: root
+        root: root,
+        given: []
     ).must()
     lines = strings.split_on(text: said.out, byte: 10)
     assert said.code == 0 && lines.len() == 6
@@ -541,7 +556,8 @@ test "a case's variables reach its run at the spawn on every platform, and a dir
         words: [probe, "CPATH", "C_INCLUDE_PATH"],
         dir: dir,
         s: moved,
-        root: root
+        root: root,
+        given: []
     ).must()
     seen = strings.split_on(text: swapped(text: there.out, old: "\\", new: "/"), byte: 10)
     folder: str @= "<root>/" + dir + "/here"
@@ -552,7 +568,7 @@ test "a case's variables reach its run at the spawn on every platform, and a dir
     assert seen.slice(from: 1, to: 4) == ["CPATH [<root>/inc]", "C_INCLUDE_PATH [" + separator(windows) + "]", ""]
     gone = Setting(environment: [], links: [], directory: "gone")
 
-    refused = match ran(scratch: scratch, program: probe, words: [probe], dir: dir, s: gone, root: root)
+    refused = match ran(scratch: scratch, program: probe, words: [probe], dir: dir, s: gone, root: root, given: [])
         .ok _  => "started"
         .err e => e.code
 

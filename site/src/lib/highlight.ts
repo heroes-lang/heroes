@@ -527,15 +527,19 @@ export function tokenize(source: string): Token[] {
       );
     }
     // A parameter of the program's own function lent read-only, `c: T lent`
-    // (panel 217's R1): the parser reads the word after the parameter's type,
-    // before its `,` or `)`, on the line `function` opens; a parameter named
-    // `lent` is followed by `:` and stays a name.
-    if (word === 'lent' && lineHead === 'function') return /^ *[,)]/.test(restOfLine(end));
+    // (panel 217's R1), or one whose caller's value every call ends,
+    // `@s: Slot consumes` (panel 271's R1): the parser reads the word after
+    // the parameter's type, before its `,` or `)`, on the line `function`
+    // opens; a parameter named `lent` or `consumes` is followed by `:` and
+    // stays a name.
+    const ownWord = word === 'lent' || word === 'consumes';
+    if (ownWord && lineHead === 'function') return /^ *[,)]/.test(restOfLine(end));
     // A function type's position lent read-only, `(function(App lent) -> i64)`
-    // (panel 261's `TypeArg`), wherever a type stands: after a type's last
-    // character and one space, before the position's `,` or `)`. Two words
-    // side by side are no expression, so a name `lent` in one stays a name.
-    if (word === 'lent' && /^ *[,)]/.test(restOfLine(end)) && /[A-Za-z0-9_\])?] $/.test(source.slice(Math.max(0, start - 2), start))) return true;
+    // (panel 261's `TypeArg`), or ended, `(function(@App consumes) -> ())`
+    // (panel 271's R1), wherever a type stands: after a type's last character
+    // and one space, before the position's `,` or `)`. Two words side by side
+    // are no expression, so a name `lent` or `consumes` in one stays a name.
+    if (ownWord && /^ *[,)]/.test(restOfLine(end)) && /[A-Za-z0-9_\])?] $/.test(source.slice(Math.max(0, start - 2), start))) return true;
     return inExtern && lineHead === null && !/^ *:/.test(source.slice(end, end + 64));
   };
 

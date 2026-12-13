@@ -5,11 +5,11 @@
 # `not_iterable`, and a `match` over a boolean, which no arm matches). Cause:
 # the join did not ask what the keyword takes. A condition takes `true` or
 # `false`, `for` no literal, `match` any literal but those two
-# (`selfhost/operand_families.hero`), so these joins are a `guess`.
+# (`compiler/lex/operand_families.hero`), so these joins are a `guess`.
 #
 # A golden cannot hold a `guess`: this `.expected` is `--brief`, which prints
 # no certainty, and a `.fixed` must check clean. So what this file pins is one
-# diagnostic per break; the certainties are held by `selfhost/lexer.hero`'s
+# diagnostic per break; the certainties are held by `compiler/lexer.hero`'s
 # defect 129 tests, which lex the same shapes.
 
 function literal_if()

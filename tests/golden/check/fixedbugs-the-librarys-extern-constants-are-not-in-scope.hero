@@ -8,7 +8,7 @@
 #
 # CAUSE: panel 033 R5 walled off the library's extern FUNCTIONS —
 # `function filter` is `builtin_name_taken`, `hero_args_count()` is
-# `extern_across_modules` — and `selfhost/resolve/names.hero` grouped
+# `extern_across_modules` — and `compiler/resolve/names.hero` grouped
 # `.constant_decl` with `.record_decl` and `.test_decl` in one arm with no
 # `is_extern` guard, where `.function_decl` carried one twice. The grouped arm
 # could not ask the question, which is why it was wrong: it rested on a premise

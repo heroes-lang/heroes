@@ -9,7 +9,7 @@
 # which a line end after a `,` means nothing, and the parser read the lines
 # through a view that took each `,` for a line end. Repair: the lexer reads a
 # `{` that ends its head's line outside every bracket as that line's end, and
-# lays the lines below out as without the braces (`selfhost/brace_layout.hero`),
+# lays the lines below out as without the braces (`compiler/lex/brace_layout.hero`),
 # its `}` with a `,` or `;` after it going with the braces; so each `,` is
 # told as it is with no braces, a declaration's members' one report with its
 # certain deletions, two members on a line at its `,`, a statement's at its

@@ -1,0 +1,10 @@
+extern "park64.h"
+    function held_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function held_yield()
+
+function pause(k: i64) -> i64
+    held_yield()
+    return k
+
+function main()
+    print("held ", held_run(cb: pause, n: 20000))

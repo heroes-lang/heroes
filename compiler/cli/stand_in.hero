@@ -12,9 +12,12 @@
 # whether the platform holds a file's name, out of `cli/shadowed_tree.hero`,
 # when defect 2468 gave `cli/shadowed_asked.hero` the same two questions.
 
+use cli/files
 use cli/package_reads
 use cli/process
+use cli/publish
 use cli/shadowed_library
+use cli/strings
 
 # One file of a named folder read in the library's place: the path clang
 # listed, the folder that held it, and the name the library's header has
@@ -22,9 +25,12 @@ use cli/shadowed_library
 # writes (`cli/shadowed_tree.hero`); the spelling that would name it in
 # quotes from that includer's own folder, which the note offers, "" for none
 # (`shadowed_tree.Reader`); the includer's quoted spelling that found it
-# through the search, "" where it wrote none; and whether it is only asked
+# through the search, "" where it wrote none; whether it is only asked
 # after, listed by clang's `-M` and entered by no include its `-H` shows,
-# which a header's `__has_include` does (defect 2356).
+# which a header's `__has_include` does (defect 2356); and the operator the
+# question that refuses it was asked with, `__has_include` or
+# `__has_include_next` (defect 3251), "" for a file read or one no question of
+# the listing finds.
 record Shadow
     path: str
     folder: str
@@ -33,6 +39,7 @@ record Shadow
     quoted: str
     written: str
     asked: bool
+    operator: str
 
 # The folder of `named` that found `path`, read lexically: the longest
 # directory holding it among `named` and `others`, "" where that is one of
@@ -71,11 +78,103 @@ function shadows(paths: [str], named: [str], others: [str]) -> [Shadow]
                     reader: "",
                     quoted: "",
                     written: "",
-                    asked: false
+                    asked: false,
+                    operator: ""
                 )
             )
 
     return out
+
+# **Each of `paths` as a folder of the search spells it, where the filesystem
+# places it under one** (defect 3251), the rule `cli/reads_within.hero` asks of
+# a package's listing (defect 2555): clang writes a `__has_embed` or an
+# `#embed` target whole, from the folder it ran in, beside the folders the
+# build names as the build names them, relative where the program was named
+# relative. No lexical reading held such a row, so the refusal judged nothing
+# of it named one way and judged it named by its whole path, every folder whole
+# then: one program, two verdicts. So a row no folder of `named` or `others`
+# holds as written is asked again: the place the filesystem resolves it to
+# (`files.resolved`), against the place each folder resolves to, and where the
+# longest of those holds it, the row is written as that folder spells it, its
+# path below the folder's place after. A row or a folder the filesystem
+# cannot place, and a row no folder's place holds, is kept as written. A
+# listing every row of which a folder holds as written asks the filesystem
+# nothing.
+function placed(paths: [str], named: [str], others: [str]) -> [str]
+    folders = strings.with_all(list: named, more: others)
+    out: [str] @= []
+    places: [str] @= []
+    asked: bool @= false
+
+    for written in paths
+        path = package_reads.lexical(written)
+
+        if holder(path: path, folders: folders).len() > 0
+            out @ out.push(written)
+            continue
+
+        if !asked
+            places @ places_of(folders)
+            asked @ true
+        out @ out.push(placed_row(written, folders: folders, places: places))
+
+    return out
+
+# The longest of `folders` holding `path`, both read lexically; "" for none.
+function holder(path: str, folders: [str]) -> str
+    best: str @= ""
+    found: bool @= false
+
+    for dir in folders
+        if package_reads.holds(dir: dir, path: path) && (!found || dir.len() > best.len())
+            best @ dir
+            found @ true
+
+    return best
+
+# The place each of `folders` resolves to, read lexically, "" for one the
+# filesystem cannot place, which holds no row.
+function places_of(folders: [str]) -> [str]
+    out: [str] @= []
+
+    for dir in folders
+        place = files.resolved(dir)
+
+        if place.is_err()
+            out @ out.push("")
+        else
+            out @ out.push(package_reads.lexical(place.must()))
+
+    return out
+
+# `written` as the folder of `folders` whose place of `places` holds the
+# row's own place spells it, the longest such place; as written where the
+# filesystem cannot place it or no folder's place holds it.
+function placed_row(written: str, folders: [str], places: [str]) -> str
+    resolved = files.resolved(written)
+
+    if resolved.is_err()
+        return written
+    place = package_reads.lexical(resolved.must())
+    best: i64 @= -1
+    at: i64 @= 0
+
+    while at < places.len()
+        if places[at].len() > 0 && package_reads.holds(dir: places[at], path: place) && (best < 0 || places[at].len() > places[best].len())
+            best @ at
+        at @ at + 1
+
+    if best < 0
+        return written
+    below = relative(path: place, dir: places[best])
+    folder = folders[best]
+
+    if folder == "."
+        return below
+
+    if folder == package_reads.head(folder)
+        return folder + below
+    return folder + "/" + below
 
 # `path` without the directory `dir` that holds it and its separator; a
 # root, `/` or on Windows `C:/` or `C:`, is all of its own separator
@@ -148,3 +247,34 @@ test "a listed file is the named folder's only where the longest directory holdi
         assert relative(path: "C:/x/a.h", dir: "C:/") == "x/a.h" && finder(path: "C:/x/a.h", named: ["."], others: []) == ""
     else
         assert relative(path: "C:/x/a.h", dir: "C:") == "x/a.h" && finder(path: "C:/x/a.h", named: ["."], others: []) == "."
+
+# **A row clang writes whole is read as the search's folder spells it**
+# (defect 3251): clang writes an embed's target whole beside folders named
+# relative. A whole row under a named folder takes that folder's spelling,
+# its `..` resolved, the longest place winning; one of the program's own
+# folder takes its name below `.`; a row a folder holds as written and a row
+# no folder's place holds are kept as written.
+test "a row clang writes whole is spelled as the folder of the search whose place holds it (defect 3251)"
+    dir = "build/selftest-stand-in-placed"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/inc/sub").is_err()
+    assert !publish.write_whole(path: dir + "/inc/data.bin", text: "Z", keyed: true).is_err()
+    whole = files.resolved(dir).must()
+    here = files.resolved(".").must()
+    got = placed(
+        paths: [
+            dir + "/inc/a.h"
+            whole + "/inc/data.bin"
+            whole + "/inc/sub/../data.bin"
+            "/usr/include/stdio.h"
+            here + "/runtime/heroes_unit.h"
+            "/elsewhere-3251/x.bin"
+        ],
+        named: [dir + "/inc", "."],
+        others: ["runtime", "/usr/include"]
+    )
+    assert got == [dir + "/inc/a.h", dir + "/inc/data.bin", dir + "/inc/data.bin", "/usr/include/stdio.h", "runtime/heroes_unit.h", "/elsewhere-3251/x.bin"]
+    own = placed(paths: [here + "/" + dir + "/inc/data.bin"], named: ["."], others: ["/usr/include"])
+    assert own == [dir + "/inc/data.bin"]
+    assert finder(path: own[0], named: ["."], others: ["/usr/include"]) == "."
+    assert !process.remove_tree(dir).is_err()

@@ -4,7 +4,7 @@
 # alone (`scan.punct`). Repair: a `;` that ends its line outside brackets
 # opens a run as a `,` does, told once with its deletion `certain`, every
 # later one in the declaration one more deletion of it
-# (`selfhost/separator_runs.hero`). A run ends at a line opening a
+# (`compiler/lex/separator_runs.hero`). A run ends at a line opening a
 # declaration and at any other report, whose mistake is its own, and a `;`
 # inside a line is no such habit and is told as before (`.applied`).
 

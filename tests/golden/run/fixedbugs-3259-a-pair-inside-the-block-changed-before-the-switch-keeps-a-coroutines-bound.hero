@@ -1,0 +1,32 @@
+# DEFECT 3259 (2026-12-11, the runtime lane of round 274, from task 3012's
+# item 5): a C helper that keeps no frame record leaves the frame register as
+# it chose, and `makecontext`'s hook climbed the chain from it to the first
+# two words above the block and kept them as the carving frame's record, so
+# the words' change read the coroutine's range as ended and a callback inside
+# it was given the thread's room. Now no record is kept for a range carved
+# from the thread's own stack (defect 3259's costs: the C library's unwinder,
+# asked whether a record was a frame's, never stepped past the runtime's own
+# `makecontext` wrapper), and such a range ends by its coroutine's life, its
+# base and the thread's stack pointer (`runtime/parts/sigentries.c`,
+# `hero_sig_stack_gone`). The helper is assembly in the header, its register
+# set by the case; a callback 200 deep fits the coroutine's 256 KiB, one
+# 20,000 deep must end as a stack exhausted.
+# The pair inside the block, changed before the switch: as the shape left
+# as written, no record kept.
+extern "fixedbugs-3259-a-forged-frame-record.h"
+    function fr59_go(cb: (function(i64) -> i64), n: i64, shape: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 0
+    return deep(n: n - 1) + 1
+
+function main()
+    print(
+        "the pair inside the block, changed before the switch, a callback 200 deep in the coroutine: ",
+        fr59_go(cb: deep, n: 200, shape: 3)
+    )
+    print(
+        "the pair inside the block, changed before the switch, a callback 20,000 deep in the coroutine: ",
+        fr59_go(cb: deep, n: 20000, shape: 3)
+    )

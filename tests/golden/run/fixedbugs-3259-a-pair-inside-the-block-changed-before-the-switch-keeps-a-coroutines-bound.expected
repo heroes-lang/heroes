@@ -1,0 +1,3 @@
+the pair inside the block, changed before the switch, a callback 200 deep in the coroutine: 200
+!sanitizer: stack-overflow
+!panic: stack exhausted

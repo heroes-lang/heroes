@@ -3,10 +3,11 @@
 # messages and its check of the server, and the server's verifier made from a
 # password, its messages and its check of the client's proof; and SASLprep
 # (RFC 4013), the preparation of a password SCRAM asks.
-# `sql/postgres`, `mongodb` and `kafka` log in through it, so a password above
-# ASCII is prepared one way for all three: by SASLprep where SASLprep accepts
-# it, as its own UTF-8 bytes where SASLprep refuses it, PostgreSQL's
-# documented rule (`prepared_password`).
+# `sql/postgres`, `mongodb` and `kafka` log in through it, and each login
+# names the bytes its server salts a password as (`Preparation`): SASLprep's
+# answer, or the password's own UTF-8 where SASLprep refuses it, for
+# PostgreSQL and MongoDB; the password as written for Kafka, whose broker
+# refuses SASLprep's form of a password SASLprep changes.
 #
 # It does not carry the messages, which each protocol wraps its own way, nor
 # open a connection (`net`, `tls`). No channel binding is offered on either
@@ -27,7 +28,7 @@ use bytes
 use crypto
 use os
 use scram/internal/messages
-use scram/internal/preparation
+use scram/internal/preparation as profile
 use scram/internal/server
 use scram/internal/verifier_names
 use strings
@@ -69,12 +70,28 @@ variant Hash
     # SHA-512, which Kafka speaks.
     sha512
 
+# The bytes a password is salted as, which the server chose when the password
+# was set: a client that salts other bytes is refused with the right
+# password, so each login names its server's. A password of ASCII with no
+# control character is the same bytes either way.
+variant Preparation
+    # SASLprep's answer where SASLprep accepts the password, its own UTF-8
+    # where SASLprep refuses it: PostgreSQL's documented rule, which
+    # `sql/postgres` and `mongodb` log in by.
+    saslprep
+    # The password's own UTF-8, as written: Kafka's, whose broker salts the
+    # password so and refuses SASLprep's form of one SASLprep changes, which
+    # `kafka` logs in by.
+    as_written
+
 # A SCRAM exchange in progress, the client's side: what it said first, and
 # what it computed once the server answered. Made by `start`, advanced by
 # `client_final`, checked by `verify`; it holds no handle.
 record Exchange
     # The hash every step takes.
     hash: Hash
+    # The bytes `client_final` salts the password as.
+    preparation: Preparation
     # The client's nonce.
     nonce: str
     # The client's first message without its header: `n=user,r=nonce`.
@@ -103,11 +120,15 @@ function new_nonce() -> str?
 #   (`new_nonce`).
 # - `least_iterations`: the smallest iteration count the server may ask, 1 or
 #   more: MongoDB's drivers ask 4096, RFC 7677's least.
+# - `preparation`: the bytes the server salted the password as, `.saslprep`
+#   for PostgreSQL and MongoDB, `.as_written` for Kafka; the other one is
+#   refused with the right password where SASLprep changes it.
 #
 # See also `client_first`, `client_final`.
-function start(hash: Hash, user: str, nonce: str, least_iterations: i64) -> Exchange
+function start(hash: Hash, user: str, nonce: str, least_iterations: i64, preparation: Preparation) -> Exchange
     return Exchange(
         hash: hash,
+        preparation: preparation,
         nonce: nonce,
         first_bare: "n=" + messages.escaped(user) + ",r=" + nonce,
         least_iterations: least_iterations,
@@ -127,9 +148,9 @@ function client_first(e: Exchange) -> str
 #
 # - `e`: the exchange, after `client_first`; its salted password and the
 #   message both sides sign are set, for `verify`.
-# - `password`: the password, prepared by `prepared_password`, so a password
-#   SASLprep changes proves what the prepared one does: "pen" U+00AD "cil"
-#   proves "pencil".
+# - `password`: the password, salted as `e`'s preparation says
+#   (`prepared_password`): by `.saslprep` "pen" U+00AD "cil" proves "pencil",
+#   by `.as_written` it proves its own bytes.
 # - `server_first`: the server's first message, `r=...,s=...,i=...`.
 #
 # Fails `invalid` where `server_first` is not a SCRAM message, names an
@@ -153,7 +174,7 @@ function client_final(@e: Exchange, password: str, server_first: str) -> str?
 
     iterations = messages.iterations_of(messages.attribute(found: found, key: "i")?, least: e.least_iterations)?
     algorithm = messages.algorithm_of(e.hash)
-    salted = crypto.pbkdf2(algorithm, password: prepared_password(password), salt: salt, iterations: iterations, length: crypto.digest_size(algorithm))?
+    salted = crypto.pbkdf2(algorithm, password: prepared_password(password, preparation: e.preparation), salt: salt, iterations: iterations, length: crypto.digest_size(algorithm))?
     client_key = crypto.hmac_text(algorithm, key: salted, s: "Client Key")
     stored_key = messages.digest_of(e.hash, data: client_key)
     without_proof = "c=biws,r=" + nonce
@@ -217,17 +238,20 @@ record Verifier
 # server stores when a user sets a password.
 #
 # - `hash`: the hash the logins will be made by.
-# - `password`: the password, prepared by `prepared_password` as the client
-#   prepares it.
+# - `password`: the password, salted as `preparation` says
+#   (`prepared_password`).
 # - `salt`: random bytes unique to the user, 16 of `os.random_bytes` as
 #   PostgreSQL draws them; not empty.
 # - `iterations`: PBKDF2's count, 1 to `MOST_ITERATIONS`; RFC 7677 asks
 #   4096 at least, and the more the dearer each guess.
+# - `preparation`: the bytes the password is salted as, the one the clients
+#   will log in by: `.saslprep` as PostgreSQL stores it, `.as_written` as
+#   Kafka does.
 #
 # Fails `invalid` where `salt` is empty or `iterations` outside its bounds.
 # It costs PBKDF2 at `iterations`. See also `format_verifier`,
 # `server_start`.
-function new_verifier(hash: Hash, password: str, salt: [u8], iterations: i64) -> Verifier?
+function new_verifier(hash: Hash, password: str, salt: [u8], iterations: i64, preparation: Preparation) -> Verifier?
     if salt.len() == 0
         return fail(code: INVALID, msg: "a SCRAM verifier needs a salt, and the one given is empty")
 
@@ -237,7 +261,7 @@ function new_verifier(hash: Hash, password: str, salt: [u8], iterations: i64) ->
             msg: f"an iteration count of {iterations}, where a SCRAM verifier takes 1 to {MOST_ITERATIONS}"
         )
     algorithm = messages.algorithm_of(hash)
-    salted = crypto.pbkdf2(algorithm, password: prepared_password(password), salt: salt, iterations: iterations, length: crypto.digest_size(algorithm))?
+    salted = crypto.pbkdf2(algorithm, password: prepared_password(password, preparation: preparation), salt: salt, iterations: iterations, length: crypto.digest_size(algorithm))?
     client_key = crypto.hmac_text(algorithm, key: salted, s: "Client Key")
     return ok(
         Verifier(
@@ -425,26 +449,31 @@ function server_verdict(s: ServerExchange, message: str) -> Verdict
 # Fails `invalid`, the message naming the rule and the code point, never `s`,
 # which is a password. See also `prepared_password`.
 function saslprep(s: str) -> str?
-    return preparation.prepared(s)
+    return profile.prepared(s)
 
-# The bytes SCRAM salts for `password`: its SASLprep where SASLprep accepts
-# it, its own UTF-8 where SASLprep refuses it, as PostgreSQL stores a
-# password (its documentation, *SASL Authentication*), and so as MongoDB does
-# for every password its users can hold.
+# The bytes SCRAM salts for `password` as `preparation` says.
 #
 # - `password`: the password; ASCII without a control character is answered
-#   as it is.
+#   as it is by both.
+# - `preparation`: `.saslprep`, its SASLprep where SASLprep accepts it and
+#   its own UTF-8 where SASLprep refuses it, as PostgreSQL stores a password
+#   (its documentation, *SASL Authentication*) and so as MongoDB does for
+#   every password its users can hold; `.as_written`, its own UTF-8, as
+#   Kafka salts it.
 #
 # See also `saslprep`.
-function prepared_password(password: str) -> [u8]
-    return match preparation.prepared(password)
+function prepared_password(password: str, preparation: Preparation) -> [u8]
+    if preparation == .as_written
+        return bytes.from_text(password)
+
+    return match profile.prepared(password)
         .ok text => bytes.from_text(text)
         .err _   => bytes.from_text(password)
 
 ## Tests
 
 test "client_final and verify: RFC 5802's exchange of SCRAM-SHA-1, as Python's hashlib computes it"
-    e @= start(.sha1, user: "user", nonce: "fyko+d2lbbFgONRv9qkxdawL", least_iterations: 4096)
+    e @= start(.sha1, user: "user", nonce: "fyko+d2lbbFgONRv9qkxdawL", least_iterations: 4096, preparation: .saslprep)
     assert client_first(e) == "n,,n=user,r=fyko+d2lbbFgONRv9qkxdawL"
     final = client_final(
         @e,
@@ -455,7 +484,7 @@ test "client_final and verify: RFC 5802's exchange of SCRAM-SHA-1, as Python's h
     verify(e, server_final: "v=rmF9pqV8S7suAoZWja4dJRkFsKQ=").must()
 
 test "client_final and verify: RFC 7677's exchange carried by SHA-512, as Python's hashlib computes it"
-    e @= start(.sha512, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1)
+    e @= start(.sha512, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1, preparation: .saslprep)
     final = client_final(
         @e,
         password: "pencil",
@@ -467,49 +496,78 @@ test "client_final and verify: RFC 7677's exchange carried by SHA-512, as Python
         server_final: "v=ZQnYEgWQMFmmsM8aQMF0nDDCy/AgCzkwk8CmMZYcMg0vSVlKDanekLtifDSeVGT4+5ZxXnJq199RVG2rR7N7Zw=="
     ).must()
 
-# The one way of the three logins: `sql/postgres` starts with the user "" and
-# accepts any count, `mongodb` with the user's name and 4096 at least, `kafka`
-# with the user's name and any count; for each, a password SASLprep changes
-# proves exactly what the prepared one does, RFC 7677's own proof where the
-# user is "user", and PostgreSQL's (the user "") as Python computes it.
-test "client_final: the three logins prove a password SASLprep changes as RFC 7677's prepared one"
+# The three logins: `sql/postgres` starts with the user "" and accepts any
+# count, `mongodb` with the user's name and 4096 at least, both by
+# `.saslprep`, so a password SASLprep changes proves exactly what the
+# prepared one does: RFC 7677's own proof where the user is "user", and
+# PostgreSQL's (the user "") as Python computes it. `kafka` starts with the
+# user's name, any count and `.as_written`, so each password proves its own
+# UTF-8: the proofs and signatures Python's `hashlib` and `hmac` computed on
+# 2026-12-11 for the soft hyphen and the full-width letters.
+test "client_final: PostgreSQL's and MongoDB's logins prove a password SASLprep changes as RFC 7677's prepared one, Kafka's as its own bytes"
     hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
     wide = bytes.to_text(
         [0xef, 0xbd, 0x90, 0xef, 0xbd, 0x85, 0xef, 0xbd, 0x8e, 0xef, 0xbd, 0x83, 0xef, 0xbd, 0x89, 0xef, 0xbd, 0x8c]
     ).must()
     assert saslprep(hyphened).must() == "pencil" && saslprep(wide).must() == "pencil"
     starts = [
-        start(.sha256, user: "", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1)
-        start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
-        start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1)
+        start(.sha256, user: "", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1, preparation: .saslprep)
+        start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096, preparation: .saslprep)
+        start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1, preparation: .as_written)
     ]
+    passwords = ["pencil", hyphened, wide]
     proofs = [
-        "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k="
-        "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ="
-        "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ="
+        [
+            "qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k="
+            "qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k="
+            "qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k="
+        ]
+        [
+            "dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ="
+            "dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ="
+            "dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ="
+        ]
+        [
+            "dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ="
+            "M7kAFnQNDKE9IpqwVBtrkvrPLHfQ2dG/X9GWCAeIRcY="
+            "wzKxmkRql44oo5FFILcGDjkv1D/V/vgRUuSsx5/Sw70="
+        ]
     ]
     signatures = [
-        "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="
-        "v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="
-        "v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="
+        [
+            "3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="
+            "3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="
+            "3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="
+        ]
+        [
+            "6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="
+            "6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="
+            "6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="
+        ]
+        [
+            "6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="
+            "LHlGLWBeUvopcL8SN3z83tOYz31za7SdYrmomBhtUIE="
+            "TEMlartfJ8GVfGYTFkqhvd0/aX33fOejrgCOOGay6Y0="
+        ]
     ]
+    nonce = "rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0"
 
     for k in range(from: 0, to: 3)
-        for password in ["pencil", hyphened, wide]
+        for j in range(from: 0, to: 3)
             e @= starts[k]
-            assert client_final(@e, password: password, server_first: "r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096").must() == proofs[k]
-            verify(e, server_final: signatures[k]).must()
+            assert client_final(@e, password: passwords[j], server_first: "r=" + nonce + ",s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096").must() == "c=biws,r=" + nonce + ",p=" + proofs[k][j]
+            verify(e, server_final: "v=" + signatures[k][j]).must()
 
 test "client_final: a nonce not the client's, one not extended, no salt, a salt not base 64, counts refused, and an extension"
     for bad in ["r=other,s=QQ==,i=4096", "r=abc,s=QQ==,i=4096", "r=abcd,i=4096", "r=abcd,s=!!,i=4096", "r=abcd,s=QQ==,i=4095", "r=abcd,s=QQ==,i=x", "r=abcd,s=QQ==,i=", "r=abcd,s=QQ==,i=10000001", "r=abcd,s=QQ==", "m=ext,r=abcd,s=QQ==,i=4096", "garbage"]
-        e @= start(.sha256, user: "", nonce: "abc", least_iterations: 4096)
+        e @= start(.sha256, user: "", nonce: "abc", least_iterations: 4096, preparation: .saslprep)
 
         match client_final(@e, password: "p", server_first: bad)
             .ok _  => assert false
             .err f => assert f.code == INVALID
 
 test "verify: a signature of another password, a server's refusal, an empty signature, and one not base 64"
-    e @= start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1)
+    e @= start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 1, preparation: .saslprep)
     _ = client_final(
         @e,
         password: "not pencil",
@@ -532,9 +590,19 @@ test "verify: a signature of another password, a server's refusal, an empty sign
         .ok _  => assert false
         .err f => assert f.code == INVALID
 
-test "prepared_password: SASLprep's answer, and a password SASLprep refuses kept as its bytes"
-    assert prepared_password("pencil") == bytes.from_text("pencil")
-    assert prepared_password("a" + bytes.to_text([7]).must()) == [0x61, 7]
+test "prepared_password: SASLprep's answer, a password SASLprep refuses kept as its bytes, and each password as written"
+    hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
+    nine = bytes.to_text([0xe2, 0x85, 0xa8]).must()
+    assert prepared_password("pencil", preparation: .saslprep) == bytes.from_text("pencil")
+    assert prepared_password("a" + bytes.to_text([7]).must(), preparation: .saslprep) == [0x61, 7]
+    assert prepared_password(hyphened, preparation: .saslprep) == bytes.from_text("pencil")
+    assert prepared_password(nine, preparation: .saslprep) == bytes.from_text("IX")
+    assert prepared_password("", preparation: .saslprep) == []
+    assert prepared_password("pencil", preparation: .as_written) == bytes.from_text("pencil")
+    assert prepared_password("a" + bytes.to_text([7]).must(), preparation: .as_written) == [0x61, 7]
+    assert prepared_password(hyphened, preparation: .as_written) == [0x70, 0x65, 0x6e, 0xc2, 0xad, 0x63, 0x69, 0x6c]
+    assert prepared_password(nine, preparation: .as_written) == [0xe2, 0x85, 0xa8]
+    assert prepared_password("", preparation: .as_written) == []
 
 # RFC 7677's exchange from the server's side: the verifier Python's `hashlib`
 # and `hmac` made from "pencil" on 2026-11-22, the server's first message RFC
@@ -545,7 +613,8 @@ test "server_start, server_first_message and server_verdict: RFC 7677's exchange
         .sha256,
         password: "pencil",
         salt: bytes.parse_base64("W22ZaJ0SNY7soEsUEjb6gQ==").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     assert format_verifier(v) == "SCRAM-SHA-256$4096:W22ZaJ0SNY7soEsUEjb6gQ==$WG5d8oPm3OtcPnkdi4Uo7BkeZkBFzpcXkuLmtbsT4qY=:wfPLwcE6nTWhTAmQ7tl2KeoiWGPlZqQxSrmfPwDl2dU="
     s = server_start(
@@ -563,7 +632,8 @@ test "server_start, server_first_message and server_verdict: RFC 7677's exchange
         .sha1,
         password: "pencil",
         salt: bytes.parse_base64("QSXCR+Q6sek8bf92").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     assert format_verifier(old) == "SCRAM-SHA-1$4096:QSXCR+Q6sek8bf92$6dlGYMOdZcOPutkcNY8U2g7vK9Y=:D+CSWLOshSulAsxiupA+qs2/fTE="
     s1 = server_start(
@@ -574,34 +644,88 @@ test "server_start, server_first_message and server_verdict: RFC 7677's exchange
     assert server_first_message(s1) == "r=fyko+d2lbbFgONRv9qkxdawL3rfcNHYJY1ZVvWVs7j,s=QSXCR+Q6sek8bf92,i=4096"
     assert server_verdict(s1, message: "c=biws,r=fyko+d2lbbFgONRv9qkxdawL3rfcNHYJY1ZVvWVs7j,p=v0X8v3Bz2T0CJGbJQyF0X+HI4Ts=") == .accepted(message: "v=rmF9pqV8S7suAoZWja4dJRkFsKQ=")
 
-# Rebel's own client logs in against Rebel's own server for each hash, the
-# user's name holding the two characters a name escapes, a password SASLprep
-# changes proving the prepared one, and a wrong password refused on both
-# sides.
-test "server_verdict: the client's side against the server's, each hash, an escaped user, a password SASLprep changes, and a wrong one"
+# Rebel's own client logs in against Rebel's own server for each hash and
+# each preparation on either side, the user's name holding the two
+# characters a name escapes. The password is set as "pen" U+00AD "cil", and
+# an attempt logs in where both sides salt the same bytes: a server by
+# `.saslprep` takes "pencil" and the password from a client by `.saslprep`,
+# and "pencil" alone from one by `.as_written`; a server by `.as_written`
+# takes the password from a client by `.as_written` alone. A wrong password
+# is refused on both sides.
+test "server_verdict: the client's side against the server's, each hash and preparation, an escaped user, a password SASLprep changes, and a wrong one"
     hashes: [Hash] = [.sha1, .sha256, .sha512]
+    preparations: [Preparation] = [.saslprep, .as_written]
     hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
+    attempts = ["pencil", hyphened, "pencils"]
+    accepted = [
+        [[true, true, false], [true, false, false]]
+        [[false, false, false], [false, true, false]]
+    ]
 
     for h in hashes
-        v = new_verifier(h, password: "pencil", salt: [1, 2, 3, 4, 5, 6, 7, 8], iterations: 64).must()
+        for server_side in range(from: 0, to: 2)
+            v = new_verifier(
+                h,
+                password: hyphened,
+                salt: [1, 2, 3, 4, 5, 6, 7, 8],
+                iterations: 64,
+                preparation: preparations[server_side]
+            ).must()
 
-        for attempt in ["pencil", hyphened, "pencils"]
-            e @= start(h, user: "a=b,c", nonce: new_nonce().must(), least_iterations: 64)
-            first = read_client_first(client_first(e)).must()
-            assert first.user == "a=b,c" && first.identity == ""
-            s = server_start(first, verifier: v, nonce: new_nonce().must()).must()
-            final = client_final(@e, password: attempt, server_first: server_first_message(s)).must()
+            for client_side in range(from: 0, to: 2)
+                for j in range(from: 0, to: 3)
+                    e @= start(
+                        h,
+                        user: "a=b,c",
+                        nonce: new_nonce().must(),
+                        least_iterations: 64,
+                        preparation: preparations[client_side]
+                    )
+                    first = read_client_first(client_first(e)).must()
+                    assert first.user == "a=b,c" && first.identity == ""
+                    s = server_start(first, verifier: v, nonce: new_nonce().must()).must()
+                    final = client_final(@e, password: attempts[j], server_first: server_first_message(s)).must()
 
-            match server_verdict(s, message: final)
-                .accepted a =>
-                    assert attempt != "pencils"
-                    verify(e, server_final: a.message).must()
-                .refused r =>
-                    assert attempt == "pencils" && r.message == "e=invalid-proof"
+                    match server_verdict(s, message: final)
+                        .accepted a =>
+                            assert accepted[server_side][client_side][j]
+                            verify(e, server_final: a.message).must()
+                        .refused r =>
+                            assert !accepted[server_side][client_side][j] && r.message == "e=invalid-proof"
 
-                    match verify(e, server_final: r.message)
-                        .ok _  => assert false
-                        .err f => assert f.code == PERMISSION
+                            match verify(e, server_final: r.message)
+                                .ok _  => assert false
+                                .err f => assert f.code == PERMISSION
+
+# Apache Kafka 4.1.1's own credentials for "pen" U+00AD "cil", by
+# SCRAM-SHA-256 and by SCRAM-SHA-512, as its `kafka-configs` made them and
+# its `kafka-dump-log` read them back from the broker's metadata on
+# 2026-12-11, written here in PostgreSQL's form: `.as_written` makes them
+# byte for byte, and `.saslprep` makes others, which the broker refuses.
+test "new_verifier: Kafka's own credentials for a password SASLprep changes, made as written and not by SASLprep"
+    hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
+    kafka = [
+        "SCRAM-SHA-256$4096:Znl0dHVjMXkwbm5nZ2twcjJqbWZ1cXR5aw==$BIOTMtv0TkDUG2T1YG/zMhS0cr1ZeCy6tZQK9eQzZy0=:eeyUtUcSCYzRmE9ABWpsXZD/+IsJgNx5OnoUuRNLP+A="
+        "SCRAM-SHA-512$4096:eWlxMDNhM3FsZjVscXlxcmxkazVxM2VlOQ==$C5cGuGdUKSbiLKdceI1dQqbwi1axKcD1g3qXh8orvnJaEVqYLv84icnwuKDubZHtHEiLDxgOmoDkYTU4UEfLnA==:cftDvYBk6yb2lXcwc/i3VSY56Owlg8kHzT32MePSpn4lzapY4snSGTCH9MRml24yR2eVDrpf3dKvBK+DKhwkLg=="
+    ]
+
+    for line in kafka
+        held = parse_verifier(line).must()
+        written = new_verifier(
+            held.hash,
+            password: hyphened,
+            salt: held.salt,
+            iterations: held.iterations,
+            preparation: .as_written
+        ).must()
+        prepared = new_verifier(
+            held.hash,
+            password: hyphened,
+            salt: held.salt,
+            iterations: held.iterations,
+            preparation: .saslprep
+        ).must()
+        assert written == held && prepared != held
 
 # The headers `y,,` and `n,a=admin,`, as Python's `hmac` computed the proof
 # and the signature for each on 2026-11-22: the client's `c=` carries back
@@ -649,13 +773,19 @@ test "server_verdict: another channel binding, another nonce, no proof, a proof 
             .refused r  => assert r.message == c[1] && r.why.len() > 0
 
 test "new_verifier, format_verifier and parse_verifier: an empty salt, counts at and past the bounds, and each hash read back"
-    assert new_verifier(.sha256, password: "p", salt: [], iterations: 4096).is_err()
-    assert new_verifier(.sha256, password: "p", salt: [1], iterations: 0).is_err()
-    assert new_verifier(.sha256, password: "p", salt: [1], iterations: MOST_ITERATIONS + 1).is_err()
+    assert new_verifier(.sha256, password: "p", salt: [], iterations: 4096, preparation: .saslprep).is_err()
+    assert new_verifier(.sha256, password: "p", salt: [1], iterations: 0, preparation: .saslprep).is_err()
+    assert new_verifier(
+        .sha256,
+        password: "p",
+        salt: [1],
+        iterations: MOST_ITERATIONS + 1,
+        preparation: .saslprep
+    ).is_err()
     hashes: [Hash] = [.sha1, .sha256, .sha512]
 
     for h in hashes
-        v = new_verifier(h, password: "pencil", salt: [9], iterations: 1).must()
+        v = new_verifier(h, password: "pencil", salt: [9], iterations: 1, preparation: .saslprep).must()
         assert parse_verifier(format_verifier(v)).must() == v
 
     match parse_verifier("SCRAM-SHA-256$4096:QQ==$QQ==:QQ==")
@@ -663,7 +793,7 @@ test "new_verifier, format_verifier and parse_verifier: an empty salt, counts at
         .err e => assert e.code == INVALID && e.msg == "a SCRAM verifier's keys are not of 32 bytes, the length SCRAM-SHA-256's digest writes"
 
 test "server_start: a nonce empty, with a comma, a space or a character past ASCII"
-    v = new_verifier(.sha256, password: "p", salt: [1], iterations: 1).must()
+    v = new_verifier(.sha256, password: "p", salt: [1], iterations: 1, preparation: .saslprep).must()
     first = read_client_first("n,,n=user,r=abc").must()
 
     for bad in ["", "a,b", "a b", "é"]
@@ -680,16 +810,16 @@ test "new_nonce: 32 characters and no comma"
 
 # An exchange opened as RFC 7677's client opens it.
 test "start: RFC 7677's client"
-    e = start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
+    e = start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096, preparation: .saslprep)
     assert e.first_bare == "n=user,r=rOprNGfwEbeRWgbNEkqO"
 
 # The first message a client sends.
 test "client_first: RFC 7677's"
-    assert client_first(start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)) == "n,,n=user,r=rOprNGfwEbeRWgbNEkqO"
+    assert client_first(start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096, preparation: .saslprep)) == "n,,n=user,r=rOprNGfwEbeRWgbNEkqO"
 
 # The proof RFC 7677 prints for the password "pencil".
 test "client_final: RFC 7677's proof"
-    e @= start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
+    e @= start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096, preparation: .saslprep)
     final = client_final(
         @e,
         password: "pencil",
@@ -699,7 +829,7 @@ test "client_final: RFC 7677's proof"
 
 # The server's signature RFC 7677 prints, which proves it knew "pencil".
 test "verify: RFC 7677's signature"
-    e @= start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096)
+    e @= start(.sha256, user: "user", nonce: "rOprNGfwEbeRWgbNEkqO", least_iterations: 4096, preparation: .saslprep)
     _ = client_final(
         @e,
         password: "pencil",
@@ -719,10 +849,13 @@ test "saslprep: RFC 4013's examples"
     assert saslprep(bytes.to_text([7]).must()).is_err()
     assert saslprep(bytes.to_text([0xd8, 0xa7, 0x31]).must()).is_err()
 
-# A password SASLprep changes, and one it refuses.
-test "prepared_password: a soft hyphen left out, a control character kept"
-    assert prepared_password("pen" + bytes.to_text([0xc2, 0xad]).must() + "cil") == bytes.from_text("pencil")
-    assert prepared_password(bytes.to_text([7]).must()) == [7]
+# A password SASLprep changes, salted as PostgreSQL and as Kafka salt it,
+# and one SASLprep refuses.
+test "prepared_password: a soft hyphen left out by SASLprep and kept as written, a control character kept"
+    hyphened = "pen" + bytes.to_text([0xc2, 0xad]).must() + "cil"
+    assert prepared_password(hyphened, preparation: .saslprep) == bytes.from_text("pencil")
+    assert prepared_password(hyphened, preparation: .as_written) == bytes.from_text(hyphened)
+    assert prepared_password(bytes.to_text([7]).must(), preparation: .saslprep) == [7]
 
 # The credentials a server stores when a user sets the password "pencil",
 # in PostgreSQL's form.
@@ -731,7 +864,8 @@ test "new_verifier: RFC 7677's user"
         .sha256,
         password: "pencil",
         salt: bytes.parse_base64("W22ZaJ0SNY7soEsUEjb6gQ==").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     assert v.iterations == 4096 && v.stored_key.len() == 32
 
@@ -741,7 +875,8 @@ test "format_verifier: PostgreSQL's form"
         .sha256,
         password: "pencil",
         salt: bytes.parse_base64("W22ZaJ0SNY7soEsUEjb6gQ==").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     assert format_verifier(v) == "SCRAM-SHA-256$4096:W22ZaJ0SNY7soEsUEjb6gQ==$WG5d8oPm3OtcPnkdi4Uo7BkeZkBFzpcXkuLmtbsT4qY=:wfPLwcE6nTWhTAmQ7tl2KeoiWGPlZqQxSrmfPwDl2dU="
 
@@ -763,7 +898,8 @@ test "server_start: RFC 7677's server"
         .sha256,
         password: "pencil",
         salt: bytes.parse_base64("W22ZaJ0SNY7soEsUEjb6gQ==").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     s = server_start(
         read_client_first("n,,n=user,r=rOprNGfwEbeRWgbNEkqO").must(),
@@ -778,7 +914,8 @@ test "server_first_message: RFC 7677's"
         .sha256,
         password: "pencil",
         salt: bytes.parse_base64("W22ZaJ0SNY7soEsUEjb6gQ==").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     s = server_start(
         read_client_first("n,,n=user,r=rOprNGfwEbeRWgbNEkqO").must(),
@@ -794,7 +931,8 @@ test "server_verdict: RFC 7677's proof accepted"
         .sha256,
         password: "pencil",
         salt: bytes.parse_base64("W22ZaJ0SNY7soEsUEjb6gQ==").must(),
-        iterations: 4096
+        iterations: 4096,
+        preparation: .saslprep
     ).must()
     s = server_start(
         read_client_first("n,,n=user,r=rOprNGfwEbeRWgbNEkqO").must(),

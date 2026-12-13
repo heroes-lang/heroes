@@ -1,0 +1,157 @@
+# `iothub follow`: a log of the hub in the terminal, read from its event
+# stream at `/events` rather than its WebSocket feed: every message printed
+# with the number the hub gave it, until Ctrl-C. A stream that ends or fails
+# is followed again from the last number read, as a browser's `EventSource`
+# follows one, so a hub that restarted behind a proxy, or a connection a
+# proxy cut, costs no message the hub still keeps; and once stopped, the
+# last number read is printed, which `/events?after=<number>` takes to start
+# the next run where this one stopped.
+
+use <rebel>/http
+use <rebel>/metrics
+use <rebel>/os
+use <rebel>/poll
+use <rebel>/sse
+use <rebel>/time
+
+use feed/messages
+use feed/server
+use feed/view
+
+# How a follower reads the stream: no limit on the failures in a row, as a
+# browser sets none; the waits between attempts doubled up to half a
+# minute; the statuses a hub restarting behind a proxy answers (502, 503,
+# 504) waited out; and a stream silent for three of the hub's heartbeats,
+# fifteen seconds apart, taken for a connection that died unseen and made
+# again.
+function reading() -> sse.Reading
+    r @= sse.default_reading()
+    r.most_failures @ sse.UNLIMITED
+    r.longest @ time.seconds(30)
+    r.idle @ time.seconds(45)
+    r.statuses @ [502, 503, 504]
+    return r
+
+# The line a follower shows for `e`: the number the hub gave it, then the
+# line a dashboard shows.
+#
+# - `e`: an event of the hub's stream.
+#
+# Fails `invalid` where its data is no feed message.
+function line_of(e: http.Event) -> str?
+    m = messages.message_of(e.data)?
+    return ok(f"{e.id} {view.line_of(m)}")
+
+# Follows the event stream at `target` until the stop is asked, printing
+# each message as it comes.
+#
+# - `target`: the stream's URL, `http://127.0.0.1:8088/events`, or
+#   `...?after=<number>` to start after a message read before.
+#
+# Fails as `sse.source` fails, and as `sse.next` fails for any reason but
+# the stop: an answer that is no event stream, or one the hub refused.
+function run(target: str) -> ()?
+    os.catch_stop()?
+    s @= sse.source(target, client: http.default_client(), reading: reading())?
+    print(f"following {target}; Ctrl-C ends it")
+
+    while true
+        got = match sse.next(@s)
+            .ok e => e
+            .err problem =>
+                if problem.code == sse.STOPPED
+                    break
+                sse.close(@s)
+                return fail(code: problem.code, msg: problem.msg)
+
+        match line_of(got)
+            .ok line     => print(line)
+            .err problem => print(f"{got.id} ! a message that is no feed's: {problem.msg}")
+
+    sse.close(@s)
+    last = sse.last_id_of(s)
+
+    if last != ""
+        print("")
+        print(f"the last message read: {last}; follow from it with ?after={last}")
+
+    return ok()
+
+## Tests
+
+# The body of the follower the test below runs on a thread: follows
+# `target` until it has read five messages, and answers each one's number
+# and kind, `1 event, 2 event, ...`, or the code the stream failed with.
+#
+# - `target`: the stream's URL.
+function five_read(target: str) -> str
+    quick @= reading()
+    quick.most_failures @ 3
+    quick.idle @ time.seconds(5)
+
+    s @= match sse.source(target, client: http.default_client(), reading: quick)
+        .ok got => got
+        .err e  => return e.code
+
+    seen: [str] @= []
+
+    while seen.len() < 5
+        match sse.next(@s)
+            .ok e => seen @ seen.push(f"{e.id} {e.name}")
+            .err e =>
+                sse.close(@s)
+                return e.code
+
+    sse.close(@s)
+    return seen.join(", ")
+
+# Turns the server's side of a hub's loop until its event stream counts
+# `count` followers, for ten seconds at most; answers whether it did.
+#
+# - `f`: the server.
+# - `set`: its poll set.
+# - `count`: the followers waited for.
+function served_until(@f: server.Feed, set: poll.Set, count: i64) -> bool
+    registry = metrics.new_registry()
+
+    for _ in range(from: 0, to: 500)
+        if server.follower_count(f) == count
+            return true
+
+        events = match poll.wait(set, limit: time.milliseconds(20))
+            .ok got => got
+            .err _  => return false
+
+        for e in events
+            _ = server.on_ready(@f, set: set, key: e.key, registry: registry, devices: "[]")
+
+    return server.follower_count(f) == count
+
+test "line_of: a message with its number, as a dashboard shows it, and data that is no message"
+    m: messages.Message = .event(topic: "amqp", text: "lost")
+    assert line_of(http.Event(name: "event", data: messages.message_text(m), id: "16")).must() == "16 ! amqp: lost"
+    assert line_of(http.Event(name: "event", data: "nope", id: "1")).is_err()
+
+# The hub's server on the loopback, its follower on a thread: the follower
+# asks for everything kept, loses its stream as a proxy would cut it, comes
+# back with the last number it read, which wins over its URL's `after=0`,
+# and is told only what it missed.
+test "a follower that loses its stream comes back with the last number it read and is told what it missed"
+    set @= poll.make(64).must()
+    f @= server.open_feed("127.0.0.1:0", set: set).must()
+
+    for i in range(from: 1, to: 4)
+        server.broadcast(@f, set: set, m: .event(topic: "test", text: f"before {i}"))
+
+    t = spawn(five_read, f"http://127.0.0.1:{server.port_of(f)}/events?after=0").must()
+    assert served_until(@f, set: set, count: 1)
+    sse.close_all(@f.events)
+    server.settle_followers(@f, set: set)
+    assert server.follower_count(f) == 0
+    server.broadcast(@f, set: set, m: .reading(r: view.sample("fridge-07", value: 4.5)))
+    server.broadcast(@f, set: set, m: .event(topic: "test", text: "after"))
+    assert served_until(@f, set: set, count: 1)
+    assert t.wait() == "1 event, 2 event, 3 event, 4 reading, 5 event"
+    assert f.served == 2
+    server.close(@f, set: set)
+    poll.close(@set).must()

@@ -7,7 +7,7 @@
 # before the sweep refuses the type. Repair: when the sweep refuses, the
 # program is typed again as the refusal repairs it, and a message the
 # repaired program does not tell again is withdrawn
-# (`selfhost/check/fixed_judged.hero`, `selfhost/checker.hero`'s `typed`).
+# (`compiler/check/fixed_judged.hero`, `compiler/checker.hero`'s `typed`).
 # Through a binding, a result, a fallible's payload and a record's field.
 # `print(x)` stays, `print` taking no array either; and so does `len` of a
 # group record's own `i8[4]`, which no refusal touches.

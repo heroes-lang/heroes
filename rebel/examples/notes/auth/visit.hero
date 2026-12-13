@@ -34,6 +34,10 @@ record Visit
     user: model.User?
     # The request's identifier, from `X-Request-Id`.
     request_id: str
+    # The client's address, as the request's `remote` holds it.
+    remote: str
+    # The client's `User-Agent`, "" for none.
+    agent: str
 
 # The session key that names the signed-in account.
 constant USER_KEY: str

@@ -419,6 +419,13 @@ capability process/times  the processor time the process has spent
   python  os.times, os.times_result
   note    the process's own user and system time in integer nanoseconds (`getrusage` of the process; `GetProcessTimes` on Windows); Python's times answers floats in seconds and adds the children's time and the time elapsed, which are not offered
 
+capability process/blocks-live  how many blocks of the heap the program's values hold at this moment
+  heroes  os.blocks_live
+  go      runtime.ReadMemStats, runtime.MemStats
+  rust    -
+  python  sys.getallocatedblocks
+  note    added 2026-12-12 (defect 3268), so that a program of Rebel reads around a long run what `examples/server/` reads through `hero_os.h`; the runtime's own count, `hero_blocks_live`, the one the end of `main` asks to be 0, every thread counting into it. Here a block is freed when its value's last reference goes, so two readings where no other thread of the program runs are equal where the work between kept nothing (observed: ten texts held read ten blocks more or above, and the count after the call was the count before, on this Mac). Go 1.27.5's `MemStats.HeapObjects` "decreases as the heap is swept and unreachable objects are freed" (`go doc runtime.MemStats`, read this session), so a reading counts what the collector has not swept yet; Python 3.15.3's `getallocatedblocks` answered 16,454 at the start of `python3 -I` here, its interpreter's own blocks among them. Rust's `std::alloc` counts nothing: a count is a `GlobalAlloc` of the program's own
+
 capability process/priority  the process's scheduling priority, read or changed
   heroes  pending
   go      -

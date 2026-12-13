@@ -57,7 +57,7 @@ function main() {  #~ missing_body
 # declarations it holds (`fixedbugs-130-declarations-under-a-refused-head`);
 # its function here has no mistake of its own, so this case reads the same.
 
-# Read again 2026-10-01, lane recovery-b5 (ruling 1, `selfhost/brace_layout.hero`):
+# Read again 2026-10-01, lane recovery-b5 (ruling 1, `compiler/lex/brace_layout.hero`):
 # the lexer lays out a body's braces as the block their fix leaves, and the
 # `,` between members is no longer the habit's debris: `x: i64,` and `v:
 # i64,` are each their record's one `,` report, certain, and `light, dark,`

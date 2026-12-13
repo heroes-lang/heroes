@@ -1,0 +1,316 @@
+# The bridge's mail desk: a thread that reads the mailboxes rooms are
+# mirrored to over IMAP (RFC 9051) and hands each new mail to the server's
+# loop as a message for its room, through a mailbox the loop's poll set
+# waits on. A round connects, logs in, and for each mirrored mailbox selects
+# it, searches by UID the mail without `\Seen`, fetches each whole with
+# BODY.PEEK, so reading changes nothing, hands it over, then marks the mail
+# handed `\Seen`, so the next round and the next server take each mail once;
+# a mail handed in this run is never handed again, even where its mark could
+# not be made. Then it logs out and waits for the next round on a mailbox
+# the loop closes at the stop. A server that is away or refuses costs a
+# round and never the loop, which the desk does not hold.
+#
+# A mail becomes one line of its room as `mail_lines` reads it; one past
+# `mail_lines.MOST_MAIL_BYTES` is not fetched whole, its header alone giving
+# its subject and its sender.
+
+use <rebel>/errors
+use <rebel>/mail/imap
+use <rebel>/net
+use <rebel>/time
+use <rebel>/url
+
+use bridge/mail_lines
+use bridge/places
+
+# The code of an account that is not written as one.
+constant INVALID: str
+    "invalid"
+
+# The code a round ends with where the loop no longer takes mail.
+constant STOPPED: str
+    "stopped"
+
+# How long one step of a round may take, the connection or one command and
+# its answer, in seconds.
+constant STEP_SECONDS: i64
+    10
+
+# How many mails handed the desk remembers, so it hands none twice.
+constant MOST_REMEMBERED: i64
+    1024
+
+# The server and the account the mailboxes are read from.
+record Account
+    # How the desk connects: the host, the port and the protection.
+    options: imap.Options
+    # The user's name.
+    user: str
+    # The password.
+    password: str
+
+# What the desk's thread is handed, whole.
+record Desk
+    # The account.
+    account: Account
+    # The mirrors that read a mailbox, in the order the settings name them.
+    mirrors: [places.Mirror]
+    # How long the desk waits between two rounds, in milliseconds.
+    every_ms: i64
+    # Where each mail goes as a message for its room; the loop's set waits
+    # on it.
+    found: (mailbox places.Inbound)
+    # Closed by the loop at the stop, which ends the desk's wait.
+    stop: (mailbox i64)
+
+# The account `server_url` writes with `password`:
+# `imaps://user@host[:port]`, TLS from the first byte, port 993 where none
+# is written; or `imap://user@host[:port]`, port 143 where none is written,
+# STARTTLS which must succeed, but plain text to a loopback address, the one
+# place the client sends a password unprotected.
+#
+# - `server_url`: the URL, `imaps://support@mail.example.org`.
+# - `password`: the password, never written in the URL.
+#
+# Fails `invalid` where it is not of that form, names no user, writes a
+# password, a path, a query or a fragment, or `password` is empty.
+function account_of(server_url: str, password: str) -> Account?
+    u = url.parse(server_url)?
+
+    if u.scheme != "imap" && u.scheme != "imaps"
+        return fail(
+            code: INVALID,
+            msg: f"an IMAP server is written imaps://user@host or imap://user@host, not \"{server_url}\""
+        )
+
+    if u.user == "" || u.host == ""
+        return fail(
+            code: INVALID,
+            msg: f"an IMAP server's URL names its user and its host: imaps://user@host, not \"{server_url}\""
+        )
+
+    if u.password != "" || u.path != "" && u.path != "/" || u.query != "" || u.fragment != ""
+        return fail(
+            code: INVALID,
+            msg: "an IMAP server's URL names its user, host and port alone: the password is CHAT_IMAP_PASSWORD, the mailbox the mirror's"
+        )
+
+    if password == ""
+        return fail(code: INVALID, msg: "a mailbox is read with a password, and none is given")
+
+    security: imap.Security = if u.scheme == "imaps"
+        .implicit
+    else if is_loopback(u.host)
+        .plain
+    else
+        .starttls
+
+    opts @= imap.options(u.host, security: security)
+    opts.deadline @ time.seconds(STEP_SECONDS)
+
+    if u.port != ""
+        port = url.port_of(u)?
+
+        if port < 1 || port > 65_535
+            return fail(code: INVALID, msg: f"a port is 1 to 65535, not {port}")
+
+        opts.port @ port
+
+    return ok(Account(options: opts, user: u.user, password: password))
+
+# Whether `host` is a loopback address, `127.0.0.1` or `::1`; a name is not.
+#
+# - `host`: the URL's host.
+function is_loopback(host: str) -> bool
+    return match net.parse_host(host)
+        .ok h  => net.is_loopback(h)
+        .err _ => false
+
+## The desk's thread
+
+# The desk's thread: a round, then a wait of `d.every_ms`, until the loop
+# closes `d.stop` or no longer takes mail, or the program's stop. Answers
+# how many mails it handed over.
+#
+# - `d`: what the desk was handed.
+function work(d: Desk) -> i64
+    handed: [str] @= []
+    told @= 0
+
+    while true
+        match round(d, @handed)
+            .ok n => told @ told + n
+            .err e =>
+                # A server away or refusing costs this round alone.
+                if e.code == STOPPED
+                    break
+
+        match d.stop.receive(within_ms: d.every_ms)
+            .ok _ => break
+            .err e =>
+                if e.code != "timeout"
+                    break
+
+    return told
+
+# One round: connected, logged in, each mailbox read, logged out; answers
+# how many mails it handed over.
+#
+# - `d`: the desk.
+# - `handed`: the mails handed in this run, as `key_of` writes them.
+#
+# Fails as `imap.connect` and the commands fail; `stopped` where the loop no
+# longer takes mail. The connection is ended either way.
+function round(d: Desk lent, @handed: [str]) -> i64?
+    c @= imap.connect(d.account.options)?
+
+    match read_boxes(@c, d: d, @handed)
+        .ok n =>
+            # The mails are handed; a LOGOUT that fails loses nothing, and
+            # the connection is closed either way.
+            errors.ignore(imap.logout(@c))
+            return ok(n)
+        .err e =>
+            # The failure told is the round's own.
+            errors.ignore(imap.close(@c))
+            return fail(code: e.code, msg: e.msg)
+
+# Logs in and reads every mirrored mailbox.
+#
+# - `c`: the client, connected.
+# - `d`: the desk.
+# - `handed`: the mails handed in this run.
+function read_boxes(@c: imap.Client, d: Desk lent, @handed: [str]) -> i64?
+    imap.login(@c, user: d.account.user, password: d.account.password)?
+    n @= 0
+
+    for m in d.mirrors
+        match m.broker
+            .imap b           => n @ n + read_box(@c, d: d, room: m.room, box_name: b.mailbox, @handed)?
+            .mqtt _ | .nats _ => _ = 0
+
+    return ok(n)
+
+# Hands over each mail of `box_name` without `\Seen` as a message for `room`,
+# then marks them `\Seen`.
+#
+# - `c`: the client, logged in.
+# - `d`: the desk.
+# - `room`: the room the mailbox is mirrored to.
+# - `box_name`: the mailbox.
+# - `handed`: the mails handed in this run.
+function read_box(@c: imap.Client, d: Desk lent, room: str, box_name: str, @handed: [str]) -> i64?
+    box = imap.select(@c, name: box_name)?
+    unseen = imap.search(@c, criteria: [.unseen], by_uid: true)?
+
+    if unseen.len() == 0
+        return ok(0)
+
+    sizes = imap.fetch(@c, which: imap.uids(unseen), items: [.uid, .size])?
+    marked: [i64] @= []
+    n @= 0
+
+    for uid in unseen
+        key = key_of(box_name, uid_validity: box.uid_validity, uid: uid)
+
+        if !was_handed(handed, key: key)
+            size = size_of(sizes, uid: uid)
+
+            section = if size > mail_lines.MOST_MAIL_BYTES
+                "HEADER"
+            else
+                ""
+
+            got = imap.fetch(@c, which: imap.uids([uid]), items: [.uid, .body(section: section, start: -1, count: 0)])?
+            data = body_of(got, uid: uid, section: section)?
+
+            match d.found.send(mail_lines.inbound_of(data, room: room, size: size))
+                .ok _  => _ = 0
+                .err _ => return fail(code: STOPPED, msg: "the server's loop takes no more mail")
+
+            remember(@handed, key: key)
+            n @ n + 1
+
+        marked @ marked.push(uid)
+
+    _ = imap.store(@c, which: imap.uids(marked), change: .add, flags: ["\\Seen"])?
+    return ok(n)
+
+# The size of the message `uid` among `got`, 0 where it was not answered.
+#
+# - `got`: the messages a fetch answered.
+# - `uid`: the message's UID.
+function size_of(got: [imap.Message], uid: i64) -> i64
+    for m in got
+        if m.uid == uid
+            return m.size
+
+    return 0
+
+# The section `section` of the message `uid` among `got`.
+#
+# - `got`: the messages a fetch answered, others the server told of among
+#   them.
+# - `uid`: the message's UID.
+# - `section`: the section asked.
+#
+# Fails `not_found` where the server answered no such message or section.
+function body_of(got: [imap.Message], uid: i64, section: str) -> [u8]?
+    for m in got
+        if m.uid == uid
+            return imap.body_of(m, section: section)
+
+    return fail(code: imap.NOT_FOUND, msg: f"the server answered no message {uid}")
+
+# The key a mail is remembered by: its mailbox, the mailbox's UIDVALIDITY
+# and its UID, which name it alone (RFC 9051, section 2.3.1.1).
+#
+# - `box_name`: the mailbox.
+# - `uid_validity`: its UIDVALIDITY.
+# - `uid`: the mail's UID.
+function key_of(box_name: str, uid_validity: i64, uid: i64) -> str
+    return f"{uid_validity} {uid} {box_name}"
+
+# Whether `handed` holds `key`.
+#
+# - `handed`: the mails handed.
+# - `key`: the mail's key.
+function was_handed(handed: [str], key: str) -> bool
+    for k in handed
+        if k == key
+            return true
+
+    return false
+
+# Adds `key` to `handed`, the oldest dropped past `MOST_REMEMBERED`.
+#
+# - `handed`: the mails handed.
+# - `key`: the mail's key.
+function remember(@handed: [str], key: str)
+    handed @ handed.push(key)
+
+    if handed.len() > MOST_REMEMBERED
+        handed @ handed.slice(from: handed.len() - MOST_REMEMBERED, to: handed.len())
+
+test "account_of: TLS, STARTTLS, plain to the loopback, and what an account refuses"
+    tls = account_of(server_url: "imaps://support@mail.example.org", password: "p").must()
+    assert tls.options.security == .implicit && tls.options.port == 993 && tls.user == "support"
+    start = account_of(server_url: "imap://desk@mail.example.org:1143", password: "p").must()
+    assert start.options.security == .starttls && start.options.port == 1143
+    near = account_of(server_url: "imap://support@127.0.0.1:2143", password: "p").must()
+    assert near.options.security == .plain && near.options.port == 2143
+    assert account_of(server_url: "imap://mail.example.org", password: "p").is_err()
+    assert account_of(server_url: "imap://a:secret@mail.example.org", password: "p").is_err()
+    assert account_of(server_url: "imap://a@mail.example.org/INBOX", password: "p").is_err()
+    assert account_of(server_url: "pop3://a@mail.example.org", password: "p").is_err()
+    assert account_of(server_url: "imaps://a@mail.example.org", password: "").is_err()
+    assert account_of(server_url: "imap://a@127.0.0.1:0", password: "p").is_err()
+
+test "remember: the oldest dropped past the bound"
+    handed: [str] @= []
+
+    for i in range(from: 0, to: MOST_REMEMBERED + 2)
+        remember(@handed, key: to_str(i))
+
+    assert handed.len() == MOST_REMEMBERED && handed[0] == "2"
+    assert was_handed(handed, key: "5") && !was_handed(handed, key: "1")

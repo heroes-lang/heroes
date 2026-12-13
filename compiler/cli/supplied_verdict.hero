@@ -15,6 +15,7 @@ use cli/publish
 use cli/stood
 use cli/strings
 use cli/supplied
+use cli/supplied_declared
 use cli/supplied_judged
 use cli/supplied_kept
 use cli/supplied_paired
@@ -38,7 +39,12 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
 
     # A header and a library of two releases (panel 245's Q3, P1): judged
     # from the same answer, and told beside the rest.
-    paired = supplied_paired.judged(t, declared: j.declared, supplied: first, named: j.named, line: j.line)
+    # Never of a name the layer declares, whose header is the layer's and no
+    # library's release (defect 3241): told as the layer's below.
+    paired = supplied_declared.without_declared(
+        supplied_paired.judged(t, declared: j.declared, supplied: first, named: j.named, line: j.line),
+        declared: j.layer_names
+    )
     opened: [str] @= []
 
     if j.named.len() > 1 && msvc
@@ -83,13 +89,28 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
             order: "written"
         )
     )
+    found @ strings.with_all(
+        list: found,
+        more: supplied_declared.declared_found(
+            declared: j.layer_names,
+            supplied: first,
+            archive: j.archive,
+            named: j.named,
+            found: found,
+            order: "written"
+        )
+    )
     lone = supplied_judged.lone(j.bound, found: found)
 
-    if lone.len() > 0 && j.named.len() < 2
+    # A name the layer declares stays refused whatever the platform answers
+    # (defect 3241), so it is never asked.
+    asking = supplied_judged.undeclared(lone, declared: j.layer_names)
+
+    if asking.len() > 0 && j.named.len() < 2
         probes @ supplied_kept.kept(path: at, opened: opened).default(probes)
     unasked: [str] @= []
 
-    for b in lone
+    for b in asking
         if probes.platform[b.name].is_err()
             unasked @ unasked.push(b.name)
 
@@ -109,7 +130,8 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
         alone: lone,
         first: first,
         turned: probes.taken,
-        platform: probes.platform
+        platform: probes.platform,
+        declared: j.layer_names
     )
 
     # Two files of one C library, glibc's `libm.so.6` and `libc.so.6` for
@@ -117,7 +139,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
     found @ supplied_versions.one_library(
         t,
         found: found,
-        alone: lone,
+        alone: asking,
         first: first,
         turned: probes.taken,
         platform: probes.platform
@@ -168,6 +190,17 @@ function probes_found(j: supplied.Judging, p: supplied_probe.Probes) -> [str]
                 order: "reversed"
             )
         )
+        found @ strings.with_all(
+            list: found,
+            more: supplied_declared.declared_found(
+                declared: j.layer_names,
+                supplied: p.taken,
+                archive: j.archive,
+                named: j.named,
+                found: found,
+                order: "reversed"
+            )
+        )
     else if p.reversed
         found @ supplied_judged.refused_lines(j.bound, dups: p.refused, order: "reversed-refused")
 
@@ -184,6 +217,16 @@ function probes_found(j: supplied.Judging, p: supplied_probe.Probes) -> [str]
                 runtime: j.needs,
                 named: j.named,
                 dups: p.dups
+            )
+        )
+        found @ strings.with_all(
+            list: found,
+            more: supplied_declared.declared_whole(
+                j.layer_names,
+                dups: p.dups,
+                archive: j.archive,
+                named: j.named,
+                found: found
             )
         )
     return found

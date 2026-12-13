@@ -9,7 +9,10 @@
 # Copyright 2002-2019 Adobe), the 14 Core AFM files as Matplotlib
 # `MATPLOTLIB_TAG` ships them (Adobe's notice in each), and unicode.org's
 # mapping files of Windows code page 1252 and Mac OS Roman, `CP1252.TXT` and
-# `ROMAN.TXT`, under `MAPPINGS_URL`. Run from the repository's root:
+# `ROMAN.TXT`, under `MAPPINGS_URL`. The Unicode License V3 those two are
+# under is `tablekit.UNICODE_LICENSE`, its one home among the generators
+# (defect 3279). Each table carries the notices of the sources it is made
+# from at its head (`notices`, defect 3281). Run from the repository's root:
 #
 #     heroes run rebel/generators/pdf_tables/main.hero -- write <folder>
 #     heroes run rebel/generators/pdf_tables/main.hero -- check <folder>
@@ -26,6 +29,7 @@ use afm
 use encodings
 use glyphs
 use metrics
+use notices
 
 # The commit of agl-aglfn the two lists are read at, its last.
 constant AGL_COMMIT: str
@@ -94,14 +98,18 @@ function input(folder: str, name: str) -> str?
 # Fails as reading an input, reading its data and writing or reading a table
 # fail.
 function run(command: str, folder: str) -> i64?
-    glyph_list = glyphs.merged([glyphs.read_list(input(folder: folder, name: "glyphlist.txt")?)?, glyphs.read_list(input(folder: folder, name: "zapfdingbats.txt")?)?])?
+    glyphlist_text = input(folder: folder, name: "glyphlist.txt")?
+    dingbats_text = input(folder: folder, name: "zapfdingbats.txt")?
+    roman = input(folder: folder, name: "ROMAN.TXT")?
+    lists_notice = notices.glyph_lists_notice(glyphlist: glyphlist_text, dingbats: dingbats_text)?
+    glyph_list = glyphs.merged([glyphs.read_list(glyphlist_text)?, glyphs.read_list(dingbats_text)?])?
     fonts: [afm.Font] @= []
 
     for name in metrics.FONTS
         fonts @ fonts.push(afm.read_afm(name: name, text: input(folder: folder, name: name + ".afm")?)?)
 
-    tables = encodings.read_encodings(cp1252: input(folder: folder, name: "CP1252.TXT")?, roman: input(folder: folder, name: "ROMAN.TXT")?, helvetica: fonts[0], symbol: fonts[12], dingbats: fonts[13], list: glyph_list)?
-    code @= tablekit.settle(command: command, path: TABLES + "glyph_list.hero", text: glyphs.module_text(glyph_list, commit: AGL_COMMIT)?)?
+    tables = encodings.read_encodings(cp1252: input(folder: folder, name: "CP1252.TXT")?, roman: roman, helvetica: fonts[0], symbol: fonts[12], dingbats: fonts[13], list: glyph_list)?
+    code @= tablekit.settle(command: command, path: TABLES + "glyph_list.hero", text: glyphs.module_text(glyph_list, commit: AGL_COMMIT, notice: lists_notice)?)?
     points = encodings.points_by_name(glyph_list)?
     code @ tablekit.worst(
         a: code,
@@ -109,7 +117,7 @@ function run(command: str, folder: str) -> i64?
     )
     code @ tablekit.worst(
         a: code,
-        b: tablekit.settle(command: command, path: TABLES + "encodings.hero", text: encodings.module_text(tables)?)?
+        b: tablekit.settle(command: command, path: TABLES + "encodings.hero", text: encodings.module_text(tables, notice: notices.encodings_notice(glyph_lists: lists_notice, roman: roman)?)?)?
     )
     return ok(code)
 

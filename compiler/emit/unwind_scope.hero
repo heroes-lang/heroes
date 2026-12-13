@@ -42,7 +42,9 @@ use checker
 use cli/strings
 use emit/callback_guard
 use emit/ctype
+use emit/entered
 use emit/externs as emit_externs
+use emit/nodebug
 use emit/writer
 use ir/containers
 use ir/layout
@@ -254,12 +256,23 @@ function frame_mark(c: state.Checked, names: ctype.Names, f: containers.Function
 
     return ""
 
-# The line written after a call of a C library's group in a program that
-# unwinds: the values an unwind collected wait for the return of the call
-# holding the jump's target, and a frame of the target's or above it is past
-# that return (`runtime/parts/unwind.c`).
+# The line written before a call of a C library's group in a program that
+# unwinds: the program's call into a package as it stands (panel 271's R2,
+# `emit/entered.hero`), which `after_call` puts back. A C jump that lands
+# inside the call skips the brackets of the frames it abandons, and leaves the
+# place naming a call none of them returned from.
+function before_call(@w: writer.Writer, s: source.Source, decls: [ast.Decl], names: ctype.Names, callee: containers.Function)
+    if unwinds(names) && foreign(s, decls, callee) && entered.held(s)
+        writer.line(@w, text: "    " + nodebug.MARK + "const HeroPlace *" + entered.SAVED + " = " + entered.PLACE + ";")
+
+# The lines written after it: the place put back, and the values an unwind
+# collected wait for the return of the call holding the jump's target, so a
+# frame of the target's or above it is past that return
+# (`runtime/parts/unwind.c`).
 function after_call(@w: writer.Writer, s: source.Source, decls: [ast.Decl], names: ctype.Names, callee: containers.Function)
     if unwinds(names) && foreign(s, decls, callee)
+        if entered.held(s)
+            writer.line(@w, text: "    " + entered.PLACE + " = " + entered.SAVED + ";")
         writer.line(@w, text: "    hero_unwind_returned(__builtin_frame_address(0));")
 
 # Whether a call of `f` holds a reference for its duration (`ir/held.hero`):

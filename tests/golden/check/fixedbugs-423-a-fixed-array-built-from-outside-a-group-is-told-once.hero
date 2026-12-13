@@ -7,7 +7,7 @@
 # the sweep refuses the type, and it cannot tell a refused `i64[2]` from a
 # group field's. Repair: the sweep withdraws what the walk told of a value
 # judged against a type it refused, where the value fits the `[T]`
-# (`selfhost/check/fixed_judged.hero`): a binding's value, a store, a
+# (`compiler/check/fixed_judged.hero`): a binding's value, a store, a
 # constant's last line, a `return`, a call's argument, and through
 # literals and branches. A value the `[T]` would refuse too, `"ab"` or an
 # element `"a"`, keeps its message, and so does a value judged against a

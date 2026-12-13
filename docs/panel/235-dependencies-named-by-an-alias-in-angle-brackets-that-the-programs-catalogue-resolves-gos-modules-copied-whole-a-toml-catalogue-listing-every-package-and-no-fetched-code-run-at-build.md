@@ -988,3 +988,13 @@ longer hold: `core` no longer exists (the author's decision 8 of 2026-11-15). Re
 with one version, placing only the packages its `packages` list names (decision 35, panel 253's
 R6). R1 to R14 and R16 to R20 otherwise stand. Entry 10 of the register of the decisions
 M-rebel-library invalidates, https://github.com/heroes-lang/heroes/issues/2610.
+
+**R9's C5 corrected underneath, 2026-12-12, by defect 3286** (round 274, lane r-3b): item 5 says a
+fetched header's integer constants are *"read from clang's AST dump"*. Since task 2358 (`01c71468a`,
+panel 271's R3, ratified by decision 3247) the verdict on a fetched constant is clang's front end's
+errors on each value's text, its references followed and spliced, under C5's words and
+`-fsyntax-only`, and never the dump's value alone; floats, records and values read through an
+enumerator or a const object are valued that way, nothing linked or run
+(`compiler/cli/value_judged.hero`; the compiler's own copy of C5,
+`compiler/cli/constant_dump.hero`'s head, says so since that commit). C5's ground, *no code of a
+fetched package runs at build*, stands as written.

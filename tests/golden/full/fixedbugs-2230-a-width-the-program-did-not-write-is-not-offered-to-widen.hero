@@ -17,7 +17,7 @@
 # (`check/exit-a-literal-status-outside-a-byte-is-refused-where-written`). So
 # the four shapes stand at `twice`'s parameter, the header's width, and the
 # library's own note is witnessed by a library written in
-# `selfhost/checker.hero`'s test, no function of the real library having a
+# `compiler/checker.hero`'s test, no function of the real library having a
 # parameter narrower than an `i64`.
 
 extern "fixedbugs-2230-a-width-the-program-did-not-write-is-not-offered-to-widen.h"

@@ -12,8 +12,8 @@
 # program that used it, and the milestone removed that package and decided
 # the compiler's examples and its net use none. The rules stay for the checks
 # that judge the library the index holds now, `PACKAGE`, whose source is the
-# newest version folder's `files/` (`source_root`), and for the cards'
-# program (`package_cards.hero`).
+# newest version folder's `files/` (`source_root`); the cards' program, which
+# read them too, was retired by task 2619 (2026-12-11).
 
 use module_docs
 use module_text
@@ -54,7 +54,7 @@ constant LOUD: [str]
 
 # The package's source: the `files/` of the newest version folder of
 # `LIBRARY`, published or in preparation, which is where a change is written
-# and where `package_cards.hero -- write` writes its cards.
+# and what the `rebel` suite reads (`rebel_tree.hero`).
 function source_root(scratch: str) -> str?
     package = LIBRARY
 

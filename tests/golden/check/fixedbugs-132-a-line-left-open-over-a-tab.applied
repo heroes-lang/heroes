@@ -6,7 +6,7 @@
 # the margin unread the lexer let a line left open go on in silence into the
 # next one. It ends it there, and the parser says what it lacks: the name,
 # and the operand, each once, and the tabbed line is still read, its own `)`
-# reported (`selfhost/open_line.hero`, `abandon`).
+# reported (`compiler/lex/open_line.hero`, `abandon`).
 
 #~v expected_name
 function
@@ -18,7 +18,7 @@ function main()
     print(2)  #~ tab_in_indentation
     print(x)
 
-# Read again 2026-10-01, lane recovery-b5 (ruling 5, `selfhost/indent_runs.hero`):
+# Read again 2026-10-01, lane recovery-b5 (ruling 5, `compiler/lex/indent_runs.hero`):
 # a tabbed line is laid out at the margin its fix writes, a tab as four
 # columns, so a line left open over it goes on, or is ended, as over that
 # margin, and `open_line.abandon` is gone. `function` over a tabbed `y = 3 )`

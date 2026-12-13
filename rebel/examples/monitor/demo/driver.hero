@@ -4,7 +4,8 @@
 # started on the fixed clock, and each moment of the script played: its
 # steps, then its collection, then its frame. Every line the monitor tells
 # is printed with its time; a tool run in another process (`monitor ctl`,
-# `monitor check`) is printed with what it printed.
+# `monitor check`, `monitor service unit`) is printed with what it printed,
+# the demo's folder written `<demo>` where a tool prints it.
 #
 # A step that waits on the world (a watch telling a change, a service's
 # memory growing, a process ending) waits in real time, bounded; the clock
@@ -54,6 +55,9 @@ record Handed
     port: str
     # The collector's base URL.
     otlp: str
+    # The name the alerts are filed under in the system's log, "" where the
+    # machine has none.
+    system_log: str
 
 # The thread's body: the whole run, then the collector asked to stop
 # whatever came of it. Answers what went wrong, "" where nothing did.
@@ -100,7 +104,7 @@ function say_told(@m: monitor.Monitor, at: time.Instant)
 # Fails where the configuration does not read or the monitor cannot start.
 function run(h: Handed) -> ()?
     config_path = path.join_all([h.dir, "demo.toml"])
-    write_file(path: config_path, text: script.config_text(exe: h.exe, dir: h.dir, port: h.port, otlp: h.otlp))?
+    write_file(path: config_path, text: script.config_text(exe: h.exe, dir: h.dir, port: h.port, otlp: h.otlp, system_log: h.system_log))?
     c = reading.read(config_path)?
 
     for w in c.watches
@@ -202,15 +206,25 @@ function play(@m: monitor.Monitor, step: script.Step, h: Handed, config_path: st
             for word in c.words
                 words @ words.push(word)
 
-            run_tool(@m, exe: h.exe, words: words, shown: "monitor ctl " + c.words.join(" "), at: at, serves: true)
+            run_tool(@m, h: h, words: words, shown: "monitor ctl " + c.words.join(" "), at: at, serves: true)
         .check => run_tool(
             @m,
-            exe: h.exe,
+            h: h,
             words: ["check", "--config", config_path],
             shown: "monitor check --config demo.toml",
             at: at,
             serves: false
         )
+        .unit =>
+            words = ["service", "unit", "--config", config_path, "--for", "systemd", "--program", script.PROGRAM]
+            run_tool(
+                @m,
+                h: h,
+                words: words,
+                shown: "monitor service unit --config demo.toml --for systemd --program " + script.PROGRAM,
+                at: at,
+                serves: false
+            )
         .tell t =>
             match supervisor.send(m.sup, name: t.service, line: t.line)
                 .ok _  => _ = 0
@@ -278,19 +292,49 @@ function ended(@m: monitor.Monitor, name: str) -> bool
 
     return false
 
+# `text` with the demo's folder, `dir`, written `<demo>`: as it stands, and
+# as a systemd unit quotes it, each `\`, `%` and `$` doubled, with the
+# separator after it written `/`, so the line reads the same on every
+# system.
+#
+# - `text`: what a tool printed.
+# - `dir`: the demo's folder, absolute as the tool made it; "" changes
+#   nothing.
+function unpathed(text: str, dir: str) -> str
+    if dir == ""
+        return text
+
+    quoted = strings.replace_all(
+        s: strings.replace_all(s: strings.replace_all(s: dir, old: "\\", new: "\\\\"), old: "%", new: "%%"),
+        old: "$",
+        new: "$$"
+    )
+    out @= text
+
+    for form in [quoted + "\\\\", dir + "\\", dir + "/"]
+        out @ strings.replace_all(s: out, old: form, new: "<demo>/")
+
+    return strings.replace_all(s: strings.replace_all(s: out, old: quoted, new: "<demo>"), old: dir, new: "<demo>")
+
+test "unpathed: the folder as it stands, as a unit quotes a Windows path, and no folder"
+    assert unpathed(text: "\"/a/b/demo.toml\" and /a/b", dir: "/a/b") == "\"<demo>/demo.toml\" and <demo>"
+    assert unpathed(text: "\"D:\\\\a\\\\b\\\\demo.toml\"", dir: "D:\\a\\b") == "\"<demo>/demo.toml\""
+    assert unpathed(text: "D:\\a\\b\\logs", dir: "D:\\a\\b") == "<demo>/logs"
+    assert unpathed(text: "/a/b", dir: "") == "/a/b"
+
 # Runs the monitor's own program with `words` in another process, serving
 # its one control request where it makes one, and prints the command and
-# what it printed.
+# what it printed, the demo's folder written `<demo>`.
 #
 # - `m`: the monitor.
-# - `exe`: the program.
+# - `h`: what the first thread handed: the program and the demo's folder.
 # - `words`: its arguments.
 # - `shown`: the command as the transcript shows it.
 # - `at`: the moment.
 # - `serves`: whether the tool asks the monitor over its control socket.
-function run_tool(@m: monitor.Monitor, exe: str, words: [str], shown: str, at: time.Instant, serves: bool)
+function run_tool(@m: monitor.Monitor, h: Handed, words: [str], shown: str, at: time.Instant, serves: bool)
     say(at, line: "$ " + shown)
-    command = process.with_error_to_output(process.with_output(process.command(exe, words), to: .pipe))
+    command = process.with_error_to_output(process.with_output(process.command(h.exe, words), to: .pipe))
 
     match process.start(command)
         .err e => say(at, line: f"!! {e.code}: {e.msg}")
@@ -301,8 +345,11 @@ function run_tool(@m: monitor.Monitor, exe: str, words: [str], shown: str, at: t
                 say(at, line: "!! no request came on the control socket")
             said = io.read_all_text(child.output).default("")
 
-            for line in strings.lines(said)
-                print("           " + line)
+            for line in strings.lines(unpathed(text: said, dir: fs.to_abs(h.dir).default("")))
+                if line == ""
+                    print("")
+                else
+                    print("           " + line)
 
             match process.wait(@child)
                 .ok status =>

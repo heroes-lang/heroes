@@ -1,0 +1,391 @@
+# The `notices` instrument of the `rebel` suite (defect 3273): a licence's
+# text that Rebel carries in the opening comment of a file holding the
+# licensed work, held to the text it copies, and a font carried with no such
+# text. A package's placement carries only the `.hero` files a program
+# reaches through `use` (`compiler/fetch/closure.hero`), so a licence that
+# asks every copy of the work to carry its text has it written in each such
+# file, and no generator writes those files. Nothing else reads the comments,
+# so a hand edit to one copy, or a copy cut short, would stand unseen.
+#
+# **A copy** opens at a line that is `# ` and the first line of a text
+# `carried` names. It is that line and the lines after it, as many as the
+# text has, each `#` alone for an empty line and `# ` before any other. Taken
+# off their `# ` and joined by line ends, with one after the last, they are
+# held to the SHA-256 of the text as carried.
+#
+# **A font** is a string literal that is base 64 whole, at least `LEAST_FONT`
+# characters with nothing but base 64's 65 between its quotes, and opens as a
+# font file's base 64 does, with one of `TAGS`. Only a literal's start is read,
+# since a tag is a few characters any base 64 may hold: a tag inside a line, a
+# literal shorter, or one holding another character is no font, and
+# `tokenizer/tables/internal/cl100k_base.hero:542`, whose literal opens
+# `T1RUT00= IFB1` and holds tiktoken's tokens apart by spaces, is none. Read
+# over every tracked `.hero` under `rebel/` on 2026-12-12, 3,480 files, the
+# rule took 12 literals of six files as fonts, the shortest 96 characters, and
+# nothing else. A file that holds a font and no copy is a finding, which names
+# the tag it read, since the font's licence travels with it.
+#
+# The walk is one pass over each file's bytes that looks only where a line
+# opens with `#` and where a string opens. The files read were 57,721,522
+# bytes of text on 2026-12-12, and a search for each of seven texts over all
+# of them would walk them seven times.
+
+use rebel_tree
+use thesis_sha256
+
+# A licence's text that Rebel carries in comments.
+record Carried
+    # What the text is, as a finding names it.
+    name: str
+    # Its first line.
+    first: str
+    # How many lines it has.
+    lines: i64
+    # The SHA-256 of the text as carried, in lowercase hexadecimal.
+    sum: str
+
+# One finding: a copy that is not its text, a copy cut short, or a font with
+# no copy beside it.
+record Found
+    # The file, from the repository's root.
+    path: str
+    # The line the copy or the font opens on, from 1.
+    line: i64
+    # `differs`, `short` or `unnoticed`.
+    kind: str
+    # The text the copy is of; "" for a font with no copy.
+    name: str
+    # The copy's SHA-256 where it differs; "" otherwise.
+    sum: str
+    # The SHA-256 of the text as carried; "" for a font with no copy.
+    want: str
+    # The tag a font's literal opened with, one of `TAGS`; "" for a copy.
+    tag: str
+
+# What the walk of the files found: how many copies they hold, whole or not,
+# and the findings.
+record Scanned
+    copies: i64
+    found: [Found]
+
+# How a font file's base 64 opens, one tag per kind of font file: the base 64
+# of its first four bytes, to the last character those bytes fill alone, so
+# the byte after them, which differs between two fonts of one kind, is not
+# read. `kind_of` says which kind each is.
+constant TAGS: [str]
+    ["AAEAA", "T1RUT", "dHJ1Z", "dHRjZ", "d09GR", "d09GM"]
+
+# The fewest characters of a literal read as a font: a font's first line of
+# base 64 in the samples of 2026-12-12 is 96 to 110 characters.
+constant LEAST_FONT: i64
+    64
+
+# What a font opening with `tag` is, by the four bytes the tag spells.
+function kind_of(tag: str) -> str
+    if tag == "AAEAA"
+        return "a TrueType font, by its version 0x00010000"
+
+    if tag == "T1RUT"
+        return "an OpenType font with CFF outlines, by its tag `OTTO`"
+
+    if tag == "dHJ1Z"
+        return "an Apple TrueType font, by its tag `true`"
+
+    if tag == "dHRjZ"
+        return "a font collection, by its tag `ttcf`"
+
+    if tag == "d09GR"
+        return "a WOFF font, by its signature `wOFF`"
+
+    if tag == "d09GM"
+        return "a WOFF2 font, by its signature `wOF2`"
+    return ""
+
+# The texts Rebel carries in comments.
+#
+# **The SIL Open Font License 1.1 of Noto's fonts**, for the samples made from
+# Noto Sans that five packages test with and for the font of the example
+# `invoice`: the `OFL.txt` of https://github.com/notofonts/latin-greek-cyrillic,
+# read 2026-12-12, 93 lines, 4,396 bytes, SHA-256
+# cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a. As carried,
+# the space that ends its line 21 is dropped, since `heroes fmt` ends no
+# comment line in a space: 4,395 bytes, whose SHA-256 is the one below.
+function carried() -> [Carried]
+    return [
+        Carried(
+            name: "the SIL Open Font License 1.1 of Noto's fonts",
+            first: "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+            lines: 93,
+            sum: "e2e177a32561584d4fc13aaa3cd8e53758a12910f013fe9ca125419111722029"
+        )
+    ]
+
+# What the files read hold: Rebel's modules, whose paths are under `root`
+# with no `.hero`, and its programs, whose paths are whole.
+function read(root: str, library: [rebel_tree.Module], programs: [rebel_tree.Module], texts: [Carried]) -> Scanned
+    copies: i64 @= 0
+    out: [Found] @= []
+
+    for m in library
+        one = of_file(path: root + "/" + m.path + ".hero", text: m.text, texts: texts)
+        copies @ copies + one.copies
+
+        for f in one.found
+            out @ out.push(f)
+
+    for m in programs
+        one = of_file(path: m.path, text: m.text, texts: texts)
+        copies @ copies + one.copies
+
+        for f in one.found
+            out @ out.push(f)
+
+    return Scanned(copies: copies, found: out)
+
+# What one file holds: its copies of `texts`, each held to its text, and a
+# font where it holds no copy.
+function of_file(path: str, text: str, texts: [Carried]) -> Scanned
+    openings: [str] @= []
+
+    for c in texts
+        openings @ openings.push("# " + c.first)
+
+    out: [Found] @= []
+    copies: i64 @= 0
+    font: i64 @= 0
+    font_tag: str @= ""
+    line: i64 @= 1
+    at: i64 @= 0
+
+    while at < text.len()
+        b = text[at]
+
+        if b == 10
+            line @ line + 1
+        else if b == '#' && (at == 0 || text[at - 1] == 10)
+            for i in range(from: 0, to: texts.len())
+                if holds(text: text, part: openings[i], at: at)
+                    copies @ copies + 1
+
+                    for f in copy_at(path: path, text: text, at: at, line: line, c: texts[i])
+                        out @ out.push(f)
+        else if b == '"' && font == 0
+            tag = font_at(text: text, at: at + 1)
+
+            if tag != ""
+                font @ line
+                font_tag @ tag
+        at @ at + 1
+
+    if copies == 0 && font > 0
+        out @ out.push(Found(path: path, line: font, kind: "unnoticed", name: "", sum: "", want: "", tag: font_tag))
+    return Scanned(copies: copies, found: out)
+
+# The copy of `c` that opens at byte `at` of `text`, on line `line`: no
+# finding where it is the text, else the one it is.
+function copy_at(path: str, text: str, at: i64, line: i64, c: Carried) -> [Found]
+    none: [Found] = []
+    short = [Found(path: path, line: line, kind: "short", name: c.name, sum: "", want: c.sum, tag: "")]
+    body: str @= ""
+    taken: i64 @= 0
+    next: i64 @= at
+
+    while taken < c.lines
+        if next >= text.len()
+            return short
+        end = line_end(text: text, from: next)
+        one = text.slice(from: next, to: end)
+
+        if one == "#"
+            body @ body + "\n"
+        else if one.len() > 2 && one[0] == '#' && one[1] == ' '
+            body @ body + one.slice(from: 2, to: one.len()) + "\n"
+        else
+            return short
+        taken @ taken + 1
+        next @ end + 1
+
+    sum = thesis_sha256.of(body)
+
+    if sum == c.sum
+        return none
+    return [Found(path: path, line: line, kind: "differs", name: c.name, sum: sum, want: c.sum, tag: "")]
+
+# The tag of the font whose literal's text opens at byte `at` of `text`, the
+# byte after its opening quote: one of `TAGS`, where the literal is base 64
+# whole and at least `LEAST_FONT` characters; "" where it is no font.
+function font_at(text: str, at: i64) -> str
+    for tag in TAGS
+        if holds(text: text, part: tag, at: at) && base64_run(text: text, from: at) >= LEAST_FONT
+            return tag
+
+    return ""
+
+# How many characters of base 64's alphabet stand in `text` from byte `from`
+# on, where a closing quote ends them; 0 where any other byte, a line's end
+# among them, or the text's end does.
+function base64_run(text: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at < text.len() && is_base64(text[at])
+        at @ at + 1
+
+    if at < text.len() && text[at] == '"'
+        return at - from
+    return 0
+
+# Whether `b` is a character of base 64: a letter, a digit, `+`, `/` or `=`.
+function is_base64(b: u8) -> bool
+    return b >= 'A' && b <= 'Z' || b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '+' || b == '/' || b == '='
+
+# The byte where the line holding byte `from` of `text` ends: its line end,
+# or the text's end.
+function line_end(text: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at < text.len() && text[at] != 10
+        at @ at + 1
+
+    return at
+
+# Whether the bytes of `part` stand in `text` from byte `at` on.
+function holds(text: str, part: str, at: i64) -> bool
+    if at < 0 || at + part.len() > text.len()
+        return false
+    i: i64 @= 0
+
+    while i < part.len()
+        if text[at + i] != part[i]
+            return false
+        i @ i + 1
+
+    return true
+
+# The key a finding is kept under: the file and the kind, so a copy moved
+# down a line stays the one kept.
+function key(f: Found) -> str
+    return f.path + ": " + f.kind
+
+# The finding as the suite says it.
+function told(f: Found) -> str
+    if f.kind == "differs"
+        return f"{f.path}:{f.line}: this copy of {f.name} is not the text it copies, its SHA-256 being {f.sum} and the text's {f.want}: copy the text again, each line behind a `# `"
+
+    if f.kind == "short"
+        return f"{f.path}:{f.line}: this copy of {f.name} stops before the text's last line, at a line that is no comment or at the file's end"
+    return f"{f.path}:{f.line}: a font in base 64, its literal opening `{f.tag}`, {kind_of(f.tag)}, and no licence's text that `rebel_notices.carried` names in the file: a font's licence travels with it (defect 3273)"
+
+# A text of three lines, the second empty, and its SHA-256 and that of the
+# text with its last line changed, both `shasum -a 256`'s (2026-12-12).
+function three() -> [Carried]
+    return [Carried(name: "the test's licence", first: "Copyright 2099 Somebody", lines: 3, sum: WHOLE)]
+
+constant WHOLE: str
+    "b22e8f3328548b2794c73f588cae87c32ce00aa23434c598101274421da2d03f"
+
+constant CHANGED: str
+    "7423e4ece8c34e7e91269a3cb8a451e90b508ad8e083dfa773c4026d99055908"
+
+# The rest of a font's first literal in the tests: 66 characters of base 64,
+# so a tag and it pass `LEAST_FONT`.
+constant BODY: str
+    "AAQBAAAEAEBHREVGAAgAAAAAhAAAAAhHUE9TAAgAAAAAjAAAAAhHU1VCAAgAAAAAlA"
+
+test "of_file: a whole copy is no finding, wherever its file's comment puts it"
+    whole = of_file(
+        path: "p.hero",
+        text: "# Head.\n#\n# Copyright 2099 Somebody\n#\n# The text.\n\nuse x\n",
+        texts: three()
+    )
+    assert whole.copies == 1 && whole.found.len() == 0
+    alone = of_file(path: "p.hero", text: "# Copyright 2099 Somebody\n#\n# The text.", texts: three())
+    assert alone.copies == 1 && alone.found.len() == 0
+
+test "of_file: a copy changed, cut short by code, by a line not `# `, and by the file's end"
+    changed = of_file(path: "p.hero", text: "x = 1\n# Copyright 2099 Somebody\n#\n# The text!\n", texts: three())
+    assert changed.copies == 1 && changed.found.len() == 1
+    assert changed.found[0].kind == "differs" && changed.found[0].line == 2
+    assert changed.found[0].sum == CHANGED && changed.found[0].want == WHOLE
+
+    for text in ["# Copyright 2099 Somebody\n#\nx = 1\n", "# Copyright 2099 Somebody\n#\n#The text.\n", "# Copyright 2099 Somebody\n#\n", "# Copyright 2099 Somebody\n#"]
+        cut = of_file(path: "p.hero", text: text, texts: three())
+        assert cut.copies == 1 && cut.found.len() == 1 && cut.found[0].kind == "short" && cut.found[0].line == 1
+
+test "of_file: a copy opens only where a line does, with its first line whole"
+    assert of_file(path: "p.hero", text: "x = 1 # Copyright 2099 Somebody\n", texts: three()).copies == 0
+    assert of_file(path: "p.hero", text: "    # Copyright 2099 Somebody\n", texts: three()).copies == 0
+    assert of_file(path: "p.hero", text: "# Copyright 2099 Some\n", texts: three()).copies == 0
+
+test "of_file: a font of each kind with no copy, its tag told, and one with a copy"
+    for tag in TAGS
+        alone = of_file(
+            path: "f.hero",
+            text: "x = 1\nconstant F: [str]\n    [\"" + tag + BODY + "\"]\n",
+            texts: three()
+        )
+        assert alone.found.len() == 1 && alone.found[0].kind == "unnoticed" && alone.found[0].line == 3
+        assert alone.found[0].tag == tag
+
+    noticed = "# Copyright 2099 Somebody\n#\n# The text.\n\nconstant F: [str]\n    [\"AAEAA" + BODY + "\"]\n"
+    assert of_file(path: "f.hero", text: noticed, texts: three()).found.len() == 0
+
+test "of_file: a tag in prose, inside a literal, in a literal too short, in one not base 64 whole, and in one left open"
+    for text in ["# AAEAA" + BODY + ", a font's opening in prose\n", "x = \"A" + "AAEAA" + BODY + "\"\n", "x = \"dHJ1ZQ==\"\n", "x = \"T1RUT00= IFB1cnBvc2U= " + BODY + "\"\n", "x = \"AAEAA" + BODY + "\n\"\n", "x = \"AAEAA" + BODY]
+        assert of_file(path: "f.hero", text: text, texts: three()).found.len() == 0
+
+test "base64_run: the alphabet up to a closing quote, and 0 where another byte or the end stops it"
+    assert base64_run(text: "\"Az09+/==\" x", from: 1) == 8
+    assert base64_run(text: "\"\"", from: 1) == 0
+    assert base64_run(text: "\"Az09 x\"", from: 1) == 0
+    assert base64_run(text: "\"Az09", from: 1) == 0
+
+test "kind_of: every tag a kind of its own, and no kind for another text"
+    kinds: [str] @= []
+
+    for tag in TAGS
+        kind = kind_of(tag)
+        assert kind != ""
+
+        for seen in kinds
+            assert seen != kind
+
+        kinds @ kinds.push(kind)
+
+    assert kind_of("AAEAAA") == ""
+
+test "read: the library's paths made whole under its root, the programs' kept, and the copies counted"
+    library = [rebel_tree.Module(path: "font/internal/samples", text: "x = \"AAEAA" + BODY + "\"\n")]
+    programs = [
+        rebel_tree.Module(
+            path: "rebel/examples/invoice/demo/noto.hero",
+            text: "# Copyright 2099 Somebody\n#\n# The text.\n"
+        )
+        rebel_tree.Module(path: "rebel/examples/lab/plot.hero", text: "# Copyright 2099 Somebody\n#\n# The text!\n")
+    ]
+    found = read(root: "rebel/library/0.1.0/files", library: library, programs: programs, texts: three())
+    assert found.copies == 2 && found.found.len() == 2
+    assert key(found.found[0]) == "rebel/library/0.1.0/files/font/internal/samples.hero: unnoticed"
+    assert key(found.found[1]) == "rebel/examples/lab/plot.hero: differs"
+
+test "told: each kind, its file and line first"
+    differs = Found(
+        path: "p.hero",
+        line: 4,
+        kind: "differs",
+        name: "the test's licence",
+        sum: CHANGED,
+        want: WHOLE,
+        tag: ""
+    )
+    assert told(differs) == "p.hero:4: this copy of the test's licence is not the text it copies, its SHA-256 being " + CHANGED + " and the text's " + WHOLE + ": copy the text again, each line behind a `# `"
+    short = Found(path: "p.hero", line: 1, kind: "short", name: "the test's licence", sum: "", want: WHOLE, tag: "")
+    assert told(short) == "p.hero:1: this copy of the test's licence stops before the text's last line, at a line that is no comment or at the file's end"
+    alone = Found(path: "f.hero", line: 3, kind: "unnoticed", name: "", sum: "", want: "", tag: "T1RUT")
+    assert told(alone) == "f.hero:3: a font in base 64, its literal opening `T1RUT`, an OpenType font with CFF outlines, by its tag `OTTO`, and no licence's text that `rebel_notices.carried` names in the file: a font's licence travels with it (defect 3273)"
+
+test "carried: each text's first line, its count of lines, and a SHA-256 of 64 lowercase hexadecimal digits"
+    for c in carried()
+        assert c.first.len() > 0 && c.lines > 1 && c.sum.len() == 64
+
+        for i in range(from: 0, to: c.sum.len())
+            assert c.sum[i] >= '0' && c.sum[i] <= '9' || c.sum[i] >= 'a' && c.sum[i] <= 'f'

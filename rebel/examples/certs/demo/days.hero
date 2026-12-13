@@ -11,8 +11,10 @@ use <rebel>/acme
 use <rebel>/bytes
 use <rebel>/http
 use <rebel>/net
+use <rebel>/path
 use <rebel>/strings
 use <rebel>/time
+use <rebel>/x509/pkcs12
 
 use config/settings
 use core/clock
@@ -22,6 +24,7 @@ use demo/stage
 use issue/account
 use renew/runner
 use serve/https
+use store/bundle
 use store/lineage as history
 use store/vault
 
@@ -47,6 +50,10 @@ constant OUTSIDE: str
 constant KEY_COMPROMISE: i64
     1
 
+# The password the certificate is exported for a load balancer under.
+constant EXPORT_PASSWORD: str
+    "the load balancer's import"
+
 # What the session needs of the stage.
 record Stand
     # The configuration file as the demo runs it.
@@ -69,7 +76,7 @@ function session(stand: Stand, @started: [stage.Service]) -> i64
     print("== what is kept, as `certs show` lists it")
     shown = runner.show(s, store: stand.store, c: on_day(stand.origin, day: TODAY))
     printed(shown.lines)
-    return failures + shown.failures
+    return failures + shown.failures + exported(stand)
 
 # Day 0: the account made, then found again; every certificate obtained;
 # the refusals tried.
@@ -131,10 +138,20 @@ function refusals(stand: Stand, @sess: account.Session, c: clock.Clock) -> i64
                 .err e => tried @ tried.push(probes.Probed(line: "the transport: " + e.msg, held: false))
                 .ok transport =>
                     tried @ tried.push(
-                        probes.replayed(transport, directory: sess.client.directory, key: keyed.key, account_url: sess.account.url)
+                        probes.replayed(
+                            transport,
+                            directory: sess.client.directory,
+                            key: keyed.key,
+                            account_url: sess.account.url
+                        )
                     )
                     tried @ tried.push(
-                        probes.tampered(transport, directory: sess.client.directory, key: keyed.key, account_url: sess.account.url)
+                        probes.tampered(
+                            transport,
+                            directory: sess.client.directory,
+                            key: keyed.key,
+                            account_url: sess.account.url
+                        )
                     )
 
     match net.parse_address_port(s.dns01.server)
@@ -266,6 +283,40 @@ function served(stand: Stand, @started: [stage.Service]) -> i64
         )
 
     return failures
+
+# The certificate `[serve]` names exported for a load balancer as `certs
+# export` writes it, under `EXPORT_PASSWORD`, read back from the disk; then
+# opened with another password, which must be refused.
+#
+# - `stand`: the stage.
+function exported(stand: Stand) -> i64
+    s = stand.loaded.s
+    name = s.serve.certificate
+    file = path.join_all([s.store.folder, name + ".p12"])
+    print(f"== the certificate {name} exported for a load balancer, as `certs export` writes it")
+
+    match bundle.export_to(folder: s.store.folder, store: stand.store, name: name, file: file, password: EXPORT_PASSWORD)
+        .err e =>
+            print(f"{name}.p12: not exported: {e.msg}")
+            return 1
+        .ok done =>
+            print(
+                f"{name}.p12: its key and its chain of {done.certificates} certificates, version {done.version}, serial {done.serial}, sealed under a password by {done.protection}"
+            )
+            print(
+                f"read back from the disk with that password: the key kept and the chain served, its MAC holding, the key named {done.name}"
+            )
+
+    match bundle.opened(file: file, password: "another password")
+        .ok _ =>
+            print("opened with another password: ACCEPTED")
+            return 1
+        .err e =>
+            if e.code != pkcs12.PERMISSION
+                print("opened with another password: refused, but not for the password: " + e.msg)
+                return 1
+            print("opened with another password: refused, its MAC not holding for it")
+            return 0
 
 ## Helpers
 

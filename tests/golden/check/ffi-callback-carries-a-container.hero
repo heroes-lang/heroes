@@ -13,7 +13,7 @@
 # refcounted Heroes value, could store it, and could hand it to threads of its
 # own.
 #
-# CAUSE: `selfhost/check/ffi.hero`'s `crosses_the_boundary` is the one function
+# CAUSE: `compiler/check/ffi.hero`'s `crosses_the_boundary` is the one function
 # that decides what a C header may spell. It refuses `.array | .fixed | .map |
 # .fallible` and answered `.function_ty => return true` **without recursing into
 # that function type's own parameters and result**. So the vocabulary rule was
@@ -36,7 +36,7 @@
 # silence is admissible. This declaration was the door.
 #
 # FIX: the `.function_ty` arm recurses through its parameters and its result.
-# Eight lines, one file, nothing under `runtime/` or `selfhost/emit/`. It broke
+# Eight lines, one file, nothing under `runtime/` or `compiler/emit/`. It broke
 # no program: measured over the whole tree the day it landed, there were **7
 # callback declarations inside `extern` groups and 0 of them named a container**.
 #

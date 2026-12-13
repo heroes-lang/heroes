@@ -3,11 +3,13 @@
 # three brokers' stand-ins, writes a hub's folder (settings, a registry of
 # four devices whose identities a seeded generator minted, a `.proto` file)
 # under `build/`, starts the hub on a thread as `iothub serve` runs it, and
-# connects the devices and the services downstream. Each device then speaks
-# in its protocol and encoding; the AMQP broker restarts in the middle; the
-# hub's metrics are scraped; and everything is stopped and the folder
-# removed. Nothing printed is a port, a path, a random value or a time of
-# the machine's clock.
+# connects the devices and the services downstream, the dashboard finding
+# the hub by mDNS where the loopback carries multicast. Each device then
+# speaks in its protocol and encoding; the operator's log reads the hub's
+# event stream and stops; the AMQP broker restarts; the log comes back for
+# what it missed; the hub's metrics are scraped; and everything is stopped
+# and the folder removed. Nothing printed is a port, a path, a random value
+# or a time of the machine's clock.
 
 use <rebel>/fs
 use <rebel>/http
@@ -16,10 +18,12 @@ use <rebel>/strings
 
 use config/registry
 use demo/devices
+use demo/finding
 use demo/observers
 use demo/scenes
 use demo/world
 use feed/view
+use hub/announce
 use hub/loop
 use routes/rules
 
@@ -40,7 +44,8 @@ function run()
         amqp_port: 0,
         nats_port: 0,
         hub_port: 0,
-        station: world.Station(ends: [], port: "", on_pty: false, why_not: "", listeners: [])
+        station: world.Station(ends: [], port: "", on_pty: false, why_not: "", listeners: []),
+        loopback: announce.multicast_loopback()
     )
     outcome = play(@w)
 
@@ -96,14 +101,15 @@ function play(@w: world.World) -> ()?
     print("")
     print("== the hub ==")
     print(
-        "the hub serves its feed and metrics on the loopback, linked to MQTT, AMQP and NATS, its gateway reading bench"
+        "the hub serves its feed, its event stream and its metrics on the loopback, linked to MQTT, AMQP and NATS, its gateway reading bench"
     )
     describe_rules(config)?
-    o @= observers.connect_observers(w)?
+    found = finding.dashboard_feed(w)?
+    o @= observers.connect_observers(w, feed: found.url)?
     print("the historian subscribes to iothub.readings.> on NATS")
     print("the pager reads its durable queue oncall.alerts on AMQP, bound to alerts by coldchain.# and battery.#")
     print("the panel subscribes to plant/alarms/# and weather/# on MQTT")
-    print("the dashboard opens the hub's feed, a WebSocket")
+    print(found.line)
     f @= devices.connect_fleet(w)?
     outcome = scenes_of(w, f: @f, o: @o)
     print("")
@@ -134,7 +140,9 @@ function scenes_of(w: world.World lent, @f: devices.Fleet, @o: observers.Observe
     scenes.tracker(@f, o: @o)?
     scenes.station(w, o: @o)?
     scenes.mistakes(@f, o: @o)?
+    kept = scenes.operator_log(w, o: @o)?
     scenes.restart(w, f: @f, o: @o)?
+    scenes.log_comes_back(w, o: @o, kept: kept)?
     return ok()
 
 # Prints the rules the hub was given, as its settings read them.

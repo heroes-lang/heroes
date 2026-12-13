@@ -1,0 +1,55 @@
+# Task 1072: a program reads how many blocks of the heap its values hold
+# through `hero_os.h`'s `hero_blocks_live`, the count the end of `main` asks
+# to be 0. Words built at run time hold blocks while they live, each a block
+# of its own, and once they are dropped the count is what it was. Every
+# thread counts into the one count: words built on a thread of its own are
+# read there, and words `main` holds are read on another thread too. Nothing
+# else of the program runs while a reading is taken, `main` waiting for the
+# thread that reads, so each line prints the same on every run.
+extern "hero_os.h"
+    function hero_blocks_live() -> i64
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+# `n` words built at run time, in a list.
+function words(n: i64) -> [str]
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < n
+        out @ out.push("word " + at.to_str())
+        at @ at + 1
+
+    return out
+
+# How many more blocks the count reads while `n` words are held, on the
+# thread that builds them, or -1 where the list does not hold `n`.
+function held(n: i64) -> i64
+    before = hero_blocks_live()
+    kept = words(n)
+    during = hero_blocks_live()
+
+    if kept.len() != n
+        return -1
+    return during - before
+
+# The count, read on the thread that runs this.
+function seen(_: i64) -> i64
+    return hero_blocks_live()
+
+# Whether a thread of its own, reading the count, sees `n` words its caller
+# holds while it waits for that thread.
+function read_elsewhere(n: i64) -> bool
+    before = hero_blocks_live()
+    kept = words(n)
+    reader = hero_thread_spawn(body: seen, arg: 0)
+    return hero_thread_join(handle: reader) >= before + kept.len()
+
+function main()
+    start = hero_blocks_live()
+    print("ten words held, at least ten blocks more: ", held(10) >= 10)
+    print("dropped, the count is what it was: ", hero_blocks_live() == start)
+    builder = hero_thread_spawn(body: held, arg: 10)
+    print("built on a thread of its own, counted there: ", hero_thread_join(handle: builder) >= 10)
+    print("held by the caller, counted on another thread: ", read_elsewhere(10))
+    print("joined and dropped, the count is what it was: ", hero_blocks_live() == start)

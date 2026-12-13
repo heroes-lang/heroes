@@ -4,7 +4,7 @@
 # one file `--emit-c` writes.
 #
 # Its modules are named for the key the compiler walks `use` lines by (panel
-# 238's R4, `selfhost/use_key.hero`): `defines_wide` before `num`, so the one
+# 238's R4, `compiler/use_key.hero`): `defines_wide` before `num`, so the one
 # file reads the header that defines the macro first, the order the refusal
 # is about. Read the other way the one file means what the units mean, and
 # `--emit-c` writes it, correctly.

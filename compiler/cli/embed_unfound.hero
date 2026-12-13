@@ -1,0 +1,244 @@
+# An `#embed` whose file clang did not find, where a fetched package's unit
+# could not be listed (design.md §4.19, §4.17; panel 235's R9, its C2;
+# defect 3266). `cli/package_units.hero`'s `read_within` asks it before the
+# missing name is told as a header's, and `cli/reads_refused.hero` tells it.
+#
+# **What it closes, measured on this Mac.** C2 lists a package's unit with
+# `clang -M` before anything of it compiles, and a listing clang could not
+# make is refused, the name of its `fatal error: 'X' file not found` told as
+# a header the unit looks for in vain. A package's `pk.h` writing
+# `#embed <data.bin>` beside its own `data.bin` was told so: not found where
+# the unit looks for a header, its own root among those places, which holds
+# the file. An angled `#embed` searches the `--embed-dir` folders alone and a
+# quoted one the asking header's folder first, never a folder an `-I` names,
+# and this compiler names no `--embed-dir` (Apple clang 21, 2026-12-11 and
+# 2026-12-12); the file is no header, and the true refusal is the
+# directive's own, C23's, which the program's own header is told
+# (`ffi_header_refused`, `#embed is a C23 extension`, defect 2555's case).
+# So a missing name whose line is an `#embed` directive of a header under
+# the package's root is told as that directive, in this compiler's words:
+# clang's words for a listing C2 could not vouch for are never printed
+# (`package_units.said_by`), and `-M` reads with no warning, so the C23 one
+# is not among them.
+#
+# **The line is read from the header, never from clang's excerpt**: the row
+# clang names must be one of an `#embed` directive, every directive read as
+# `shadowed_asked.questions` reads a header's (`embeds`), a splice or a
+# comment joining lines, so the row of an argument a splice carries down, or
+# of a `#` a comment opened above leaves first on its line, is the
+# directive's (Apple clang 21, 2026-12-12: `-M` names the row of the
+# argument, and reads `/* open` then ` */ #embed <x>` as a directive); the
+# message names the directive's first line, where its `#embed` stands. A
+# header outside the root is never read here, and keeps the refusal it had.
+
+use bytes
+use cli/deps
+use cli/header_bytes
+use cli/package_reads
+use cli/process
+use cli/publish
+use cli/reads_within
+use cli/shadowed_asked
+use emit/clang_place
+use module/reading as file_reading
+
+constant CODE: str
+    "embed_unfound"
+
+constant NOTE: str
+    "an `#embed` reads its file from the asking header's own folder by a quoted name, then from the `--embed-dir` folders, which this compiler never names, and from those alone by an angled one; the directive is C23's, refused in a header's own code wherever its file is: write the bytes into the header as the array's initialiser instead, as `xxd -i <file>` prints them"
+
+# What `read_within` refuses with, where `said`, clang's words for the
+# listing it could not make, names `name` as not found at a line of a header
+# under `root` that is an `#embed` directive: the name, the directive's
+# first line, where its `#embed` stands, and the header as clang wrote it,
+# one a line, which `message` reads; else none.
+function found(said: str, name: str, root: str) -> str?
+    at = clang_place.place(fatal_line(said: said, name: name))?
+
+    if !under(path: at.path, root: root)
+        return fail(code: "none", msg: "not a header of the package's own")
+    read = file_reading.source_text(at.path)
+
+    if read.is_err()
+        return fail(code: "none", msg: "the header clang names does not read")
+    first = embed_row(read.must().text, row: at.row)
+
+    if first == 0
+        return fail(code: "none", msg: "no `#embed` at the line clang names")
+    return ok(name + "\n" + first.to_str() + "\n" + clang_place.slashed(at.path))
+
+# The refusal's message, from what `found` gave, `kept`, for the package at
+# `root`.
+function message(kept: str, root: str) -> str
+    parts = deps.lines(kept)
+    return "`" + parts[2] + "`, a header of the fetched package at `" + root + "`, writes `#embed` at its line " + parts[1] + ", C23's directive, which clang refuses in a header's own code, every unit of a Heroes program being compiled as C11; and clang found no `" + parts[0] + "` for it"
+
+# The first line of `said` telling `name` not found, "" where none does.
+function fatal_line(said: str, name: str) -> str
+    needle = "fatal error: '" + name + "' file not found"
+
+    for line in deps.lines(said)
+        if !bytes.locate(text: line, needle: needle, from: 0).is_err()
+            return line
+
+    return ""
+
+# Whether the package at `root` holds `path`, as written or where the
+# filesystem places both (`reads_within.unplaced`).
+function under(path: str, root: str) -> bool
+    if package_reads.holds(dir: package_reads.lexical(root), path: package_reads.lexical(path))
+        return true
+    return reads_within.unplaced(written: [path], dirs: [root]).len() == 0
+
+# The first and the last line (1 for the first) of one `#embed` directive,
+# the rows clang may name for its argument.
+record Rows
+    first: i64
+    last: i64
+
+# The first line of the `#embed` directive that row `row` of `text` is part
+# of, its `#embed`'s, which a splice or a comment may leave above the row
+# clang names; 0 where the row is part of none.
+function embed_row(text: str, row: i64) -> i64
+    for one in embeds(text)
+        if one.first <= row && row <= one.last
+            return one.first
+
+    return 0
+
+# **Every `#embed` directive of `text`, read as `shadowed_asked.questions`
+# reads a header's directives**, the two walks held alike by a test below:
+# comments, strings and character literals passed over, a line splice or a
+# comment read as a space, so one a line holding nothing else that opens
+# above it leaves the `#` its line's first token, as clang reads it; and a
+# directive's `#`, or `%:`, read where nothing but blanks and comments stand
+# before it on its line. Its last line is where the directive ends, past
+# every splice and every comment that joins a line to it.
+function embeds(text: str) -> [Rows]
+    out: [Rows] @= []
+    at: i64 @= 0
+    row: i64 @= 1
+    fresh: bool @= true
+
+    while at < text.len()
+        b = text[at]
+        past = header_bytes.past_blanks(text, from: at)
+        line_comment = b == '/' && at + 1 < text.len() && text[at + 1] == '/'
+        directive = fresh && (b == '#' || b == '%' && at + 1 < text.len() && text[at + 1] == ':')
+        fresh @ b == '\n' || fresh && (past > at || line_comment)
+        next: i64 @= at + 1
+
+        if past > at
+            next @ past
+        else if line_comment
+            next @ header_bytes.line_end(text, from: at)
+        else if b == '"' || b == '\''
+            next @ header_bytes.past_quote(text, from: at + 1, close: b)
+        else if directive && shadowed_asked.embed_from(text, at: at) >= 0
+            end = directive_end(text, from: at)
+            out @ out.push(Rows(first: row, last: row + feeds(text, from: at, to: end)))
+        row @ row + feeds(text, from: at, to: next)
+        at @ next
+
+    return out
+
+# The offset of the line feed that ends the directive opening at `from`,
+# every splice and comment before it passed.
+function directive_end(text: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at < text.len() && text[at] != '\n'
+        past = header_bytes.past_blanks(text, from: at)
+
+        if past > at
+            at @ past
+        else if text[at] == '"' || text[at] == '\''
+            at @ header_bytes.past_quote(text, from: at + 1, close: text[at])
+        else
+            at @ at + 1
+
+    return at
+
+# How many line feeds stand from `from` up to `to`.
+function feeds(text: str, from: i64, to: i64) -> i64
+    count: i64 @= 0
+    at: i64 @= from
+
+    while at < to && at < text.len()
+        if text[at] == '\n'
+            count @ count + 1
+        at @ at + 1
+
+    return count
+
+## Tests
+
+# **A line clang names is an `#embed`'s where its directive is**: angled,
+# quoted, through a macro, its `#` after blanks or a comment, spelled `%:`,
+# its argument on a line a splice joins, by LF or CRLF, its `#` after a
+# comment opened on the line above, each told by the directive's first
+# line; never an `#include`, a longer word, a `#` after code, a string's, or
+# a row past the text.
+test "the line clang names is an `#embed` directive's where its logical line opens with one, told by its first line (defect 3266)"
+    lines = [
+        "#include <stdint.h>"
+        "#embed <data.bin>"
+        "  /* c */ #  embed \"q.bin\" limit(2)"
+        "#embed DATA_NAME"
+        "%:embed <di.bin>"
+        "#embed \\"
+        "  <joined.bin>"
+        "#embed \\\r"
+        "  <crlf.bin>"
+        "/* open"
+        " */ #embed <x.bin>"
+        "#include <missing.h>"
+        "#embedded <long.bin>"
+        "x = 1; #embed <mid.bin>"
+        "\"#embed <s.bin>\""
+    ]
+    text = lines.join("\n")
+    got: [i64] @= []
+    row: i64 @= 1
+
+    while row <= lines.len() + 1
+        got @ got.push(embed_row(text, row: row))
+        row @ row + 1
+
+    assert got == [0, 2, 3, 4, 5, 6, 6, 8, 8, 0, 11, 0, 0, 0, 0, 0]
+
+    # The walk is `shadowed_asked.questions`' own: as many `#embed`s here as
+    # it reads, no `__has_embed` standing in the text.
+    asked: i64 @= 0
+
+    for q in shadowed_asked.questions(text)
+        if q.embed
+            asked @ asked + 1
+
+    assert embeds(text).len() == asked && asked == 7
+
+# **What `read_within` refuses with names the header clang wrote and its
+# line**, read from a header under the package's root; a header outside it,
+# a line that is no `#embed`, and a name clang did not name are none.
+test "an `#embed` whose file clang did not find is found in a header under the root alone, its line and name kept (defect 3266)"
+    dir = "build/selftest-embed-unfound"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/pk").is_err()
+    assert !publish.write_whole(path: dir + "/pk/pk.h", text: "#include <stdint.h>\n#embed <data.bin>\n", keyed: true).is_err()
+    said = "In file included from build/package-reads/listed-1.c:3:\n" + dir + "/pk/pk.h:2:8: fatal error: 'data.bin' file not found\n    2 | #embed <data.bin>\n"
+    got = found(said: said, name: "data.bin", root: dir + "/pk")
+    assert got.must() == "data.bin\n2\n" + dir + "/pk/pk.h"
+    told = message(kept: got.must(), root: dir + "/pk")
+    assert !bytes.locate(text: told, needle: "writes `#embed` at its line 2", from: 0).is_err()
+    assert found(said: said, name: "data.bin", root: dir + "/other").is_err()
+    assert found(said: said, name: "other.bin", root: dir + "/pk").is_err()
+    header = "In file included from x.c:1:\n" + dir + "/pk/pk.h:1:10: fatal error: 'data.bin' file not found\n"
+    assert found(said: header, name: "data.bin", root: dir + "/pk").is_err()
+
+    # A splice carries the name a line down, where clang names it; the
+    # directive's `#embed` stands a line above.
+    assert !publish.write_whole(path: dir + "/pk/pk.h", text: "#include <stdint.h>\n#embed \\\n  <data.bin>\n", keyed: true).is_err()
+    spliced = dir + "/pk/pk.h:3:3: fatal error: 'data.bin' file not found\n"
+    assert found(said: spliced, name: "data.bin", root: dir + "/pk").must() == "data.bin\n2\n" + dir + "/pk/pk.h"
+    assert !process.remove_tree(dir).is_err()

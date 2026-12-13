@@ -27,12 +27,25 @@
 #   beside the case (`MALLOC_LOG_FILE`) and are told with a failure, since a
 #   case's stderr is part of its expectation.
 #
-# Both reach the program through `env`, the one way to give a child a variable
-# that the runtime's spawn has (it passes this process's environment on and
-# takes none of its own). Guard Malloc needs it for a second reason: a program
-# protected by System Integrity Protection, `/bin/sh` among them, is started
-# with every `DYLD_` variable dropped, and `env` is given the variable as an
-# argument and sets it itself for the program it starts.
+# **The fill is given at the spawn** (`fill`, `shell.Variable`, the runtime's
+# `hero_run_env` since feature 2424), never through an `env` word. Until defect
+# 3257 (2026-12-11) both reached the program through `env`, which this comment
+# called the one way to give a child a variable, the runtime's spawn then
+# passing this process's environment on and taking none of its own. On the
+# Windows box `env` is Git's, an MSYS2 program that waits on the program and
+# exits with its own translation of the program's status, so the sanitised
+# legs' judges read a status that was not the program's: measured that day
+# with PowerShell, abort's 0xC0000409 read 127 through it, as did a corrupted
+# heap's 0xC0000374, an access violation 2816, an illegal instruction 1024,
+# and a breakpoint's 0x80000003 read 3, an exit 3's.
+#
+# Guard Malloc keeps `env` (`guarded`), being Darwin's alone, where
+# `/usr/bin/env` replaces itself with the program, so the status is the
+# program's own: measured the same day on this Mac, a program that faults
+# ends killed by SIGSEGV under `env` as without it. And it has a reason of
+# its own: a program protected by System Integrity Protection, `/bin/sh` among
+# them, is started with every `DYLD_` variable dropped, and `env` is given the
+# variable as an argument and sets it itself for the program it starts.
 #
 # **Where each runs** is a premise about the world, written so it fails
 # loudly: Guard Malloc is Darwin's alone, asked of the file Darwin ships it as,
@@ -44,11 +57,12 @@
 use shell
 use strings
 
-# What every sanitised run of a case is handed: everything ASan frees is
-# overwritten with 85 (`U`) at its whole length, the length being the largest
-# the option takes in a 32-bit word, so no block is left half as it was.
+# What every sanitised run of a case is handed, as `ASAN_OPTIONS`: everything
+# ASan frees is overwritten with 85 (`U`) at its whole length, the length
+# being the largest the option takes in a 32-bit word, so no block is left
+# half as it was.
 constant FILL: str
-    "ASAN_OPTIONS=max_free_fill_size=2147483647:free_fill_byte=85"
+    "max_free_fill_size=2147483647:free_fill_byte=85"
 
 # Where Darwin keeps Guard Malloc, and a file every Darwin has, which is how
 # this module asks whether it is on one.
@@ -58,14 +72,11 @@ constant GUARD_MALLOC: str
 constant DARWIN: str
     "/System/Library/CoreServices/SystemVersion.plist"
 
-# `words` run with the fill handed to the program they start.
-function filled(words: [str]) -> [str]
-    out: [str] @= ["env", FILL]
-
-    for word in words
-        out @ out.push(word)
-
-    return out
+# The variable a sanitised run is given at its spawn, `run_given`'s or
+# `run_in`'s, which reaches the program the run starts, `heroes run`'s
+# included, since a child takes its parent's environment.
+function fill() -> shell.Variable
+    return shell.Variable(name: "ASAN_OPTIONS", value: FILL)
 
 # Guard Malloc's library where this is Darwin; `not_darwin` elsewhere; and
 # `missing` on a Darwin without it, which the leg reports as its failure.
@@ -134,13 +145,21 @@ test "the fill turns a C library's read of freed bytes into a wrong answer, and 
     assert !strings.contains(s: alone.err, substr: "AddressSanitizer")
 
     # With the fill, the bytes C reads are 85 each.
-    words = filled([compiler, "run", dir + "/keeper.hero", "--sanitize", "-O0"])
-    seen = shell.run(scratch: scratch, program: words[0], words: words).must()
+    seen = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", dir + "/keeper.hero", "--sanitize", "-O0"],
+        given: [fill()]
+    ).must()
     assert seen.out == "680\n"
 
     # And the program that reads in time is right under the fill too.
-    fine = filled([compiler, "run", dir + "/in_time.hero", "--sanitize", "-O0"])
-    right = shell.run(scratch: scratch, program: fine[0], words: fine).must()
+    right = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", dir + "/in_time.hero", "--sanitize", "-O0"],
+        given: [fill()]
+    ).must()
     assert right.code == 0
     assert right.out == "412\n"
     assert right.err == ""

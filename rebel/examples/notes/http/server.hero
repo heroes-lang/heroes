@@ -16,13 +16,19 @@
 # by the set (`poll.add_signals`), a value sent to the server's control
 # mailbox or its close, or the API's `stop_server`, which sets the state's
 # `stopping`. The program's own stop is not asked, so every other wait of the
-# process, a handler's outbound call among them, goes on in the grace. Where
-# the system counts no SIGTERM (Windows), the caller makes the signal the
+# process goes on: a handler waiting on an outbound call when the stop comes
+# (a comment's check, `moderation/moderation`) is answered by it and its
+# answer reaches the client, and a second server of the program (the
+# operator's listener, `ops/listener`) answers on after this one has stopped.
+# Where the system counts no SIGTERM (Windows), the caller makes the signal the
 # process's stop (`os.catch_stop`) and the wait failing `stopped` ends the
-# loop. Either way the same shutdown follows: no connection accepted after,
-# the workers' stop mailbox closed so each closes the connection it waits on,
-# what the workers had asked answered `stopping`, every worker waited for,
-# every WebSocket told 1001.
+# loop, every other wait failing with it. Either way the same shutdown follows,
+# within the settings' grace counted from the stop (`http/stopping`): the
+# operator's listener told the site stops, no connection accepted after, the
+# workers' stop mailbox closed so each closes the connection it waits on, the
+# requests they had read answered, every worker waited for, and every
+# WebSocket's closing handshake finished: its close, 1001, written and the
+# client's awaited, the sockets that never answer let go at the grace's end.
 
 use <rebel>/errors
 use <rebel>/http
@@ -36,7 +42,9 @@ use <rebel>/websocket
 
 use app/state
 use http/pipeline
+use http/stopping
 use http/workers
+use ops/listener
 use ops/ops
 use realtime/realtime
 
@@ -66,6 +74,13 @@ record Served
     requests: i64
     # The WebSockets told 1001 at the stop.
     sockets_told: i64
+    # Those whose client's close came back within the grace.
+    sockets_answered: i64
+    # Those let go without it.
+    sockets_cut: i64
+    # The requests the workers had read when the stop came, answered in the
+    # grace.
+    in_grace: i64
     # The idle HTTP connections closed at the stop.
     idle_closed: i64
     # What asked the stop: `signal`, `api`, or the reason sent to the
@@ -79,10 +94,12 @@ record Served
 # - `l`: the listener; its owner closes it after.
 # - `control`: this server's control mailbox: a reason sent to it, or its
 #   close, stops this server and no other wait of the process.
+# - `phases`: where the operator's listener hears this server's phase:
+#   serving, stopping, stopped; nobody need receive them.
 #
 # Fails `failed` where the system's wait fails, and as `poll.make` and
 # `pipeline.bind` fail; every worker started is waited for first.
-function run(@app: state.App, l: net.Listener, control: (mailbox str)) -> Served?
+function run(@app: state.App, l: net.Listener, control: (mailbox str), phases: (mailbox listener.Phase)) -> Served?
     pipeline.bind(@app)?
     set @= poll.make(MOST_ENTRIES)?
     asks: (mailbox workers.Ask) = mailbox()
@@ -97,7 +114,11 @@ function run(@app: state.App, l: net.Listener, control: (mailbox str)) -> Served
             .err _ => break
             .ok t  => pool @ pool.push(t)
 
+    errors.ignore(phases.send(.serving))
     outcome = looped(@app, set: set, l: l, conns: conns, asks: asks, control: control)
+    errors.ignore(phases.send(.stopping))
+    since = time.mark().default(time.Mark(nanoseconds: 0))
+    grace = app.settings.grace
     idle @= 0
 
     # The workers are woken and their asks answered before they are waited
@@ -105,22 +126,38 @@ function run(@app: state.App, l: net.Listener, control: (mailbox str)) -> Served
     stop.close()
     conns.close()
     asks.close()
-    drained(asks)
+    in_grace = stopping.drained(@app, asks: asks, since: since, grace: grace)
 
     for t in pool
         idle @ idle + t.wait().idle_closed
 
-    told = realtime.going_away(@app.hub)
-    ops.gauge(@app.registry, name: ops.SOCKETS, value: 0)
+    drop_keys(set, keys_gone: app.gone)
+    app.gone @ []
+    farewell = stopping.parted(@app, set: set, since: since, grace: grace)
     poll.close(@set)?
+    errors.ignore(phases.send(.stopped))
     by = outcome?.by
     _ = log.info(
         app.logger,
         msg: "server stopped",
-        fields: [log.text(key: "by", value: by), log.integer("requests", value: app.answered), log.integer("websockets_told", value: told)]
+        fields: [
+            log.text(key: "by", value: by)
+            log.integer("requests", value: app.answered)
+            log.integer("websockets_told", value: farewell.told)
+            log.integer("websockets_answered", value: farewell.answered)
+        ]
     ).is_err()
     return ok(
-        Served(connections: outcome?.connections, requests: app.answered, sockets_told: told, idle_closed: idle, by: by)
+        Served(
+            connections: outcome?.connections,
+            requests: app.answered,
+            sockets_told: farewell.told,
+            sockets_answered: farewell.answered,
+            sockets_cut: farewell.cut,
+            in_grace: in_grace,
+            idle_closed: idle,
+            by: by
+        )
     )
 
 # What the loop did until the stop.
@@ -238,21 +275,6 @@ function answered(@app: state.App, set: poll.Set, ask: workers.Ask)
         .adopt a =>
             reader @= a.reader
             adopted(@app, set: set, @reader, r: a.r, user_id: a.user_id, user: a.user)
-
-# What the workers had asked when the stop came, answered: each request
-# `stopping`, each connection handed over closed.
-#
-# - `asks`: the workers' asks, closed.
-function drained(asks: (mailbox workers.Ask))
-    while true
-        match asks.receive(within_ms: 0)
-            .err _ => break
-            .ok ask =>
-                match ask
-                    .request q => workers.answer(q.back, reply: .stopping)
-                    .adopt a =>
-                        reader @= a.reader
-                        errors.ignore(io.close(@reader.stream))
 
 # Takes each of `keys_gone` out of `set`; one already out is no failure.
 #
