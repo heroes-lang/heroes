@@ -35,6 +35,7 @@ private let answerOk: Int64 = 0
 private let answerInvalid: Int64 = 1
 private let answerNotFound: Int64 = 6
 private let answerOther: Int64 = 8
+private let answerBehind: Int64 = 9
 
 // The keys held, `hero_ui.h`'s numbers.
 private let heldPrimary: Int64 = 1
@@ -109,6 +110,18 @@ private func text(_ bytes: UnsafePointer<UInt8>?, _ count: Int64) -> String {
         return ""
     }
     return String(decoding: UnsafeBufferPointer(start: bytes, count: Int(count)), as: UTF8.self)
+}
+
+// The application the system holds in front where it is another program
+// than this one, the login window of a locked or sleeping session among
+// them; nil where this program is in front or the system names none. Asked
+// of the process, never of a name (defect 3289).
+@MainActor
+private func otherInFront() -> NSRunningApplication? {
+    guard let front = NSWorkspace.shared.frontmostApplication else {
+        return nil
+    }
+    return front.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front
 }
 
 // Makes `window` the key window of the active application, running the
@@ -194,14 +207,16 @@ public func hero_ui_appkit_press_key(_ window: UnsafeMutableRawPointer?, _ typed
         if !madeKey(shown) {
             if !shown.isVisible {
                 said = "the window is hidden, and the system gives keys to a window it shows alone"
-            } else if let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != ProcessInfo.processInfo.processIdentifier {
-                // Another program in front is named, as `set_state`'s
-                // refusal names it (defect 3289); with this one in front
-                // the refusal is the window's own.
-                said = "the system kept \(front.localizedName ?? "another application") in front and would not make this window the key window"
-            } else {
-                said = "the system would not make this window the key window"
+                return answerOther
             }
+            // Another program in front is a kind of its own, as
+            // `set_state`'s (defect 3289); with this one in front, or none
+            // the system names, the refusal is the window's own.
+            if let front = otherInFront() {
+                said = "the system kept \(front.localizedName ?? "another application") in front and would not make this window the key window"
+                return answerBehind
+            }
+            said = "the system would not make this window the key window"
             return answerOther
         }
         // What the system has ready runs first, so a responder AppKit gives
@@ -651,13 +666,13 @@ public func hero_ui_appkit_center(_ window: UnsafeMutableRawPointer?, _ over: Un
 }
 
 // Brings `window` to `state`, waiting for the system to make it; `person`
-// as `set_position`'s. A refusal names the application the system kept in
-// front where that is another program than this one, the login window of a
-// locked or sleeping session among them, as `hero_ui_appkit_press_key`'s
-// does (defect 3289): a caller can then tell a session that shows nothing
-// from a window that did not reach its state in front of the person. With
-// this program in front, or none the system names, the refusal says only
-// that the state was not reached.
+// as `set_position`'s. A state not reached while another program held the
+// front, the login window of a locked or sleeping session among them, is
+// `answerBehind`, naming the program, as `hero_ui_appkit_press_key`'s
+// refusal is (defect 3289): a caller can then tell a session that shows
+// nothing from a window that did not reach its state in front of the
+// person. With this program in front, or none the system names, it is
+// `answerOther`, saying only that the state was not reached.
 @c
 public func hero_ui_appkit_set_state(_ window: UnsafeMutableRawPointer?, _ state: Int64, _ person: Int64) -> Int64 {
     guard let window = window else {
@@ -675,11 +690,11 @@ public func hero_ui_appkit_set_state(_ window: UnsafeMutableRawPointer?, _ state
         }
         if !reached {
             let notReached = "did not bring the window to the state asked within \(Int(stateWait)) seconds"
-            if let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            if let front = otherInFront() {
                 said = "the system kept \(front.localizedName ?? "another application") in front and \(notReached)"
-            } else {
-                said = "the system \(notReached)"
+                return answerBehind
             }
+            said = "the system \(notReached)"
             return answerOther
         }
         return answerOk
