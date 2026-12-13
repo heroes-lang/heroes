@@ -1,0 +1,2 @@
+the handler raises its own signal
+!panic: stack exhausted: signal handlers nested one inside another until the thread's own stack had

@@ -1038,6 +1038,24 @@ static int hero_null_access(void *ctx) {
  * with no runtime, the next one told by ours. What it leaves: the handler
  * before us is rewritten from a handler, and another thread reading it at that
  * moment may read it half written. */
+/* WHAT THE FAULT HANDLER HOLDS WHILE IT RUNS: every signal but a fault's
+ * (defect 3293), the set `parts/sigguard.c`'s `hero_signal_hold_all` holds.
+ * It held nothing until then, so an alarm whose handler C installed with
+ * `SA_NODEFER` was taken inside it before its first line: on Linux arm64 the
+ * SIGSEGV the kernel sends where it cannot write a signal's frame
+ * (`si_code` SI_KERNEL) was taken on the alternate stack, the alarms nested
+ * there inside its wrapper, and the alternate stack ran out before the
+ * handler began, the process ending by that SIGSEGV with nothing said (gdb,
+ * 12 runs of 12). A fault inside it is still taken there, as before. */
+static void hero_stack_held(sigset_t *set) {
+    sigfillset(set);
+    sigdelset(set, SIGSEGV);
+    sigdelset(set, SIGBUS);
+    sigdelset(set, SIGILL);
+    sigdelset(set, SIGFPE);
+    sigdelset(set, SIGTRAP);
+}
+
 static void hero_stack_retake(int signum, struct sigaction *prev) {
     struct sigaction now;
     if (sigaction(signum, NULL, &now) != 0) return;
@@ -1047,9 +1065,26 @@ static void hero_stack_retake(int signum, struct sigaction *prev) {
     memset(&ours, 0, sizeof ours);
     ours.sa_sigaction = hero_stack_handler;
     ours.sa_flags = SA_SIGINFO | SA_ONSTACK;
-    sigemptyset(&ours.sa_mask);
+    hero_stack_held(&ours.sa_mask);
     if (sigaction(signum, &ours, NULL) != 0) return;
     *prev = now;
+}
+
+/* The mask the handler before us would have run under, had the kernel called
+ * it: the one the fault interrupted, its own `sa_mask`, and the fault's
+ * signal unless it asked `SA_NODEFER`. Ours holds more (`hero_stack_held`),
+ * which is ours to hold and not that handler's: a handler that ends by a jump
+ * keeps the mask it runs under. */
+static void hero_stack_prior_mask(int signum, const struct sigaction *prev, void *ctx, sigset_t *out) {
+    if (ctx != NULL) {
+        *out = ((ucontext_t *)ctx)->uc_sigmask;
+    } else {
+        pthread_sigmask(SIG_SETMASK, NULL, out);
+    }
+    for (int s = 1; s < NSIG; s += 1) {
+        if (sigismember(&prev->sa_mask, s) == 1) sigaddset(out, s);
+    }
+    if ((prev->sa_flags & SA_NODEFER) == 0) sigaddset(out, signum);
 }
 
 /* The handler that was there before us, called with what the kernel gave us:
@@ -1060,17 +1095,20 @@ static void hero_stack_retake(int signum, struct sigaction *prev) {
  * (`hero_stack_retake` above). */
 static int hero_stack_call_prior(int signum, siginfo_t *si, void *ctx) {
     struct sigaction *prev = signum == SIGBUS ? &hero_stack_prev_bus : &hero_stack_prev_segv;
-    if ((prev->sa_flags & SA_SIGINFO) != 0 && prev->sa_sigaction != NULL) {
+    bool info = (prev->sa_flags & SA_SIGINFO) != 0 && prev->sa_sigaction != NULL;
+    bool plain = !info && prev->sa_handler != SIG_DFL && prev->sa_handler != SIG_IGN && prev->sa_handler != NULL;
+    if (!info && !plain) return 0;
+    sigset_t its, ours;
+    hero_stack_prior_mask(signum, prev, ctx, &its);
+    pthread_sigmask(SIG_SETMASK, &its, &ours);
+    if (info) {
         prev->sa_sigaction(signum, si, ctx);
-        hero_stack_retake(signum, prev);
-        return 1;
-    }
-    if (prev->sa_handler != SIG_DFL && prev->sa_handler != SIG_IGN && prev->sa_handler != NULL) {
+    } else {
         prev->sa_handler(signum);
-        hero_stack_retake(signum, prev);
-        return 1;
     }
-    return 0;
+    pthread_sigmask(SIG_SETMASK, &ours, NULL);
+    hero_stack_retake(signum, prev);
+    return 1;
 }
 
 /* WHETHER A FAULT AT A LOW ADDRESS WAS ANOTHER'S TO RECOVER (defect 2558,
@@ -1874,7 +1912,7 @@ static void hero_stack_guard_install(void) {
     memset(&sa, 0, sizeof sa);
     sa.sa_sigaction = hero_stack_handler;
     sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
-    sigemptyset(&sa.sa_mask);
+    hero_stack_held(&sa.sa_mask);
     if (sigaction(SIGSEGV, &sa, &hero_stack_prev_segv) != 0) return;
     if (sigaction(SIGBUS, &sa, &hero_stack_prev_bus) != 0) return;
 }

@@ -1,0 +1,20 @@
+# fixedbugs, defect 3293, 2026-12-13, lane r-3293: a handler installed with
+# `SA_NODEFER` and slower than its signal is entered again before it
+# returns, one level a signal, until the stack ends; the process then died
+# with nothing said, since no stack was left to tell it on: by SIGSEGV in
+# Linux arm64, 12 runs of 12 of the defect's own reproducer, and by SIGILL
+# on this Mac, 6 runs of 6 of this case at -O0 and -O2, where
+# AddressSanitizer read `stack-overflow`. The handler here makes that nest
+# itself, raising its own signal from inside itself without bound, so every
+# host reaches the end. The runtime now refuses to enter a handler nested
+# inside others that have not returned once less is left of the stack than
+# it keeps for one (`runtime/parts/signest.c`), and says so while it still
+# can.
+# MUST STOP, before the thread's own stack ends, in words naming the nest
+# and the stack.
+extern "fixedbugs-3293-a-handler-raising-its-own-signal-without-bound-stops-told-before-the-threads-stack-ends.h"
+    function nb_run() -> i64
+
+function main()
+    print("the handler raises its own signal")
+    print("the nest returned ", nb_run())

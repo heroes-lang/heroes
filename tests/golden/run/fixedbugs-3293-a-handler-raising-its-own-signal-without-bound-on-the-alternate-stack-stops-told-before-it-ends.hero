@@ -1,0 +1,19 @@
+# fixedbugs, defect 3293, 2026-12-13, lane r-3293: the nest of
+# `fixedbugs-3293-a-handler-raising-its-own-signal-without-bound-stops-
+# told-before-the-threads-stack-ends`, on an alternate signal stack of the
+# program's own, 256 KiB, set before it: the handler is installed with
+# `SA_ONSTACK` beside `SA_NODEFER`, so every level of the nest runs there.
+# A stack in the program's own memory has no guard page below it, so the
+# nest ran past its end over the globals beneath: on this Mac it hung until
+# `timeout` ended it at 30 seconds, 6 runs of 6 at -O0 and -O2, nothing said,
+# and AddressSanitizer read `global-buffer-overflow`. The runtime now refuses
+# the level that would leave less of that stack than it keeps for a handler,
+# and says so naming the alternate stack.
+# MUST STOP, before the alternate stack ends, in words naming the nest and
+# the stack.
+extern "fixedbugs-3293-a-handler-raising-its-own-signal-without-bound-on-the-alternate-stack-stops-told-before-it-ends.h"
+    function na_run() -> i64
+
+function main()
+    print("the handler raises its own signal on the alternate stack")
+    print("the nest returned ", na_run())

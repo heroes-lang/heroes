@@ -1821,6 +1821,25 @@ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *l
     return false;
 }
 
+/* This thread's decision stack, where it holds `at`, its range (defect 3293).
+ * A signal's handler that interrupts a decision, or that C's `siglongjmp`
+ * takes as it gives the mask back, runs there (`hero_cb_decide_size` says why
+ * it is as large as the thread's own), so a nest of `SA_NODEFER` handlers grows
+ * on it as on any stack, and the floor that stops one (`parts/signest.c`) asks
+ * its extent here: the registry above holds only the stacks callbacks run on.
+ * Measured in Linux arm64 before this function, the floor in place: 5 runs of
+ * 40 of the defect's own reproducer at -O2 and 5 of 40 at -O0 still died by
+ * SIGSEGV, every one with its stack pointer inside this stack's mapping and
+ * outside every range the floor asked. */
+__attribute__((unused)) static bool hero_cb_decide_bounds(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    uintptr_t top = hero_cb_thread.decide_top;
+    uintptr_t size = (uintptr_t)hero_cb_thread.decide_size;
+    if (top == 0 || size == 0 || size > top || at >= top || at < top - size) return false;
+    *lo = top - size;
+    *hi = top;
+    return true;
+}
+
 /* THE RANGE OF C'S STACK A WALK MAY READ: the range `makecontext` was handed
  * holding `at` that may hold a coroutine's frames now (a coroutine's, a carved
  * one's), else the thread's own stack where it holds `at`, else none. Every
