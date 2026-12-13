@@ -1,8 +1,8 @@
 # THE LATENCY CEILING'S INSTRUMENT (M-latency-ceiling, 2026-10-30), a third
 # root of the harness beside `issues.hero` and `thesis.hero`:
 #
-#     heroes run tests/harness/latency.hero -- time <compiler> [--runs N] [--clock check|seed|build|all]
-#     heroes run tests/harness/latency.hero -- compare <before> <after> [--runs N] [--clock check|build|all]
+#     heroes run tests/harness/latency.hero -- time <compiler> [--runs N] [--clock check|seed|build|corpus|all]
+#     heroes run tests/harness/latency.hero -- compare <before> <after> [--runs N] [--clock check|build|corpus|all]
 #     heroes run tests/harness/latency.hero -- record <compiler> [--runs N] [--note <text>]
 #
 # from the repository's root, with the machine still and nothing else
@@ -27,6 +27,17 @@
 #   admits, two compilers in one sitting; two rows of the ledger taken on
 #   two days are not one. The seed clock has no
 #   compiler under it and is refused here, and `all` is `check` and `build`.
+# - `--clock corpus` (task 3007, 2026-12-13) times `heroes check` over the
+#   programs of `examples/` with a `main.hero` that the compiler, or under
+#   `compare` both compilers, accept, asked of each before the clock runs, a
+#   program one refuses left out and named (`latency_corpus.hero`); it prints
+#   each side's lines of Heroes read and its cost per line at its best. It is
+#   the clock two compilers neither of which reads the other's `compiler/`
+#   are compared on. `all` stays the three clocks under `time` and `check`
+#   and `build` under `compare`: `record` reads `all` as the ledger's three
+#   columns, in their order, and the `latency` suite holds the ledger's prose
+#   to every clock `all` names, so a fourth in `all` would be a clock with no
+#   cell and no prose.
 # - `record` runs the three clocks as `time` does and appends one row to
 #   the ledger, `docs/measurements/061-the-latency-ledger.md`
 #   (`latency_ledger.hero`), then prints the constants
@@ -40,6 +51,7 @@
 # time installed, never inferred.
 
 use latency_clock
+use latency_corpus
 use latency_ledger
 use latency_runs
 use shell
@@ -49,7 +61,7 @@ constant DEFAULT_RUNS: i64
     7
 
 constant USAGE: str
-    "usage: heroes run tests/harness/latency.hero -- time <compiler> [--runs N] [--clock check|seed|build|all]\n       heroes run tests/harness/latency.hero -- compare <before> <after> [--runs N] [--clock check|build|all]\n       heroes run tests/harness/latency.hero -- record <compiler> [--runs N] [--note <text>]"
+    "usage: heroes run tests/harness/latency.hero -- time <compiler> [--runs N] [--clock check|seed|build|corpus|all]\n       heroes run tests/harness/latency.hero -- compare <before> <after> [--runs N] [--clock check|build|corpus|all]\n       heroes run tests/harness/latency.hero -- record <compiler> [--runs N] [--note <text>]"
 
 record Asked
     word: str
@@ -121,14 +133,14 @@ function parsed(given: [str]) -> Asked
             word + " takes " + wanted.to_str() + " compiler" + plural(wanted) + ", given " + names.len().to_str()
         )
 
-    if clock != "all" && clock != "check" && clock != "seed" && clock != "build"
-        return refused("no clock `" + clock + "`: check, seed, build or all")
+    if clock != "all" && clock != "check" && clock != "seed" && clock != "build" && clock != "corpus"
+        return refused("no clock `" + clock + "`: check, seed, build, corpus or all")
 
     if word == "compare" && clock == "seed"
-        return refused("compare has no compiler under the seed clock: check, build or all")
+        return refused("compare has no compiler under the seed clock: check, build, corpus or all")
 
     if word == "record" && clock != "all"
-        return refused("record takes every clock, since a row has a cell for each")
+        return refused("record takes the three clocks a row has a cell for, check, seed and build, and no --clock")
     return Asked(word: word, names: names, runs: runs, clock: clock, note: note, wrong: "")
 
 # The program's arguments, each as text. An argument that is not UTF-8 is a
@@ -199,10 +211,37 @@ function rows_why(got: [latency_ledger.Row]?) -> str
         .ok _  => ""
         .err e => e.msg
 
+# The corpus of this sitting, asked of `compilers` and told, where the clock
+# is `corpus`; none asked, and nothing told, for every other clock.
+function corpus_for(scratch: str, asked: Asked, compilers: [str]) -> latency_corpus.Corpus?
+    if asked.clock != "corpus"
+        return ok(latency_corpus.Corpus(programs: [], left_out: [], asked: 0, lines: 0))
+    corpus = latency_corpus.asked_of(scratch: scratch, compilers: compilers)?
+
+    for line in latency_corpus.told(corpus: corpus, compilers: compilers)
+        print(line)
+
+    return ok(corpus)
+
+function corpus_why(got: latency_corpus.Corpus?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
 # `time`: the clocks named, each run N times and judged.
 function timing(scratch: str, asked: Asked) -> i64
     print(rule_line(asked: asked, scratch: scratch))
-    clocks = latency_runs.clocks_named(name: asked.clock, compiler: asked.names[0], scratch: scratch)
+    corpus = corpus_for(scratch: scratch, asked: asked, compilers: [asked.names[0]])
+
+    if corpus.is_err()
+        print("latency: " + corpus_why(corpus))
+        return 2
+    clocks = latency_runs.clocks_named(
+        name: asked.clock,
+        compiler: asked.names[0],
+        scratch: scratch,
+        programs: corpus.must().programs
+    )
 
     if clocks.is_err()
         print("latency: " + clocks_why(clocks))
@@ -215,6 +254,9 @@ function timing(scratch: str, asked: Asked) -> i64
         if got.is_err()
             print("latency: " + judged_why(got))
             return 2
+
+        if clock.name == "corpus"
+            print(latency_corpus.cost_line(side: "", corpus: corpus.must(), j: got.must()))
 
         if !latency_clock.has_best(got.must())
             every @ false
@@ -231,6 +273,12 @@ function comparing(scratch: str, asked: Asked) -> i64
     print(
         "latency: " + asked.runs.to_str() + " pairs per clock, before and after alternated, the first pair discarded, a run waiting more than " + latency_clock.seconds_text(latency_clock.WAITING_ALLOWANCE_MS) + " s above its own work discarded; load " + latency_runs.load_now(scratch) + " before"
     )
+    corpus = corpus_for(scratch: scratch, asked: asked, compilers: asked.names)
+
+    if corpus.is_err()
+        print("latency: " + corpus_why(corpus))
+        return 2
+    programs = corpus.must().programs
     names: [str] @= [asked.clock]
 
     if asked.clock == "all"
@@ -239,8 +287,8 @@ function comparing(scratch: str, asked: Asked) -> i64
     unjudged: bool @= false
 
     for name in names
-        before = latency_runs.clocks_named(name: name, compiler: asked.names[0], scratch: scratch)
-        after = latency_runs.clocks_named(name: name, compiler: asked.names[1], scratch: scratch)
+        before = latency_runs.clocks_named(name: name, compiler: asked.names[0], scratch: scratch, programs: programs)
+        after = latency_runs.clocks_named(name: name, compiler: asked.names[1], scratch: scratch, programs: programs)
 
         if before.is_err() || after.is_err()
             print("latency: " + clocks_why(before) + clocks_why(after))
@@ -258,6 +306,10 @@ function comparing(scratch: str, asked: Asked) -> i64
         pair = got.must()
         print("  " + name + " before: " + latency_clock.summary(pair.before))
         print("  " + name + " after: " + latency_clock.summary(pair.after))
+
+        if name == "corpus"
+            print(latency_corpus.cost_line(side: " before", corpus: corpus.must(), j: pair.before))
+            print(latency_corpus.cost_line(side: " after", corpus: corpus.must(), j: pair.after))
         print("  " + name + ", the bests: " + latency_clock.compared(before: pair.before, after: pair.after).text)
         verdict = latency_clock.paired(before: pair.before.runs, after: pair.after.runs)
         print("  " + name + ", the pairs: " + verdict.text)
@@ -296,7 +348,8 @@ function recording(scratch: str, asked: Asked) -> i64
     print(
         "latency: recording " + compiler + ", " + asked.runs.to_str() + " runs per clock, the first discarded, a run waiting more than " + latency_clock.seconds_text(latency_clock.WAITING_ALLOWANCE_MS) + " s above its own work discarded; load " + load_before + " before"
     )
-    clocks = latency_runs.clocks_named(name: "all", compiler: compiler, scratch: scratch)
+    none: [str] = []
+    clocks = latency_runs.clocks_named(name: "all", compiler: compiler, scratch: scratch, programs: none)
 
     if clocks.is_err()
         print("latency: " + clocks_why(clocks))
@@ -379,8 +432,20 @@ test "the words are read as the usage says, and every other spelling is refused 
     assert parsed(["time", "./heroes", "--runs", "2"]).wrong == "--runs takes a whole number from 3 to 41, not `2`"
     assert parsed(["time", "./heroes", "--runs", "42"]).wrong == "--runs takes a whole number from 3 to 41, not `42`"
     assert parsed(["time", "./heroes", "--runs", "many"]).wrong == "--runs takes a whole number from 3 to 41, not `many`"
-    assert parsed(["time", "./heroes", "--clock", "seeds"]).wrong == "no clock `seeds`: check, seed, build or all"
+    assert parsed(["time", "./heroes", "--clock", "seeds"]).wrong == "no clock `seeds`: check, seed, build, corpus or all"
     assert parsed(["time", "./heroes", "--slow"]).wrong == "no flag `--slow`: --runs, --clock or --note"
-    assert parsed(["compare", "./a", "./b", "--clock", "seed"]).wrong == "compare has no compiler under the seed clock: check, build or all"
-    assert parsed(["record", "./heroes", "--clock", "check"]).wrong == "record takes every clock, since a row has a cell for each"
+    assert parsed(["compare", "./a", "./b", "--clock", "seed"]).wrong == "compare has no compiler under the seed clock: check, build, corpus or all"
+    assert parsed(["record", "./heroes", "--clock", "check"]).wrong == "record takes the three clocks a row has a cell for, check, seed and build, and no --clock"
     assert parsed(["record", "./heroes", "--note", "a | b"]).wrong == "a note holds no `|`, which is the table's own"
+
+test "the corpus clock is a word of time and compare, and record stays on the ledger's three"
+    timed = parsed(["time", "./heroes", "--clock", "corpus"])
+    assert timed.wrong == ""
+    assert timed.clock == "corpus"
+    paired = parsed(["compare", "./old", "./new", "--clock", "corpus", "--runs", "9"])
+    assert paired.wrong == ""
+    assert paired.clock == "corpus"
+    assert paired.names == ["./old", "./new"]
+    assert paired.runs == 9
+    assert parsed(["record", "./heroes", "--clock", "corpus"]).wrong == "record takes the three clocks a row has a cell for, check, seed and build, and no --clock"
+    assert parsed(["compare", "./old", "./new", "--clock", "corpora"]).wrong == "no clock `corpora`: check, seed, build, corpus or all"

@@ -109,7 +109,8 @@ function shape_why(got: [latency_ledger.Row]?) -> str
 # expiring in silence (`.claude/rules/module-shape.md`). The document is read
 # with its lines joined, since a command may wrap.
 function described(@r: report.Report, text: str)
-    clocks = latency_runs.clocks_named(name: "all", compiler: "heroes", scratch: "build/x")
+    none: [str] = []
+    clocks = latency_runs.clocks_named(name: "all", compiler: "heroes", scratch: "build/x", programs: none)
 
     if clocks.is_err()
         report.keep_failure(@r, label: "latency/clocks", detail: "  the instrument names no clocks")

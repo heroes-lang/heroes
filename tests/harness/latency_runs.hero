@@ -10,6 +10,13 @@
 # the machine for the ledger's other cells: the load, the tree, the
 # compiler's sources key, the toolchain and the day.
 #
+# **And a fourth since task 3007 (2026-12-13), `corpus`**: `heroes check`
+# over the programs of `examples/` a sitting asked every compiler under the
+# clock to accept (`latency_corpus.hero`), one pass under one `time -p`, so
+# `compare` can set two compilers against each other where neither reads the
+# other's `compiler/`. `record` stays on the three, a row of the ledger having
+# a cell for each of them and none for a fourth, and so does `all`.
+#
 # Every reading of the machine is a spawn that may not start, on a platform
 # without the tool: `unread` or `unknown` is then the cell, never a guess.
 
@@ -49,8 +56,28 @@ function build_clock(compiler: str, scratch: str) -> Clock
         words: [TIMER, "-p", compiler, "build", "compiler/main.hero", "-o", scratch + "/heroes-timed"]
     )
 
-# The clocks a name selects: one of the three, or `all`.
-function clocks_named(name: str, compiler: str, scratch: str) -> [Clock]?
+# The corpus clock's pass: one `/bin/sh`, handed the compiler as its `$0` and
+# the programs as its arguments, so no path is ever quoted into a script; it
+# checks each program in its order, stops at the first check that does not
+# exit 0 and exits as that check did, which `timed_once` tells as a clock that
+# failed. `time -p` reads the shell's usage with its children's, the checks',
+# folded in (read 2026-12-13 on this Mac: `user` and `sys` of such a pass are
+# its children's work).
+constant CORPUS_PASS: str
+    "c=$0; for p in \"$@\"; do \"$c\" check \"$p\" || exit $?; done"
+
+function corpus_clock(compiler: str, programs: [str]) -> Clock
+    words: [str] @= [TIMER, "-p", "/bin/sh", "-c", CORPUS_PASS, compiler]
+
+    for program in programs
+        words @ words.push(program)
+
+    return Clock(name: "corpus", words: words)
+
+# The clocks a name selects: one of the four, or `all`, which is the three a
+# row of the ledger holds. `programs` is the corpus a sitting asked, read by
+# the corpus clock alone, which refuses one that holds no program.
+function clocks_named(name: str, compiler: str, scratch: str, programs: [str]) -> [Clock]?
     if name == "check"
         return ok([check_clock(compiler)])
 
@@ -60,9 +87,14 @@ function clocks_named(name: str, compiler: str, scratch: str) -> [Clock]?
     if name == "build"
         return ok([build_clock(compiler: compiler, scratch: scratch)])
 
+    if name == "corpus"
+        if programs.len() == 0
+            return fail(code: "empty_corpus", msg: "the corpus clock was handed no program to check")
+        return ok([corpus_clock(compiler: compiler, programs: programs)])
+
     if name == "all"
         return ok([check_clock(compiler), seed_clock(scratch), build_clock(compiler: compiler, scratch: scratch)])
-    return fail(code: "no_such_clock", msg: "no clock named `" + name + "`: check, seed, build or all")
+    return fail(code: "no_such_clock", msg: "no clock named `" + name + "`: check, seed, build, corpus or all")
 
 # One run of a clock: the command under `time -p`, which must exit 0, and
 # the reading its stderr holds.
@@ -223,9 +255,51 @@ test "the three clocks run the commands the rule names, under time -p, from the 
     assert check_clock("./heroes").words == [TIMER, "-p", "./heroes", "check", "compiler/main.hero"]
     assert seed_clock("build/x").words == [TIMER, "-p", "clang", "-I", "runtime", "seed/heroes.c", "runtime/runtime.c", "-o", "build/x/heroes-from-seed-timed"]
     assert build_clock(compiler: "./heroes", scratch: "build/x").words == [TIMER, "-p", "./heroes", "build", "compiler/main.hero", "-o", "build/x/heroes-timed"]
-    assert clocks_named(name: "all", compiler: "./heroes", scratch: "build/x").must().len() == 3
-    assert clocks_named(name: "seed", compiler: "./heroes", scratch: "build/x").must()[0].name == "seed"
-    assert clocks_named(name: "seeds", compiler: "./heroes", scratch: "build/x").is_err()
+    none: [str] = []
+    assert clocks_named(name: "all", compiler: "./heroes", scratch: "build/x", programs: none).must().len() == 3
+    assert clocks_named(name: "seed", compiler: "./heroes", scratch: "build/x", programs: none).must()[0].name == "seed"
+    assert clocks_named(name: "seeds", compiler: "./heroes", scratch: "build/x", programs: none).is_err()
+
+test "the corpus clock checks the programs a sitting asked, in their order, in one pass, and all keeps its three"
+    programs = ["examples/a/main.hero", "examples/b c/main.hero"]
+    clock = corpus_clock(compiler: "./old heroes", programs: programs)
+    assert clock.name == "corpus"
+    assert clock.words == [TIMER, "-p", "/bin/sh", "-c", CORPUS_PASS, "./old heroes", "examples/a/main.hero", "examples/b c/main.hero"]
+    assert clocks_named(name: "corpus", compiler: "./old heroes", scratch: "build/x", programs: programs).must()[0].words == clock.words
+    none: [str] = []
+    told = clocks_named(name: "corpus", compiler: "./heroes", scratch: "build/x", programs: none)
+    assert told.is_err()
+    every: [str] @= []
+
+    for one in clocks_named(name: "all", compiler: "./heroes", scratch: "build/x", programs: programs).must()
+        every @ every.push(one.name)
+
+    assert every == ["check", "seed", "build"]
+
+test "the corpus pass checks each program with the compiler handed it, a path with a space whole, and stops at the first refusal"
+    # The pass's script run by the shell it names, with stand-ins for the
+    # compiler: `echo` says each check it was asked for, `false` refuses the
+    # first. The pass's `/bin/sh` is a POSIX fact, so a machine that runs no
+    # script steps aside, as the instrument's `time -p` does there.
+    if !shell.can_run_scripts()
+        print("SKIP latency_runs: this machine runs no /bin/sh script")
+        return
+
+    scratch = shell.own_scratch()
+    echoed = shell.run(
+        scratch: scratch,
+        program: "/bin/sh",
+        words: ["/bin/sh", "-c", CORPUS_PASS, "echo", "examples/a/main.hero", "examples/b  c/main.hero"]
+    ).must()
+    assert echoed.code == 0
+    assert echoed.out == "check examples/a/main.hero\ncheck examples/b  c/main.hero\n"
+    refused = shell.run(
+        scratch: scratch,
+        program: "/bin/sh",
+        words: ["/bin/sh", "-c", CORPUS_PASS, "false", "examples/a/main.hero", "examples/b/main.hero"]
+    ).must()
+    assert refused.code == 1
+    assert !shell.remove_tree(scratch).is_err()
 
 test "a load average is its first number, with or without the braces macOS writes"
     assert load_in("{ 1.81 1.73 1.93 }\n") == "1.81"
