@@ -68,3 +68,10 @@ comments among its nine.
 **Named for the deliverable**, the surface the promise names. The names
 refused, `M-frozen-surface` and `M-release-readiness`, are
 `docs/roadmap/names.md`'s.
+
+**2026-12-13: feature 3292 comes to this row**, by the author's answer *1a* on
+closing feature 2660 (M-homed-issues' page, the author's answers of that day).
+On Windows a program counts Ctrl-C alone: whether a console's close, a logoff,
+a shutdown and a service's stop are counted there as `.terminate` is on Darwin
+and Linux, or their absence is what `os` promises, is this row's ruling on
+what the library's surface promises on each platform.
