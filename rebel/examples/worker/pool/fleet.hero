@@ -70,7 +70,11 @@ function wait_all(@fleet: Fleet) -> [events.Report]
         match events.report_of(text)
             .ok r  => reports @ reports.push(r)
             .err e => reports @ reports.push(
-                events.Report(worker: f"worker-{i + 1}", attempts: [], problem: f"its report could not be read: {e.msg}")
+                events.Report(
+                    worker: f"worker-{i + 1}",
+                    attempts: [],
+                    problem: f"its report could not be read: {e.msg}"
+                )
             )
 
     fleet.threads @ []

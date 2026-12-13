@@ -20,7 +20,12 @@ function declaration() -> flags.Command
     flags.add(@asm, flags.positional(name: "SOURCE", help: "the assembly source, .s"))
     flags.add(
         @asm,
-        flags.option(long: "output", short: "o", value_name: "FILE", help: "the image written, SOURCE with .img by default")
+        flags.option(
+            long: "output",
+            short: "o",
+            value_name: "FILE",
+            help: "the image written, SOURCE with .img by default"
+        )
     )
     flags.add(
         @asm,
@@ -30,11 +35,18 @@ function declaration() -> flags.Command
     flags.add_command(c: @root, sub: asm)
     flags.add_command(
         c: @root,
-        sub: with_program(flags.command(name: "run", about: "Runs a program until it exits, stops or reaches its limit."))
+        sub: with_program(
+            flags.command(name: "run", about: "Runs a program until it exits, stops or reaches its limit.")
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_program(flags.command(name: "debug", about: "Runs a program under the debugger, its commands read from the standard input."))
+        sub: with_program(
+            flags.command(
+                name: "debug",
+                about: "Runs a program under the debugger, its commands read from the standard input."
+            )
+        )
     )
     flags.add_command(
         c: @root,
@@ -47,7 +59,10 @@ function declaration() -> flags.Command
     flags.add(@demo, flags.positional(name: "SAMPLES", help: "the folder holding the samples"))
     flags.add(
         @demo,
-        flags.with_default(flags.option(long: "work", short: "", value_name: "DIR", help: "the folder its images are written to"), "build/rv32-demo")
+        flags.with_default(
+            flags.option(long: "work", short: "", value_name: "DIR", help: "the folder its images are written to"),
+            "build/rv32-demo"
+        )
     )
     flags.add_command(c: @root, sub: demo)
     return root
@@ -62,11 +77,17 @@ function with_program(c: flags.Command) -> flags.Command
     )
     flags.add(
         @taken,
-        flags.with_default(flags.option(long: "limit", short: "", value_name: "N", help: "the most instructions run"), "100000000")
+        flags.with_default(
+            flags.option(long: "limit", short: "", value_name: "N", help: "the most instructions run"),
+            "100000000"
+        )
     )
     flags.add(
         @taken,
-        flags.with_default(flags.option(long: "memory", short: "m", value_name: "KIB", help: "the RAM's size in KiB, 4 to 65536"), "1024")
+        flags.with_default(
+            flags.option(long: "memory", short: "m", value_name: "KIB", help: "the RAM's size in KiB, 4 to 65536"),
+            "1024"
+        )
     )
     return taken
 
@@ -124,7 +145,12 @@ function read(arguments: [str]) -> Job?
     if verb == "asm"
         base = address(flags.value_of(sub, "base").default("0x80000000"))?
         return ok(
-            .assemble(source: flags.value_of(sub, "SOURCE")?, output: flags.value_of(sub, "output").default(""), base: base, raw: flags.is_on(sub, "raw"))
+            .assemble(
+                source: flags.value_of(sub, "SOURCE")?,
+                output: flags.value_of(sub, "output").default(""),
+                base: base,
+                raw: flags.is_on(sub, "raw")
+            )
         )
 
     if verb == "demo"

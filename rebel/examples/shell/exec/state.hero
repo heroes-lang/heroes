@@ -180,7 +180,15 @@ function new_shell(name: str, exe: str, input: io.Stream, out: io.Stream, err: i
         name: name,
         status: 0,
         last_pid: -1,
-        options: Options(errexit: false, xtrace: false, verbose: false, nounset: false, noglob: false, interactive: false, transcript: false),
+        options: Options(
+            errexit: false,
+            xtrace: false,
+            verbose: false,
+            nounset: false,
+            noglob: false,
+            interactive: false,
+            transcript: false
+        ),
         jobs: [],
         next_job: 1,
         history: [],

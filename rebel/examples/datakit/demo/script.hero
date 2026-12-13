@@ -44,8 +44,24 @@ function steps() -> [[str]]
     return [
         ["formats"]
         ["inspect", "sales.csv"]
-        ["query", "sales.csv", "--where", "units >= 5 && region == \"north\"", "--select", "date, city, units, price, units * price as total"]
-        ["query", "sales.csv", "--group", "region", "--agg", "count() as orders, sum(units) as units, sum(amount) as revenue, mean(amount) as mean", "--sort", "-revenue"]
+        [
+            "query"
+            "sales.csv"
+            "--where"
+            "units >= 5 && region == \"north\""
+            "--select"
+            "date, city, units, price, units * price as total"
+        ]
+        [
+            "query"
+            "sales.csv"
+            "--group"
+            "region"
+            "--agg"
+            "count() as orders, sum(units) as units, sum(amount) as revenue, mean(amount) as mean"
+            "--sort"
+            "-revenue"
+        ]
         ["query", "sales.csv", "--select", "product, price", "--where", "price < 1", "--to", "json"]
         ["stats", "sales.csv", "--columns", "city,units,price,amount", "--percentiles", "10,90"]
         ["convert", "sales.csv", "-o", "sales.msgpack"]
@@ -59,16 +75,46 @@ function steps() -> [[str]]
         ["convert", "sales.cbor", "--path", "$[?@.region == \"east\"]", "--to", "json"]
         ["query", "sales.xlsx", "--sort", "-amount", "--limit", "3", "--select", "date, city, amount"]
         ["convert", "people.json", "--path", "$.people[?@.age > 30]", "--to", "yaml"]
-        ["query", "people.json", "--path", "$.people[*]", "--select", "name, age, address, len(tags) as tags", "--to", "csv"]
+        [
+            "query"
+            "people.json"
+            "--path"
+            "$.people[*]"
+            "--select"
+            "name, age, address, len(tags) as tags"
+            "--to"
+            "csv"
+        ]
         ["convert", "config.toml", "--to", "json"]
         ["convert", "settings.ini", "--to", "toml"]
         ["convert", "app.properties", "--to", "yaml"]
         ["convert", "catalog.xml", "--to", "csv"]
         ["convert", "events.yaml", "--to", "xml"]
         ["convert", "sales.csv", "--path", "$[0:2]", "--to", "properties"]
-        ["sql", "sales.csv", "regions.csv", "--db", "sales.db", "--query", "SELECT r.manager, COUNT(*) AS orders, SUM(s.units) AS units FROM sales AS s JOIN regions AS r ON r.region = s.region GROUP BY r.manager ORDER BY units DESC"]
+        [
+            "sql"
+            "sales.csv"
+            "regions.csv"
+            "--db"
+            "sales.db"
+            "--query"
+            "SELECT r.manager, COUNT(*) AS orders, SUM(s.units) AS units FROM sales AS s JOIN regions AS r ON r.region = s.region GROUP BY r.manager ORDER BY units DESC"
+        ]
         ["view", "sales.csv", "--headless", "60x9", "--keys", "down,pgdn,right,right,s,s,q"]
-        ["report", "sales.csv", "-o", "report.pdf", "--title", "Sales by region", "--group", "region", "--agg", "count() as orders, sum(amount) as revenue, p50(amount) as median", "--rows", "10"]
+        [
+            "report"
+            "sales.csv"
+            "-o"
+            "report.pdf"
+            "--title"
+            "Sales by region"
+            "--group"
+            "region"
+            "--agg"
+            "count() as orders, sum(amount) as revenue, p50(amount) as median"
+            "--rows"
+            "10"
+        ]
         ["inspect", "report.pdf"]
         ["query", "sales.csv", "--where", "units >"]
         ["query", "sales.csv", "--where", "prise > 10"]

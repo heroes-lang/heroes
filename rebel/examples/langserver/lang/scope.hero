@@ -141,7 +141,12 @@ function tell_unknown(@c: Checker, span: syntax.Span, name: str, what: str, cand
         if near.len() == 1
             tell(
                 @c,
-                diagnostics.fixable(span, code: code, message: f"no {what} named `{name}`; did you mean `{near[0]}`?", replacement: near[0])
+                diagnostics.fixable(
+                    span,
+                    code: code,
+                    message: f"no {what} named `{name}`; did you mean `{near[0]}`?",
+                    replacement: near[0]
+                )
             )
             return
     tell(@c, diagnostics.error(span, code: code, message: f"no {what} named `{name}`"))
@@ -213,11 +218,29 @@ test "lookup: the innermost of two of one name, then a global, then nothing"
     nowhere = syntax.Span(start: 0, end: 0)
     outer = declare(
         @c,
-        s: symbols.Symbol(name: "x", kind: .local_symbol, span: nowhere, whole: nowhere, owner: "f", doc: "", visible: nowhere, type_of: .int_type)
+        s: symbols.Symbol(
+            name: "x",
+            kind: .local_symbol,
+            span: nowhere,
+            whole: nowhere,
+            owner: "f",
+            doc: "",
+            visible: nowhere,
+            type_of: .int_type
+        )
     )
     inner = declare(
         @c,
-        s: symbols.Symbol(name: "x", kind: .local_symbol, span: nowhere, whole: nowhere, owner: "f", doc: "", visible: nowhere, type_of: .str_type)
+        s: symbols.Symbol(
+            name: "x",
+            kind: .local_symbol,
+            span: nowhere,
+            whole: nowhere,
+            owner: "f",
+            doc: "",
+            visible: nowhere,
+            type_of: .str_type
+        )
     )
     assert lookup(c, name: "x").must() == inner
     close_scope(@c, depth: 1)

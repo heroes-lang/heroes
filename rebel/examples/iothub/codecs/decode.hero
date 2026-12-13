@@ -33,7 +33,16 @@ function decode(schema: protobuf.Schema lent, d: registry.Device lent, payload: 
         .nmea     => nmea.decode(d, payload: payload)?
 
     return ok(
-        reading.Reading(device: d.name, id: uuid.format(d.id), source: registry.protocol_name(d.protocol), encoding: registry.encoding_name(d.encoding), taken: got.taken.default(received), received: received, values: got.values, size: payload.len())
+        reading.Reading(
+            device: d.name,
+            id: uuid.format(d.id),
+            source: registry.protocol_name(d.protocol),
+            encoding: registry.encoding_name(d.encoding),
+            taken: got.taken.default(received),
+            received: received,
+            values: got.values,
+            size: payload.len()
+        )
     )
 
 test "decode: an NMEA line whose sentence carries no time takes the moment it came"

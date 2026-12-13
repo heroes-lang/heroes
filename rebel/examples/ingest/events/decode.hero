@@ -169,7 +169,9 @@ function checked(e: event.Event) -> event.Event?
 
 test "event_of: a JSON event named by its header, its time in RFC 3339"
     plain = kafka.message(
-        bytes.from_text("{\"id\":\"o-1\",\"type\":\"order.placed\",\"at\":\"2026-03-14T09:00:12Z\",\"user\":\"u-3\",\"value\":1250}")
+        bytes.from_text(
+            "{\"id\":\"o-1\",\"type\":\"order.placed\",\"at\":\"2026-03-14T09:00:12Z\",\"user\":\"u-3\",\"value\":1250}"
+        )
     )
     m = kafka.with_header(plain, key: "content-type", value: bytes.from_text("application/json"))
     e = event_of(m).must()
@@ -178,7 +180,12 @@ test "event_of: a JSON event named by its header, its time in RFC 3339"
 test "event_of: a MessagePack event known by its first byte, its time a timestamp extension"
     at = time.from_unix_milliseconds(1_773_478_812_000).must()
     payload: msgpack.Value = .pairs(
-        entries: [msgpack.Entry(key: .text(v: "id"), value: .text(v: "c-1")), msgpack.Entry(key: .text(v: "type"), value: .text(v: "page.viewed")), msgpack.Entry(key: .text(v: "at"), value: msgpack.from_instant(at)), msgpack.Entry(key: .text(v: "value"), value: msgpack.from_int(35))]
+        entries: [
+            msgpack.Entry(key: .text(v: "id"), value: .text(v: "c-1"))
+            msgpack.Entry(key: .text(v: "type"), value: .text(v: "page.viewed"))
+            msgpack.Entry(key: .text(v: "at"), value: msgpack.from_instant(at))
+            msgpack.Entry(key: .text(v: "value"), value: msgpack.from_int(35))
+        ]
     )
     e = event_of(kafka.message(msgpack.encode(payload).must())).must()
     assert e.format == "msgpack" && e.at_ms == 1_773_478_812_000 && e.value == 35.0 && e.user == ""

@@ -172,11 +172,26 @@ function refusal(m: dns.Message, key_name: str, error: i64, at: time.Instant) ->
 # Fails as `dns.labels_of` fails on a name.
 function with_signature(m: dns.Message, signature: Signature) -> dns.Message?
     data = bytes.concat(
-        [wire_name(signature.algorithm)?, u48(signature.time_signed), u16(signature.fudge), u16(signature.mac.len()), signature.mac, u16(signature.original_id), u16(signature.error), u16(signature.other.len()), signature.other]
+        [
+            wire_name(signature.algorithm)?
+            u48(signature.time_signed)
+            u16(signature.fudge)
+            u16(signature.mac.len())
+            signature.mac
+            u16(signature.original_id)
+            u16(signature.error)
+            u16(signature.other.len())
+            signature.other
+        ]
     )
     out @= m
     out.additionals @ out.additionals.push(
-        dns.Record(name: signature.key_name, class_code: dns.CLASS_ANY, ttl: 0, data: .unknown(type_code: TYPE_TSIG, data: data))
+        dns.Record(
+            name: signature.key_name,
+            class_code: dns.CLASS_ANY,
+            ttl: 0,
+            data: .unknown(type_code: TYPE_TSIG, data: data)
+        )
     )
     return ok(out)
 
@@ -267,7 +282,19 @@ function key_named(known: [Key], name: str) -> Key?
 # Fails as `wire_name` fails.
 function variables_of(key_name: str, time_signed: i64, error: i64, other: [u8]) -> [u8]?
     return ok(
-        bytes.concat([wire_name(key_name)?, u16(dns.CLASS_ANY), bytes.encode_u32_be(0), wire_name(ALGORITHM)?, u48(time_signed), u16(FUDGE_SECONDS), u16(error), u16(other.len()), other])
+        bytes.concat(
+            [
+                wire_name(key_name)?
+                u16(dns.CLASS_ANY)
+                bytes.encode_u32_be(0)
+                wire_name(ALGORITHM)?
+                u48(time_signed)
+                u16(FUDGE_SECONDS)
+                u16(error)
+                u16(other.len())
+                other
+            ]
+        )
     )
 
 # The MAC of a request as an answer's MAC covers it first: its length in
@@ -340,7 +367,16 @@ function parsed(key_name: str, data: [u8]) -> Signature?
     if after_mac + 6 + other_size != data.len()
         return fail(code: INVALID, msg: "a TSIG record whose other data is not its last bytes")
     return ok(
-        Signature(key_name: strings.to_lower_ascii(key_name), algorithm: labels.join(".") + ".", time_signed: signed, fudge: fudge, mac: data.slice(from: at + 10, to: after_mac), original_id: number(data, at: after_mac, width: 2), error: number(data, at: after_mac + 2, width: 2), other: data.slice(from: after_mac + 6, to: after_mac + 6 + other_size))
+        Signature(
+            key_name: strings.to_lower_ascii(key_name),
+            algorithm: labels.join(".") + ".",
+            time_signed: signed,
+            fudge: fudge,
+            mac: data.slice(from: at + 10, to: after_mac),
+            original_id: number(data, at: after_mac, width: 2),
+            error: number(data, at: after_mac + 2, width: 2),
+            other: data.slice(from: after_mac + 6, to: after_mac + 6 + other_size)
+        )
     )
 
 # The big-endian number of `width` bytes of `data` from `at`.

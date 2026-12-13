@@ -151,7 +151,14 @@ function token_of(t: scanner.Token) -> Token?
             return fail(code: "invalid", msg: f"line {line}, column {column}: {refused(t.text)}")
 
     return ok(
-        Token(kind: kind, text: text_of(t.text, kind: kind), line: line, column: column, offset: t.start.offset, stop: t.end.offset)
+        Token(
+            kind: kind,
+            text: text_of(t.text, kind: kind),
+            line: line,
+            column: column,
+            offset: t.start.offset,
+            stop: t.end.offset
+        )
     )
 
 # `?` alone is a parameter numbered by its place; every other operator is a

@@ -88,7 +88,17 @@ function prepare(f: buildfile.BuildFile lent, file_values: {str: str} lent, t: b
         .err _ => r.depfile
 
     return ok(
-        Prepared(output: t.output, rule: t.rule, words: words, description: description, depfile: depfile, env: env, time_limit: r.time_limit, command: content.digest_of_command(words, env: env), inputs: buildfile.hashed_inputs(t))
+        Prepared(
+            output: t.output,
+            rule: t.rule,
+            words: words,
+            description: description,
+            depfile: depfile,
+            env: env,
+            time_limit: r.time_limit,
+            command: content.digest_of_command(words, env: env),
+            inputs: buildfile.hashed_inputs(t)
+        )
     )
 
 # The node of the depfile `written` names for `t`.

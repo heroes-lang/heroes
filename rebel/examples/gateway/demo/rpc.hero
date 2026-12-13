@@ -150,7 +150,11 @@ function asked_graphql(@lines: [str], @conn: http2.Conn, query: str)
             sent = http.Request(
                 method: r.method,
                 url: r.url,
-                headers: http.with_header(http.with_header(r.headers, name: "Accept", value: "application/json"), name: "x-api-key", value: "demo-client"),
+                headers: http.with_header(
+                    http.with_header(r.headers, name: "Accept", value: "application/json"),
+                    name: "x-api-key",
+                    value: "demo-client"
+                ),
                 body: r.body,
                 closing: false,
                 remote: ""

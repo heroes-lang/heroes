@@ -87,7 +87,9 @@ function status(path: str, cert_path: str, issuer_path: str, nonce: str) -> str?
     response = ocsp.decode_response(fs.read_bytes(path)?)?
     options = ocsp.default_options(at: time.now()?, nonce: sent)
     return ok(
-        told(ocsp.status_of(response: response, certificate: certificate_at(cert_path)?, issuer: certificate_at(issuer_path)?, options: options)?)
+        told(
+            ocsp.status_of(response: response, certificate: certificate_at(cert_path)?, issuer: certificate_at(issuer_path)?, options: options)?
+        )
     )
 
 # Writes at `path` the answer to the request at `request_path`, every

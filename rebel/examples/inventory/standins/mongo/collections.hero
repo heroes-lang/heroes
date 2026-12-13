@@ -244,7 +244,10 @@ function update_docs(@s: Store, ns: str, query: bson.Document, update: bson.Docu
 
         if !bson.has_member(made, name: "_id")
             made @ bson.Document(
-                fields: prepended(bson.Field(name: "_id", value: .object_id(id: bson.next_object_id(@s.maker)?)), rest: made.fields)
+                fields: prepended(
+                    bson.Field(name: "_id", value: .object_id(id: bson.next_object_id(@s.maker)?)),
+                    rest: made.fields
+                )
             )
         refusal = refusal_of(c, ns: ns, d: made, except: -1)
 
@@ -253,11 +256,21 @@ function update_docs(@s: Store, ns: str, query: bson.Document, update: bson.Docu
         c.docs @ c.docs.push(made)
         s.collections[ns] @ c
         return ok(
-            Updated(matched: 0, modified: 0, upserted: bson.member(made, name: "_id"), refusal: WriteError(index: 0, code: 0, message: ""))
+            Updated(
+                matched: 0,
+                modified: 0,
+                upserted: bson.member(made, name: "_id"),
+                refusal: WriteError(index: 0, code: 0, message: "")
+            )
         )
     s.collections[ns] @ c
     return ok(
-        Updated(matched: matched, modified: modified, upserted: no_upsert, refusal: WriteError(index: 0, code: 0, message: ""))
+        Updated(
+            matched: matched,
+            modified: modified,
+            upserted: no_upsert,
+            refusal: WriteError(index: 0, code: 0, message: "")
+        )
     )
 
 # Deletes the documents of `ns` that `query` matches, the first alone where

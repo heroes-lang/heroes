@@ -146,7 +146,13 @@ function checked(one: [u8], at: i64) -> Batch?
             msg: f"the batch at byte {at} holds {count} records and says its last is {delta} after its first"
         )
     return ok(
-        Batch(base_offset: 0, last_offset: delta, max_timestamp: bytes.decode_i64_be(one, at: MAX_TIMESTAMP_AT)?, records: delta + 1, data: one)
+        Batch(
+            base_offset: 0,
+            last_offset: delta,
+            max_timestamp: bytes.decode_i64_be(one, at: MAX_TIMESTAMP_AT)?,
+            records: delta + 1,
+            data: one
+        )
     )
 
 # Appends `batches` to `log`, each given the offsets after the last, and
@@ -171,7 +177,13 @@ function append(@log: Log, batches: [Batch]) -> i64
             rewritten @ rewritten.push(data[i])
 
         log.batches @ log.batches.push(
-            Batch(base_offset: base, last_offset: base + b.last_offset, max_timestamp: b.max_timestamp, records: b.records, data: rewritten)
+            Batch(
+                base_offset: base,
+                last_offset: base + b.last_offset,
+                max_timestamp: b.max_timestamp,
+                records: b.records,
+                data: rewritten
+            )
         )
         log.end_offset @ base + b.last_offset + 1
 

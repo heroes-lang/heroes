@@ -92,7 +92,9 @@ function lookup(@store: Store, key: str, now_ms: i64) -> http.Response?
 
     if age_ms >= entry.fresh_ms
         errors.ignore(
-            errors.discard_value(cache.remove(@store.shape, @store.key_list, @store.value_list, @store.lookup, key: key))
+            errors.discard_value(
+                cache.remove(@store.shape, @store.key_list, @store.value_list, @store.lookup, key: key)
+            )
         )
         return fail(code: NOT_FOUND, msg: f"the answer kept for {key} went stale {age_ms - entry.fresh_ms} ms ago")
     headers = http.with_header(entry.headers, name: "Age", value: f"{age_ms / 1000}")

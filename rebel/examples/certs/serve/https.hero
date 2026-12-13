@@ -54,7 +54,11 @@ function identity_of(s: settings.Settings, store: vault.Store, name: str) -> Ide
     kept = history.current(folder: s.store.folder, name: name)?
     key = vault.get(store, name: order.key_name(name))?
     return ok(
-        Identity(chain: kept.fullchain, key: key, page: Page(name: name, version: kept.version, serial: facts.serial_of(kept.chain[0])))
+        Identity(
+            chain: kept.fullchain,
+            key: key,
+            page: Page(name: name, version: kept.version, serial: facts.serial_of(kept.chain[0]))
+        )
     )
 
 ## Serving
@@ -180,7 +184,12 @@ function visit(host: str, port: i64, roots: str) -> Visit?
 function verified(chain: str, roots: str, at: time.Instant, host: str) -> ()?
     return x509.verify_chain(
         x509.parse_certificates(chain)?,
-        options: x509.Verification(roots: x509.parse_certificates(roots)?, at: at, purpose: x509.SERVER_AUTH, host: host)
+        options: x509.Verification(
+            roots: x509.parse_certificates(roots)?,
+            at: at,
+            purpose: x509.SERVER_AUTH,
+            host: host
+        )
     )
 
 test "answer: the page at the root, 404 elsewhere"

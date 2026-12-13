@@ -200,7 +200,12 @@ function answered(@channel: grpc.Channel, @call: grpc.Call, @conn: http2.Conn, s
                             stream: stream,
                             head_sent: head_sent,
                             status: finish.status,
-                            done: Relayed(code: finish.status.code, messages: count, bytes: sent_bytes, instance: instance)
+                            done: Relayed(
+                                code: finish.status.code,
+                                messages: count,
+                                bytes: sent_bytes,
+                                instance: instance
+                            )
                         )
 
     return Relayed(code: grpc.STATUS_UNKNOWN, messages: count, bytes: sent_bytes, instance: instance)
@@ -309,7 +314,13 @@ test "metadata_of: the client's own fields carried, gRPC's and HTTP/2's kept bac
         authority: "api.test",
         path: "/a.B/C",
         protocol: "",
-        headers: [http2.Field(name: "content-type", value: "application/grpc", sensitive: false), http2.Field(name: "te", value: "trailers", sensitive: false), http2.Field(name: "grpc-timeout", value: "5S", sensitive: false), http2.Field(name: "x-request-id", value: "7", sensitive: false), http2.Field(name: "trace-bin", value: "AQI=", sensitive: false)],
+        headers: [
+            http2.Field(name: "content-type", value: "application/grpc", sensitive: false)
+            http2.Field(name: "te", value: "trailers", sensitive: false)
+            http2.Field(name: "grpc-timeout", value: "5S", sensitive: false)
+            http2.Field(name: "x-request-id", value: "7", sensitive: false)
+            http2.Field(name: "trace-bin", value: "AQI=", sensitive: false)
+        ],
         body: [],
         trailers: [],
         stream: 1

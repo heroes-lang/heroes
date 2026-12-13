@@ -89,7 +89,23 @@ function open(s: settings.Settings, base_url: str, router: web.Router) -> State?
     match pieces_of(@db, s: s)
         .ok p =>
             return ok(
-                State(settings: s, base_url: base_url, db: db, blobs: blobs.Blobs(root: settings.blobs_of(s)), catalog: p.catalog, manifest_schema: p.manifest_schema, router: router, steps: {}, answers: {}, scopes: {}, grant: fail(code: NOT_FOUND, msg: "no request is being answered"), publish_limiter: p.limiter, logger: p.logged.logger, owns_log: p.logged.owned, answered: 0)
+                State(
+                    settings: s,
+                    base_url: base_url,
+                    db: db,
+                    blobs: blobs.Blobs(root: settings.blobs_of(s)),
+                    catalog: p.catalog,
+                    manifest_schema: p.manifest_schema,
+                    router: router,
+                    steps: {},
+                    answers: {},
+                    scopes: {},
+                    grant: fail(code: NOT_FOUND, msg: "no request is being answered"),
+                    publish_limiter: p.limiter,
+                    logger: p.logged.logger,
+                    owns_log: p.logged.owned,
+                    answered: 0
+                )
             )
         .err e =>
             errors.ignore(sqlite.close(@db))
@@ -118,7 +134,12 @@ function pieces_of(@db: sqlite.Db, s: settings.Settings) -> Pieces?
     _ = database.migrate_up(@db)?
     rate = to_f64(s.publishes_per_hour) / 3600.0
     return ok(
-        Pieces(catalog: catalog.build(@db)?, manifest_schema: manifest_schema.compiled()?, limiter: web.new_limiter(rate: rate, burst: s.publish_burst, most_keys: 10_000)?, logged: logger_of(s)?)
+        Pieces(
+            catalog: catalog.build(@db)?,
+            manifest_schema: manifest_schema.compiled()?,
+            limiter: web.new_limiter(rate: rate, burst: s.publish_burst, most_keys: 10_000)?,
+            logged: logger_of(s)?
+        )
     )
 
 # A logger and whether its stream is a file it opened.

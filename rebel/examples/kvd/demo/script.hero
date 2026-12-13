@@ -132,7 +132,14 @@ function client_at(port: i64) -> redis.Client?
 function message_text(m: redis.Message) -> str
     if m.kind == "pmessage"
         return render.render(
-            .array(items: [.bulk(v: bytes.from_text(m.kind)), .bulk(v: bytes.from_text(m.pattern)), .bulk(v: bytes.from_text(m.channel)), .bulk(v: m.payload)])
+            .array(
+                items: [
+                    .bulk(v: bytes.from_text(m.kind))
+                    .bulk(v: bytes.from_text(m.pattern))
+                    .bulk(v: bytes.from_text(m.channel))
+                    .bulk(v: m.payload)
+                ]
+            )
         )
     return render.render(
         .array(items: [.bulk(v: bytes.from_text(m.kind)), .bulk(v: bytes.from_text(m.channel)), .bulk(v: m.payload)])

@@ -68,7 +68,16 @@ function row_of(named: {str: str}) -> Row?
         return fail(code: "invalid", msg: "a row with no id")
 
     return ok(
-        Row(context: named["context"].default(""), id: id, plural_id: named["plural_id"].default(""), form: named["form"].default(""), source: named["source"].default(""), translation: named["translation"].default(""), state: named["state"].default(""), note: named["note"].default(""))
+        Row(
+            context: named["context"].default(""),
+            id: id,
+            plural_id: named["plural_id"].default(""),
+            form: named["form"].default(""),
+            source: named["source"].default(""),
+            translation: named["translation"].default(""),
+            state: named["state"].default(""),
+            note: named["note"].default("")
+        )
     )
 
 # The rows of `catalog`'s live messages, their plural forms named by the
@@ -114,7 +123,16 @@ function rows_of(catalog: i18n.Catalog, forms: gettext_forms.Forms, rules: i18n.
                     m.plural_id.must()
 
                 rows @ rows.push(
-                    Row(context: context, id: m.id, plural_id: m.plural_id.must(), form: i18n.plural_name(category), source: source, translation: text, state: row_state, note: note)
+                    Row(
+                        context: context,
+                        id: m.id,
+                        plural_id: m.plural_id.must(),
+                        form: i18n.plural_name(category),
+                        source: source,
+                        translation: text,
+                        state: row_state,
+                        note: note
+                    )
                 )
         else
             text = if m.translations.len() > 0
@@ -123,7 +141,16 @@ function rows_of(catalog: i18n.Catalog, forms: gettext_forms.Forms, rules: i18n.
                 ""
 
             rows @ rows.push(
-                Row(context: context, id: m.id, plural_id: "", form: "", source: m.id, translation: text, state: state, note: note)
+                Row(
+                    context: context,
+                    id: m.id,
+                    plural_id: "",
+                    form: "",
+                    source: m.id,
+                    translation: text,
+                    state: state,
+                    note: note
+                )
             )
 
     return rows
@@ -239,7 +266,15 @@ function apply_rows(catalog: i18n.Catalog, rows: [Row], forms: gettext_forms.For
             changed @ changed.push(final)
 
     return ok(
-        Applied(catalog: i18n.new_catalog(changed)?, updated: updated, unchanged: unchanged, composed: composed, unknown: unknown, wrong_forms: wrong, guessed: guessed)
+        Applied(
+            catalog: i18n.new_catalog(changed)?,
+            updated: updated,
+            unchanged: unchanged,
+            composed: composed,
+            unknown: unknown,
+            wrong_forms: wrong,
+            guessed: guessed
+        )
     )
 
 # The form a row's `form` names in `m`: 0 for a message with no plural and
@@ -309,11 +344,47 @@ test "apply_rows: forms by name, a text composed, an unknown row and a wrong for
     pl = i18n.parse_locale("pl").must()
     forms = gettext_forms.forms_of(pl).must()
     rows = [
-        Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "few", source: "", translation: "{count} produkty", state: "", note: "")
-        Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "many", source: "", translation: "{count} produktów", state: "", note: "")
-        Row(context: "", id: "Cart", plural_id: "", form: "", source: "", translation: normalize.to_nfd("Koszyk zakupów"), state: "", note: "")
+        Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "few",
+            source: "",
+            translation: "{count} produkty",
+            state: "",
+            note: ""
+        )
+        Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "many",
+            source: "",
+            translation: "{count} produktów",
+            state: "",
+            note: ""
+        )
+        Row(
+            context: "",
+            id: "Cart",
+            plural_id: "",
+            form: "",
+            source: "",
+            translation: normalize.to_nfd("Koszyk zakupów"),
+            state: "",
+            note: ""
+        )
         Row(context: "", id: "Nowhere", plural_id: "", form: "", source: "", translation: "x", state: "", note: "")
-        Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "other", source: "", translation: "x", state: "", note: "")
+        Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "other",
+            source: "",
+            translation: "x",
+            state: "",
+            note: ""
+        )
     ]
     a = apply_rows(sample_pl(), rows: rows, forms: forms).must()
     assert a.updated == ["[cart] {count} item", "Cart"]

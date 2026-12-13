@@ -216,7 +216,12 @@ record Fields
 
 function frame_fields(frame: [u8]) -> Fields?
     return ok(
-        Fields(page: bytes.decode_i64_be(frame, at: 0)?, commit_pages: bytes.decode_i64_be(frame, at: 8)?, sequence: bytes.decode_i64_be(frame, at: 16)?, crc: bytes.decode_u32_be(frame, at: 24)?)
+        Fields(
+            page: bytes.decode_i64_be(frame, at: 0)?,
+            commit_pages: bytes.decode_i64_be(frame, at: 8)?,
+            sequence: bytes.decode_i64_be(frame, at: 16)?,
+            crc: bytes.decode_u32_be(frame, at: 24)?
+        )
     )
 
 # The checksum of `frame` after `before`: the CRC-32 of the checksum before,

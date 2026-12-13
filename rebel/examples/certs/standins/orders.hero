@@ -101,7 +101,13 @@ function new_authz(@s: objects.State, owner: i64, i: objects.Identifier, expires
     for kind in kinds
         token = objects.drawn_text(@s, count: 32)
         challenges @ challenges.push(
-            objects.Challenge(id: next_challenge_id(s) + challenges.len(), kind: kind, token: token, status: "pending", error: "")
+            objects.Challenge(
+                id: next_challenge_id(s) + challenges.len(),
+                kind: kind,
+                token: token,
+                status: "pending",
+                error: ""
+            )
         )
 
     made = objects.Authz(

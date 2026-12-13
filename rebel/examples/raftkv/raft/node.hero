@@ -331,7 +331,10 @@ function become_follower(@n: Node)
             send(
                 @n,
                 to: p.client,
-                body: .client_reply(seq: p.seq, outcome: .unavailable(why: "the leader stepped down; the write may still commit"))
+                body: .client_reply(
+                    seq: p.seq,
+                    outcome: .unavailable(why: "the leader stepped down; the write may still commit")
+                )
             )
 
         for r in n.reads

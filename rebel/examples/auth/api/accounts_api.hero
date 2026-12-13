@@ -68,7 +68,11 @@ function register(@st: state.State, _: web.Found, r: http.Request) -> http.Respo
 
     if !accounts.is_valid_username(username)
         return ok(
-            answers.oauth_error(400, error: "invalid_username", description: "a user name is 3 to 32 letters, digits, '.', '-' or '_', a letter first")
+            answers.oauth_error(
+                400,
+                error: "invalid_username",
+                description: "a user name is 3 to 32 letters, digits, '.', '-' or '_', a letter first"
+            )
         )
 
     address = match mail.parse_address(answers.field(f, key: "email"))
@@ -107,7 +111,10 @@ function register(@st: state.State, _: web.Found, r: http.Request) -> http.Respo
         .err e => f"not sent: {e.code}"
 
     return ok(
-        answers.json_answer(201, members: {"id": .text(v: u.id), "username": .text(v: u.username), "verification": .text(v: sent)})
+        answers.json_answer(
+            201,
+            members: {"id": .text(v: u.id), "username": .text(v: u.username), "verification": .text(v: sent)}
+        )
     )
 
 # Mails `u` the link that verifies its address.
@@ -156,7 +163,10 @@ function verify(@st: state.State, _: web.Found, r: http.Request) -> http.Respons
             accounts.put(@st.directory, u: verified)?
             state.save(st)?
             return ok(
-                answers.json_answer(200, members: {"username": .text(v: u.username), "email_verified": .boolean(v: true)})
+                answers.json_answer(
+                    200,
+                    members: {"username": .text(v: u.username), "email_verified": .boolean(v: true)}
+                )
             )
 
     return ok(answers.oauth_error(400, error: "invalid_token", description: "the link is unknown or was used"))

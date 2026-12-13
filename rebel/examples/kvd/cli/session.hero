@@ -75,11 +75,28 @@ function run_one(@c: redis.Client, argv: [[u8]]) -> str?
 
             if m.kind == "pmessage"
                 print(
-                    render.render(.array(items: [.bulk(v: bytes.from_text(m.kind)), .bulk(v: bytes.from_text(m.pattern)), .bulk(v: bytes.from_text(m.channel)), .bulk(v: m.payload)]))
+                    render.render(
+                        .array(
+                            items: [
+                                .bulk(v: bytes.from_text(m.kind))
+                                .bulk(v: bytes.from_text(m.pattern))
+                                .bulk(v: bytes.from_text(m.channel))
+                                .bulk(v: m.payload)
+                            ]
+                        )
+                    )
                 )
             else
                 print(
-                    render.render(.array(items: [.bulk(v: bytes.from_text(m.kind)), .bulk(v: bytes.from_text(m.channel)), .bulk(v: m.payload)]))
+                    render.render(
+                        .array(
+                            items: [
+                                .bulk(v: bytes.from_text(m.kind))
+                                .bulk(v: bytes.from_text(m.channel))
+                                .bulk(v: m.payload)
+                            ]
+                        )
+                    )
                 )
     redis.send(@c, words: argv)?
     return ok(shown(argv, r: redis.read_reply(@c)?))

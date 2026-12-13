@@ -141,7 +141,12 @@ function every(@db: sqlite.Db) -> [model.Note]?
 function slugs_from(@db: sqlite.Db, base: str) -> [str]?
     q @= build.select(from: "notes", columns: [build.column("slug")])
     q.where @ [
-        build.any_of([build.equal("slug", value: .text(v: base)), build.like(name: "slug", pattern: build.escape_like(base) + "-%")])
+        build.any_of(
+            [
+                build.equal("slug", value: .text(v: base))
+                build.like(name: "slug", pattern: build.escape_like(base) + "-%")
+            ]
+        )
     ]
     rows = database.query(@db, s: database.sql_of(.select(query: q))?)?
     out: [str] @= []

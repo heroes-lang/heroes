@@ -73,7 +73,16 @@ function setting_of(tag: str, project: config.Project, now: time.Instant) -> Set
         .err _   => time.utc_zone()
 
     return ok(
-        Setting(locale: locale, tag: tag, now: now, zone: zone, currency: locale_tags.currency_for(locale).default(""), host: project.sample_host, items: project.sample_list, collator: collate.collator_of(locale))
+        Setting(
+            locale: locale,
+            tag: tag,
+            now: now,
+            zone: zone,
+            currency: locale_tags.currency_for(locale).default(""),
+            host: project.sample_host,
+            items: project.sample_list,
+            collator: collate.collator_of(locale)
+        )
     )
 
 ## Values

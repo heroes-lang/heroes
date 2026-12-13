@@ -93,7 +93,13 @@ function authenticate(@b: kafka_state.Broker, peer: i64, body: [u8]) -> kafka_st
             .ok e =>
                 if e.user != b.user
                     return ok(
-                        .last_reply(body: authenticated(SASL_AUTHENTICATION_FAILED, message: "Authentication failed during authentication due to invalid credentials with SASL mechanism SCRAM-SHA-256", data: []))
+                        .last_reply(
+                            body: authenticated(
+                                SASL_AUTHENTICATION_FAILED,
+                                message: "Authentication failed during authentication due to invalid credentials with SASL mechanism SCRAM-SHA-256",
+                                data: []
+                            )
+                        )
                     )
                 b.logins[at].exchange @ e
                 b.logins[at].stage @ 2
@@ -102,7 +108,13 @@ function authenticate(@b: kafka_state.Broker, peer: i64, body: [u8]) -> kafka_st
     if stage == 2
         match scram_server.final(b.logins[at].exchange, client_final: message, v: b.verifier)
             .err _ => return ok(
-                .last_reply(body: authenticated(SASL_AUTHENTICATION_FAILED, message: "Authentication failed during authentication due to invalid credentials with SASL mechanism SCRAM-SHA-256", data: []))
+                .last_reply(
+                    body: authenticated(
+                        SASL_AUTHENTICATION_FAILED,
+                        message: "Authentication failed during authentication due to invalid credentials with SASL mechanism SCRAM-SHA-256",
+                        data: []
+                    )
+                )
             )
             .ok server_final =>
                 b.logins[at].stage @ 3

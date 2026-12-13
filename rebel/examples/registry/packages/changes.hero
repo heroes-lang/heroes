@@ -148,11 +148,18 @@ function to_json(c: Changes) -> json.Value
 
     for f in c.files
         files @ files.push(
-            .object(members: {"name": .text(v: f.name), "kind": .text(v: kind_name(f.kind)), "diff": .text(v: f.unified)})
+            .object(
+                members: {"name": .text(v: f.name), "kind": .text(v: kind_name(f.kind)), "diff": .text(v: f.unified)}
+            )
         )
 
     return .object(
-        members: {"from": .text(v: c.from), "to": .text(v: c.to), "manifest": patch.operations_json(c.manifest), "files": .list(items: files)}
+        members: {
+            "from": .text(v: c.from)
+            "to": .text(v: c.to)
+            "manifest": patch.operations_json(c.manifest)
+            "files": .list(items: files)
+        }
     )
 
 # The changes a client reads back from `to_json`'s value.
@@ -173,11 +180,20 @@ function of_json(v: json.Value) -> Changes?
             _         => .changed
 
         files @ files.push(
-            FileChange(name: json.text_of(json.member(item, key: "name")?)?, kind: kind, unified: json.text_of(json.member(item, key: "diff")?)?)
+            FileChange(
+                name: json.text_of(json.member(item, key: "name")?)?,
+                kind: kind,
+                unified: json.text_of(json.member(item, key: "diff")?)?
+            )
         )
 
     return ok(
-        Changes(from: json.text_of(json.member(v, key: "from")?)?, to: json.text_of(json.member(v, key: "to")?)?, manifest: patch.operations_of(json.member(v, key: "manifest")?)?, files: files)
+        Changes(
+            from: json.text_of(json.member(v, key: "from")?)?,
+            to: json.text_of(json.member(v, key: "to")?)?,
+            manifest: patch.operations_of(json.member(v, key: "manifest")?)?,
+            files: files
+        )
     )
 
 # The contents of a package of `files` for the tests, each a name and its
@@ -189,10 +205,18 @@ function contents_of(files: [unpack.File]) -> unpack.Contents
 
 test "compare: a file added, one removed, one changed and one the same"
     old = contents_of(
-        [unpack.File(name: "a.hero", data: bytes.from_text("one\ntwo\n")), unpack.File(name: "gone.hero", data: bytes.from_text("x\n")), unpack.File(name: "same", data: [1])]
+        [
+            unpack.File(name: "a.hero", data: bytes.from_text("one\ntwo\n"))
+            unpack.File(name: "gone.hero", data: bytes.from_text("x\n"))
+            unpack.File(name: "same", data: [1])
+        ]
     )
     new = contents_of(
-        [unpack.File(name: "a.hero", data: bytes.from_text("one\nthree\n")), unpack.File(name: "new.hero", data: bytes.from_text("y\n")), unpack.File(name: "same", data: [1])]
+        [
+            unpack.File(name: "a.hero", data: bytes.from_text("one\nthree\n"))
+            unpack.File(name: "new.hero", data: bytes.from_text("y\n"))
+            unpack.File(name: "same", data: [1])
+        ]
     )
     m1 = json.parse("{\"package\": {\"version\": \"1.0.0\"}}").must()
     m2 = json.parse("{\"package\": {\"version\": \"1.1.0\"}}").must()

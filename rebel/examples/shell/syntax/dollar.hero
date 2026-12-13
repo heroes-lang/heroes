@@ -48,7 +48,13 @@ function read_dollar(@lx: lexer.Lexer, in_quotes: bool) -> ast.Part?
     if c >= '0' && c <= '9' || c == '?' || c == '#' || c == '$' || c == '!' || c == '@' || c == '*' || c == '-'
         lx.pos @ lx.pos + 2
         return ok(
-            .param(name: lx.text.slice(from: at + 1, to: at + 2), op: "", arg: [], in_quotes: in_quotes, at: lexer.place(lx, at: at))
+            .param(
+                name: lx.text.slice(from: at + 1, to: at + 2),
+                op: "",
+                arg: [],
+                in_quotes: in_quotes,
+                at: lexer.place(lx, at: at)
+            )
         )
 
     lx.pos @ lx.pos + 1

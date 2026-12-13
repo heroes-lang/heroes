@@ -65,7 +65,11 @@ function results(s: state.Service lent, _: web.Found, r: http.Request) -> http.R
     a = match answer.answer(e, text: typed, mode: mode, limit: 10)
         .ok got => got
         .err x => return ok(
-            shown(400, title: "searchd: a query that does not read", body: search_form(typed, mode: mode) + notice(x.msg))
+            shown(
+                400,
+                title: "searchd: a query that does not read",
+                body: search_form(typed, mode: mode) + notice(x.msg)
+            )
         )
 
     parts: [str] @= [search_form(typed, mode: mode)]

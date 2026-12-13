@@ -171,7 +171,14 @@ function add_token(@db: sqlite.Db, publisher: Publisher, label: str, hash: str, 
 function grant_of(@db: sqlite.Db, hash: str) -> Grant?
     row = sqlite.query_one(@db, statement: "SELECT t.id AS token_id, t.scopes AS scopes, p.id AS publisher_id, p.name AS publisher FROM tokens t JOIN publishers p ON p.id = t.publisher_id WHERE t.hash = ?1 AND t.revoked = 0", params: [.text(v: hash)])?
     return ok(
-        Grant(token_id: sql.integer_named(row, name: "token_id")?, publisher: Publisher(id: sql.integer_named(row, name: "publisher_id")?, name: sql.text_named(row, name: "publisher")?), scopes: sql.text_named(row, name: "scopes")?)
+        Grant(
+            token_id: sql.integer_named(row, name: "token_id")?,
+            publisher: Publisher(
+                id: sql.integer_named(row, name: "publisher_id")?,
+                name: sql.text_named(row, name: "publisher")?
+            ),
+            scopes: sql.text_named(row, name: "scopes")?
+        )
     )
 
 # Revokes the token whose stored form is `hash`, so no later request it
@@ -221,7 +228,11 @@ function add_key(@db: sqlite.Db, publisher: Publisher, der: [u8], now: time.Inst
 function key_of(@db: sqlite.Db, id: str) -> signers.PublisherKey?
     row = sqlite.query_one(@db, statement: "SELECT k.id AS id, k.der AS der, p.name AS publisher FROM signing_keys k JOIN publishers p ON p.id = k.publisher_id WHERE k.id = ?1", params: [.text(v: id)])?
     return ok(
-        signers.PublisherKey(id: sql.text_named(row, name: "id")?, publisher: sql.text_named(row, name: "publisher")?, der: sql.blob_named(row, name: "der")?)
+        signers.PublisherKey(
+            id: sql.text_named(row, name: "id")?,
+            publisher: sql.text_named(row, name: "publisher")?,
+            der: sql.blob_named(row, name: "der")?
+        )
     )
 
 # Every signing key of `publisher`, the oldest first.
@@ -236,7 +247,11 @@ function keys_of(@db: sqlite.Db, publisher: str) -> [signers.PublisherKey]?
 
     for row in rows.rows
         found @ found.push(
-            signers.PublisherKey(id: sql.text_named(row, name: "id")?, publisher: sql.text_named(row, name: "publisher")?, der: sql.blob_named(row, name: "der")?)
+            signers.PublisherKey(
+                id: sql.text_named(row, name: "id")?,
+                publisher: sql.text_named(row, name: "publisher")?,
+                der: sql.blob_named(row, name: "der")?
+            )
         )
 
     return ok(found)

@@ -185,18 +185,34 @@ function answered(@data: collections.Store, name: str, database: str, command: b
                 before = c.indexes.len()
                 data.collections @ without(data.collections, ns: ns)
                 return ok(
-                    ok_doc([bson.Field(name: "ns", value: .text(v: ns)), bson.Field(name: "nIndexesWas", value: int32(before))])
+                    ok_doc(
+                        [
+                            bson.Field(name: "ns", value: .text(v: ns))
+                            bson.Field(name: "nIndexesWas", value: int32(before))
+                        ]
+                    )
                 )
 
     if name == "killCursors"
         ids = bson.member(command, name: "cursors").default(.array(items: []))
         return ok(
-            ok_doc([bson.Field(name: "cursorsKilled", value: .array(items: [])), bson.Field(name: "cursorsNotFound", value: ids), bson.Field(name: "cursorsAlive", value: .array(items: [])), bson.Field(name: "cursorsUnknown", value: .array(items: []))])
+            ok_doc(
+                [
+                    bson.Field(name: "cursorsKilled", value: .array(items: []))
+                    bson.Field(name: "cursorsNotFound", value: ids)
+                    bson.Field(name: "cursorsAlive", value: .array(items: []))
+                    bson.Field(name: "cursorsUnknown", value: .array(items: []))
+                ]
+            )
         )
 
     if name == "getMore"
         return ok(
-            error(code: 43, name: "CursorNotFound", message: "cursor id not found: this server answers every query in its first batch")
+            error(
+                code: 43,
+                name: "CursorNotFound",
+                message: "cursor id not found: this server answers every query in its first batch"
+            )
         )
     return ok(error(code: 59, name: "CommandNotFound", message: f"no such command: '{name}'"))
 
@@ -211,7 +227,18 @@ function hello(legacy: bool, connection: i64) -> bson.Document
     else
         "isWritablePrimary"
     return ok_doc(
-        [bson.Field(name: "helloOk", value: .boolean(v: true)), bson.Field(name: primary_field, value: .boolean(v: true)), bson.Field(name: "maxBsonObjectSize", value: int32(collections.MOST_DOCUMENT)), bson.Field(name: "maxMessageSizeBytes", value: int32(wire.MOST_MESSAGE)), bson.Field(name: "maxWriteBatchSize", value: int32(100000)), bson.Field(name: "logicalSessionTimeoutMinutes", value: int32(30)), bson.Field(name: "connectionId", value: int32(connection)), bson.Field(name: "minWireVersion", value: int32(0)), bson.Field(name: "maxWireVersion", value: int32(21)), bson.Field(name: "readOnly", value: .boolean(v: false))]
+        [
+            bson.Field(name: "helloOk", value: .boolean(v: true))
+            bson.Field(name: primary_field, value: .boolean(v: true))
+            bson.Field(name: "maxBsonObjectSize", value: int32(collections.MOST_DOCUMENT))
+            bson.Field(name: "maxMessageSizeBytes", value: int32(wire.MOST_MESSAGE))
+            bson.Field(name: "maxWriteBatchSize", value: int32(100000))
+            bson.Field(name: "logicalSessionTimeoutMinutes", value: int32(30))
+            bson.Field(name: "connectionId", value: int32(connection))
+            bson.Field(name: "minWireVersion", value: int32(0))
+            bson.Field(name: "maxWireVersion", value: int32(21))
+            bson.Field(name: "readOnly", value: .boolean(v: false))
+        ]
     )
 
 # The reply to `insert`: the documents of `documents` inserted, and each
@@ -270,7 +297,14 @@ function updated(@data: collections.Store, ns: str, command: bson.Document) -> b
                     .ok id =>
                         matched @ matched + 1
                         upserted @ upserted.push(
-                            .document(doc: bson.Document(fields: [bson.Field(name: "index", value: int32(i)), bson.Field(name: "_id", value: id)]))
+                            .document(
+                                doc: bson.Document(
+                                    fields: [
+                                        bson.Field(name: "index", value: int32(i))
+                                        bson.Field(name: "_id", value: id)
+                                    ]
+                                )
+                            )
                         )
                     .err _ => _ = 0
 
@@ -351,7 +385,13 @@ function indexed(@data: collections.Store, ns: str, command: bson.Document) -> b
         after @ counts[1]
 
     return ok(
-        ok_doc([bson.Field(name: "createdCollectionAutomatically", value: .boolean(v: created_collection)), bson.Field(name: "numIndexesBefore", value: int32(before)), bson.Field(name: "numIndexesAfter", value: int32(after))])
+        ok_doc(
+            [
+                bson.Field(name: "createdCollectionAutomatically", value: .boolean(v: created_collection))
+                bson.Field(name: "numIndexesBefore", value: int32(before))
+                bson.Field(name: "numIndexesAfter", value: int32(after))
+            ]
+        )
     )
 
 ## Replies
@@ -367,7 +407,11 @@ function batch(ns: str, docs: [bson.Document]) -> bson.Document
         items @ items.push(.document(doc: d))
 
     cursor = bson.Document(
-        fields: [bson.Field(name: "firstBatch", value: .array(items: items)), bson.Field(name: "id", value: .int64(v: 0)), bson.Field(name: "ns", value: .text(v: ns))]
+        fields: [
+            bson.Field(name: "firstBatch", value: .array(items: items))
+            bson.Field(name: "id", value: .int64(v: 0))
+            bson.Field(name: "ns", value: .text(v: ns))
+        ]
     )
     return ok_doc([bson.Field(name: "cursor", value: .document(doc: cursor))])
 
@@ -384,7 +428,15 @@ function write_reply(fields: [bson.Field], errors: [collections.WriteError]) -> 
 
         for e in errors
             items @ items.push(
-                .document(doc: bson.Document(fields: [bson.Field(name: "index", value: int32(e.index)), bson.Field(name: "code", value: int32(e.code)), bson.Field(name: "errmsg", value: .text(v: e.message))]))
+                .document(
+                    doc: bson.Document(
+                        fields: [
+                            bson.Field(name: "index", value: int32(e.index))
+                            bson.Field(name: "code", value: int32(e.code))
+                            bson.Field(name: "errmsg", value: .text(v: e.message))
+                        ]
+                    )
+                )
             )
 
         out @ out.push(bson.Field(name: "writeErrors", value: .array(items: items)))
@@ -406,7 +458,12 @@ function ok_doc(fields: [bson.Field]) -> bson.Document
 # - `message`: its words.
 function error(code: i64, name: str, message: str) -> bson.Document
     return bson.Document(
-        fields: [bson.Field(name: "ok", value: .double(v: 0.0)), bson.Field(name: "errmsg", value: .text(v: message)), bson.Field(name: "code", value: int32(code)), bson.Field(name: "codeName", value: .text(v: name))]
+        fields: [
+            bson.Field(name: "ok", value: .double(v: 0.0))
+            bson.Field(name: "errmsg", value: .text(v: message))
+            bson.Field(name: "code", value: int32(code))
+            bson.Field(name: "codeName", value: .text(v: name))
+        ]
     )
 
 # `n` as an `int32`, as the server writes its counts; clamped where it

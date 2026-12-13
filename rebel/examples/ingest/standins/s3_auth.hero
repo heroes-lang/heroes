@@ -96,7 +96,14 @@ function parse_authorization(value: str) -> Authorization?
             msg: "AuthorizationHeaderMalformed: the credential, the signed headers or the signature is not of SigV4's form"
         )
     return ok(
-        Authorization(access_key_id: scope[0], day: scope[1], region: scope[2], service: scope[3], signed_headers: strings.split(s: signed, sep: ";"), signature: signature)
+        Authorization(
+            access_key_id: scope[0],
+            day: scope[1],
+            region: scope[2],
+            service: scope[3],
+            signed_headers: strings.split(s: signed, sep: ";"),
+            signature: signature
+        )
     )
 
 ## Checking

@@ -102,11 +102,22 @@ function export_topic(@p: pipeline.Pipeline, topic: str, day: str, from: time.In
         p.bucket,
         key: key,
         data: copy,
-        meta: [s3.Meta(name: "events", value: to_str(events)), s3.Meta(name: "codec", value: "bzip2"), s3.Meta(name: "raw-sha256", value: sha)]
+        meta: [
+            s3.Meta(name: "events", value: to_str(events))
+            s3.Meta(name: "codec", value: "bzip2")
+            s3.Meta(name: "raw-sha256", value: sha)
+        ]
     )
     _ = put.etag?
     ledger.record_entry(@p.db, e: ledger.Entry(key: key, topic: topic, tier: "cold", codec: "bzip2", window_start: from, events: events, raw_bytes: raw.len(), stored_bytes: copy.len(), sha256: sha, state: "stored"))?
     telemetry.batch_written(@p.registry, tier: "cold", raw_bytes: raw.len(), stored_bytes: copy.len())
     return ok(
-        Exported(topic: topic, key: key, sources: listed.len(), events: events, raw_bytes: raw.len(), stored_bytes: copy.len())
+        Exported(
+            topic: topic,
+            key: key,
+            sources: listed.len(),
+            events: events,
+            raw_bytes: raw.len(),
+            stored_bytes: copy.len()
+        )
     )

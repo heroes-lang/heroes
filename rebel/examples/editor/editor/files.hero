@@ -221,7 +221,13 @@ function show_diff(@e: state.Editor, at: i64)
 
     on_disk = match fs.read_bytes(b.path)
         .ok d => disk.from_bytes(d, named: b.format.encoding).default(
-            disk.Loaded(text: "", format: b.format, bytes: d, exists: true, unreadable: fail(code: "not_found", msg: ""))
+            disk.Loaded(
+                text: "",
+                format: b.format,
+                bytes: d,
+                exists: true,
+                unreadable: fail(code: "not_found", msg: "")
+            )
         )
         .err _ => disk.Loaded(
             text: "",

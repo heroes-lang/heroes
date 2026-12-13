@@ -98,7 +98,12 @@ function update_user(@app: state.App, user: model.User, values: openapi.Values) 
         .ok verdict =>
             match verdict
                 .allowed => ok(
-                    replies.plain(replies.json_response(http.STATUS_OK, value: api_view.user_json(service_user(@app, name: name)?)))
+                    replies.plain(
+                        replies.json_response(
+                            http.STATUS_OK,
+                            value: api_view.user_json(service_user(@app, name: name)?)
+                        )
+                    )
                 )
                 .refused why => ok(replies.plain(replies.api_error(http.STATUS_FORBIDDEN, message: why.reason)))
         .err e => ok(replies.plain(replies.api_error(http.STATUS_NOT_FOUND, message: e.msg)))

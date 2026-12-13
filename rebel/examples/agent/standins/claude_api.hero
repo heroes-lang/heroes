@@ -163,7 +163,11 @@ function handle(@b: Book, q: http.Request) -> http.Response
                 b.answered @ b.answered + 1
                 return loopback.json_response(
                     200,
-                    body: fields.compact(.object(members: {"input_tokens": fields.number(claude_wire.input_tokens(b.counter, body: body))})),
+                    body: fields.compact(
+                        .object(
+                            members: {"input_tokens": fields.number(claude_wire.input_tokens(b.counter, body: body))}
+                        )
+                    ),
                     extra: [request_id(id)]
                 )
 
@@ -208,7 +212,11 @@ function refuse(@b: Book, status: i64, kind: str, words: str, id: str) -> http.R
 function refuse_after(@b: Book, status: i64, kind: str, words: str, id: str, retry_after: str) -> http.Response
     b.refusals @ b.refusals.push(f"{status} {kind}")
     body: json.Value = .object(
-        members: {"type": .text(v: "error"), "error": .object(members: {"type": .text(v: kind), "message": .text(v: words)}), "request_id": .text(v: id)}
+        members: {
+            "type": .text(v: "error")
+            "error": .object(members: {"type": .text(v: kind), "message": .text(v: words)})
+            "request_id": .text(v: id)
+        }
     )
     headers: [http.Header] @= [request_id(id)]
 
@@ -233,14 +241,36 @@ function message_json(counter: encodings.Counter lent, body: json.Value, id: i64
             input = json.parse(c.input).default(.object(members: {}))
             blocks @ blocks.push(claude_wire.text_block(lead))
             blocks @ blocks.push(
-                .object(members: {"type": .text(v: "tool_use"), "id": .text(v: f"toolu_standin_{id}"), "name": .text(v: c.tool), "input": input})
+                .object(
+                    members: {
+                        "type": .text(v: "tool_use")
+                        "id": .text(v: f"toolu_standin_{id}")
+                        "name": .text(v: c.tool)
+                        "input": input
+                    }
+                )
             )
             stop @ "tool_use"
             written @ lead + c.input
 
     usage: json.Value = .object(
-        members: {"input_tokens": fields.number(claude_wire.input_tokens(counter, body: body)), "output_tokens": fields.number(encodings.count(counter, text: written)), "cache_creation_input_tokens": fields.number(0), "cache_read_input_tokens": fields.number(0)}
+        members: {
+            "input_tokens": fields.number(claude_wire.input_tokens(counter, body: body))
+            "output_tokens": fields.number(encodings.count(counter, text: written))
+            "cache_creation_input_tokens": fields.number(0)
+            "cache_read_input_tokens": fields.number(0)
+        }
     )
     return .object(
-        members: {"id": .text(v: f"msg_standin_{id}"), "type": .text(v: "message"), "role": .text(v: "assistant"), "model": .text(v: model), "content": .list(items: blocks), "stop_reason": .text(v: stop), "stop_sequence": .null_value, "stop_details": .null_value, "usage": usage}
+        members: {
+            "id": .text(v: f"msg_standin_{id}")
+            "type": .text(v: "message")
+            "role": .text(v: "assistant")
+            "model": .text(v: model)
+            "content": .list(items: blocks)
+            "stop_reason": .text(v: stop)
+            "stop_sequence": .null_value
+            "stop_details": .null_value
+            "usage": usage
+        }
     )

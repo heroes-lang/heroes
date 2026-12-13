@@ -26,9 +26,22 @@ constant LEDGER: str
 # The pipeline's migrations, oldest first.
 function migrations() -> [migrate.Migration]
     return [
-        migrate.Migration(version: 1, name: "window_aggregates", up: AGGREGATES, down: ok("DROP TABLE window_aggregates"))
+        migrate.Migration(
+            version: 1,
+            name: "window_aggregates",
+            up: AGGREGATES,
+            down: ok("DROP TABLE window_aggregates")
+        )
         migrate.Migration(version: 2, name: "batches_ledger", up: LEDGER, down: ok("DROP TABLE batches"))
-        migrate.Migration(version: 3, name: "jobs_store", up: postgres_store.schema(), down: fail(code: migrate.NOT_FOUND, msg: "the jobs store's tables hold the jobs kept: they are dropped by hand"))
+        migrate.Migration(
+            version: 3,
+            name: "jobs_store",
+            up: postgres_store.schema(),
+            down: fail(
+                code: migrate.NOT_FOUND,
+                msg: "the jobs store's tables hold the jobs kept: they are dropped by hand"
+            )
+        )
     ]
 
 test "migrations: three, in order of their versions, the last one the jobs store's"

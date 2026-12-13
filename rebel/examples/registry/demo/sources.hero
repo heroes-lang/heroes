@@ -37,7 +37,16 @@ function textkit(version: str) -> [Source]
     else
         [manifest.Dependency(name: "slugify", requirement: "^0.4")]
     files: [Source] @= [
-        Source(name: "heroes.toml", text: manifest.text_of(name: "textkit", version: version, description: "Text helpers: wrapping lines to a width, padding and slugs.", keywords: keywords, dependencies: dependencies))
+        Source(
+            name: "heroes.toml",
+            text: manifest.text_of(
+                name: "textkit",
+                version: version,
+                description: "Text helpers: wrapping lines to a width, padding and slugs.",
+                keywords: keywords,
+                dependencies: dependencies
+            )
+        )
         Source(name: "README.md", text: "# textkit\n\nText helpers for Heroes programs.\n")
         Source(name: ".heroesignore", text: "*.tmp\n")
         Source(name: "notes.tmp", text: "a scratch note the ignore file leaves out\n")
@@ -46,7 +55,10 @@ function textkit(version: str) -> [Source]
 
     if version != "1.0.0"
         files @ files.push(
-            Source(name: "src/pad.hero", text: "# Pads a text on the left to a width.\nfunction pad_left(s: str, width: i64) -> str\n    if s.len() >= width\n        return s\n    return repeat(\" \", to_u64(width - s.len()).must()) + s\n")
+            Source(
+                name: "src/pad.hero",
+                text: "# Pads a text on the left to a width.\nfunction pad_left(s: str, width: i64) -> str\n    if s.len() >= width\n        return s\n    return repeat(\" \", to_u64(width - s.len()).must()) + s\n"
+            )
         )
     return files
 
@@ -68,14 +80,35 @@ function wrap_source(version: str) -> str
 # The folder of `slugify` 0.4.0.
 function slugify() -> [Source]
     return [
-        Source(name: "heroes.toml", text: manifest.text_of(name: "slugify", version: "0.4.0", description: "Slugs for URLs: lower case, ASCII, hyphens.", keywords: ["slug", "url"], dependencies: []))
-        Source(name: "src/slug.hero", text: "# The slug of a title.\nfunction slug(title: str) -> str\n    return title.to_lower()\n")
+        Source(
+            name: "heroes.toml",
+            text: manifest.text_of(
+                name: "slugify",
+                version: "0.4.0",
+                description: "Slugs for URLs: lower case, ASCII, hyphens.",
+                keywords: ["slug", "url"],
+                dependencies: []
+            )
+        )
+        Source(
+            name: "src/slug.hero",
+            text: "# The slug of a title.\nfunction slug(title: str) -> str\n    return title.to_lower()\n"
+        )
     ]
 
 # The folder of `yamlite` 0.1.0, of the second publisher.
 function yamlite() -> [Source]
     return [
-        Source(name: "heroes.toml", text: manifest.text_of(name: "yamlite", version: "0.1.0", description: "A small reader of YAML's flow style.", keywords: ["yaml", "config"], dependencies: []))
+        Source(
+            name: "heroes.toml",
+            text: manifest.text_of(
+                name: "yamlite",
+                version: "0.1.0",
+                description: "A small reader of YAML's flow style.",
+                keywords: ["yaml", "config"],
+                dependencies: []
+            )
+        )
         Source(name: "src/read.hero", text: "# Reads a document.\nfunction read(text: str) -> str\n    return text\n")
     ]
 
@@ -83,7 +116,16 @@ function yamlite() -> [Source]
 # uploads one.
 function textklt() -> [Source]
     return [
-        Source(name: "heroes.toml", text: manifest.text_of(name: "textklt", version: "1.0.0", description: "Text helpers.", keywords: ["text"], dependencies: []))
+        Source(
+            name: "heroes.toml",
+            text: manifest.text_of(
+                name: "textklt",
+                version: "1.0.0",
+                description: "Text helpers.",
+                keywords: ["text"],
+                dependencies: []
+            )
+        )
     ]
 
 ## Keys

@@ -52,7 +52,16 @@ function start(file: str) -> Hashing?
     s = fs.open(file)?
     size = io.size(s).default(0)
     return ok(
-        Hashing(file: file, stream: [s], size: size, read: 0, crc32: hash.start32(.crc32), crc64: hash.start64(.crc64_ecma), xxh64: hash.start_xxh64(0), ended: false)
+        Hashing(
+            file: file,
+            stream: [s],
+            size: size,
+            read: 0,
+            crc32: hash.start32(.crc32),
+            crc64: hash.start64(.crc64_ecma),
+            xxh64: hash.start_xxh64(0),
+            ended: false
+        )
     )
 
 # Reads the next `STEP_BYTES` at most and feeds them to the three.

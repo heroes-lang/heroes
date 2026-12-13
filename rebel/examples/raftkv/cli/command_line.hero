@@ -31,7 +31,10 @@ function declaration() -> flags.Command
     )
     flags.add(
         @fuzz,
-        flags.with_default(flags.option(long: "span", short: "", value_name: "DURATION", help: "how long faults are drawn"), "10s")
+        flags.with_default(
+            flags.option(long: "span", short: "", value_name: "DURATION", help: "how long faults are drawn"),
+            "10s"
+        )
     )
     flags.add(@fuzz, work_option("build/raftkv-fuzz"))
     flags.add_command(c: @root, sub: fuzz)
@@ -133,7 +136,13 @@ function read(arguments: [str]) -> Job?
         if span < 1
             return fail(code: "invalid", msg: "--span must be a span of 1ms or more")
         return ok(
-            .fuzz(runs: runs, seed: flags.int_of(sub, "seed")?, nodes: nodes, span: span, work: flags.value_of(sub, "work")?)
+            .fuzz(
+                runs: runs,
+                seed: flags.int_of(sub, "seed")?,
+                nodes: nodes,
+                span: span,
+                work: flags.value_of(sub, "work")?
+            )
         )
 
     if verb == "inspect"

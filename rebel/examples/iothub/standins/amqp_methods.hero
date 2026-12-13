@@ -178,7 +178,11 @@ function decode(payload: [u8]) -> Method?
             tag = amqp_wire.take_u64(@c)?
             flags = amqp_wire.take_u8(@c)?
             ok(
-                .nack(tag: tag, multiple: amqp_wire.bit(packed: flags, index: 0), requeue: amqp_wire.bit(packed: flags, index: 1))
+                .nack(
+                    tag: tag,
+                    multiple: amqp_wire.bit(packed: flags, index: 0),
+                    requeue: amqp_wire.bit(packed: flags, index: 1)
+                )
             )
         85_010 => ok(.confirm_select(no_wait: amqp_wire.bit(packed: amqp_wire.take_u8(@c)?, index: 0)))
         _      => ok(unserved)
@@ -201,7 +205,13 @@ function decode_exchange_declare(@c: amqp_wire.Cursor) -> Method?
     kind = amqp_wire.take_short_text(@c)?
     flags = amqp_wire.take_u8(@c)?
     return ok(
-        .exchange_declare(name: name, kind: kind, passive: amqp_wire.bit(packed: flags, index: 0), durable: amqp_wire.bit(packed: flags, index: 1), no_wait: amqp_wire.bit(packed: flags, index: 4))
+        .exchange_declare(
+            name: name,
+            kind: kind,
+            passive: amqp_wire.bit(packed: flags, index: 0),
+            durable: amqp_wire.bit(packed: flags, index: 1),
+            no_wait: amqp_wire.bit(packed: flags, index: 4)
+        )
     )
 
 # queue.declare's arguments: a reserved short, the name, five bits and the
@@ -213,7 +223,14 @@ function decode_queue_declare(@c: amqp_wire.Cursor) -> Method?
     name = amqp_wire.take_short_text(@c)?
     flags = amqp_wire.take_u8(@c)?
     return ok(
-        .queue_declare(name: name, passive: amqp_wire.bit(packed: flags, index: 0), durable: amqp_wire.bit(packed: flags, index: 1), exclusive: amqp_wire.bit(packed: flags, index: 2), auto_delete: amqp_wire.bit(packed: flags, index: 3), no_wait: amqp_wire.bit(packed: flags, index: 4))
+        .queue_declare(
+            name: name,
+            passive: amqp_wire.bit(packed: flags, index: 0),
+            durable: amqp_wire.bit(packed: flags, index: 1),
+            exclusive: amqp_wire.bit(packed: flags, index: 2),
+            auto_delete: amqp_wire.bit(packed: flags, index: 3),
+            no_wait: amqp_wire.bit(packed: flags, index: 4)
+        )
     )
 
 # queue.bind's arguments: a reserved short, the queue, the exchange, the
@@ -238,7 +255,12 @@ function decode_consume(@c: amqp_wire.Cursor) -> Method?
     tag = amqp_wire.take_short_text(@c)?
     flags = amqp_wire.take_u8(@c)?
     return ok(
-        .consume(queue: queue, tag: tag, no_ack: amqp_wire.bit(packed: flags, index: 1), no_wait: amqp_wire.bit(packed: flags, index: 3))
+        .consume(
+            queue: queue,
+            tag: tag,
+            no_ack: amqp_wire.bit(packed: flags, index: 1),
+            no_wait: amqp_wire.bit(packed: flags, index: 3)
+        )
     )
 
 # basic.publish's arguments: a reserved short, the exchange, the key and two

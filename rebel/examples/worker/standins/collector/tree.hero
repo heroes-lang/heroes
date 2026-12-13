@@ -163,7 +163,12 @@ test "trees: children under their parent, ordered by job and attempt, ids not to
         name: "process x",
         kind: "consumer",
         attributes: [received.Attribute(key: "job.attempt", value: "1")],
-        events: [received.ReceivedEvent(name: "exception", attributes: [received.Attribute(key: "exception.message", value: "boom")])],
+        events: [
+            received.ReceivedEvent(
+                name: "exception",
+                attributes: [received.Attribute(key: "exception.message", value: "boom")]
+            )
+        ],
         status: "error",
         status_message: "boom"
     )

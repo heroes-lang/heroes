@@ -134,7 +134,12 @@ function lex(source: str) -> Lexed
         match t.kind
             .comment =>
                 comments @ comments.push(
-                    Comment(text: comment_text(t.text), line: t.start.line, span: span_of(t), alone: code_line != t.start.line)
+                    Comment(
+                        text: comment_text(t.text),
+                        line: t.start.line,
+                        span: span_of(t),
+                        alone: code_line != t.start.line
+                    )
                 )
             .other =>
                 told @ told.push(

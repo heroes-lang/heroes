@@ -200,7 +200,12 @@ function entries_from(v: json.Value) -> [Entry]?
             .err _ => return fail(code: INVALID, msg: "a pack's entry names its chunk")
 
         out @ out.push(
-            Entry(id: id, offset: number_of(item, name: "offset")?, length: number_of(item, name: "length")?, raw: number_of(item, name: "raw")?)
+            Entry(
+                id: id,
+                offset: number_of(item, name: "offset")?,
+                length: number_of(item, name: "length")?,
+                raw: number_of(item, name: "raw")?
+            )
         )
 
     return ok(out)

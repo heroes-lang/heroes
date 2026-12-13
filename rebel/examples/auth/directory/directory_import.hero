@@ -234,12 +234,19 @@ test "apply: entries made accounts, a local name kept, a missing entry disabled"
     at = time.from_unix(whole_seconds: 1_772_357_400, extra_nanoseconds: 0).must()
     bruno = ldap.Entry(
         dn: "uid=bruno,ou=people,dc=example,dc=org",
-        attributes: [ldap.text_attribute("uid", values: ["bruno"]), ldap.text_attribute("mail", values: ["bruno@example.org"]), ldap.text_attribute("cn", values: ["Bruno Bianchi"])],
+        attributes: [
+            ldap.text_attribute("uid", values: ["bruno"])
+            ldap.text_attribute("mail", values: ["bruno@example.org"])
+            ldap.text_attribute("cn", values: ["Bruno Bianchi"])
+        ],
         controls: []
     )
     eva = ldap.Entry(
         dn: "uid=eva,ou=people,dc=example,dc=org",
-        attributes: [ldap.text_attribute("uid", values: ["eva"]), ldap.text_attribute("mail", values: ["eva2@example.org"])],
+        attributes: [
+            ldap.text_attribute("uid", values: ["eva"])
+            ldap.text_attribute("mail", values: ["eva2@example.org"])
+        ],
         controls: []
     )
     nomail = ldap.Entry(

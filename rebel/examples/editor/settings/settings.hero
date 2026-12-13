@@ -76,7 +76,16 @@ function defaults_layer() -> config.Layer?
 
     return config.from_value(
         "defaults",
-        .object(members: {"text": .object(members: {"tab_width": .number(v: 4.0), "line_numbers": .boolean(v: true)}), "undo": .object(members: {"most": .number(v: 1000.0)}), "diff": .object(members: {"context": .number(v: 3.0)}), "search": .object(members: {"ignore_case": .boolean(v: false)}), "keys": .object(members: key_values), "colors": .object(members: color_values)})
+        .object(
+            members: {
+                "text": .object(members: {"tab_width": .number(v: 4.0), "line_numbers": .boolean(v: true)})
+                "undo": .object(members: {"most": .number(v: 1000.0)})
+                "diff": .object(members: {"context": .number(v: 3.0)})
+                "search": .object(members: {"ignore_case": .boolean(v: false)})
+                "keys": .object(members: key_values)
+                "colors": .object(members: color_values)
+            }
+        )
     )
 
 # The paths the settings may hold, for `config.check_known`.
@@ -227,7 +236,14 @@ test "read_setup: a file's keys and colours, and the environment over the file"
     over = read_setup(
         file: "",
         env: {},
-        extra: [file, config.from_env(name: "environment", env: {"HEROES_EDITOR_TEXT__TAB_WIDTH": "8"}, options: config.env_options(ENV_PREFIX)).must()]
+        extra: [
+            file
+            config.from_env(
+                name: "environment",
+                env: {"HEROES_EDITOR_TEXT__TAB_WIDTH": "8"},
+                options: config.env_options(ENV_PREFIX)
+            ).must()
+        ]
     ).must()
     assert over.options.tab_width == 8
     assert origin_of(over.merged, path: "text.tab_width") == "the environment's HEROES_EDITOR_TEXT__TAB_WIDTH"

@@ -151,7 +151,12 @@ function look_inside(@s: Search, below: str)
         match query.span_in(s.query, s: line)
             .ok span =>
                 s.hits @ s.hits.push(
-                    Hit(below: below, line: number, excerpt: excerpt_of(line, first: span.start, past: span.end), encoding: text.encoding)
+                    Hit(
+                        below: below,
+                        line: number,
+                        excerpt: excerpt_of(line, first: span.start, past: span.end),
+                        encoding: text.encoding
+                    )
                 )
 
                 if s.hits.len() >= MOST_HITS

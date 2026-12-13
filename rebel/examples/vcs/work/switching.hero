@@ -96,7 +96,15 @@ function remove_work_file(repo: layout.Repo, name: str) -> ()?
 function fresh_entry(repo: layout.Repo, name: str, v: tree_files.Version) -> staging.Entry?
     f = tree_scan.stat(repo, name: name)?
     return ok(
-        staging.Entry(name: name, stage: 0, mode: v.mode, id: v.id, size: f.size, seconds: f.seconds, nanoseconds: f.nanoseconds)
+        staging.Entry(
+            name: name,
+            stage: 0,
+            mode: v.mode,
+            id: v.id,
+            size: f.size,
+            seconds: f.seconds,
+            nanoseconds: f.nanoseconds
+        )
     )
 
 ## Moving

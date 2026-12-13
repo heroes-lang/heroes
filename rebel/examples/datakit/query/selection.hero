@@ -85,10 +85,16 @@ function step(v: model.Value, token: str) -> model.Value?
 # A document of orders for the tests below.
 function sample() -> model.Value
     a: model.Value = .object(
-        members: [model.Member(name: "id", value: .number(text: "1")), model.Member(name: "total", value: .number(text: "12345678901234567890.50"))]
+        members: [
+            model.Member(name: "id", value: .number(text: "1"))
+            model.Member(name: "total", value: .number(text: "12345678901234567890.50"))
+        ]
     )
     b: model.Value = .object(
-        members: [model.Member(name: "id", value: .number(text: "2")), model.Member(name: "total", value: .number(text: "5.25"))]
+        members: [
+            model.Member(name: "id", value: .number(text: "2"))
+            model.Member(name: "total", value: .number(text: "5.25"))
+        ]
     )
     return .object(members: [model.Member(name: "orders", value: .list(items: [a, b]))])
 

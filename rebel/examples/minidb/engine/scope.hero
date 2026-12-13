@@ -62,7 +62,10 @@ function bind(cat: schema.Catalog lent, sources: [ast.Source]) -> Scope?
             if b.alias == s.alias
                 return fail(
                     code: sql.INVALID,
-                    msg: sql.failure_message(database_code: "42712", message: f"the table name {s.alias} is given twice")
+                    msg: sql.failure_message(
+                        database_code: "42712",
+                        message: f"the table name {s.alias} is given twice"
+                    )
                 )
 
         found @ found.push(Bound(alias: s.alias, table: t, offset: width, join: s.join))

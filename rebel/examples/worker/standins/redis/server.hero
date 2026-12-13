@@ -72,7 +72,16 @@ function start(set: poll.Set, port: i64, password: str, clock: keyspace.Clock) -
     l = net.listen(host: "127.0.0.1", port: port)?
     key = poll.add_listener(set, l: l)?
     return ok(
-        Standin(listener: l, listen_key: key, password: password, ks: keyspace.new_keyspace(clock), scripts: scripting.no_scripts(), sessions: {}, next_id: 1, stopped: false)
+        Standin(
+            listener: l,
+            listen_key: key,
+            password: password,
+            ks: keyspace.new_keyspace(clock),
+            scripts: scripting.no_scripts(),
+            sessions: {},
+            next_id: 1,
+            stopped: false
+        )
     )
 
 # The port the stand-in listens on.

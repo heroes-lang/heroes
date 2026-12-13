@@ -126,7 +126,15 @@ function put_stage(@index: staging.Index, name: str, stage: i64, version: tree_f
         .ok v =>
             staging.put(
                 @index,
-                entry: staging.Entry(name: name, stage: stage, mode: v.mode, id: v.id, size: 0, seconds: 0, nanoseconds: 0)
+                entry: staging.Entry(
+                    name: name,
+                    stage: stage,
+                    mode: v.mode,
+                    id: v.id,
+                    size: 0,
+                    seconds: 0,
+                    nanoseconds: 0
+                )
             )
         .err _ => _ = 0
 

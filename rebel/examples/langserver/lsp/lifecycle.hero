@@ -42,7 +42,12 @@ function initialize(@s: server.Server, params: json.Value) -> json.Value?
 
     s.phase @ .running
     return ok(
-        wire.object({"capabilities": served(s.encoding), "serverInfo": wire.object({"name": wire.text(NAME), "version": wire.text(VERSION)})})
+        wire.object(
+            {
+                "capabilities": served(s.encoding)
+                "serverInfo": wire.object({"name": wire.text(NAME), "version": wire.text(VERSION)})
+            }
+        )
     )
 
 # The unit the server counts characters in: UTF-8 where `capabilities`

@@ -114,7 +114,17 @@ function run_fuzz(seed: i64, nodes: i64, span: i64, work: str) -> Outcome?
         problems @ whole(c, acknowledged: acknowledged)
     c.lines @ []
     return ok(
-        Outcome(seed: seed, terms: highest_term(c), acknowledged: acknowledged.len(), unanswered: unanswered, crashes: crashes, partitions: partitions, counts: c.net.counts, checks: c.checker.steps, problems: problems)
+        Outcome(
+            seed: seed,
+            terms: highest_term(c),
+            acknowledged: acknowledged.len(),
+            unanswered: unanswered,
+            crashes: crashes,
+            partitions: partitions,
+            counts: c.net.counts,
+            checks: c.checker.steps,
+            problems: problems
+        )
     )
 
 # Draws one fault and makes it happen; answers its kind: `partition`,

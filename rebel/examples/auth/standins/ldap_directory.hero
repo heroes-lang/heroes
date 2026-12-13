@@ -35,12 +35,18 @@ record Entry
 # The directory's entries.
 function entries() -> [Entry]
     return [
-        Entry(dn: SERVICE_DN, attributes: [["objectClass", "applicationProcess"], ["cn", "auth-sync"], ["userPassword", SERVICE_PASSWORD]])
+        Entry(
+            dn: SERVICE_DN,
+            attributes: [["objectClass", "applicationProcess"], ["cn", "auth-sync"], ["userPassword", SERVICE_PASSWORD]]
+        )
         person(uid: "bruno", name: "Bruno Bianchi", mail: "bruno@example.org", password: "bruno-directory-1")
         person(uid: "carla", name: "Carla Conti", mail: "carla@example.org", password: "carla-directory-1")
         person(uid: "dario", name: "Dario Esposito", mail: "", password: "dario-directory-1")
         person(uid: "ana", name: "Ana Directory", mail: "ana.d@example.org", password: "ana-directory-1")
-        Entry(dn: "cn=printer-1,ou=devices,dc=example,dc=org", attributes: [["objectClass", "device"], ["cn", "printer-1"]])
+        Entry(
+            dn: "cn=printer-1,ou=devices,dc=example,dc=org",
+            attributes: [["objectClass", "device"], ["cn", "printer-1"]]
+        )
     ]
 
 # A person's entry; `mail` "" for one without an address.

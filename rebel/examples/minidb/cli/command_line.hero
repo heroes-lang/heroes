@@ -32,7 +32,10 @@ function declaration() -> flags.Command
     )
     flags.add(
         @demo,
-        flags.with_default(flags.option(long: "work", short: "", value_name: "DIR", help: "the folder its database is made in"), "build/minidb-demo")
+        flags.with_default(
+            flags.option(long: "work", short: "", value_name: "DIR", help: "the folder its database is made in"),
+            "build/minidb-demo"
+        )
     )
     flags.add_command(c: @root, sub: demo)
     return root
@@ -42,11 +45,22 @@ function with_storage(c: flags.Command) -> flags.Command
     taken @= c
     flags.add(
         @taken,
-        flags.with_default(flags.option(long: "page-size", short: "", value_name: "BYTES", help: "the page size of a database made, 512 to 65536"), "4096")
+        flags.with_default(
+            flags.option(
+                long: "page-size",
+                short: "",
+                value_name: "BYTES",
+                help: "the page size of a database made, 512 to 65536"
+            ),
+            "4096"
+        )
     )
     flags.add(
         @taken,
-        flags.with_default(flags.option(long: "cache", short: "", value_name: "PAGES", help: "the pages the cache holds"), "256")
+        flags.with_default(
+            flags.option(long: "cache", short: "", value_name: "PAGES", help: "the pages the cache holds"),
+            "256"
+        )
     )
     return taken
 

@@ -102,7 +102,11 @@ function parse_sentence(line: str) -> Sentence?
         return fail(code: INVALID, msg: f"\"{address}\" is no talker and sentence type")
 
     return ok(
-        Sentence(talker: address.slice(from: 0, to: 2), kind: address.slice(from: 2, to: 5), fields: parts.slice(from: 1, to: parts.len()))
+        Sentence(
+            talker: address.slice(from: 0, to: 2),
+            kind: address.slice(from: 2, to: 5),
+            fields: parts.slice(from: 1, to: parts.len())
+        )
     )
 
 # The unit a transducer's type and unit letter stand for, as SenML writes
@@ -183,7 +187,10 @@ function decode(d: registry.Device lent, payload: [u8]) -> reading.Decoded?
         return fail(code: UNSUPPORTED, msg: f"the sentence {s.talker}{s.kind} is not read: the hub reads XDR")
 
     return ok(
-        reading.Decoded(values: transducers(d, s: s)?, taken: fail(code: "not_found", msg: "a sentence carries no time"))
+        reading.Decoded(
+            values: transducers(d, s: s)?,
+            taken: fail(code: "not_found", msg: "a sentence carries no time")
+        )
     )
 
 # A weather station of the tests, its transducers named.
@@ -196,7 +203,10 @@ function station() -> registry.Device
         encoding: .nmea,
         schema: "xdr",
         time_key: "",
-        fields: [registry.FieldMap(key: "AIR", quantity: "air_temperature", unit: ""), registry.FieldMap(key: "RH", quantity: "humidity", unit: "")]
+        fields: [
+            registry.FieldMap(key: "AIR", quantity: "air_temperature", unit: "")
+            registry.FieldMap(key: "RH", quantity: "humidity", unit: "")
+        ]
     )
 
 test "checksum_of: as Python's reduce of xor computes it"

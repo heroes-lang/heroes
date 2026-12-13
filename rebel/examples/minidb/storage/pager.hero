@@ -278,7 +278,10 @@ function begin_write(@p: Pager) -> ()?
     if !fs.try_lock(p.writer, exclusive: true)?
         return fail(
             code: sql.TIMEOUT,
-            msg: sql.failure_message(database_code: LOCKED, message: "the database is locked: another connection is writing")
+            msg: sql.failure_message(
+                database_code: LOCKED,
+                message: "the database is locked: another connection is writing"
+            )
         )
 
     if wal.refresh(@p.log)?
@@ -287,7 +290,10 @@ function begin_write(@p: Pager) -> ()?
         p.page_count @ read_header(@p)?.page_count
         return fail(
             code: sql.FAILED,
-            msg: sql.failure_message(database_code: "40001", message: "the database changed since this transaction's snapshot: roll back and begin again")
+            msg: sql.failure_message(
+                database_code: "40001",
+                message: "the database changed since this transaction's snapshot: roll back and begin again"
+            )
         )
     p.writing @ true
     return ok()
@@ -519,14 +525,20 @@ function checkpoint(@p: Pager) -> i64?
     if !fs.try_lock(p.writer, exclusive: true)?
         return fail(
             code: sql.TIMEOUT,
-            msg: sql.failure_message(database_code: LOCKED, message: "checkpoint deferred: another connection is writing")
+            msg: sql.failure_message(
+                database_code: LOCKED,
+                message: "checkpoint deferred: another connection is writing"
+            )
         )
 
     if !fs.try_lock(p.readers, exclusive: true)?
         fs.unlock(p.writer)?
         return fail(
             code: sql.TIMEOUT,
-            msg: sql.failure_message(database_code: LOCKED, message: "checkpoint deferred: another connection holds a snapshot")
+            msg: sql.failure_message(
+                database_code: LOCKED,
+                message: "checkpoint deferred: another connection holds a snapshot"
+            )
         )
     copied = copy_log(@p)
     fs.unlock(p.readers)?

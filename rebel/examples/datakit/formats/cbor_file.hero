@@ -106,7 +106,11 @@ function tagged_of(v: cbor.Value, tag: u64, content: [cbor.Value]) -> model.Valu
     if tag == EPOCH_TAG
         match content[0]
             .unsigned _ | .negative _ => return ok(
-                .moment(text: moments.text_of_instant(time.from_unix(whole_seconds: cbor.int_of(content[0])?, extra_nanoseconds: 0)?))
+                .moment(
+                    text: moments.text_of_instant(
+                        time.from_unix(whole_seconds: cbor.int_of(content[0])?, extra_nanoseconds: 0)?
+                    )
+                )
             )
             .float f => return ok(
                 .moment(text: moments.text_of_instant(time.add(time.epoch(), time.from_seconds_float(f.v)?)?))
@@ -227,7 +231,14 @@ function entries_to_cbor(members: [model.Member]) -> [cbor.Entry]?
 
 test "write and read: numbers exact, bignums, dates and bytes cross as themselves"
     v: model.Value = .object(
-        members: [model.Member(name: "price", value: .number(text: "19.990")), model.Member(name: "huge", value: .number(text: "-123456789012345678901234567890")), model.Member(name: "day", value: .moment(text: "2026-03-01")), model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00+01:00")), model.Member(name: "local", value: .moment(text: "2026-03-01T09:30:00")), model.Member(name: "raw", value: .bytes(v: [1, 2]))]
+        members: [
+            model.Member(name: "price", value: .number(text: "19.990"))
+            model.Member(name: "huge", value: .number(text: "-123456789012345678901234567890"))
+            model.Member(name: "day", value: .moment(text: "2026-03-01"))
+            model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00+01:00"))
+            model.Member(name: "local", value: .moment(text: "2026-03-01T09:30:00"))
+            model.Member(name: "raw", value: .bytes(v: [1, 2]))
+        ]
     )
     back = read(write(v).must()).must()
     assert model.json_text(back) == "{\"price\":19.990,\"huge\":-123456789012345678901234567890,\"day\":\"2026-03-01\",\"at\":\"2026-03-01T09:30:00+01:00\",\"local\":\"2026-03-01T09:30:00\",\"raw\":\"AQI=\"}"

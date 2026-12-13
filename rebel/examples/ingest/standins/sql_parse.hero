@@ -162,7 +162,16 @@ function insert(@p: sql_cursor.Parser) -> sql_tree.Statement?
             conflict @ .do_update(target: target, predicate: predicate, assignments: changes, condition: condition)
     items = returning(@p)?
     return ok(
-        .insert(stmt: sql_tree.Insert(table: table, columns: columns, rows: rows, query: query, conflict: conflict, returning: items))
+        .insert(
+            stmt: sql_tree.Insert(
+                table: table,
+                columns: columns,
+                rows: rows,
+                query: query,
+                conflict: conflict,
+                returning: items
+            )
+        )
     )
 
 # An `UPDATE`.
@@ -188,7 +197,15 @@ function update(@p: sql_cursor.Parser) -> sql_tree.Statement?
         return sql_cursor.unsupported("UPDATE ... FROM")
     items = returning(@p)?
     return ok(
-        .update(stmt: sql_tree.Update(table: table, alias: alias, assignments: changes, condition: condition, returning: items))
+        .update(
+            stmt: sql_tree.Update(
+                table: table,
+                alias: alias,
+                assignments: changes,
+                condition: condition,
+                returning: items
+            )
+        )
     )
 
 # A `DELETE`.
@@ -331,7 +348,16 @@ function create_index(@p: sql_cursor.Parser, unique: bool) -> sql_tree.Statement
     if sql_cursor.take_word(@p, word: "where")
         predicate @ [sql_parse_expr.expression(@p)?]
     return ok(
-        .create_index(stmt: sql_tree.CreateIndex(name: name, if_not_exists: quiet, unique: unique, table: table, columns: columns, predicate: predicate))
+        .create_index(
+            stmt: sql_tree.CreateIndex(
+                name: name,
+                if_not_exists: quiet,
+                unique: unique,
+                table: table,
+                columns: columns,
+                predicate: predicate
+            )
+        )
     )
 
 ## Transactions and settings

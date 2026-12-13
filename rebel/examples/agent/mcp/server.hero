@@ -79,7 +79,13 @@ function server_of(box: toolbox.Toolbox lent) -> mcp.Server
     template.description @ "Any file of the documents' folder, by its path."
     s.templates @ [template]
     s.prompts @ [
-        mcp.new_prompt(name: PROMPT, description: "The passages of a question, retrieved, before the question, as the agent asks its own model.", arguments: [mcp.PromptArgument(name: "question", title: "Question", description: "What to ask.", required: true)])
+        mcp.new_prompt(
+            name: PROMPT,
+            description: "The passages of a question, retrieved, before the question, as the agent asks its own model.",
+            arguments: [
+                mcp.PromptArgument(name: "question", title: "Question", description: "What to ask.", required: true)
+            ]
+        )
     ]
     s.completions @ true
     return s
@@ -132,7 +138,11 @@ function answer_of(s: mcp.Server, box: toolbox.Toolbox lent, asked: mcp.Request)
     match asked
         .answered a => return ok(a.answer)
         .call_tool c => return ok(
-            mcp.answer_tool(s, call: c.call, result: result_of(toolbox.run(box, name: c.call.name, input: c.call.arguments)))
+            mcp.answer_tool(
+                s,
+                call: c.call,
+                result: result_of(toolbox.run(box, name: c.call.name, input: c.call.arguments))
+            )
         )
         .read_resource r => return ok(answer_read(s, box: box, read: r.read))
         .get_prompt g    => return ok(answer_prompt(s, box: box, get: g.get))

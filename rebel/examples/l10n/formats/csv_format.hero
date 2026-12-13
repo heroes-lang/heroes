@@ -110,8 +110,26 @@ function has_name(names: [str], name: str) -> bool
 
 test "format_rows and parse_rows: a round trip, quotes and line breaks kept"
     list = [
-        rows.Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "one", source: "{count} item", translation: "{count} Artikel, \"neu\"", state: "translated", note: "the badge")
-        rows.Row(context: "", id: "Two\nlines", plural_id: "", form: "", source: "Two\nlines", translation: "", state: "untranslated", note: "")
+        rows.Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "one",
+            source: "{count} item",
+            translation: "{count} Artikel, \"neu\"",
+            state: "translated",
+            note: "the badge"
+        )
+        rows.Row(
+            context: "",
+            id: "Two\nlines",
+            plural_id: "",
+            form: "",
+            source: "Two\nlines",
+            translation: "",
+            state: "untranslated",
+            note: ""
+        )
     ]
     text = format_rows(list)
     assert parse_rows(text).must() == list

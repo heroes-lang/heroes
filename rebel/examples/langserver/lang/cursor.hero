@@ -267,7 +267,11 @@ function leave(@p: Parser)
 function too_deep(@p: Parser)
     tell(
         @p,
-        diagnostics.error(here(p), code: "too_deep", message: f"this source nests deeper than {MAX_DEPTH} levels; Kite reads no further")
+        diagnostics.error(
+            here(p),
+            code: "too_deep",
+            message: f"this source nests deeper than {MAX_DEPTH} levels; Kite reads no further"
+        )
     )
     p.at @ p.tokens.len() - 1
 

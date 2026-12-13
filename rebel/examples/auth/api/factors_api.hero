@@ -47,7 +47,10 @@ function totp_enrol(@st: state.State, _: web.Found, _: http.Request) -> http.Res
     accounts.put(@st.directory, u: u)?
     state.save(st)?
     return ok(
-        answers.json_answer(200, members: {"uri": .text(v: e.uri), "qr": .text(v: e.picture), "symbol": .text(v: e.symbol)})
+        answers.json_answer(
+            200,
+            members: {"uri": .text(v: e.uri), "qr": .text(v: e.picture), "symbol": .text(v: e.symbol)}
+        )
     )
 
 # `POST /totp/confirm`: the session's TOTP key confirmed by the form's
@@ -120,7 +123,10 @@ function register(@st: state.State, _: web.Found, r: http.Request) -> http.Respo
     accounts.put(@st.directory, u: u)?
     state.save(st)?
     return ok(
-        answers.json_answer(200, members: {"attestation": .text(v: made.attestation), "passkeys": answers.number(u.passkeys.len())})
+        answers.json_answer(
+            200,
+            members: {"attestation": .text(v: made.attestation), "passkeys": answers.number(u.passkeys.len())}
+        )
     )
 
 # `POST /passkeys/login/options`: the options of a passwordless login, their
@@ -139,7 +145,13 @@ function login_options(@st: state.State, _: web.Found, _: http.Request) -> http.
         http.respond(200, content_type: "application/json", body: bytes.from_text(started.options))
     )
     return ok(
-        answers.with_cookie(answer, name: answers.CEREMONY_COOKIE, value: ceremony, seconds: CEREMONY_SECONDS, secure: false)
+        answers.with_cookie(
+            answer,
+            name: answers.CEREMONY_COOKIE,
+            value: ceremony,
+            seconds: CEREMONY_SECONDS,
+            secure: false
+        )
     )
 
 # `POST /passkeys/login`: a session for the account whose passkey signed the
@@ -156,7 +168,11 @@ function login(@st: state.State, _: web.Found, r: http.Request) -> http.Response
     challenge = match st.ceremonies[key]
         .ok found => found
         .err _ => return ok(
-            answers.oauth_error(400, error: "invalid_ceremony", description: "no passkey login was begun, or it was used")
+            answers.oauth_error(
+                400,
+                error: "invalid_ceremony",
+                description: "no passkey login was begun, or it was used"
+            )
         )
 
     st.ceremonies @ maps.remove(st.ceremonies, key: key)

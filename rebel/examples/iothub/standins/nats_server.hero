@@ -86,7 +86,17 @@ record Server
 # - `client_id`: the number it gives the connection.
 function info_line(port: i64, client_id: i64) -> str
     v: json.Value = .object(
-        members: {"server_id": .text(v: "NIOTHUBSTANDIN"), "server_name": .text(v: "iothub-standin"), "version": .text(v: "2.10.0"), "proto": .number(v: 1.0), "host": .text(v: "127.0.0.1"), "port": .number(v: to_f64(port)), "headers": .boolean(v: false), "max_payload": .number(v: to_f64(MOST_PAYLOAD)), "client_id": .number(v: to_f64(client_id))}
+        members: {
+            "server_id": .text(v: "NIOTHUBSTANDIN")
+            "server_name": .text(v: "iothub-standin")
+            "version": .text(v: "2.10.0")
+            "proto": .number(v: 1.0)
+            "host": .text(v: "127.0.0.1")
+            "port": .number(v: to_f64(port))
+            "headers": .boolean(v: false)
+            "max_payload": .number(v: to_f64(MOST_PAYLOAD))
+            "client_id": .number(v: to_f64(client_id))
+        }
     )
     return f"INFO {json.format(v).default("{}")}\r\n"
 
@@ -421,7 +431,16 @@ function accept(@s: Server, set: poll.Set, l: net.Listener lent)
 
     peers @= s.peers
     peers @ peers.push(
-        Peer(key: key, stream: conn.stream, held: [], connected: false, verbose: false, echo: true, subs: [], open: true)
+        Peer(
+            key: key,
+            stream: conn.stream,
+            held: [],
+            connected: false,
+            verbose: false,
+            echo: true,
+            subs: [],
+            open: true
+        )
     )
     s.peers @ peers
     _ = send(s, i: s.peers.len() - 1, text: info_line(port: s.port, client_id: s.peers.len()))

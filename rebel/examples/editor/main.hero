@@ -63,19 +63,35 @@ function declaration() -> flags.Command
     )
     flags.add(
         @c,
-        flags.with_arity(flags.positional(name: "files", help: "the files to open; one not on disk is a new file"), arity: .many)
+        flags.with_arity(
+            flags.positional(name: "files", help: "the files to open; one not on disk is a new file"),
+            arity: .many
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "encoding", short: "e", value_name: "LABEL", help: "read the files in this encoding: latin1, sjis, utf-16le, ...")
+        flags.option(
+            long: "encoding",
+            short: "e",
+            value_name: "LABEL",
+            help: "read the files in this encoding: latin1, sjis, utf-16le, ..."
+        )
     )
     flags.add(
         @c,
-        flags.option(long: "config", short: "c", value_name: "FILE", help: "the settings file; editor.toml in the settings folder by default")
+        flags.option(
+            long: "config",
+            short: "c",
+            value_name: "FILE",
+            help: "the settings file; editor.toml in the settings folder by default"
+        )
     )
     flags.add(
         @c,
-        flags.with_kind(flags.option(long: "tab-width", short: "t", value_name: "N", help: "the columns between tab stops"), kind: .integer)
+        flags.with_kind(
+            flags.option(long: "tab-width", short: "t", value_name: "N", help: "the columns between tab stops"),
+            kind: .integer
+        )
     )
     flags.add(@c, flags.flag(long: "demo", short: "", help: "play a scripted session headless and print it"))
     return c
