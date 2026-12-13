@@ -303,6 +303,15 @@ body {
   text-rendering: optimizeLegibility;
   hanging-punctuation: first;
 }
+/* Punctuation hangs only where text is set flush left, which keeps a
+   paragraph's edge straight. A centred line is centred without its opening
+   mark and the mark is then hung to its left: the name on the home stood 15
+   to 21 pixels left of centre on a phone, 320 to 430 pixels wide, in WebKit,
+   the one engine that hangs (every browser on iOS, and Safari); Chrome
+   ignores the property, so it never showed there. And code keeps its
+   columns: a first line opening with `(` stood 8 pixels left of the line
+   below it. With this rule both read 0. */
+.hero .in, pre { hanging-punctuation: none; }
 /* Light text on a dark ground renders heavier than it measures. */
 @media (prefers-color-scheme: dark) {
   body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
