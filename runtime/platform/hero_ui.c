@@ -318,8 +318,8 @@ static _Thread_local int64_t hero_ui_muted;
 static _Thread_local uint64_t hero_ui_pushed;
 
 /* Answers `kind`, keeping `words` for `hero_ui_arm_words`: every refusal of
- * `HERO_UI_UNSUPPORTED` or `HERO_UI_OTHER` goes through here, so the words
- * read after one are its own. */
+ * `HERO_UI_UNSUPPORTED`, `HERO_UI_OTHER` or `HERO_UI_BEHIND` goes through
+ * here, so the words read after one are its own. */
 int64_t hero_ui_refused(int64_t kind, const char *words) {
     (void)hero_ui_copy_text(hero_ui_native_words, sizeof hero_ui_native_words, words);
     return kind;
@@ -1048,7 +1048,8 @@ static bool hero_ui_sizes_given(int64_t width, int64_t height) {
 
 /* The arm's answer `kind` for the call on widget `id` that `what` names, as
  * the entry point answers it: 0 where done, else -1 with the failure said,
- * the system's own words after `what` for `HERO_UI_OTHER`. */
+ * the system's own words after `what` for `HERO_UI_OTHER` and
+ * `HERO_UI_BEHIND`. */
 static int64_t hero_ui_answered(int64_t kind, const char *what, int64_t id) {
     char words[HERO_UI_WORDS_MOST];
     char theirs[HERO_UI_WORDS_MOST];
@@ -1077,7 +1078,9 @@ static int64_t hero_ui_answered(int64_t kind, const char *what, int64_t id) {
             (void)snprintf(theirs, sizeof theirs, "the system refused, giving no words");
         }
         (void)snprintf(words, sizeof words, "%s: %s", what, theirs);
-        kind = HERO_UI_OTHER;
+        /* Another program in front is a kind of its own (defect 3289); any
+         * other the arm names is the system's refusal. */
+        kind = kind == HERO_UI_BEHIND ? HERO_UI_BEHIND : HERO_UI_OTHER;
     }
     return hero_ui_said(kind, words);
 }
@@ -2919,20 +2922,20 @@ static const char *hero_ui_acting(int64_t act) {
 
 /* The answer `kind` of an arm of this part for the call `what` names on
  * widget `id`, as the entry point answers it: `hero_ui_answered`'s, but for
- * `HERO_UI_OTHER`, whose words are this part's member's own, and
- * `HERO_UI_UNSUPPORTED`, which names the one system that offers the call
- * (`hero_ui_elsewhere`). */
+ * `HERO_UI_OTHER` and `HERO_UI_BEHIND`, whose words are this part's
+ * member's own, and `HERO_UI_UNSUPPORTED`, which names the one system that
+ * offers the call (`hero_ui_elsewhere`). */
 static int64_t hero_ui_windows_answered(int64_t kind, const char *what, int64_t id) {
     char words[HERO_UI_WORDS_MOST];
     char theirs[HERO_UI_WORDS_MOST];
 
-    if (kind == HERO_UI_OTHER) {
+    if (kind == HERO_UI_OTHER || kind == HERO_UI_BEHIND) {
         theirs[0] = '\0';
         if (hero_ui_arm_windows_words(theirs, (int64_t)sizeof theirs) <= 0) {
             (void)snprintf(theirs, sizeof theirs, "the system refused, giving no words");
         }
         (void)snprintf(words, sizeof words, "%s: %s", what, theirs);
-        return hero_ui_said(HERO_UI_OTHER, words);
+        return hero_ui_said(kind, words);
     }
     /* An arm that draws the call says what this system lacks where it has
      * words; one that draws none answers in the layer's words. */

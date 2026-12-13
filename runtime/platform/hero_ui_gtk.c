@@ -8460,6 +8460,41 @@ static bool hero_ui_gtk_reached(void *data) {
     return hero_ui_gtk_state_of(goal->window) == goal->state;
 }
 
+/* Whether the window X11's focus is in is another program's (defect 3289):
+ * the `_NET_WM_PID` of the focus window, or of the nearest window above it
+ * that names one, read against this process. False on Wayland, which names
+ * no program in front to a client; where the focus is none or the
+ * pointer's root; where no window up to the root names a process; and
+ * where the one named is this program. */
+static bool hero_ui_gtk_other_in_front(void *xd) {
+    unsigned long at = 0;
+    int revert = 0;
+
+    if (xd == NULL || hero_ui_gtk.x_get_input_focus == NULL || hero_ui_gtk.x_query_tree == NULL || hero_ui_gtk.x_get_window_property == NULL) {
+        return false;
+    }
+    (void)hero_ui_gtk.x_get_input_focus(xd, &at, &revert);
+    for (int depth = 0; at > 1 && depth < 16; depth += 1) {
+        unsigned long root = 0;
+        unsigned long parent = 0;
+        unsigned long *children = NULL;
+        unsigned count = 0;
+        long pid = 0;
+
+        if (hero_ui_gtk_x_numbers(xd, at, "_NET_WM_PID", HERO_XA_CARDINAL, &pid, 1)) {
+            return pid > 0 && (pid_t)pid != getpid();
+        }
+        if (!hero_ui_gtk.x_query_tree(xd, at, &root, &parent, &children, &count)) {
+            return false;
+        }
+        if (children != NULL) {
+            (void)hero_ui_gtk.x_free(children);
+        }
+        at = parent == root ? 0 : parent;
+    }
+    return false;
+}
+
 int64_t hero_ui_arm_set_state(int64_t id, int64_t state, int64_t person) {
     int64_t kind = HERO_UI_OK;
     hero_ui_native *window = hero_ui_gtk_own_window(id, &kind);
@@ -8515,7 +8550,15 @@ int64_t hero_ui_arm_set_state(int64_t id, int64_t state, int64_t person) {
         window->told_state = hero_ui_gtk_state_of(window);
         window->quiet = false;
     }
-    return reached ? HERO_UI_OK : hero_ui_gtk_said_so(HERO_UI_OTHER, "the window manager did not bring the window to that state within five seconds");
+    if (reached) {
+        return HERO_UI_OK;
+    }
+    /* Another program in front is a kind of its own, as on macOS and
+     * Windows (defect 3289). */
+    if (hero_ui_gtk_other_in_front(xd)) {
+        return hero_ui_gtk_said_so(HERO_UI_BEHIND, "the window manager kept another program's window in front and did not bring the window to that state within five seconds");
+    }
+    return hero_ui_gtk_said_so(HERO_UI_OTHER, "the window manager did not bring the window to that state within five seconds");
 }
 
 int64_t hero_ui_arm_state(int64_t id, int64_t *state) {
@@ -8755,7 +8798,12 @@ int64_t hero_ui_arm_press_key(int64_t id, const uint8_t *key, int64_t count, int
         (void)hero_ui_gtk.x_sync(xd, 0);
     }
     if (!hero_ui_gtk_spin(2000, hero_ui_gtk_keyed_window, window)) {
-        return hero_ui_gtk_said_so(HERO_UI_OTHER, "the window could not be given the keys within two seconds: the window manager keeps another in front");
+        /* Another program's window in front is a kind of its own (defect
+         * 3289); this program's own, or none X11 names, is the call's. */
+        if (hero_ui_gtk_other_in_front(xd)) {
+            return hero_ui_gtk_said_so(HERO_UI_BEHIND, "the window could not be given the keys within two seconds: the window manager keeps another program's window in front");
+        }
+        return hero_ui_gtk_said_so(HERO_UI_OTHER, "the window could not be given the keys within two seconds");
     }
     if (widget != window && hero_ui_gtk_focused(window) != widget) {
         /* Given the keys as the person's click gives them: a field's text

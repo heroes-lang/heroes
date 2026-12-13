@@ -34,6 +34,21 @@ function unsupported_words<T>(r: T?) -> str
 
             return ""
 
+# The words `r` failed with where it failed `permission`, the system
+# refusing this program the front while another program held it, the login
+# window of a locked or sleeping session among them, or "" where it did not
+# fail so: a native case that needs its window in front skips by them, the
+# program in front named, where a refusal with this program in front is its
+# own to tell (defect 3289).
+function permission_words<T>(r: T?) -> str
+    match r
+        .ok _ => return ""
+        .err e =>
+            if e.code == ui.PERMISSION
+                return e.msg
+
+            return ""
+
 # How long a test waits for what the system's user interface does before it
 # calls it absent, in nanoseconds: a minute, longer than a loaded machine holds
 # it back, and finite. A count of asks stood for it until defect 2926.
@@ -131,6 +146,22 @@ function quiet_after(@app: ui.App, @out: [ui.Event], quiet: time.Duration)
             return
 
         out @ out.push(next.must())
+
+test "permission_words: a refusal told as permission gives its words, a failed one with the same words and any other code none"
+    behind: ()? = fail(
+        code: ui.PERMISSION,
+        msg: "bringing window 1 to a state: bringing a window to a state: the system kept loginwindow in front and did not bring the window to the state asked within 5 seconds"
+    )
+    assert permission_words(behind) == "bringing window 1 to a state: bringing a window to a state: the system kept loginwindow in front and did not bring the window to the state asked within 5 seconds"
+    own: ()? = fail(
+        code: ui.FAILED,
+        msg: "pressing a in widget 2: pressing a key: the system kept Terminal in front and would not make this window the key window"
+    )
+    assert permission_words(own) == ""
+    lacking: ()? = fail(code: ui.UNSUPPORTED, msg: "this X server offers no XTEST extension")
+    assert permission_words(lacking) == ""
+    done: ()? = ok()
+    assert permission_words(done) == ""
 
 test "patient: a wait begun now asks again, one whose deadline has passed does not"
     assert patient(wait_deadline())

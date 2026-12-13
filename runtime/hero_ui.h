@@ -114,6 +114,16 @@ typedef struct hero_ui_app hero_ui_app;
 /* The system refused for a reason none of the above names; the message
  * carries its words. */
 #define HERO_UI_OTHER 8
+/* The system did not do what was asked of this program's window while
+ * another program held the front, the login window of a locked or sleeping
+ * session among them: a key pressed, a window brought to a state. Answered
+ * only where the system names the program in front and it is not this one
+ * (macOS's front application, the process of Windows' foreground window,
+ * the `_NET_WM_PID` of the window X11's focus is in); with this program in
+ * front, or none the system names, the refusal is `HERO_UI_OTHER`. The
+ * message carries the system's words, the program in front named where the
+ * system names it (defect 3289). */
+#define HERO_UI_BEHIND 9
 
 /* The two sides an app opens on. */
 #define HERO_UI_HEADLESS 1

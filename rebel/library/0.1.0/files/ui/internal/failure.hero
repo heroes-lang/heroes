@@ -30,12 +30,19 @@ constant EXISTS: str
 constant LIMIT: str
     "limit"
 
+# The system would not do it for this program while another program held
+# the front, a locked or sleeping session's login window among them: a key
+# pressed, a window brought to a state.
+constant PERMISSION: str
+    "permission"
+
 # The system refused for a reason no other code names.
 constant FAILED: str
     "failed"
 
 # The code of README § A4 for `kind`, one of `HERO_UI_*`; a kind the floor
-# does not name is `failed`.
+# does not name is `failed`. Another program in front, `HERO_UI_BEHIND`, is
+# `permission`: the system refuses the front to this program (defect 3289).
 function code_of(kind: i64) -> str
     if kind == hero_ui.HERO_UI_INVALID
         return INVALID
@@ -51,6 +58,9 @@ function code_of(kind: i64) -> str
 
     if kind == hero_ui.HERO_UI_LIMIT
         return LIMIT
+
+    if kind == hero_ui.HERO_UI_BEHIND
+        return PERMISSION
     return FAILED
 
 # The words of the floor's last failure on this thread.
@@ -86,6 +96,7 @@ test "code_of: every kind of the floor is a code of README § A4, an unknown one
     assert code_of(hero_ui.HERO_UI_UNSUPPORTED) == UNSUPPORTED
     assert code_of(hero_ui.HERO_UI_BUSY) == EXISTS
     assert code_of(hero_ui.HERO_UI_LIMIT) == LIMIT
+    assert code_of(hero_ui.HERO_UI_BEHIND) == PERMISSION
     assert code_of(hero_ui.HERO_UI_OTHER) == FAILED
     assert code_of(77) == FAILED
     assert code_of(hero_ui.HERO_UI_OK) == FAILED

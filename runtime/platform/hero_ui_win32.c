@@ -4195,8 +4195,9 @@ bool hero_ui_arm_acts(int64_t act) {
     return true;
 }
 
-/* Every `HERO_UI_OTHER` and `HERO_UI_UNSUPPORTED` of this arm is said
- * through `hero_ui_refused`, so the words kept are the last refusal's own. */
+/* Every `HERO_UI_OTHER`, `HERO_UI_BEHIND` and `HERO_UI_UNSUPPORTED` of this
+ * arm is said through `hero_ui_refused`, so the words kept are the last
+ * refusal's own. */
 int64_t hero_ui_arm_windows_words(char *words, int64_t count) {
     return hero_ui_arm_words(words, count);
 }
@@ -4679,6 +4680,20 @@ static bool hero_ui_win_leave_full(hero_ui_native *window) {
     return SetWindowPlacement(window->hwnd, &window->placement_before) != FALSE;
 }
 
+/* Whether the window Windows holds in front is another program's: its
+ * foreground window, asked for the process that made it (defect 3289).
+ * False where it is this program's, or where Windows names none. */
+static bool hero_ui_win_other_in_front(void) {
+    HWND front = GetForegroundWindow();
+    DWORD process = 0;
+
+    if (front == NULL) {
+        return false;
+    }
+    (void)GetWindowThreadProcessId(front, &process);
+    return process != 0 && process != GetCurrentProcessId();
+}
+
 /* Shows window `window` as `program` asks, or, for the person, presses the
  * button of the title bar that does it. */
 static void hero_ui_win_show_as(hero_ui_native *window, int program, WPARAM button, bool person) {
@@ -4724,6 +4739,11 @@ static int64_t hero_ui_win_bring(hero_ui_native *window, int64_t target, bool pe
         break;
     }
     if (hero_ui_win_state_now(window) != target) {
+        /* Another program in front is a kind of its own, as on macOS
+         * (defect 3289). */
+        if (hero_ui_win_other_in_front()) {
+            return hero_ui_refused(HERO_UI_BEHIND, "Windows kept another program's window in front and did not bring the window to that state");
+        }
         return hero_ui_refused(HERO_UI_OTHER, "Windows did not bring the window to that state");
     }
     return HERO_UI_OK;
@@ -5354,7 +5374,12 @@ int64_t hero_ui_arm_press_key(int64_t id, const uint8_t *key, int64_t count, int
         (void)SetForegroundWindow(window->hwnd);
     }
     if (GetForegroundWindow() != window->hwnd) {
-        return hero_ui_refused(HERO_UI_OTHER, "Windows keeps another window in front (its foreground lock), so a key pressed would go there");
+        /* Another program's window in front is a kind of its own (defect
+         * 3289); this program's own, or none, is the call's refusal. */
+        if (hero_ui_win_other_in_front()) {
+            return hero_ui_refused(HERO_UI_BEHIND, "Windows keeps another program's window in front (its foreground lock), so a key pressed would go there");
+        }
+        return hero_ui_refused(HERO_UI_OTHER, "Windows did not give this window the foreground, so a key pressed would not reach it");
     }
     if (widget != window) {
         window->focus = hero_ui_win_key_control(widget);

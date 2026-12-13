@@ -1155,9 +1155,9 @@ test "point and press_key: on the native side a press, a drag and a release sent
     match ui.press_key(@app, widget: area, shortcut: ui.Shortcut(key: "a", primary: false, shift: true, alt: false))
         .ok _ => _ = 0
         .err e =>
-            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            assert e.code == ui.PERMISSION || e.code == ui.UNSUPPORTED
             ui.close(@app).must()
-            skip_test(reason: e.msg)
+            skip_test(reason: f"{e.code}: {e.msg}")
 
     ui.press_key(@app, widget: area, shortcut: ui.Shortcut(key: "Up", primary: false, shift: false, alt: false)).must()
     ui.press_key(@app, widget: area, shortcut: ui.Shortcut(key: "j", primary: true, shift: false, alt: false)).must()
