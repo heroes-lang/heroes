@@ -273,12 +273,42 @@ function po_en() -> [str]
 
 function po_de() -> [str]
     return po_of(
-        pairs: ["posts", "Beiträge", "A–Z", "A–Z", "Contents", "Inhalt", "Tags", "Schlagwörter", "Recent posts", "Neueste Beiträge", "Languages", "Sprachen", "Pages tagged", "Seiten mit dem Schlagwort"],
+        pairs: [
+            "posts"
+            "Beiträge"
+            "A–Z"
+            "A–Z"
+            "Contents"
+            "Inhalt"
+            "Tags"
+            "Schlagwörter"
+            "Recent posts"
+            "Neueste Beiträge"
+            "Languages"
+            "Sprachen"
+            "Pages tagged"
+            "Seiten mit dem Schlagwort"
+        ],
         plurals: ["%d Minute Lesezeit", "%d Minuten Lesezeit", "%d Seite", "%d Seiten", "%d Wort", "%d Wörter"]
     )
 
 function po_sv() -> [str]
     return po_of(
-        pairs: ["posts", "Inlägg", "A–Z", "A–Ö", "Contents", "Innehåll", "Tags", "Taggar", "Recent posts", "Senaste inläggen", "Languages", "Språk", "Pages tagged", "Sidor med taggen"],
+        pairs: [
+            "posts"
+            "Inlägg"
+            "A–Z"
+            "A–Ö"
+            "Contents"
+            "Innehåll"
+            "Tags"
+            "Taggar"
+            "Recent posts"
+            "Senaste inläggen"
+            "Languages"
+            "Språk"
+            "Pages tagged"
+            "Sidor med taggen"
+        ],
         plurals: ["%d minuts läsning", "%d minuters läsning", "%d sida", "%d sidor", "%d ord", "%d ord"]
     )

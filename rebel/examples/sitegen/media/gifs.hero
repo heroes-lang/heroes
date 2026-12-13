@@ -45,7 +45,14 @@ function thumbnail(animation: gif.Gif, max_width: i64, max_height: i64, limits: 
         palette = image.palette_of(small, 256)?
         indexed = image.to_indexed(small, palette, dither: false)?
         frames @ frames.push(
-            gif.Frame(image: indexed, left: 0, top: 0, delay: animation.frames[i].delay, disposal: .background, interlaced: false)
+            gif.Frame(
+                image: indexed,
+                left: 0,
+                top: 0,
+                delay: animation.frames[i].delay,
+                disposal: .background,
+                interlaced: false
+            )
         )
 
     moving = gif.Gif(
@@ -71,7 +78,10 @@ function test_animation() -> gif.Gif
         palette: [],
         background: 0,
         loop_count: 0,
-        frames: [gif.Frame(image: first, left: 0, top: 0, delay: 10, disposal: .keep, interlaced: false), gif.Frame(image: second, left: 0, top: 0, delay: 30, disposal: .keep, interlaced: false)]
+        frames: [
+            gif.Frame(image: first, left: 0, top: 0, delay: 10, disposal: .keep, interlaced: false)
+            gif.Frame(image: second, left: 0, top: 0, delay: 30, disposal: .keep, interlaced: false)
+        ]
     )
 
 function repeat_byte(value: u8, count: i64) -> [u8]

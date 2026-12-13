@@ -220,19 +220,57 @@ function module_text(locales: [cldr.Locale]) -> str?
 
     parts: [str] @= [HEADER.join("\n")]
     parts @ parts.push(
-        constant_text(comment: ["# Every text a row names, once, in the order of their bytes; text 0 is the", "# empty one, the pattern of a plural category a language does not use."], name: "TEXTS", items: literals(texts)?)
+        constant_text(
+            comment: [
+                "# Every text a row names, once, in the order of their bytes; text 0 is the"
+                "# empty one, the pattern of a plural category a language does not use."
+            ],
+            name: "TEXTS",
+            items: literals(texts)?
+        )
     )
     parts @ parts.push(
-        constant_text(comment: ["# The distinct rows of unit patterns, 180 texts each: for each width, long,", "# short and narrow, each unit, from the year to the nanosecond as", "# `i18n/dates`' `DurationUnit` orders them, each plural category, from", "# zero to other, the number of its pattern in `TEXTS`."], name: "UNIT_ROWS", items: literals(unit_rows)?)
+        constant_text(
+            comment: [
+                "# The distinct rows of unit patterns, 180 texts each: for each width, long,"
+                "# short and narrow, each unit, from the year to the nanosecond as"
+                "# `i18n/dates`' `DurationUnit` orders them, each plural category, from"
+                "# zero to other, the number of its pattern in `TEXTS`."
+            ],
+            name: "UNIT_ROWS",
+            items: literals(unit_rows)?
+        )
     )
     parts @ parts.push(
-        constant_text(comment: ["# The distinct rows of list patterns, 12 texts each: for each width, long,", "# short and narrow, the pattern of the first two of a longer list, of two", "# in its middle, of its last two, and of a list of two, the number of each", "# in `TEXTS`."], name: "LIST_ROWS", items: literals(list_rows)?)
+        constant_text(
+            comment: [
+                "# The distinct rows of list patterns, 12 texts each: for each width, long,"
+                "# short and narrow, the pattern of the first two of a longer list, of two"
+                "# in its middle, of its last two, and of a list of two, the number of each"
+                "# in `TEXTS`."
+            ],
+            name: "LIST_ROWS",
+            items: literals(list_rows)?
+        )
     )
     parts @ parts.push(
-        constant_text(comment: ["# The locales, `und` the root, in the order of their bytes."], name: "LOCALES", items: literals(tags)?)
+        constant_text(
+            comment: ["# The locales, `und` the root, in the order of their bytes."],
+            name: "LOCALES",
+            items: literals(tags)?
+        )
     )
     parts @ parts.push(
-        constant_text(comment: ["# Each locale's row of `UNIT_ROWS` and row of `LIST_ROWS`, three characters", "# each, then the digits of the group of its decimal pattern nearest the", "# point and of every further group, a digit each, 0 where it groups none;", "# in the order of `LOCALES`."], name: "LOCALE_ROWS", items: literals(locale_rows)?)
+        constant_text(
+            comment: [
+                "# Each locale's row of `UNIT_ROWS` and row of `LIST_ROWS`, three characters"
+                "# each, then the digits of the group of its decimal pattern nearest the"
+                "# point and of every further group, a digit each, 0 where it groups none;"
+                "# in the order of `LOCALES`."
+            ],
+            name: "LOCALE_ROWS",
+            items: literals(locale_rows)?
+        )
     )
     return ok(parts.join("\n\n") + "\n")
 

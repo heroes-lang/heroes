@@ -89,7 +89,14 @@ function language(code: str, tag: str, title: str, first: bool) -> model.Languag
         code + "/"
 
     return ok(
-        model.Language(code: code, tag: i18n.format_locale(canonical), locale: canonical, title: title, direction: direction_of(likely.script), prefix: prefix)
+        model.Language(
+            code: code,
+            tag: i18n.format_locale(canonical),
+            locale: canonical,
+            title: title,
+            direction: direction_of(likely.script),
+            prefix: prefix
+        )
     )
 
 ## Tests

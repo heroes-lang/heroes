@@ -119,8 +119,14 @@ function italian() -> [[str]]
         [regime.note_of(.reverse_charge), "Inversione contabile: l'IVA è dovuta dal cliente."]
         [regime.note_of(.export), "Operazione non soggetta a IVA: cliente fuori dall'Unione europea."]
         [SUBJECT, "{{ .kind }} {{ .number }} da {{ .company }}"]
-        [INVOICE_BODY, "Gentile {{ .customer }},\n\nin allegato la nostra fattura {{ .number }} del {{ .date }} di {{ .total }}, con scadenza il {{ .due }}.\n\nCordiali saluti,\n{{ .company }}\n"]
-        [CREDIT_BODY, "Gentile {{ .customer }},\n\nin allegato la nostra nota di credito {{ .number }} del {{ .date }} di {{ .total }}, a storno della fattura {{ .refers_to }}.\n\nCordiali saluti,\n{{ .company }}\n"]
+        [
+            INVOICE_BODY
+            "Gentile {{ .customer }},\n\nin allegato la nostra fattura {{ .number }} del {{ .date }} di {{ .total }}, con scadenza il {{ .due }}.\n\nCordiali saluti,\n{{ .company }}\n"
+        ]
+        [
+            CREDIT_BODY
+            "Gentile {{ .customer }},\n\nin allegato la nostra nota di credito {{ .number }} del {{ .date }} di {{ .total }}, a storno della fattura {{ .refers_to }}.\n\nCordiali saluti,\n{{ .company }}\n"
+        ]
     ]
 
 # French.
@@ -157,8 +163,14 @@ function french() -> [[str]]
         [regime.note_of(.reverse_charge), "Autoliquidation : la TVA est due par le client."]
         [regime.note_of(.export), "TVA non applicable : client hors de l'Union européenne."]
         [SUBJECT, "{{ .kind }} {{ .number }} de {{ .company }}"]
-        [INVOICE_BODY, "Bonjour {{ .customer }},\n\nveuillez trouver ci-joint notre facture {{ .number }} du {{ .date }} d'un montant de {{ .total }}, à régler avant le {{ .due }}.\n\nCordialement,\n{{ .company }}\n"]
-        [CREDIT_BODY, "Bonjour {{ .customer }},\n\nveuillez trouver ci-joint notre avoir {{ .number }} du {{ .date }} d'un montant de {{ .total }}, sur la facture {{ .refers_to }}.\n\nCordialement,\n{{ .company }}\n"]
+        [
+            INVOICE_BODY
+            "Bonjour {{ .customer }},\n\nveuillez trouver ci-joint notre facture {{ .number }} du {{ .date }} d'un montant de {{ .total }}, à régler avant le {{ .due }}.\n\nCordialement,\n{{ .company }}\n"
+        ]
+        [
+            CREDIT_BODY
+            "Bonjour {{ .customer }},\n\nveuillez trouver ci-joint notre avoir {{ .number }} du {{ .date }} d'un montant de {{ .total }}, sur la facture {{ .refers_to }}.\n\nCordialement,\n{{ .company }}\n"
+        ]
     ]
 
 # German.
@@ -195,8 +207,14 @@ function german() -> [[str]]
         [regime.note_of(.reverse_charge), "Steuerschuldnerschaft des Leistungsempfängers."]
         [regime.note_of(.export), "Nicht steuerbar: Kunde außerhalb der Europäischen Union."]
         [SUBJECT, "{{ .kind }} {{ .number }} von {{ .company }}"]
-        [INVOICE_BODY, "Guten Tag {{ .customer }},\n\nanbei erhalten Sie unsere Rechnung {{ .number }} vom {{ .date }} über {{ .total }}, fällig am {{ .due }}.\n\nMit freundlichen Grüßen\n{{ .company }}\n"]
-        [CREDIT_BODY, "Guten Tag {{ .customer }},\n\nanbei erhalten Sie unsere Gutschrift {{ .number }} vom {{ .date }} über {{ .total }} zur Rechnung {{ .refers_to }}.\n\nMit freundlichen Grüßen\n{{ .company }}\n"]
+        [
+            INVOICE_BODY
+            "Guten Tag {{ .customer }},\n\nanbei erhalten Sie unsere Rechnung {{ .number }} vom {{ .date }} über {{ .total }}, fällig am {{ .due }}.\n\nMit freundlichen Grüßen\n{{ .company }}\n"
+        ]
+        [
+            CREDIT_BODY
+            "Guten Tag {{ .customer }},\n\nanbei erhalten Sie unsere Gutschrift {{ .number }} vom {{ .date }} über {{ .total }} zur Rechnung {{ .refers_to }}.\n\nMit freundlichen Grüßen\n{{ .company }}\n"
+        ]
     ]
 
 ## Catalogs

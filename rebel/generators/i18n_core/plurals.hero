@@ -97,7 +97,10 @@ function pair_constants(rows: [Row] lent, keys_name: str, keys_comment: [str], v
         texts @ texts.push(row.text)
 
     return ok(
-        [tablekit.strings_constant(comment: keys_comment, name: keys_name, items: locales)?, tablekit.strings_constant(comment: values_comment, name: values_name, items: texts)?]
+        [
+            tablekit.strings_constant(comment: keys_comment, name: keys_name, items: locales)?
+            tablekit.strings_constant(comment: values_comment, name: values_name, items: texts)?
+        ]
     )
 
 # The whole text of `plural_tables`.

@@ -48,7 +48,12 @@ function feed(site: model.Site, language: model.Language, pages: [model.Page]) -
         leaf(name: "updated", text: time.format(newest, .rfc3339_seconds))
         link(rel: "self", href: places.absolute(site, local: self.url))
         link(rel: "alternate", href: home)
-        .element(v: xml.with_child(e: xml.element_in(space: ATOM, name: "author"), inner: xml.with_text(xml.element_in(space: ATOM, name: "name"), language.title)))
+        .element(
+            v: xml.with_child(
+                e: xml.element_in(space: ATOM, name: "author"),
+                inner: xml.with_text(xml.element_in(space: ATOM, name: "name"), language.title)
+            )
+        )
         leaf(name: "generator", text: "sitegen")
     ]
 
@@ -57,7 +62,13 @@ function feed(site: model.Site, language: model.Language, pages: [model.Page]) -
         entry = xml.Element(
             name: xml.element_in(space: ATOM, name: "entry").name,
             attributes: [],
-            children: [leaf(name: "id", text: address), leaf(name: "title", text: page.title), leaf(name: "updated", text: time.format(page.date.must(), .rfc3339_seconds)), link(rel: "alternate", href: address), leaf(name: "summary", text: page.summary)]
+            children: [
+                leaf(name: "id", text: address)
+                leaf(name: "title", text: page.title)
+                leaf(name: "updated", text: time.format(page.date.must(), .rfc3339_seconds))
+                link(rel: "alternate", href: address)
+                leaf(name: "summary", text: page.summary)
+            ]
         )
         children @ children.push(.element(v: entry))
 
@@ -78,5 +89,9 @@ function leaf(name: str, text: str) -> xml.Node
 # An Atom `link` element.
 function link(rel: str, href: str) -> xml.Node
     return .element(
-        v: xml.with_attribute(xml.with_attribute(xml.element_in(space: ATOM, name: "link"), name: "rel", value: rel), name: "href", value: href)
+        v: xml.with_attribute(
+            xml.with_attribute(xml.element_in(space: ATOM, name: "link"), name: "rel", value: rel),
+            name: "href",
+            value: href
+        )
     )

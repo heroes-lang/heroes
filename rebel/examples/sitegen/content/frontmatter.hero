@@ -134,7 +134,16 @@ function read(parts: Split) -> Meta?
     passed(summary)?
 
     return ok(
-        Meta(title: title, date: date, draft: bool_at(members, "draft")?, tags: tags_at(members)?, slug: slug, summary: summary, weight: int_at(members, "weight")?, params: .object(members: members))
+        Meta(
+            title: title,
+            date: date,
+            draft: bool_at(members, "draft")?,
+            tags: tags_at(members)?,
+            slug: slug,
+            summary: summary,
+            weight: int_at(members, "weight")?,
+            params: .object(members: members)
+        )
     )
 
 function parsed_yaml(head: str) -> json.Value?
@@ -270,7 +279,9 @@ test "split: YAML and TOML, Windows line endings, a fence at the very end"
 
 test "read: every key, the tags as a list, the date kept as text"
     meta = read(
-        split("---\ntitle: Äpfel\ndate: 2026-03-14\ntags: [a, b]\ndraft: true\nweight: 3\nsummary: Short.\n---\n").must()
+        split(
+            "---\ntitle: Äpfel\ndate: 2026-03-14\ntags: [a, b]\ndraft: true\nweight: 3\nsummary: Short.\n---\n"
+        ).must()
     ).must()
     assert meta.title.must() == "Äpfel"
     assert meta.date.must() == "2026-03-14"

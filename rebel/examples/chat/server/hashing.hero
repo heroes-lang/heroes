@@ -138,7 +138,13 @@ function start_waiting(@jobs: Jobs)
 # - `port`: the port to tell.
 function arg_of(job: Job lent, port: i64) -> str
     v: json.Value = .object(
-        members: {"id": objects.number(job.id), "port": objects.number(port), "password": objects.text(job.work.password), "salt": objects.text(bytes.format_hex(job.work.secret.salt)), "iterations": objects.number(job.work.secret.iterations)}
+        members: {
+            "id": objects.number(job.id)
+            "port": objects.number(port)
+            "password": objects.text(job.work.password)
+            "salt": objects.text(bytes.format_hex(job.work.secret.salt))
+            "iterations": objects.number(job.work.secret.iterations)
+        }
     )
     return json.format(v).must()
 
@@ -237,7 +243,13 @@ test "hash_of_said: a hash, a failure, and a text of neither"
 
 test "hash_in_thread: the hash `passwords.hash_of` makes, and arguments that are none"
     v: json.Value = .object(
-        members: {"id": objects.number(1), "port": objects.number(9), "password": objects.text("long enough"), "salt": objects.text("00ff"), "iterations": objects.number(3)}
+        members: {
+            "id": objects.number(1)
+            "port": objects.number(9)
+            "password": objects.text("long enough")
+            "salt": objects.text("00ff")
+            "iterations": objects.number(3)
+        }
     )
     assert hash_of_arg(v).must() == passwords.hash_of("long enough", salt: [0, 255], iterations: 3).must()
     assert hash_in_thread("not json").slice(from: 0, to: 7) == "failed "

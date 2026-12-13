@@ -207,7 +207,14 @@ function read_locale(release: cldrkit.Release lent, tag: str) -> Locale?
     ]
     system = json.text_of(json.member(numbers, key: "defaultNumberingSystem")?)?
     return ok(
-        Locale(relative: relative, calendar: calendar_blocks, system: system, group: text_at(numbers, path: ["symbols-numberSystem-" + system, "group"])?, minus: text_at(numbers, path: ["symbols-numberSystem-" + system, "minusSign"])?, min_grouping: text_at(numbers, path: ["minimumGroupingDigits"])?)
+        Locale(
+            relative: relative,
+            calendar: calendar_blocks,
+            system: system,
+            group: text_at(numbers, path: ["symbols-numberSystem-" + system, "group"])?,
+            minus: text_at(numbers, path: ["symbols-numberSystem-" + system, "minusSign"])?,
+            min_grouping: text_at(numbers, path: ["minimumGroupingDigits"])?
+        )
     )
 
 ## Tests

@@ -59,7 +59,25 @@ function export_of(docs: [documents.Document], company: parties.Company) -> str
             net = signed(d, value: t.net)
             tax = signed(d, value: t.tax)
             rows @ rows.push(
-                [documents.day_text(d.issued), d.number, documents.kind_name(d.kind), d.refers_to, d.customer.key, d.customer.name, d.customer.country, d.customer.vat_id, regime.name_of(d.regime), d.currency, amount.short(d.exchange_rate), amount.short(t.rate), amount.plain(net, digits: amount.digits_of(d.currency)), amount.plain(tax, digits: amount.digits_of(d.currency)), company.currency, amount.plain(in_company(d: net, exchange_rate: d.exchange_rate, digits: digits), digits: digits), amount.plain(in_company(d: tax, exchange_rate: d.exchange_rate, digits: digits), digits: digits)]
+                [
+                    documents.day_text(d.issued)
+                    d.number
+                    documents.kind_name(d.kind)
+                    d.refers_to
+                    d.customer.key
+                    d.customer.name
+                    d.customer.country
+                    d.customer.vat_id
+                    regime.name_of(d.regime)
+                    d.currency
+                    amount.short(d.exchange_rate)
+                    amount.short(t.rate)
+                    amount.plain(net, digits: amount.digits_of(d.currency))
+                    amount.plain(tax, digits: amount.digits_of(d.currency))
+                    company.currency
+                    amount.plain(in_company(d: net, exchange_rate: d.exchange_rate, digits: digits), digits: digits)
+                    amount.plain(in_company(d: tax, exchange_rate: d.exchange_rate, digits: digits), digits: digits)
+                ]
             )
 
     return csv.format(rows)
@@ -135,7 +153,13 @@ function totals_of(docs: [documents.Document], company: parties.Company) -> [Tot
                             )
 
             found @ found.push(
-                Total(regime: r, rate: rate, documents: count, net: amount.total_of(nets), tax: amount.total_of(tax_amounts))
+                Total(
+                    regime: r,
+                    rate: rate,
+                    documents: count,
+                    net: amount.total_of(nets),
+                    tax: amount.total_of(tax_amounts)
+                )
             )
 
     return found

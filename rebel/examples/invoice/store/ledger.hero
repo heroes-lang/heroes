@@ -183,7 +183,11 @@ function document_named(@db: sqlite.Db, number: str) -> documents.Document?
 
     for row in sqlite.query(@db, "SELECT * FROM taxes WHERE number = ?1", [.text(v: number)])?.rows
         taxes @ taxes.push(
-            documents.TaxRow(rate: decimal_named(row, name: "rate")?, net: decimal_named(row, name: "net")?, tax: decimal_named(row, name: "tax")?)
+            documents.TaxRow(
+                rate: decimal_named(row, name: "rate")?,
+                net: decimal_named(row, name: "net")?,
+                tax: decimal_named(row, name: "tax")?
+            )
         )
 
     return document_of(head, lines: lines, taxes: lowest_rate_first(taxes))
@@ -263,7 +267,23 @@ function document_of(row: sql.Row, lines: [documents.Line], taxes: [documents.Ta
         payment_days: sql.integer_named(row, "payment_days")?
     )
     return ok(
-        documents.Document(number: sql.text_named(row, "number")?, kind: documents.parse_kind(sql.text_named(row, "kind")?)?, issued: documents.parse_day(sql.text_named(row, "issued")?)?, due: documents.parse_day(sql.text_named(row, "due")?)?, customer: customer, currency: sql.text_named(row, "currency")?, exchange_rate: decimal_named(row, name: "exchange_rate")?, regime: regime.parse_regime(sql.text_named(row, "regime")?)?, lines: lines, taxes: taxes, net: decimal_named(row, name: "net")?, tax: decimal_named(row, name: "tax")?, gross: decimal_named(row, name: "gross")?, refers_to: sql.text_named(row, "refers_to")?, reference: sql.text_named(row, "reference")?)
+        documents.Document(
+            number: sql.text_named(row, "number")?,
+            kind: documents.parse_kind(sql.text_named(row, "kind")?)?,
+            issued: documents.parse_day(sql.text_named(row, "issued")?)?,
+            due: documents.parse_day(sql.text_named(row, "due")?)?,
+            customer: customer,
+            currency: sql.text_named(row, "currency")?,
+            exchange_rate: decimal_named(row, name: "exchange_rate")?,
+            regime: regime.parse_regime(sql.text_named(row, "regime")?)?,
+            lines: lines,
+            taxes: taxes,
+            net: decimal_named(row, name: "net")?,
+            tax: decimal_named(row, name: "tax")?,
+            gross: decimal_named(row, name: "gross")?,
+            refers_to: sql.text_named(row, "refers_to")?,
+            reference: sql.text_named(row, "reference")?
+        )
     )
 
 # The line a row of `lines` holds.
@@ -273,7 +293,17 @@ function document_of(row: sql.Row, lines: [documents.Line], taxes: [documents.Ta
 # Fails `invalid` where a value is not of its form.
 function line_of(row: sql.Row) -> documents.Line?
     return ok(
-        documents.Line(position: sql.integer_named(row, "position")?, sku: sql.text_named(row, "sku")?, description: sql.text_named(row, "description")?, unit: sql.text_named(row, "unit")?, quantity: decimal_named(row, name: "quantity")?, unit_price: decimal_named(row, name: "unit_price")?, net: decimal_named(row, name: "net")?, tax_class: sql.text_named(row, "tax_class")?, rate: decimal_named(row, name: "rate")?)
+        documents.Line(
+            position: sql.integer_named(row, "position")?,
+            sku: sql.text_named(row, "sku")?,
+            description: sql.text_named(row, "description")?,
+            unit: sql.text_named(row, "unit")?,
+            quantity: decimal_named(row, name: "quantity")?,
+            unit_price: decimal_named(row, name: "unit_price")?,
+            net: decimal_named(row, name: "net")?,
+            tax_class: sql.text_named(row, "tax_class")?,
+            rate: decimal_named(row, name: "rate")?
+        )
     )
 
 # The decimal the text column `name` of `row` holds.
@@ -333,7 +363,19 @@ function sample(kind: documents.Kind, day: str) -> documents.Document
         kind: kind,
         issued: issued,
         due: issued,
-        customer: parties.Customer(key: "DANTE", name: "Libreria Dante", street: "Via Roma 1", postcode: "00100", city: "Roma", country: "IT", vat_id: "IT00000000000", email: "ordini@dante.example", locale: "it-IT", currency: "EUR", payment_days: 30),
+        customer: parties.Customer(
+            key: "DANTE",
+            name: "Libreria Dante",
+            street: "Via Roma 1",
+            postcode: "00100",
+            city: "Roma",
+            country: "IT",
+            vat_id: "IT00000000000",
+            email: "ordini@dante.example",
+            locale: "it-IT",
+            currency: "EUR",
+            payment_days: 30
+        ),
         currency: "EUR",
         exchange_rate: big.parse_decimal("1").must(),
         regime: .domestic,

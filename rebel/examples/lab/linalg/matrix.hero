@@ -392,7 +392,14 @@ test "multiply: a product, a shape refused, the identity"
     a = make(
         rows: 2,
         cols: 3,
-        cells: [scalar.of_int(1), scalar.of_int(2), scalar.of_int(3), scalar.of_int(4), scalar.of_int(5), scalar.of_int(6)]
+        cells: [
+            scalar.of_int(1)
+            scalar.of_int(2)
+            scalar.of_int(3)
+            scalar.of_int(4)
+            scalar.of_int(5)
+            scalar.of_int(6)
+        ]
     ).must()
     b = transpose(a)
     p = multiply(a: a, b: b).must()

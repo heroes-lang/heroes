@@ -283,7 +283,16 @@ function accept(@b: mqtt_routes.Broker, set: poll.Set, l: net.Listener lent)
 
     peers @= b.peers
     peers @ peers.push(
-        mqtt_routes.Peer(key: key, stream: conn.stream, held: [], version: 0, client_id: "", subscriptions: [], next_id: 1, open: true)
+        mqtt_routes.Peer(
+            key: key,
+            stream: conn.stream,
+            held: [],
+            version: 0,
+            client_id: "",
+            subscriptions: [],
+            next_id: 1,
+            open: true
+        )
     )
     b.peers @ peers
 

@@ -86,16 +86,28 @@ function entries_of(context: rendering.Context) -> [sitemap.Entry]
     for language in site.languages
         for section in plan.sections_of(site, pages: pages, lang: language.code)
             out @ out.push(
-                sitemap.Entry(url: list_url(site, language: language, section: section), modified: fail(code: "not_found", msg: "a list has no date"), alternates: list_alternates(site, pages: pages, section: section))
+                sitemap.Entry(
+                    url: list_url(site, language: language, section: section),
+                    modified: fail(code: "not_found", msg: "a list has no date"),
+                    alternates: list_alternates(site, pages: pages, section: section)
+                )
             )
 
         out @ out.push(
-            sitemap.Entry(url: places.alphabet(site, language: language).url, modified: fail(code: "not_found", msg: "an index has no date"), alternates: alphabet_alternates(site))
+            sitemap.Entry(
+                url: places.alphabet(site, language: language).url,
+                modified: fail(code: "not_found", msg: "an index has no date"),
+                alternates: alphabet_alternates(site)
+            )
         )
 
         for t in indexes.tags_of(indexes.singles(pages, lang: language.code, section: ""))
             out @ out.push(
-                sitemap.Entry(url: places.tag_page(site, language: language, tag: t).url, modified: fail(code: "not_found", msg: "a tag has no date"), alternates: [])
+                sitemap.Entry(
+                    url: places.tag_page(site, language: language, tag: t).url,
+                    modified: fail(code: "not_found", msg: "a tag has no date"),
+                    alternates: []
+                )
             )
 
     return out

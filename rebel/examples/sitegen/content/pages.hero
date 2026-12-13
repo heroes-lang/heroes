@@ -133,7 +133,26 @@ function read_page(site: model.Site, source: str, text: str) -> model.Page?
     spot = places.place_of(site, language: language, parts: segments_of(place: place, slug: slug), file: "")
 
     return ok(
-        model.Page(source: source, lang: place.lang, key: place.key, section: place.section, kind: place.kind, title: title, date: date, draft: meta.draft, tags: meta.tags, summary: meta.summary.default(summary_of(doc)), words: segment.words(markdown.text_of(doc, markdown.ROOT)).len(), body: parts.body, slug: slug, url: spot.url, output: spot.output, links: links_of(doc, source), weight: meta.weight, params: meta.params)
+        model.Page(
+            source: source,
+            lang: place.lang,
+            key: place.key,
+            section: place.section,
+            kind: place.kind,
+            title: title,
+            date: date,
+            draft: meta.draft,
+            tags: meta.tags,
+            summary: meta.summary.default(summary_of(doc)),
+            words: segment.words(markdown.text_of(doc, markdown.ROOT)).len(),
+            body: parts.body,
+            slug: slug,
+            url: spot.url,
+            output: spot.output,
+            links: links_of(doc, source),
+            weight: meta.weight,
+            params: meta.params
+        )
     )
 
 # A slug, or `fallback` made a slug where it is empty: a title of
@@ -277,8 +296,22 @@ function local_target(source: str, destination: str) -> str?
 
 function test_languages() -> [model.Language]
     return [
-        model.Language(code: "en", tag: "en", locale: i18n.parse_locale("en").must(), title: "Harbour", direction: "ltr", prefix: "")
-        model.Language(code: "de", tag: "de", locale: i18n.parse_locale("de").must(), title: "Hafen", direction: "ltr", prefix: "de/")
+        model.Language(
+            code: "en",
+            tag: "en",
+            locale: i18n.parse_locale("en").must(),
+            title: "Harbour",
+            direction: "ltr",
+            prefix: ""
+        )
+        model.Language(
+            code: "de",
+            tag: "de",
+            locale: i18n.parse_locale("de").must(),
+            title: "Hafen",
+            direction: "ltr",
+            prefix: "de/"
+        )
     ]
 
 test "place_of: a page at the top, a translation, a section's index, the home page"

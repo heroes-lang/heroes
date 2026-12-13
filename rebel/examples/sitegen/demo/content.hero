@@ -24,11 +24,51 @@ function file(name: str, lines: [str]) -> File
 function files() -> [File]
     return [
         file(name: "site.toml", lines: settings())
-        file(name: "content/_index.md", lines: ["---", "title: Harbour Notes", "---", "Notes from a small harbour on the Öresund: boats, markets, weather, and the bridge."])
-        file(name: "content/_index.de.md", lines: ["---", "title: Hafennotizen", "---", "Notizen aus einem kleinen Hafen am Öresund: Boote, Märkte, Wetter und die Brücke."])
-        file(name: "content/_index.sv.md", lines: ["+++", "title = \"Hamnanteckningar\"", "+++", "Anteckningar från en liten hamn vid Öresund: båtar, marknader, väder och bron."])
-        file(name: "content/about.md", lines: ["---", "title: About", "---", "These notes are written from a small harbour on the Öresund, in three languages."])
-        file(name: "content/about.de.md", lines: ["---", "title: Über uns", "---", "Diese Notizen entstehen in einem kleinen Hafen am Öresund, in drei Sprachen."])
+        file(
+            name: "content/_index.md",
+            lines: [
+                "---"
+                "title: Harbour Notes"
+                "---"
+                "Notes from a small harbour on the Öresund: boats, markets, weather, and the bridge."
+            ]
+        )
+        file(
+            name: "content/_index.de.md",
+            lines: [
+                "---"
+                "title: Hafennotizen"
+                "---"
+                "Notizen aus einem kleinen Hafen am Öresund: Boote, Märkte, Wetter und die Brücke."
+            ]
+        )
+        file(
+            name: "content/_index.sv.md",
+            lines: [
+                "+++"
+                "title = \"Hamnanteckningar\""
+                "+++"
+                "Anteckningar från en liten hamn vid Öresund: båtar, marknader, väder och bron."
+            ]
+        )
+        file(
+            name: "content/about.md",
+            lines: [
+                "---"
+                "title: About"
+                "---"
+                "These notes are written from a small harbour on the Öresund, in three languages."
+            ]
+        )
+        file(
+            name: "content/about.de.md",
+            lines: [
+                "---"
+                "title: Über uns"
+                "---"
+                "Diese Notizen entstehen in einem kleinen Hafen am Öresund, in drei Sprachen."
+            ]
+        )
         file(name: "content/posts/arrival.md", lines: arrival_en())
         file(name: "content/posts/arrival.de.md", lines: arrival_de())
         file(name: "content/posts/arrival.sv.md", lines: arrival_sv())
@@ -41,8 +81,14 @@ function files() -> [File]
         file(name: "content/posts/zebra.md", lines: zebra_en())
         file(name: "content/posts/zebra.de.md", lines: zebra_de())
         file(name: "content/posts/zebra.sv.md", lines: zebra_sv())
-        file(name: "content/posts/draft.md", lines: ["---", "title: Not yet", "draft: true", "---", "This page is left out of every build."])
-        file(name: "content/files/tide-table.txt", lines: ["Tides, 2 March 2026", "high 06:12   low 12:30", "high 18:41   low 00:55"])
+        file(
+            name: "content/posts/draft.md",
+            lines: ["---", "title: Not yet", "draft: true", "---", "This page is left out of every build."]
+        )
+        file(
+            name: "content/files/tide-table.txt",
+            lines: ["Tides, 2 March 2026", "high 06:12   low 12:30", "high 18:41   low 00:55"]
+        )
         file(name: "static/robots.txt", lines: ["User-agent: *", "Allow: /"])
     ]
 
