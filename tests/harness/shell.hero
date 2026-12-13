@@ -507,7 +507,7 @@ function spawned(scratch: str, program: str, words: [str], in_path: str, write_l
     #
     # A serial makes the second impossible rather than loud, and the first
     # impossible too: an orphan holds a name nobody will ask for again. It comes
-    # from the runtime because this language has no mutable global (spec § 2).
+    # from the runtime because this language has no mutable global (spec § 4).
     #
     # **And the process's id before it** (defect 320, 2026-10-04): the serial
     # counts this process's calls, so two processes that share a directory
