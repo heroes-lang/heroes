@@ -38,7 +38,17 @@
  * 24 and C alone ran right 3 of 3, and at 45 C alone died in that round 3
  * of 3 (ASan's *nested bug in the same thread*, a bus error).
  * Without the sanitizer a jump took 0.9 microseconds, and under Darwin's 15
- * to 19. */
+ * to 19.
+ *
+ * SINCE DEFECT 3290 THE PERIOD DECIDES HOW OFTEN, NEVER WHETHER: a round ends
+ * on the alarms its handler took, which stops the timer at the `want`th, so
+ * the jump then under way lands whatever a jump costs, and the round ends
+ * there. The period now says how often an alarm finds the loop rather than a
+ * jump still under way, and stays a millisecond under Linux's sanitizer for
+ * that, and for ASan's own nested bug above. Counted by landings, a round
+ * whose every jump took at least the period never ended on any core: defect
+ * 3248's case, the same watchdog at 100 microseconds, ended so at the CI's
+ * 600 s limit on Linux arm64 at `--sanitize -O0`. */
 #define JRS_PERIOD_US 100
 #if defined(__linux__) && defined(__has_feature)
 #if __has_feature(address_sanitizer)
@@ -49,8 +59,15 @@
 typedef int64_t (*jrs_cb_t)(int64_t);
 static sigjmp_buf jrs_env;
 static char jrs_alt[1 << 18];
+static volatile int64_t jrs_entries, jrs_want;
 static void jrs_alarm(int sig) {
     (void)sig;
+    jrs_entries = jrs_entries + 1;
+    if (jrs_entries >= jrs_want) {
+        struct itimerval none;
+        memset(&none, 0, sizeof none);
+        setitimer(ITIMER_REAL, &none, NULL);
+    }
     siglongjmp(jrs_env, 1);
 }
 /* The C a callback calls through its door, a frame of its own on C's stack. */
@@ -85,8 +102,8 @@ static inline int jrs_install(void (*handler)(int), int64_t onstack, int more) {
     return (int)syscall(SYS_rt_sigaction, SIGALRM, &a, NULL, sizeof a.mask);
 #endif
 }
-/* Calls `cb` until `want` alarms have jumped and returns how many did. An
- * alarm pending from an earlier loop is dropped before this one's handler is
+/* Calls `cb` until `want` alarms have jumped and returns `want`. An alarm
+ * pending from an earlier loop is dropped before this one's handler is
  * installed, and the alarm is held once the count is reached, so none jumps
  * into a loop that has returned; the alternate stack is given back after. */
 static inline int64_t jrs_run(jrs_cb_t cb, int64_t want, int64_t onstack) {
@@ -103,10 +120,12 @@ static inline int64_t jrs_run(jrs_cb_t cb, int64_t want, int64_t onstack) {
     t.it_value.tv_usec = JRS_PERIOD_US;
     t.it_interval.tv_usec = JRS_PERIOD_US;
     jumps = 0;
+    jrs_entries = 0;
+    jrs_want = want;
     sigsetjmp(jrs_env, 1);
     jumps = jumps + 1;
     if (jumps == 1 && setitimer(ITIMER_REAL, &t, NULL) != 0) return -3;
-    if (jumps > want) {
+    if (jrs_entries >= want) {
         sigprocmask(SIG_BLOCK, &alarm, NULL);
         memset(&t, 0, sizeof t);
         setitimer(ITIMER_REAL, &t, NULL);

@@ -7,7 +7,17 @@
  * jumps leave that stack for the loop's, and the alarm that comes while the
  * C library gives the saved mask back runs its handler before the stack
  * pointer moves. Every jump lands back in the loop's function, which the
- * signal interrupted. */
+ * signal interrupted.
+ *
+ * IT ENDS ON THE ALARMS IT TOOK, NEVER ON THE JUMPS THAT LANDED (defect
+ * 3290): the handler counts its entries, and at the `want`th stops the timer,
+ * so the jump then under way lands whatever a jump costs, and the round
+ * ends there. The alarm stays periodic until then, since this case's subject
+ * is one that comes while a jump gives the mask back. Counted by landings, a
+ * jump whose way out took at least the period was overtaken by the next
+ * alarm before it landed, every time, and the round never ended: defect
+ * 3248's case, this watchdog with a slower handler, ended so at the CI's
+ * 600 s limit on Linux arm64 at `--sanitize -O0`. */
 #if defined(__APPLE__)
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE 1
@@ -23,11 +33,18 @@
 #include <ucontext.h>
 typedef int64_t (*jst_cb_t)(int64_t);
 static sigjmp_buf jst_env;
+static volatile int64_t jst_entries, jst_want;
 static void jst_alarm(int sig) {
     (void)sig;
+    jst_entries = jst_entries + 1;
+    if (jst_entries >= jst_want) {
+        struct itimerval none;
+        memset(&none, 0, sizeof none);
+        setitimer(ITIMER_REAL, &none, NULL);
+    }
     siglongjmp(jst_env, 1);
 }
-/* Calls `cb` until `want` alarms have jumped and returns how many did. An
+/* Calls `cb` until `want` alarms have jumped and returns `want`. An
  * alarm pending from an earlier loop is dropped before this one's handler is
  * installed, and the alarm is held once the count is reached, so none jumps
  * into a loop that has returned. */
@@ -49,10 +66,12 @@ static inline int64_t jst_run(jst_cb_t cb, int64_t want) {
     t.it_value.tv_usec = 100;
     t.it_interval.tv_usec = 100;
     jumps = 0;
+    jst_entries = 0;
+    jst_want = want;
     sigsetjmp(jst_env, 1);
     jumps = jumps + 1;
     if (jumps == 1 && setitimer(ITIMER_REAL, &t, NULL) != 0) return -3;
-    if (jumps > want) {
+    if (jst_entries >= want) {
         sigprocmask(SIG_BLOCK, &alarm, NULL);
         memset(&t, 0, sizeof t);
         setitimer(ITIMER_REAL, &t, NULL);
