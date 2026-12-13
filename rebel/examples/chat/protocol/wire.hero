@@ -96,7 +96,11 @@ function command_of(v: json.Value) -> Command?
         "direct" => ok(.direct(to: objects.text_of(v, key: "to")?, text: objects.text_of(v, key: "text")?))
         "typing" => ok(.typing(room: objects.text_of(v, key: "room")?))
         "history" => ok(
-            .history(room: objects.text_of(v, key: "room")?, before: objects.text_or(v, key: "before", otherwise: "")?, limit: objects.int_or(v, key: "limit", otherwise: 0)?)
+            .history(
+                room: objects.text_of(v, key: "room")?,
+                before: objects.text_or(v, key: "before", otherwise: "")?,
+                limit: objects.int_or(v, key: "limit", otherwise: 0)?
+            )
         )
         "edit" => ok(.edit(id: objects.text_of(v, key: "id")?, text: objects.text_of(v, key: "text")?))
         "sync" => ok(.sync(ref: objects.int_of(v, key: "ref")?))

@@ -435,7 +435,16 @@ test "apply: a page put before what is held, a message held already left out"
     apply(@v, n: .posted(message: sample(id: "3", room: "general", author: "alice")), now: t)
     apply(
         @v,
-        n: .page(page: model.Page(room: "general", messages: [sample(id: "1", room: "general", author: "alice"), sample(id: "3", room: "general", author: "alice")], more: true)),
+        n: .page(
+            page: model.Page(
+                room: "general",
+                messages: [
+                    sample(id: "1", room: "general", author: "alice")
+                    sample(id: "3", room: "general", author: "alice")
+                ],
+                more: true
+            )
+        ),
         now: t
     )
     assert v.rooms[0].entries.map(id_of) == ["1", "3"] && v.rooms[0].more

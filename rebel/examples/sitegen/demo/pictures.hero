@@ -35,7 +35,13 @@ record File
 # limits.
 function files() -> [File]
     return [
-        File(name: "content/images/harbour.jpg", data: turned(jpeg.encode(harbour(), jpeg.EncodeOptions(quality: 85, subsampling: .half)).must(), orientation: 6))
+        File(
+            name: "content/images/harbour.jpg",
+            data: turned(
+                jpeg.encode(harbour(), jpeg.EncodeOptions(quality: 85, subsampling: .half)).must(),
+                orientation: 6
+            )
+        )
         File(name: "content/images/chart.png", data: png.encode(chart(), png.default_encode_options()).must())
         File(name: "content/images/waves.gif", data: gif.encode(waves()).must())
         File(name: "content/images/lighthouse.bmp", data: bmp.encode(lighthouse(night: false)).must())

@@ -109,7 +109,15 @@ function scripts_of(scripts: str, extensions: str, aliases: str) -> Scripts?
         targets @ targets.push(index_in(names, name: every[name].must()))
 
     return ok(
-        Scripts(names: names, runs: script_runs, extension_ranges: extension_ranges, extension_sets: set_spans, extension_members: members, aliases: alias_names, alias_targets: targets)
+        Scripts(
+            names: names,
+            runs: script_runs,
+            extension_ranges: extension_ranges,
+            extension_sets: set_spans,
+            extension_members: members,
+            aliases: alias_names,
+            alias_targets: targets
+        )
     )
 
 # The values of `m`, each once.

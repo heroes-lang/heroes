@@ -38,7 +38,10 @@ function sorted_texts(v: json.Value, field: str) -> Sorted?
 # Fails as writing a literal fails.
 function constants(sorted: Sorted lent, keys_name: str, keys_comment: [str], values_name: str, values_comment: [str]) -> [str]?
     return ok(
-        [tablekit.strings_constant(comment: keys_comment, name: keys_name, items: sorted.keys)?, tablekit.strings_constant(comment: values_comment, name: values_name, items: sorted.values)?]
+        [
+            tablekit.strings_constant(comment: keys_comment, name: keys_name, items: sorted.keys)?
+            tablekit.strings_constant(comment: values_comment, name: values_name, items: sorted.values)?
+        ]
     )
 
 # The whole text of `locale_data`.

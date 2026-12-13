@@ -66,7 +66,16 @@ function outgoing(doc: documents.Document, company: parties.Company, catalog: i1
         .credit_note => i18n.translate(catalog, id: "Credit note")
 
     values: json.Value = .object(
-        members: {"kind": .text(v: title), "number": .text(v: doc.number), "company": .text(v: company.name), "customer": .text(v: doc.customer.name), "date": .text(v: written.day(locale, t: doc.issued)), "due": .text(v: written.day(locale, t: doc.due)), "total": .text(v: written.money(locale, d: doc.gross, currency: doc.currency)?), "refers_to": .text(v: doc.refers_to)}
+        members: {
+            "kind": .text(v: title)
+            "number": .text(v: doc.number)
+            "company": .text(v: company.name)
+            "customer": .text(v: doc.customer.name)
+            "date": .text(v: written.day(locale, t: doc.issued))
+            "due": .text(v: written.day(locale, t: doc.due))
+            "total": .text(v: written.money(locale, d: doc.gross, currency: doc.currency)?)
+            "refers_to": .text(v: doc.refers_to)
+        }
     )
 
     body_id = match doc.kind

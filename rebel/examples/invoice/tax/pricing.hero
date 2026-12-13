@@ -216,7 +216,10 @@ function item_of(sku: str, price: str, tax_class: str) -> documents.Item
 # (last checked by its editors 13 July 2026, read 2026-11-22).
 function test_rates() -> RateTable
     return RateTable(
-        countries: {"IT": {"books": big.parse_decimal("4").must(), "services": big.parse_decimal("22").must()}, "FR": {"books": big.parse_decimal("5.5").must(), "services": big.parse_decimal("20").must()}}
+        countries: {
+            "IT": {"books": big.parse_decimal("4").must(), "services": big.parse_decimal("22").must()}
+            "FR": {"books": big.parse_decimal("5.5").must(), "services": big.parse_decimal("20").must()}
+        }
     )
 
 test "rate_in: a class in a country, and the two ways it is missing"
@@ -231,9 +234,30 @@ test "rate_in: a class in a country, and the two ways it is missing"
 
 test "taxes_of: two rates, the tax taken once on each sum"
     lines = [
-        line_of(position: 1, item: item_of(sku: "A", price: "0.10", tax_class: "services"), quantity: amount.of_int(1), unit_price: big.parse_decimal("0.10").must(), rate: amount.of_int(22), digits: 2)
-        line_of(position: 2, item: item_of(sku: "B", price: "0.10", tax_class: "services"), quantity: amount.of_int(1), unit_price: big.parse_decimal("0.10").must(), rate: amount.of_int(22), digits: 2)
-        line_of(position: 3, item: item_of(sku: "C", price: "19.90", tax_class: "books"), quantity: amount.of_int(3), unit_price: big.parse_decimal("19.90").must(), rate: amount.of_int(4), digits: 2)
+        line_of(
+            position: 1,
+            item: item_of(sku: "A", price: "0.10", tax_class: "services"),
+            quantity: amount.of_int(1),
+            unit_price: big.parse_decimal("0.10").must(),
+            rate: amount.of_int(22),
+            digits: 2
+        )
+        line_of(
+            position: 2,
+            item: item_of(sku: "B", price: "0.10", tax_class: "services"),
+            quantity: amount.of_int(1),
+            unit_price: big.parse_decimal("0.10").must(),
+            rate: amount.of_int(22),
+            digits: 2
+        )
+        line_of(
+            position: 3,
+            item: item_of(sku: "C", price: "19.90", tax_class: "books"),
+            quantity: amount.of_int(3),
+            unit_price: big.parse_decimal("19.90").must(),
+            rate: amount.of_int(4),
+            digits: 2
+        )
     ]
     rows = taxes_of(lines, digits: 2)
     assert rows.len() == 2

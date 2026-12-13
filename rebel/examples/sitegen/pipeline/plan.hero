@@ -144,7 +144,11 @@ function make(site: model.Site, found: sources.Found, pages: [model.Page]) -> [P
     for page in pages
         if page.kind == .single
             out @ out.push(
-                Planned(job: .page(source: page.source), name: "page " + page.source, reads: page_reads(page, keyed: keyed, key_of: key_of, themed: themed))
+                Planned(
+                    job: .page(source: page.source),
+                    name: "page " + page.source,
+                    reads: page_reads(page, keyed: keyed, key_of: key_of, themed: themed)
+                )
             )
 
     every: [str] @= ["site.toml"]

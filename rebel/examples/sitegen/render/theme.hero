@@ -136,7 +136,10 @@ test "escape_braces: an action in a code sample written as references, other tex
 test "render: the body included as written, a value escaped, braces of the body never read"
     theme = Theme(
         name: "t",
-        layouts: {"base": "<main>{{ include \"main\" . }}</main>", "single": "<h1>{{ .title }}</h1>{{ include \"content\" . }}"},
+        layouts: {
+            "base": "<main>{{ include \"main\" . }}</main>"
+            "single": "<h1>{{ .title }}</h1>{{ include \"content\" . }}"
+        },
         partials: {},
         catalogs: {}
     )

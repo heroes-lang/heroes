@@ -130,7 +130,11 @@ function add_user(@db: sqlite.Db, name: str, secret: passwords.Secret, at: time.
 function secret_of(@db: sqlite.Db, name: str) -> passwords.Secret?
     row = sqlite.query_one(@db, statement: "SELECT salt, hash, iterations FROM users WHERE name = ?1", params: [.text(v: name)])?
     return ok(
-        passwords.Secret(salt: sql.blob_named(row, "salt")?, hash: sql.blob_named(row, "hash")?, iterations: sql.integer_named(row, "iterations")?)
+        passwords.Secret(
+            salt: sql.blob_named(row, "salt")?,
+            hash: sql.blob_named(row, "hash")?,
+            iterations: sql.integer_named(row, "iterations")?
+        )
     )
 
 # Whether an account has the name `name`.
@@ -208,7 +212,15 @@ function add_message(@db: sqlite.Db, m: model.Message) -> ()?
 # Fails `invalid` where a column is absent or of another kind.
 function message_of_row(row: sql.Row) -> model.Message?
     return ok(
-        model.Message(id: sql.text_named(row, "id")?, room: sql.text_named(row, "room")?, author: sql.text_named(row, "author")?, origin: model.parse_origin(sql.text_named(row, "origin")?)?, text: sql.text_named(row, "body")?, at: sql.instant_named(row, "at")?, edited: sql.boolean_named(row, "edited")?)
+        model.Message(
+            id: sql.text_named(row, "id")?,
+            room: sql.text_named(row, "room")?,
+            author: sql.text_named(row, "author")?,
+            origin: model.parse_origin(sql.text_named(row, "origin")?)?,
+            text: sql.text_named(row, "body")?,
+            at: sql.instant_named(row, "at")?,
+            edited: sql.boolean_named(row, "edited")?
+        )
     )
 
 # The columns every read of a message names, in `message_of_row`'s order.
@@ -291,7 +303,12 @@ function add_direct(@db: sqlite.Db, d: model.Direct) -> ()?
 function counts_of(@db: sqlite.Db) -> Counts?
     row = sqlite.query_one(@db, statement: "SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM rooms) AS rooms, (SELECT COUNT(*) FROM messages) AS messages, (SELECT COUNT(*) FROM directs) AS directs", params: [])?
     return ok(
-        Counts(users: sql.integer_named(row, "users")?, rooms: sql.integer_named(row, "rooms")?, messages: sql.integer_named(row, "messages")?, directs: sql.integer_named(row, "directs")?)
+        Counts(
+            users: sql.integer_named(row, "users")?,
+            rooms: sql.integer_named(row, "rooms")?,
+            messages: sql.integer_named(row, "messages")?,
+            directs: sql.integer_named(row, "directs")?
+        )
     )
 
 # A message of `room` for a test.

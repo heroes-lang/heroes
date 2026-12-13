@@ -41,7 +41,19 @@ function checked_customer(c: parties.Customer) -> parties.Customer?
     if c.payment_days < 0 || c.payment_days > 365
         return fail(code: parties.INVALID, msg: f"{what} pays in 0 to 365 days, and not {c.payment_days}")
     return ok(
-        parties.Customer(key: key, name: parties.required_line(what: what + "'s name", value: c.name, most: parties.MAX_LINE)?, street: parties.required_line(what: what + "'s street", value: c.street, most: parties.MAX_LINE)?, postcode: parties.clean_line(what: what + "'s postal code", value: c.postcode, most: parties.MAX_LINE)?, city: parties.required_line(what: what + "'s city", value: c.city, most: parties.MAX_LINE)?, country: parties.parse_country(c.country)?, vat_id: parties.clean_line(what: what + "'s VAT number", value: c.vat_id, most: parties.MAX_LINE)?, email: parties.required_line(what: what + "'s mail address", value: c.email, most: parties.MAX_LINE)?, locale: locale, currency: amount.parse_currency(c.currency)?, payment_days: c.payment_days)
+        parties.Customer(
+            key: key,
+            name: parties.required_line(what: what + "'s name", value: c.name, most: parties.MAX_LINE)?,
+            street: parties.required_line(what: what + "'s street", value: c.street, most: parties.MAX_LINE)?,
+            postcode: parties.clean_line(what: what + "'s postal code", value: c.postcode, most: parties.MAX_LINE)?,
+            city: parties.required_line(what: what + "'s city", value: c.city, most: parties.MAX_LINE)?,
+            country: parties.parse_country(c.country)?,
+            vat_id: parties.clean_line(what: what + "'s VAT number", value: c.vat_id, most: parties.MAX_LINE)?,
+            email: parties.required_line(what: what + "'s mail address", value: c.email, most: parties.MAX_LINE)?,
+            locale: locale,
+            currency: amount.parse_currency(c.currency)?,
+            payment_days: c.payment_days
+        )
     )
 
 # Writes `c`, checked, replacing the customer of its key.
@@ -107,7 +119,19 @@ function customers(@db: sqlite.Db) -> [parties.Customer]?
 # Fails as the reads of `sql` fail on a row of another shape.
 function customer_of(row: sql.Row) -> parties.Customer?
     return ok(
-        parties.Customer(key: sql.text_named(row, "key")?, name: sql.text_named(row, "name")?, street: sql.text_named(row, "street")?, postcode: sql.text_named(row, "postcode")?, city: sql.text_named(row, "city")?, country: sql.text_named(row, "country")?, vat_id: sql.text_named(row, "vat_id")?, email: sql.text_named(row, "email")?, locale: sql.text_named(row, "locale")?, currency: sql.text_named(row, "currency")?, payment_days: sql.integer_named(row, "payment_days")?)
+        parties.Customer(
+            key: sql.text_named(row, "key")?,
+            name: sql.text_named(row, "name")?,
+            street: sql.text_named(row, "street")?,
+            postcode: sql.text_named(row, "postcode")?,
+            city: sql.text_named(row, "city")?,
+            country: sql.text_named(row, "country")?,
+            vat_id: sql.text_named(row, "vat_id")?,
+            email: sql.text_named(row, "email")?,
+            locale: sql.text_named(row, "locale")?,
+            currency: sql.text_named(row, "currency")?,
+            payment_days: sql.integer_named(row, "payment_days")?
+        )
     )
 
 ## Items
@@ -125,7 +149,13 @@ function checked_item(item: documents.Item) -> documents.Item?
     if amount.is_negative(item.price)
         return fail(code: parties.INVALID, msg: f"{what}'s price is below zero")
     return ok(
-        documents.Item(sku: sku, description: parties.required_line(what: what + "'s description", value: item.description, most: parties.MAX_LINE)?, unit: parties.required_line(what: what + "'s unit", value: item.unit, most: parties.MAX_KEY)?, price: item.price, tax_class: parties.required_line(what: what + "'s tax class", value: item.tax_class, most: parties.MAX_KEY)?)
+        documents.Item(
+            sku: sku,
+            description: parties.required_line(what: what + "'s description", value: item.description, most: parties.MAX_LINE)?,
+            unit: parties.required_line(what: what + "'s unit", value: item.unit, most: parties.MAX_KEY)?,
+            price: item.price,
+            tax_class: parties.required_line(what: what + "'s tax class", value: item.tax_class, most: parties.MAX_KEY)?
+        )
     )
 
 # Writes `item`, checked, replacing the item of its SKU.
@@ -186,7 +216,13 @@ function items(@db: sqlite.Db) -> [documents.Item]?
 # a decimal.
 function item_of(row: sql.Row) -> documents.Item?
     return ok(
-        documents.Item(sku: sql.text_named(row, "sku")?, description: sql.text_named(row, "description")?, unit: sql.text_named(row, "unit")?, price: big.parse_decimal(sql.text_named(row, "price")?)?, tax_class: sql.text_named(row, "tax_class")?)
+        documents.Item(
+            sku: sql.text_named(row, "sku")?,
+            description: sql.text_named(row, "description")?,
+            unit: sql.text_named(row, "unit")?,
+            price: big.parse_decimal(sql.text_named(row, "price")?)?,
+            tax_class: sql.text_named(row, "tax_class")?
+        )
     )
 
 ## Tests
