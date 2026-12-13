@@ -30,7 +30,18 @@
  * thread's whole stack and, on `main`, reads `/proc/self/maps` through
  * `pthread_getattr_np` (lldb's backtrace of a run that never ended), so with
  * the shorter period every jump took the next alarm before it landed and the
- * round never ended. */
+ * round never ended.
+ *
+ * SINCE DEFECT 3290 THE PERIOD DECIDES HOW OFTEN, NEVER WHETHER: a round ends
+ * on the alarms `main`'s handler took, which stops the timer at the `want`th,
+ * so the jump then under way lands whatever a jump costs, and the round ends
+ * there, returning `want`. The alarm stays periodic until then, since this
+ * case's subject is where every alarm of one process's timer goes. The period
+ * now says how often an alarm finds the loop rather than a jump still under
+ * way, and stays a millisecond under Linux's sanitizer for that. Counted by
+ * landings, a round whose every jump took at least the period never ended on
+ * any core: defect 3248's case, a watchdog at 100 microseconds, ended so at
+ * the CI's 600 s limit on Linux arm64 at `--sanitize -O0`. */
 #if defined(__linux__) && defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define WDT_PERIOD_US 1000
@@ -48,11 +59,18 @@ static volatile int wdt_how;
 static volatile int wdt_ready;
 static volatile int wdt_stopping;
 static volatile long wdt_stray;
+static volatile int64_t wdt_entries, wdt_want;
 static void wdt_alarm(int sig) {
     (void)sig;
     if (!pthread_equal(pthread_self(), wdt_owner)) {
         wdt_stray = wdt_stray + 1;
         return;
+    }
+    wdt_entries = wdt_entries + 1;
+    if (wdt_entries >= wdt_want) {
+        struct itimerval none;
+        memset(&none, 0, sizeof none);
+        setitimer(ITIMER_REAL, &none, NULL);
     }
     if (wdt_how & 2) longjmp(wdt_plain, 1);
     siglongjmp(wdt_env, 1);
@@ -131,22 +149,25 @@ static inline int64_t wdt_run(wdt_cb_t cb, int64_t want, int64_t how) {
     t.it_value.tv_usec = WDT_PERIOD_US;
     t.it_interval.tv_usec = WDT_PERIOD_US;
     jumps = 0;
+    wdt_entries = 0;
+    wdt_want = want;
     if (how & 2) {
         setjmp(wdt_plain);
     } else {
         sigsetjmp(wdt_env, 1);
     }
-    /* Asked before it is counted: `want` landings counted, the next ends the
-     * round, and an alarm taken before the timer is stopped and the signal
-     * held lands here again and ends it the same way, counting nothing.
-     * Counted first, such an alarm made the round read one jump more (Linux
-     * arm64, `--sanitize`, 3001 for 3000). */
-    if (jumps >= want) {
+    /* Asked before anything is counted: the `want`th alarm the handler took
+     * stopped the timer, so the jump it began ends the round wherever it
+     * lands, and the round reads `want` whatever jumps were overtaken on the
+     * way. Counted by landings, an alarm taken before the timer was stopped
+     * made the round read one jump more (Linux arm64, `--sanitize`, 3001 for
+     * 3000). */
+    if (wdt_entries >= want) {
         memset(&t, 0, sizeof t);
         setitimer(ITIMER_REAL, &t, NULL);
         pthread_sigmask(SIG_BLOCK, &alarm, NULL);
         if (how & 1) sigaltstack(&before, NULL);
-        return jumps;
+        return want;
     }
     jumps = jumps + 1;
     if (jumps == 1 && setitimer(ITIMER_REAL, &t, NULL) != 0) return -3;
