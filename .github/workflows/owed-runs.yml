@@ -66,6 +66,18 @@ jobs:
   # as a `blocking` defect naming 2916. Each run is bounded at 30 s (the
   # program asks two of its scheduler), its core kept where it died and read
   # by lldb.
+  #
+  # **THE CORE READ IS THE PROGRAM'S, NAMED BY ITS EXECUTABLE** (task 3013's
+  # first run, 49124574048 at 21dbc7ca7, 2026-12-13): the pattern was
+  # `core.%p` and the step read the first file `ls` listed, and `timeout`
+  # raises on itself the signal its child died of and dumps a core of its own
+  # (every reading named the thread `timeout`, its one frame inside `raise`,
+  # in all 69 kept), its pid below the child's and so listed first. The pattern
+  # names the executable since (`%e`, `gt-<runtime>`), and the core read is
+  # the one whose name is the run's binary. And a run that leaves no core, an
+  # AddressSanitizer report at exit 1 among them, keeps its whole stderr all
+  # the same, 25 a runtime: that report is its reading, and the first run kept
+  # only its last line.
   switch-entries:
     name: Task 3013, `gt.hero` mode 0 at ${{ matrix.build }}, three runtimes and C alone, a thousand runs each
     if: inputs.task == '3013'
@@ -148,7 +160,7 @@ jobs:
           w=$RUNNER_TEMP/gt
           mkdir -p "$w/cores" "$w/told"
           ulimit -c unlimited
-          sudo sysctl -q -w kernel.core_pattern="$w/cores/core.%p"
+          sudo sysctl -q -w kernel.core_pattern="$w/cores/core.%e.%p"
           words='naming a context that the code the signal interrupted was itself switching from or to'
           printf 'round\truntime\texit\tending\tlast line of stderr\n' > "$w/runs.tsv"
           for round in $(seq 1 1000); do
@@ -168,10 +180,12 @@ jobs:
               fi
               last=$(tail -n 1 "$w/err.txt" | head -c 300 | tr '\t' ' ')
               printf '%s\t%s\t%s\t%s\t%s\n' "$round" "$name" "$code" "$ending" "$last" >> "$w/runs.tsv"
-              core=$(ls "$w/cores/"core.* 2>/dev/null | head -n 1 || true)
-              if [ "$ending" = other ] && [ -n "$core" ] && [ "$(ls "$w/told" | grep -c "^$name-" || true)" -lt 25 ]; then
-                lldb --batch -c "$core" -o 'thread backtrace all' "$w/gt-$name" > "$w/told/$name-$round.txt" 2>&1 || true
+              core=$(ls "$w/cores/core.gt-$name."* 2>/dev/null | head -n 1 || true)
+              if [ "$ending" = other ] && [ "$(ls "$w/told" | grep -c "^$name-.*[.]stderr$" || true)" -lt 25 ]; then
                 cp "$w/err.txt" "$w/told/$name-$round.stderr"
+                if [ -n "$core" ]; then
+                  lldb --batch -c "$core" -o 'thread backtrace all' "$w/gt-$name" > "$w/told/$name-$round.txt" 2>&1 || true
+                fi
               fi
             done
           done
@@ -378,6 +392,66 @@ jobs:
           done
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
           cat summary.md
+
+      # Item 4, C's jump footprint on step 260a's x86-64 switch: the bytes a C
+      # jump's own work leaves below the frame it is made from, counted by
+      # `docs/measurements/task-3015/item4/jf.h` at the landing, three runs,
+      # beside the C alone (`jf_main.c`, the C library's `longjmp`). Its
+      # README holds Darwin arm64's readings. The judge is the room
+      # `fixedbugs-a-fibre-burnt-low.h` leaves under such a jump, 512 bytes
+      # and 6 KiB under a sanitizer: a footprint past it, or a run that does
+      # not print `landed: 0` at exit 0, is a `blocking` defect naming that
+      # case, and this step goes red.
+      - name: Item 4, C's jump footprint
+        if: always()
+        shell: bash
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          set +e -uo pipefail
+          w=$RUNNER_TEMP/alt/w
+          j=docs/measurements/task-3015/item4
+          mkdir -p "$w/readings"
+          level=${BUILD##* }
+          case "$BUILD" in
+            --sanitize*) room=6144; c_words=("$level" -fsanitize=address) ;;
+            *) room=512; c_words=("$level") ;;
+          esac
+          ./heroes build "$j/jf.hero" $BUILD -o "$w/jf" > "$w/readings/jf-build.txt" 2>&1
+          built=$?
+          clang "${c_words[@]}" "$j/jf_main.c" -o "$w/jf_c" > "$w/readings/jf_c-build.txt" 2>&1
+          c_built=$?
+          bad=0
+          {
+            echo "### Task 3015, item 4: C's jump footprint at \`$BUILD\` on $(uname -m), the room $room bytes"
+            echo
+            echo '| program | run | exit | what it printed |'
+            echo '|---|---|---|---|'
+          } > "$w/readings/jf.md"
+          for p in jf jf_c; do
+            if { [ "$p" = jf ] && [ "$built" != 0 ]; } || { [ "$p" = jf_c ] && [ "$c_built" != 0 ]; }; then
+              echo "| $p | build | refused | $(tail -n 1 "$w/readings/$p-build.txt" | head -c 200 | tr '|' '/') |" >> "$w/readings/jf.md"
+              bad=1
+              continue
+            fi
+            for r in 1 2 3; do
+              timeout -k 5 60 "$w/$p" > "$w/readings/$p-$r.out" 2> "$w/readings/$p-$r.err"
+              code=$?
+              said=$(head -n 1 "$w/readings/$p-$r.out")
+              echo "| $p | $r | $code | $said |" >> "$w/readings/jf.md"
+              depth=$(printf '%s\n' "$said" | sed -nE 's/^landed: 0, depth below the jump: ([0-9]+) bytes, written: [0-9]+ bytes$/\1/p')
+              if [ "$code" != 0 ] || [ -z "$depth" ]; then
+                echo "::error::$p at $BUILD, run $r: exit $code, '$said'"
+                bad=1
+              elif [ "$p" = jf ] && [ "$depth" -gt "$room" ]; then
+                echo "::error::$p at $BUILD, run $r: $depth bytes below the jump, past the room of $room"
+                bad=1
+              fi
+            done
+          done
+          cat "$w/readings/jf.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$w/readings/jf.md"
+          exit "$bad"
 
       - name: Hand back every reading
         if: always()
