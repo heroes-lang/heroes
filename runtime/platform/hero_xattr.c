@@ -985,6 +985,7 @@ int64_t hero_xattr_write(const char *path, const char *name, const void *value, 
     HANDLE file;
     HANDLE h;
     DWORD disposition;
+    FILETIME kept = {0xFFFFFFFFu, 0xFFFFFFFFu};
     uint64_t put = 0;
 
     if (!hero_xattr_args(path, name, true, value, size)) {
@@ -1016,6 +1017,24 @@ int64_t hero_xattr_write(const char *path, const char *name, const void *value, 
     if (h == INVALID_HANDLE_VALUE) {
         (void)CloseHandle(file);
         return -1;
+    }
+    /* THE FILE'S WRITE TIME STAYS AS IT WAS, as on Darwin and Linux, where an
+     * attribute written moves the change time alone (defect 3304): NTFS
+     * moves the time a file was written at when any stream of it is, so a
+     * backup read the file as changed, and a restore that put back the time
+     * and then the attribute read another time. `SetFileTime` with
+     * 0xFFFFFFFF on the stream's handle holds it for what that handle does.
+     * Measured on the box, Windows 10.0.26100, 2026-12-14: a stream written
+     * plainly moved it by the second slept before it, one written after
+     * this call moved it by 0, and so did a stream removed by its
+     * disposition and a DACL set, so `hero_xattr_remove` and `hero_acl.c`
+     * hold nothing. Refused, the write is refused before a byte. */
+    if (!SetFileTime(h, NULL, NULL, &kept)) {
+        DWORD code = GetLastError();
+
+        (void)CloseHandle(h);
+        (void)CloseHandle(file);
+        return hero_xattr_failed_with(HERO_XATTR_CALL_WRITE, code);
     }
     while (put < size) {
         uint64_t left = size - put;
