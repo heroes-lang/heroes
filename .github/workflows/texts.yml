@@ -105,16 +105,32 @@ jobs:
           code=.github/workflows/ci.yml
 
           # ci.yml must have a run for this commit; red where GitHub shows none.
+          # Each attempt asks two lists, this commit's runs and ci.yml's newest
+          # hundred unfiltered, and reads the commit, the event and the
+          # workflow from each run: on 2026-12-14 GitHub left this commit's
+          # run of ci.yml, 49297486016 on 1b861804b, out of every list filtered
+          # by commit, event, branch or status for five hours, its record
+          # standing as it was created, while the unfiltered list held it, and
+          # this guard called the push judged by nothing (defect 3314).
+          lists=("actions/runs?head_sha=$AFTER&event=push&per_page=100"
+                 "actions/workflows/ci.yml/runs?per_page=100")
           ran() {
             echo "$1, so ci.yml must have a run for $AFTER"
             for attempt in 1 2 3 4 5 6; do
-              if runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$AFTER&event=push&per_page=100" \
-                --jq ".workflow_runs[] | select(.path == \"$code\") | \"\(.id) \(.status) \(.conclusion)\""); then
-                if [ -n "$runs" ]; then
-                  echo "it has: $runs"
-                  exit 0
+              answered=no
+              for list in "${lists[@]}"; do
+                if runs=$(gh api "repos/$GITHUB_REPOSITORY/$list" --jq ".workflow_runs[]
+                  | select(.path == \"$code\" and .head_sha == \"$AFTER\" and .event == \"push\")
+                  | \"\(.id) \(.status) \(.conclusion)\""); then
+                  answered=yes
+                  if [ -n "$runs" ]; then
+                    echo "it has: $runs"
+                    exit 0
+                  fi
                 fi
-                echo "GitHub shows no run of $code for $AFTER yet (attempt $attempt of 6)"
+              done
+              if [ "$answered" = yes ]; then
+                echo "GitHub shows no run of $code for $AFTER yet in either list (attempt $attempt of 6)"
               else
                 echo "GitHub did not answer which runs $AFTER has (attempt $attempt of 6)"
               fi
