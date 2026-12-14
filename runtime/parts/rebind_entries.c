@@ -724,6 +724,7 @@ static bool hero_rebind_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_l
     e->cut_from = 0;
     e->cut_to = 0;
     e->int_sp = 0;
+    e->decided = 0;
     atomic_signal_fence(memory_order_seq_cst);
     own->depth = i + 1;
     atomic_signal_fence(memory_order_seq_cst);

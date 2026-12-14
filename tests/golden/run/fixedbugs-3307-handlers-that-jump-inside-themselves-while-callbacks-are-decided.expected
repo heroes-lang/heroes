@@ -1,0 +1,2 @@
+on the alternate stack, handlers that jumped twice inside themselves: 20000
+on the interrupted stack, handlers that jumped twice inside themselves: 20000
