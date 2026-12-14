@@ -996,6 +996,12 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero",
             why: SYSV_SWITCH_ON_WINDOWS
         )
+        # Its header includes `fixedbugs-a-fibre-burnt-low.h` for the room it
+        # holds a jump to, and so that header's `#error` (defect 3311).
+        Skip(
+            name: "tests/golden/run/fixedbugs-3311-a-c-jumps-first-footprint-out-of-a-callback-stays-inside-a-burnt-fibres-room.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
         Skip(
             name: "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero",
             why: SYSV_SWITCH_ON_WINDOWS

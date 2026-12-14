@@ -131,12 +131,32 @@ function link_flags() -> [str]
 # gave two with it and without it, its PDB's identity following the
 # directory. A MinGW target's GNU ld would read `/Brepro` as a file, so the
 # triple's environment is asked, `windows-msvc`.
+#
+# **And a Linux target binds every function at load, `-z now`** (defect
+# 3311, 2026-12-14). Bound lazily, the first call through the procedure
+# linkage table runs glibc's resolver on the stack the call is made from,
+# and on x86-64 the resolver saves the extended registers there
+# (`_dl_runtime_resolve_xsavec`): kilobytes below a frame, where a fibre C
+# carved under it was given none. Task 3015's owed run read it on native
+# Linux x86-64 (`ubuntu-26.04`, clang 21.1.8): a C jump out of a callback
+# wrote 3,480 to 3,512 bytes below itself at `-O2` and 3,544 to 3,576 at
+# `-O0`, and the C library's `longjmp` alone 3,304 to 3,336, where
+# `fixedbugs-a-fibre-burnt-low.h` leaves a fibre 512. In the amd64
+# container (Rosetta, whose processor lists no `xsave`) the C alone wrote
+# 1,640 to 1,672 bytes bound lazily and 72 under `LD_BIND_NOW=1` or linked
+# with `-z now`, and the program 1,800 to 1,912 bound lazily and, linked
+# with this word, 248 at `-O0` and 456 at `-O2`, the runtime's own frames on
+# the jump's path. The word sets the binary's own `BIND_NOW`, so no
+# environment is needed for it.
 function target_words(target: str) -> [str]
     if apple(target)
         return ["-Wl,-reproducible"]
 
     if msvc(target)
         return ["-Wl,/Brepro"]
+
+    if linux(target)
+        return ["-Wl,-z,now"]
     none: [str] = []
     return none
 
@@ -171,6 +191,11 @@ function sanitized_words(sanitize: bool, target: str) -> [str]
 # searches every archive again by itself (`man ld`). An MSVC target's linker
 # is unasked (unrun), so it gets none.
 function groups_libraries(target: str) -> bool
+    return linux(target)
+
+# A triple whose system is Linux: the targets clang links with GNU ld or lld
+# into an ELF binary glibc's loader (or musl's) starts.
+function linux(target: str) -> bool
     return strings.holds(text: target, needle: "-linux")
 
 # A triple whose system is Windows and whose environment is MSVC's: the
@@ -216,12 +241,24 @@ test "the link flags are one platform's, and the platform is asked not assumed"
 test "a link for an Apple or an MSVC target asks for a reproducible output, and no other link does (defects 593 and 2142)"
     assert target_words("arm64-apple-darwin25.6.0") == ["-Wl,-reproducible"]
     assert target_words("x86_64-apple-darwin") == ["-Wl,-reproducible"]
-    assert target_words("aarch64-unknown-linux-gnu").len() == 0
     assert target_words("x86_64-pc-windows-msvc") == ["-Wl,/Brepro"]
     assert target_words("aarch64-pc-windows-msvc19.40.33811") == ["-Wl,/Brepro"]
     assert target_words("x86_64-w64-windows-gnu").len() == 0
-    assert target_words("x86_64-pc-linux-gnu").len() == 0
     assert target_words("").len() == 0
+
+test "a link for a Linux target binds every function at load, and no other link does (defect 3311)"
+    assert target_words("x86_64-pc-linux-gnu") == ["-Wl,-z,now"]
+    assert target_words("aarch64-unknown-linux-gnu") == ["-Wl,-z,now"]
+    assert target_words("x86_64-unknown-linux-musl") == ["-Wl,-z,now"]
+
+    for target in ["arm64-apple-darwin25.6.0", "x86_64-pc-windows-msvc", "x86_64-w64-windows-gnu", ""]
+        for word in target_words(target)
+            assert word != "-Wl,-z,now"
+
+    # Never on a compile line: it is the linker's word alone.
+    for flag in flags.flags()
+        assert flag != "-Wl,-z,now"
+
     assert !apple("arm64-applesauce-darwin")
     assert !apple("apple")
     assert apple("arm64-apple")

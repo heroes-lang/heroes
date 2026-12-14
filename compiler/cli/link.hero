@@ -159,7 +159,8 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
 # link's own flags (`link_flags.link_flags`, which carries the
 # measurements: `-rdynamic` on POSIX, the stack reserve and a full link on
 # Windows), the target's (`link_flags.target_words`: a reproducible output
-# from Apple's linker, defect 593), the `--library` directories, the
+# from Apple's linker, defect 593, and every function bound at load on a
+# Linux target, defect 3311), the `--library` directories, the
 # objects, a package's link words (`libraries.link_words`) and the `link`
 # names, these two in one group on a Linux target (panel 238's R3), and the
 # platform layer's archive `layer`, in that group after them where it stands,

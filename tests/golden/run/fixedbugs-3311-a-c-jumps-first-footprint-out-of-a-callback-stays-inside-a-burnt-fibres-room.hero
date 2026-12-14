@@ -1,0 +1,52 @@
+# Fixed 2026-12-14, defect 3311 (lane r-3311): the first `longjmp`,
+# `_longjmp` and `siglongjmp` of the process, each made out of a callback
+# `low` C called, write below the frame they are made from no deeper than
+# the room `fixedbugs-a-fibre-burnt-low.h` leaves a fibre under such a jump,
+# `FB_ABOVE` (512 bytes, 6 KiB under a sanitizer), which the header reads
+# from that file. Correct C: MUST RUN, and print three lines of `inside`.
+# Symptom: task 3015's owed run on native Linux x86-64 (`ubuntu-26.04`,
+# clang 21.1.8), item 4: the program wrote 3,480 to 3,512 bytes below the
+# jump at `-O2` and 3,544 to 3,576 at `-O0`, the C library's `longjmp` alone
+# 3,304 to 3,336, the room a seventh of it; Darwin arm64 336 and 8.
+# Cause: a program linked with lazy binding resolves a function at its first
+# call through the procedure linkage table, and glibc's x86-64 resolver
+# (`_dl_runtime_resolve_xsavec`) saves the extended registers below the stack
+# pointer. In the amd64 container (Rosetta, no `xsave`) this case's first
+# `longjmp` read 1,800 to 1,912 bytes, the C alone 1,640 to 1,672.
+# Fix: every program linked for a Linux target is bound whole at load,
+# `-Wl,-z,now` (`cli/link_flags.hero`'s `target_words`): there the first
+# `longjmp` reads 248 bytes at `-O0` and 456 at `-O2`, the runtime's frames.
+extern "fixedbugs-3311-a-c-jumps-first-footprint.h"
+    function jr_run(cb: (function(i64) -> i64), kind: i64) -> i64
+    function jr_jump()
+    function jr_depth() -> i64
+    function jr_room() -> i64
+
+function low(n: i64) -> i64
+    jr_jump()
+    return n
+
+# One jump of `kind` out of `low`, judged against the room: the count must
+# see the jump's own write (above 0) and nothing past the room.
+function judged(name: str, kind: i64)
+    landed = jr_run(cb: low, kind: kind)
+    depth = jr_depth()
+    room = jr_room()
+
+    if landed == 0 && depth > 0 && depth <= room
+        print(name, " out of a callback: landed, inside the room")
+    else
+        print(
+            name,
+            " out of a callback: landed ",
+            landed,
+            ", ",
+            depth,
+            " bytes below the jump, past the room of ",
+            room
+        )
+
+function main()
+    judged(name: "longjmp", kind: 0)
+    judged(name: "_longjmp", kind: 1)
+    judged(name: "siglongjmp", kind: 2)

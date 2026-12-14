@@ -282,7 +282,7 @@ test "the libraries' link loads each whole, with no object of the program's and 
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     linking = Linking(folders: ["lib"], names: ["now"], pkgconfig_flags: [])
     t.target @ "aarch64-unknown-linux-gnu"
-    assert needs_line(t, linking: linking) == ["clang", "-L", "lib", "-Wl,--whole-archive", "-lnow", "-Wl,--no-whole-archive"]
+    assert needs_line(t, linking: linking) == ["clang", "-Wl,-z,now", "-L", "lib", "-Wl,--whole-archive", "-lnow", "-Wl,--no-whole-archive"]
     t.target @ "arm64-apple-darwin25.0.0"
     assert needs_line(t, linking: linking) == ["clang", "-Wl,-reproducible", "-L", "lib", "-lnow", "-Wl,-all_load"]
     t.target @ "x86_64-pc-windows-msvc"
