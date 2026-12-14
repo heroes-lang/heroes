@@ -192,20 +192,38 @@ def main_tip(tree):
     return out.strip() if out and re.fullmatch(r"[0-9a-f]{40}\s*", out) else None
 
 
+# The two lists of ci.yml's runs asked, each read for the runs on `main` that
+# have not completed. GitHub's list filtered by branch left out run
+# 49297486016, open on `main` for five hours on 2026-12-14, its record standing
+# as it was created, while the unfiltered list held it (defect 3314): so the
+# unfiltered newest hundred are asked too, the branch read from each run, and
+# the filtered list stays for an open run older than those hundred.
+LISTS = (
+    "/actions/workflows/ci.yml/runs?branch=" + BRANCH + "&per_page=20",
+    "/actions/workflows/ci.yml/runs?per_page=100",
+)
+OPEN_ON_MAIN = (
+    '.workflow_runs[] | select(.status != "completed" and .head_branch == "' + BRANCH + '")'
+    " | [.id, .head_sha, (.run_started_at // .created_at)] | @tsv"
+)
+
+
 def open_runs(tree):
-    """The runs of ci.yml on `main` that have not completed, as (id, head, started, done, total), or None."""
-    listed = github(
-        "repos/" + REPOSITORY + "/actions/workflows/ci.yml/runs?branch=" + BRANCH + "&per_page=20",
-        '.workflow_runs[] | select(.status != "completed") | [.id, .head_sha, (.run_started_at // .created_at)] | @tsv',
-        tree,
-    )
-    if listed is None:
-        return None
-    out = []
-    for line in listed.splitlines():
-        fields = line.split("\t")
+    """The runs of ci.yml on `main` that have not completed, as (id, head, started, done, total), or None
+    where either list cannot be read."""
+    rows = []
+    for path in LISTS:
+        listed = github("repos/" + REPOSITORY + path, OPEN_ON_MAIN, tree)
+        if listed is None:
+            return None
+        rows.extend(line.split("\t") for line in listed.splitlines())
+    out, seen = [], set()
+    for fields in rows:
         if len(fields) != 3:
             return None
+        if fields[0] in seen:
+            continue
+        seen.add(fields[0])
         counted = github(
             "repos/" + REPOSITORY + "/actions/runs/" + fields[0] + "/jobs?per_page=100",
             '[.total_count, ([.jobs[] | select(.status == "completed")] | length)] | @tsv',
