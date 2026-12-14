@@ -37,6 +37,13 @@ constant TCP_MS: i64
 constant PLAIN_UDP_BYTES: i64
     512
 
+# How many ports `bound` may ask before it gives up. Windows keeps ranges
+# of ports from programs, each protocol's own, so a port the system gives a
+# TCP listener may be one UDP is refused; sixteen tries leave the stand-in
+# refused only where nearly every port is.
+constant PORT_TRIES: i64
+    16
+
 ## Serving
 
 # What the stand-in served.
@@ -66,21 +73,47 @@ function run(told: (mailbox notify.Ready)) -> str
 #
 # - `told`: where the supervisor waits to hear the service listens.
 #
-# Fails as `net.listen`, `net.open_udp`, `notify.ready` and `poll.make`
-# fail.
+# Fails as `bound`, `notify.ready` and `poll.make` fail.
 function served(told: (mailbox notify.Ready)) -> Counts?
+    both = bound(PORT_TRIES)?
+    listener @= both.listener
+    socket @= both.socket
+    counts = looped(told, listener: listener, socket: socket)
+    errors.ignore(net.close_udp(@socket))
+    errors.ignore(net.close_listener(@listener))
+    return counts
+
+# A TCP listener and a UDP socket on one port of 127.0.0.1.
+record Bound
+    # The TCP listener, on a port the system chose for it.
+    listener: net.Listener
+    # The UDP socket, on the listener's port.
+    socket: net.UdpSocket
+
+# A TCP listener on a port the system chooses and a UDP socket on the same
+# port. The system chooses it for TCP alone, so the UDP socket may find it
+# held by another (`exists`) or, on Windows, in a range the system keeps
+# from programs (`permission`), whose ranges are each protocol's own: the
+# CI's Windows leg read port 57016 refused so, system error 10013 (defect
+# 3305). The listener is then closed and another port asked, `tries` times
+# at most.
+#
+# - `tries`: how many ports may be asked, at least 1.
+#
+# Fails as `net.listen` fails, and as `net.open_udp` fails for any other
+# reason or on the last port asked.
+function bound(tries: i64) -> Bound?
     listener @= net.listen(host: "127.0.0.1", port: 0)?
 
     match net.open_udp(host: "127.0.0.1", port: listener.address.port)
+        .ok opened => return ok(Bound(listener: listener, socket: opened))
         .err e =>
             errors.ignore(net.close_listener(@listener))
+
+            if tries > 1 && (e.code == net.EXISTS || e.code == net.PERMISSION)
+                return bound(tries - 1)
+
             return fail(code: e.code, msg: e.msg)
-        .ok opened =>
-            socket @= opened
-            counts = looped(told, listener: listener, socket: socket)
-            errors.ignore(net.close_udp(@socket))
-            errors.ignore(net.close_listener(@listener))
-            return counts
 
 # The loop of `served`, once both sockets are open.
 #

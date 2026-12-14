@@ -110,8 +110,12 @@ record Bound
 
 # A UDP socket on a port the system chooses and a TCP listener on the same
 # port. The system chooses it for UDP alone, so another program may hold
-# it over TCP, and the listen there then fails `exists` (defect 2643): the
-# socket is closed and another port asked, `tries` times at most.
+# it over TCP, and the listen there then fails `exists` (defect 2643); or,
+# on Windows, it may lie in a range the system keeps from programs over
+# TCP, whose ranges are each protocol's own, and the listen fails
+# `permission` (defect 3305, read on the CI's Windows leg the other way
+# round, a TCP port refused to UDP). The socket is then closed and another
+# port asked, `tries` times at most.
 function bound(tries: i64) -> Bound
     socket @= net.open_udp("127.0.0.1", port: 0).must()
 
@@ -119,7 +123,7 @@ function bound(tries: i64) -> Bound
         .ok l => return Bound(socket: socket, listener: l)
         .err e =>
             net.close_udp(@socket).must()
-            assert e.code == net.EXISTS && tries > 1
+            assert (e.code == net.EXISTS || e.code == net.PERMISSION) && tries > 1
             return bound(tries - 1)
 
 # Binds UDP and TCP on one port of 127.0.0.1 (`bound`), tells it to the
