@@ -31,6 +31,7 @@ temporary folder.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -3017,6 +3018,59 @@ class CancelsPush(unittest.TestCase):
         self.assertIsNone(self.said("git push win main", ours=False))
         self.assertIsNone(self.said("git push origin main:lane"))
         self.assertEqual(self.asked, [])
+
+    # GitHub's answers on 2026-12-14 (defect 3314): run 49297486016, open on
+    # `main` since 13:29:22Z with 24 of its 58 jobs done, stood in the
+    # unfiltered list of ci.yml's runs and in no list filtered by branch.
+    STUCK = {"id": 49297486016, "status": "queued", "head_branch": "main",
+             "head_sha": "1b861804b9e346cdc45a286bde883f70f776fef5", "run_started_at": "2026-12-14T13:29:22Z"}
+    UNFILTERED = {"total_count": 759, "workflow_runs": [
+        STUCK,
+        {"id": 49297400001, "status": "in_progress", "head_branch": "lane", "head_sha": "a" * 40,
+         "run_started_at": "2026-12-14T13:00:00Z"},
+        {"id": 49191363094, "status": "completed", "head_branch": "main", "head_sha": "6b5b9c187" + "0" * 31,
+         "run_started_at": "2026-12-14T01:23:17Z"},
+    ]}
+    JOBS = {"total_count": 58, "jobs": [{"status": "completed"}] * 24 + [{"status": "queued"}] * 34}
+
+    def listed_by(self, answers):
+        """`open_runs` over GitHub's answers by path, each read through the
+        hook's own `--jq` filter by `jq -r`, as `gh api --jq` prints it; an
+        answer of None is a list GitHub did not give."""
+        jq = shutil.which("jq")
+        self.assertIsNotNone(jq, "the hook's filter is run by jq, which macOS carries at /usr/bin/jq")
+
+        def github(path, expression, tree):
+            matched = [answer for tail, answer in answers.items() if path.endswith(tail)]
+            self.assertEqual(len(matched), 1, path)
+            if matched[0] is None:
+                return None
+            return subprocess.run([jq, "-r", expression], input=json.dumps(matched[0]), capture_output=True,
+                                  text=True, check=True).stdout
+
+        with mock.patch.object(cancels, "github", side_effect=github):
+            return cancels.open_runs(self.tree)
+
+    def test_a_run_the_filtered_list_leaves_out_is_found_in_the_unfiltered_one(self):
+        runs = self.listed_by({"?branch=main&per_page=20": {"total_count": 0, "workflow_runs": []},
+                               "/ci.yml/runs?per_page=100": self.UNFILTERED,
+                               "/runs/49297486016/jobs?per_page=100": self.JOBS})
+        self.assertEqual(runs, [("49297486016", self.STUCK["head_sha"], "2026-12-14T13:29:22Z", "24", "58")],
+                         "an open run on main, never a lane's open run nor main's completed one")
+
+    def test_a_run_both_lists_hold_is_named_once(self):
+        runs = self.listed_by({"?branch=main&per_page=20": {"total_count": 1, "workflow_runs": [self.STUCK]},
+                               "/ci.yml/runs?per_page=100": self.UNFILTERED,
+                               "/runs/49297486016/jobs?per_page=100": self.JOBS})
+        self.assertEqual([run[0] for run in runs], ["49297486016"])
+
+    def test_either_list_unread_is_github_not_asked(self):
+        for unread in ("?branch=main&per_page=20", "/ci.yml/runs?per_page=100"):
+            answers = {"?branch=main&per_page=20": {"total_count": 0, "workflow_runs": []},
+                       "/ci.yml/runs?per_page=100": self.UNFILTERED,
+                       "/runs/49297486016/jobs?per_page=100": self.JOBS}
+            answers[unread] = None
+            self.assertIsNone(self.listed_by(answers), unread)
 
 
 # ---------------------------------------------------------------- the sweep

@@ -316,3 +316,18 @@ its refusals landing as widenings of `ffi_defined_twice` and of defect 2056's ch
 lane that finds an existing code's words false for a shape stops and reports rather than coining one. Given up, said
 once: the blind reading of § The lane, whether a model writing a program with a stateful door names its header from
 each module that calls it. Nothing above this line changes.
+
+## Scored at M-homed-issues' close, measured 2026-12-14
+
+- **P1, the compiler-engineer: falsified.** Defect 3175's repair is `a176864ac`. By
+  `suite_layout.hero`'s `code_lines` (replicated in Python over `git show` of each file, the suite not
+  run): `compiler/cli/held_ir.hero` +206, `held_text.hero` +126, `held_twice.hero` +233, three new
+  modules, and `assemble.hero` +7, `one_file.hero` +7: **+579 code lines in three new modules and two
+  touched**, against at most 300 in one new module and four touched. The refusal half is read from the
+  record and not run: the commit's body counts the sitting's 108 roots, 63 at exit 0, 45 at exit 1
+  and none at 2, before and after, no root moved, a different set from the seat's 41; whether `q2a`
+  exits 1 is not said there. The count half falsifies the prediction alone.
+- **P3, the ffi-pragmatist: held**, from the record. Round 268, closed by `ad2e6d570`, attributes no
+  red of its gate to 3175; `a176864ac` adds four cases under `tests/golden/unsupported/`, the
+  programs it refuses, and its `run` cases build. Unrun: a census of every tracked program for 3175
+  alone.

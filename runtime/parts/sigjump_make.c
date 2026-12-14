@@ -169,7 +169,15 @@ void hero_ctx_call_back(void);
  * instrumented: on x86-64 it is a word on the stack the context names, which
  * for the very context `makecontext` made is the routine's return, and for a
  * save the coroutine itself made into that context later is a word of its own
- * frame, that frame's redzone where it saved just below an `alloca`. And
+ * frame, that frame's redzone where it saved just below an `alloca`. **Nor
+ * checked by MemorySanitizer** (task 3171, the CI's instrument leg on Linux
+ * x86-64, 2026-12-13): the routine's return is written by the C library's
+ * `makecontext`, which the sanitizer never sees, so it held the word as the
+ * block's allocation left it and reported this read in 140 runs of `run/` at
+ * `-O0`, the block a coroutine's stack (a `malloc`, a local array, a carved
+ * one); on AArch64 the return is a register of the context, and nothing was
+ * reported. So the word is read by `hero_stack_word`, as every word a
+ * prologue's push wrote is (`parts/stack.c`). And
  * where the range is carved from the thread's own stack, the coroutine's base
  * is made here, once, as its end's watch is (`parts/sigentries.c`,
  * `hero_sig_base_kept`; defect 3259). */
@@ -206,7 +214,7 @@ __attribute__((no_sanitize("address"))) static void hero_ctx_watch_end(const uco
     uintptr_t sp = (uintptr_t)uc->uc_mcontext.gregs[REG_RSP];
     if (sp < lo || sp > hi - sizeof(uintptr_t)) return;
     uintptr_t *ret = (uintptr_t *)sp;
-    if (*ret != start) return;
+    if (hero_stack_word(sp) != start) return;
     *ret = (uintptr_t)hero_ctx_end;
     /* The coroutine's base (`hero_stack_base_make`): the return word, the
      * arguments past the sixth and the word holding `uc_link` move down with

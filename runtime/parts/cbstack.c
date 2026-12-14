@@ -1286,6 +1286,25 @@ typedef struct HeroCbParked {
     uintptr_t rec[2];
 } HeroCbParked;
 
+#if !defined(_WIN32)
+/* One runtime stack a thread mapped, `[lo, hi)` (`HeroCbSpans`, defect 3312). */
+typedef struct HeroCbSpan {
+    uintptr_t lo;
+    uintptr_t hi;
+} HeroCbSpan;
+/* A version of the runtime stacks a thread mapped and has not unmapped, in a
+ * mapping of `bytes` of its own: `used` spans in `at`, ascending and disjoint,
+ * room for `cap`, which never changes; `older` links a version outgrown, kept
+ * until the thread ends (`hero_cb_spans_room`). */
+typedef struct HeroCbSpans {
+    uint32_t used;
+    uint32_t cap;
+    size_t bytes;
+    struct HeroCbSpans *older;
+    HeroCbSpan at[];
+} HeroCbSpans;
+#endif
+
 typedef struct HeroCbThread {
     HeroCbDoor *newest;
     HeroCbStack *spares;
@@ -1324,6 +1343,15 @@ typedef struct HeroCbThread {
     HeroCbHook *hook;
     /* whether an open door may stand left (`HeroCbDoor.left_at`), so a door's opening asks the others */
     bool any_left;
+    /* The runtime stacks this thread mapped and has not unmapped, by address: the version a handler reads
+     * (`spans`, NULL before the first), the one the next change writes (`spans_next`), the versions outgrown
+     * (`spans_old`, linked by `older`), all given back when the thread ends, and how many changes were made
+     * (`spans_changes`), by which a read a change overtook reads again (`hero_cb_spans_put`,
+     * `hero_cb_mine_of`; defect 3312). */
+    HeroCbSpans *spans;
+    HeroCbSpans *spans_next;
+    HeroCbSpans *spans_old;
+    uint64_t spans_changes;
 #endif
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* While a jump's hook gives back what the jump abandons (`hero_cb_jumped`, defect d-lane-route-sig2-3):
@@ -1491,6 +1519,162 @@ static void hero_cb_unregister(HeroCbStack *s) {
     atomic_store(&hero_cb_registry_lo[s->registry_at], 0);
 }
 
+#if !defined(_WIN32)
+/* THE RUNTIME STACKS THIS THREAD MAPPED, BY ADDRESS, for the guard of a nest
+ * of signal handlers (`hero_cb_mine_of`, `parts/signest.c`; defect 3312). A
+ * handler entered inside another asks which stack its wrapper's frame stands
+ * on, and until this record it asked the registry above, its 8,192 slots read
+ * one by one however few were in use: under MemorySanitizer at -O0 that read
+ * took 373 to 405 microseconds of the 390 to 425 a nested wrapper held every
+ * signal (the first lane's probe in the amd64 container, timed beside a
+ * build), so a watchdog's alarm every 100 microseconds, `SA_NODEFER`, was
+ * taken at each hold's end as one level more, and the guard refused a nest its
+ * own cost had made before the program's handler ever ran
+ * (`run/fixedbugs-a-watchdog-on-main-beside-...`, 3 runs of 3).
+ *
+ * A thread stands only on runtime stacks it mapped itself: a decision takes
+ * the thread's own spares or maps one, and a callback resumed on another
+ * thread is refused at its first act (`hero_cb_moved`). So the thread's own
+ * record of them, sorted, answers by halves, at most 32 reads; and it holds
+ * the stacks no other record of the thread names while the thread stands on
+ * them: one whose callback a jump suspended through a save point and a later
+ * jump resumed, no callback current; one given back to the spares or the
+ * retired list as its entry ends, before the stub leaves it; and one mapped
+ * while the registry's slots were all taken, which `hero_cb_register` leaves
+ * in none of them.
+ *
+ * WHOLE AT EVERY INSTRUCTION A HANDLER MAY READ IT. Changed by the thread
+ * alone, as it maps a stack and as it unmaps its retired ones, each with
+ * every signal but a fault's held (`hero_cb_take`, `hero_cb_unmap_retired`),
+ * and in two versions: the next is written whole while the one a handler
+ * reads stands, then becomes it by one store, so a handler taken anywhere, a
+ * fault's among them, reads a whole version from before the change or after
+ * it. The one read that can outlive a change is the guard's, held but for a
+ * fault, which a process may send itself: a fault's handler calling back into
+ * Heroes may map a stack twice and so write again the version that read
+ * stands in, and the count of changes, read before and after, tells the read
+ * to begin again (`HERO_CB_SPANS_TRIES`). A version outgrown is kept until the
+ * thread ends, never unmapped while such a read may be under way in it, and a
+ * version's `cap` never changes, so no index a read takes leaves its mapping.
+ * Sixteen bytes a stack, not counted against the room. */
+
+/* How many times a read of the record begins again where changes overtook
+ * it, each a fault sent to this thread whose handler mapped two stacks: past
+ * them the read answers none, and the guard lets that level in unmeasured
+ * rather than wait on signals it cannot hold. */
+#define HERO_CB_SPANS_TRIES 4
+
+/* The first span of the `n` in `v` starting above `at`: `n` where none does. */
+static uint32_t hero_cb_spans_above(const HeroCbSpans *v, uint32_t n, uintptr_t at) {
+    uint32_t a = 0, b = n;
+    while (a < b) {
+        uint32_t m = a + (b - a) / 2;
+        if (v->at[m].lo <= at) {
+            a = m + 1;
+        } else {
+            b = m;
+        }
+    }
+    return a;
+}
+
+/* The version the next change writes, with room for `want` spans: a new
+ * mapping twice that where the one kept is smaller, the one outgrown kept. A
+ * system that maps none refuses, in words, before a stack the guard could not
+ * find is used. */
+static HeroCbSpans *hero_cb_spans_room(HeroCbThread *t, uint32_t want) {
+    HeroCbSpans *next = t->spans_next;
+    if (next != NULL && next->cap >= want) return next;
+    size_t page = hero_page_size();
+    size_t bytes = (sizeof(HeroCbSpans) + 2 * (size_t)want * sizeof(HeroCbSpan) + page - 1) & ~(page - 1);
+    void *map = mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (map == MAP_FAILED) {
+        hero_cb_refuse("a callback C called could not be given a stack: the system mapped no memory for this "
+                       "thread's record of the stacks it holds, by which a signal's handler finds the stack it "
+                       "stands on");
+    }
+    HeroCbSpans *grown = (HeroCbSpans *)map;
+    grown->used = 0;
+    grown->cap = (uint32_t)((bytes - sizeof(HeroCbSpans)) / sizeof(HeroCbSpan));
+    grown->bytes = bytes;
+    grown->older = NULL;
+    if (next != NULL) {
+        next->older = t->spans_old;
+        t->spans_old = next;
+    }
+    t->spans_next = grown;
+    return grown;
+}
+
+/* `next`, written whole, made the version a handler reads; the one it was
+ * becomes the next to write. */
+static void hero_cb_spans_put(HeroCbThread *t, HeroCbSpans *next) {
+    HeroCbSpans *was = t->spans;
+    atomic_signal_fence(memory_order_seq_cst);
+    t->spans = next;
+    t->spans_changes += 1;
+    atomic_signal_fence(memory_order_seq_cst);
+    t->spans_next = was;
+}
+
+/* `[lo, hi)`, a stack this thread just mapped, added in its place
+ * (`hero_cb_map`, inside `hero_cb_take`'s hold). */
+static void hero_cb_spans_add(HeroCbThread *t, uintptr_t lo, uintptr_t hi) {
+    const HeroCbSpans *live = t->spans;
+    uint32_t n = live != NULL ? live->used : 0;
+    HeroCbSpans *next = hero_cb_spans_room(t, n + 1);
+    uint32_t at = live != NULL ? hero_cb_spans_above(live, n, lo) : 0;
+    if (at > 0) memcpy(next->at, live->at, (size_t)at * sizeof(HeroCbSpan));
+    next->at[at].lo = lo;
+    next->at[at].hi = hi;
+    if (n > at) memcpy(next->at + at + 1, live->at + at, (size_t)(n - at) * sizeof(HeroCbSpan));
+    next->used = n + 1;
+    hero_cb_spans_put(t, next);
+}
+
+/* Every stack of this thread's retired list taken out at once, before the
+ * list is unmapped (`hero_cb_unmap_retired`, inside its hold): one copy and
+ * one pass whatever their number, where one change each would copy the whole
+ * record once a stack. */
+static void hero_cb_spans_drop_retired(HeroCbThread *t) {
+    const HeroCbSpans *live = t->spans;
+    if (live == NULL || t->retired == NULL) return;
+    uint32_t n = live->used;
+    HeroCbSpans *next = hero_cb_spans_room(t, n);
+    if (n > 0) memcpy(next->at, live->at, (size_t)n * sizeof(HeroCbSpan));
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
+    for (const HeroCbStack *s = t->retired; s != NULL; s = s->next_spare) {
+        HERO_CB_STEP(steps, most, "this thread's stacks waiting to be unmapped", HERO_CB_WALK_STACKS);
+        uint32_t at = hero_cb_spans_above(next, n, s->lo);
+        if (at > 0 && next->at[at - 1].lo == s->lo) next->at[at - 1].hi = 0;
+    }
+    uint32_t kept = 0;
+    for (uint32_t i = 0; i < n; i += 1) {
+        if (next->at[i].hi != 0) next->at[kept++] = next->at[i];
+    }
+    next->used = kept;
+    hero_cb_spans_put(t, next);
+}
+
+/* And every version given back as the thread ends (`hero_cb_decide_gone`),
+ * the record named by none first. */
+static void hero_cb_spans_gone(HeroCbThread *t) {
+    HeroCbSpans *live = t->spans, *next = t->spans_next, *old = t->spans_old;
+    t->spans = NULL;
+    t->spans_changes += 1;
+    atomic_signal_fence(memory_order_seq_cst);
+    t->spans_next = NULL;
+    t->spans_old = NULL;
+    if (live != NULL) munmap(live, live->bytes);
+    if (next != NULL) munmap(next, next->bytes);
+    while (old != NULL) {
+        HeroCbSpans *older = old->older;
+        munmap(old, old->bytes);
+        old = older;
+    }
+}
+#endif
+
 /* THE PAGE'S SIZE is the runtime's one reading of it, `hero_page_size`
  * (`parts/page.c`, defect 3108), asked once for the process as panel 263's
  * R13 item 7 asked it here: until 2026-12-05 this file kept its own, cast
@@ -1580,6 +1764,11 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
 #endif
     s->next_spare = NULL;
     hero_cb_register(s);
+#if !defined(_WIN32)
+    /* And in the thread's own record, by which a nested handler finds it
+     * (defect 3312): called only inside `hero_cb_take`'s hold. */
+    hero_cb_spans_add(t, s->lo, s->hi);
+#endif
     t->held += 1;
     atomic_fetch_add(&hero_cb_stacks_made, 1);
     atomic_fetch_add(&hero_cb_stacks_mapped, 1);
@@ -1704,6 +1893,8 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
 #if !defined(_WIN32)
     sigset_t was;
     hero_cb_hold_all(&was);
+    /* Out of the thread's own record before any is unmapped (defect 3312). */
+    hero_cb_spans_drop_retired(t);
 #endif
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     while (t->retired != NULL) {
@@ -1839,6 +2030,41 @@ __attribute__((unused)) static bool hero_cb_decide_bounds(uintptr_t at, uintptr_
     *hi = top;
     return true;
 }
+
+#if !defined(_WIN32)
+/* The runtime stack this thread mapped that holds `at`, its range: the
+ * thread's own record of them, by halves (`hero_cb_spans_add`, defect 3312),
+ * never the registry's 8,192 slots. A read the count of changes saw move
+ * begins again, so the range answered is one a whole version held; the count
+ * of spans is held to the version's `cap`, so a read overtaken still indexes
+ * inside its mapping. Plain reads of this thread's own record, inside a
+ * signal: no lock and no call. */
+__attribute__((unused)) static bool hero_cb_mine_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    for (int tries = 0; tries < HERO_CB_SPANS_TRIES; tries += 1) {
+        uint64_t changes = hero_cb_thread.spans_changes;
+        atomic_signal_fence(memory_order_seq_cst);
+        const HeroCbSpans *v = hero_cb_thread.spans;
+        bool found = false;
+        uintptr_t l = 0, h = 0;
+        if (v != NULL) {
+            uint32_t n = v->used < v->cap ? v->used : v->cap;
+            uint32_t above = hero_cb_spans_above(v, n, at);
+            if (above > 0) {
+                l = v->at[above - 1].lo;
+                h = v->at[above - 1].hi;
+                found = at >= l && at < h;
+            }
+        }
+        atomic_signal_fence(memory_order_seq_cst);
+        if (hero_cb_thread.spans_changes != changes) continue;
+        if (!found) return false;
+        *lo = l;
+        *hi = h;
+        return true;
+    }
+    return false;
+}
+#endif
 
 /* THE RANGE OF C'S STACK A WALK MAY READ: the range `makecontext` was handed
  * holding `at` that may hold a coroutine's frames now (a coroutine's, a carved
@@ -2401,6 +2627,8 @@ static void hero_cb_decide_gone(void *top) {
         hero_cb_thread.parked_cap = 0;
         hero_cb_thread.parked_used = 0;
     }
+    /* And the record of the runtime stacks it mapped (defect 3312). */
+    hero_cb_spans_gone(&hero_cb_thread);
     if (top == NULL) return;
     size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
@@ -2477,15 +2705,85 @@ static void hero_cb_claimed(void) {
  * has left it; a signal's handler that interrupts a decision and jumps out of
  * it (a `siglongjmp` past the stub) would leave the slot 0 for good, and every
  * later callback on the thread would run in place, on the stack C called it
- * on. A jump this runtime sees is never made from inside a decision, which
- * makes no call that jumps, so where the slot reads 0 at a jump the decision
- * it was taken for is abandoned, and the slot is given its stack back
- * (`hero_cb_jumped`). */
+ * on. A decision makes no call that jumps, so where the slot reads 0 at a jump
+ * this runtime sees, the jump is made inside a handler whose signal
+ * interrupted the decision, and the decision is abandoned only where the jump
+ * leaves that handler; then the slot is given its stack back
+ * (`hero_cb_jumped`, `target` the landing).
+ *
+ * BUT NOT WHILE A HANDLER STILL STANDING INTERRUPTED IT (defect 3307). A jump
+ * that stays inside such a handler, a local recovery of its own or one made in
+ * a coroutine it switched into, leaves the decision interrupted and live, its
+ * frames on the decision stack below its record and, where the handler ran
+ * there, the handler's signal frame below them. Until this guard, the slot was
+ * given back under it, and the next jump's work, reading it free, ran at
+ * `top - HERO_CB_DECIDED_BYTES - 16` over those frames (`hero_cb_hook_run`):
+ * the 2919 timer case's coroutine recovering by a local jump died under
+ * MemorySanitizer at -O0 on Linux x86-64, a SEGV in the decision or a walk of
+ * spare stacks that met itself, and on this Mac at plain -O0 with the
+ * decision slowed, every run of 5 trapped where Darwin's `sigreturn` refused
+ * the handler's context. A handler's entry stands until a jump leaves it
+ * (`hero_rebind_prune_at`, `hero_sig_prune_at`, made before this is asked, which
+ * follow the switches a handler makes into a coroutine and out), and says
+ * whether the decision stack was held as its signal came (`decided`, read as
+ * the entry is made): one standing that came while it was held, or whose
+ * `int_sp`, the stack pointer its signal interrupted, lies on the decision
+ * stack, keeps the slot held, and the stub gives it back as it leaves, as
+ * every stub does. The stack pointer alone does not say it: the stub takes
+ * the slot on C's stack and gives it back on the callback's runtime stack, so
+ * a signal between the take and the switch interrupts it with C's stack
+ * pointer, and with that question alone the case died 3 runs of 3 on this Mac
+ * with that window widened by a scratch spin, and 1 run of 20 at plain -O0 in
+ * Linux x86-64. The landing's address is
+ * not asked (`hero_cb_decision_back`): a coroutine a handler carved from a
+ * frame of C's own lies above the decided callback's frames on the thread's
+ * stack, so a local jump inside it reads as a jump back across the decision,
+ * and with that question asked the 2919 case still trapped on this Mac, 3 runs
+ * of 3 with the decision slowed. Where a handler is left by a jump the signal
+ * layer does not follow, a pinned entry among them, its entry stands though
+ * the decision is abandoned and the slot stays held until a later jump finds
+ * it gone: the thread's callbacks run in place meanwhile, the route each took
+ * before the decision stack, and no live decision's frames are written over.
+ * Plain reads of this thread's own records: inside a jump. */
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+static bool hero_cb_decide_free(void);
+
+/* Whether this thread's decision stack is held now: it has one, and its slot
+ * reads 0, from a stub's take to its give, or while a jump's hook works there
+ * with the signals held. Asked as a signal's entry is made
+ * (`hero_signal_mark_from`): a plain read of this thread's own slot. */
+static bool hero_cb_decision_held(void) {
+    if (hero_cb_thread.decide_top == 0) return false;
+#if defined(__APPLE__)
+    return pthread_getspecific(hero_cb_dkey) == NULL;
+#else
+    return hero_cb_dtop == 0;
+#endif
+}
+#endif
+
+__attribute__((unused)) static bool hero_cb_decision_standing(const HeroCbThread *t) {
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    uintptr_t top = t->decide_top, lo = top - t->decide_size;
+    const HeroSignalStack *own = &hero_signal_stack;
+    for (int i = 0; i < own->depth; i += 1) {
+        const HeroSigEntry *e = &own->entries[i];
+        if (!e->dead && (e->decided || (e->int_sp >= lo && e->int_sp < top))) return true;
+    }
+#else
+    (void)t;
+#endif
+    return false;
+}
+
 __attribute__((unused)) static void hero_cb_decide_restore(HeroCbThread *t) {
     if (t->decide_top == 0) return;
 #if !defined(_WIN32)
     /* A jump's hook at work there holds it (`hero_cb_hook_run`). */
     if (t->hook != NULL) return;
+#endif
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    if (!hero_cb_decide_free() && hero_cb_decision_standing(t)) return;
 #endif
 #if defined(__APPLE__)
     if (pthread_getspecific(hero_cb_dkey) == NULL) (void)pthread_setspecific(hero_cb_dkey, (void *)t->decide_top);
@@ -5199,6 +5497,16 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
             t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
 #endif
             hero_cb_leaves(t, f.entry, target, back);
+        } else if (f.kind == HERO_CB_FROM_DECISION && hero_cb_decision_standing(t)) {
+            /* A JUMP THAT STAYS INSIDE THE HANDLER WHOSE SIGNAL INTERRUPTED THE
+             * DECISION (defect 3307, as `hero_cb_decide_restore` reads it):
+             * the decision lives under the handler and resumes when it
+             * returns, so nothing of it is given back, not the callback it
+             * made current, whose stack it is about to switch onto. Given
+             * back, the case's alarm on an alternate stack died 1 run of 3
+             * at plain -O2 in Linux x86-64, and under MemorySanitizer at -O0
+             * read a wild record as the current callback's in
+             * `hero_cb_decide_c`. */
         } else if (f.kind == HERO_CB_FROM_DECISION) {
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
             const HeroCbDecided *b = f.decided;
@@ -5403,6 +5711,24 @@ __attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
 }
 
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    (void)at;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+
+/* The two stacks `parts/signest.c` asks after the thread's own and the
+ * alternate one, none where nothing switches: no decision stack is made and no
+ * runtime stack mapped (defect 3312; the first was named by defect 3293 for
+ * the targets that switch alone). */
+__attribute__((unused)) static bool hero_cb_decide_bounds(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    (void)at;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static bool hero_cb_mine_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     (void)at;
     (void)lo;
     (void)hi;

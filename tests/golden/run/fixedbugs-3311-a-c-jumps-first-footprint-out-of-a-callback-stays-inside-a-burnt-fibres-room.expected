@@ -1,0 +1,3 @@
+longjmp out of a callback: landed, inside the room
+_longjmp out of a callback: landed, inside the room
+siglongjmp out of a callback: landed, inside the room

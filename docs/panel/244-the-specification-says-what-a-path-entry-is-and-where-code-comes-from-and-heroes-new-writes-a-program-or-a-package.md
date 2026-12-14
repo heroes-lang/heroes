@@ -230,3 +230,16 @@ enters the specification** beside S1c2, landed in batch 30 at 8236 legacy and 83
 and 10,973 real on the author's `--refresh`, ledger row 8386. The row is paid by d08d's removal, by
 the spec-warden's P2 carried from d07f to C2, which states the same refusal, its three pairs pinned
 by the landing, and by this reading.
+
+## Scored at M-homed-issues' close, read 2026-12-14
+
+- **The ffi-pragmatist's prediction** (feature 2358 built as its report describes: the fetched
+  `hmath`, `hcurl` and `hray` print their own trees' values, `1 << 31` and `P_BAD` stay refused, a
+  header constructor writes no file during a cold build): **lapsed**, its antecedent never met.
+  2358 landed at `01c71468a` (closed 2026-12-11) on panel 271's completed route, and panel 271's R3
+  keeps this sitting's static-initialiser route vetoed (it accepts `INT_MIN / -1`, `INT64_MIN / -1`
+  and `(int)1e10`, values C leaves undefined); the route the prediction was registered for was never
+  built. No ledger row is spent by it: row 8386 is paid by the author's ratification and the
+  spec-warden's P2 (`docs/measurements/010-spec-budget-ledger.md`, line 243), and the sentence 2358
+  touched was re-argued by panel 271 (decision 3247) and landed as its 3B, so no clause returns to a
+  decision.

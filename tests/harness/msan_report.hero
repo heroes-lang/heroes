@@ -27,7 +27,11 @@
 # apart only where the function is the program's own C, not the C this
 # compiler emitted, nor the runtime's, which pass no record by value to be read
 # whole; and never silenced, since the run goes on and every other block is
-# read (`tests/harness/msan_case.hero`).
+# read (`tests/harness/msan_case.hero`). **Where clang inlined that function**
+# the block names `'g.i'` in its caller's frame, the emitted C's
+# `h_value_main` at `-O2` (task 3171, the CI's leg at 21dbc7ca7, 2026-12-13),
+# so the parameter is sought as many calls below that frame as the name holds
+# the inliner's `.i`, in a function of the program's own C (`inlined_depth`).
 
 use strings
 
@@ -195,6 +199,121 @@ function programs_own(made_in: str, emitted: str, runtime: str) -> bool
         return false
     return !strings.has_prefix(s: file, prefix: runtime + "/")
 
+# How many times LLVM's inliner copied the variable an origin names, read from
+# its spelling: the inliner names every value of a function it copies with
+# `.i`, numbered `.i1`, `.i2` where that name is taken, so `g.i` was a
+# variable of a function inlined into the frame the origin names, and `g.i.i`
+# of one inlined into a function itself inlined there. 0 where the name holds
+# no such piece, or the origin is no stack allocation.
+function inlined_depth(origin: str) -> i64
+    start = strings.index_of(text: origin, needle: ALLOCATION)
+
+    if start.is_err()
+        return 0
+    rest = origin.slice(from: start.must() + ALLOCATION.len(), to: origin.len())
+    close = strings.index_of(text: rest, needle: "'")
+
+    if close.is_err()
+        return 0
+    pieces = strings.split_text(text: rest.slice(from: 0, to: close.must()), separator: ".")
+    depth: i64 @= 0
+
+    for i in range(from: 1, to: pieces.len())
+        if inliner_piece(pieces[i])
+            depth @ depth + 1
+
+    return depth
+
+# `i`, or `i` and its digits: the piece the inliner appends to a name.
+function inliner_piece(piece: str) -> bool
+    if !strings.has_prefix(s: piece, prefix: "i")
+        return false
+    digits = piece.slice(from: 1, to: piece.len())
+    return digits == "" || strings.to_number(digits).default(-1) >= 0
+
+# The lines clang's `-ast-dump-filter=<name>` printed for the declarations
+# named exactly `name`, from each `Dumping <name>:` to the next `Dumping `:
+# the filter matches every name holding it, so `peek_gap_value` dumps the
+# emitted C's `hero_ffi_probe_h_value_peek_gap_value` as well.
+function named_blocks(dump: str, name: str) -> str
+    kept: [str] @= []
+    inside: bool @= false
+
+    for row in strings.lines(dump)
+        if strings.has_prefix(s: row, prefix: "Dumping ")
+            inside @ row == "Dumping " + name + ":"
+            continue
+
+        if inside
+            kept @ kept.push(row)
+
+    return kept.join("\n")
+
+# The functions a dump names, each once, in the dump's order: the
+# `Function 0x... '<name>'` of every `DeclRefExpr` line, a call's callee or a
+# function whose address is taken.
+function referenced_functions(dump: str) -> [str]
+    out: [str] @= []
+
+    for row in strings.lines(dump)
+        if !strings.contains(s: row, substr: "DeclRefExpr ")
+            continue
+        at = strings.index_of(text: row, needle: " Function 0x")
+
+        if at.is_err()
+            continue
+        quoted = strings.split_text(text: row.slice(from: at.must(), to: row.len()), separator: "'")
+
+        if quoted.len() < 2 || quoted[1] == ""
+            continue
+        known: bool @= false
+
+        for one in out
+            if one == quoted[1]
+                known @ true
+
+        if !known
+            out @ out.push(quoted[1])
+
+    return out
+
+# The file the first `FunctionDecl` of a block stands in, read from its source
+# range, `<path:line:column, ...>` or `<path:line:column>`; "" where the range
+# names no file, clang writing `line:` or `col:` for one in the file of the
+# line before it.
+function declared_file(block: str) -> str
+    for row in strings.lines(block)
+        if !strings.has_prefix(s: row, prefix: "FunctionDecl ")
+            continue
+        open = strings.index_of(text: row, needle: " <")
+
+        if open.is_err()
+            return ""
+        rest = row.slice(from: open.must() + 2, to: row.len())
+        end: i64 @= rest.len()
+
+        for stop in [",", ">"]
+            at = strings.index_of(text: rest, needle: stop)
+
+            if !at.is_err() && at.must() < end
+                end @ at.must()
+
+        place = rest.slice(from: 0, to: end)
+
+        if strings.has_prefix(s: place, prefix: "line:") || strings.has_prefix(s: place, prefix: "col:")
+            return ""
+        return without_place(place)
+
+    return ""
+
+# Whether a declaration's file is the program's own C: never the C this
+# compiler emitted, whose `#line`s name the `.hero` its lines came from, nor
+# the runtime's.
+function programs_own_c(file: str, emitted: str, runtime: str) -> bool
+    if file == "" || file == emitted || strings.has_suffix(s: file, suffix: ".hero")
+        return false
+    return !strings.has_prefix(s: file, prefix: runtime + "/")
+
 # `err` with MemorySanitizer's own lines taken out: every block, from its
 # warning to its summary, and the count it ends a run with, so what is left is
 # what the program and this runtime said.
@@ -294,6 +413,39 @@ test "programs_own: a header of the program's, never the emitted file or the run
     assert !programs_own(made_in: "#0 0x1 in h_value_main /w/c/value.c:9:1", emitted: "/w/c/value.c", runtime: "/w/runtime")
     assert !programs_own(made_in: "#0 0x1 in hero_stack_word /w/runtime/parts/stack.c:140:5", emitted: "/w/c/value.c", runtime: "/w/runtime")
     assert !programs_own(made_in: "", emitted: "/w/c/value.c", runtime: "/w/runtime")
+
+test "inlined_depth: one for each piece the inliner appended, numbered or not, and none for another"
+    assert inlined_depth("Uninitialized value was created by an allocation of 'g.i' in the stack frame") == 1
+    assert inlined_depth("Uninitialized value was created by an allocation of 'g.i.i' in the stack frame") == 2
+    assert inlined_depth("Uninitialized value was created by an allocation of 'local.i3' in the stack frame") == 1
+    assert inlined_depth("Uninitialized value was created by an allocation of 'g.addr' in the stack frame") == 0
+    assert inlined_depth("Uninitialized value was created by an allocation of 'item' in the stack frame") == 0
+    assert inlined_depth("Uninitialized value was created by a heap allocation") == 0
+
+test "named_blocks: the declarations named exactly, never one whose name holds it"
+    dump = "Dumping peek_gap_value:\nFunctionDecl 0x1 <./gap.h:12:1, col:9> col:23 peek_gap_value 'int64_t (Gap)'\n|-ParmVarDecl 0x2 <col:38, col:42> col:42 used g 'Gap':'struct Gap'\n\nDumping hero_ffi_probe_h_value_peek_gap_value:\nFunctionDecl 0x3 <value.hero:5:1, col:9> col:41 hero_ffi_probe_h_value_peek_gap_value 'void (Gap)'\n|-ParmVarDecl 0x4 <col:79, col:83> col:83 used hero_a0 'Gap':'struct Gap'\n"
+    got = named_blocks(dump: dump, name: "peek_gap_value")
+    assert strings.contains(s: got, substr: "used g 'Gap'")
+    assert !strings.contains(s: got, substr: "hero_a0")
+    assert named_blocks(dump: dump, name: "gap") == ""
+
+test "referenced_functions: each function a DeclRefExpr names, once and in order, never a parameter"
+    dump = "| | `-DeclRefExpr 0x1 <col:99> 'void (void *)' Function 0x2 'hero_pad_fill' 'void (void *)'\n| | `-DeclRefExpr 0x3 <col:136> 'int64_t (Gap)' Function 0x4 'peek_gap_value' 'int64_t (Gap)'\n|   `-DeclRefExpr 0x5 <col:117> 'Gap':'struct Gap' lvalue ParmVar 0x6 'hero_a0' 'Gap':'struct Gap'\n| | `-DeclRefExpr 0x7 <col:150> 'int64_t (Gap)' Function 0x4 'peek_gap_value' 'int64_t (Gap)'\n"
+    assert referenced_functions(dump) == ["hero_pad_fill", "peek_gap_value"]
+    assert referenced_functions("") == []
+
+test "declared_file: the file of the first FunctionDecl's range, and none for a range in the file before it"
+    assert declared_file("FunctionDecl 0x1 </w/c/gap.h:12:1, col:115> col:23 used peek_gap_value 'int64_t (Gap)' static inline") == "/w/c/gap.h"
+    assert declared_file("FunctionDecl 0x1 </w/c/gap.h:12:1> col:23 peek_gap_value 'int64_t (Gap)'") == "/w/c/gap.h"
+    assert declared_file("FunctionDecl 0x1 <line:12:1, col:115> col:23 peek_gap_value 'int64_t (Gap)'") == ""
+    assert declared_file("|-ParmVarDecl 0x2 <col:38, col:42> col:42 used g 'Gap':'struct Gap'") == ""
+
+test "programs_own_c: a header of the program's, never the emitted file, a line it took from a .hero, or the runtime's"
+    assert programs_own_c(file: "/w/c/gap.h", emitted: "/w/c/value.c", runtime: "/w/runtime")
+    assert !programs_own_c(file: "/w/c/value.c", emitted: "/w/c/value.c", runtime: "/w/runtime")
+    assert !programs_own_c(file: "/w/c/value.hero", emitted: "/w/c/value.c", runtime: "/w/runtime")
+    assert !programs_own_c(file: "/w/runtime/heroes_runtime.h", emitted: "/w/c/value.c", runtime: "/w/runtime")
+    assert !programs_own_c(file: "", emitted: "/w/c/value.c", runtime: "/w/runtime")
 
 test "without_reports: the program's own words are left, the sanitizer's taken out"
     assert without_reports(RECORDED) == "7\npanic: a str's block has lost its mark\n"

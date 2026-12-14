@@ -321,3 +321,18 @@ the two questions of § What is open and unrun put to the author, each with its 
 **Read by the author, 2026-12-04 at about 20:51** (the coordinator's question 8, put in BIG BANG's session, which inherited this sitting's aftermath from ROAD that afternoon; the author's answer *8a*, meant as: *R1 as written, and the lesson in `docs/learn/`*). (a) The author gives no reason for *never* beyond the boundary's: R1 stands as written, its falsifier the one the sitting stated. (b) The register-allocation lesson QBE would have taught is a question of `docs/learn/`, on reading `clang -S` of the emitted C, not a backend: `docs/learn/2026-12/04/2026-12-04-2055-reading-clang-s-for-what-the-registers-hold.md`. A reading, not by delegation. Decision 3065 closes on this commit.
 
 **Ratified by the author's reading, 2026-12-06 at about 03:24** (in BIG BANG's session, after the coordinator listed decisions 3065, 3066 and 3072 as the open ones; the author's words, meant as: *I ratify everything*). A reading, not by delegation. The reading of 2026-12-04 (*8a*) had taken R1 as written and said decision 3065 closed on `39f4a1adf`; the issue was not closed then, and is closed now, on the commit that carries this paragraph. R1 to R6 stand as adopted, the provisional mark lifted from design.md's Part 6 row and Part 7 item 15 and from M-qbe-backend's page.
+
+## Scored at M-homed-issues' close, read 2026-12-14
+
+- **P3, the compiler-engineer** (a repair declaring the emitter's temporaries inside the block that
+  uses them moves `h_synexpr_compared`'s `-O0` frame by at most 16 bytes, scored at feature 813's
+  closing): **lapsed**, its antecedent never met. Feature 813 closed 2026-12-09 out of scope by
+  decision 3166 (`7725d0abe`), which closed panel 182's route (g), the per-block scoping this
+  prediction was about, with its return condition; no per-block repair was built. 813's closing
+  text says so (*"Panel 265's P3, scored at this item's closing, stands unscored: its condition, a
+  per-block repair, never happened"*) and adds that the item comes back if route (g)'s or the
+  coalescing route's return condition is met: a condition, not a milestone, so the prediction is not
+  renewed by it. This sitting wrote no spec byte and no ledger row names it, so nothing returns to a
+  decision.
+- **P1, the spec-warden**, and **panel 107's frame row** were scored before this close (above, and
+  `107`'s *The frame row, scored 2026-12-03*). Nothing more is owed here.

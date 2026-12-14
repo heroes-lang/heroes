@@ -23,6 +23,7 @@
 # link is told by the linker's own `undefined reference`, the leg's skip
 # (`tests/harness/msan_case.hero`).
 
+use case_modules
 use gen_cjudge
 use shell
 use strings
@@ -184,13 +185,28 @@ function program(scratch: str, words: [str], runtime: str, object: str, dir: str
 # `with_roots`, defect 2351). Without them the leg's clang found no header of
 # a package, seven cases of `run/` in Linux arm64 on 2026-12-11 (`'pk.h' file
 # not found`). None where the folder holds no `heroes.packages/`.
+#
+# **And after them the folder of each `path` package the program's
+# catalogue names**, in the catalogue's order, a relative path read from
+# `dir` (`case_modules.catalogue_of`): such a package is opened where it
+# stands and never placed, and the compiler searches its root as it does a
+# fetched one's. Without them the leg's clang found no header of one, six
+# cases of `run/` on the CI's Linux x86-64 leg on 2026-12-13 (`'slot.h' file
+# not found`, a `slots` package beside each case; task 3171).
 function package_roots(scratch: str, dir: str) -> [str]?
     placed = dir + "/heroes.packages"
-    none: [str] = []
+    roots: [str] @= []
 
-    if !shell.exists(placed)
-        return ok(none)
-    return ok(sort(shell.list_directories(scratch: scratch, dir: placed)?))
+    if shell.exists(placed)
+        roots @ sort(shell.list_directories(scratch: scratch, dir: placed)?)
+
+    for entry in case_modules.catalogue_of(dir)
+        if strings.has_prefix(s: entry.path, prefix: "/")
+            roots @ roots.push(entry.path)
+        else
+            roots @ roots.push(dir + "/" + entry.path)
+
+    return ok(roots)
 
 # **The line a unit of a program that unwinds holds**, the compiler's
 # `UNIT_MARK` (`compiler/emit/unwind_scope.hero`, panel 258's R2), on a line
@@ -305,6 +321,23 @@ test "package_roots: each package placed beside the program, in the order of the
     assert strings.has_suffix(s: got[1], suffix: "/heroes.packages/pt@1.0.0-a3ae65015eed2dcb")
     assert !shell.mkdir_all(scratch + "/alone").is_err()
     assert package_roots(scratch: scratch, dir: scratch + "/alone").must().len() == 0
+    assert !shell.remove_tree(scratch).is_err()
+
+# Task 3171's six cases of 2026-12-13: a `path` package beside the program,
+# never placed, is searched after the placed ones, read from the program's
+# folder; a `version` entry adds nothing.
+test "package_roots: a path package's folder after the placed ones, in the catalogue's order"
+    scratch = shell.own_scratch()
+    dir = scratch + "/s.case"
+    assert !shell.mkdir_all(dir + "/heroes.packages/pk@1.0.0-4f65960fab6e5f3d").is_err()
+    assert !shell.mkdir_all(dir + "/slots").is_err()
+    toml = "[dependencies.slots]\npath = \"slots\"\n\n[dependencies.far]\nversion = \"1.0.0\"\n\n[dependencies.kit]\npath = \"vendor/kit\"\n"
+    assert !write_file(path: dir + "/heroes.toml", text: toml).is_err()
+    got = package_roots(scratch: scratch, dir: dir).must()
+    assert got.len() == 3
+    assert strings.has_suffix(s: got[0], suffix: "/heroes.packages/pk@1.0.0-4f65960fab6e5f3d")
+    assert got[1] == dir + "/slots"
+    assert got[2] == dir + "/vendor/kit"
     assert !shell.remove_tree(scratch).is_err()
 
 # The compiler's own line, read where it stands and in the C it writes for a

@@ -2,10 +2,11 @@
 # 3171: the author's *5b* of 2026-12-07, decision 3166, which keeps panel 182's
 # one deferred route whose condition is met; the author's *3a* of 2026-12-11,
 # which gives it this form, a program of the harness and a job of the CI, and
-# no flag of `heroes`; and the author's 1B of the same day, which makes that
+# no flag of `heroes`; and the author's 1B of the same day, which made that
 # job `.github/workflows/owed-runs.yml`'s task `3171`, dispatched by hand,
-# until a run of it on Linux x86-64 reads green and it moves into
-# `.github/workflows/ci.yml`):
+# until it moved into `.github/workflows/ci.yml`, its `msan` job since
+# 2026-12-14, its run on Linux x86-64 having read one case wrong, defect
+# 3312, a fault of the runtime and none of the leg's):
 #
 #     heroes run tests/harness/msan.hero -- <compiler> [<filter> | <i>/<n>]
 #

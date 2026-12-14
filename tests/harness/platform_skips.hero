@@ -996,6 +996,12 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero",
             why: SYSV_SWITCH_ON_WINDOWS
         )
+        # Its header includes `fixedbugs-a-fibre-burnt-low.h` for the room it
+        # holds a jump to, and so that header's `#error` (defect 3311).
+        Skip(
+            name: "tests/golden/run/fixedbugs-3311-a-c-jumps-first-footprint-out-of-a-callback-stays-inside-a-burnt-fibres-room.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
         Skip(
             name: "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero",
             why: SYSV_SWITCH_ON_WINDOWS
@@ -2409,7 +2415,13 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # headers refused at `struct sigaction`, an incomplete type, and at
     # `stack_t`, an undeclared identifier, by `zig cc` 0.15.2 for both Windows
     # targets, the header alone, on 2026-12-13 (`SIGNAL_NEST_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 345
+    # Then the 1 of lane r-3311 (defect 3311), C's first jump out of a
+    # callback held to a burnt fibre's room: its header includes
+    # `fixedbugs-a-fibre-burnt-low.h`, refused at that header's own `#error`
+    # by `zig cc` 0.15.2 for both Windows targets, the header alone, on
+    # 2026-12-14 (`SYSV_SWITCH_ON_WINDOWS`); the lane left this count at 345,
+    # which round 274's gate read.
+    assert unbuildable_on_windows().len() == 346
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

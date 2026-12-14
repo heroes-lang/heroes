@@ -23,22 +23,22 @@ use report
 use strings
 
 constant LEDGER_ROWS: i64
-    6
+    7
 
 constant NEWEST_TAKEN: str
-    "2026-12-03"
+    "2026-12-14"
 
 constant NEWEST_SOURCES: str
-    "6b0849574984312f"
+    "097c3f490681c7ae"
 
 constant CHECK_MS: i64
-    11230
+    12900
 
 constant SEED_MS: i64
     11660
 
 constant BUILD_MS: i64
-    59920
+    69000
 
 # THE LEVEL, decision 2282 (2026-10-31): the first row's bests, 6.81, 8.18
 # and 37.25 s, plus 10 % rounded to a tenth, about seven times the spread that
@@ -68,14 +68,25 @@ constant BUILD_MS: i64
 # tree (`module_cycle`: a ring of modules builds since panel 252's R1), so how
 # much of `check`'s 37.8 % is the compiler's own and how much its larger input
 # is a task for after the tag, on an input both compilers read.
+# **14.2 and 75.9 s for `check` and the build since 2026-12-14, the seed's
+# staying 12.3 s**, raised at M-homed-issues' close by the same rule over
+# that close's row, 12.90, 11.66 and 69.00 s, the seed's clock under its
+# ceiling and left where the site's sentence rings with it, its cause named
+# in the decision issue that took it: defect 3188's `-fstack-protector-strong`
+# (a340a9139), kept because a guard that closes a corruption class outranks
+# the compiler's speed (CLAUDE.md § Precedence), costs the compiler 3.0 % of
+# the corpus clock against itself built without that word, 6 of 6 pairs, which
+# is the whole of what `compare` read against m-compiler-layout's compiler on
+# `check`, 3.0 % in 6 of 6; and the compiler's own source grew 5.0 % (259,865
+# lines in 1,011 modules to 272,812 in 1,064), the seed unchanged.
 constant CHECK_CEILING_MS: i64
-    12300
+    14200
 
 constant SEED_CEILING_MS: i64
     12300
 
 constant BUILD_CEILING_MS: i64
-    66000
+    75900
 
 constant WRITE_THEM: str
     "\n  write the newest row's values into tests/harness/suite_latency.hero in the commit that carries the row, so the number lands where a reader can audit it"

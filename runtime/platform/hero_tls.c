@@ -1823,8 +1823,9 @@ static bool hero_tls_win_is_address(const char *host) {
 }
 
 /* The credentials of one side: `SCH_CREDENTIALS` first, `SCHANNEL_CRED`
- * where Windows refuses it; false said where neither is taken. */
-static bool hero_tls_win_credentials(hero_tls_config *c) {
+ * where Windows refuses it. Answers `SEC_E_OK`, or the second refusal's
+ * status, nothing said. */
+static SECURITY_STATUS hero_tls_win_acquire(hero_tls_config *c) {
     SCH_CREDENTIALS modern;
     TLS_PARAMETERS parameters;
     SCHANNEL_CRED legacy;
@@ -1846,7 +1847,7 @@ static bool hero_tls_win_credentials(hero_tls_config *c) {
     }
     status = AcquireCredentialsHandleW(NULL, (LPWSTR)(uintptr_t)UNISP_NAME_W, c->server ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND, NULL, &modern, NULL, NULL, &c->credentials, &expiry);
     if (status == SEC_E_OK) {
-        return true;
+        return SEC_E_OK;
     }
     memset(&legacy, 0, sizeof legacy);
     legacy.dwVersion = SCHANNEL_CRED_VERSION;
@@ -1856,7 +1857,14 @@ static bool hero_tls_win_credentials(hero_tls_config *c) {
         legacy.cCreds = 1;
         legacy.paCred = &c->leaf;
     }
-    status = AcquireCredentialsHandleW(NULL, (LPWSTR)(uintptr_t)UNISP_NAME_W, c->server ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND, NULL, &legacy, NULL, NULL, &c->credentials, &expiry);
+    return AcquireCredentialsHandleW(NULL, (LPWSTR)(uintptr_t)UNISP_NAME_W, c->server ? SECPKG_CRED_INBOUND : SECPKG_CRED_OUTBOUND, NULL, &legacy, NULL, NULL, &c->credentials, &expiry);
+}
+
+/* SChannel's credentials for `c`, as `hero_tls_win_acquire` asks them;
+ * false said where SChannel takes none. */
+static bool hero_tls_win_credentials(hero_tls_config *c) {
+    SECURITY_STATUS status = hero_tls_win_acquire(c);
+
     if (status == SEC_E_OK) {
         return true;
     }
@@ -1915,7 +1923,8 @@ static void hero_tls_config_drop(hero_tls_config *c) {
         (void)CertCloseStore(c->chain, 0);
     }
     if (c->key != 0 && c->key_name[0] != L'\0') {
-        /* The key's file in the user's key store goes with the config. */
+        /* The key's file, in the user's key store or the machine's, goes
+         * with the config. */
         (void)NCryptDeleteKey(c->key, 0);
     } else if (c->key != 0) {
         (void)NCryptFreeObject(c->key);
@@ -2078,7 +2087,8 @@ static bool hero_tls_win_owner_gone(DWORD pid, bool timed, uint64_t created) {
     return gone;
 }
 
-/* Takes out of the current user's key store every server's key whose
+/* Takes out of a key store, the current user's (`store` 0) or the
+ * machine's (`NCRYPT_MACHINE_KEY_FLAG`), every server's key whose
  * process is gone (defect 3035): a server killed before its drop left its
  * key there, and no later server could tell it from a live one's until the
  * name held the creation time. Run by every server's config before it
@@ -2086,7 +2096,7 @@ static bool hero_tls_win_owner_gone(DWORD pid, bool timed, uint64_t created) {
  * listing ends, a pass at a time; a key another process deletes between the
  * two is not found and passed over. Nothing it meets is a failure of the
  * config: a store it cannot list or a key it cannot delete stays as it is. */
-static void hero_tls_win_sweep(NCRYPT_PROV_HANDLE provider) {
+static void hero_tls_win_sweep(NCRYPT_PROV_HANDLE provider, DWORD store) {
     wchar_t (*gone)[HERO_TLS_WIN_KEY_NAME_MOST] = hero_layer_alloc_zero(HERO_TLS_WIN_SWEEP_PASS, sizeof *gone);
 
     if (gone == NULL) {
@@ -2098,7 +2108,7 @@ static void hero_tls_win_sweep(NCRYPT_PROV_HANDLE provider) {
         size_t count = 0;
         size_t deleted = 0;
 
-        while (count < HERO_TLS_WIN_SWEEP_PASS && NCryptEnumKeys(provider, NULL, &name, &state, NCRYPT_SILENT_FLAG) == ERROR_SUCCESS) {
+        while (count < HERO_TLS_WIN_SWEEP_PASS && NCryptEnumKeys(provider, NULL, &name, &state, NCRYPT_SILENT_FLAG | store) == ERROR_SUCCESS) {
             DWORD pid = 0;
             bool timed = false;
             uint64_t created = 0;
@@ -2117,7 +2127,7 @@ static void hero_tls_win_sweep(NCRYPT_PROV_HANDLE provider) {
         for (size_t i = 0; i < count; i += 1) {
             NCRYPT_KEY_HANDLE key = 0;
 
-            if (NCryptOpenKey(provider, &key, gone[i], 0, NCRYPT_SILENT_FLAG) != ERROR_SUCCESS) {
+            if (NCryptOpenKey(provider, &key, gone[i], 0, NCRYPT_SILENT_FLAG | store) != ERROR_SUCCESS) {
                 continue;
             }
             if (NCryptDeleteKey(key, 0) == ERROR_SUCCESS) {
@@ -2150,19 +2160,24 @@ static void hero_tls_win_sweep(NCRYPT_PROV_HANDLE provider) {
  * behind, and the next server's config, of any program of the user's, takes
  * it out before it imports its own key (`hero_tls_win_sweep`, defect 3035):
  * the creation time is what tells a dead owner's name from a live one's
- * where the system has given its id to another process since. */
-static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key) {
+ * where the system has given its id to another process since.
+ *
+ * `store` is 0 for the user's key store and `NCRYPT_MACHINE_KEY_FLAG` for
+ * the machine's, which `hero_tls_win_server_credentials` turns to where
+ * SChannel takes no credentials from the user's (defect 3306). */
+static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key, DWORD store) {
     LARGE_INTEGER now;
     NCryptBuffer name;
     NCryptBufferDesc names;
     CRYPT_KEY_PROV_INFO info;
-    SECURITY_STATUS status = NCryptOpenStorageProvider(&c->provider, MS_KEY_STORAGE_PROVIDER, 0);
+    SECURITY_STATUS status = c->provider != 0 ? ERROR_SUCCESS : NCryptOpenStorageProvider(&c->provider, MS_KEY_STORAGE_PROVIDER, 0);
 
     if (status != ERROR_SUCCESS) {
+        c->provider = 0;
         hero_tls_win_said(HERO_TLS_OTHER, (DWORD)status, "Windows opened no key storage provider");
         return false;
     }
-    hero_tls_win_sweep(c->provider);
+    hero_tls_win_sweep(c->provider, store);
     (void)QueryPerformanceCounter(&now);
     (void)swprintf(c->key_name, sizeof c->key_name / sizeof c->key_name[0], HERO_TLS_WIN_KEY_PREFIX L"%lu-%llx-%llx-%llx", (unsigned long)GetCurrentProcessId(), (unsigned long long)hero_tls_win_created(GetCurrentProcess()), (unsigned long long)(uintptr_t)c, (unsigned long long)now.QuadPart);
     name.BufferType = NCRYPTBUFFER_PKCS_KEY_NAME;
@@ -2171,7 +2186,7 @@ static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key) {
     names.ulVersion = NCRYPTBUFFER_VERSION;
     names.cBuffers = 1;
     names.pBuffers = &name;
-    status = NCryptImportKey(c->provider, 0, NCRYPT_PKCS8_PRIVATE_KEY_BLOB, &names, &c->key, key->pkcs8.bytes, (DWORD)key->pkcs8.count, NCRYPT_OVERWRITE_KEY_FLAG);
+    status = NCryptImportKey(c->provider, 0, NCRYPT_PKCS8_PRIVATE_KEY_BLOB, &names, &c->key, key->pkcs8.bytes, (DWORD)key->pkcs8.count, NCRYPT_OVERWRITE_KEY_FLAG | store);
     if (status != ERROR_SUCCESS) {
         c->key = 0;
         c->key_name[0] = L'\0';
@@ -2181,6 +2196,7 @@ static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key) {
     memset(&info, 0, sizeof info);
     info.pwszContainerName = c->key_name;
     info.pwszProvName = (LPWSTR)(uintptr_t)MS_KEY_STORAGE_PROVIDER;
+    info.dwFlags = store;
     if (!CertSetCertificateContextProperty(c->leaf, CERT_KEY_PROV_INFO_PROP_ID, 0, &info)) {
         hero_tls_win_said(HERO_TLS_OTHER, GetLastError(), "Windows did not tie the key to the certificate");
         return false;
@@ -2228,6 +2244,47 @@ static bool hero_tls_win_key_matches(hero_tls_config *c) {
     return true;
 }
 
+/* A server's credentials, its key in the user's key store first and, where
+ * SChannel takes none from there, in the machine's (defect 3306). MEASURED
+ * on the box (Windows 10.0.26100, 2026-12-14) from an ssh session signed in
+ * by key, which has no DPAPI user scope (`CryptProtectData` refused, 5): the
+ * key imported into the user's store signed in this process, and SChannel,
+ * which reads it by name, refused the credentials
+ * `SEC_E_UNKNOWN_CREDENTIALS` (0x8009030D); a key made there was refused at
+ * `NCryptFinalizeKey`, `NTE_PERM` (0x80090010); and one made in the machine's
+ * store, its certificate tied by `CRYPT_KEY_PROV_INFO` with
+ * `NCRYPT_MACHINE_KEY_FLAG`, was taken. A session signed in whole takes the
+ * user's, as the CI's Windows runner read, and never reaches the machine's.
+ * The user's key goes before the machine's is imported, so one file at most
+ * is the config's, and `hero_tls_config_drop` deletes it from either store.
+ * False said where neither is taken, naming both stores. */
+static bool hero_tls_win_server_credentials(hero_tls_config *c, const hero_tls_key *key) {
+    SECURITY_STATUS user = hero_tls_win_acquire(c);
+    SECURITY_STATUS machine;
+    char words[HERO_TLS_WORDS_MOST];
+
+    if (user == SEC_E_OK) {
+        return true;
+    }
+    if (user != SEC_E_UNKNOWN_CREDENTIALS && user != SEC_E_NO_CREDENTIALS) {
+        hero_tls_win_said(HERO_TLS_INVALID, (DWORD)user, "SChannel took no credentials");
+        return false;
+    }
+    (void)NCryptDeleteKey(c->key, 0);
+    c->key = 0;
+    c->key_name[0] = L'\0';
+    if (!hero_tls_win_key(c, key, NCRYPT_MACHINE_KEY_FLAG) || !hero_tls_win_key_matches(c)) {
+        return false;
+    }
+    machine = hero_tls_win_acquire(c);
+    if (machine == SEC_E_OK) {
+        return true;
+    }
+    (void)snprintf(words, sizeof words, "SChannel took no credentials with the key in the user's key store (0x%08lX), as in a session with no DPAPI user scope, nor in the machine's", (unsigned long)user);
+    hero_tls_win_said(HERO_TLS_INVALID, (DWORD)machine, words);
+    return false;
+}
+
 static hero_tls_config *hero_tls_config_server(const hero_tls_certs *chain, const hero_tls_key *key, const unsigned char *alpn, size_t alpn_count) {
     hero_tls_config *c = hero_tls_win_config_new(true, HERO_TLS_CHECK_ALL);
 
@@ -2250,12 +2307,12 @@ static hero_tls_config *hero_tls_config_server(const hero_tls_certs *chain, cons
             return NULL;
         }
     }
-    if (!hero_tls_win_key(c, key) || !hero_tls_win_key_matches(c)) {
+    if (!hero_tls_win_key(c, key, 0) || !hero_tls_win_key_matches(c)) {
         hero_tls_config_drop(c);
         return NULL;
     }
     hero_tls_win_alpn(c, alpn, alpn_count);
-    if (!hero_tls_win_credentials(c)) {
+    if (!hero_tls_win_server_credentials(c, key)) {
         hero_tls_config_drop(c);
         return NULL;
     }

@@ -633,3 +633,32 @@ dump alone. The compiler's copy, the head of `compiler/cli/constant_dump.hero`, 
 **The spec-warden's band, read again.** With 3B in, the spec reads 14,739 on the tree it lands on (R7 in it), 60 above
 the band's top of 14,679. The band was registered for 2Bw341, and 2B landed at § 13:438, so the score written in §
 R4's landing stands: falsified as registered.
+
+## Scored at M-homed-issues' close, measured 2026-12-14
+
+- **compiler-engineer: held**, by the directory form. In a worktree of `981bb3561`, the tree before the
+  landing `548f8385d`, judged by the landing's own compiler built in three stages from its seed
+  (`sources 5b087a4855abdfe7`, the key the landing's body names): `heroes check --apply --in-place` given
+  each of the 47 roots (`git ls-files rebel/examples | grep -c '/main.hero$'`) wrote nothing, since a file
+  named alone is rewritten alone and every certain fix stands in a module of the library, the compiler
+  saying so to the 34 roots it told of them, 19 sites in 13 files; and `check rebel --apply --in-place`,
+  the directory form, from 16:41:58 to 18:43 (real 7,282.20, user 6,997.62), wrote **20 `consumes`
+  marks in 13 files, 0 removed**, `git diff -U0 -- rebel/`: the 19 and `round_trip_on_a_pipe` in ipc,
+  which the per-root notes never named, its `@pipe` ended through `close_listener`, itself one of the 19.
+  Then `check` of the 47 roots read **47 of 47 at exit 0**, no `error[` line in any (18:43:56 to 18:45:54,
+  four at a time). The landing carries 21 marks in 14 files; the 21st, `threads/internal/lives.hero:21`,
+  is reached by no root. The files are `.claude/worktrees/blocking-268/checks/r274/pred/`, not kept in
+  the tree.
+- **ffi-pragmatist: held on Darwin arm64, the three other legs unrun as worded.** On this Mac with round
+  274's compiler (`sources 52a1c0f83967d8c5`, the tree's key at `1b861804b`), a fetched package whose
+  header is Homebrew's raylib 6.2 `raylib.h` byte for byte (`cmp`, 137,895 bytes), its `sum` and its
+  placed key computed as `compiler/module/fingerprint.hero` and `placed.hero` compute them and checked
+  first on the stand-in's own: the binding of `KEY_A`, `PI`, `DEG2RAD` and `RAYWHITE` builds with no
+  shim and no copied digit and runs, printing 65, `PI` and `DEG2RAD` bit for bit raylib.h's floats, and
+  245 245 245 255. raylib.h holds none of `R_BRACE`, `R_AE` and `M_ROBJ`, which the seat placed in
+  defect 2109's header; on the stand-in `tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case`,
+  copied and built by hand, the three are among the 11 `error[ffi_constant_type]` lines, exit 1 and no
+  binary, its output equal to the case's `main.expected`. No CI leg but Darwin's installs raylib
+  (`ci.yml`: Linux *deliberately not installed*, Windows *not there*), and which version the `macos-26`
+  runner's `brew install raylib` gives is unread, so Linux x86-64, Linux arm64 and Windows x86-64 are
+  unrun as the prediction words them.

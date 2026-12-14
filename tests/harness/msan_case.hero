@@ -430,6 +430,54 @@ function abi_padding(s: Setting, t: msan_report.Told, level: str, dir: str, c: s
 
     if name == "" || function_name == "" || !msan_report.programs_own(made_in: t.made_in, emitted: c, runtime: s.runtime)
         return false
+    depth = msan_report.inlined_depth(t.origin)
+
+    if depth == 0
+        return msan_report.by_value_record(
+            dump: dumped(s: s, level: level, dir: dir, c: c, function_name: function_name),
+            name: name
+        )
+    return inlined_record(s: s, name: name, depth: depth, function_name: function_name, level: level, dir: dir, c: c)
+
+# Shape 4 where clang inlined the function the parameter is of (task 3171, the
+# CI's leg at 21dbc7ca7, 2026-12-13): at `-O2` the control's origin named
+# `'g.i'` in the frame of the emitted C's `h_value_main`, `peek_gap_value`
+# copied into it, so the parameter is sought `depth` calls below the frame,
+# every function each level's declarations name followed, and is told apart
+# only in a function of the program's own C.
+function inlined_record(s: Setting, name: str, depth: i64, function_name: str, level: str, dir: str, c: str) -> bool
+    names: [str] @= [function_name]
+
+    for _ in range(from: 0, to: depth)
+        next: [str] @= []
+
+        for one in names
+            block = msan_report.named_blocks(
+                dump: dumped(s: s, level: level, dir: dir, c: c, function_name: one),
+                name: one
+            )
+
+            for callee in msan_report.referenced_functions(block)
+                if !msan_build.listed(names: next, name: callee)
+                    next @ next.push(callee)
+
+        names @ next
+
+    for one in names
+        block = msan_report.named_blocks(
+            dump: dumped(s: s, level: level, dir: dir, c: c, function_name: one),
+            name: one
+        )
+
+        if msan_report.programs_own_c(file: msan_report.declared_file(block), emitted: c, runtime: s.runtime)
+            if msan_report.by_value_record(dump: block, name: name)
+                return true
+
+    return false
+
+# Clang's dump of the declarations whose names hold `function_name` in `c`;
+# "" where clang could not make it.
+function dumped(s: Setting, level: str, dir: str, c: str, function_name: str) -> str
     words = msan_build.dump_words(
         words: words_at(s: s, level: level),
         runtime: s.runtime,
@@ -447,8 +495,8 @@ function abi_padding(s: Setting, t: msan_report.Told, level: str, dir: str, c: s
     )
 
     if dump.is_err() || dump.must().code != 0
-        return false
-    return msan_report.by_value_record(dump: dump.must().out, name: name)
+        return ""
+    return dump.must().out
 
 ## Tests
 
