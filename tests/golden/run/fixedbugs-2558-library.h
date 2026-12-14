@@ -22,7 +22,9 @@
  * library registers first is asked first by the system, on every thread. So
  * this half registers one first and runs every shape on the calling thread:
  * it steps over each read it makes and returns from the call it makes, by the
- * context it is handed, and declines everything else to the runtime's own. */
+ * context it is handed, and declines everything else to the runtime's own.
+ * Its handler is not instrumented, as a library linked built is not (defect
+ * 3308, at `lib_veh`). */
 #if defined(__linux__) && !defined(_GNU_SOURCE)
 #define _GNU_SOURCE 1 /* glibc names the register file's slots only under it */
 #endif
@@ -79,6 +81,17 @@ static __attribute__((noinline)) int64_t lib_call_none(void) {
 #if defined(_WIN32)
 #include <windows.h>
 
+/* The library's handler carries none of the sanitizer's checks, as the
+ * library it stands for does not: Go's c-archive is linked built, and this
+ * header is compiled into the program, `--sanitize` and all (defect 3308).
+ * Asked first, a handler the sanitizer instruments ended ASan's report of a
+ * fault it declined after its third line, 0xC0000005 where ASan's own death
+ * is 1: on the Windows box, 0 runs of 20 at 1 with a handler that declines
+ * every fault registered first, 20 of 20 with it registered last, and 20 of
+ * 20 with it registered first and marked as this one is (C programs of
+ * their own, no Heroes runtime, `clang -fsanitize=address` at -O0 and -O2,
+ * 2026-12-14). */
+__attribute__((no_sanitize("address", "undefined")))
 static LONG WINAPI lib_veh(EXCEPTION_POINTERS *ep) {
     if (ep->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION) return EXCEPTION_CONTINUE_SEARCH;
     int making = lib_making;
