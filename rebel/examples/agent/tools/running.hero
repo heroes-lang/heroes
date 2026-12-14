@@ -71,7 +71,15 @@ function ran(root: str, allowed: {str: str}, input: json.Value, limit: time.Dura
     match allowed[name]
         .ok program =>
             asked = process.with_time_limit(
-                process.with_error_to_output(process.with_output(process.with_input(process.with_dir(process.command(program, arguments: arguments), dir: root), from: .nothing), to: .pipe)),
+                process.with_error_to_output(
+                    process.with_output(
+                        process.with_input(
+                            process.with_dir(process.command(program, arguments: arguments), dir: root),
+                            from: .nothing
+                        ),
+                        to: .pipe
+                    )
+                ),
                 limit: limit
             )
             finished = process.run(asked)?

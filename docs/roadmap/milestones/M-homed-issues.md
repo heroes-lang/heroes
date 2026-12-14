@@ -200,3 +200,39 @@ spec § 13's words as not promised, panel 263's R1 corrected beneath its line,
 with no sitting. *6a*: the two sittings this row convenes (tasks 2298, 2358
 and 3006 together; feature 3094 apart) seat the blind reader, a paid run of at
 most 20 USD each.
+
+**The author's answers of 2026-12-13**, `1a 2b 3a 4b`, through `/decide` on
+the four features and tasks open here that are neither a defect nor a run
+already dispatched (no `decision` issue stood open: `heroes run
+tests/harness/issues.hero -- open --kind decision` printed nothing at
+17:03:48). *1a*: feature 2660 is delivered, `notes` showing the three cases of
+panel 256's R10 since 7fc8832de and testing the stop's two paths since
+e83b96aa0, and it closes once the CI has read `notes` on Darwin and Linux;
+R10's Windows half, a console's close, a logoff, a shutdown or a service's
+stop counted as `.terminate` is on Darwin and Linux, is feature 3292 on
+M-promised-surface, the row that rules what `os` promises on each platform.
+*2b*: task 2593 moves to M-delivered-toolchain, 113 of its 158 slots held to
+their headers here (a4c558fb0, e53ac2cc7) and the 45 of `hero_tls.c`, read
+right and held by nothing, held where task 3230 rewrites that file, so two
+lanes never write it at once. *3a*: task 3004's Linux x86-64 count is a job of
+`.github/workflows/owed-runs.yml`, dispatched by the author after the push;
+the row its comment called MSVC is the box's Windows x86-64 row, already
+counted, the box's `clang -v` reading `Target: x86_64-pc-windows-msvc` at
+17:19:39. *4b*: task 3007's sitting waits for a clock of
+`tests/harness/latency.hero` over the programs both compilers accept, so
+`compare` sets two compilers against each other where neither reads the
+other's `compiler/`; the clock lands first, and the still sitting runs in this
+row's close.
+
+**The author's answers of 2026-12-14**, given between 01:19 and 01:22 to two
+questions the coordinator put with its recommendations, meant as: *3004 (a),
+the frame's task (a)*. *3004 a*: task 3004's count on this Mac, Darwin arm64
++357 a callback over the base on 2026-12-13, past the +320 of 2026-12-11 by
+defect 3259's repair, raises Darwin's ceiling to +360 with 3259 named as its
+cause (panel 263, § The author's word on the cost, a fourth time); slimming
+`hero_rebind_ranges_seen`, 26 of the 38, is task 3296 on M-promised-surface,
+never a condition of this row's tag, and Linux x86-64 stays judged at +320 by
+the job the author dispatches after the push. *The frame's task a*: lane
+r-3290's 150 samples of a jump out of a handler under Linux's AddressSanitizer,
+and what would bring the question back, are a comment on defect 3290 rather
+than a task of their own.

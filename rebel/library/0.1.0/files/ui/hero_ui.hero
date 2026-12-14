@@ -34,6 +34,7 @@ extern "hero_ui.h" layer
     constant HERO_UI_NOT_FOUND: i64
     constant HERO_UI_LIMIT: i64
     constant HERO_UI_OTHER: i64
+    constant HERO_UI_BEHIND: i64
     # The two sides an app opens on.
     constant HERO_UI_HEADLESS: i64
     constant HERO_UI_NATIVE: i64

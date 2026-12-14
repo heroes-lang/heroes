@@ -138,14 +138,30 @@ function evaluate(@a: Alerts, s: store.Store lent, now: time.Instant) -> [Transi
 
             value = figure.default(0.0)
             alert = a.alerts[name].default(
-                Alert(rule: rule.name, label: label, key: key, phase: .inactive, active_since: 0, since: 0, value: 0.0, acknowledged: false)
+                Alert(
+                    rule: rule.name,
+                    label: label,
+                    key: key,
+                    phase: .inactive,
+                    active_since: 0,
+                    since: 0,
+                    value: 0.0,
+                    acknowledged: false
+                )
             )
             moved = judged_alert(alert, rule: rule, held: held, value: value, now: now.unix_nanoseconds)
             a.alerts[name] @ moved
 
             if moved.phase != alert.phase
                 changes @ changes.push(
-                    transition_of(rule, alert: alert, moved: moved, name: name, now: now.unix_nanoseconds, quiet_until: a.silenced[rule.name].default(0))
+                    transition_of(
+                        rule,
+                        alert: alert,
+                        moved: moved,
+                        name: name,
+                        now: now.unix_nanoseconds,
+                        quiet_until: a.silenced[rule.name].default(0)
+                    )
                 )
 
         # An alert whose series is gone from the store holds no condition.
@@ -156,7 +172,14 @@ function evaluate(@a: Alerts, s: store.Store lent, now: time.Instant) -> [Transi
                 moved = judged_alert(alert, rule: rule, held: false, value: 0.0, now: now.unix_nanoseconds)
                 a.alerts[name] @ moved
                 changes @ changes.push(
-                    transition_of(rule, alert: alert, moved: moved, name: name, now: now.unix_nanoseconds, quiet_until: a.silenced[rule.name].default(0))
+                    transition_of(
+                        rule,
+                        alert: alert,
+                        moved: moved,
+                        name: name,
+                        now: now.unix_nanoseconds,
+                        quiet_until: a.silenced[rule.name].default(0)
+                    )
                 )
 
     for c in changes
@@ -290,8 +313,20 @@ function silence(@a: Alerts, name: str, until: time.Instant) -> ()?
 # service down at once.
 function sample_specs() -> [settings.RuleSpec]
     return [
-        settings.RuleSpec(name: "hot", when: "avg(t, 1m) > 70", hold: time.minutes(1), severity: "critical", summary: "hot")
-        settings.RuleSpec(name: "down", when: "service.*.up < 1", hold: time.nanoseconds(0), severity: "warning", summary: "down")
+        settings.RuleSpec(
+            name: "hot",
+            when: "avg(t, 1m) > 70",
+            hold: time.minutes(1),
+            severity: "critical",
+            summary: "hot"
+        )
+        settings.RuleSpec(
+            name: "down",
+            when: "service.*.up < 1",
+            hold: time.nanoseconds(0),
+            severity: "warning",
+            summary: "down"
+        )
     ]
 
 # The moment `minutes` after the tests' start.

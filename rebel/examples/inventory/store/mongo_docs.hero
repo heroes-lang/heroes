@@ -163,7 +163,13 @@ function document_at(d: bson.Document, name: str) -> bson.Document?
 # - `l`: the location.
 function location_doc(l: catalog.Location) -> bson.Document?
     return ok(
-        doc([field("_id", key(l.id)?), field(catalog.Location::code, text(l.code)), field(catalog.Location::name, text(l.name))])
+        doc(
+            [
+                field("_id", key(l.id)?)
+                field(catalog.Location::code, text(l.code))
+                field(catalog.Location::name, text(l.name))
+            ]
+        )
     )
 
 # The location `d` holds.
@@ -171,7 +177,11 @@ function location_doc(l: catalog.Location) -> bson.Document?
 # - `d`: a document of the `locations` collection.
 function location_of(d: bson.Document) -> catalog.Location?
     return ok(
-        catalog.Location(id: key_at(d, name: "_id")?, code: text_at(d, name: catalog.Location::code)?, name: text_at(d, name: catalog.Location::name)?)
+        catalog.Location(
+            id: key_at(d, name: "_id")?,
+            code: text_at(d, name: catalog.Location::code)?,
+            name: text_at(d, name: catalog.Location::name)?
+        )
     )
 
 # The document of `p`.
@@ -179,7 +189,14 @@ function location_of(d: bson.Document) -> catalog.Location?
 # - `p`: the product.
 function product_doc(p: catalog.Product) -> bson.Document?
     return ok(
-        doc([field("_id", key(p.id)?), field(catalog.Product::code, text(p.code)), field(catalog.Product::name, text(p.name)), field(catalog.Product::category, text(p.category))])
+        doc(
+            [
+                field("_id", key(p.id)?)
+                field(catalog.Product::code, text(p.code))
+                field(catalog.Product::name, text(p.name))
+                field(catalog.Product::category, text(p.category))
+            ]
+        )
     )
 
 # The product `d` holds.
@@ -187,7 +204,12 @@ function product_doc(p: catalog.Product) -> bson.Document?
 # - `d`: a document of the `products` collection.
 function product_of(d: bson.Document) -> catalog.Product?
     return ok(
-        catalog.Product(id: key_at(d, name: "_id")?, code: text_at(d, name: catalog.Product::code)?, name: text_at(d, name: catalog.Product::name)?, category: text_at(d, name: catalog.Product::category)?)
+        catalog.Product(
+            id: key_at(d, name: "_id")?,
+            code: text_at(d, name: catalog.Product::code)?,
+            name: text_at(d, name: catalog.Product::name)?,
+            category: text_at(d, name: catalog.Product::category)?
+        )
     )
 
 # The document of a new variant `v`, holding no level yet.
@@ -195,7 +217,19 @@ function product_of(d: bson.Document) -> catalog.Product?
 # - `v`: the variant.
 function variant_doc(v: catalog.Variant) -> bson.Document?
     return ok(
-        doc([field("_id", key(v.id)?), field(catalog.Variant::product_id, key(v.product_id)?), field(catalog.Variant::sku, text(v.sku)), field(catalog.Variant::label, text(v.label)), field(catalog.Variant::price_cents, long(v.price_cents)), field(catalog.Variant::units, long(v.units)), field(catalog.Variant::value_cents, long(v.value_cents)), field(catalog.Variant::applied_seq, long(v.applied_seq)), field(LEVELS, .document(doc: doc([])))])
+        doc(
+            [
+                field("_id", key(v.id)?)
+                field(catalog.Variant::product_id, key(v.product_id)?)
+                field(catalog.Variant::sku, text(v.sku))
+                field(catalog.Variant::label, text(v.label))
+                field(catalog.Variant::price_cents, long(v.price_cents))
+                field(catalog.Variant::units, long(v.units))
+                field(catalog.Variant::value_cents, long(v.value_cents))
+                field(catalog.Variant::applied_seq, long(v.applied_seq))
+                field(LEVELS, .document(doc: doc([])))
+            ]
+        )
     )
 
 # The name of a variant's embedded document of levels.
@@ -223,7 +257,13 @@ function state_of(d: bson.Document) -> books.State?
             .err _ => return fail(code: INVALID, msg: f"the level {f.name} of {v.sku} is no document")
             .ok level =>
                 levels @ levels.push(
-                    catalog.Level(variant_id: v.id, location_id: key_at(level, name: catalog.Level::location_id)?, on_hand: int_at(level, name: catalog.Level::on_hand)?, reorder_point: int_at(level, name: catalog.Level::reorder_point)?, reorder_quantity: int_at(level, name: catalog.Level::reorder_quantity)?)
+                    catalog.Level(
+                        variant_id: v.id,
+                        location_id: key_at(level, name: catalog.Level::location_id)?,
+                        on_hand: int_at(level, name: catalog.Level::on_hand)?,
+                        reorder_point: int_at(level, name: catalog.Level::reorder_point)?,
+                        reorder_quantity: int_at(level, name: catalog.Level::reorder_quantity)?
+                    )
                 )
 
     return ok(books.State(item: v, levels: levels))
@@ -236,7 +276,14 @@ function state_of(d: bson.Document) -> books.State?
 # - `reorder_quantity`: how many to order.
 function level_doc(location_id: str, on_hand: i64, reorder_point: i64, reorder_quantity: i64) -> bson.Document?
     return ok(
-        doc([field(catalog.Level::location_id, key(location_id)?), field(catalog.Level::on_hand, long(on_hand)), field(catalog.Level::reorder_point, long(reorder_point)), field(catalog.Level::reorder_quantity, long(reorder_quantity))])
+        doc(
+            [
+                field(catalog.Level::location_id, key(location_id)?)
+                field(catalog.Level::on_hand, long(on_hand))
+                field(catalog.Level::reorder_point, long(reorder_point))
+                field(catalog.Level::reorder_quantity, long(reorder_quantity))
+            ]
+        )
     )
 
 # The dotted path of a field of the level at the location `code`:
@@ -254,7 +301,25 @@ function level_path(code: str, name: str) -> str
 # - `m`: the movement, numbered.
 function movement_doc(m: movements.Movement) -> bson.Document?
     return ok(
-        doc([field("_id", key(m.id)?), field(movements.Movement::seq, long(m.seq)), field(movements.Movement::at, date(m.at)?), field(movements.Movement::kind, text(m.kind)), field(movements.Movement::variant_id, key(m.variant_id)?), field(movements.Movement::from_location, key(m.from_location)?), field(movements.Movement::to_location, key(m.to_location)?), field(movements.Movement::quantity, long(m.quantity)), field(movements.Movement::unit_cost_cents, long(m.unit_cost_cents)), field(movements.Movement::unit_price_cents, long(m.unit_price_cents)), field(movements.Movement::revenue_cents, long(m.revenue_cents)), field(movements.Movement::value_cents, long(m.value_cents)), field(movements.Movement::reason, text(m.reason)), field(movements.Movement::reference, text(m.reference)), field(movements.Movement::actor, text(m.actor))])
+        doc(
+            [
+                field("_id", key(m.id)?)
+                field(movements.Movement::seq, long(m.seq))
+                field(movements.Movement::at, date(m.at)?)
+                field(movements.Movement::kind, text(m.kind))
+                field(movements.Movement::variant_id, key(m.variant_id)?)
+                field(movements.Movement::from_location, key(m.from_location)?)
+                field(movements.Movement::to_location, key(m.to_location)?)
+                field(movements.Movement::quantity, long(m.quantity))
+                field(movements.Movement::unit_cost_cents, long(m.unit_cost_cents))
+                field(movements.Movement::unit_price_cents, long(m.unit_price_cents))
+                field(movements.Movement::revenue_cents, long(m.revenue_cents))
+                field(movements.Movement::value_cents, long(m.value_cents))
+                field(movements.Movement::reason, text(m.reason))
+                field(movements.Movement::reference, text(m.reference))
+                field(movements.Movement::actor, text(m.actor))
+            ]
+        )
     )
 
 # The document of an entry of the audit trail, its number its `_id`.
@@ -262,7 +327,16 @@ function movement_doc(m: movements.Movement) -> bson.Document?
 # - `e`: the entry, numbered.
 function entry_doc(e: books.AuditEntry) -> bson.Document?
     return ok(
-        doc([field("_id", long(e.seq)), field(books.AuditEntry::at, date(e.at)?), field(books.AuditEntry::actor, text(e.actor)), field(books.AuditEntry::action, text(e.action)), field(books.AuditEntry::subject, text(e.subject)), field(books.AuditEntry::detail, text(e.detail))])
+        doc(
+            [
+                field("_id", long(e.seq))
+                field(books.AuditEntry::at, date(e.at)?)
+                field(books.AuditEntry::actor, text(e.actor))
+                field(books.AuditEntry::action, text(e.action))
+                field(books.AuditEntry::subject, text(e.subject))
+                field(books.AuditEntry::detail, text(e.detail))
+            ]
+        )
     )
 
 # The entry of the audit trail `d` holds.
@@ -270,7 +344,14 @@ function entry_doc(e: books.AuditEntry) -> bson.Document?
 # - `d`: a document of the `audit` collection.
 function entry_of(d: bson.Document) -> books.AuditEntry?
     return ok(
-        books.AuditEntry(seq: int_at(d, name: "_id")?, at: moment_at(d, name: books.AuditEntry::at)?, actor: text_at(d, name: books.AuditEntry::actor)?, action: text_at(d, name: books.AuditEntry::action)?, subject: text_at(d, name: books.AuditEntry::subject)?, detail: text_at(d, name: books.AuditEntry::detail)?)
+        books.AuditEntry(
+            seq: int_at(d, name: "_id")?,
+            at: moment_at(d, name: books.AuditEntry::at)?,
+            actor: text_at(d, name: books.AuditEntry::actor)?,
+            action: text_at(d, name: books.AuditEntry::action)?,
+            subject: text_at(d, name: books.AuditEntry::subject)?,
+            detail: text_at(d, name: books.AuditEntry::detail)?
+        )
     )
 
 test "location_doc: a key as a UUID of subtype 4, read back"

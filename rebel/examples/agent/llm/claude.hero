@@ -84,7 +84,16 @@ function ask(s: Settings, @exec: executor.Executor, turn: str, @clock: timing.Cl
         notes @ notes.push(f"the model still called tools after {rounds} rounds, the most allowed")
 
     return ok(
-        conversation.Answer(provider: "anthropic", model: reply.model, text: anthropic.text_of(reply), uses: uses, rounds: rounds, input_tokens: input_tokens, output_tokens: output_tokens, notes: notes)
+        conversation.Answer(
+            provider: "anthropic",
+            model: reply.model,
+            text: anthropic.text_of(reply),
+            uses: uses,
+            rounds: rounds,
+            input_tokens: input_tokens,
+            output_tokens: output_tokens,
+            notes: notes
+        )
     )
 
 # What one call of a tool answers: its input checked whole first, since a
@@ -103,7 +112,13 @@ function tools_of(specs: [toolbox.Spec]) -> [anthropic.Tool]
 
     for t in specs
         out @ out.push(
-            anthropic.Tool(name: t.name, description: t.description, input_schema: t.schema, strict: false, eager_input_streaming: false)
+            anthropic.Tool(
+                name: t.name,
+                description: t.description,
+                input_schema: t.schema,
+                strict: false,
+                eager_input_streaming: false
+            )
         )
 
     return out

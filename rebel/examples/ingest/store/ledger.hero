@@ -88,7 +88,18 @@ function all_entries(@db: postgres.Db) -> [Entry]?
 
     for r in rows.rows
         out @ out.push(
-            Entry(key: sql.text_at(r, 0)?, topic: sql.text_at(r, 1)?, tier: sql.text_at(r, 2)?, codec: sql.text_at(r, 3)?, window_start: sql.instant_at(r, 4)?, events: sql.integer_at(r, 5)?, raw_bytes: sql.integer_at(r, 6)?, stored_bytes: sql.integer_at(r, 7)?, sha256: sql.text_at(r, 8)?, state: sql.text_at(r, 9)?)
+            Entry(
+                key: sql.text_at(r, 0)?,
+                topic: sql.text_at(r, 1)?,
+                tier: sql.text_at(r, 2)?,
+                codec: sql.text_at(r, 3)?,
+                window_start: sql.instant_at(r, 4)?,
+                events: sql.integer_at(r, 5)?,
+                raw_bytes: sql.integer_at(r, 6)?,
+                stored_bytes: sql.integer_at(r, 7)?,
+                sha256: sql.text_at(r, 8)?,
+                state: sql.text_at(r, 9)?
+            )
         )
 
     return ok(out)

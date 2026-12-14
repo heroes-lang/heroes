@@ -259,7 +259,10 @@ function for_statement(@p: Parser) -> i64?
         body = block(@p)?
         _ = expect(@p, kind: "end")?
         return ok(
-            push_stmt(@p.stmts, .numeric_for(variable: first, start: start, stop: stop, step: step, block: body, line: line))
+            push_stmt(
+                @p.stmts,
+                .numeric_for(variable: first, start: start, stop: stop, step: step, block: body, line: line)
+            )
         )
 
     names: [str] @= [first]

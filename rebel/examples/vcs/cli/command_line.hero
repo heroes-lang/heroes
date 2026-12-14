@@ -73,47 +73,131 @@ function command() -> flags.Command
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "init", about: "Makes an empty repository in a folder, the working folder by default.", arguments: [optional(name: "DIR", help: "the folder")])
+        sub: sub(
+            name: "init",
+            about: "Makes an empty repository in a folder, the working folder by default.",
+            arguments: [optional(name: "DIR", help: "the folder")]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "add", about: "Stages files, folders, or . for everything.", arguments: [flags.with_arity(flags.positional(name: "PATH", help: "what to stage"), arity: .at_least_one)])
+        sub: sub(
+            name: "add",
+            about: "Stages files, folders, or . for everything.",
+            arguments: [flags.with_arity(flags.positional(name: "PATH", help: "what to stage"), arity: .at_least_one)]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "rm", about: "Unstages paths and deletes their files.", arguments: [flags.flag(long: "cached", short: "", help: "keep the files on disk"), flags.with_arity(flags.positional(name: "PATH", help: "what to remove"), arity: .at_least_one)])
+        sub: sub(
+            name: "rm",
+            about: "Unstages paths and deletes their files.",
+            arguments: [
+                flags.flag(long: "cached", short: "", help: "keep the files on disk")
+                flags.with_arity(flags.positional(name: "PATH", help: "what to remove"), arity: .at_least_one)
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "commit", about: "Commits the index.", arguments: [flags.option(long: "message", short: "m", value_name: "TEXT", help: "the message; a waiting merge's by default")])
+        sub: sub(
+            name: "commit",
+            about: "Commits the index.",
+            arguments: [
+                flags.option(
+                    long: "message",
+                    short: "m",
+                    value_name: "TEXT",
+                    help: "the message; a waiting merge's by default"
+                )
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "status", about: "Says how the work tree, the index and HEAD differ.", arguments: [flags.flag(long: "short", short: "s", help: "two letters a path")])
+        sub: sub(
+            name: "status",
+            about: "Says how the work tree, the index and HEAD differ.",
+            arguments: [flags.flag(long: "short", short: "s", help: "two letters a path")]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "diff", about: "Shows changes: the work tree against the index, or against commits.", arguments: [flags.flag(long: "cached", short: "", help: "HEAD against the index"), many(name: "REVISION", help: "one or two commits")])
+        sub: sub(
+            name: "diff",
+            about: "Shows changes: the work tree against the index, or against commits.",
+            arguments: [
+                flags.flag(long: "cached", short: "", help: "HEAD against the index")
+                many(name: "REVISION", help: "one or two commits")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "log", about: "Shows the history.", arguments: [flags.flag(long: "oneline", short: "", help: "one line a commit"), flags.flag(long: "graph", short: "", help: "draw the commit graph"), flags.flag(long: "all", short: "", help: "start from every branch and tag"), flags.with_kind(flags.option(long: "max-count", short: "n", value_name: "N", help: "at most N commits"), kind: .integer), many(name: "REVISION", help: "where to start; HEAD by default")])
+        sub: sub(
+            name: "log",
+            about: "Shows the history.",
+            arguments: [
+                flags.flag(long: "oneline", short: "", help: "one line a commit")
+                flags.flag(long: "graph", short: "", help: "draw the commit graph")
+                flags.flag(long: "all", short: "", help: "start from every branch and tag")
+                flags.with_kind(
+                    flags.option(long: "max-count", short: "n", value_name: "N", help: "at most N commits"),
+                    kind: .integer
+                )
+                many(name: "REVISION", help: "where to start; HEAD by default")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "branch", about: "Lists, makes or deletes branches.", arguments: [flags.flag(long: "delete", short: "d", help: "delete a merged branch"), flags.flag(long: "force-delete", short: "D", help: "delete a branch whatever it holds"), optional(name: "NAME", help: "the branch"), optional(name: "START", help: "where it begins; HEAD by default")])
+        sub: sub(
+            name: "branch",
+            about: "Lists, makes or deletes branches.",
+            arguments: [
+                flags.flag(long: "delete", short: "d", help: "delete a merged branch")
+                flags.flag(long: "force-delete", short: "D", help: "delete a branch whatever it holds")
+                optional(name: "NAME", help: "the branch")
+                optional(name: "START", help: "where it begins; HEAD by default")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "checkout", about: "Switches to a branch, or to a commit with HEAD detached.", arguments: [flags.flag(long: "new-branch", short: "b", help: "make the branch first"), flags.positional(name: "TARGET", help: "a branch or a commit")])
+        sub: sub(
+            name: "checkout",
+            about: "Switches to a branch, or to a commit with HEAD detached.",
+            arguments: [
+                flags.flag(long: "new-branch", short: "b", help: "make the branch first")
+                flags.positional(name: "TARGET", help: "a branch or a commit")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "tag", about: "Lists, makes or deletes tags.", arguments: [flags.option(long: "message", short: "m", value_name: "TEXT", help: "make an annotated tag with this message"), flags.flag(long: "delete", short: "d", help: "delete the tag"), optional(name: "NAME", help: "the tag"), optional(name: "TARGET", help: "what it tags; HEAD by default")])
+        sub: sub(
+            name: "tag",
+            about: "Lists, makes or deletes tags.",
+            arguments: [
+                flags.option(
+                    long: "message",
+                    short: "m",
+                    value_name: "TEXT",
+                    help: "make an annotated tag with this message"
+                )
+                flags.flag(long: "delete", short: "d", help: "delete the tag")
+                optional(name: "NAME", help: "the tag")
+                optional(name: "TARGET", help: "what it tags; HEAD by default")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "merge", about: "Merges another line of history into the branch.", arguments: [flags.positional(name: "REVISION", help: "a branch, a tag or a commit")])
+        sub: sub(
+            name: "merge",
+            about: "Merges another line of history into the branch.",
+            arguments: [flags.positional(name: "REVISION", help: "a branch, a tag or a commit")]
+        )
     )
     flags.add_command(
         c: @root,
@@ -125,15 +209,38 @@ function command() -> flags.Command
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "cat-file", about: "Shows an object, or its kind with -t.", arguments: [flags.flag(long: "type", short: "t", help: "the kind alone"), flags.flag(long: "pretty", short: "p", help: "the content, a tree an entry a line: what is shown without -t"), flags.positional(name: "OBJECT", help: "a revision or an object name")])
+        sub: sub(
+            name: "cat-file",
+            about: "Shows an object, or its kind with -t.",
+            arguments: [
+                flags.flag(long: "type", short: "t", help: "the kind alone")
+                flags.flag(
+                    long: "pretty",
+                    short: "p",
+                    help: "the content, a tree an entry a line: what is shown without -t"
+                )
+                flags.positional(name: "OBJECT", help: "a revision or an object name")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "hash-object", about: "Names a file's content as a blob, storing it with -w.", arguments: [flags.flag(long: "write", short: "w", help: "store the blob"), flags.positional(name: "FILE", help: "the file")])
+        sub: sub(
+            name: "hash-object",
+            about: "Names a file's content as a blob, storing it with -w.",
+            arguments: [
+                flags.flag(long: "write", short: "w", help: "store the blob")
+                flags.positional(name: "FILE", help: "the file")
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: sub(name: "demo", about: "Runs a scripted session in a folder it makes and removes.", arguments: [flags.positional(name: "DIR", help: "the folder, removed first")])
+        sub: sub(
+            name: "demo",
+            about: "Runs a scripted session in a folder it makes and removes.",
+            arguments: [flags.positional(name: "DIR", help: "the folder, removed first")]
+        )
     )
     return root
 

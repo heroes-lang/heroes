@@ -78,7 +78,21 @@ function open(path: str, named: str, most: i64) -> Buffer?
     loaded = disk.load(path: path, named: named)?
     start = document.Pos(line: 0, col: 0)
     return ok(
-        Buffer(path: path, doc: document.from_text(loaded.text), format: loaded.format, cursor: start, goal: 0, top: 0, left: 0, history: undo.new_history(most), saved: 0, known: loaded.bytes, on_disk: loaded.exists, unreadable: loaded.unreadable, rereads: [])
+        Buffer(
+            path: path,
+            doc: document.from_text(loaded.text),
+            format: loaded.format,
+            cursor: start,
+            goal: 0,
+            top: 0,
+            left: 0,
+            history: undo.new_history(most),
+            saved: 0,
+            known: loaded.bytes,
+            on_disk: loaded.exists,
+            unreadable: loaded.unreadable,
+            rereads: []
+        )
     )
 
 # A buffer of a new file at `path` holding `text`, in UTF-8 with line

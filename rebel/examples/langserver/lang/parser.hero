@@ -37,7 +37,11 @@ function parse(source: str) -> Parsed
             t = cursor.peek(p)
             cursor.tell(
                 @p,
-                diagnostics.error(cursor.here(p), code: "expected_declaration", message: f"expected `fn` or `record`, found {cursor.describe(t)}")
+                diagnostics.error(
+                    cursor.here(p),
+                    code: "expected_declaration",
+                    message: f"expected `fn` or `record`, found {cursor.describe(t)}"
+                )
             )
             _ = cursor.advance(@p)
 
@@ -112,7 +116,11 @@ function function_decl(@p: cursor.Parser) -> syntax.FunctionDecl
         t = cursor.peek(p)
         cursor.tell(
             @p,
-            diagnostics.error(cursor.here(p), code: "expected_block", message: f"expected the function's body, `{{`, found {cursor.describe(t)}")
+            diagnostics.error(
+                cursor.here(p),
+                code: "expected_block",
+                message: f"expected the function's body, `{{`, found {cursor.describe(t)}"
+            )
         )
         body @ cursor.missing(@p, span: cursor.here(p))
 

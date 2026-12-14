@@ -381,7 +381,13 @@ function deliver(@b: Broker, q: i64, c: i64)
         b,
         i: i,
         channel: consumer.channel,
-        payload: amqp_methods.deliver(consumer_tag: consumer.tag, delivery_tag: tag, redelivered: m.redelivered, exchange: m.exchange, key: m.key)
+        payload: amqp_methods.deliver(
+            consumer_tag: consumer.tag,
+            delivery_tag: tag,
+            redelivered: m.redelivered,
+            exchange: m.exchange,
+            key: m.key
+        )
     )
     send_content(b, i: i, channel: consumer.channel, m: m)
 

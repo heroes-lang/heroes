@@ -62,11 +62,30 @@ function parse(source: str) -> settings.Settings?
     kafka_password = secret(doc, table: "kafka", key: "password")?
     storage = storage_of(doc)?
     s = settings.Settings(
-        kafka: settings.Kafka(brokers: texts_at(doc, path: ["kafka", "brokers"])?, group: text_at(doc, path: ["kafka", "group"], fallback: "")?, topics: texts_at(doc, path: ["kafka", "topics"])?, client_id: text_at(doc, path: ["kafka", "client_id"], fallback: "pipeline")?, username: text_at(doc, path: ["kafka", "username"], fallback: "")?, password: kafka_password, tls: flag_at(doc, path: ["kafka", "tls"], fallback: false)?),
+        kafka: settings.Kafka(
+            brokers: texts_at(doc, path: ["kafka", "brokers"])?,
+            group: text_at(doc, path: ["kafka", "group"], fallback: "")?,
+            topics: texts_at(doc, path: ["kafka", "topics"])?,
+            client_id: text_at(doc, path: ["kafka", "client_id"], fallback: "pipeline")?,
+            username: text_at(doc, path: ["kafka", "username"], fallback: "")?,
+            password: kafka_password,
+            tls: flag_at(doc, path: ["kafka", "tls"], fallback: false)?
+        ),
         storage: storage,
-        database: settings.Database(url: text_at(doc, path: ["postgres", "url"], fallback: "")?, password: secret(doc, table: "postgres", key: "password")?),
-        windows: settings.Windows(length: time.seconds_checked(integer_at(doc, path: ["windows", "seconds"], fallback: 60)?)?, grace: time.seconds_checked(integer_at(doc, path: ["windows", "grace_seconds"], fallback: 0)?)?),
-        retrying: settings.Retrying(attempts: integer_at(doc, path: ["retries", "attempts"], fallback: 4)?, first: time.milliseconds_checked(integer_at(doc, path: ["retries", "first_ms"], fallback: 200)?)?, longest: time.milliseconds_checked(integer_at(doc, path: ["retries", "longest_ms"], fallback: 10_000)?)?, fraction: fraction_of(doc)?),
+        database: settings.Database(
+            url: text_at(doc, path: ["postgres", "url"], fallback: "")?,
+            password: secret(doc, table: "postgres", key: "password")?
+        ),
+        windows: settings.Windows(
+            length: time.seconds_checked(integer_at(doc, path: ["windows", "seconds"], fallback: 60)?)?,
+            grace: time.seconds_checked(integer_at(doc, path: ["windows", "grace_seconds"], fallback: 0)?)?
+        ),
+        retrying: settings.Retrying(
+            attempts: integer_at(doc, path: ["retries", "attempts"], fallback: 4)?,
+            first: time.milliseconds_checked(integer_at(doc, path: ["retries", "first_ms"], fallback: 200)?)?,
+            longest: time.milliseconds_checked(integer_at(doc, path: ["retries", "longest_ms"], fallback: 10_000)?)?,
+            fraction: fraction_of(doc)?
+        ),
         metrics: settings.Metrics(listen: text_at(doc, path: ["metrics", "listen"], fallback: "")?)
     )
     settings.check(s)?

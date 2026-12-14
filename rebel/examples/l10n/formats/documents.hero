@@ -210,11 +210,29 @@ function rows_of_document(v: json.Value) -> [rows.Row]?
 
                 for form in keys(inner)
                     found @ found.push(
-                        rows.Row(context: context, id: id, plural_id: plural, form: form, source: "", translation: json.text_of(inner[form].must()).default(""), state: state, note: note)
+                        rows.Row(
+                            context: context,
+                            id: id,
+                            plural_id: plural,
+                            form: form,
+                            source: "",
+                            translation: json.text_of(inner[form].must()).default(""),
+                            state: state,
+                            note: note
+                        )
                     )
             .err _ =>
                 found @ found.push(
-                    rows.Row(context: context, id: id, plural_id: plural, form: "", source: "", translation: text_of(item, key: "translation"), state: state, note: note)
+                    rows.Row(
+                        context: context,
+                        id: id,
+                        plural_id: plural,
+                        form: "",
+                        source: "",
+                        translation: text_of(item, key: "translation"),
+                        state: state,
+                        note: note
+                    )
                 )
 
     return ok(found)
@@ -233,9 +251,36 @@ function text_of(v: json.Value, key: str) -> str
 # Rows of one plural message and one plain one, for the tests.
 function sample_rows() -> [rows.Row]
     return [
-        rows.Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "one", source: "", translation: "{count} produkt", state: "translated", note: "the badge")
-        rows.Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "few", source: "", translation: "", state: "untranslated", note: "the badge")
-        rows.Row(context: "", id: "Cart", plural_id: "", form: "", source: "", translation: "Koszyk", state: "translated", note: "")
+        rows.Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "one",
+            source: "",
+            translation: "{count} produkt",
+            state: "translated",
+            note: "the badge"
+        )
+        rows.Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "few",
+            source: "",
+            translation: "",
+            state: "untranslated",
+            note: "the badge"
+        )
+        rows.Row(
+            context: "",
+            id: "Cart",
+            plural_id: "",
+            form: "",
+            source: "",
+            translation: "Koszyk",
+            state: "translated",
+            note: ""
+        )
     ]
 
 test "format_json and parse_json: one entry for each message, read back as its rows"

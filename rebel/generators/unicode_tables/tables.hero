@@ -125,7 +125,23 @@ function category_text(characters: data.Characters lent, fetched: str) -> str?
         f"    assert NAMES.len() == {names.len()}"
     ]
     return ok(
-        module_text(head: head, parts: [tablekit.strings_constant(comment: ["# Unicode's two letters for each general category, in the order the runs", "# number them: the five of letters first, then marks, numbers, punctuation,", "# symbols, separators, and the five of `C`."], name: "NAMES", items: names)?, tablekit.numbers_constant(comment: ["# The runs of one general category, each `first << 5 | category`: the code", "# points from `first` up to the next run's share the category `NAMES` holds at", "# that index. The first run begins at 0 and the runs ascend, so every code", "# point is in the last run that begins at or before it."], name: "RUNS", items: runs), tail.join("\n")])
+        module_text(
+            head: head,
+            parts: [
+                tablekit.strings_constant(comment: ["# Unicode's two letters for each general category, in the order the runs", "# number them: the five of letters first, then marks, numbers, punctuation,", "# symbols, separators, and the five of `C`."], name: "NAMES", items: names)?
+                tablekit.numbers_constant(
+                    comment: [
+                        "# The runs of one general category, each `first << 5 | category`: the code"
+                        "# points from `first` up to the next run's share the category `NAMES` holds at"
+                        "# that index. The first run begins at 0 and the runs ascend, so every code"
+                        "# point is in the last run that begins at or before it."
+                    ],
+                    name: "RUNS",
+                    items: runs
+                )
+                tail.join("\n")
+            ]
+        )
     )
 
 # One set of `property_tables`: its name, its comment and its code points.
@@ -197,7 +213,10 @@ function delta_constants(map_of: DeltaMap lent) -> [str]?
     out = ranges.delta_ranges(points: map_of.points, deltas: map_of.deltas)
     ranges.held_deltas(out, points: map_of.points, deltas: map_of.deltas)?
     return ok(
-        [tablekit.numbers_constant(comment: map_of.ranges_comment, name: map_of.name + "_RANGES", items: out.ranges), tablekit.numbers_constant(comment: map_of.deltas_comment, name: map_of.name + "_DELTAS", items: out.deltas)]
+        [
+            tablekit.numbers_constant(comment: map_of.ranges_comment, name: map_of.name + "_RANGES", items: out.ranges)
+            tablekit.numbers_constant(comment: map_of.deltas_comment, name: map_of.name + "_DELTAS", items: out.deltas)
+        ]
     )
 
 # The constants of `special`: its code points and their characters.
@@ -211,7 +230,18 @@ function special_constants(special: Special lent) -> [str]?
         to @ to.push(packed(special.mapped[point].must())?)
 
     return ok(
-        [tablekit.numbers_constant(comment: special.from_comment, name: special.name + "_SPECIAL_FROM", items: from), tablekit.numbers_constant(comment: [f"# What the code point `{special.name}_SPECIAL_FROM` holds at the same index is written", "# as: two or three code points, `first | second << 21 | third << 42`, the", "# third 0 where there are two."], name: special.name + "_SPECIAL_TO", items: to)]
+        [
+            tablekit.numbers_constant(comment: special.from_comment, name: special.name + "_SPECIAL_FROM", items: from)
+            tablekit.numbers_constant(
+                comment: [
+                    f"# What the code point `{special.name}_SPECIAL_FROM` holds at the same index is written"
+                    "# as: two or three code points, `first | second << 21 | third << 42`, the"
+                    "# third 0 where there are two."
+                ],
+                name: special.name + "_SPECIAL_TO",
+                items: to
+            )
+        ]
     )
 
 # The tests of a table of maps and specials: each range list and each

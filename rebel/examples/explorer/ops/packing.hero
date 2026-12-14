@@ -105,7 +105,12 @@ function start(sources: [str], folder: str, kind: Kind) -> Packing?
             for e in fs.walk(source)?
                 facts = fs.link_info(paths.join_all([source, e.name]))?
                 members @ members.push(
-                    Member(from: paths.join_all([source, e.name]), name: top + "/" + paths.to_slash(e.name), kind: facts.kind, size: file_size(facts))
+                    Member(
+                        from: paths.join_all([source, e.name]),
+                        name: top + "/" + paths.to_slash(e.name),
+                        kind: facts.kind,
+                        size: file_size(facts)
+                    )
                 )
                 total @ total + file_size(facts)
 

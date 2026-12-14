@@ -67,17 +67,17 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-11 folders, 45 files and 9,910 lines, this page aside; of them 41 modules, `.hero` files, of 9,518 lines.
+11 folders, 45 files and 9,951 lines, this page aside; of them 41 modules, `.hero` files, of 9,559 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 5 | 537 | 1 | 145 |
 | `bench/` | 1 | 116 | 1 | 116 |
-| `cli/` | 1 | 139 | 1 | 139 |
+| `cli/` | 1 | 142 | 1 | 142 |
 | `demo/` | 2 | 144 | 2 | 144 |
-| `eval/` | 13 | 3,435 | 13 | 3,435 |
+| `eval/` | 13 | 3,449 | 13 | 3,449 |
 | `lang/` | 4 | 1,044 | 4 | 1,044 |
-| `linalg/` | 4 | 1,142 | 4 | 1,142 |
+| `linalg/` | 4 | 1,166 | 4 | 1,166 |
 | `notebook/` | 4 | 961 | 4 | 961 |
 | `numbers/` | 5 | 1,381 | 5 | 1,381 |
 | `plot/` | 4 | 706 | 4 | 706 |

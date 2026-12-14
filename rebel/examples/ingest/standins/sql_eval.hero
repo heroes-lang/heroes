@@ -610,7 +610,10 @@ function bound_of(bound: sql_tree.Expr?, outer: Scope lent, db: sql_tree.Databas
 test "run_select: WHERE, ORDER BY with DESC and NULLs, LIMIT and OFFSET over a table"
     t = sql_tree.Table(
         name: "t",
-        columns: [sql_tree.Column(name: "a", type_name: "int8", not_null: false, serial: false, default_value: []), sql_tree.Column(name: "b", type_name: "text", not_null: false, serial: false, default_value: [])],
+        columns: [
+            sql_tree.Column(name: "a", type_name: "int8", not_null: false, serial: false, default_value: [])
+            sql_tree.Column(name: "b", type_name: "text", not_null: false, serial: false, default_value: [])
+        ],
         rows: [[.integer(v: 2), .text(v: "x")], [.integer(v: 1), .null_value], [.integer(v: 3), .text(v: "y")]],
         indexes: [],
         checks: [],

@@ -61,7 +61,13 @@ function placeholders_in(text: str, p: Patterns) -> [Placeholder]
     for m in regex.search_all(text, re: p.brace)
         if !escaped_brace(text, at: m.start)
             found @ found.push(
-                Placeholder(name: regex.group(m, n: 1).must(), kind: regex.group(m, n: 2).default(""), text: m.text, start: m.start, end: m.end)
+                Placeholder(
+                    name: regex.group(m, n: 1).must(),
+                    kind: regex.group(m, n: 2).default(""),
+                    text: m.text,
+                    start: m.start,
+                    end: m.end
+                )
             )
 
     return found

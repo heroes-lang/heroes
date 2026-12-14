@@ -50,7 +50,10 @@ function declaration() -> flags.Command
     flags.add(@repl, a: plots_option())
     flags.add(
         @repl,
-        a: flags.with_default(flags.option(long: "seed", short: "s", value_name: "N", help: "the seed of the random draws"), value: "1")
+        a: flags.with_default(
+            flags.option(long: "seed", short: "s", value_name: "N", help: "the seed of the random draws"),
+            value: "1"
+        )
     )
     flags.add_command(c: @root, sub: repl)
     run @= flags.command(name: "run", about: "Run a notebook's cells in the order their names give, and report each.")

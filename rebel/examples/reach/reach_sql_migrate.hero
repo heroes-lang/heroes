@@ -18,8 +18,18 @@ use <rebel>/sql/sqlite
 
 function main()
     migrations = [
-        migrate.Migration(version: 1, name: "create_singer", up: "CREATE TABLE singer(id INTEGER PRIMARY KEY)", down: ok("DROP TABLE singer"))
-        migrate.Migration(version: 2, name: "add_name", up: "ALTER TABLE singer ADD COLUMN name TEXT", down: ok("ALTER TABLE singer DROP COLUMN name"))
+        migrate.Migration(
+            version: 1,
+            name: "create_singer",
+            up: "CREATE TABLE singer(id INTEGER PRIMARY KEY)",
+            down: ok("DROP TABLE singer")
+        )
+        migrate.Migration(
+            version: 2,
+            name: "add_name",
+            up: "ALTER TABLE singer ADD COLUMN name TEXT",
+            down: ok("ALTER TABLE singer DROP COLUMN name")
+        )
     ]
 
     match migrate.plan_up(migrations, applied: [], opts: migrate.options(.sqlite))
@@ -314,7 +324,12 @@ test "postgres live: the TIMESTAMPTZ table, a folder applied under the lock, a s
             assert migrate.current_version(pg_applied_of(@db, opts).must()).must() == 2 && pg_indexes(@db).must() == 0
             pg_run_steps(
                 @db,
-                migrate.plan_down_to(migrations, applied: pg_applied_of(@db, opts).must(), version: 0, opts: opts).must()
+                migrate.plan_down_to(
+                    migrations,
+                    applied: pg_applied_of(@db, opts).must(),
+                    version: 0,
+                    opts: opts
+                ).must()
             ).must()
             assert pg_applied_of(@db, opts).must().len() == 0 && pg_tables(@db).must() == 0
             unlock = migrate.unlock_statement(opts).must()

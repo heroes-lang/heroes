@@ -328,7 +328,14 @@ function integral(@m: machine.Machine, f: value.Value, low: f64, high: f64, at: 
         finite_at(@m, f: f, x: high, at: at)?
     ]
     pending: [Piece] @= [
-        Piece(low: low, high: high, values: first, whole: simpson(low: low, high: high, values: first), tolerance: TOLERANCE, depth: 0)
+        Piece(
+            low: low,
+            high: high,
+            values: first,
+            whole: simpson(low: low, high: high, values: first),
+            tolerance: TOLERANCE,
+            depth: 0
+        )
     ]
     total @= 0.0
 

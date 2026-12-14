@@ -319,6 +319,16 @@ typedef struct hero_net_waiter {
     bool ready;
 } hero_net_waiter;
 
+/* A group a datagram socket joined through this layer (defect 3291): the
+ * family of its address, 4 or 6, the address's bytes, IPv4's four first and
+ * the rest zero, and the interface's index, 0 for the system's choice. Two
+ * are the same group where the three are equal, compared field by field. */
+typedef struct {
+    uint8_t family;
+    uint8_t address[16];
+    uint32_t index;
+} hero_net_group_held;
+
 typedef struct {
     hero_net_fd fd;
     /* The life the slot holds or last held, which its handle names; a slot
@@ -362,6 +372,21 @@ typedef struct {
      * choice (round 3): kept here, under the lock, since Linux answers an
      * address and no index where it is asked. */
     uint32_t multicast_interface;
+    /* The groups a datagram socket joined through this layer and has not
+     * left (defect 3291): `groups_held` of them at `groups`, which has room
+     * for `groups_room`, of which `groups_promised` places are held for joins
+     * the system is being asked, taken before the system call so that a join
+     * the system takes always has its place. A second join and the leave of
+     * a group the socket is not in are answered from it, the same on every
+     * platform. Given back with the slot. */
+    hero_net_group_held *groups;
+    uint32_t groups_held;
+    uint32_t groups_promised;
+    uint32_t groups_room;
+    /* The socket was adopted (`hero_net_adopt`): the groups it joined before
+     * this layer held it are none of the record's, so a group the record
+     * lacks is asked of the system. */
+    bool groups_unknown;
 } hero_net_slot;
 
 static hero_net_slot hero_net_slots[HERO_NET_SLOTS];
@@ -469,6 +494,17 @@ static const hero_reason hero_net_reasons[] = {
      * connection* (lane b41-errno-net, measured in the Linux image). */
     {HERO_NET_WHY_LISTENER_SHUT, HERO_NET_AT_LAYER, HERO_NET_RESET, true, 0, HERO_REASON_NONE,
      "the socket listens, and a listener is connected to nothing: it has no side to shut down"},
+    /* A group's join and leave, answered by the socket's own record of the
+     * groups it joined before any system call (`hero_net_group_asked`,
+     * defect 3291), where the systems' numbers differ and each says other
+     * things too: measured 2026-12-13, a second join is Darwin's EADDRINUSE,
+     * Linux's EADDRINUSE and Windows' WSAEINVAL, and the leave of a group not
+     * joined Darwin's EADDRNOTAVAIL, Linux's EADDRNOTAVAIL, or ENODEV at
+     * interface 0 with no route, and Windows' WSAEADDRNOTAVAIL. */
+    {HERO_NET_WHY_GROUP_JOINED, HERO_NET_AT_LAYER, HERO_NET_IN_USE, true, 0, HERO_REASON_NONE,
+     "the socket joined that group on that interface already, and has not left it"},
+    {HERO_NET_WHY_GROUP_UNJOINED, HERO_NET_AT_LAYER, HERO_NET_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "the socket is in no such group on that interface: it never joined it there, or left it"},
 #if defined(_WIN32)
     /* Every stage. */
     {HERO_NET_WHY_NO_DESCRIPTOR, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, WSAEMFILE, HERO_REASON_NONE,
@@ -601,6 +637,19 @@ static const hero_reason hero_net_reasons[] = {
      "have (system error {number})"},
     {HERO_NET_WHY_OPTION_IN_USE, HERO_NET_AT_OPTION, HERO_NET_IN_USE, true, WSAEADDRINUSE, HERO_REASON_NONE,
      "the socket is in that group already (system error {number})"},
+    /* An interface by its number, and a group left, told by what the call
+     * asked, never by Winsock's number alone, which says other things at this
+     * stage (`hero_net_group_failed`, defect 3291, measured 2026-12-13 on the
+     * Windows box, 10.0.26100): WSAEADDRNOTAVAIL to a join or a leave on an
+     * index no interface holds and to the leave of a group the socket is not
+     * in alike, WSAEINVAL to a multicast interface no interface holds. The
+     * box's joins at interface 0 were all taken, so the number of a system's
+     * choice refused for want of a route is unread on Windows, and that row
+     * is not this table's. */
+    {HERO_NET_WHY_OPTION_NO_INTERFACE, HERO_NET_AT_OPTION, HERO_NET_NOT_FOUND, true, HERO_REASON_NONE,
+     HERO_REASON_NONE, "no network interface has the number given (system error {number})"},
+    {HERO_NET_WHY_GROUP_NOT_JOINED, HERO_NET_AT_OPTION, HERO_NET_NOT_FOUND, true, HERO_REASON_NONE,
+     HERO_REASON_NONE, "the socket is in no such group on that interface (system error {number})"},
     {HERO_NET_WHY_OPTION_REFUSED, HERO_NET_AT_OPTION, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
      "Windows refused the socket's option (system error {number})"},
     {HERO_NET_WHY_INTERFACES_ROOM, HERO_NET_AT_INTERFACES, HERO_NET_LIMIT, true, ERROR_BUFFER_OVERFLOW,
@@ -845,6 +894,21 @@ static const hero_reason hero_net_reasons[] = {
      "no network interface has the name or the number given (system error {number})"},
     {HERO_NET_WHY_OPTION_IN_USE, HERO_NET_AT_OPTION, HERO_NET_IN_USE, true, EADDRINUSE, HERO_REASON_NONE,
      "the socket is in that group already (system error {number})"},
+    /* A group joined or left, told by what the call asked, never by the
+     * number, which says other things at this stage (`hero_net_group_failed`,
+     * defect 3291, measured 2026-12-13 on this Mac and in the Linux arm64
+     * image, its network none and its own): Darwin answers EADDRNOTAVAIL to
+     * interface 0 where no route for multicast stands and to a group the
+     * socket is not in alike, Linux ENODEV to the first and EADDRNOTAVAIL to
+     * the second, where the rows of those numbers said an address or an
+     * interface's number was wrong. */
+    {HERO_NET_WHY_GROUP_NO_ROUTE, HERO_NET_AT_OPTION, HERO_NET_UNREACHABLE, true, HERO_REASON_NONE, HERO_REASON_NONE,
+     "interface 0 asks the system to choose one by its routes, and no route for multicast stands on this machine, "
+     "or the interface it names takes no multicast (system error {number})"},
+    {HERO_NET_WHY_GROUP_NOT_JOINED, HERO_NET_AT_OPTION, HERO_NET_NOT_FOUND, true, HERO_REASON_NONE,
+     HERO_REASON_NONE,
+     "the socket is in no such group on that interface, or, for interface 0, no route for multicast names one "
+     "(system error {number})"},
     {HERO_NET_WHY_OPTION_REFUSED, HERO_NET_AT_OPTION, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
      "the system refused the socket's option (system error {number})"},
     {HERO_NET_WHY_INTERFACES_REFUSED, HERO_NET_AT_INTERFACES, HERO_NET_OTHER, true, HERO_REASON_ANY,
@@ -1060,6 +1124,14 @@ static void hero_net_release(hero_net_slot *slot) {
     slot->armed = 0;
     slot->deadline = 0;
     slot->fd = HERO_NET_NO_FD;
+    /* The record of its groups goes with it: the system leaves them when the
+     * descriptor closes, and the slot's next socket has joined none. */
+    hero_layer_free(slot->groups);
+    slot->groups = NULL;
+    slot->groups_held = 0;
+    slot->groups_promised = 0;
+    slot->groups_room = 0;
+    slot->groups_unknown = false;
 
     if (slot->life < HERO_NET_LIFE_MOST) {
         slot->next = hero_net_given_back;
@@ -1101,6 +1173,9 @@ static hero_net_socket *hero_net_keep(hero_net_fd fd) {
         slot->numbered = false;
         slot->datagram = 0;
         slot->multicast_interface = 0;
+        /* Its record of groups is empty, as `hero_net_release` left it or as
+         * a slot never issued is. */
+        slot->groups_unknown = false;
         handle = hero_net_handle(index, slot->life);
     }
     hero_net_leave();
@@ -3725,8 +3800,9 @@ static hero_net_fd hero_net_bound(int family, const struct sockaddr_storage *whe
 
 /* A datagram socket the system made, kept in a slot marked with its family
  * before any handle of the program names it: no other thread knows the
- * handle until this returns it. */
-static hero_net_socket *hero_net_keep_datagram(hero_net_fd fd, int family) {
+ * handle until this returns it. `adopted` where `hero_net_adopt` hands it
+ * over, whose joins before then its record of groups cannot know. */
+static hero_net_socket *hero_net_keep_datagram(hero_net_fd fd, int family, bool adopted) {
     hero_net_socket *handle = hero_net_keep(fd);
 
     if (handle != NULL) {
@@ -3735,6 +3811,7 @@ static hero_net_socket *hero_net_keep_datagram(hero_net_fd fd, int family) {
 
         if (slot != NULL) {
             slot->datagram = family == AF_INET6 ? 6 : 4;
+            slot->groups_unknown = adopted;
         }
         hero_net_leave();
     }
@@ -3783,7 +3860,7 @@ static hero_net_socket *hero_net_udp_made(const char *address, int64_t port, boo
             kind = hero_net_kind_of(code);
             continue;
         }
-        handle = hero_net_keep_datagram(fd, at->ai_family);
+        handle = hero_net_keep_datagram(fd, at->ai_family, false);
         kind = hero_net_kind;
         code = hero_net_os;
     }
@@ -4308,6 +4385,37 @@ static bool hero_net_option_of(int64_t option, bool datagram, int *level, int *n
     return false;
 }
 
+/* The system's own number for "no interface holds `index`", an interface's
+ * index a call named and the system or the socket's record of groups
+ * refused, else 0: asked only after the refusal, so a call taken asks
+ * nothing more, and only that answer counts, ENXIO from `if_indextoname`,
+ * ERROR_FILE_NOT_FOUND from `ConvertInterfaceIndexToLuid` (defect 3291). The
+ * numbers of the refusal say other things: measured 2026-12-13, an index no
+ * interface holds is Darwin's EADDRNOTAVAIL to a group's join and leave,
+ * ENXIO to IPv4's multicast interface and EINVAL to IPv6's; Linux's ENODEV to
+ * a group and EADDRNOTAVAIL to IPv4's multicast interface; Windows'
+ * WSAEADDRNOTAVAIL to a group, the number it gives a group not joined too,
+ * and WSAEINVAL to a multicast interface. On the Windows box that day
+ * `ConvertInterfaceIndexToLuid` answered 0 for the loopback's index 1 and
+ * ERROR_FILE_NOT_FOUND for 99999, 16777215 and 4294967295, where
+ * `if_indextoname` answers NULL with no error set. */
+static int64_t hero_net_no_interface(int64_t index) {
+    if (index <= 0 || index > (int64_t)UINT32_MAX) {
+        return 0;
+    }
+#if defined(_WIN32)
+    NET_LUID luid;
+    NETIO_STATUS answer = ConvertInterfaceIndexToLuid((NET_IFINDEX)index, &luid);
+
+    return answer == ERROR_FILE_NOT_FOUND ? (int64_t)answer : 0;
+#else
+    char name[IF_NAMESIZE];
+
+    errno = 0;
+    return if_indextoname((unsigned int)index, name) == NULL && errno == ENXIO ? ENXIO : 0;
+#endif
+}
+
 /* Sets the interface the datagrams of the socket `fd`, of `family` 4 or 6,
  * leave by for a group, by its index, 0 for the system's choice: 0, or -1
  * with the system's number to read. Each platform takes the index its own
@@ -4392,7 +4500,11 @@ static int64_t hero_net_multicast_opt(hero_net_slot *slot, hero_net_fd fd, int64
 
     (void)hero_net_done(slot);
     if (failed != 0) {
-        hero_net_failed_with(code);
+        if (option == HERO_NET_OPTION_MULTICAST_INTERFACE && hero_net_no_interface(value) != 0) {
+            hero_net_fail_why(HERO_NET_WHY_OPTION_NO_INTERFACE, code);
+        } else {
+            hero_net_failed_with(code);
+        }
         return -1;
     }
     hero_net_clear();
@@ -4485,6 +4597,184 @@ static bool hero_net_multicast(const struct sockaddr_storage *where) {
 #define HERO_NET_IPV6_LEAVE IPV6_DROP_MEMBERSHIP
 #endif
 
+/* The reason a group's join or leave failed for, the system having refused
+ * it with `code`: told by what the call asked where the number alone says
+ * something else (defect 3291), its row's else. An index that names no
+ * interface is that, whatever the number; interface 0 the system's routes
+ * choose none for is Darwin's EADDRNOTAVAIL to a join and Linux's ENODEV to a
+ * join and a leave; a group the socket is not in is EADDRNOTAVAIL to a leave
+ * on both and Windows' WSAEADDRNOTAVAIL. Measured 2026-12-13 on this Mac, in
+ * the Linux arm64 image, its network none and its own, and on the Windows
+ * box, whose joins at interface 0 were all taken, so the system's choice
+ * refused for want of a route has no Windows number read. A socket this
+ * layer made asks the system to leave only a group its record holds, so a
+ * leave refused here is an adopted socket's or one whose interface went
+ * away; and a second join only an adopted socket's record cannot know is
+ * told by its number, Darwin's and Linux's EADDRINUSE `HERO_NET_IN_USE`,
+ * Windows' WSAEINVAL `HERO_NET_INVALID`, which says other things too. */
+static void hero_net_group_failed(int64_t code, int64_t interface_index, bool joining) {
+    if (hero_net_no_interface(interface_index) != 0) {
+        hero_net_fail_why(HERO_NET_WHY_OPTION_NO_INTERFACE, code);
+        return;
+    }
+#if defined(_WIN32)
+    bool absent = code == WSAEADDRNOTAVAIL;
+#else
+#if defined(__APPLE__)
+    bool unrouted = interface_index == 0 && joining && code == EADDRNOTAVAIL;
+#else
+    bool unrouted = interface_index == 0 && code == ENODEV;
+#endif
+    if (unrouted) {
+        hero_net_fail_why(HERO_NET_WHY_GROUP_NO_ROUTE, code);
+        return;
+    }
+    bool absent = code == EADDRNOTAVAIL;
+#endif
+    if (!joining && absent) {
+        hero_net_fail_why(HERO_NET_WHY_GROUP_NOT_JOINED, code);
+        return;
+    }
+    hero_net_failed_with(code);
+}
+
+/* What a socket's record of groups answers a join or a leave before the
+ * system is asked (defect 3291). */
+typedef enum {
+    /* Ask the system; a join's place in the record promised. */
+    HERO_NET_GROUP_ASK,
+    /* A join of a group the socket joined there and has not left. */
+    HERO_NET_GROUP_IN,
+    /* A leave of a group the socket never joined there, or left. */
+    HERO_NET_GROUP_OUT,
+    /* No memory for the join's place in the record: nothing is joined. */
+    HERO_NET_GROUP_NO_ROOM
+} hero_net_group_said;
+
+/* The number a place the record cannot take is told with: the C library's
+ * for no memory, the one the platform's row of it holds. */
+#if defined(_WIN32)
+#define HERO_NET_GROUP_NO_MEMORY WSA_NOT_ENOUGH_MEMORY
+#else
+#define HERO_NET_GROUP_NO_MEMORY ENOMEM
+#endif
+
+/* The group `where`, of `family` 4 or 6, on the interface `index`, as the
+ * record keeps it. */
+static hero_net_group_held hero_net_group_key(int family, const struct sockaddr_storage *where, uint32_t index) {
+    hero_net_group_held key;
+
+    memset(&key, 0, sizeof key);
+    key.family = (uint8_t)family;
+    key.index = index;
+    if (family == 6) {
+        struct sockaddr_in6 six;
+
+        memcpy(&six, where, sizeof six);
+        memcpy(key.address, &six.sin6_addr, sizeof six.sin6_addr);
+    } else {
+        struct sockaddr_in four;
+
+        memcpy(&four, where, sizeof four);
+        memcpy(key.address, &four.sin_addr, sizeof four.sin_addr);
+    }
+    return key;
+}
+
+/* Where the record of `slot` holds `key`, or -1. Under the lock. */
+static int64_t hero_net_group_at(const hero_net_slot *slot, const hero_net_group_held *key) {
+    for (uint32_t at = 0; at < slot->groups_held; at += 1) {
+        const hero_net_group_held *held = &slot->groups[at];
+
+        if (held->family == key->family && held->index == key->index &&
+            memcmp(held->address, key->address, sizeof key->address) == 0) {
+            return (int64_t)at;
+        }
+    }
+    return -1;
+}
+
+/* What the record of `slot` answers a join (`joining`) or a leave of `key`
+ * before the system is asked; a join the system is to be asked has its
+ * place taken now, so that the system's yes always finds one. A socket this
+ * layer made holds every group it joined in the record; an adopted one's
+ * leave of a group the record lacks is asked of the system, which may hold
+ * it from before. */
+static hero_net_group_said hero_net_group_asked(hero_net_slot *slot, const hero_net_group_held *key, bool joining) {
+    hero_net_group_said said = HERO_NET_GROUP_ASK;
+
+    hero_net_enter();
+    bool held = hero_net_group_at(slot, key) >= 0;
+
+    if (joining && held) {
+        said = HERO_NET_GROUP_IN;
+    } else if (!joining && !held && !slot->groups_unknown) {
+        said = HERO_NET_GROUP_OUT;
+    } else if (joining) {
+        uint64_t wanted = (uint64_t)slot->groups_held + slot->groups_promised + 1;
+
+        if (wanted > slot->groups_room) {
+            uint64_t room = slot->groups_room < 4 ? 4 : (uint64_t)slot->groups_room * 2;
+            hero_net_group_held *grown = NULL;
+
+            if (room <= UINT32_MAX) {
+                grown = hero_layer_grow(slot->groups, (size_t)room * sizeof(hero_net_group_held));
+            }
+            if (grown == NULL) {
+                said = HERO_NET_GROUP_NO_ROOM;
+            } else {
+                slot->groups = grown;
+                slot->groups_room = (uint32_t)room;
+            }
+        }
+        if (said == HERO_NET_GROUP_ASK) {
+            slot->groups_promised += 1;
+        }
+    }
+    hero_net_leave();
+    return said;
+}
+
+/* The system's answer to a join or a leave of `key`, kept in the record of
+ * `slot`, which the call still holds busy: a join's promised place given
+ * back, or filled where the system took the join; a leave the system took
+ * drops the group. */
+static void hero_net_group_answered(hero_net_slot *slot, const hero_net_group_held *key, bool joining, bool taken) {
+    hero_net_enter();
+    int64_t at = hero_net_group_at(slot, key);
+
+    if (joining) {
+        slot->groups_promised -= 1;
+        if (taken && at < 0) {
+            slot->groups[slot->groups_held] = *key;
+            slot->groups_held += 1;
+        }
+    } else if (taken && at >= 0) {
+        slot->groups_held -= 1;
+        slot->groups[at] = slot->groups[slot->groups_held];
+    }
+    hero_net_leave();
+}
+
+/* The reason the record of groups refused a join or a leave for, before any
+ * system call: no memory for a join's place; else an index that names no
+ * interface now, with the system's number for that, since a group joined
+ * on an interface that went away stays in the record until it is left;
+ * else the record's own answer, which no system's number is part of. */
+static void hero_net_group_refused(hero_net_group_said said, int64_t interface_index) {
+    if (said == HERO_NET_GROUP_NO_ROOM) {
+        hero_net_fail_why(HERO_NET_WHY_NO_MEMORY, HERO_NET_GROUP_NO_MEMORY);
+        return;
+    }
+    int64_t absent = hero_net_no_interface(interface_index);
+
+    if (absent != 0) {
+        hero_net_fail_why(HERO_NET_WHY_OPTION_NO_INTERFACE, absent);
+    } else {
+        hero_net_fail_why(said == HERO_NET_GROUP_IN ? HERO_NET_WHY_GROUP_JOINED : HERO_NET_WHY_GROUP_UNJOINED, 0);
+    }
+}
+
 static int64_t hero_net_group(hero_net_socket *s, const char *group, int64_t interface_index, bool joining) {
     hero_net_fd fd = HERO_NET_NO_FD;
     int family = 0;
@@ -4505,6 +4795,14 @@ static int64_t hero_net_group(hero_net_socket *s, const char *group, int64_t int
     if (!hero_net_literal(group, family, 0, &where, &size, &code) || !hero_net_multicast(&where)) {
         (void)hero_net_done(slot);
         hero_net_fail(HERO_NET_ADDRESS, code);
+        return -1;
+    }
+    hero_net_group_held key = hero_net_group_key(family, &where, (uint32_t)interface_index);
+    hero_net_group_said said = hero_net_group_asked(slot, &key, joining);
+
+    if (said != HERO_NET_GROUP_ASK) {
+        (void)hero_net_done(slot);
+        hero_net_group_refused(said, interface_index);
         return -1;
     }
     int level = family == 6 ? IPPROTO_IPV6 : IPPROTO_IP;
@@ -4547,9 +4845,10 @@ static int64_t hero_net_group(hero_net_socket *s, const char *group, int64_t int
     }
 
     code = failed != 0 ? hero_net_os_code() : 0;
+    hero_net_group_answered(slot, &key, joining, failed == 0);
     (void)hero_net_done(slot);
     if (failed != 0) {
-        hero_net_failed_with(code);
+        hero_net_group_failed(code, interface_index, joining);
         return -1;
     }
     hero_net_clear();
@@ -5132,7 +5431,7 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
      * share at once: two echoes of one process at once are told apart where
      * the system keeps the identifier. */
     uint32_t id = ((uint32_t)getpid() * 31u + (uint32_t)fd) & 0xffffu;
-    hero_net_socket *handle = hero_net_keep_datagram(fd, family);
+    hero_net_socket *handle = hero_net_keep_datagram(fd, family, false);
 
     if (handle == NULL) {
         return -1;
@@ -5610,7 +5909,7 @@ hero_net_socket *hero_net_adopt(int64_t descriptor, int64_t *kind) {
     if (!hero_net_ready(fd) || !hero_net_blocking(fd, false)) {
         return NULL;
     }
-    hero_net_socket *handle = found == HERO_NET_ADOPTED_DATAGRAM ? hero_net_keep_datagram(fd, family) : hero_net_keep(fd);
+    hero_net_socket *handle = found == HERO_NET_ADOPTED_DATAGRAM ? hero_net_keep_datagram(fd, family, true) : hero_net_keep(fd);
 
     if (handle == NULL) {
         return NULL;

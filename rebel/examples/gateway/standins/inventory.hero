@@ -59,8 +59,20 @@ record Item
 # The items the demo's inventory holds.
 function items() -> [Item]
     return [
-        Item(sku: "A-100", warehouse: "north", movements: [Movement(change: 20, reason: "received"), Movement(change: -5, reason: "sold"), Movement(change: -3, reason: "sold")])
-        Item(sku: "B-200", warehouse: "south", movements: [Movement(change: 40, reason: "received"), Movement(change: -1, reason: "sold")])
+        Item(
+            sku: "A-100",
+            warehouse: "north",
+            movements: [
+                Movement(change: 20, reason: "received")
+                Movement(change: -5, reason: "sold")
+                Movement(change: -3, reason: "sold")
+            ]
+        )
+        Item(
+            sku: "B-200",
+            warehouse: "south",
+            movements: [Movement(change: 40, reason: "received"), Movement(change: -1, reason: "sold")]
+        )
     ]
 
 # The stock of `sku`, the sum of its movements.

@@ -1992,3 +1992,23 @@ plus room, never a round figure (CLAUDE.md, CL-069), and +512 would let about 19
 pass unseen; read as a total, 512 is already below the 528 a callback runs. An answer of the author's choosing 512
 after that is written beneath. The lane's control counts were still running at the decision, and Linux x86-64 and
 Windows x86-64 stay unmeasured, owed by task 3004.
+
+### The author's word on the cost, a fourth time, 2026-12-14, between 01:19 and 01:22
+
+Task 3004's own counting step (`.github/workflows/owed-runs.yml`, `task=3004`, merged on round 274 at `cb163069d`),
+run on this Mac on 2026-12-13 between 17:38 and 17:43 over `wcost.hero` at `d9833ce31` under Apple's lldb: **Darwin
+arm64 566.00** a callback in one run, against the 528.00 of the reading of 2026-12-11 above; over that reading's base
+of 209.00 on `991f06a12`, not counted again, **+357**, past the +320. Three rounds of the instrument on this Mac read
+the runtime from before defect 3259's repair at 528 and the round's at 566, the same numbers in each round. The 38 by
+function: `hero_rebind_ranges_seen` +26, `hero_rebind_live_range` +8 (new), `hero_rebind_range_life` +6 (new),
+`hero_cb_decide` +6, `hero_cb_c_range_in` −5, and three others −1 each. That is defect 3259's repair: the runtime
+learned whether a coroutine's stack is still alive, so it no longer takes dead memory for a live stack, robustness
+bought at rank 3 over rank 5 (CLAUDE.md § Precedence). A count over the ceiling goes to the author (the decision of
+2026-12-02): (a) raise Darwin's ceiling to +360, naming defect 3259 as its cause, and slim `hero_rebind_ranges_seen`
+as work apart; or (b) keep +320 and rewrite `hero_rebind_ranges_seen` before the tag. The coordinator recommended (a).
+The author's answer, in their words: *3004 a*. So **on Darwin arm64 a callback under route (b'') may take +360
+instructions at `-O2`**, by the author's decision, its cause defect 3259's repair; slimming `hero_rebind_ranges_seen`
+is task 3296, on M-promised-surface, never a condition of the tag. Linux x86-64 stays judged at +320 by task 3004's
+job after the push. Linux arm64 and Windows x86-64 have not been counted since defect 3259's repair, so whether the
+same repair carries them past +320 is unread, a question rather than a premise; a count past +320 on either goes to
+the author by the same decision.

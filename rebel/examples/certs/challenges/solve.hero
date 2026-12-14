@@ -162,7 +162,11 @@ function target_of(s: settings.Settings, store: vault.Store) -> rfc2136.Target?
     match bytes.parse_base64(strings.trim(secret))
         .err _ => return fail(code: INVALID, msg: f"the secret of the TSIG key {s.dns01.tsig_key} is not base 64")
         .ok raw => return ok(
-            rfc2136.Target(server: server, zone: s.dns01.zone, key: ok(tsig.Key(name: absolute(s.dns01.tsig_key), secret: raw)))
+            rfc2136.Target(
+                server: server,
+                zone: s.dns01.zone,
+                key: ok(tsig.Key(name: absolute(s.dns01.tsig_key), secret: raw))
+            )
         )
 
 # The key store's name of a TSIG key's secret.

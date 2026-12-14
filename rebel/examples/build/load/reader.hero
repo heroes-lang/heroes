@@ -307,7 +307,14 @@ function target_of(v: toml.Value, output: str, where: str, rules: {str: buildfil
         .err _ => {}
 
     return ok(
-        buildfile.Target(output: output, rule: rule, inputs: nodes_at(t, key: "inputs", where: where)?, implicit: nodes_at(t, key: "implicit", where: where)?, after: nodes_at(t, key: "after", where: where)?, vars: settings)
+        buildfile.Target(
+            output: output,
+            rule: rule,
+            inputs: nodes_at(t, key: "inputs", where: where)?,
+            implicit: nodes_at(t, key: "implicit", where: where)?,
+            after: nodes_at(t, key: "after", where: where)?,
+            vars: settings
+        )
     )
 
 # The nodes the list `key` of `t` names, none where it is absent.

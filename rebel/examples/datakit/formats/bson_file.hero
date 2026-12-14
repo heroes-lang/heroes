@@ -237,17 +237,26 @@ function items_to_bson(items: [model.Value]) -> [bson.Value]?
 
 test "write and read: a table's rows are documents one after another"
     a: model.Value = .object(
-        members: [model.Member(name: "id", value: .number(text: "1")), model.Member(name: "price", value: .number(text: "19.99"))]
+        members: [
+            model.Member(name: "id", value: .number(text: "1"))
+            model.Member(name: "price", value: .number(text: "19.99"))
+        ]
     )
     b: model.Value = .object(
-        members: [model.Member(name: "id", value: .number(text: "3000000000")), model.Member(name: "price", value: .null_value)]
+        members: [
+            model.Member(name: "id", value: .number(text: "3000000000"))
+            model.Member(name: "price", value: .null_value)
+        ]
     )
     back = read(write(.list(items: [a, b]), name: "t").must()).must()
     assert model.json_text(back) == "[{\"id\":1,\"price\":19.99},{\"id\":3000000000,\"price\":null}]"
 
 test "write and read: dates, a date alone, a scalar under its name"
     v: model.Value = .object(
-        members: [model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00.125+01:00")), model.Member(name: "day", value: .moment(text: "2026-03-01"))]
+        members: [
+            model.Member(name: "at", value: .moment(text: "2026-03-01T09:30:00.125+01:00"))
+            model.Member(name: "day", value: .moment(text: "2026-03-01"))
+        ]
     )
     assert model.json_text(read(write(v, name: "t").must()).must()) == "{\"at\":\"2026-03-01T08:30:00.125Z\",\"day\":\"2026-03-01\"}"
     assert model.json_text(read(write(.number(text: "7"), name: "n").must()).must()) == "{\"n\":7}"

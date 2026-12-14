@@ -52,14 +52,29 @@ function view_of(doc: documents.Document, company: parties.Company, catalog: i18
 
     for l in doc.lines
         lines @ lines.push(
-            .object(members: {"description": text(l.description), "quantity": text(written.quantity(locale, d: l.quantity)?), "unit": text(l.unit), "unit_price": text(written.money(locale, d: l.unit_price, currency: doc.currency)?), "rate": text(written.rate(locale, percent: l.rate)?), "net": text(written.money(locale, d: l.net, currency: doc.currency)?)})
+            .object(
+                members: {
+                    "description": text(l.description)
+                    "quantity": text(written.quantity(locale, d: l.quantity)?)
+                    "unit": text(l.unit)
+                    "unit_price": text(written.money(locale, d: l.unit_price, currency: doc.currency)?)
+                    "rate": text(written.rate(locale, percent: l.rate)?)
+                    "net": text(written.money(locale, d: l.net, currency: doc.currency)?)
+                }
+            )
         )
 
     taxes: [json.Value] @= []
 
     for t in doc.taxes
         taxes @ taxes.push(
-            .object(members: {"rate": text(written.rate(locale, percent: t.rate)?), "net": text(written.money(locale, d: t.net, currency: doc.currency)?), "tax": text(written.money(locale, d: t.tax, currency: doc.currency)?)})
+            .object(
+                members: {
+                    "rate": text(written.rate(locale, percent: t.rate)?)
+                    "net": text(written.money(locale, d: t.net, currency: doc.currency)?)
+                    "tax": text(written.money(locale, d: t.tax, currency: doc.currency)?)
+                }
+            )
         )
 
     is_invoice = doc.kind == .invoice
@@ -104,7 +119,43 @@ function view_of(doc: documents.Document, company: parties.Company, catalog: i18
     else
         ""
     return ok(
-        .object(members: {"kind": text(documents.kind_name(doc.kind)), "title": text(labels[title_key].default(title_key)), "number": text(doc.number), "date": text(written.day(locale, t: doc.issued)), "due": text(due), "is_invoice": .boolean(v: is_invoice), "refers_to": text(doc.refers_to), "exchange": text(exchange), "company": .object(members: {"name": text(company.name), "block": text(company_lines.join("\n")), "footer": text(f"{company.name} · {vat_label} {company.vat_id} · {company.email}")}), "customer": .object(members: {"name": text(doc.customer.name), "block": text(customer_lines.join("\n"))}), "labels": .object(members: label_members), "lines": .list(items: lines), "taxes": .list(items: taxes), "net": text(written.money(locale, d: doc.net, currency: doc.currency)?), "tax": text(written.money(locale, d: doc.tax, currency: doc.currency)?), "gross": text(gross), "note": text(note), "has_logo": .boolean(v: has_logo), "payment": .object(members: {"block": text(payment_lines.join("\n")), "reference": text(doc.reference), "qr": .boolean(v: has_code)})})
+        .object(
+            members: {
+                "kind": text(documents.kind_name(doc.kind))
+                "title": text(labels[title_key].default(title_key))
+                "number": text(doc.number)
+                "date": text(written.day(locale, t: doc.issued))
+                "due": text(due)
+                "is_invoice": .boolean(v: is_invoice)
+                "refers_to": text(doc.refers_to)
+                "exchange": text(exchange)
+                "company": .object(
+                    members: {
+                        "name": text(company.name)
+                        "block": text(company_lines.join("\n"))
+                        "footer": text(f"{company.name} · {vat_label} {company.vat_id} · {company.email}")
+                    }
+                )
+                "customer": .object(
+                    members: {"name": text(doc.customer.name), "block": text(customer_lines.join("\n"))}
+                )
+                "labels": .object(members: label_members)
+                "lines": .list(items: lines)
+                "taxes": .list(items: taxes)
+                "net": text(written.money(locale, d: doc.net, currency: doc.currency)?)
+                "tax": text(written.money(locale, d: doc.tax, currency: doc.currency)?)
+                "gross": text(gross)
+                "note": text(note)
+                "has_logo": .boolean(v: has_logo)
+                "payment": .object(
+                    members: {
+                        "block": text(payment_lines.join("\n"))
+                        "reference": text(doc.reference)
+                        "qr": .boolean(v: has_code)
+                    }
+                )
+            }
+        )
     )
 
 # `s` as a text of the view, escaped as a layout's field reads it.

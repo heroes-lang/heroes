@@ -316,7 +316,7 @@ function pid() -> i64
 # A number no earlier call in this process has answered: what makes the
 # same private file, asked for twice by one process, two names (defect
 # 134). It is the runtime's because the language has no mutable global
-# (spec § 2), and `_Atomic` there because two threads must not share one.
+# (spec § 4), and `_Atomic` there because two threads must not share one.
 function serial() -> i64
     return hero_run_serial()
 

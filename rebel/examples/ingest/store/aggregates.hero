@@ -75,7 +75,16 @@ function of_batch(b: batch.Batch) -> [Aggregate]?
 
         cuts = stats.quantiles_inclusive(values, parts: 100)?
         out @ out.push(
-            Aggregate(window_start: start, topic: b.topic, event_type: kind, events: values.len(), value_sum: total, p50: cuts[49], p95: cuts[94], p99: cuts[98])
+            Aggregate(
+                window_start: start,
+                topic: b.topic,
+                event_type: kind,
+                events: values.len(),
+                value_sum: total,
+                p50: cuts[49],
+                p95: cuts[94],
+                p99: cuts[98]
+            )
         )
 
     return ok(out)
@@ -108,7 +117,16 @@ function all_rows(@db: postgres.Db) -> [Aggregate]?
 
     for r in rows.rows
         out @ out.push(
-            Aggregate(window_start: sql.instant_at(r, 0)?, topic: sql.text_at(r, 1)?, event_type: sql.text_at(r, 2)?, events: sql.integer_at(r, 3)?, value_sum: sql.float_at(r, 4)?, p50: sql.float_at(r, 5)?, p95: sql.float_at(r, 6)?, p99: sql.float_at(r, 7)?)
+            Aggregate(
+                window_start: sql.instant_at(r, 0)?,
+                topic: sql.text_at(r, 1)?,
+                event_type: sql.text_at(r, 2)?,
+                events: sql.integer_at(r, 3)?,
+                value_sum: sql.float_at(r, 4)?,
+                p50: sql.float_at(r, 5)?,
+                p95: sql.float_at(r, 6)?,
+                p99: sql.float_at(r, 7)?
+            )
         )
 
     return ok(out)

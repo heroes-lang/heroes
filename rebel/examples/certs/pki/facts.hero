@@ -37,7 +37,14 @@ record Facts
 # holds (1677 to 2262).
 function facts_of(cert: x509.Certificate) -> Facts?
     return ok(
-        Facts(subject: x509.text_of(cert.subject, oid: x509.COMMON_NAME).default(""), issuer: x509.text_of(cert.issuer, oid: x509.COMMON_NAME).default(""), names: names_of(cert), serial: serial_of(cert), not_before: time.from_date_time(cert.not_before)?, not_after: time.from_date_time(cert.not_after)?)
+        Facts(
+            subject: x509.text_of(cert.subject, oid: x509.COMMON_NAME).default(""),
+            issuer: x509.text_of(cert.issuer, oid: x509.COMMON_NAME).default(""),
+            names: names_of(cert),
+            serial: serial_of(cert),
+            not_before: time.from_date_time(cert.not_before)?,
+            not_after: time.from_date_time(cert.not_after)?
+        )
     )
 
 # The names and addresses `cert`'s subjectAltName holds, as text, in its

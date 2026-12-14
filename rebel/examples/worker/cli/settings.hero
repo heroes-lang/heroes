@@ -84,7 +84,24 @@ function settings_json(s: Settings) -> json.Value
         queues @ queues.push(.text(v: q))
 
     return .object(
-        members: {Settings::redis_url: .text(v: s.redis_url), Settings::queues: .list(items: queues), Settings::workers: .number(v: to_f64(s.workers)), Settings::lease: milliseconds_of(s.lease), Settings::poll: milliseconds_of(s.poll), Settings::first_wait: milliseconds_of(s.first_wait), Settings::longest_wait: milliseconds_of(s.longest_wait), Settings::spread: .number(v: s.spread), Settings::seed: .number(v: to_f64(s.seed)), Settings::otlp: .text(v: s.otlp), Settings::service: .text(v: s.service), Settings::log_dir: .text(v: s.log_dir), Settings::log_max_bytes: .number(v: to_f64(s.log_max_bytes)), Settings::log_keep: .number(v: to_f64(s.log_keep)), Settings::metrics_listen: .text(v: s.metrics_listen), Settings::instance: .text(v: s.instance)}
+        members: {
+            Settings::redis_url: .text(v: s.redis_url)
+            Settings::queues: .list(items: queues)
+            Settings::workers: .number(v: to_f64(s.workers))
+            Settings::lease: milliseconds_of(s.lease)
+            Settings::poll: milliseconds_of(s.poll)
+            Settings::first_wait: milliseconds_of(s.first_wait)
+            Settings::longest_wait: milliseconds_of(s.longest_wait)
+            Settings::spread: .number(v: s.spread)
+            Settings::seed: .number(v: to_f64(s.seed))
+            Settings::otlp: .text(v: s.otlp)
+            Settings::service: .text(v: s.service)
+            Settings::log_dir: .text(v: s.log_dir)
+            Settings::log_max_bytes: .number(v: to_f64(s.log_max_bytes))
+            Settings::log_keep: .number(v: to_f64(s.log_keep))
+            Settings::metrics_listen: .text(v: s.metrics_listen)
+            Settings::instance: .text(v: s.instance)
+        }
     )
 
 # The member `name` of `v` as text. Fails `invalid` naming the member.
@@ -129,7 +146,24 @@ function settings_of(v: json.Value) -> Settings?
         queues @ queues.push(json.text_of(q)?)
 
     return ok(
-        Settings(redis_url: text_at(v, name: Settings::redis_url)?, queues: queues, workers: int_at(v, name: Settings::workers)?, lease: duration_at(v, name: Settings::lease)?, poll: duration_at(v, name: Settings::poll)?, first_wait: duration_at(v, name: Settings::first_wait)?, longest_wait: duration_at(v, name: Settings::longest_wait)?, spread: json.number_of(json.member(v, key: Settings::spread)?)?, seed: int_at(v, name: Settings::seed)?, otlp: text_at(v, name: Settings::otlp)?, service: text_at(v, name: Settings::service)?, log_dir: text_at(v, name: Settings::log_dir)?, log_max_bytes: int_at(v, name: Settings::log_max_bytes)?, log_keep: int_at(v, name: Settings::log_keep)?, metrics_listen: text_at(v, name: Settings::metrics_listen)?, instance: text_at(v, name: Settings::instance)?)
+        Settings(
+            redis_url: text_at(v, name: Settings::redis_url)?,
+            queues: queues,
+            workers: int_at(v, name: Settings::workers)?,
+            lease: duration_at(v, name: Settings::lease)?,
+            poll: duration_at(v, name: Settings::poll)?,
+            first_wait: duration_at(v, name: Settings::first_wait)?,
+            longest_wait: duration_at(v, name: Settings::longest_wait)?,
+            spread: json.number_of(json.member(v, key: Settings::spread)?)?,
+            seed: int_at(v, name: Settings::seed)?,
+            otlp: text_at(v, name: Settings::otlp)?,
+            service: text_at(v, name: Settings::service)?,
+            log_dir: text_at(v, name: Settings::log_dir)?,
+            log_max_bytes: int_at(v, name: Settings::log_max_bytes)?,
+            log_keep: int_at(v, name: Settings::log_keep)?,
+            metrics_listen: text_at(v, name: Settings::metrics_listen)?,
+            instance: text_at(v, name: Settings::instance)?
+        )
     )
 
 test "settings_of: the settings read back as settings_json wrote them"

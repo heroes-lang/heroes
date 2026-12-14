@@ -32,7 +32,18 @@ use standins/told
 # - `client_id`: the number it gives this connection.
 function info_line(port: i64, client_id: i64) -> str
     v: json.Value = .object(
-        members: {"server_id": objects.text("NCHATSTANDIN"), "server_name": objects.text("chat-standin"), "version": objects.text("2.10.0"), "proto": objects.number(1), "host": objects.text("127.0.0.1"), "port": objects.number(port), "headers": .boolean(v: true), "max_payload": objects.number(nats_routes.MOST_PAYLOAD), "client_id": objects.number(client_id), "client_ip": objects.text("127.0.0.1")}
+        members: {
+            "server_id": objects.text("NCHATSTANDIN")
+            "server_name": objects.text("chat-standin")
+            "version": objects.text("2.10.0")
+            "proto": objects.number(1)
+            "host": objects.text("127.0.0.1")
+            "port": objects.number(port)
+            "headers": .boolean(v: true)
+            "max_payload": objects.number(nats_routes.MOST_PAYLOAD)
+            "client_id": objects.number(client_id)
+            "client_ip": objects.text("127.0.0.1")
+        }
     )
     return f"INFO {json.format(v).must()}\r\n"
 
@@ -293,7 +304,17 @@ function accept(@s: nats_routes.Server, set: poll.Set, l: net.Listener lent)
 
     peers @= s.peers
     peers @ peers.push(
-        nats_routes.Peer(key: key, stream: conn.stream, held: [], connected: false, echo: true, verbose: false, headers: false, subs: [], open: true)
+        nats_routes.Peer(
+            key: key,
+            stream: conn.stream,
+            held: [],
+            connected: false,
+            echo: true,
+            verbose: false,
+            headers: false,
+            subs: [],
+            open: true
+        )
     )
     s.peers @ peers
 

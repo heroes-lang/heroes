@@ -295,7 +295,10 @@ function integer_of(t: lexer.Token, sign: str) -> i64?
         .ok n => return ok(n)
         .err _ => return fail(
             code: sql.DOES_NOT_FIT,
-            msg: sql.failure_message(database_code: "22003", message: f"at {lexer.place_of(t)}: the integer {sign}{t.text} does not fit in 64 bits")
+            msg: sql.failure_message(
+                database_code: "22003",
+                message: f"at {lexer.place_of(t)}: the integer {sign}{t.text} does not fit in 64 bits"
+            )
         )
 
 function decimal_of(t: lexer.Token) -> f64?
@@ -331,7 +334,10 @@ function enter(c: cursor.Cursor lent, depth: i64) -> i64?
 function too_deep<T>(t: lexer.Token) -> T?
     return fail(
         code: sql.LIMIT,
-        msg: sql.failure_message(database_code: "54001", message: f"at {lexer.place_of(t)}: the expression nests deeper than {MAX_DEPTH} levels")
+        msg: sql.failure_message(
+            database_code: "54001",
+            message: f"at {lexer.place_of(t)}: the expression nests deeper than {MAX_DEPTH} levels"
+        )
     )
 
 # How deep `e` nests, counted with a stack of its own rather than the

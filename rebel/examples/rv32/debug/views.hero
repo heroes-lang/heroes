@@ -130,7 +130,12 @@ test "listing_of: a symbol's line above its instruction"
     m @= machine.new_machine(ram_size: 16, input: [])
     bus.place(@m.bus, at: bus.RAM_BASE, data: [0x13, 0, 0, 0, 0x67, 0x80, 0, 0]).must()
     names = disasm.names_of(
-        format.Program(base: bus.RAM_BASE, entry: bus.RAM_BASE, image: [], symbols: [format.Symbol(name: "f", address: bus.RAM_BASE + 4)])
+        format.Program(
+            base: bus.RAM_BASE,
+            entry: bus.RAM_BASE,
+            image: [],
+            symbols: [format.Symbol(name: "f", address: bus.RAM_BASE + 4)]
+        )
     )
     lines = listing_of(m, at: bus.RAM_BASE, count: 2, names: names).must()
     assert lines == ["80000000:  00000013  nop", "80000004 <f>:", "80000004:  00008067  ret"]

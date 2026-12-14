@@ -71,7 +71,24 @@ function rows_of_mat4(m: linear.Mat4) -> matrix.Matrix
     return matrix.of_floats(
         rows: 4,
         cols: 4,
-        xs: [m.x_axis.x, m.y_axis.x, m.z_axis.x, m.w_axis.x, m.x_axis.y, m.y_axis.y, m.z_axis.y, m.w_axis.y, m.x_axis.z, m.y_axis.z, m.z_axis.z, m.w_axis.z, m.x_axis.w, m.y_axis.w, m.z_axis.w, m.w_axis.w]
+        xs: [
+            m.x_axis.x
+            m.y_axis.x
+            m.z_axis.x
+            m.w_axis.x
+            m.x_axis.y
+            m.y_axis.y
+            m.z_axis.y
+            m.w_axis.y
+            m.x_axis.z
+            m.y_axis.z
+            m.z_axis.z
+            m.w_axis.z
+            m.x_axis.w
+            m.y_axis.w
+            m.z_axis.w
+            m.w_axis.w
+        ]
     )
 
 # The determinant of `m` by `math/linear`'s closed form.

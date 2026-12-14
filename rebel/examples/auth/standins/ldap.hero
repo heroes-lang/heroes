@@ -67,7 +67,9 @@ function converse(@done: Served, conn: net.Conn)
             0 => bind(@done, @bound, m: m)
             3 => search(@done, bound: bound, m: m)
             _ => [
-                ldap_wire.envelope(m.id, op: ldap_wire.result(number: 1, code: 2, message: "the stand-in answers bind and search alone")).default([])
+                ldap_wire.envelope(m.id, op: ldap_wire.result(number: 1, code: 2, message: "the stand-in answers bind and search alone")).default(
+                    []
+                )
             ]
 
         if !write_all(reader.stream, messages: answered)
@@ -111,7 +113,9 @@ function bind(@done: Served, @bound: str, m: ldap_wire.Message) -> [[u8]]
         .err e => e.msg
 
     return [
-        ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.BIND_RESPONSE, code: code, message: message)).default([])
+        ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.BIND_RESPONSE, code: code, message: message)).default(
+            []
+        )
     ]
 
 # The DN a bind proves, its password the entry's.
@@ -150,7 +154,9 @@ function check_bind(m: ldap_wire.Message) -> str?
 function search(@done: Served, bound: str, m: ldap_wire.Message) -> [[u8]]
     if bound == ""
         return [
-            ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.SEARCH_DONE, code: 50, message: "bind first")).default([])
+            ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.SEARCH_DONE, code: 50, message: "bind first")).default(
+                []
+            )
         ]
 
     done.searches @ done.searches + 1
@@ -165,11 +171,15 @@ function search(@done: Served, bound: str, m: ldap_wire.Message) -> [[u8]]
                 )
 
             out @ out.push(
-                ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.SEARCH_DONE, code: 0, message: "")).default([])
+                ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.SEARCH_DONE, code: 0, message: "")).default(
+                    []
+                )
             )
             return out
         .err e => return [
-            ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.SEARCH_DONE, code: 2, message: e.msg)).default([])
+            ldap_wire.envelope(m.id, op: ldap_wire.result(number: ldap_wire.SEARCH_DONE, code: 2, message: e.msg)).default(
+                []
+            )
         ]
 
 # The entries a search found, each cut to the attributes asked.

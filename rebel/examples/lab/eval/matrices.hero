@@ -236,7 +236,9 @@ function eigenvectors(v: value.Value) -> value.Value?
 # Fails `invalid` where either is not.
 function cross(u: value.Value, v: value.Value) -> value.Value?
     return ok(
-        value.of_floats(small.cross(u: value.floats_of(u, what: "cross's first vector")?, v: value.floats_of(v, what: "cross's second vector")?)?)
+        value.of_floats(
+            small.cross(u: value.floats_of(u, what: "cross's first vector")?, v: value.floats_of(v, what: "cross's second vector")?)?
+        )
     )
 
 # The rotation of the plane by `angle` radians.

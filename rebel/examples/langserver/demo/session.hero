@@ -222,7 +222,10 @@ function change(@p: peer.Peer, @doc: Copy, changes: [edits.Change]) -> ()?
             .err _ => sent @ sent.push(wire.object({"text": wire.text(c.text)}))
 
     params = wire.object(
-        {"textDocument": wire.object({"uri": wire.text(doc.uri), "version": wire.number(doc.version)}), "contentChanges": wire.array(sent)}
+        {
+            "textDocument": wire.object({"uri": wire.text(doc.uri), "version": wire.number(doc.version)})
+            "contentChanges": wire.array(sent)
+        }
     )
     return peer.notify(@p, method: "textDocument/didChange", params: params, shown: "", answers: 1)
 
@@ -287,7 +290,11 @@ function questions(@p: peer.Peer, doc: Copy) -> ()?
     )
     where = place(doc, needle: "p.x >=", into: 2)?
     params = wire.object(
-        {"textDocument": wire.object({"uri": wire.text(doc.uri)}), "position": wire.position_json(where), "context": wire.object({"includeDeclaration": wire.boolean(true)})}
+        {
+            "textDocument": wire.object({"uri": wire.text(doc.uri)})
+            "position": wire.position_json(where)
+            "context": wire.object({"includeDeclaration": wire.boolean(true)})
+        }
     )
     _ = peer.request(@p, method: "textDocument/references", params: params)?
     return ok()

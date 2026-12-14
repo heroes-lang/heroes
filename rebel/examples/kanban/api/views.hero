@@ -72,7 +72,13 @@ function board_json(@s: store.Store, board: str) -> json.Value?
 
         for card in cards.in_column(@s, column: c.id)?
             in_it @ in_it.push(
-                object([pair("id", text(card.id)), pair("title", text(card.title)), pair("html", text(notes.html_of(card.body)))])
+                object(
+                    [
+                        pair("id", text(card.id))
+                        pair("title", text(card.title))
+                        pair("html", text(notes.html_of(card.body)))
+                    ]
+                )
             )
 
         columns @ columns.push(
@@ -80,19 +86,41 @@ function board_json(@s: store.Store, board: str) -> json.Value?
         )
 
     return ok(
-        object([pair("id", text(b.id)), pair("title", text(b.title)), pair("updated", text(b.updated)), pair("columns", .list(items: columns)), pair("undo", text_or_null(history.undo_label(@s)?)), pair("redo", text_or_null(history.redo_label(@s)?))])
+        object(
+            [
+                pair("id", text(b.id))
+                pair("title", text(b.title))
+                pair("updated", text(b.updated))
+                pair("columns", .list(items: columns))
+                pair("undo", text_or_null(history.undo_label(@s)?))
+                pair("redo", text_or_null(history.redo_label(@s)?))
+            ]
+        )
     )
 
 # Card `c` whole, for the editor.
 function card_json(c: model.Card) -> json.Value
     return object(
-        [pair("id", text(c.id)), pair("column", text(c.column)), pair("title", text(c.title)), pair("body", text(c.body)), pair("html", text(notes.html_of(c.body))), pair("created", text(c.created)), pair("updated", text(c.updated))]
+        [
+            pair("id", text(c.id))
+            pair("column", text(c.column))
+            pair("title", text(c.title))
+            pair("body", text(c.body))
+            pair("html", text(notes.html_of(c.body)))
+            pair("created", text(c.created))
+            pair("updated", text(c.updated))
+        ]
     )
 
 # Column `c`.
 function column_json(c: model.Column) -> json.Value
     return object(
-        [pair("id", text(c.id)), pair("board", text(c.board)), pair("title", text(c.title)), pair("position", count_json(c.position))]
+        [
+            pair("id", text(c.id))
+            pair("board", text(c.board))
+            pair("title", text(c.title))
+            pair("position", count_json(c.position))
+        ]
     )
 
 # The cards a search found, the best first.

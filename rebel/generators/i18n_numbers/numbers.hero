@@ -130,7 +130,13 @@ function system_of(numbers: json.Value, name: str) -> System?
         text_or_empty(numbers, key: "minimumGroupingDigits")?
     ]
     return ok(
-        System(name: name, symbols: symbol_texts.join(FIELD), patterns: patterns.join(FIELD), short: compact(decimal, width: "short")?, long: compact(decimal, width: "long")?)
+        System(
+            name: name,
+            symbols: symbol_texts.join(FIELD),
+            patterns: patterns.join(FIELD),
+            short: compact(decimal, width: "short")?,
+            long: compact(decimal, width: "long")?
+        )
     )
 
 # The symbol and the narrow symbol of each currency of `currencies`, a
@@ -196,7 +202,13 @@ function read_locale(release: cldrkit.Release lent, tag: str, root: {str: str} l
 
     currencies = currency_symbols(cldrkit.member_at(release, name: f"cldr-numbers-full/main/{tag}/currencies.json", path: ["main", tag, "numbers", "currencies"])?)?
     return ok(
-        Locale(tag: tag, default: json.text_of(json.member(numbers, key: "defaultNumberingSystem")?)?, native: json.text_of(cldrkit.at_keys(numbers, path: ["otherNumberingSystems", "native"])?)?, systems: systems, currencies: currency_block(mine: currencies, root: root, is_root: tag == "und"))
+        Locale(
+            tag: tag,
+            default: json.text_of(json.member(numbers, key: "defaultNumberingSystem")?)?,
+            native: json.text_of(cldrkit.at_keys(numbers, path: ["otherNumberingSystems", "native"])?)?,
+            systems: systems,
+            currencies: currency_block(mine: currencies, root: root, is_root: tag == "und")
+        )
     )
 
 ## Tests

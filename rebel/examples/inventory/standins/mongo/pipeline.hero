@@ -197,7 +197,13 @@ function sorted(docs: [bson.Document], spec: bson.Document) -> [bson.Document]?
 
     for i in range(from: 0, to: docs.len())
         keyed @ keyed.push(
-            bson.Document(fields: [bson.Field(name: "spec", value: .document(doc: spec)), bson.Field(name: "doc", value: .document(doc: docs[i])), bson.Field(name: "at", value: .int64(v: i))])
+            bson.Document(
+                fields: [
+                    bson.Field(name: "spec", value: .document(doc: spec))
+                    bson.Field(name: "doc", value: .document(doc: docs[i]))
+                    bson.Field(name: "at", value: .int64(v: i))
+                ]
+            )
         )
 
     ordered = lists.sort_by(keyed, less: before)
@@ -237,7 +243,9 @@ test "run: $group by kind with sums, then $sort by _id"
         bson.parse_json("{\"kind\": \"sale\", \"quantity\": {\"$numberLong\": \"4\"}}").must()
     ]
     stages = [
-        bson.parse_json("{\"$group\": {\"_id\": \"$kind\", \"count\": {\"$sum\": 1}, \"units\": {\"$sum\": \"$quantity\"}}}").must()
+        bson.parse_json(
+            "{\"$group\": {\"_id\": \"$kind\", \"count\": {\"$sum\": 1}, \"units\": {\"$sum\": \"$quantity\"}}}"
+        ).must()
         bson.parse_json("{\"$sort\": {\"_id\": 1}}").must()
     ]
     out = run(docs: docs, pipeline: stages).must()

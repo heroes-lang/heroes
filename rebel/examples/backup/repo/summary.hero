@@ -182,7 +182,12 @@ function decode(m: master.Master lent, stored: [u8]) -> Summary?
         covers @ covers.push(json.text_of(item).default(""))
 
     return ok(
-        Summary(set: bits.with_size(bits.from_bytes(held), size), count: number_of(v, name: "count")?, capacity: number_of(v, name: "capacity")?, covers: covers)
+        Summary(
+            set: bits.with_size(bits.from_bytes(held), size),
+            count: number_of(v, name: "count")?,
+            capacity: number_of(v, name: "capacity")?,
+            covers: covers
+        )
     )
 
 # The integer member `name` of `v`.

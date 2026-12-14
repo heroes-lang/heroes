@@ -143,7 +143,13 @@ function merge_catalog(template: i18n.Catalog, old: i18n.Catalog, locale: i18n.L
                     revived @ revived + 1
                 kept @ kept + 1
                 merged @ merged.push(
-                    updated(t: t, o: o, translations: carried.translations, fuzzy: carried.fuzzy || messages.is_fuzzy(o), previous: o.previous)
+                    updated(
+                        t: t,
+                        o: o,
+                        translations: carried.translations,
+                        fuzzy: carried.fuzzy || messages.is_fuzzy(o),
+                        previous: o.previous
+                    )
                 )
             .err _ =>
                 match closest(t, candidates: candidates)
@@ -161,7 +167,13 @@ function merge_catalog(template: i18n.Catalog, old: i18n.Catalog, locale: i18n.L
                             Guess(message: messages.label_of(t), from: messages.label_of(c), percent: percent)
                         )
                         merged @ merged.push(
-                            updated(t: t, o: c, translations: carried.translations, fuzzy: true, previous: previous_lines(c))
+                            updated(
+                                t: t,
+                                o: c,
+                                translations: carried.translations,
+                                fuzzy: true,
+                                previous: previous_lines(c)
+                            )
                         )
                     .err _ =>
                         added @ added.push(messages.label_of(t))

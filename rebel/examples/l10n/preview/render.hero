@@ -153,7 +153,13 @@ function replacements(source: str, p: Patterns) -> [Replacement]
 
         match templates.from_call(name, texts: texts)
             .ok parts => found @ found.push(
-                Replacement(start: m.start, end: m.end, context: parts.context, id: parts.id, plural_id: parts.plural_id)
+                Replacement(
+                    start: m.start,
+                    end: m.end,
+                    context: parts.context,
+                    id: parts.id,
+                    plural_id: parts.plural_id
+                )
             )
             .err _    => _ = 0
 

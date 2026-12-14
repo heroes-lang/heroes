@@ -46,12 +46,22 @@ function check_catalog(catalog: i18n.Catalog, locale: i18n.Locale, p: Patterns) 
     match messages.field_value(messages.header_fields(catalog), name: "Plural-Forms")
         .err _ =>
             found @ found.push(
-                findings.error(locale: tag, message: "", check: "plural-forms", detail: "the header names no Plural-Forms, so gettext takes English's two forms; `merge` writes CLDR's")
+                findings.error(
+                    locale: tag,
+                    message: "",
+                    check: "plural-forms",
+                    detail: "the header names no Plural-Forms, so gettext takes English's two forms; `merge` writes CLDR's"
+                )
             )
         .ok header =>
             match gettext_forms.disagreement(header: header, locale: locale)
                 .ok why => found @ found.push(
-                    findings.error(locale: tag, message: "", check: "plural-forms", detail: f"{why}; `merge` writes CLDR's and moves the forms")
+                    findings.error(
+                        locale: tag,
+                        message: "",
+                        check: "plural-forms",
+                        detail: f"{why}; `merge` writes CLDR's and moves the forms"
+                    )
                 )
                 .err _  => _ = 0
 
@@ -85,13 +95,23 @@ function message_findings(m: i18n.Message, tag: str, forms: gettext_forms.Forms,
 
     if messages.is_fuzzy(m)
         found @ found.push(
-            findings.warning(locale: tag, message: label, check: "fuzzy", detail: "marked fuzzy, a guess gettext does not show until a translator confirms it")
+            findings.warning(
+                locale: tag,
+                message: label,
+                check: "fuzzy",
+                detail: "marked fuzzy, a guess gettext does not show until a translator confirms it"
+            )
         )
 
     if messages.is_plural(m)
         if m.translations.len() != forms.categories.len()
             found @ found.push(
-                findings.error(locale: tag, message: label, check: "plural-forms", detail: f"{m.translations.len()} forms where {tag} has {forms.categories.len()}: {gettext_forms.category_names(forms).join(", ")}")
+                findings.error(
+                    locale: tag,
+                    message: label,
+                    check: "plural-forms",
+                    detail: f"{m.translations.len()} forms where {tag} has {forms.categories.len()}: {gettext_forms.category_names(forms).join(", ")}"
+                )
             )
         else
             empty: [str] @= []
@@ -116,12 +136,22 @@ function message_findings(m: i18n.Message, tag: str, forms: gettext_forms.Forms,
 
             for name in placeholders.missing_names(required, text: text, p: p.placeholders)
                 found @ found.push(
-                    findings.error(locale: tag, message: label, check: "placeholders", detail: f"{which}{{{name}}} is missing, so the program's value is never shown")
+                    findings.error(
+                        locale: tag,
+                        message: label,
+                        check: "placeholders",
+                        detail: f"{which}{{{name}}} is missing, so the program's value is never shown"
+                    )
                 )
 
             for name in placeholders.unknown_names(allowed, text: text, p: p.placeholders)
                 found @ found.push(
-                    findings.error(locale: tag, message: label, check: "placeholders", detail: f"{which}{{{name}}} is no placeholder of the source, so it is shown as written")
+                    findings.error(
+                        locale: tag,
+                        message: label,
+                        check: "placeholders",
+                        detail: f"{which}{{{name}}} is no placeholder of the source, so it is shown as written"
+                    )
                 )
 
             printf = placeholders.printf_difference(source: source, text: text, p: p.placeholders)

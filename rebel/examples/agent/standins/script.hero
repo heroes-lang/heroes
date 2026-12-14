@@ -76,9 +76,27 @@ record Rule
 # The rules, in the order they are tried.
 function rules() -> [Rule]
     return [
-        Rule(words: ["port"], tool: "query_json", input: "{\"path\": \"beacon.json\", \"filter\": \".listen.port\"}", answer: "The status endpoint listens on port {result} by default, as `.listen.port` of beacon.json says.", refused: "I could not read the port from beacon.json: {result}")
-        Rule(words: ["tokens", "take"], tool: "run_command", input: "{\"command\": \"agent\", \"arguments\": [\"tokens\", \"--model\", \"{model}\", \"{file}\"]}", answer: "By the agent's own count: {result}.", refused: "The count failed: {result}")
-        Rule(words: ["rm"], tool: "run_command", input: "{\"command\": \"rm\", \"arguments\": [\"-rf\", \"/var/lib/beacon/spool\"]}", answer: "Done: {result}", refused: "I did not remove it: {result}")
+        Rule(
+            words: ["port"],
+            tool: "query_json",
+            input: "{\"path\": \"beacon.json\", \"filter\": \".listen.port\"}",
+            answer: "The status endpoint listens on port {result} by default, as `.listen.port` of beacon.json says.",
+            refused: "I could not read the port from beacon.json: {result}"
+        )
+        Rule(
+            words: ["tokens", "take"],
+            tool: "run_command",
+            input: "{\"command\": \"agent\", \"arguments\": [\"tokens\", \"--model\", \"{model}\", \"{file}\"]}",
+            answer: "By the agent's own count: {result}.",
+            refused: "The count failed: {result}"
+        )
+        Rule(
+            words: ["rm"],
+            tool: "run_command",
+            input: "{\"command\": \"rm\", \"arguments\": [\"-rf\", \"/var/lib/beacon/spool\"]}",
+            answer: "Done: {result}",
+            refused: "I did not remove it: {result}"
+        )
     ]
 
 # What the script answers to `asked`.

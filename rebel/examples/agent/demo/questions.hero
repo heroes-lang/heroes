@@ -74,13 +74,26 @@ function gpt_client(port: i64) -> openai.Client
 # Claude as a provider, through the stand-in on `port`.
 function claude_provider(port: i64) -> router.Provider
     return .anthropic(
-        settings: claude.Settings(client: claude_client(port, key: ANTHROPIC_KEY), model: "claude-opus-5-5", max_tokens: 1024, max_rounds: 4, budget: 4000)
+        settings: claude.Settings(
+            client: claude_client(port, key: ANTHROPIC_KEY),
+            model: "claude-opus-5-5",
+            max_tokens: 1024,
+            max_rounds: 4,
+            budget: 4000
+        )
     )
 
 # GPT as a provider, through the stand-in on `port`, asking `model`.
 function gpt_provider(port: i64, model: str, counter: encodings.Counter) -> router.Provider
     return .openai(
-        settings: gpt.Settings(client: gpt_client(port), model: model, max_tokens: 1024, max_rounds: 4, budget: 4000, counter: counter)
+        settings: gpt.Settings(
+            client: gpt_client(port),
+            model: model,
+            max_tokens: 1024,
+            max_rounds: 4,
+            budget: 4000,
+            counter: counter
+        )
     )
 
 # Asks each of `questions` through `r`, the tools of `exec` offered, and

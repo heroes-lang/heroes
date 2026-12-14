@@ -52,7 +52,11 @@ function package_named(@db: sqlite.Db, name: str) -> Package?
 # Fails as `sql.integer_named` and `sql.text_named` do.
 function package_of_row(row: sql.Row) -> Package?
     return ok(
-        Package(id: sql.integer_named(row, name: "id")?, name: sql.text_named(row, name: "name")?, publisher: sql.text_named(row, name: "publisher")?)
+        Package(
+            id: sql.integer_named(row, name: "id")?,
+            name: sql.text_named(row, name: "name")?,
+            publisher: sql.text_named(row, name: "publisher")?
+        )
     )
 
 # Adds the package `name`, owned by `publisher`, and answers it.
@@ -148,7 +152,22 @@ function release_of_row(row: sql.Row) -> Release?
     else
         strings.split(s: words, sep: ",")
     return ok(
-        Release(id: sql.integer_named(row, name: "id")?, package: sql.text_named(row, name: "package")?, version: sql.text_named(row, name: "version")?, digest: sql.text_named(row, name: "digest")?, size: sql.integer_named(row, name: "size")?, packing: sql.text_named(row, name: "packing")?, key_id: sql.text_named(row, name: "key_id")?, signature: sql.text_named(row, name: "signature")?, manifest: sql.text_named(row, name: "manifest")?, description: sql.text_named(row, name: "description")?, keywords: keywords, published_at: sql.instant_named(row, name: "published_at")?, yanked: sql.boolean_named(row, name: "yanked")?, downloads: sql.integer_named(row, name: "downloads")?)
+        Release(
+            id: sql.integer_named(row, name: "id")?,
+            package: sql.text_named(row, name: "package")?,
+            version: sql.text_named(row, name: "version")?,
+            digest: sql.text_named(row, name: "digest")?,
+            size: sql.integer_named(row, name: "size")?,
+            packing: sql.text_named(row, name: "packing")?,
+            key_id: sql.text_named(row, name: "key_id")?,
+            signature: sql.text_named(row, name: "signature")?,
+            manifest: sql.text_named(row, name: "manifest")?,
+            description: sql.text_named(row, name: "description")?,
+            keywords: keywords,
+            published_at: sql.instant_named(row, name: "published_at")?,
+            yanked: sql.boolean_named(row, name: "yanked")?,
+            downloads: sql.integer_named(row, name: "downloads")?
+        )
     )
 
 # Adds `r` as a version of `package`, and answers it with its id.

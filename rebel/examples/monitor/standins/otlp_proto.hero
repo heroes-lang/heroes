@@ -186,7 +186,11 @@ function spans_of(s: protobuf.Schema, body: [u8], json_body: bool) -> [Span]?
         for ss in items(rs, key: "scopeSpans")
             for span in items(ss, key: "spans")
                 found @ found.push(
-                    Span(instance: instance, name: text(span, key: "name"), child: text(span, key: "parentSpanId") != "")
+                    Span(
+                        instance: instance,
+                        name: text(span, key: "name"),
+                        child: text(span, key: "parentSpanId") != ""
+                    )
                 )
 
     return ok(found)

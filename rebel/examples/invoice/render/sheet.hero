@@ -259,43 +259,77 @@ function mark_of(fields: [str], number: i64) -> Mark?
     if verb == "color"
         wanted(fields, count: 4, number: number)?
         return ok(
-            .color(red: unit_of(fields[1], number: number)?, green: unit_of(fields[2], number: number)?, blue: unit_of(fields[3], number: number)?)
+            .color(
+                red: unit_of(fields[1], number: number)?,
+                green: unit_of(fields[2], number: number)?,
+                blue: unit_of(fields[3], number: number)?
+            )
         )
 
     if verb == "text"
         wanted(fields, count: 5, number: number)?
         return ok(
-            .text(x: length(fields[1], number: number)?, y: height_of(fields[2], number: number)?, align: align_of(fields[3], number: number)?, text: unescape(fields[4]))
+            .text(
+                x: length(fields[1], number: number)?,
+                y: height_of(fields[2], number: number)?,
+                align: align_of(fields[3], number: number)?,
+                text: unescape(fields[4])
+            )
         )
 
     if verb == "para"
         wanted(fields, count: 7, number: number)?
         return ok(
-            .para(x: length(fields[1], number: number)?, top: height_of(fields[2], number: number)?, width: positive(fields[3], number: number)?, align: align_of(fields[4], number: number)?, line_height: positive(fields[5], number: number)?, text: unescape(fields[6]))
+            .para(
+                x: length(fields[1], number: number)?,
+                top: height_of(fields[2], number: number)?,
+                width: positive(fields[3], number: number)?,
+                align: align_of(fields[4], number: number)?,
+                line_height: positive(fields[5], number: number)?,
+                text: unescape(fields[6])
+            )
         )
 
     if verb == "rule"
         wanted(fields, count: 5, number: number)?
         return ok(
-            .rule(from_x: length(fields[1], number: number)?, y: height_of(fields[2], number: number)?, to_x: length(fields[3], number: number)?, width: not_negative(fields[4], number: number)?)
+            .rule(
+                from_x: length(fields[1], number: number)?,
+                y: height_of(fields[2], number: number)?,
+                to_x: length(fields[3], number: number)?,
+                width: not_negative(fields[4], number: number)?
+            )
         )
 
     if verb == "box"
         wanted(fields, count: 5, number: number)?
         return ok(
-            .box(x: length(fields[1], number: number)?, y: height_of(fields[2], number: number)?, width: positive(fields[3], number: number)?, height: positive(fields[4], number: number)?)
+            .box(
+                x: length(fields[1], number: number)?,
+                y: height_of(fields[2], number: number)?,
+                width: positive(fields[3], number: number)?,
+                height: positive(fields[4], number: number)?
+            )
         )
 
     if verb == "logo"
         wanted(fields, count: 4, number: number)?
         return ok(
-            .logo(x: length(fields[1], number: number)?, y: height_of(fields[2], number: number)?, width: positive(fields[3], number: number)?)
+            .logo(
+                x: length(fields[1], number: number)?,
+                y: height_of(fields[2], number: number)?,
+                width: positive(fields[3], number: number)?
+            )
         )
 
     if verb == "qr"
         wanted(fields, count: 4, number: number)?
         return ok(
-            .qr(x: length(fields[1], number: number)?, y: height_of(fields[2], number: number)?, size: positive(fields[3], number: number)?)
+            .qr(
+                x: length(fields[1], number: number)?,
+                y: height_of(fields[2], number: number)?,
+                size: positive(fields[3], number: number)?
+            )
         )
 
     if verb == "table"
@@ -313,7 +347,14 @@ function mark_of(fields: [str], number: i64) -> Mark?
         if widths.len() != aligns.len()
             return fail(code: INVALID, msg: f"{where}: the table has {widths.len()} widths and {aligns.len()} aligns")
         return ok(
-            .table(x: length(fields[1], number: number)?, top: height_of(fields[2], number: number)?, bottom: length(fields[3], number: number)?, widths: widths, aligns: aligns, rows: [])
+            .table(
+                x: length(fields[1], number: number)?,
+                top: height_of(fields[2], number: number)?,
+                bottom: length(fields[3], number: number)?,
+                widths: widths,
+                aligns: aligns,
+                rows: []
+            )
         )
     return fail(code: INVALID, msg: f"{where}: \"{verb}\" is no command of a layout")
 

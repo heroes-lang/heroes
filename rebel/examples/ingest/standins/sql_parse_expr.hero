@@ -527,7 +527,9 @@ test "expression: a cast chain, extract, an interval, IS NOT NULL, NOT IN a subq
 
 test "select: every clause, an alias with and without AS, FOR UPDATE SKIP LOCKED"
     p @= sql_cursor.parser(
-        sql_lex.tokens("SELECT id::text AS id, count(*) jobs FROM rebel_jobs j WHERE state = 'available' GROUP BY queue ORDER BY priority DESC, id LIMIT 1 OFFSET 2 FOR UPDATE SKIP LOCKED").must()
+        sql_lex.tokens(
+            "SELECT id::text AS id, count(*) jobs FROM rebel_jobs j WHERE state = 'available' GROUP BY queue ORDER BY priority DESC, id LIMIT 1 OFFSET 2 FOR UPDATE SKIP LOCKED"
+        ).must()
     )
     s = select(@p).must()
     assert s.items.len() == 2 && s.items[0].name == "id" && s.items[1].name == "jobs" && s.alias == "j"

@@ -140,7 +140,10 @@ function pseudo(text: str, kept: regex.Regex) -> str
 function pseudo_catalog(template: i18n.Catalog, tag: str, forms: gettext_forms.Forms, header: [messages.Field]) -> i18n.Catalog?
     kept = kept_pattern()
     made: [i18n.Message] @= [
-        messages.header_message(header, comments: [f"A pseudo-translation into {tag}, made by l10n to test a program before it is translated."])
+        messages.header_message(
+            header,
+            comments: [f"A pseudo-translation into {tag}, made by l10n to test a program before it is translated."]
+        )
     ]
 
     for m in messages.live_messages(template)

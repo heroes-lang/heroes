@@ -199,7 +199,16 @@ function choose(cat: schema.Catalog lent, sc: scope.Scope lent, k: i64, conditio
     for u in usable_here
         if u.op == "=" && u.column == rowid
             return ok(
-                Access(index: "", by_rowid: true, column: "rowid", equal: [u.other], low: [], low_inclusive: false, high: [], high_inclusive: false)
+                Access(
+                    index: "",
+                    by_rowid: true,
+                    column: "rowid",
+                    equal: [u.other],
+                    low: [],
+                    low_inclusive: false,
+                    high: [],
+                    high_inclusive: false
+                )
             )
 
     for i in schema.indexes_of(cat, table: t.name)
@@ -228,7 +237,16 @@ function choose(cat: schema.Catalog lent, sc: scope.Scope lent, k: i64, conditio
 
     if has_range(ranged)
         return ok(
-            Access(index: "", by_rowid: true, column: "rowid", equal: [], low: ranged.low, low_inclusive: ranged.low_inclusive, high: ranged.high, high_inclusive: ranged.high_inclusive)
+            Access(
+                index: "",
+                by_rowid: true,
+                column: "rowid",
+                equal: [],
+                low: ranged.low,
+                low_inclusive: ranged.low_inclusive,
+                high: ranged.high,
+                high_inclusive: ranged.high_inclusive
+            )
         )
 
     for i in schema.indexes_of(cat, table: t.name)
@@ -236,7 +254,16 @@ function choose(cat: schema.Catalog lent, sc: scope.Scope lent, k: i64, conditio
 
         if has_range(on_index)
             return ok(
-                Access(index: i.name, by_rowid: false, column: t.columns[i.columns[0]].name, equal: [], low: on_index.low, low_inclusive: on_index.low_inclusive, high: on_index.high, high_inclusive: on_index.high_inclusive)
+                Access(
+                    index: i.name,
+                    by_rowid: false,
+                    column: t.columns[i.columns[0]].name,
+                    equal: [],
+                    low: on_index.low,
+                    low_inclusive: on_index.low_inclusive,
+                    high: on_index.high,
+                    high_inclusive: on_index.high_inclusive
+                )
             )
 
     return ok(full())

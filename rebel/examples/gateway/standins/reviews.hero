@@ -30,7 +30,15 @@ constant SCHEMA: str
 # The reviews the service holds, by item, as its resolver reads them.
 function held() -> json.Value
     return .object(
-        members: {"A-100": .list(items: [review(author: "ada", stars: 5, text: "Bright and steady."), review(author: "grace", stars: 4, text: "Good arm, short cable.")]), "B-200": .list(items: [review(author: "alan", stars: 3, text: "Thin pages.")])}
+        members: {
+            "A-100": .list(
+                items: [
+                    review(author: "ada", stars: 5, text: "Bright and steady.")
+                    review(author: "grace", stars: 4, text: "Good arm, short cable.")
+                ]
+            )
+            "B-200": .list(items: [review(author: "alan", stars: 3, text: "Thin pages.")])
+        }
     )
 
 # One review.
@@ -174,7 +182,14 @@ function answer(service: Reviews, r: http.Request) -> http.Response
 # - `r`: the request.
 function graphql_over_http(service: Reviews lent, _: web.Found, r: http.Request) -> http.Response?
     return ok(
-        graphql.serve_http(r, schema: service.schema, root: .null_value, limits: graphql.default_limits(), state: held(), resolver: resolve)
+        graphql.serve_http(
+            r,
+            schema: service.schema,
+            root: .null_value,
+            limits: graphql.default_limits(),
+            state: held(),
+            resolver: resolve
+        )
     )
 
 test "answer: a query for one item's reviews"

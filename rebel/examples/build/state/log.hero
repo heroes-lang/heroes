@@ -166,7 +166,14 @@ function entry_of(v: json.Value, output: str) -> Entry?
             deps[name] @ ok(json.text_of(d)?)
 
     return ok(
-        Entry(output: output, command: json.text_of(json.member(v, key: "command")?)?, digest: json.text_of(json.member(v, key: "digest")?)?, inputs: inputs, deps: deps, duration: time.nanoseconds(json.int_of(json.member(v, key: "ns")?)?))
+        Entry(
+            output: output,
+            command: json.text_of(json.member(v, key: "command")?)?,
+            digest: json.text_of(json.member(v, key: "digest")?)?,
+            inputs: inputs,
+            deps: deps,
+            duration: time.nanoseconds(json.int_of(json.member(v, key: "ns")?)?)
+        )
     )
 
 # The first line of a log of this program's format.

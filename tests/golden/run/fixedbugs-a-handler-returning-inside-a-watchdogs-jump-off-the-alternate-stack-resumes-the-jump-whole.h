@@ -1,7 +1,7 @@
 /* Defect d-lane-sighold-2 (lane sigjudge): a watchdog on `main` whose alarm
- * repeats every 100 microseconds (1 millisecond under Linux's sanitizer, as
- * in the watchdog on each of four threads) `siglongjmp`s 20,000 times (2,000
- * there) from an alternate
+ * comes 100 microseconds after each landing (1 millisecond under Linux's
+ * sanitizer, as in the watchdog on each of four threads) `siglongjmp`s 20,000
+ * times (2,000 there) from an alternate
  * stack back into its loop, beside a second alarm (SIGPROF, asked every
  * `HZ_PROF_US` microseconds of the process's time, so it comes as often as the
  * system's profiling clock gives it) whose handler, on the same alternate
@@ -14,7 +14,18 @@
  * 9 runs of 10 by SIGSEGV on push 6's runtime, Linux arm64). POSIX's
  * signals, timers and alternate stacks, which a platform without them lacks:
  * such a platform is told the header is missing and skips the case. Nothing
- * here allocates or prints. */
+ * here allocates or prints.
+ *
+ * ONE WATCHDOG ALARM AT A TIME, ARMED AT EACH LANDING (defect 3290). Until
+ * then the watchdog's alarm repeated, and its handler jumped whenever the
+ * loop had once been reached, so an alarm that came while a jump was still
+ * under way began the jump again: a jump that cost the period or more never
+ * landed, and the case would have ended only at the harness's limit, as
+ * defect 3248's watchdog did on the CI's Linux arm64 at `--sanitize -O0`.
+ * The subject here is the SECOND alarm, which still repeats and still comes
+ * inside the jumps; the watchdog's needs only to interrupt the loop, so it is
+ * armed once per landing, after the handler can jump, and no alarm of its
+ * own can overtake a jump. */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
 #elif !defined(_GNU_SOURCE)
@@ -55,13 +66,19 @@ static void hz_count(int sig) {
     hz_counted += 1;
 }
 
-static inline void hz_timers(int64_t period) {
+/* The watchdog's one alarm, `period` microseconds from now; 0 disarms it. */
+static inline void hz_watchdog(int64_t period) {
     struct itimerval t;
     memset(&t, 0, sizeof t);
     t.it_value.tv_usec = (int)period;
-    t.it_interval.tv_usec = (int)period;
     setitimer(ITIMER_REAL, &t, NULL);
-    t.it_value.tv_usec = period == 0 ? 0 : HZ_PROF_US;
+}
+
+/* The second alarm, every `HZ_PROF_US` of the process's time; 0 stops it. */
+static inline void hz_second(int64_t on) {
+    struct itimerval t;
+    memset(&t, 0, sizeof t);
+    t.it_value.tv_usec = on ? HZ_PROF_US : 0;
     t.it_interval.tv_usec = t.it_value.tv_usec;
     setitimer(ITIMER_PROF, &t, NULL);
 }
@@ -90,17 +107,19 @@ static inline int64_t hz_run(void) {
     sa.sa_handler = hz_count;
     sigaction(SIGPROF, &sa, NULL);
     hz_jumps = 0;
-    hz_timers(HZ_PERIOD_US);
+    hz_second(1);
     sigsetjmp(hz_env, 1);
     if (hz_jumps >= want) {
         hz_armed = 0;
-        hz_timers(0);
+        hz_watchdog(0);
+        hz_second(0);
         sigaltstack(&before, NULL);
         munmap(alt, alt_size);
         return hz_jumps == want ? 1 : 0;
     }
     hz_jumps = hz_jumps + 1;
     hz_armed = 1;
+    hz_watchdog(HZ_PERIOD_US);
     for (;;) sum = sum + 1;
 }
 

@@ -44,15 +44,38 @@ function declaration() -> flags.Command
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "dir", short: "C", value_name: "DIR", help: "the build's folder, where the build file and the outputs stand"), value: ".")
+        a: flags.with_default(
+            flags.option(
+                long: "dir",
+                short: "C",
+                value_name: "DIR",
+                help: "the build's folder, where the build file and the outputs stand"
+            ),
+            value: "."
+        )
     )
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "file", short: "f", value_name: "FILE", help: "the build file, in the build's folder"), value: "build.toml")
+        a: flags.with_default(
+            flags.option(long: "file", short: "f", value_name: "FILE", help: "the build file, in the build's folder"),
+            value: "build.toml"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_range(flags.with_kind(flags.option(long: "jobs", short: "j", value_name: "N", help: "run at most N steps at once; the processors by default"), kind: .integer), lowest: 1, highest: MOST_JOBS)
+        a: flags.with_range(
+            flags.with_kind(
+                flags.option(
+                    long: "jobs",
+                    short: "j",
+                    value_name: "N",
+                    help: "run at most N steps at once; the processors by default"
+                ),
+                kind: .integer
+            ),
+            lowest: 1,
+            highest: MOST_JOBS
+        )
     )
     flags.add(@c, a: flags.flag(long: "dry-run", short: "n", help: "run nothing; tell what would run"))
     flags.add(@c, a: flags.flag(long: "clean", short: "", help: "remove what the steps make, and forget their records"))
@@ -63,16 +86,30 @@ function declaration() -> flags.Command
     )
     flags.add(
         @c,
-        a: flags.with_kind(flags.option(long: "tool", short: "t", value_name: "TOOL", help: "run a tool instead of a build"), kind: .choice(among: inspect.names()))
+        a: flags.with_kind(
+            flags.option(long: "tool", short: "t", value_name: "TOOL", help: "run a tool instead of a build"),
+            kind: .choice(among: inspect.names())
+        )
     )
     flags.add(@c, a: flags.flag(long: "demo", short: "", help: "run the scripted demo in a project it writes"))
     flags.add(
         @c,
-        a: flags.with_default(flags.option(long: "demo-dir", short: "", value_name: "DIR", help: "the demo's folder, made and removed by it"), value: "build/build-demo")
+        a: flags.with_default(
+            flags.option(
+                long: "demo-dir",
+                short: "",
+                value_name: "DIR",
+                help: "the demo's folder, made and removed by it"
+            ),
+            value: "build/build-demo"
+        )
     )
     flags.add(
         @c,
-        a: flags.with_arity(flags.positional(name: "TARGET", help: "a target or a phony target; NAME=VALUE sets a variable"), arity: .many)
+        a: flags.with_arity(
+            flags.positional(name: "TARGET", help: "a target or a phony target; NAME=VALUE sets a variable"),
+            arity: .many
+        )
     )
     return c
 

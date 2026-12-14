@@ -73,7 +73,16 @@ function open(logs: settings.Logs, keep_recent: i64) -> Journal?
     )
     file = files.open(path.join_all([logs.dir, FILE_NAME]), rotation: rotation)?
     return ok(
-        Journal(file: file, logger: log.to(io.stderr()), recent: [], keep_recent: keep_recent, written: 0, lost: 0, last_loss: "", records: [])
+        Journal(
+            file: file,
+            logger: log.to(io.stderr()),
+            recent: [],
+            keep_recent: keep_recent,
+            written: 0,
+            lost: 0,
+            last_loss: "",
+            records: []
+        )
     )
 
 # Writes the event `text` of `source` at `at`.

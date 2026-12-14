@@ -77,7 +77,21 @@ function read(root: str, text: str) -> model.Site?
         time.load_zone(zone_name)?
 
     return ok(
-        model.Site(root: root, title: title, base_url: base.written, base_ascii: base.ascii, base_path: base.path, theme: text_of(doc, "/theme")?, zone: zone, languages: languages_of(doc, title)?, feed_section: text_or(doc, pointer: "/feed_section", fallback: "posts")?, feed_size: int_or(doc, "/feed_size", 20)?, images: images_of(doc)?, precompress: precompress_of(doc)?, output: text_or(doc, pointer: "/output", fallback: "public")?)
+        model.Site(
+            root: root,
+            title: title,
+            base_url: base.written,
+            base_ascii: base.ascii,
+            base_path: base.path,
+            theme: text_of(doc, "/theme")?,
+            zone: zone,
+            languages: languages_of(doc, title)?,
+            feed_section: text_or(doc, pointer: "/feed_section", fallback: "posts")?,
+            feed_size: int_or(doc, "/feed_size", 20)?,
+            images: images_of(doc)?,
+            precompress: precompress_of(doc)?,
+            output: text_or(doc, pointer: "/output", fallback: "public")?
+        )
     )
 
 ## The base URL
@@ -156,7 +170,12 @@ function languages_of(doc: json.Value, title: str) -> [model.Language]?
         entry = members[code].must()
         pointer = f"/languages/{code}"
         found @ found.push(
-            Ranked(weight: int_or(doc, pointer + "/weight", 0)?, code: code, tag: text_or(entry, pointer: "/locale", fallback: code)?, title: text_or(entry, pointer: "/title", fallback: title)?)
+            Ranked(
+                weight: int_or(doc, pointer + "/weight", 0)?,
+                code: code,
+                tag: text_or(entry, pointer: "/locale", fallback: code)?,
+                title: text_or(entry, pointer: "/title", fallback: title)?
+            )
         )
 
     if found.len() == 0
@@ -235,7 +254,11 @@ function precompress_of(doc: json.Value) -> model.PrecompressSettings?
         .err _ => TEXT_EXTENSIONS
 
     return ok(
-        model.PrecompressSettings(quality: quality, min_bytes: int_or(doc, "/precompress/min_bytes", 256)?, extensions: extensions)
+        model.PrecompressSettings(
+            quality: quality,
+            min_bytes: int_or(doc, "/precompress/min_bytes", 256)?,
+            extensions: extensions
+        )
     )
 
 ## Reading values

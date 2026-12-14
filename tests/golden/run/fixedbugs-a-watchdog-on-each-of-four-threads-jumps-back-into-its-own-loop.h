@@ -26,7 +26,19 @@
  * thread's whole stack and, on `main`, reads `/proc/self/maps` through
  * `pthread_getattr_np` (lldb's backtrace of a run that never ended), so with
  * the shorter period every jump took the next alarm before it landed and the
- * round never ended. */
+ * round never ended.
+ *
+ * SINCE DEFECT 3290 THE PERIOD DECIDES HOW OFTEN, NEVER WHETHER: a thread's
+ * round ends on the alarms its handler took, and at the `want`th the handler
+ * disarms itself before it jumps, so a later alarm on that thread returns,
+ * the jump then under way lands whatever a jump costs, and the round ends
+ * there, returning `want`. One timer serves every thread, so no thread can
+ * stop it for itself, and its alarms stay periodic. The period now says how
+ * often an alarm finds a loop rather than a jump still under way, and stays a
+ * millisecond under Linux's sanitizer for that. Counted by landings, a round
+ * whose every jump took at least the period never ended on any core: defect
+ * 3248's case, a watchdog at 100 microseconds, ended so at the CI's 600 s
+ * limit on Linux arm64 at `--sanitize -O0`. */
 #if defined(__linux__) && defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define WDE_PERIOD_US 1000
@@ -38,10 +50,13 @@
 typedef int64_t (*wde_cb_t)(int64_t);
 static _Thread_local sigjmp_buf wde_env;
 static _Thread_local volatile int wde_armed;
-static _Thread_local volatile int64_t wde_jumps;
+static _Thread_local volatile int64_t wde_jumps, wde_entries, wde_want;
 static void wde_alarm(int sig) {
     (void)sig;
-    if (wde_armed) siglongjmp(wde_env, 1);
+    if (!wde_armed) return;
+    wde_entries = wde_entries + 1;
+    if (wde_entries >= wde_want) wde_armed = 0;
+    siglongjmp(wde_env, 1);
 }
 /* C a callback calls, a frame of its own on C's stack. */
 __attribute__((noinline)) static int64_t wde_touch(int64_t n) {
@@ -94,20 +109,22 @@ static inline int64_t wde_run(wde_cb_t cb, int64_t want, int64_t onstack) {
         if (sigaltstack(&s, &before) != 0) return -2;
     }
     wde_jumps = 0;
+    wde_entries = 0;
+    wde_want = want;
     wde_held(0);
     sigsetjmp(wde_env, 1);
     /* Asked before it is counted, so an alarm taken before the handler is
      * disarmed and the signal held lands here again and ends the round the
      * same way, counting nothing (the shape that read one jump more in the
      * watchdog beside two threads, Linux arm64 `--sanitize`). */
-    if (wde_jumps >= want) {
+    if (wde_entries >= want) {
         wde_armed = 0;
         wde_held(1);
         if (onstack) {
             sigaltstack(&before, NULL);
             munmap(alt, alt_size);
         }
-        return wde_jumps;
+        return want;
     }
     wde_jumps = wde_jumps + 1;
     wde_armed = 1;

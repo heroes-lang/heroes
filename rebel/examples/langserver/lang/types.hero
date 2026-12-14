@@ -107,9 +107,21 @@ function fits(wanted: Type, found: Type) -> bool
 # The functions every source can call.
 function builtins() -> [Builtin]
     return [
-        Builtin(name: "len", signature: Signature(names: ["s"], params: [.str_type], result: .int_type), doc: "How many bytes `s` holds.")
-        Builtin(name: "show", signature: Signature(names: ["n"], params: [.int_type], result: .str_type), doc: "`n` written in decimal.")
-        Builtin(name: "abs", signature: Signature(names: ["n"], params: [.int_type], result: .int_type), doc: "`n` without its sign.")
+        Builtin(
+            name: "len",
+            signature: Signature(names: ["s"], params: [.str_type], result: .int_type),
+            doc: "How many bytes `s` holds."
+        )
+        Builtin(
+            name: "show",
+            signature: Signature(names: ["n"], params: [.int_type], result: .str_type),
+            doc: "`n` written in decimal."
+        )
+        Builtin(
+            name: "abs",
+            signature: Signature(names: ["n"], params: [.int_type], result: .int_type),
+            doc: "`n` without its sign."
+        )
     ]
 
 # `name`'s signature as a source writes it: `fn dist2(a: Point, b: Point) ->

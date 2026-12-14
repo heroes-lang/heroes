@@ -165,7 +165,17 @@ function select(@c: cursor.Cursor) -> ast.Select?
     if cursor.accept_word(@c, word: "OFFSET")
         offset @ ok(expressions.expression(@c)?)
     return ok(
-        ast.Select(distinct: distinct, items: items, sources: found_sources, where: where, group_by: grouped, having: having, order_by: ordered, limit: limit, offset: offset)
+        ast.Select(
+            distinct: distinct,
+            items: items,
+            sources: found_sources,
+            where: where,
+            group_by: grouped,
+            having: having,
+            order_by: ordered,
+            limit: limit,
+            offset: offset
+        )
     )
 
 function item(@c: cursor.Cursor) -> ast.Item?

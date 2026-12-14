@@ -234,7 +234,12 @@ function update_adding(origin: str, records: [dns.Record]) -> dns.Message
 # - `port`: its port.
 function instance(target: str, port: i64) -> [dns.Record]
     return [
-        dns.Record(name: "_http._tcp.catalog.shop.internal.", class_code: dns.CLASS_IN, ttl: 30, data: .srv(priority: 10, weight: 5, port: port, target: target))
+        dns.Record(
+            name: "_http._tcp.catalog.shop.internal.",
+            class_code: dns.CLASS_IN,
+            ttl: 30,
+            data: .srv(priority: 10, weight: 5, port: port, target: target)
+        )
         dns.Record(name: target, class_code: dns.CLASS_IN, ttl: 30, data: .a(address: net.loopback_v4()))
     ]
 

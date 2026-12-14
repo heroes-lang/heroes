@@ -82,7 +82,15 @@ function common(site: model.Site, language: model.Language, words: localized.Wor
     for other in site.languages
         here = alternate_in(alternates, lang: other.code).default(places.home(site, language: other).url)
         languages @ languages.push(
-            object({"code": text(other.code), "tag": text(other.tag), "title": text(other.title), "url": text(here), "current": flag(other.code == language.code)})
+            object(
+                {
+                    "code": text(other.code)
+                    "tag": text(other.tag)
+                    "title": text(other.title)
+                    "url": text(here)
+                    "current": flag(other.code == language.code)
+                }
+            )
         )
 
     links: [json.Value] @= []
@@ -94,12 +102,49 @@ function common(site: model.Site, language: model.Language, words: localized.Wor
 
     return {
         "title": text(title)
-        "site": object({"title": text(language.title), "root": text(places.home(site, language: language).url), "base": text(site.base_path)})
-        "lang": object({"code": text(language.code), "tag": text(language.tag), "dir": text(language.direction), "feed": text(places.feed(site, language: language).url)})
+        "site": object(
+            {
+                "title": text(language.title)
+                "root": text(places.home(site, language: language).url)
+                "base": text(site.base_path)
+            }
+        )
+        "lang": object(
+            {
+                "code": text(language.code)
+                "tag": text(language.tag)
+                "dir": text(language.direction)
+                "feed": text(places.feed(site, language: language).url)
+            }
+        )
         "languages": items(languages)
         "alternates": items(links)
-        "nav": items([object({"title": text(localized.word(words, site.feed_section)), "url": text(places.section_list(site, language: language, section: site.feed_section).url)}), object({"title": text(localized.word(words, "A–Z")), "url": text(places.alphabet(site, language: language).url)})])
-        "t": object({"contents": text(localized.word(words, "Contents")), "read_more": text(localized.word(words, "Read more")), "tags": text(localized.word(words, "Tags")), "recent": text(localized.word(words, "Recent posts")), "languages": text(localized.word(words, "Languages")), "tagged": text(localized.word(words, "Pages tagged"))})
+        "nav": items(
+            [
+                object(
+                    {
+                        "title": text(localized.word(words, site.feed_section))
+                        "url": text(places.section_list(site, language: language, section: site.feed_section).url)
+                    }
+                )
+                object(
+                    {
+                        "title": text(localized.word(words, "A–Z"))
+                        "url": text(places.alphabet(site, language: language).url)
+                    }
+                )
+            ]
+        )
+        "t": object(
+            {
+                "contents": text(localized.word(words, "Contents"))
+                "read_more": text(localized.word(words, "Read more"))
+                "tags": text(localized.word(words, "Tags"))
+                "recent": text(localized.word(words, "Recent posts"))
+                "languages": text(localized.word(words, "Languages"))
+                "tagged": text(localized.word(words, "Pages tagged"))
+            }
+        )
     }
 
 # The URL `alternates` give the language `lang`. Fails `not_found` where the
@@ -128,7 +173,14 @@ function card(page: model.Page, words: localized.Words, zone: time.Zone) -> json
         .err _ => Dated(words: "", machine: "")
 
     return object(
-        {"title": text(page.title), "url": text(page.url), "date": text(dated.words), "datetime": text(dated.machine), "summary": text(page.summary), "reading": text(localized.reading_time(words, page.words))}
+        {
+            "title": text(page.title)
+            "url": text(page.url)
+            "date": text(dated.words)
+            "datetime": text(dated.machine)
+            "summary": text(page.summary)
+            "reading": text(localized.reading_time(words, page.words))
+        }
     )
 
 # A date in two forms.
@@ -203,7 +255,10 @@ function counted_of(every: [model.Page], words: localized.Words) -> json.Value
             count @ count + 1
 
     return object(
-        {"pages": text(localized.counted(words, one: "%d page", many: "%d pages", n: count)), "words": text(localized.counted(words, one: "%d word", many: "%d words", n: total))}
+        {
+            "pages": text(localized.counted(words, one: "%d page", many: "%d pages", n: count))
+            "words": text(localized.counted(words, one: "%d word", many: "%d words", n: total))
+        }
     )
 
 # Everything the A to Z index holds: `list_value`'s keys, its `pages`

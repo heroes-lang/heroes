@@ -187,7 +187,10 @@ test "crawl_lines: the group, a line a visit, and the counts"
         robots_group: "*",
         robots_rules: 2,
         pages: [],
-        visits: [store.Visit(url: "http://h/", depth: 0, outcome: store.PAGE, detail: "3 links"), store.Visit(url: "http://h/x.pdf", depth: 1, outcome: store.REFUSED, detail: "robots.txt")],
+        visits: [
+            store.Visit(url: "http://h/", depth: 0, outcome: store.PAGE, detail: "3 links")
+            store.Visit(url: "http://h/x.pdf", depth: 1, outcome: store.REFUSED, detail: "robots.txt")
+        ],
         redirects: {},
         external: 1
     )

@@ -101,7 +101,11 @@ function read_rows(file: str, format: str, forms: gettext_forms.Forms, rules: i1
     if format == "po"
         loaded = store.read_po(file)?
         return ok(
-            Read(rows: rows.rows_of(loaded.catalog, forms: forms, rules: rules), encoding: loaded.encoding, how: loaded.how)
+            Read(
+                rows: rows.rows_of(loaded.catalog, forms: forms, rules: rules),
+                encoding: loaded.encoding,
+                how: loaded.how
+            )
         )
 
     decoded = text_decode.decode_text(fs.read_bytes(file)?, declared: encoding)?

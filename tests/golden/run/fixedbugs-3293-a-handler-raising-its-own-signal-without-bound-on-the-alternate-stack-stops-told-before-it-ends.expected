@@ -1,0 +1,2 @@
+the handler raises its own signal on the alternate stack
+!panic: stack exhausted: signal handlers nested one inside another until the alternate signal stack had

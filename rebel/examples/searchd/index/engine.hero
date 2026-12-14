@@ -110,7 +110,11 @@ function assemble(docs: [Doc], full: search.Index, titles: search.Index, semanti
         full: full,
         titles: titles,
         semantic: semantic,
-        embedder: embedder.with_counts(embedder.new(vectors.dimension_of(semantic)), holding: meta.holding, pages: meta.counted),
+        embedder: embedder.with_counts(
+            embedder.new(vectors.dimension_of(semantic)),
+            holding: meta.holding,
+            pages: meta.counted
+        ),
         words: words,
         collator: collator,
         title_order: order_of_titles(docs, collator: collator),

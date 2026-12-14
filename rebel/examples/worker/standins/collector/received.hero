@@ -150,7 +150,10 @@ function attribute(list: [Attribute], key: str) -> str
 function service_of(schema: protobuf.Schema, m: protobuf.Message) -> str?
     resource = message_field(schema, m: m, name: "resource")?
     return ok(
-        attribute(attributes_of(schema, list: messages_of(schema, m: resource, name: "attributes")?)?, key: "service.name")
+        attribute(
+            attributes_of(schema, list: messages_of(schema, m: resource, name: "attributes")?)?,
+            key: "service.name"
+        )
     )
 
 # The name of the span kind numbered `n`.
@@ -176,7 +179,10 @@ function span_of(schema: protobuf.Schema, m: protobuf.Message, service: str) -> 
     for e in messages_of(schema, m: m, name: "events")?
         name = protobuf.text_of(protobuf.get(schema, m: e, field: "name")?)?
         events @ events.push(
-            ReceivedEvent(name: name, attributes: attributes_of(schema, list: messages_of(schema, m: e, name: "attributes")?)?)
+            ReceivedEvent(
+                name: name,
+                attributes: attributes_of(schema, list: messages_of(schema, m: e, name: "attributes")?)?
+            )
         )
 
     status = message_field(schema, m: m, name: "status")?
@@ -188,7 +194,18 @@ function span_of(schema: protobuf.Schema, m: protobuf.Message, service: str) -> 
         _ => "unset"
 
     return ok(
-        ReceivedSpan(service: service, trace_id: bytes.format_hex(protobuf.bytes_of(protobuf.get(schema, m: m, field: "trace_id")?)?), span_id: bytes.format_hex(protobuf.bytes_of(protobuf.get(schema, m: m, field: "span_id")?)?), parent_id: bytes.format_hex(protobuf.bytes_of(protobuf.get(schema, m: m, field: "parent_span_id")?)?), name: protobuf.text_of(protobuf.get(schema, m: m, field: "name")?)?, kind: kind_name(protobuf.int_of(protobuf.get(schema, m: m, field: "kind")?)?), attributes: attributes_of(schema, list: messages_of(schema, m: m, name: "attributes")?)?, events: events, status: status_name, status_message: protobuf.text_of(protobuf.get(schema, m: status, field: "message")?)?)
+        ReceivedSpan(
+            service: service,
+            trace_id: bytes.format_hex(protobuf.bytes_of(protobuf.get(schema, m: m, field: "trace_id")?)?),
+            span_id: bytes.format_hex(protobuf.bytes_of(protobuf.get(schema, m: m, field: "span_id")?)?),
+            parent_id: bytes.format_hex(protobuf.bytes_of(protobuf.get(schema, m: m, field: "parent_span_id")?)?),
+            name: protobuf.text_of(protobuf.get(schema, m: m, field: "name")?)?,
+            kind: kind_name(protobuf.int_of(protobuf.get(schema, m: m, field: "kind")?)?),
+            attributes: attributes_of(schema, list: messages_of(schema, m: m, name: "attributes")?)?,
+            events: events,
+            status: status_name,
+            status_message: protobuf.text_of(protobuf.get(schema, m: status, field: "message")?)?
+        )
     )
 
 # Every span of the `ExportTraceServiceRequest` `body`.

@@ -66,7 +66,9 @@ record Book
 # - `unavailable`: the models answered 503.
 function settings(key: str, faults: [str], unavailable: [str]) -> str
     return fields.compact(
-        .object(members: {"key": .text(v: key), "faults": fields.texts(faults), "unavailable": fields.texts(unavailable)})
+        .object(
+            members: {"key": .text(v: key), "faults": fields.texts(faults), "unavailable": fields.texts(unavailable)}
+        )
     )
 
 # The stand-in's thread: it serves until the stop, then answers its report.
@@ -241,7 +243,13 @@ function embeddings(@b: Book, body: json.Value, id: str) -> http.Response
             components @ components.push(.number(v: to_f64(x)))
 
         data @ data.push(
-            .object(members: {"object": .text(v: "embedding"), "index": fields.number(at), "embedding": .list(items: components)})
+            .object(
+                members: {
+                    "object": .text(v: "embedding")
+                    "index": fields.number(at)
+                    "embedding": .list(items: components)
+                }
+            )
         )
         tokens @ tokens + encodings.count(b.counter, text: inputs[at])
 
@@ -250,7 +258,12 @@ function embeddings(@b: Book, body: json.Value, id: str) -> http.Response
         members: {"prompt_tokens": fields.number(tokens), "total_tokens": fields.number(tokens)}
     )
     answer: json.Value = .object(
-        members: {"object": .text(v: "list"), "data": .list(items: data), "model": json.member(body, key: "model").default(.text(v: "")), "usage": usage}
+        members: {
+            "object": .text(v: "list")
+            "data": .list(items: data)
+            "model": json.member(body, key: "model").default(.text(v: ""))
+            "usage": usage
+        }
     )
     return loopback.json_response(200, body: fields.compact(answer), extra: [request_id(id)])
 
@@ -268,10 +281,19 @@ function completion_json(counter: encodings.Counter lent, body: json.Value, id: 
             written @ t.text
         .call c =>
             call: json.Value = .object(
-                members: {"id": .text(v: f"call_standin_{id}"), "type": .text(v: "function"), "function": .object(members: {"name": .text(v: c.tool), "arguments": .text(v: c.input)})}
+                members: {
+                    "id": .text(v: f"call_standin_{id}")
+                    "type": .text(v: "function")
+                    "function": .object(members: {"name": .text(v: c.tool), "arguments": .text(v: c.input)})
+                }
             )
             message @ .object(
-                members: {"role": .text(v: "assistant"), "content": .null_value, "tool_calls": .list(items: [call]), "refusal": .null_value}
+                members: {
+                    "role": .text(v: "assistant")
+                    "content": .null_value
+                    "tool_calls": .list(items: [call])
+                    "refusal": .null_value
+                }
             )
             finish @ "tool_calls"
             written @ c.input
@@ -279,13 +301,29 @@ function completion_json(counter: encodings.Counter lent, body: json.Value, id: 
     prompt = openai_wire.input_tokens(counter, body: body)
     completion = encodings.count(counter, text: written)
     choice: json.Value = .object(
-        members: {"index": fields.number(0), "message": message, "finish_reason": .text(v: finish), "logprobs": .null_value}
+        members: {
+            "index": fields.number(0)
+            "message": message
+            "finish_reason": .text(v: finish)
+            "logprobs": .null_value
+        }
     )
     usage: json.Value = .object(
-        members: {"prompt_tokens": fields.number(prompt), "completion_tokens": fields.number(completion), "total_tokens": fields.number(prompt + completion)}
+        members: {
+            "prompt_tokens": fields.number(prompt)
+            "completion_tokens": fields.number(completion)
+            "total_tokens": fields.number(prompt + completion)
+        }
     )
     return .object(
-        members: {"id": .text(v: f"chatcmpl-standin-{id}"), "object": .text(v: "chat.completion"), "created": fields.number(CREATED), "model": json.member(body, key: "model").default(.text(v: "")), "choices": .list(items: [choice]), "usage": usage}
+        members: {
+            "id": .text(v: f"chatcmpl-standin-{id}")
+            "object": .text(v: "chat.completion")
+            "created": fields.number(CREATED)
+            "model": json.member(body, key: "model").default(.text(v: ""))
+            "choices": .list(items: [choice])
+            "usage": usage
+        }
     )
 
 # The `x-request-id` field of a response.
@@ -295,7 +333,18 @@ function request_id(id: str) -> http.Header
 # An error's body as the API writes one.
 function error_json(kind: str, code: str, words: str) -> str
     return fields.compact(
-        .object(members: {"error": .object(members: {"message": .text(v: words), "type": .text(v: kind), "param": .null_value, "code": .text(v: code)})})
+        .object(
+            members: {
+                "error": .object(
+                    members: {
+                        "message": .text(v: words)
+                        "type": .text(v: kind)
+                        "param": .null_value
+                        "code": .text(v: code)
+                    }
+                )
+            }
+        )
     )
 
 # A refusal as the API writes one, counted in `b`.

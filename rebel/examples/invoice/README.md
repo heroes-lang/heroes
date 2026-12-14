@@ -98,26 +98,26 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-16 folders, 44 files and 9,579 lines, this page aside; of them 41 modules, `.hero` files, of 9,428 lines.
+16 folders, 44 files and 9,843 lines, this page aside; of them 41 modules, `.hero` files, of 9,692 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 4 | 261 | 1 | 110 |
 | `bank/` | 3 | 567 | 3 | 567 |
-| `billing/` | 2 | 315 | 2 | 315 |
-| `books/` | 3 | 590 | 3 | 590 |
+| `billing/` | 2 | 322 | 2 | 322 |
+| `books/` | 3 | 614 | 3 | 614 |
 | `cli/` | 1 | 412 | 1 | 412 |
 | `conf/` | 1 | 461 | 1 | 461 |
 | `demo/` | 5 | 1,128 | 5 | 1,128 |
-| `l10n/` | 2 | 434 | 2 | 434 |
-| `mailing/` | 1 | 175 | 1 | 175 |
+| `l10n/` | 2 | 452 | 2 | 452 |
+| `mailing/` | 1 | 184 | 1 | 184 |
 | `model/` | 2 | 443 | 2 | 443 |
 | `money/` | 1 | 349 | 1 | 349 |
-| `ops/` | 4 | 855 | 4 | 855 |
-| `render/` | 7 | 1,675 | 7 | 1,675 |
+| `ops/` | 4 | 867 | 4 | 867 |
+| `render/` | 7 | 1,767 | 7 | 1,767 |
 | `standins/` | 3 | 577 | 3 | 577 |
-| `store/` | 3 | 852 | 3 | 852 |
-| `tax/` | 2 | 485 | 2 | 485 |
+| `store/` | 3 | 930 | 3 | 930 |
+| `tax/` | 2 | 509 | 2 | 509 |
 
 ---
 

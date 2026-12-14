@@ -220,7 +220,12 @@ function snapshot(@m: Mongo) -> books.Snapshot?
             levels @ levels.push(l)
 
     return ok(
-        books.Snapshot(locations: held_locations, products: lists.sort_by(products, less: product_before), variants: lists.sort_by(variants, less: variant_before), levels: levels)
+        books.Snapshot(
+            locations: held_locations,
+            products: lists.sort_by(products, less: product_before),
+            variants: lists.sort_by(variants, less: variant_before),
+            levels: levels
+        )
     )
 
 # The movements of each kind, totalled by the server: a `$group` stage
@@ -229,7 +234,13 @@ function snapshot(@m: Mongo) -> books.Snapshot?
 # - `m`: the store.
 function totals(@m: Mongo) -> [books.KindTotal]?
     group = docs.doc(
-        [docs.field("_id", docs.text("$" + movements.Movement::kind)), docs.field(books.KindTotal::count, sum_of(.int32(v: 1))), docs.field(books.KindTotal::units, sum_of(docs.text("$" + movements.Movement::quantity))), docs.field(books.KindTotal::value_cents, sum_of(docs.text("$" + movements.Movement::value_cents))), docs.field(books.KindTotal::revenue_cents, sum_of(docs.text("$" + movements.Movement::revenue_cents)))]
+        [
+            docs.field("_id", docs.text("$" + movements.Movement::kind))
+            docs.field(books.KindTotal::count, sum_of(.int32(v: 1)))
+            docs.field(books.KindTotal::units, sum_of(docs.text("$" + movements.Movement::quantity)))
+            docs.field(books.KindTotal::value_cents, sum_of(docs.text("$" + movements.Movement::value_cents)))
+            docs.field(books.KindTotal::revenue_cents, sum_of(docs.text("$" + movements.Movement::revenue_cents)))
+        ]
     )
     order = docs.doc([docs.field("_id", .int32(v: 1))])
     pipeline = [
@@ -241,7 +252,13 @@ function totals(@m: Mongo) -> [books.KindTotal]?
 
     for d in mongodb.read_all(@m.client, @cursor)?
         out @ out.push(
-            books.KindTotal(kind: docs.text_at(d, name: "_id")?, count: docs.int_at(d, name: books.KindTotal::count)?, units: docs.int_at(d, name: books.KindTotal::units)?, value_cents: docs.int_at(d, name: books.KindTotal::value_cents)?, revenue_cents: docs.int_at(d, name: books.KindTotal::revenue_cents)?)
+            books.KindTotal(
+                kind: docs.text_at(d, name: "_id")?,
+                count: docs.int_at(d, name: books.KindTotal::count)?,
+                units: docs.int_at(d, name: books.KindTotal::units)?,
+                value_cents: docs.int_at(d, name: books.KindTotal::value_cents)?,
+                revenue_cents: docs.int_at(d, name: books.KindTotal::revenue_cents)?
+            )
         )
 
     return ok(out)
@@ -300,7 +317,10 @@ function apply(@m: Mongo, plan: movements.Plan, entry: books.AuditEntry) -> i64?
                 docs.field(docs.level_path(code: ch.location_code, name: catalog.Level::on_hand), docs.long(ch.before))
             )
             changes @ changes.push(
-                docs.field(docs.level_path(code: ch.location_code, name: catalog.Level::on_hand), docs.long(ch.before + ch.delta))
+                docs.field(
+                    docs.level_path(code: ch.location_code, name: catalog.Level::on_hand),
+                    docs.long(ch.before + ch.delta)
+                )
             )
         else
             missing = docs.doc([docs.field("$exists", .boolean(v: false))])

@@ -134,7 +134,12 @@ test "matrix_lines: columns aligned right, each row between brackets"
     m = matrix.make(
         rows: 2,
         cols: 2,
-        cells: [value.number_of(value.of_int(1), what: "x").must(), value.number_of(value.of_int(-20), what: "x").must(), value.number_of(value.of_int(300), what: "x").must(), value.number_of(value.of_int(4), what: "x").must()]
+        cells: [
+            value.number_of(value.of_int(1), what: "x").must()
+            value.number_of(value.of_int(-20), what: "x").must()
+            value.number_of(value.of_int(300), what: "x").must()
+            value.number_of(value.of_int(4), what: "x").must()
+        ]
     ).must()
     assert matrix_lines(m) == ["[   1  -20 ]", "[ 300    4 ]"]
 

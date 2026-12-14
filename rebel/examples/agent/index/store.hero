@@ -145,11 +145,28 @@ function manifest_json(m: Manifest) -> json.Value
 
     for d in m.documents
         docs @ docs.push(
-            .object(members: {"path": .text(v: d.path), "size": fields.number(d.size), "tokens": fields.number(d.tokens), "pieces": fields.number(d.pieces)})
+            .object(
+                members: {
+                    "path": .text(v: d.path)
+                    "size": fields.number(d.size)
+                    "tokens": fields.number(d.tokens)
+                    "pieces": fields.number(d.pieces)
+                }
+            )
         )
 
     return .object(
-        members: {"version": fields.number(VERSION), "root": .text(v: m.root), "embedder": .text(v: m.embedder), "embedding_model": .text(v: m.embedding_model), "dimensions": fields.number(m.dimensions), "model": .text(v: m.model), "encoding": .text(v: m.encoding), "exact": .boolean(v: m.exact), "documents": .list(items: docs)}
+        members: {
+            "version": fields.number(VERSION)
+            "root": .text(v: m.root)
+            "embedder": .text(v: m.embedder)
+            "embedding_model": .text(v: m.embedding_model)
+            "dimensions": fields.number(m.dimensions)
+            "model": .text(v: m.model)
+            "encoding": .text(v: m.encoding)
+            "exact": .boolean(v: m.exact)
+            "documents": .list(items: docs)
+        }
     )
 
 # The manifest `v` holds, as `manifest_json` writes it.
@@ -163,7 +180,12 @@ function manifest_of(v: json.Value) -> Manifest?
 
     for d in fields.list_at(v, key: "documents")?
         docs @ docs.push(
-            DocumentFacts(path: fields.text_at(d, key: "path")?, size: fields.int_at(d, key: "size")?, tokens: fields.int_at(d, key: "tokens")?, pieces: fields.int_at(d, key: "pieces")?)
+            DocumentFacts(
+                path: fields.text_at(d, key: "path")?,
+                size: fields.int_at(d, key: "size")?,
+                tokens: fields.int_at(d, key: "tokens")?,
+                pieces: fields.int_at(d, key: "pieces")?
+            )
         )
 
     exact = match json.member(v, key: "exact")
@@ -171,7 +193,16 @@ function manifest_of(v: json.Value) -> Manifest?
         .err _ => false
 
     return ok(
-        Manifest(root: fields.text_at(v, key: "root")?, embedder: fields.text_at(v, key: "embedder")?, embedding_model: fields.text_at(v, key: "embedding_model")?, dimensions: fields.int_at(v, key: "dimensions")?, model: fields.text_at(v, key: "model")?, encoding: fields.text_at(v, key: "encoding")?, exact: exact, documents: docs)
+        Manifest(
+            root: fields.text_at(v, key: "root")?,
+            embedder: fields.text_at(v, key: "embedder")?,
+            embedding_model: fields.text_at(v, key: "embedding_model")?,
+            dimensions: fields.int_at(v, key: "dimensions")?,
+            model: fields.text_at(v, key: "model")?,
+            encoding: fields.text_at(v, key: "encoding")?,
+            exact: exact,
+            documents: docs
+        )
     )
 
 test "manifest_of: a manifest read back, and another version refused"

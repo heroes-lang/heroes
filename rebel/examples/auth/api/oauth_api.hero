@@ -370,7 +370,17 @@ function introspect(st: state.State lent, _: web.Found, r: http.Request) -> http
             if g.client_id != client.id || !grants.is_refresh_active(st.grants, token: t, now: state.now(st))
                 return ok(answers.json_answer(200, members: inactive))
             return ok(
-                answers.json_answer(200, members: {"active": .boolean(v: true), "token_type": .text(v: "refresh_token"), "client_id": .text(v: g.client_id), "sub": .text(v: g.user_id), "scope": .text(v: g.scopes.join(" ")), "exp": answers.number(g.expires)})
+                answers.json_answer(
+                    200,
+                    members: {
+                        "active": .boolean(v: true)
+                        "token_type": .text(v: "refresh_token")
+                        "client_id": .text(v: g.client_id)
+                        "sub": .text(v: g.user_id)
+                        "scope": .text(v: g.scopes.join(" "))
+                        "exp": answers.number(g.expires)
+                    }
+                )
             )
         .err _ => _ = 0
 

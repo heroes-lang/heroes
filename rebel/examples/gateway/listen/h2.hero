@@ -94,10 +94,30 @@ test "is_grpc: the gRPC content types and no other"
     proto = http2.Field(name: "Content-Type", value: "application/grpc+proto", sensitive: false)
     json_type = http2.Field(name: "content-type", value: "application/json", sensitive: false)
     assert is_grpc(
-        http2.Request(method: head.method, scheme: head.scheme, authority: head.authority, path: head.path, protocol: "", headers: [plain], body: [], trailers: [], stream: 1)
+        http2.Request(
+            method: head.method,
+            scheme: head.scheme,
+            authority: head.authority,
+            path: head.path,
+            protocol: "",
+            headers: [plain],
+            body: [],
+            trailers: [],
+            stream: 1
+        )
     )
     assert is_grpc(
-        http2.Request(method: head.method, scheme: head.scheme, authority: head.authority, path: head.path, protocol: "", headers: [proto], body: [], trailers: [], stream: 1)
+        http2.Request(
+            method: head.method,
+            scheme: head.scheme,
+            authority: head.authority,
+            path: head.path,
+            protocol: "",
+            headers: [proto],
+            body: [],
+            trailers: [],
+            stream: 1
+        )
     )
     assert !is_grpc(http2.Request(method: head.method, scheme: head.scheme, authority: head.authority, path: head.path, protocol: "", headers: [json_type], body: [], trailers: [], stream: 1))
     assert !is_grpc(head)

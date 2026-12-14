@@ -126,7 +126,15 @@ function alphabet(pages: [model.Page], language: model.Language) -> [Group]
     options = collate.default_options()
     primary = collate.collator_with(
         language.locale,
-        collate.CollateOptions(strength: .primary, alternate: options.alternate, max_variable: options.max_variable, case_first: options.case_first, case_level: options.case_level, backwards: options.backwards, numeric: options.numeric)
+        collate.CollateOptions(
+            strength: .primary,
+            alternate: options.alternate,
+            max_variable: options.max_variable,
+            case_first: options.case_first,
+            case_level: options.case_level,
+            backwards: options.backwards,
+            numeric: options.numeric
+        )
     )
     groups: [Group] @= []
     letter @= ""

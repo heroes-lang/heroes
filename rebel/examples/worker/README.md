@@ -58,23 +58,23 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-14 folders, 52 files and 10,003 lines, this page aside; of them 49 modules, `.hero` files, of 9,708 lines.
+14 folders, 52 files and 10,244 lines, this page aside; of them 49 modules, `.hero` files, of 9,949 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 4 | 422 | 1 | 127 |
-| `cli/` | 2 | 481 | 2 | 481 |
-| `demo/` | 4 | 559 | 4 | 559 |
+| `cli/` | 2 | 622 | 2 | 622 |
+| `demo/` | 4 | 564 | 4 | 564 |
 | `logs/` | 1 | 54 | 1 | 54 |
 | `ops/` | 2 | 261 | 2 | 261 |
-| `pool/` | 3 | 436 | 3 | 436 |
+| `pool/` | 3 | 470 | 3 | 470 |
 | `queue/` | 4 | 317 | 4 | 317 |
 | `schedule/` | 4 | 488 | 4 | 488 |
-| `standins/` | 1 | 103 | 1 | 103 |
-| `standins/collector/` | 4 | 833 | 4 | 833 |
-| `standins/lua/` | 11 | 3,259 | 11 | 3,259 |
-| `standins/redis/` | 9 | 2,323 | 9 | 2,323 |
-| `standins/webhooks/` | 1 | 200 | 1 | 200 |
+| `standins/` | 1 | 108 | 1 | 108 |
+| `standins/collector/` | 4 | 864 | 4 | 864 |
+| `standins/lua/` | 11 | 3,262 | 11 | 3,262 |
+| `standins/redis/` | 9 | 2,340 | 9 | 2,340 |
+| `standins/webhooks/` | 1 | 205 | 1 | 205 |
 | `telemetry/` | 2 | 267 | 2 | 267 |
 
 ---

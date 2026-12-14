@@ -139,7 +139,19 @@ function read_program(name: str) -> Program?
     tallies: [Tally] @= []
     tallied(root: folder, below: "", @tallies)?
     return ok(
-        Program(name: name, folder: folder, twin: !application, header: prose.opening_comment(read_file(entry)?), rebel_path: json.text_of(toml.to_json(toml.value_at(catalogue, ["dependencies", "rebel", "path"])?)?)?, faces: listed(catalogue)?, words: arguments(runs_from)?, stdin: fed(runs_from)?, varies: application && fs.is_file(folder + "/main.varies")?, skips: application && fs.is_file(folder + "/main.skips")?, tallies: tallies)
+        Program(
+            name: name,
+            folder: folder,
+            twin: !application,
+            header: prose.opening_comment(read_file(entry)?),
+            rebel_path: json.text_of(toml.to_json(toml.value_at(catalogue, ["dependencies", "rebel", "path"])?)?)?,
+            faces: listed(catalogue)?,
+            words: arguments(runs_from)?,
+            stdin: fed(runs_from)?,
+            varies: application && fs.is_file(folder + "/main.varies")?,
+            skips: application && fs.is_file(folder + "/main.skips")?,
+            tallies: tallies
+        )
     )
 
 # The faces the `rebel` entry of `catalogue` lists on its `packages` line.

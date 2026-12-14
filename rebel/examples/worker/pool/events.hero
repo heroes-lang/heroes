@@ -46,7 +46,18 @@ record Report
 # - `a`: the attempt.
 function attempt_json(a: Attempt) -> json.Value
     return .object(
-        members: {Attempt::job: .number(v: to_f64(a.job)), Attempt::kind: .text(v: a.kind), Attempt::queue: .text(v: a.queue), Attempt::attempt: .number(v: to_f64(a.attempt)), Attempt::outcome: .text(v: a.outcome), Attempt::error: .text(v: a.error), Attempt::began_us: .number(v: to_f64(a.began_us)), Attempt::waited_us: .number(v: to_f64(a.waited_us)), Attempt::ran_us: .number(v: to_f64(a.ran_us)), Attempt::next_us: .number(v: to_f64(a.next_us))}
+        members: {
+            Attempt::job: .number(v: to_f64(a.job))
+            Attempt::kind: .text(v: a.kind)
+            Attempt::queue: .text(v: a.queue)
+            Attempt::attempt: .number(v: to_f64(a.attempt))
+            Attempt::outcome: .text(v: a.outcome)
+            Attempt::error: .text(v: a.error)
+            Attempt::began_us: .number(v: to_f64(a.began_us))
+            Attempt::waited_us: .number(v: to_f64(a.waited_us))
+            Attempt::ran_us: .number(v: to_f64(a.ran_us))
+            Attempt::next_us: .number(v: to_f64(a.next_us))
+        }
     )
 
 # `r` as JSON text.
@@ -59,7 +70,11 @@ function report_text(r: Report) -> str
         attempts @ attempts.push(attempt_json(a))
 
     value: json.Value = .object(
-        members: {Report::worker: .text(v: r.worker), Report::attempts: .list(items: attempts), Report::problem: .text(v: r.problem)}
+        members: {
+            Report::worker: .text(v: r.worker)
+            Report::attempts: .list(items: attempts)
+            Report::problem: .text(v: r.problem)
+        }
     )
     return json.format(value).default("{}")
 
@@ -72,11 +87,26 @@ function report_of(text: str) -> Report?
 
     for a in json.items_of(json.member(v, key: Report::attempts)?)?
         attempts @ attempts.push(
-            Attempt(job: json.int_at(a, key: Attempt::job)?, kind: json.text_at(a, key: Attempt::kind)?, queue: json.text_at(a, key: Attempt::queue)?, attempt: json.int_at(a, key: Attempt::attempt)?, outcome: json.text_at(a, key: Attempt::outcome)?, error: json.text_at(a, key: Attempt::error)?, began_us: json.int_at(a, key: Attempt::began_us)?, waited_us: json.int_at(a, key: Attempt::waited_us)?, ran_us: json.int_at(a, key: Attempt::ran_us)?, next_us: json.int_at(a, key: Attempt::next_us)?)
+            Attempt(
+                job: json.int_at(a, key: Attempt::job)?,
+                kind: json.text_at(a, key: Attempt::kind)?,
+                queue: json.text_at(a, key: Attempt::queue)?,
+                attempt: json.int_at(a, key: Attempt::attempt)?,
+                outcome: json.text_at(a, key: Attempt::outcome)?,
+                error: json.text_at(a, key: Attempt::error)?,
+                began_us: json.int_at(a, key: Attempt::began_us)?,
+                waited_us: json.int_at(a, key: Attempt::waited_us)?,
+                ran_us: json.int_at(a, key: Attempt::ran_us)?,
+                next_us: json.int_at(a, key: Attempt::next_us)?
+            )
         )
 
     return ok(
-        Report(worker: json.text_at(v, key: Report::worker)?, attempts: attempts, problem: json.text_at(v, key: Report::problem)?)
+        Report(
+            worker: json.text_at(v, key: Report::worker)?,
+            attempts: attempts,
+            problem: json.text_at(v, key: Report::problem)?
+        )
     )
 
 test "report_of: a report reads back as report_text wrote it"

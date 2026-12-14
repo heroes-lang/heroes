@@ -61,7 +61,15 @@ function sitemap(site: model.Site, entries: [Entry]) -> model.Output?
 
         for a in entry.alternates
             alternate = xml.with_attribute(
-                xml.with_attribute(xml.with_attribute(xml.element_in(space: XHTML, name: "xhtml:link"), name: "rel", value: "alternate"), name: "hreflang", value: a.tag),
+                xml.with_attribute(
+                    xml.with_attribute(
+                        xml.element_in(space: XHTML, name: "xhtml:link"),
+                        name: "rel",
+                        value: "alternate"
+                    ),
+                    name: "hreflang",
+                    value: a.tag
+                ),
                 name: "href",
                 value: places.absolute(site, local: a.url)
             )

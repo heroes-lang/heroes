@@ -71,7 +71,7 @@
 # a web view) implements those calls and nothing of this module.
 #
 # It fails with `closed`, `invalid`, `timeout`, `unsupported`, `exists`,
-# `limit` and `failed` (README § A4).
+# `limit`, `permission` and `failed` (README § A4).
 
 use bytes
 use image
@@ -137,6 +137,16 @@ constant EXISTS: str
 # `open` fail with it.
 constant LIMIT: str
     failure.LIMIT
+
+# The system would not do it for this program while another program held
+# the front, the login window of a locked or sleeping session among them: a
+# key pressed, a window brought to a state. The message names the program in
+# front where the system names it. Told only where the system names a
+# program in front that is not this one (macOS, Windows, and X11 through the
+# focus window's `_NET_WM_PID`; Wayland names none); with this program in
+# front the refusal is `failed`. `press_key` and `set_state` fail with it.
+constant PERMISSION: str
+    failure.PERMISSION
 
 # The system refused for a reason none of the above names; the message
 # carries its words. Every call that reaches the native side fails with it.
@@ -560,9 +570,11 @@ function center_over(@app: App, widget: Widget, over: Widget) -> ()?
 # - `to`: the state; `.normal` gives back the size and the place it had
 #   before it was maximized or put in full screen.
 #
-# Fails `closed`, `invalid`, `failed` where the system did not make it within
-# five seconds; `unsupported` where the system cannot, as a Wayland
-# compositor cannot restore a minimized window. See also `state_of`.
+# Fails `closed`, `invalid`, `permission` where the system did not make it
+# within five seconds while another program held the front, `failed` where
+# it did not with this program in front or none named; `unsupported` where
+# the system cannot, as a Wayland compositor cannot restore a minimized
+# window. See also `state_of`.
 function set_state(@app: App, widget: Widget, to: WindowState) -> ()?
     return desk.set_state(@app, window: widget, state: to)
 
@@ -3034,9 +3046,11 @@ function inject(@app: App, input: Input) -> ()?
 #   shortcut names them; not an empty key.
 #
 # Fails `closed`, `invalid` for an empty key, one no shortcut names or a
-# widget of another kind; `failed` where the system keeps another
-# application in front, so no window of this app can take a key. See also
-# `set_shortcut`, `inject`.
+# widget of another kind; `permission` where the system keeps another
+# program in front, so no window of this app can take a key; `failed` where
+# the system would not give the window the keys with this program in front
+# or none named; `unsupported` where the system lets no program press a key,
+# as Wayland. See also `set_shortcut`, `inject`.
 function press_key(@app: App, widget: Widget, shortcut: Shortcut) -> ()?
     return keyboard.press(@app, widget: widget, shortcut: shortcut)
 

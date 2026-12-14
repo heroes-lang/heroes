@@ -334,9 +334,9 @@ test "press: on the native side the system's Edit menu takes Command+Z, Shift+Co
     match ui.press_key(@app, widget: field, shortcut: keyed("a", primary: false, shift: false))
         .ok _ => _ = 0
         .err e =>
-            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            assert e.code == ui.PERMISSION || e.code == ui.UNSUPPORTED
             ui.close(@app).must()
-            skip_test(reason: e.msg)
+            skip_test(reason: f"{e.code}: {e.msg}")
 
     for widget in [field, area]
         if widget == area
@@ -490,9 +490,9 @@ test "set_focus and press_key: on the native side an editable combo box and a sp
     match ui.press_key(@app, widget: combo, shortcut: keyed("q", primary: false, shift: false))
         .ok _ => _ = 0
         .err e =>
-            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            assert e.code == ui.PERMISSION || e.code == ui.UNSUPPORTED
             ui.close(@app).must()
-            skip_test(reason: e.msg)
+            skip_test(reason: f"{e.code}: {e.msg}")
 
     assert ui.text_of(app, widget: combo).must() == "q"
     ui.set_focus(@app, widget: count).must()
@@ -522,9 +522,9 @@ test "set_focus and press_key: on the native side Tab and Shift+Tab walk a text 
     match ui.press_key(@app, widget: w, shortcut: tab)
         .ok _ => _ = 0
         .err e =>
-            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            assert e.code == ui.PERMISSION || e.code == ui.UNSUPPORTED
             ui.close(@app).must()
-            skip_test(reason: e.msg)
+            skip_test(reason: f"{e.code}: {e.msg}")
 
     # On GTK the combo's drop-down button took a second stop of its own,
     # and the second Tab gave the combo again (defect 2790).
@@ -561,9 +561,9 @@ test "press_key: on the native side of GTK 4 an editable combo box's list opened
     match ui.press_key(@app, widget: combo, shortcut: opening)
         .ok _ => _ = 0
         .err e =>
-            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            assert e.code == ui.PERMISSION || e.code == ui.UNSUPPORTED
             ui.close(@app).must()
-            skip_test(reason: e.msg)
+            skip_test(reason: f"{e.code}: {e.msg}")
 
     ui.press_key(@app, widget: w, shortcut: keyed("Enter", primary: false, shift: false)).must()
     assert ui.text_of(app, widget: combo).must() == "red"

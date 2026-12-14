@@ -79,7 +79,11 @@ function statement(package: str, version: str, digest: str) -> [u8]
 function sign(key: keypairs.PrivateKey, key_id: str, package: str, version: str, digest: str) -> str?
     signed = keypairs.sign(key, scheme: .ed25519, message: statement(package: package, version: version, digest: digest))?
     return pem.format(
-        pem.Block(label: LABEL, headers: headers_of(key_id: key_id, package: package, version: version, digest: digest), data: signed)
+        pem.Block(
+            label: LABEL,
+            headers: headers_of(key_id: key_id, package: package, version: version, digest: digest),
+            data: signed
+        )
     )
 
 # The headers of a signature's block, in the order they are written.
@@ -111,7 +115,13 @@ function parse(text: str) -> Signature?
     if block.data.len() != SIGNATURE_BYTES
         return fail(code: INVALID, msg: f"the signature holds {block.data.len()} bytes, not {SIGNATURE_BYTES}")
     return ok(
-        Signature(key_id: pem.header_of(block, name: "Key-Id")?, package: pem.header_of(block, name: "Package")?, version: pem.header_of(block, name: "Version")?, digest: pem.header_of(block, name: "Digest")?, signature: block.data)
+        Signature(
+            key_id: pem.header_of(block, name: "Key-Id")?,
+            package: pem.header_of(block, name: "Package")?,
+            version: pem.header_of(block, name: "Version")?,
+            digest: pem.header_of(block, name: "Digest")?,
+            signature: block.data
+        )
     )
 
 # `sig` written back as its block.
@@ -121,7 +131,11 @@ function parse(text: str) -> Signature?
 # Fails as `pem.format` does.
 function format(sig: Signature) -> str?
     return pem.format(
-        pem.Block(label: LABEL, headers: headers_of(key_id: sig.key_id, package: sig.package, version: sig.version, digest: sig.digest), data: sig.signature)
+        pem.Block(
+            label: LABEL,
+            headers: headers_of(key_id: sig.key_id, package: sig.package, version: sig.version, digest: sig.digest),
+            data: sig.signature
+        )
     )
 
 # Checks that `sig` is the signature, by the key whose DER is `public_der`, of
@@ -195,7 +209,11 @@ test "verify: a signature with one bit changed does not hold"
 test "parse: another label and a short signature refused"
     assert parse("-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n").is_err()
     short = pem.format(
-        pem.Block(label: LABEL, headers: headers_of(key_id: "k", package: "p", version: "1.0.0", digest: "d"), data: [1, 2, 3])
+        pem.Block(
+            label: LABEL,
+            headers: headers_of(key_id: "k", package: "p", version: "1.0.0", digest: "d"),
+            data: [1, 2, 3]
+        )
     ).must()
 
     match parse(short)

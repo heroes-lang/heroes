@@ -170,7 +170,13 @@ function checked(t: tables.Table, row: tables.Row, at_column: {str: i64}, held: 
 
     if point_text == "" && quantity_text == ""
         return ok(
-            Counted(item: item, location: place, counted: counted, unit_cost: unit_cost, reorder: fail(code: "not_found", msg: "no reorder"))
+            Counted(
+                item: item,
+                location: place,
+                counted: counted,
+                unit_cost: unit_cost,
+                reorder: fail(code: "not_found", msg: "no reorder")
+            )
         )
 
     if point_text == "" || quantity_text == ""
@@ -178,7 +184,13 @@ function checked(t: tables.Table, row: tables.Row, at_column: {str: i64}, held: 
     point = catalog.units_of(kind: "reorder point", text: point_text, least: 0)?
     quantity = catalog.units_of(kind: "reorder quantity", text: quantity_text, least: 1)?
     return ok(
-        Counted(item: item, location: place, counted: counted, unit_cost: unit_cost, reorder: ok(Reorder(point: point, quantity: quantity)))
+        Counted(
+            item: item,
+            location: place,
+            counted: counted,
+            unit_cost: unit_cost,
+            reorder: ok(Reorder(point: point, quantity: quantity))
+        )
     )
 
 # The variant of `held` whose SKU is `sku`.

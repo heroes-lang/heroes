@@ -109,7 +109,17 @@ function new_supervisor(specs: [settings.ServiceSpec], logs: settings.Logs, set:
 
     for spec in specs
         services @ services.push(
-            Service(spec: spec, state: .waiting, since: 0, due: 0, starts: 0, restarts: 0, in_row: 0, last_end: "", pid: 0)
+            Service(
+                spec: spec,
+                state: .waiting,
+                since: 0,
+                due: 0,
+                starts: 0,
+                restarts: 0,
+                in_row: 0,
+                last_end: "",
+                pid: 0
+            )
         )
 
     return ok(Supervisor(services: services, order: order, children: {}, captures: {}, logs: logs, set: set))

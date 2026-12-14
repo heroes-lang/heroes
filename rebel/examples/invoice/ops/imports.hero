@@ -150,7 +150,19 @@ function customer_of(r: {str: str}) -> parties.Customer?
         .err _ => return fail(code: INVALID, msg: f"customer {key}'s payment days are no whole number")
 
     return ok(
-        parties.Customer(key: key, name: r["name"].default(""), street: r["street"].default(""), postcode: r["postcode"].default(""), city: r["city"].default(""), country: r["country"].default(""), vat_id: r["vat_id"].default(""), email: r["email"].default(""), locale: r["locale"].default(""), currency: r["currency"].default(""), payment_days: days)
+        parties.Customer(
+            key: key,
+            name: r["name"].default(""),
+            street: r["street"].default(""),
+            postcode: r["postcode"].default(""),
+            city: r["city"].default(""),
+            country: r["country"].default(""),
+            vat_id: r["vat_id"].default(""),
+            email: r["email"].default(""),
+            locale: r["locale"].default(""),
+            currency: r["currency"].default(""),
+            payment_days: days
+        )
     )
 
 test "rows_of: a header in any order, and one that lacks a column"

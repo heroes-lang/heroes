@@ -155,8 +155,12 @@ static void hero_signal_say(const char *text) {
  * Every signal is held off the calling thread before the latch is taken, so a
  * second signal cannot run a second refusal on the thread already making the
  * first, which would wait on the latch for ever; SIGABRT alone is let through
- * again to end the process. */
-static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
+ * again to end the process.
+ *
+ * In two halves, the latch taken and the process ended, so a refusal whose
+ * words are not all strings writes between them (`parts/signest.c` names a
+ * handler as `hero_stack_say_heroes_name` spells it), one writer still. */
+static void hero_signal_stop_begin(void) {
 #if !defined(_WIN32)
     sigset_t all;
     sigfillset(&all);
@@ -172,7 +176,9 @@ static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
         }
     }
     hero_runtime_spoke = 1;
-    for (size_t i = 0; i < count; i++) hero_signal_say(parts[i]);
+}
+
+static _Noreturn void hero_signal_stop_end(void) {
     hero_signal_say("\n");
     signal(SIGABRT, SIG_DFL);
 #if !defined(_WIN32)
@@ -183,6 +189,12 @@ static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
 #endif
     raise(SIGABRT);
     _exit(134);
+}
+
+static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
+    hero_signal_stop_begin();
+    for (size_t i = 0; i < count; i++) hero_signal_say(parts[i]);
+    hero_signal_stop_end();
 }
 
 #if !defined(_WIN32)

@@ -122,7 +122,14 @@ function parse_condition(text: str) -> Condition?
                     return fail(code: "invalid", msg: f"\"{text}\": a condition is a figure, `{op}` and a threshold")
                 call = parse_call(left)?
                 return ok(
-                    Condition(figure: call.figure, key: call.key, span: call.span, comparison: comparison_of(op), threshold: parse_threshold(right)?, written: right)
+                    Condition(
+                        figure: call.figure,
+                        key: call.key,
+                        span: call.span,
+                        comparison: comparison_of(op),
+                        threshold: parse_threshold(right)?,
+                        written: right
+                    )
                 )
             .err _ => _ = 0
 

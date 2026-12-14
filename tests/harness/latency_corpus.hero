@@ -1,0 +1,392 @@
+# THE CORPUS THE `corpus` CLOCK READS (task 3007, 2026-12-13): the programs
+# of `examples/` with a `main.hero` that every compiler under the clock
+# accepts, asked of each compiler with `check` before the clock runs and never
+# written here, so the corpus is a fact of the sitting; the programs a
+# compiler refuses, each named with who refused it; and the lines of Heroes
+# the kept programs' checks read, for each side's cost per line.
+#
+# WHY IT EXISTS. `compare` sets two compilers against each other on one
+# input, and the `check` and `build` clocks take theirs from the tree the
+# instrument runs in, `compiler/main.hero`, so two compilers neither of which
+# reads the other's `compiler/` cannot be compared on them. On 2026-12-07
+# m-package-manager's compiler refused today's `compiler/` (`module_cycle`)
+# and today's refused its `selfhost/`, while 54 of the 55 programs of
+# `examples/` with a `main.hero` were accepted by both (task 3007's comment of
+# that day). The clock itself, `heroes check` over those programs in one pass
+# under `/usr/bin/time -p`, is `latency_runs.corpus_clock`, and what its runs
+# come to is `latency_clock.hero`'s, by the rules every clock is judged by.
+#
+# WHAT A LINE READ IS. `heroes check <dir>/main.hero` reads the modules its
+# `use` lines reach, each `use` starting at the directory of the file
+# compiled (spec § 1), and nothing else of the directory: `examples/calculator/`
+# keeps `whole.hero`, the appendix's program in one file, which its
+# `main.hero` never names, 558 lines a count of the directory would add
+# (read 2026-12-13). So the lines are counted over the modules the walk below
+# reaches from `main.hero`, each module's lines as `strings.lines` reads them.
+# The walk is this instrument's copy of spec § 1's rule, a premise about the
+# world, so a `use` it cannot follow, a package's `<name>/...` or a module the
+# program does not hold where the rule puts it, stops the count with its name
+# rather than leaving lines out: a cost per line over a count this instrument
+# could not make is a number it must not guess at, and the test below that
+# walks every program of `examples/` fires the day the premise dies.
+
+use latency_clock
+use shell
+use strings
+
+constant EXAMPLES: str
+    "examples"
+
+constant MAIN: str
+    "/main.hero"
+
+# One module of a program: its path as the walk names it, and its text.
+record Source
+    path: str
+    text: str
+
+# What a sitting asked: the programs every compiler accepted, in the order of
+# their directories; one line for each program left out, naming who refused
+# it and how; how many programs were asked; and the lines of Heroes the kept
+# programs' checks read.
+record Corpus
+    programs: [str]
+    left_out: [str]
+    asked: i64
+    lines: i64
+
+# The programs a corpus is asked of: each directory of `examples/` that holds
+# a `main.hero`, that file's path, in the order of the directories' names.
+function candidates(scratch: str) -> [str]?
+    found: [str] @= []
+
+    for dir in shell.list_directories(scratch: scratch, dir: EXAMPLES)?
+        if !read_file(dir + MAIN).is_err()
+            found @ found.push(dir + MAIN)
+
+    return ok(found)
+
+# What one compiler's `check` of one program says to the corpus: "" where it
+# started and exited 0, else why the program is left out.
+function refusal_of(compiler: str, got: shell.Run?) -> str
+    return match got
+        .ok r  => refusal_in(compiler: compiler, r: r)
+        .err e => compiler + " could not check it: " + e.msg
+
+function refusal_in(compiler: str, r: shell.Run) -> str
+    if !r.started
+        return compiler + " could not be started, " + shell.reason_told(r.why)
+
+    if r.code == 0
+        return ""
+    return "refused by " + compiler + ", exit " + r.code.to_str() + first_said(r.err)
+
+# The first line a refusal wrote on stderr, after a colon, or nothing.
+function first_said(err: str) -> str
+    for line in strings.lines(err)
+        stripped = strings.trimmed(line)
+
+        if stripped.len() > 0
+            return ": " + stripped
+
+    return ""
+
+# The programs every compiler accepted, and one line for each of the others.
+# `answers[i]` holds what each compiler said of `programs[i]`, in the
+# compilers' order, as `refusal_of` says it; a program no compiler answered
+# for is left out as unasked, never kept on nobody's word.
+function sitting(programs: [str], answers: [[str]]) -> Corpus
+    kept: [str] @= []
+    out: [str] @= []
+    i: i64 @= 0
+
+    while i < programs.len()
+        said: [str] @= []
+
+        if i >= answers.len() || answers[i].len() == 0
+            said @ said.push("no compiler was asked of it")
+        else
+            for one in answers[i]
+                if one != ""
+                    said @ said.push(one)
+
+        if said.len() == 0
+            kept @ kept.push(programs[i])
+        else
+            out @ out.push(programs[i] + ": " + said.join("; "))
+        i @ i + 1
+
+    return Corpus(programs: kept, left_out: out, asked: programs.len(), lines: 0)
+
+# The paths a module's `use` lines name, in their order: a line opening
+# `use ` at its first column, and the word after it, whatever an `as` binds.
+function uses_in(text: str) -> [str]
+    found: [str] @= []
+
+    for row in strings.lines(text)
+        if strings.has_prefix(s: row, prefix: "use ")
+            words = strings.words(row)
+
+            if words.len() > 1
+                found @ found.push(words[1])
+
+    return found
+
+function source_at(sources: [Source], path: str) -> Source?
+    for one in sources
+        if one.path == path
+            return ok(one)
+
+    return fail(code: "no_module", msg: "no module stands at " + path)
+
+function holds(paths: [str], path: str) -> bool
+    for one in paths
+        if one == path
+            return true
+
+    return false
+
+# The lines of Heroes `check <dir>/main.hero` reads: the modules its `use`
+# lines reach from `main.hero` among `sources`, every module the program
+# keeps, each counted once. A package's `use`, or one that reaches no module
+# of `sources` where spec § 1 starts it, stops the count, named.
+function lines_read(dir: str, sources: [Source]) -> i64?
+    first = source_at(sources: sources, path: dir + MAIN)?
+    waiting: [Source] @= [first]
+    seen: [str] @= [first.path]
+    total: i64 @= 0
+
+    while waiting.len() > 0
+        module = waiting[waiting.len() - 1]
+        waiting @ waiting.slice(from: 0, to: waiting.len() - 1)
+        total @ total + strings.lines(module.text).len()
+
+        for named in uses_in(module.text)
+            if strings.has_prefix(s: named, prefix: "<")
+                return fail(
+                    code: "uncounted_use",
+                    msg: module.path + " uses `" + named + "`, a package's module, whose lines this instrument does not count"
+                )
+            target = dir + "/" + named + ".hero"
+
+            if !holds(paths: seen, path: target)
+                found = source_at(sources: sources, path: target)
+
+                if found.is_err()
+                    return fail(
+                        code: "uncounted_use",
+                        msg: module.path + " uses `" + named + "`, and " + dir + " holds no " + target + ", where spec § 1 starts a `use`: the walk that counts the lines read no longer follows the language"
+                    )
+                seen @ seen.push(target)
+                waiting @ waiting.push(found.must())
+
+    return ok(total)
+
+# Every `.hero` file under a program's directory, however deep, with its text.
+function sources_of(scratch: str, dir: str) -> [Source]?
+    found: [Source] @= []
+    nothing: [str] = []
+
+    for entry in shell.list_tree(scratch: scratch, dir: dir, skip: nothing)?
+        if strings.has_suffix(s: entry, suffix: ".hero")
+            text = read_file(entry)
+
+            if text.is_err()
+                return fail(code: "unread", msg: "cannot read " + entry + ", a module of the corpus")
+            found @ found.push(Source(path: entry, text: text.must()))
+
+    return ok(found)
+
+function dir_of(program: str) -> str
+    return strings.without_suffix(text: program, suffix: MAIN)
+
+# Who a sitting asked, in a sentence.
+function asked_who(compilers: [str]) -> str
+    if compilers.len() == 1
+        return compilers[0]
+
+    if compilers.len() == 2
+        return "both " + compilers[0] + " and " + compilers[1]
+    return "each of " + compilers.join(", ")
+
+# The corpus of this sitting: every candidate asked of each compiler with
+# `check`, before any clock runs, then the lines the kept programs read. A
+# corpus with no program is refused, with every program left out named, since
+# the clock would time nothing.
+function asked_of(scratch: str, compilers: [str]) -> Corpus?
+    programs = candidates(scratch)?
+    answers: [[str]] @= []
+
+    for program in programs
+        one: [str] @= []
+
+        for compiler in compilers
+            got = shell.attempted(scratch: scratch, program: compiler, words: [compiler, "check", program])
+            one @ one.push(refusal_of(compiler: compiler, got: got))
+
+        answers @ answers.push(one)
+
+    found = sitting(programs: programs, answers: answers)
+
+    if found.programs.len() == 0
+        return fail(
+            code: "empty_corpus",
+            msg: "no program of " + EXAMPLES + "/ with a main.hero is accepted by " + asked_who(compilers) + ", so the corpus clock has nothing to time" + left_out_lines(found.left_out)
+        )
+    total: i64 @= 0
+
+    for program in found.programs
+        sources = sources_of(scratch: scratch, dir: dir_of(program))?
+        total @ total + lines_read(dir: dir_of(program), sources: sources)?
+
+    return ok(Corpus(programs: found.programs, left_out: found.left_out, asked: found.asked, lines: total))
+
+function left_out_lines(left_out: [str]) -> str
+    out: str @= ""
+
+    for one in left_out
+        out @ out + "\n  left out, " + one
+
+    return out
+
+# What a sitting is told before its clock runs: the corpus, and each program
+# left out with who refused it.
+function told(corpus: Corpus, compilers: [str]) -> [str]
+    out: [str] @= []
+    out @ out.push(
+        "latency: the corpus, asked of " + asked_who(compilers) + " before the clock: " + corpus.programs.len().to_str() + " of the " + corpus.asked.to_str() + " programs of " + EXAMPLES + "/ with a main.hero, " + corpus.lines.to_str() + " lines of Heroes read"
+    )
+
+    for one in corpus.left_out
+        out @ out.push("latency: left out, " + one)
+
+    return out
+
+# "175.5 microseconds": `ms` spread over `lines`, to a tenth, rounded half up,
+# or `n/a` over no line.
+function per_line_text(ms: i64, lines: i64) -> str
+    if lines <= 0
+        return "n/a"
+    tenths = (ms * 10000 + lines / 2) / lines
+    return (tenths / 10).to_str() + "." + (tenths % 10).to_str() + " microseconds"
+
+# One side's lines read and its cost per line at the best its runs kept;
+# `side` is "" for `time` and " before" or " after" for `compare`.
+function cost_line(side: str, corpus: Corpus, j: latency_clock.Judged) -> str
+    head = "  corpus" + side + ": " + corpus.lines.to_str() + " lines of Heroes read"
+
+    if !latency_clock.has_best(j)
+        return head + ", and no run kept, so no cost a line"
+    return head + ", " + per_line_text(ms: j.best_ms, lines: corpus.lines) + " a line at the best, " + latency_clock.seconds_text(j.best_ms) + " s"
+
+test "a program is kept where every compiler accepted it, and one refused is left out and named with each refusal"
+    programs = ["examples/a/main.hero", "examples/b/main.hero", "examples/c/main.hero"]
+    answers = [
+        ["", ""]
+        ["refused by ./old, exit 1: error[module_cycle]: a ring", ""]
+        ["", "refused by ./new, exit 2", "./third could not be started, no reason was kept"]
+    ]
+    got = sitting(programs: programs, answers: answers)
+    assert got.programs == ["examples/a/main.hero"]
+    assert got.asked == 3
+    assert got.left_out == ["examples/b/main.hero: refused by ./old, exit 1: error[module_cycle]: a ring", "examples/c/main.hero: refused by ./new, exit 2; ./third could not be started, no reason was kept"]
+    shown = told(
+        corpus: Corpus(programs: got.programs, left_out: got.left_out, asked: got.asked, lines: 120),
+        compilers: ["./old", "./new"]
+    )
+    assert shown[0] == "latency: the corpus, asked of both ./old and ./new before the clock: 1 of the 3 programs of examples/ with a main.hero, 120 lines of Heroes read"
+    assert shown[1] == "latency: left out, examples/b/main.hero: refused by ./old, exit 1: error[module_cycle]: a ring"
+    assert shown.len() == 3
+    assert sitting(programs: programs, answers: [["", ""], ["", ""], ["", ""]]).left_out.len() == 0
+    unasked = sitting(programs: programs, answers: [["", ""], []])
+    assert unasked.programs == ["examples/a/main.hero"]
+    assert unasked.left_out == ["examples/b/main.hero: no compiler was asked of it", "examples/c/main.hero: no compiler was asked of it"]
+
+test "a check's answer is a refusal where it exited other than 0 or did not start, its first line on stderr kept"
+    accepted = shell.Run(code: 0, out: "", err: "warning: a line\n", started: true, why: 0)
+    assert refusal_in(compiler: "./c", r: accepted) == ""
+    refused = shell.Run(
+        code: 1,
+        out: "",
+        err: "\n  error[module_cycle]: parse/type and parse/handle_type form a ring\n  at x\n",
+        started: true,
+        why: 0
+    )
+    assert refusal_in(compiler: "./c", r: refused) == "refused by ./c, exit 1: error[module_cycle]: parse/type and parse/handle_type form a ring"
+    silent = shell.Run(code: 3, out: "", err: "", started: true, why: 0)
+    assert refusal_in(compiler: "./c", r: silent) == "refused by ./c, exit 3"
+    unstarted = shell.Run(code: -1, out: "", err: "", started: false, why: 2)
+    assert refusal_in(compiler: "./c", r: unstarted) == "./c could not be started, the operating system's own reason is 2"
+    assert asked_who(["./a"]) == "./a"
+    assert asked_who(["./a", "./b", "./c"]) == "each of ./a, ./b, ./c"
+
+test "the lines read are the modules main.hero reaches by its use lines, each once, and a module nothing names is not read"
+    sources = [
+        Source(path: "examples/p/main.hero", text: "use lex\nuse syntax/tree as t\n\nfunction main()\n    lex.go()\n")
+        Source(path: "examples/p/lex.hero", text: "use syntax/tree\n# use nothing, a comment\nfunction go()\n")
+        Source(path: "examples/p/syntax/tree.hero", text: "record Node\n    n: i64\n")
+        Source(path: "examples/p/whole.hero", text: "a\nb\nc\nd\ne\nf\ng\n")
+    ]
+    assert uses_in(sources[0].text) == ["lex", "syntax/tree"]
+    assert uses_in(sources[1].text) == ["syntax/tree"]
+    assert lines_read(dir: "examples/p", sources: sources).must() == 10
+    assert dir_of("examples/p/main.hero") == "examples/p"
+
+test "a use the walk cannot follow stops the count with its name, a package's and one where spec § 1 puts no module"
+    package = [Source(path: "examples/q/main.hero", text: "use <json>/parse\n")]
+    told_package = lines_read(dir: "examples/q", sources: package)
+    assert told_package.is_err()
+    assert strings.contains(
+        s: refused_why(told_package),
+        substr: "examples/q/main.hero uses `<json>/parse`, a package's module"
+    )
+    missing = [
+        Source(path: "examples/q/main.hero", text: "use parts/lex\n")
+        Source(path: "examples/q/lex.hero", text: "function go()\n")
+    ]
+    told_missing = lines_read(dir: "examples/q", sources: missing)
+    assert told_missing.is_err()
+    assert strings.contains(
+        s: refused_why(told_missing),
+        substr: "examples/q holds no examples/q/parts/lex.hero, where spec § 1 starts a `use`"
+    )
+    assert lines_read(dir: "examples/q", sources: []).is_err()
+
+test "every program of examples/ is walked to modules of its own, the premise the lines read rest on"
+    # A fact about the world, asked of it: the day a program of `examples/`
+    # takes a package, or spec § 1's rule moves from under the walk, this is
+    # red here, and not first in a still sitting of `compare --clock corpus`.
+    scratch = shell.own_scratch()
+    programs = candidates(scratch).must()
+    assert programs.len() > 0
+    unfollowed: [str] @= []
+
+    for program in programs
+        counted = lines_read(dir: dir_of(program), sources: sources_of(scratch: scratch, dir: dir_of(program)).must())
+
+        if counted.is_err()
+            unfollowed @ unfollowed.push(refused_why(counted))
+
+    assert unfollowed.join("\n") == ""
+    assert !shell.remove_tree(scratch).is_err()
+
+test "a cost per line is the best spread over the lines read, to a tenth of a microsecond"
+    assert per_line_text(ms: 3500, lines: 19942) == "175.5 microseconds"
+    assert per_line_text(ms: 1000, lines: 1000) == "1000.0 microseconds"
+    assert per_line_text(ms: 1, lines: 30000) == "0.0 microseconds"
+    assert per_line_text(ms: 1, lines: 20000) == "0.1 microseconds"
+    assert per_line_text(ms: 100, lines: 0) == "n/a"
+    corpus = Corpus(programs: ["examples/a/main.hero"], left_out: [], asked: 1, lines: 19942)
+    kept = latency_clock.judged(
+        [
+            latency_clock.Reading(real_ms: 3600, user_ms: 3500, sys_ms: 40)
+            latency_clock.Reading(real_ms: 3500, user_ms: 3420, sys_ms: 40)
+        ]
+    )
+    assert cost_line(side: " before", corpus: corpus, j: kept) == "  corpus before: 19942 lines of Heroes read, 175.5 microseconds a line at the best, 3.50 s"
+    assert cost_line(side: "", corpus: corpus, j: latency_clock.judged([])) == "  corpus: 19942 lines of Heroes read, and no run kept, so no cost a line"
+
+function refused_why(got: i64?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg

@@ -168,7 +168,9 @@ function publish(@s: state.State, argv: [[u8]]) -> redis.Reply
     for pattern in registry.names_of(s.patterns)
         if glob.matches(s: channel, pattern: pattern)
             by_pattern = reply.encode(
-                .array(items: [reply.bulk_text("pmessage"), reply.bulk(pattern), reply.bulk(channel), reply.bulk(message)])
+                .array(
+                    items: [reply.bulk_text("pmessage"), reply.bulk(pattern), reply.bulk(channel), reply.bulk(message)]
+                )
             )
 
             for key in registry.holders_of(s.patterns, name: pattern)

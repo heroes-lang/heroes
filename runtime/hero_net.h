@@ -416,6 +416,16 @@ int64_t hero_net_last_os_error(void);
 #define HERO_NET_WHY_ECHO_INVALID 86
 #define HERO_NET_WHY_INTERFACES_ROOM 87
 #define HERO_NET_WHY_LISTENER_SHUT 88
+/* A group joined or left, told by what the call asked and never by the
+ * system's number alone (defect 3291): interface 0 with no route for
+ * multicast to choose one by, and a group the socket is not in. */
+#define HERO_NET_WHY_GROUP_NO_ROUTE 89
+#define HERO_NET_WHY_GROUP_NOT_JOINED 90
+/* A group joined twice, and a group left that the socket is not in, told by
+ * the socket's own record of the groups it joined through this layer,
+ * before any system call and the same on every platform (defect 3291). */
+#define HERO_NET_WHY_GROUP_JOINED 91
+#define HERO_NET_WHY_GROUP_UNJOINED 92
 
 /* The reason of the last call's failure on this thread, a `HERO_NET_WHY_*`
  * (above); 0 where the last call did not fail, or failed for a reason no row
@@ -645,10 +655,25 @@ int64_t hero_net_option(hero_net_socket *s, int64_t option);
  * since Darwin's `MCAST_JOIN_GROUP` refuses index 0. Answers 0, or -1:
  * `HERO_NET_ADDRESS` where `group` is no number of the socket's family or no
  * multicast address, `HERO_NET_INVALID` for a connection or a listener or an
- * index outside 0 to 2^32 - 1, the system's own kind where it refuses
- * (joining a group twice, leaving one not joined, an interface with no
- * multicast), `HERO_NET_NOT_OPEN`. A datagram sent to a group the sender has
- * joined comes back to it, the system's default. */
+ * index outside 0 to 2^32 - 1, `HERO_NET_NOT_FOUND` for an index no
+ * interface holds, `HERO_NET_UNREACHABLE` where interface 0 finds no route
+ * for multicast, the system's own kind where it refuses otherwise (an
+ * interface with no multicast), `HERO_NET_LIMIT` where no memory is left for
+ * the record below, `HERO_NET_NOT_OPEN`. A datagram sent to a group the
+ * sender has joined comes back to it, the system's default.
+ *
+ * The socket keeps a record of the groups it joined through this layer, each
+ * by its address and the index it was joined on, until it leaves them or
+ * closes (defect 3291): a join of a group it holds there is
+ * `HERO_NET_IN_USE` (`HERO_NET_WHY_GROUP_JOINED`) and a leave of one it does
+ * not hold there `HERO_NET_NOT_FOUND` (`HERO_NET_WHY_GROUP_UNJOINED`), with no
+ * system call and no system number, so a group is left on the index it was
+ * joined on. A socket `hero_net_adopt` took may hold groups joined before,
+ * which no record knows: a leave of a group its record lacks is asked of the
+ * system, `HERO_NET_NOT_FOUND` (`HERO_NET_WHY_GROUP_NOT_JOINED`) where it is
+ * in no such group, and a second join of one joined before is the system's
+ * refusal, `HERO_NET_IN_USE` on Darwin and Linux and `HERO_NET_INVALID` on
+ * Windows, whose WSAEINVAL says other things too. */
 int64_t hero_net_join_group(hero_net_socket *s, const char *group, int64_t interface_index);
 int64_t hero_net_leave_group(hero_net_socket *s, const char *group, int64_t interface_index);
 

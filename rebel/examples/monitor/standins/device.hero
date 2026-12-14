@@ -45,7 +45,15 @@ function start(series: [f64]) -> Device?
     pair = serial.open_pseudo()?
     serial.set_timeouts(pair.controller, timeouts: serial.Timeouts(read_ms: 0, write_ms: 1_000, gap_ms: 0))?
     return ok(
-        Device(pairs: {pair.path: pair}, path: pair.path, series: series, answered: 0, unanswered: 0, refused: 0, partial: [])
+        Device(
+            pairs: {pair.path: pair},
+            path: pair.path,
+            series: series,
+            answered: 0,
+            unanswered: 0,
+            refused: 0,
+            partial: []
+        )
     )
 
 # The line the device answers the reading `value` with: `T=+71.25C`.

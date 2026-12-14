@@ -94,6 +94,11 @@ use strings
 # form: its modules check clean, and the reference quotes their comments and
 # examples as written, so a case out of form would move its expectation.
 # `tests/golden/doc_refused` stays out with `full/`, for `full/`'s reasons.
+# `rebel/examples` and `rebel/generators` joined them on 2026-12-12 (defect
+# 3278), every file swept first: Rebel's programs and the generators of its
+# tables are written in this repository like the library they use, and 337
+# of their 1,542 files out of form had been carrying other changes' re-breaks
+# into each lane's diff.
 constant SOURCE_DIRS: [str]
     [
         "compiler"
@@ -106,6 +111,8 @@ constant SOURCE_DIRS: [str]
         "tests/golden/fixedbugs"
         "tests/golden/lldb"
         "tests/golden/doc"
+        "rebel/examples"
+        "rebel/generators"
     ]
 
 # The floor is `suite_layout`'s own idea and it exists for the same reason — a
@@ -139,8 +146,13 @@ constant SOURCE_DIRS: [str]
 # Mac (`eb2fcd4cc`) and its final reading at `624d49c24`, the one machine
 # whose logs read it, and raised in M-rebel-library's closing commit, the
 # tree 25% past 2136.
+# **6574 on 2026-12-12**, with `rebel/examples` and `rebel/generators` walked
+# (defect 3278): 5032 files before them, 1462 and 80 in them, counted on a
+# clean checkout of round 274 (`b367bbec6`), where the disk held no `.hero`
+# file git does not track; the tree 39% past 4738, which `floors.check`
+# tells as outgrown.
 constant LEAST: i64
-    4738
+    6574
 
 # Whether `path` is a file this check judges: a `.hero` file standing in no
 # tree a package fetch placed (the reasons are at the top of this file).
@@ -214,8 +226,9 @@ test "the walk names the directories that were swept, and the floor is under the
     # that silently stops being source, and no other instrument would
     # notice. Seven, measured 2026-08-28; eight since 2026-10-12, `lldb/`;
     # nine since 2026-11-08, the index at the root, `packages/`; ten since
-    # 2026-11-19, `doc/`.
-    assert SOURCE_DIRS.len() == 10
+    # 2026-11-19, `doc/`; twelve since 2026-12-12, Rebel's programs and
+    # generators (defect 3278).
+    assert SOURCE_DIRS.len() == 12
 
     # 371 files were swept that day. The floor sits below it with room for
     # ordinary growth and shrinkage, and above any plausible partial walk.
@@ -234,9 +247,11 @@ test "the walk names the directories that were swept, and the floor is under the
     # **1704 until 2026-11-15**, when the tree reached 2136 at batch 38's
     # gate; 88% of 2136 is 1879. **2136 until 2026-12-02**, when the tree
     # reached 4738 at push 6's gate and M-rebel-library's close moved the
-    # floor to it; 88% of 4738 is 4169.
-    assert LEAST <= 4738
-    assert LEAST > 4169
+    # floor to it; 88% of 4738 is 4169. **4738 until 2026-12-12**, when the
+    # walk took in Rebel's programs and generators and the tree reached 6574;
+    # 88% of 6574 is 5785.
+    assert LEAST <= 6574
+    assert LEAST > 5785
 
 test "the exempt directories are named nowhere in the walk"
     # tests/golden/check, tests/golden/unsupported, tests/golden/permissive

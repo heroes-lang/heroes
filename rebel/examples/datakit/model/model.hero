@@ -248,13 +248,22 @@ function add_json(@pieces: [str], v: Value)
 
 test "json_text: digits kept, moments and bytes as strings, text escaped"
     v: Value = .object(
-        members: [Member(name: "n", value: .number(text: "12345678901234567890.10")), Member(name: "d", value: .moment(text: "2026-03-01")), Member(name: "b", value: .bytes(v: [104, 105])), Member(name: "t", value: .text(v: "a\"b"))]
+        members: [
+            Member(name: "n", value: .number(text: "12345678901234567890.10"))
+            Member(name: "d", value: .moment(text: "2026-03-01"))
+            Member(name: "b", value: .bytes(v: [104, 105]))
+            Member(name: "t", value: .text(v: "a\"b"))
+        ]
     )
     assert json_text(v) == "{\"n\":12345678901234567890.10,\"d\":\"2026-03-01\",\"b\":\"aGk=\",\"t\":\"a\\\"b\"}"
 
 test "object_of: a later member of one name replaces the earlier in place"
     r = object_of(
-        [Member(name: "a", value: .number(text: "1")), Member(name: "b", value: .null_value), Member(name: "a", value: .number(text: "2"))]
+        [
+            Member(name: "a", value: .number(text: "1"))
+            Member(name: "b", value: .null_value)
+            Member(name: "a", value: .number(text: "2"))
+        ]
     )
     assert member_of(r, name: "a").must() == .number(text: "2")
     assert members_of(r).len() == 2

@@ -139,7 +139,10 @@ function execute(@s: state.State, at: i64, argv: [[u8]]) -> [redis.Reply]
 
     if pubsub.is_subscribed(s, at: at) && !spec.subscribed
         return [
-            reply.error(code: "ERR", message: f"Can't execute '{reply.one_line(bytes.to_text_lossy(argv[0]))}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context")
+            reply.error(
+                code: "ERR",
+                message: f"Can't execute '{reply.one_line(bytes.to_text_lossy(argv[0]))}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT / RESET are allowed in this context"
+            )
         ]
 
     if s.clients[at].in_multi && name != "EXEC" && name != "DISCARD" && name != "MULTI" && name != "WATCH" && name != "QUIT" && name != "RESET"

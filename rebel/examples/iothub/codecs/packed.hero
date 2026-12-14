@@ -96,13 +96,22 @@ function tracker() -> registry.Device
         encoding: .msgpack,
         schema: "",
         time_key: "ts",
-        fields: [registry.FieldMap(key: "bat", quantity: "battery", unit: "%"), registry.FieldMap(key: "spd", quantity: "speed", unit: "km/h")]
+        fields: [
+            registry.FieldMap(key: "bat", quantity: "battery", unit: "%")
+            registry.FieldMap(key: "spd", quantity: "speed", unit: "km/h")
+        ]
     )
 
 test "decode: numbers named, a timestamp extension, a negative integer, and a text left out"
     at = time.from_unix(whole_seconds: 1_795_338_000, extra_nanoseconds: 0).must()
     m: msgpack.Value = .pairs(
-        entries: [msgpack.Entry(key: .text(v: "spd"), value: .float(v: 42.5)), msgpack.Entry(key: .text(v: "bat"), value: msgpack.from_int(87)), msgpack.Entry(key: .text(v: "alt"), value: msgpack.from_int(-3)), msgpack.Entry(key: .text(v: "ts"), value: msgpack.from_instant(at)), msgpack.Entry(key: .text(v: "fw"), value: .text(v: "1.4.2"))]
+        entries: [
+            msgpack.Entry(key: .text(v: "spd"), value: .float(v: 42.5))
+            msgpack.Entry(key: .text(v: "bat"), value: msgpack.from_int(87))
+            msgpack.Entry(key: .text(v: "alt"), value: msgpack.from_int(-3))
+            msgpack.Entry(key: .text(v: "ts"), value: msgpack.from_instant(at))
+            msgpack.Entry(key: .text(v: "fw"), value: .text(v: "1.4.2"))
+        ]
     )
     got = decode(tracker(), payload: msgpack.encode(m).must()).must()
     assert got.values == [reading.Measurement(quantity: "speed", value: 42.5, unit: "km/h"), reading.Measurement(quantity: "battery", value: 87.0, unit: "%"), reading.Measurement(quantity: "alt", value: -3.0, unit: "")]

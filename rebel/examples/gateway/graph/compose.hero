@@ -64,7 +64,13 @@ function answer(@gw: state.Gateway, r: http.Request, routed: routes.Routed, clie
                             telemetry.graphql_ran(@gw.registry, result: "executed")
                             return graphql.respond_http(
                                 r,
-                                response: executed(@gw, schema: schema, request: request, routed: routed, client: client)
+                                response: executed(
+                                    @gw,
+                                    schema: schema,
+                                    request: request,
+                                    routed: routed,
+                                    client: client
+                                )
                             )
 
 # The response to `request`, every field it selects resolved a level at a

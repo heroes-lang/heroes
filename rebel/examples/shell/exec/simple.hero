@@ -82,7 +82,14 @@ function prepare(@sh: state.Shell, cmd: ast.Command) -> Prepared?
                 assigned @ assigned.push(Assigned(name: a.name, value: words.text_of(@sh, w: a.value)?))
 
             return ok(
-                Prepared(argv: argv, kind: kind_of(sh, argv: argv), assigned: assigned, redirects: s.redirects, substituted: substituted, at: s.at)
+                Prepared(
+                    argv: argv,
+                    kind: kind_of(sh, argv: argv),
+                    assigned: assigned,
+                    redirects: s.redirects,
+                    substituted: substituted,
+                    at: s.at
+                )
             )
         .group _ | .subshell _ | .if_then _ | .repeat _ | .for_each _ | .case_of _ | .define _ =>
             return fail(code: "invalid", msg: "only a simple command is prepared")

@@ -33,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases; 3012, the stale-range witnesses of steps 261a to 261d where they were not run'
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases; 3012, the stale-range witnesses of steps 261a to 261d where they were not run; 3004, a callback''s instructions at -O2 on Linux x86-64 against the +320 ceiling'
         type: choice
         default: '3013'
         options:
@@ -41,6 +41,7 @@ on:
           - '3015'
           - '3171'
           - '3012'
+          - '3004'
 
 concurrency:
   group: owed-runs-${{ github.ref }}-${{ inputs.task }}
@@ -582,5 +583,234 @@ jobs:
         with:
           name: task-3012-${{ strategy.job-index }}
           path: ${{ runner.temp }}/t3012/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # TASK 3004: a callback's instructions at -O2 on native Linux x86-64, the
+  # one of its platforms still uncounted with lldb (the author's 3a of
+  # 2026-12-13). The instrument is `docs/panel/263-reports/programs/task-3004/`
+  # as `linux3004.sh` ran it on Linux arm64: `wcost.hero` built at -O2 and
+  # counted by `mcount.py` under lldb, from the instruction after `w_mark_a`
+  # returns to the call that enters `w_mark_b`, that call not counted, so a
+  # callback is (pair 2 - pair 1) / 100; `calibrate.c` first, whose three
+  # `nop`s must read 3 and ten calls of a four-instruction function 40; and
+  # `wcost2.hero`, the `HERO_CB_DIRECT 2` road, at today alone, as there.
+  # Two builds, three runs each, interleaved: **the base**, 991f06a12, its
+  # compiler built in two stages from that commit's own seed and its own
+  # runtime; and **today**, this ref's, its compiler the first stage whose
+  # `--version` names the tree's key (the provenance hook's mirror), with this
+  # ref's runtime. The summary is the verdict: the ceiling is +320 over the
+  # base (the author's decision of 2026-12-11, recorded beneath panel 263), a
+  # today over it is told in red there and as an error annotation, and the
+  # job itself ends green on a reading, as the others here do. A base or a
+  # build that does not build is said and left out, never the job's end.
+  callback-count:
+    name: Task 3004, a callback's instructions at -O2 on Linux x86-64, the base and today
+    if: inputs.task == '3004'
+    runs-on: ubuntu-26.04
+    # Each run steps every instruction through lldb: about 160,000 steps for
+    # one of today's, about 225,000 for the `DIRECT 2` road's. Linux arm64
+    # counted six of today's in about four minutes (the issue's comment of
+    # 2026-12-11), Darwin arm64 one in about five; fifteen runs here, at the
+    # slower pace, and the builds, fit well under the ceiling.
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install clang and lldb, with lldb's Python
+        run: |
+          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
+          # pkg-config, and the C libraries the FFI examples bind" says why
+          # (defect 3272).
+          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
+          test -f /etc/apt/sources.list.d/ubuntu.sources \
+            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
+          sudo apt-get "${ubuntu_only[@]}" update
+          sudo apt-get "${ubuntu_only[@]}" install -y clang lldb
+          clang --version
+          lldb --version
+          # `mcount.py` is lldb's Python: an lldb without it would read no
+          # count at all, so the job stops here rather than at every run.
+          lldb --batch -o 'script import lldb; print("lldb python: " + lldb.SBDebugger.GetVersionString().splitlines()[0])' 2>&1 | tee "$RUNNER_TEMP/lldb-python.txt"
+          grep -q '^lldb python: ' "$RUNNER_TEMP/lldb-python.txt" \
+            || { echo '::error::lldb runs no Python here, and mcount.py is a Python command of lldb'; exit 1; }
+
+      # The base as the other platforms counted it: 991f06a12's own tree, its
+      # compiler then under `selfhost/`, built in two stages from its seed.
+      - name: The base's compiler, 991f06a12's stage 2 from its own seed
+        shell: bash
+        run: |
+          set -euo pipefail
+          w=$RUNNER_TEMP/w3004
+          mkdir -p "$w/readings"
+          git worktree add --quiet --detach "$w/base" 991f06a1272d45a6f5eee7905dd4c262606a3e77
+          cd "$w/base"
+          if clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed \
+              && ./heroes-from-seed build selfhost/main.hero -o heroes-next; then
+            ./heroes-next --version | tee "$w/readings/base-compiler.txt"
+          else
+            echo "::warning::991f06a12's compiler did not build here, so the base is not counted"
+            echo 'unbuilt' > "$w/readings/base-compiler.txt"
+          fi
+
+      # Today's: stage 2, else stage 3, whichever names the tree's key first
+      # (`.claude/rules/verification.md` § The compiler that judges is a
+      # build artifact); neither is the job's end, since nothing else would be
+      # this ref's compiler.
+      - name: Today's compiler, the first stage whose `--version` names the tree's key
+        shell: bash
+        run: |
+          set -euo pipefail
+          w=$RUNNER_TEMP/w3004
+          key=$(env -u HEROES_RUNTIME python3 -I -c 'import sys; sys.path.insert(0, ".claude/hooks"); import provenance; print(provenance.tree_sources("."))')
+          echo "the tree's key: $key"
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed build compiler/main.hero -o heroes-next
+          ./heroes-next --version
+          stage=
+          if ./heroes-next --version | grep -qx "sources $key"; then
+            stage=2
+            judge=heroes-next
+          else
+            ./heroes-next build compiler/main.hero -o heroes
+            ./heroes --version
+            if ./heroes --version | grep -qx "sources $key"; then
+              stage=3
+              judge=heroes
+            fi
+          fi
+          test -n "$stage" \
+            || { echo "::error::neither stage 2 nor stage 3 says \`sources $key\`, the tree's key"; exit 1; }
+          echo "stage $stage, sources $key, at $(git rev-parse HEAD)" | tee "$w/readings/today-compiler.txt"
+          echo "TODAY=$GITHUB_WORKSPACE/$judge" >> "$GITHUB_ENV"
+
+      # The calibration three times, then three rounds of the three programs,
+      # each run bounded at 30 minutes, and one tally by function of each
+      # (`mcount by`, its third pair's instructions). Runs are readings, so
+      # `-e` is off (defect 3262).
+      - name: The calibration, then the base, today and today's `DIRECT 2` road, three runs each
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          w=$RUNNER_TEMP/w3004
+          r=$w/readings
+          src=$GITHUB_WORKSPACE/docs/panel/263-reports/programs/task-3004
+          for side in cal base today; do
+            mkdir -p "$w/$side-src"
+            cp "$src/wcost.hero" "$src/wcost.h" "$src/wcost2.hero" "$src/wcost2.h" "$src/calibrate.c" "$w/$side-src/"
+          done
+          cp "$src/mcount.py" "$w/mcount.py"
+          clang -O2 -g -I "$w/cal-src" "$w/cal-src/calibrate.c" -o "$w/cal" > "$r/cal-build.txt" 2>&1 \
+            || echo '::warning::calibrate.c did not build, so the counts below stand uncalibrated'
+          if [ "$(cat "$r/base-compiler.txt")" != unbuilt ]; then
+            (cd "$w/base-src" && HEROES_RUNTIME="$w/base/runtime" "$w/base/heroes-next" build wcost.hero -O2 -o "$w/wcost-base") > "$r/base-build.txt" 2>&1 \
+              || echo '::warning::the base did not build wcost.hero at -O2'
+          fi
+          (cd "$w/today-src" && HEROES_RUNTIME="$GITHUB_WORKSPACE/runtime" "$TODAY" build wcost.hero -O2 -o "$w/wcost-today") > "$r/today-build.txt" 2>&1 \
+            || echo '::warning::today did not build wcost.hero at -O2'
+          (cd "$w/today-src" && HEROES_RUNTIME="$GITHUB_WORKSPACE/runtime" "$TODAY" build wcost2.hero -O2 -o "$w/wcost-direct2") > "$r/direct2-build.txt" 2>&1 \
+            || echo '::warning::today did not build wcost2.hero at -O2'
+          count() {
+            timeout -k 10 1800 lldb --batch -o "command script import $w/mcount.py" -o "mcount$3" "$1" > "$2.raw" 2>&1
+            echo "lldb exit $?" >> "$2.raw"
+            grep -E '^(pair|per|calibration|no |launch|w_mark_a|  )' "$2.raw" > "$2"
+          }
+          for i in 1 2 3; do
+            [ -x "$w/cal" ] && count "$w/cal" "$r/cal-run$i.txt" ''
+          done
+          for i in 1 2 3; do
+            for side in base today direct2; do
+              [ -x "$w/wcost-$side" ] && count "$w/wcost-$side" "$r/$side-run$i.txt" ''
+            done
+          done
+          for side in base today direct2; do
+            [ -x "$w/wcost-$side" ] && count "$w/wcost-$side" "$r/$side-by.txt" ' by'
+          done
+          ls -l "$r"
+
+      # The verdict, from the readings alone: each run's count, the
+      # calibration, and today over the base held to +320, the base's least
+      # run against today's greatest, so three runs that disagree are read
+      # against the ceiling at their worst.
+      - name: The verdict
+        if: always()
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          r=$RUNNER_TEMP/w3004/readings
+          per() { sed -nE 's/^per callback ([0-9.]+)$/\1/p' "$r/$1-run$2.txt" 2>/dev/null | head -n 1; }
+          cal() { sed -nE 's/^calibration ([0-9]+) ([0-9]+)$/\1 and \2/p' "$r/cal-run$1.txt" 2>/dev/null | head -n 1; }
+          row() {
+            line="| $2 | $3 |"
+            for i in 1 2 3; do
+              v=$(per "$1" "$i")
+              line="$line ${v:-unread} |"
+            done
+            echo "$line $4 | $5 |"
+          }
+          values() { for i in 1 2 3; do per "$1" "$i"; done; }
+          least=$(values base | sort -g | head -n 1)
+          most=$(values today | sort -g | tail -n 1)
+          over=
+          if [ -n "$least" ] && [ -n "$most" ]; then
+            over=$(awk -v t="$most" -v b="$least" 'BEGIN { printf "%.2f", t - b }')
+          fi
+          calibrated=yes
+          for i in 1 2 3; do [ "$(cal "$i")" = '3 and 40' ] || calibrated=no; done
+          {
+            echo "### Task 3004, a callback's instructions at \`-O2\` on $(uname -m), $(clang --version | head -n 1)"
+            echo
+            echo "$(lldb --version | head -n 1); the base 991f06a12, $(head -n 2 "$r/base-compiler.txt" | tail -n 1); today, $(cat "$r/today-compiler.txt" 2>/dev/null || echo 'no compiler')."
+            echo
+            echo "Calibration, three \`nop\`s and ten calls of a four-instruction function, which must read 3 and 40: $(for i in 1 2 3; do printf '%s; ' "$(cal "$i" | sed 's/^$/unread/')"; done)"
+            echo
+            echo '| build | what | run 1 | run 2 | run 3 | over the base | ceiling |'
+            echo '|---|---|---|---|---|---|---|'
+            row base 'base 991f06a12' "\`wcost.hero\`, its stage 2 and runtime" '' ''
+            row today 'today' "\`wcost.hero\`, this ref's compiler and runtime" "${over:++}${over:-unread}" '+320'
+            row direct2 'today, `HERO_CB_DIRECT 2`' "\`wcost2.hero\`, not counted at the base" '' ''
+            echo
+            if [ "$calibrated" != yes ]; then
+              echo '> [!CAUTION]'
+              echo '> **The counter is not calibrated here** (3 and 40 in every run), so no count above is read against the ceiling.'
+            elif [ -z "$over" ]; then
+              echo '> [!CAUTION]'
+              echo '> **The base or today is unread**, so nothing is held to the ceiling.'
+            else
+              if awk -v o="$over" 'BEGIN { exit !(o > 320) }'; then
+                echo '> [!CAUTION]'
+                echo "> **Today is +$over a callback over the base ($most against $least), past the +320 ceiling by $(awk -v o="$over" 'BEGIN { printf "%.2f", o - 320 }').**"
+              else
+                echo "**Today is +$over a callback over the base ($most against $least), under the +320 ceiling.**"
+              fi
+            fi
+            for side in today base; do
+              echo
+              echo "$side, the third pair by function (its 200 callbacks):"
+              echo '```'
+              grep -E '^  ' "$r/$side-by.txt" 2>/dev/null || echo 'unread'
+              echo '```'
+            done
+          } > "$r/summary.md"
+          cat "$r/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$r/summary.md"
+          # The red line again as an annotation on the run's page, which
+          # reads it whether or not the summary renders the alert.
+          if [ "$calibrated" != yes ]; then
+            echo '::error title=Task 3004::the counter did not read 3 and 40 in every calibration run'
+          elif [ -z "$over" ]; then
+            echo '::error title=Task 3004::the base or today is unread'
+          elif awk -v o="$over" 'BEGIN { exit !(o > 320) }'; then
+            echo "::error title=Task 3004::today is +$over a callback over the base on Linux x86-64, past the +320 ceiling"
+          fi
+
+      - name: Hand back every reading
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: task-3004
+          path: ${{ runner.temp }}/w3004/readings/
           if-no-files-found: warn
           retention-days: 90

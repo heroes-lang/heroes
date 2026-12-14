@@ -39,7 +39,16 @@ record Cut
 # - `paths`: the documents of the share, below `root`.
 function job_text(root: str, model: str, size: i64, overlap: i64, local: i64, paths: [str]) -> str
     return fields.compact(
-        .object(members: {"root": .text(v: root), "model": .text(v: model), "size": fields.number(size), "overlap": fields.number(overlap), "local": fields.number(local), "paths": fields.texts(paths)})
+        .object(
+            members: {
+                "root": .text(v: root)
+                "model": .text(v: model)
+                "size": fields.number(size)
+                "overlap": fields.number(overlap)
+                "local": fields.number(local)
+                "paths": fields.texts(paths)
+            }
+        )
     )
 
 # A worker's body: the documents of the job `job` read, counted, cut and,
@@ -120,7 +129,12 @@ function cut_json(c: Cut) -> json.Value
         made @ made.push(.list(items: components))
 
     return .object(
-        members: {"path": .text(v: c.facts.path), "tokens": fields.number(c.facts.tokens), "pieces": .list(items: pieces), "vectors": .list(items: made)}
+        members: {
+            "path": .text(v: c.facts.path)
+            "tokens": fields.number(c.facts.tokens)
+            "pieces": .list(items: pieces)
+            "vectors": .list(items: made)
+        }
     )
 
 # The cuts a worker's answer holds, or its failure.

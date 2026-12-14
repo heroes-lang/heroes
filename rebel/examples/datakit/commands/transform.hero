@@ -41,7 +41,12 @@ function formats_command(out: session.Out) -> ()?
         else
             "written"
         rows @ rows.push(
-            [.text(v: formats.name_of(f)), .text(v: formats.extensions_of(f).join(" ")), .text(v: what), .text(v: formats.about(f))]
+            [
+                .text(v: formats.name_of(f))
+                .text(v: formats.extensions_of(f).join(" "))
+                .text(v: what)
+                .text(v: formats.about(f))
+            ]
         )
 
     t = model.Table(name: "formats", columns: ["format", "extensions", "datakit", "holds"], rows: rows)

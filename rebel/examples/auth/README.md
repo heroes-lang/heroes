@@ -64,23 +64,23 @@ Its catalogue, `heroes.toml`, reads Rebel from `../../library/0.1.0/files` and l
 
 ## Its folders
 
-14 folders, 47 files and 8,912 lines, this page aside; of them 44 modules, `.hero` files, of 8,752 lines.
+14 folders, 47 files and 9,041 lines, this page aside; of them 44 modules, `.hero` files, of 8,881 lines.
 
 | folder | files | lines | modules | their lines |
 |---|---:|---:|---:|---:|
 | `./` | 4 | 331 | 1 | 171 |
 | `accounts/` | 3 | 677 | 3 | 677 |
-| `api/` | 5 | 1,298 | 5 | 1,298 |
+| `api/` | 5 | 1,343 | 5 | 1,343 |
 | `core/` | 4 | 784 | 4 | 784 |
-| `demo/` | 11 | 1,900 | 11 | 1,900 |
-| `directory/` | 1 | 261 | 1 | 261 |
+| `demo/` | 11 | 1,928 | 11 | 1,928 |
+| `directory/` | 1 | 268 | 1 | 268 |
 | `federation/` | 1 | 353 | 1 | 353 |
 | `mail/` | 1 | 98 | 1 | 98 |
-| `oauth/` | 4 | 729 | 4 | 729 |
-| `passkeys/` | 2 | 261 | 2 | 261 |
+| `oauth/` | 4 | 757 | 4 | 757 |
+| `passkeys/` | 2 | 266 | 2 | 266 |
 | `server/` | 4 | 594 | 4 | 594 |
 | `service/` | 1 | 249 | 1 | 249 |
-| `standins/` | 5 | 1,256 | 5 | 1,256 |
+| `standins/` | 5 | 1,272 | 5 | 1,272 |
 | `totp/` | 1 | 121 | 1 | 121 |
 
 ---

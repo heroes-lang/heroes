@@ -117,7 +117,12 @@ function assemble(source: str, base: i64) -> format.Program?
 
     entry = symbols["_start"].default(base)
     return ok(
-        format.Program(base: base, entry: entry, image: bytes.concat([code, stored]), symbols: lists.sort_by(named, less: before))
+        format.Program(
+            base: base,
+            entry: entry,
+            image: bytes.concat([code, stored]),
+            symbols: lists.sort_by(named, less: before)
+        )
     )
 
 # Whether symbol `a` is listed before `b`: by address, then by name.

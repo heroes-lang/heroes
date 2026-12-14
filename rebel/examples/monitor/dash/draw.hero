@@ -43,7 +43,10 @@ function draw(v: view.View, area: tui.Rect, selected: i64) -> tui.Buffer
     frame @= tui.blank(area)
     parts = tui.split(
         area,
-        layout: tui.new_layout(.vertical, constraints: [.length(n: v.services.len() + 3), .length(n: 6), .min(n: 3), .length(n: 1)])
+        layout: tui.new_layout(
+            .vertical,
+            constraints: [.length(n: v.services.len() + 3), .length(n: 6), .min(n: 3), .length(n: 1)]
+        )
     )
     draw_services(@frame, area: parts[0], v: v, selected: selected)
     middle = tui.split(
@@ -180,7 +183,10 @@ function sample_view() -> view.View
         title: "edge",
         clock: "09:05:00",
         summary: "1 firing, 0 pending",
-        services: [view.ServiceRow(name: "db", state: "running", up: "5m0s", restarts: 1, memory: "under 96 MiB"), view.ServiceRow(name: "api", state: "impaired", up: "5m0s", restarts: 0, memory: "-")],
+        services: [
+            view.ServiceRow(name: "db", state: "running", up: "5m0s", restarts: 1, memory: "under 96 MiB")
+            view.ServiceRow(name: "api", state: "impaired", up: "5m0s", restarts: 0, memory: "-")
+        ],
         sensor: "temperature",
         reading: "72.50 C, ok",
         ratio: 0.725,

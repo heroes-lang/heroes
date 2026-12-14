@@ -46,22 +46,130 @@ record Step
 function steps() -> [Step]
     none: i64? = fail(code: "not_found", msg: "the variant's own price")
     return [
-        Step(minute: 60, request: .receipt(sku: "TEE-BLK-M", location: "WH", quantity: 24, unit_cost_cents: 710, reference: "PO-1042"))
-        Step(minute: 75, request: .transfer(sku: "TEE-BLK-M", from: "WH", to: "SHOP-N", quantity: 12, reference: "TR-7"))
+        Step(
+            minute: 60,
+            request: .receipt(
+                sku: "TEE-BLK-M",
+                location: "WH",
+                quantity: 24,
+                unit_cost_cents: 710,
+                reference: "PO-1042"
+            )
+        )
+        Step(
+            minute: 75,
+            request: .transfer(sku: "TEE-BLK-M", from: "WH", to: "SHOP-N", quantity: 12, reference: "TR-7")
+        )
         Step(minute: 80, request: .transfer(sku: "MUG-RED", from: "WH", to: "SHOP-S", quantity: 6, reference: "TR-8"))
-        Step(minute: 125, request: .sale(sku: "TEE-BLK-M", location: "SHOP-N", quantity: 5, unit_price_cents: none, reference: "TILL-N-0001"))
-        Step(minute: 160, request: .sale(sku: "MUG-RED", location: "SHOP-S", quantity: 4, unit_price_cents: none, reference: "TILL-S-0001"))
-        Step(minute: 190, request: .sale(sku: "TEE-BLK-M", location: "SHOP-N", quantity: 15, unit_price_cents: none, reference: "TILL-N-0002"))
-        Step(minute: 195, request: .sale(sku: "TEE-BLK-M", location: "SHOP-N", quantity: 9, unit_price_cents: none, reference: "TILL-N-0002"))
-        Step(minute: 210, request: .sale(sku: "MUG-BLU", location: "SHOP-S", quantity: 2, unit_price_cents: none, reference: "TILL-S-0002"))
+        Step(
+            minute: 125,
+            request: .sale(
+                sku: "TEE-BLK-M",
+                location: "SHOP-N",
+                quantity: 5,
+                unit_price_cents: none,
+                reference: "TILL-N-0001"
+            )
+        )
+        Step(
+            minute: 160,
+            request: .sale(
+                sku: "MUG-RED",
+                location: "SHOP-S",
+                quantity: 4,
+                unit_price_cents: none,
+                reference: "TILL-S-0001"
+            )
+        )
+        Step(
+            minute: 190,
+            request: .sale(
+                sku: "TEE-BLK-M",
+                location: "SHOP-N",
+                quantity: 15,
+                unit_price_cents: none,
+                reference: "TILL-N-0002"
+            )
+        )
+        Step(
+            minute: 195,
+            request: .sale(
+                sku: "TEE-BLK-M",
+                location: "SHOP-N",
+                quantity: 9,
+                unit_price_cents: none,
+                reference: "TILL-N-0002"
+            )
+        )
+        Step(
+            minute: 210,
+            request: .sale(
+                sku: "MUG-BLU",
+                location: "SHOP-S",
+                quantity: 2,
+                unit_price_cents: none,
+                reference: "TILL-S-0002"
+            )
+        )
         Step(minute: 240, request: .adjustment(sku: "TEE-BLK-M", location: "SHOP-N", change: -1, reason: "damaged"))
-        Step(minute: 300, request: .sale(sku: "POSTER-A2", location: "WH", quantity: 2, unit_price_cents: ok(1200), reference: "WEB-501"))
-        Step(minute: 360, request: .transfer(sku: "TEE-WHT-M", from: "WH", to: "SHOP-S", quantity: 8, reference: "TR-9"))
-        Step(minute: 420, request: .sale(sku: "TEE-WHT-M", location: "SHOP-S", quantity: 3, unit_price_cents: none, reference: "TILL-S-0003"))
-        Step(minute: 480, request: .count(sku: "TEE-WHT-M", location: "SHOP-S", counted: 4, unit_cost_cents: fail(code: "not_found", msg: "the moving average cost"), reason: "evening count"))
-        Step(minute: 540, request: .count(sku: "MUG-RED", location: "SHOP-S", counted: 2, unit_cost_cents: fail(code: "not_found", msg: "the moving average cost"), reason: "evening count"))
-        Step(minute: 570, request: .receipt(sku: "MUG-BLU", location: "WH", quantity: 12, unit_cost_cents: 340, reference: "PO-1043"))
-        Step(minute: 585, request: .sale(sku: "TEE-BLK-L", location: "SHOP-N", quantity: 1, unit_price_cents: none, reference: "TILL-N-0003"))
+        Step(
+            minute: 300,
+            request: .sale(
+                sku: "POSTER-A2",
+                location: "WH",
+                quantity: 2,
+                unit_price_cents: ok(1200),
+                reference: "WEB-501"
+            )
+        )
+        Step(
+            minute: 360,
+            request: .transfer(sku: "TEE-WHT-M", from: "WH", to: "SHOP-S", quantity: 8, reference: "TR-9")
+        )
+        Step(
+            minute: 420,
+            request: .sale(
+                sku: "TEE-WHT-M",
+                location: "SHOP-S",
+                quantity: 3,
+                unit_price_cents: none,
+                reference: "TILL-S-0003"
+            )
+        )
+        Step(
+            minute: 480,
+            request: .count(
+                sku: "TEE-WHT-M",
+                location: "SHOP-S",
+                counted: 4,
+                unit_cost_cents: fail(code: "not_found", msg: "the moving average cost"),
+                reason: "evening count"
+            )
+        )
+        Step(
+            minute: 540,
+            request: .count(
+                sku: "MUG-RED",
+                location: "SHOP-S",
+                counted: 2,
+                unit_cost_cents: fail(code: "not_found", msg: "the moving average cost"),
+                reason: "evening count"
+            )
+        )
+        Step(
+            minute: 570,
+            request: .receipt(sku: "MUG-BLU", location: "WH", quantity: 12, unit_cost_cents: 340, reference: "PO-1043")
+        )
+        Step(
+            minute: 585,
+            request: .sale(
+                sku: "TEE-BLK-L",
+                location: "SHOP-N",
+                quantity: 1,
+                unit_price_cents: none,
+                reference: "TILL-N-0003"
+            )
+        )
     ]
 
 # How the day's requests were answered.

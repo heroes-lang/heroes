@@ -113,3 +113,11 @@ acceptance is written at its opening, so no promise of it changed shape (CLAUDE.
 needs, read with `otool` and `ldd` on the three platforms, and which `-O` a shipped artifact carries,
 M-deployable-binary's page holding what it measured and asked; the `-O` decision joins the opening
 sitting's questions. The id is kept, for the reason above.
+
+**2026-12-13: task 2593 comes to this row**, by the author's answer *2b* (M-homed-issues' page, the
+author's answers of that day). Four of the five platform-layer members that load their library with
+`dlsym` read their slots from one list each, held to the library's own header on every Linux leg since
+round 274 (`a4c558fb0`, `e53ac2cc7`); the fifth, `runtime/platform/hero_tls.c`, 45 slots read right
+against OpenSSL 3.5.10 at the level the ABI sees and held by nothing, is held here, in the shape of
+`runtime/platform/hero_crypto_openssl.h` and `tests/runtime/hero_crypto_openssl.c`, by the lane that
+does task 3230, which rewrites that file, so that two lanes never write it at once.

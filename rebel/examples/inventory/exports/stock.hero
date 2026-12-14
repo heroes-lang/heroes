@@ -63,7 +63,17 @@ function rows_of(held: books.Snapshot) -> [[str]]
                 else
                     money.share(value: v.value_cents, part: l.on_hand, whole: v.units)
                 out @ out.push(
-                    [v.sku, product, v.label, books.location_by_id(held, id: l.location_id).code, f"{l.on_hand}", f"{l.reorder_point}", f"{l.reorder_quantity}", money.format_amount(average), money.format_amount(value)]
+                    [
+                        v.sku
+                        product
+                        v.label
+                        books.location_by_id(held, id: l.location_id).code
+                        f"{l.on_hand}"
+                        f"{l.reorder_point}"
+                        f"{l.reorder_quantity}"
+                        money.format_amount(average)
+                        money.format_amount(value)
+                    ]
                 )
 
     return out

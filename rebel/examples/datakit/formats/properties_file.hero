@@ -107,12 +107,18 @@ test "write: paths joined by dots and indices, escapes written"
 
 test "write and read: a flat object comes back as itself"
     v: model.Value = .object(
-        members: [model.Member(name: "k=1", value: .text(v: " lead")), model.Member(name: "n", value: .number(text: "2"))]
+        members: [
+            model.Member(name: "k=1", value: .text(v: " lead"))
+            model.Member(name: "n", value: .number(text: "2"))
+        ]
     )
     assert model.json_text(read(write(v, name: "p").must(), raw: false).must()) == model.json_text(v)
 
 test "write: two paths that are one key refused, since they would read back as one"
     v: model.Value = .object(
-        members: [model.Member(name: "a.b", value: .text(v: "1")), model.Member(name: "a", value: .object(members: [model.Member(name: "b", value: .text(v: "2"))]))]
+        members: [
+            model.Member(name: "a.b", value: .text(v: "1"))
+            model.Member(name: "a", value: .object(members: [model.Member(name: "b", value: .text(v: "2"))]))
+        ]
     )
     assert write(v, name: "p").is_err()

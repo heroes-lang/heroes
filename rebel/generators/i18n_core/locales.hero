@@ -125,7 +125,10 @@ function languages(core: Core lent) -> [str]
 # Fails as writing a literal fails.
 function pair(keys_name: str, keys_comment: [str], keys_items: [str], values_name: str, values_comment: [str], values_items: [str]) -> [str]?
     return ok(
-        [tablekit.strings_constant(comment: keys_comment, name: keys_name, items: keys_items)?, tablekit.strings_constant(comment: values_comment, name: values_name, items: values_items)?]
+        [
+            tablekit.strings_constant(comment: keys_comment, name: keys_name, items: keys_items)?
+            tablekit.strings_constant(comment: values_comment, name: values_name, items: values_items)?
+        ]
     )
 
 # The whole text of `locale_tables`.

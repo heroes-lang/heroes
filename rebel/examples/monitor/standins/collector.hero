@@ -66,7 +66,18 @@ function start(set: poll.Set) -> Collector?
     l = net.listen(host: "127.0.0.1", port: 0)?
     key = poll.add_listener(set, l: l)?
     return ok(
-        Collector(listener: l, listen_key: key, conns: {}, schema: otlp_proto.schema()?, spans: [], metrics: [], records: [], accepted: {}, refused: {}, stopped: false)
+        Collector(
+            listener: l,
+            listen_key: key,
+            conns: {},
+            schema: otlp_proto.schema()?,
+            spans: [],
+            metrics: [],
+            records: [],
+            accepted: {},
+            refused: {},
+            stopped: false
+        )
     )
 
 # The base URL an exporter is given: `http://127.0.0.1:<port>`.

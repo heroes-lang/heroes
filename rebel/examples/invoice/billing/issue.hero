@@ -76,7 +76,14 @@ function invoice(@db: sqlite.Db, company: parties.Company, rates: pricing.RateTa
         rate = pricing.rate_for(rates, r: r, company: company, customer: customer, tax_class: item.tax_class)?
         unit_price = pricing.converted(price: item.price, exchange_rate: exchange, digits: digits)
         lines @ lines.push(
-            pricing.line_of(position: lines.len() + 1, item: item, quantity: o.quantity, unit_price: unit_price, rate: rate, digits: digits)
+            pricing.line_of(
+                position: lines.len() + 1,
+                item: item,
+                quantity: o.quantity,
+                unit_price: unit_price,
+                rate: rate,
+                digits: digits
+            )
         )
 
     taxes = pricing.taxes_of(lines, digits: digits)

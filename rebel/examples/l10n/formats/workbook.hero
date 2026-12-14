@@ -217,8 +217,26 @@ function has_column(names: [str], name: str) -> bool
 
 test "workbook_of and rows_of_sheet: the rows back from the bytes, the summary first"
     list = [
-        rows.Row(context: "", id: "Cart", plural_id: "", form: "", source: "Cart", translation: "Koszyk", state: "translated", note: "")
-        rows.Row(context: "cart", id: "{count} item", plural_id: "{count} items", form: "few", source: "{count} items", translation: "", state: "untranslated", note: "the badge")
+        rows.Row(
+            context: "",
+            id: "Cart",
+            plural_id: "",
+            form: "",
+            source: "Cart",
+            translation: "Koszyk",
+            state: "translated",
+            note: ""
+        )
+        rows.Row(
+            context: "cart",
+            id: "{count} item",
+            plural_id: "{count} items",
+            form: "few",
+            source: "{count} items",
+            translation: "",
+            state: "untranslated",
+            note: "the badge"
+        )
     ]
     wb = workbook_of(
         [LocaleRows(tag: "pl", rows: list)],

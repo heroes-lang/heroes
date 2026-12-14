@@ -92,7 +92,10 @@ function put_product(@c: sql_conn.Conn, p: catalog.Product) -> catalog.Product?
         held = sql_rows.product_of(found.rows[0])?
         u @= build.update(
             "products",
-            set: [build.assign(catalog.Product::name, .text(v: p.name)), build.assign(catalog.Product::category, .text(v: p.category))]
+            set: [
+                build.assign(catalog.Product::name, .text(v: p.name))
+                build.assign(catalog.Product::category, .text(v: p.category))
+            ]
         )
         u.where @ [build.equal(catalog.Product::id, .text(v: held.id))]
         _ = sql_conn.exec(@c, q: .update(query: u))?
@@ -114,7 +117,10 @@ function put_variant(@c: sql_conn.Conn, v: catalog.Variant) -> catalog.Variant?
         .ok held =>
             u @= build.update(
                 "variants",
-                set: [build.assign(catalog.Variant::label, .text(v: v.label)), build.assign(catalog.Variant::price_cents, .integer(v: v.price_cents))]
+                set: [
+                    build.assign(catalog.Variant::label, .text(v: v.label))
+                    build.assign(catalog.Variant::price_cents, .integer(v: v.price_cents))
+                ]
             )
             u.where @ [build.equal(catalog.Variant::id, .text(v: held.id))]
             _ = sql_conn.exec(@c, q: .update(query: u))?
@@ -165,7 +171,10 @@ function put_reorder(@c: sql_conn.Conn, variant_id: str, location_id: str, reord
     if found.rows.len() > 0
         u @= build.update(
             "stock",
-            set: [build.assign(catalog.Level::reorder_point, .integer(v: reorder_point)), build.assign(catalog.Level::reorder_quantity, .integer(v: reorder_quantity))]
+            set: [
+                build.assign(catalog.Level::reorder_point, .integer(v: reorder_point))
+                build.assign(catalog.Level::reorder_quantity, .integer(v: reorder_quantity))
+            ]
         )
         u.where @ q.where
         _ = sql_conn.exec(@c, q: .update(query: u))?
@@ -259,7 +268,12 @@ function snapshot(@c: sql_conn.Conn) -> books.Snapshot?
         levels @ levels.push(sql_rows.level_of(row)?)
 
     return ok(
-        books.Snapshot(locations: held_locations, products: lists.sort_by(products, less: sql_rows.product_before), variants: lists.sort_by(variants, less: sql_rows.variant_before), levels: levels)
+        books.Snapshot(
+            locations: held_locations,
+            products: lists.sort_by(products, less: sql_rows.product_before),
+            variants: lists.sort_by(variants, less: sql_rows.variant_before),
+            levels: levels
+        )
     )
 
 # The movements of each kind, totalled by the database (`GROUP BY`), in the
@@ -273,8 +287,14 @@ function totals(@c: sql_conn.Conn) -> [books.KindTotal]?
         build.column(movements.Movement::kind)
         build.aliased(build.count_all(), alias: books.KindTotal::count)
         build.aliased(build.call("SUM", [build.column(movements.Movement::quantity)]), alias: books.KindTotal::units)
-        build.aliased(build.call("SUM", [build.column(movements.Movement::value_cents)]), alias: books.KindTotal::value_cents)
-        build.aliased(build.call("SUM", [build.column(movements.Movement::revenue_cents)]), alias: books.KindTotal::revenue_cents)
+        build.aliased(
+            build.call("SUM", [build.column(movements.Movement::value_cents)]),
+            alias: books.KindTotal::value_cents
+        )
+        build.aliased(
+            build.call("SUM", [build.column(movements.Movement::revenue_cents)]),
+            alias: books.KindTotal::revenue_cents
+        )
     ]
     q @= build.select(from: "movements", columns: columns)
     q.group_by @ [build.column(movements.Movement::kind)]
@@ -283,7 +303,13 @@ function totals(@c: sql_conn.Conn) -> [books.KindTotal]?
 
     for row in sql_conn.query(@c, q: q)?.rows
         out @ out.push(
-            books.KindTotal(kind: sql_conn.text_named(row, name: movements.Movement::kind)?, count: sql_conn.whole_named(row, name: books.KindTotal::count)?, units: sql_conn.whole_named(row, name: books.KindTotal::units)?, value_cents: sql_conn.whole_named(row, name: books.KindTotal::value_cents)?, revenue_cents: sql_conn.whole_named(row, name: books.KindTotal::revenue_cents)?)
+            books.KindTotal(
+                kind: sql_conn.text_named(row, name: movements.Movement::kind)?,
+                count: sql_conn.whole_named(row, name: books.KindTotal::count)?,
+                units: sql_conn.whole_named(row, name: books.KindTotal::units)?,
+                value_cents: sql_conn.whole_named(row, name: books.KindTotal::value_cents)?,
+                revenue_cents: sql_conn.whole_named(row, name: books.KindTotal::revenue_cents)?
+            )
         )
 
     return ok(out)
@@ -300,7 +326,14 @@ function audit_trail(@c: sql_conn.Conn) -> [books.AuditEntry]?
 
     for row in sql_conn.query(@c, q: q)?.rows
         out @ out.push(
-            books.AuditEntry(seq: sql_conn.whole_named(row, name: books.AuditEntry::seq)?, at: sql_conn.text_named(row, name: books.AuditEntry::at)?, actor: sql_conn.text_named(row, name: books.AuditEntry::actor)?, action: sql_conn.text_named(row, name: books.AuditEntry::action)?, subject: sql_conn.text_named(row, name: books.AuditEntry::subject)?, detail: sql_conn.text_named(row, name: books.AuditEntry::detail)?)
+            books.AuditEntry(
+                seq: sql_conn.whole_named(row, name: books.AuditEntry::seq)?,
+                at: sql_conn.text_named(row, name: books.AuditEntry::at)?,
+                actor: sql_conn.text_named(row, name: books.AuditEntry::actor)?,
+                action: sql_conn.text_named(row, name: books.AuditEntry::action)?,
+                subject: sql_conn.text_named(row, name: books.AuditEntry::subject)?,
+                detail: sql_conn.text_named(row, name: books.AuditEntry::detail)?
+            )
         )
 
     return ok(out)
@@ -346,7 +379,11 @@ function applied(@c: sql_conn.Conn, plan: movements.Plan, entry: books.AuditEntr
     _ = sql_conn.exec(@c, q: .insert(query: build.insert(into: "movements", columns: sql_rows.movement_names(), rows: [sql_rows.movement_row(m)])))?
     u @= build.update(
         "variants",
-        set: [build.assign(catalog.Variant::units, .integer(v: plan.units_after)), build.assign(catalog.Variant::value_cents, .integer(v: plan.value_after)), build.assign(catalog.Variant::applied_seq, .integer(v: seq))]
+        set: [
+            build.assign(catalog.Variant::units, .integer(v: plan.units_after))
+            build.assign(catalog.Variant::value_cents, .integer(v: plan.value_after))
+            build.assign(catalog.Variant::applied_seq, .integer(v: seq))
+        ]
     )
     u.where @ [
         build.equal(catalog.Variant::id, .text(v: m.variant_id))

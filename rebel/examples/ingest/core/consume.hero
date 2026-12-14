@@ -173,7 +173,11 @@ function ends_of(@client: kafka.Client, assigned: [kafka.TopicPartition]) -> [En
 
     for tp in assigned
         out @ out.push(
-            End(topic: tp.topic, partition: tp.partition, offset: kafka.list_offset(@client, topic: tp.topic, partition: tp.partition, at: kafka.LATEST)?)
+            End(
+                topic: tp.topic,
+                partition: tp.partition,
+                offset: kafka.list_offset(@client, topic: tp.topic, partition: tp.partition, at: kafka.LATEST)?
+            )
         )
 
     return ok(out)

@@ -239,7 +239,10 @@ test "declaration_line: a function with its call and codes, a constant with its 
         block: ["function add_mailbox<T>(set: Set, m: (mailbox T)) -> i64?"],
         doc: ["Adds a mailbox to the set."],
         call: "poll.add_mailbox(set, m)",
-        asks: ["`T` reaches no `ptr` and no `cstr`: `(mailbox T)` makes it cross between threads, line 319", "`T` is not `()`: `(mailbox T)` is a mailbox of it, line 319"]
+        asks: [
+            "`T` reaches no `ptr` and no `cstr`: `(mailbox T)` makes it cross between threads, line 319"
+            "`T` is not `()`: `(mailbox T)` is a mailbox of it, line 319"
+        ]
     )
     said = "- `function add_mailbox<T>(set: Set, m: (mailbox T)) -> i64?`, called `poll.add_mailbox(set, m)`: Adds a mailbox to the set."
     asked = " What each call must give its type parameters: `T` reaches no `ptr` and no `cstr`: `(mailbox T)` makes it cross between threads, line 319; `T` is not `()`: `(mailbox T)` is a mailbox of it, line 319."

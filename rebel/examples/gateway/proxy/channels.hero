@@ -132,7 +132,11 @@ function call_json(@gw: state.Gateway, upstream: settings.Upstream, path: str, r
     out = protobuf.decode(schema, type_name: method.output_type, data: answered.messages[0])?
     options = protobuf.JsonOptions(use_proto_names: true, use_enum_numbers: false, emit_defaults: true)
     return ok(
-        JsonReply(status: answered.status, value: protobuf.to_json_with(schema, m: out, options: options)?, instance: opened.instance)
+        JsonReply(
+            status: answered.status,
+            value: protobuf.to_json_with(schema, m: out, options: options)?,
+            instance: opened.instance
+        )
     )
 
 # The `.proto` schema of `upstream`, read at start.

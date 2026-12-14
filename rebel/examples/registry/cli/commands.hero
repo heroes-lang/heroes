@@ -39,51 +39,146 @@ function command() -> flags.Command
     root @= flags.command(name: "registry", about: "The site that serves Heroes packages, and its client.")
     flags.add_command(
         c: @root,
-        sub: with_options(name: "serve", about: "Serves the registry the settings file describes, until Ctrl-C.", options: [config_option()])
+        sub: with_options(
+            name: "serve",
+            about: "Serves the registry the settings file describes, until Ctrl-C.",
+            options: [config_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "demo", about: "Runs a scripted session against a registry of its own, in a folder it makes and removes.", names: ["DIR"], options: [])
+        sub: with_positionals(
+            name: "demo",
+            about: "Runs a scripted session against a registry of its own, in a folder it makes and removes.",
+            names: ["DIR"],
+            options: []
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_options(name: "token", about: "Makes a publisher's token, the publisher too where it is new, and prints it once.", options: [config_option(), flags.with_required(flags.option(long: "publisher", short: "p", value_name: "NAME", help: "the publisher")), flags.with_default(flags.option(long: "label", short: "l", value_name: "LABEL", help: "what its owner calls it"), value: "cli"), flags.with_default(flags.option(long: "scopes", short: "s", value_name: "LIST", help: "publish, yank and keys, joined by commas"), value: "publish,yank,keys")])
+        sub: with_options(
+            name: "token",
+            about: "Makes a publisher's token, the publisher too where it is new, and prints it once.",
+            options: [
+                config_option()
+                flags.with_required(
+                    flags.option(long: "publisher", short: "p", value_name: "NAME", help: "the publisher")
+                )
+                flags.with_default(
+                    flags.option(long: "label", short: "l", value_name: "LABEL", help: "what its owner calls it"),
+                    value: "cli"
+                )
+                flags.with_default(
+                    flags.option(
+                        long: "scopes",
+                        short: "s",
+                        value_name: "LIST",
+                        help: "publish, yank and keys, joined by commas"
+                    ),
+                    value: "publish,yank,keys"
+                )
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_options(name: "keygen", about: "Makes an Ed25519 key pair: the private key to a new file, the public key printed.", options: [out_option()])
+        sub: with_options(
+            name: "keygen",
+            about: "Makes an Ed25519 key pair: the private key to a new file, the public key printed.",
+            options: [out_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "pack", about: "Packs a package's folder into its archive, reproducibly.", names: ["DIR"], options: [out_option(), flags.with_default(flags.option(long: "packing", short: "", value_name: "KIND", help: "zstd, xz or gzip"), value: "zstd")])
+        sub: with_positionals(
+            name: "pack",
+            about: "Packs a package's folder into its archive, reproducibly.",
+            names: ["DIR"],
+            options: [
+                out_option()
+                flags.with_default(
+                    flags.option(long: "packing", short: "", value_name: "KIND", help: "zstd, xz or gzip"),
+                    value: "zstd"
+                )
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_options(name: "add-key", about: "Adds the public half of a private key to the token's publisher.", options: [registry_option(), token_option(), key_option()])
+        sub: with_options(
+            name: "add-key",
+            about: "Adds the public half of a private key to the token's publisher.",
+            options: [registry_option(), token_option(), key_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "publish", about: "Signs an archive and publishes it.", names: ["ARCHIVE"], options: [registry_option(), token_option(), key_option()])
+        sub: with_positionals(
+            name: "publish",
+            about: "Signs an archive and publishes it.",
+            names: ["ARCHIVE"],
+            options: [registry_option(), token_option(), key_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "resolve", about: "Says which version a range takes.", names: ["NAME", "RANGE"], options: [registry_option()])
+        sub: with_positionals(
+            name: "resolve",
+            about: "Says which version a range takes.",
+            names: ["NAME", "RANGE"],
+            options: [registry_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "fetch", about: "Fetches a version and checks its digest and its signature against a trust file.", names: ["NAME", "VERSION"], options: [registry_option(), flags.with_required(flags.option(long: "trust", short: "", value_name: "FILE", help: "the publisher's keys, as the registry serves them")), out_option()])
+        sub: with_positionals(
+            name: "fetch",
+            about: "Fetches a version and checks its digest and its signature against a trust file.",
+            names: ["NAME", "VERSION"],
+            options: [
+                registry_option()
+                flags.with_required(
+                    flags.option(
+                        long: "trust",
+                        short: "",
+                        value_name: "FILE",
+                        help: "the publisher's keys, as the registry serves them"
+                    )
+                )
+                out_option()
+            ]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "search", about: "Searches the packages.", names: ["WORDS"], options: [registry_option()])
+        sub: with_positionals(
+            name: "search",
+            about: "Searches the packages.",
+            names: ["WORDS"],
+            options: [registry_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "changes", about: "Says what changed between two versions.", names: ["NAME", "FROM", "TO"], options: [registry_option()])
+        sub: with_positionals(
+            name: "changes",
+            about: "Says what changed between two versions.",
+            names: ["NAME", "FROM", "TO"],
+            options: [registry_option()]
+        )
     )
     flags.add_command(
         c: @root,
-        sub: with_positionals(name: "yank", about: "Yanks a version, or with --undo takes the yank back.", names: ["NAME", "VERSION"], options: [registry_option(), token_option(), flags.flag(long: "undo", short: "", help: "take the yank back")])
+        sub: with_positionals(
+            name: "yank",
+            about: "Yanks a version, or with --undo takes the yank back.",
+            names: ["NAME", "VERSION"],
+            options: [
+                registry_option()
+                token_option()
+                flags.flag(long: "undo", short: "", help: "take the yank back")
+            ]
+        )
     )
     return root
 
@@ -126,13 +221,19 @@ function out_option() -> flags.Argument
 # `--registry URL`, or `REGISTRY_URL`.
 function registry_option() -> flags.Argument
     return flags.with_required(
-        flags.with_env(flags.option(long: "registry", short: "r", value_name: "URL", help: "the registry's URL, ending in /"), name: "REGISTRY_URL")
+        flags.with_env(
+            flags.option(long: "registry", short: "r", value_name: "URL", help: "the registry's URL, ending in /"),
+            name: "REGISTRY_URL"
+        )
     )
 
 # `--token TOKEN`, or `REGISTRY_TOKEN`.
 function token_option() -> flags.Argument
     return flags.with_required(
-        flags.with_env(flags.option(long: "token", short: "t", value_name: "TOKEN", help: "the publisher's token"), name: "REGISTRY_TOKEN")
+        flags.with_env(
+            flags.option(long: "token", short: "t", value_name: "TOKEN", help: "the publisher's token"),
+            name: "REGISTRY_TOKEN"
+        )
     )
 
 # `--key FILE`, the private key's PEM.

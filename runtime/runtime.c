@@ -242,6 +242,13 @@
 #include "parts/rebind_image.c"
 #include "parts/sigfiber.c"
 
+/* The floor a nest of signal handlers stops at (defect 3293): both routes'
+ * wrappers ask it before entering a handler inside another, `panic: stack
+ * exhausted` where the stack under the wrapper's frame holds less than the
+ * floor. After both routes, whose stack ranges it reads, and `sigguard.c`'s
+ * stop, which it ends through. */
+#include "parts/signest.c"
+
 /* The runtime's door for a signal other than SIGINT and SIGTERM (panel 247's
  * G): its own C handler counts each delivery, and the program takes the count
  * between its steps. Needs nothing; declared in `hero_os.h`, and the two the

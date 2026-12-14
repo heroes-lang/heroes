@@ -82,7 +82,15 @@ variant Notice
 # - `m`: the message.
 function message_json(m: model.Message) -> json.Value
     return .object(
-        members: {"id": objects.text(m.id), "room": objects.text(m.room), "author": objects.text(m.author), "origin": objects.text(model.origin_name(m.origin)), "text": objects.text(m.text), "at": objects.instant(m.at), "edited": .boolean(v: m.edited)}
+        members: {
+            "id": objects.text(m.id)
+            "room": objects.text(m.room)
+            "author": objects.text(m.author)
+            "origin": objects.text(model.origin_name(m.origin))
+            "text": objects.text(m.text)
+            "at": objects.instant(m.at)
+            "edited": .boolean(v: m.edited)
+        }
     )
 
 # The message the JSON object `v` writes, as `message_json` writes it.
@@ -92,7 +100,15 @@ function message_json(m: model.Message) -> json.Value
 # Fails `invalid` where a member is absent or of the wrong kind.
 function message_of(v: json.Value) -> model.Message?
     return ok(
-        model.Message(id: objects.text_of(v, key: "id")?, room: objects.text_of(v, key: "room")?, author: objects.text_of(v, key: "author")?, origin: model.parse_origin(objects.text_of(v, key: "origin")?)?, text: objects.text_of(v, key: "text")?, at: objects.instant_of(v, key: "at")?, edited: objects.bool_of(v, key: "edited")?)
+        model.Message(
+            id: objects.text_of(v, key: "id")?,
+            room: objects.text_of(v, key: "room")?,
+            author: objects.text_of(v, key: "author")?,
+            origin: model.parse_origin(objects.text_of(v, key: "origin")?)?,
+            text: objects.text_of(v, key: "text")?,
+            at: objects.instant_of(v, key: "at")?,
+            edited: objects.bool_of(v, key: "edited")?
+        )
     )
 
 # `d` as a JSON object.
@@ -100,7 +116,13 @@ function message_of(v: json.Value) -> model.Message?
 # - `d`: the direct message.
 function direct_json(d: model.Direct) -> json.Value
     return .object(
-        members: {"id": objects.text(d.id), "from": objects.text(d.sender), "to": objects.text(d.recipient), "text": objects.text(d.text), "at": objects.instant(d.at)}
+        members: {
+            "id": objects.text(d.id)
+            "from": objects.text(d.sender)
+            "to": objects.text(d.recipient)
+            "text": objects.text(d.text)
+            "at": objects.instant(d.at)
+        }
     )
 
 # The direct message the JSON object `v` writes.
@@ -110,7 +132,13 @@ function direct_json(d: model.Direct) -> json.Value
 # Fails `invalid` where a member is absent or of the wrong kind.
 function direct_of(v: json.Value) -> model.Direct?
     return ok(
-        model.Direct(id: objects.text_of(v, key: "id")?, sender: objects.text_of(v, key: "from")?, recipient: objects.text_of(v, key: "to")?, text: objects.text_of(v, key: "text")?, at: objects.instant_of(v, key: "at")?)
+        model.Direct(
+            id: objects.text_of(v, key: "id")?,
+            sender: objects.text_of(v, key: "from")?,
+            recipient: objects.text_of(v, key: "to")?,
+            text: objects.text_of(v, key: "text")?,
+            at: objects.instant_of(v, key: "at")?
+        )
     )
 
 # `n` as the JSON object written on the wire.
@@ -167,7 +195,11 @@ function notice_of(v: json.Value) -> Notice?
 
     return match kind
         "welcome" => ok(
-            .welcome(user: objects.text_of(v, key: "user")?, rooms: objects.texts_of(v, key: "rooms")?, online: objects.texts_of(v, key: "online")?)
+            .welcome(
+                user: objects.text_of(v, key: "user")?,
+                rooms: objects.texts_of(v, key: "rooms")?,
+                online: objects.texts_of(v, key: "online")?
+            )
         )
         "presence" => ok(.presence(user: objects.text_of(v, key: "user")?, online: objects.bool_of(v, key: "online")?))
         "joined"   => ok(.joined(room: objects.text_of(v, key: "room")?, user: objects.text_of(v, key: "user")?))
@@ -176,7 +208,13 @@ function notice_of(v: json.Value) -> Notice?
         "direct"   => ok(.direct(message: direct_of(objects.member_of(v, key: "message")?)?))
         "typing"   => ok(.typing(room: objects.text_of(v, key: "room")?, user: objects.text_of(v, key: "user")?))
         "page" => ok(
-            .page(page: model.Page(room: objects.text_of(v, key: "room")?, messages: messages_of(v, key: "messages")?, more: objects.bool_of(v, key: "more")?))
+            .page(
+                page: model.Page(
+                    room: objects.text_of(v, key: "room")?,
+                    messages: messages_of(v, key: "messages")?,
+                    more: objects.bool_of(v, key: "more")?
+                )
+            )
         )
         "edited"  => ok(.edited(message: message_of(objects.member_of(v, key: "message")?)?))
         "refused" => ok(.refused(code: objects.text_of(v, key: "code")?, reason: objects.text_of(v, key: "reason")?))

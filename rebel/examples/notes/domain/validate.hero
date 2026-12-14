@@ -272,6 +272,10 @@ test "tags_of: commas and spaces, case, a repeat and empties"
 
 test "errors_json: two messages of one field joined, in the order found"
     v = errors_json(
-        [FieldError(field: "name", message: "is taken"), FieldError(field: "email", message: "is not an email address"), FieldError(field: "name", message: "is short")]
+        [
+            FieldError(field: "name", message: "is taken")
+            FieldError(field: "email", message: "is not an email address")
+            FieldError(field: "name", message: "is short")
+        ]
     )
     assert json.format(v).must() == "{\"name\":\"is taken; is short\",\"email\":\"is not an email address\"}"

@@ -188,7 +188,11 @@ function begin_login(@srv: state.Server, r: http.Request) -> Begun
             work: hashing.Work(purpose: .login(user: asked.user, known: true), password: asked.password, secret: kept)
         )
         .err _ => .hashing(
-            work: hashing.Work(purpose: .login(user: asked.user, known: false), password: asked.password, secret: stand_in)
+            work: hashing.Work(
+                purpose: .login(user: asked.user, known: false),
+                password: asked.password,
+                secret: stand_in
+            )
         )
 
 # `n` zero bytes: a stand-in salt or hash.
@@ -291,7 +295,11 @@ function history(@srv: state.Server, found: web.Found, r: http.Request) -> http.
         .err e => return error_of(http.STATUS_NOT_FOUND, message: e.msg)
 
     v: json.Value = .object(
-        members: {"room": objects.text(room), "messages": .list(items: page.messages.map(notices.message_json)), "more": .boolean(v: page.more)}
+        members: {
+            "room": objects.text(room)
+            "messages": .list(items: page.messages.map(notices.message_json))
+            "more": .boolean(v: page.more)
+        }
     )
     return http.respond_json(http.STATUS_OK, value: v).must()
 

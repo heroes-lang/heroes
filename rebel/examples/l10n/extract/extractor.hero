@@ -131,7 +131,11 @@ function merge(uses: [found.Found]) -> Merged
 
                 if plural_now != messages.is_plural(m) || plural_now && f.plural_id.must() != m.plural_id.must()
                     problems @ problems.push(
-                        found.Problem(file: f.file, line: f.line, message: f"\"{f.id}\" is used with another plural at {m.references[0]}; gettext keys both by their id, so the plural one is kept")
+                        found.Problem(
+                            file: f.file,
+                            line: f.line,
+                            message: f"\"{f.id}\" is used with another plural at {m.references[0]}; gettext keys both by their id, so the plural one is kept"
+                        )
                     )
 
                 by_key[key] @ another_use(m, f: f, place: place)
@@ -255,10 +259,31 @@ function template_header(domain: str, when: str) -> i18n.Message
 
 test "merge: one message for each key, every place, every note once, and a plural clash"
     uses = [
-        found.Found(context: found.none("context"), id: "Open", plural_id: found.none("plural"), file: "a.hero", line: 3, note: "a verb")
+        found.Found(
+            context: found.none("context"),
+            id: "Open",
+            plural_id: found.none("plural"),
+            file: "a.hero",
+            line: 3,
+            note: "a verb"
+        )
         found.Found(context: ok("menu"), id: "Open", plural_id: found.none("plural"), file: "a.hero", line: 4, note: "")
-        found.Found(context: found.none("context"), id: "Open", plural_id: found.none("plural"), file: "b.html", line: 9, note: "a verb")
-        found.Found(context: found.none("context"), id: "Open", plural_id: ok("Opens"), file: "c.hero", line: 1, note: "")
+        found.Found(
+            context: found.none("context"),
+            id: "Open",
+            plural_id: found.none("plural"),
+            file: "b.html",
+            line: 9,
+            note: "a verb"
+        )
+        found.Found(
+            context: found.none("context"),
+            id: "Open",
+            plural_id: ok("Opens"),
+            file: "c.hero",
+            line: 1,
+            note: ""
+        )
     ]
     merged = merge(uses)
     assert merged.messages.len() == 2

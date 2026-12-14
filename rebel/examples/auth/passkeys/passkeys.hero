@@ -84,7 +84,12 @@ function finish_registration(response: str, challenge: [u8], rp: webauthn.Relyin
     r = webauthn.verify_registration(response, expected: webauthn.expect(rp, challenge: challenge))?
     judged = attestation.judge(r, roots: roots, at: at)?
     return ok(
-        accounts.Passkey(id: r.credential.id, public_key: r.credential.public_key, sign_count: r.credential.sign_count, attestation: judged)
+        accounts.Passkey(
+            id: r.credential.id,
+            public_key: r.credential.public_key,
+            sign_count: r.credential.sign_count,
+            attestation: judged
+        )
     )
 
 # The options of a passwordless login at `rp`, a challenge drawn from `g`,
