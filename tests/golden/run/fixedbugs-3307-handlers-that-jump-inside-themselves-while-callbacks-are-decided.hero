@@ -1,0 +1,37 @@
+# Fixed 2026-12-14, defect 3307: an alarm repeating every 100 microseconds
+# while a loop of C calls a Heroes function back, 20,000 alarms, its handler
+# installed by `sigaction` making two jumps that stay inside it, `sigsetjmp`
+# then `siglongjmp` in its own frame, before it returns. Correct C, by spec
+# section 13: every jump lands in the handler's own frame, and the function
+# never allocates.
+# Symptom: on the alternate stack, the program died before its first line:
+# on this Mac, a null read in the runtime's stack list or a memory fault at
+# -O0 and a bus error at -O2, every run of 3; on Linux x86-64, an abort or a
+# memory fault at -O0 and "stack smashing detected" at -O2, every run of 3.
+# Cause: an alarm landing while the runtime decided where the callback runs,
+# its first jump's work, made in place since the decision held its stack,
+# gave that stack back as if the decision were abandoned, and abandoned the
+# callback the decision had made current; the second jump's work then ran
+# over the decision's live frames, and the decision switched onto a stack
+# given back.
+# Fix: while a handler that interrupted the decision still stands, a jump
+# gives back nothing of the decision, its stack nor its callback; a jump that
+# leaves that handler still does.
+# The handler on the stack the signal interrupted is the shape beside it, its
+# jumps' work in place each time, which passed before the repair.
+# MUST RUN, the counts printed.
+extern "fixedbugs-3307-handlers-that-jump-inside-themselves-while-callbacks-are-decided.h"
+    function hj_run(cb: (function(i64) -> i64), want: i64, alt: i64) -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function main()
+    print(
+        "on the alternate stack, handlers that jumped twice inside themselves: ",
+        hj_run(cb: next, want: 20000, alt: 1)
+    )
+    print(
+        "on the interrupted stack, handlers that jumped twice inside themselves: ",
+        hj_run(cb: next, want: 20000, alt: 0)
+    )

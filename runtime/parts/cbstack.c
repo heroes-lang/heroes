@@ -2477,15 +2477,85 @@ static void hero_cb_claimed(void) {
  * has left it; a signal's handler that interrupts a decision and jumps out of
  * it (a `siglongjmp` past the stub) would leave the slot 0 for good, and every
  * later callback on the thread would run in place, on the stack C called it
- * on. A jump this runtime sees is never made from inside a decision, which
- * makes no call that jumps, so where the slot reads 0 at a jump the decision
- * it was taken for is abandoned, and the slot is given its stack back
- * (`hero_cb_jumped`). */
+ * on. A decision makes no call that jumps, so where the slot reads 0 at a jump
+ * this runtime sees, the jump is made inside a handler whose signal
+ * interrupted the decision, and the decision is abandoned only where the jump
+ * leaves that handler; then the slot is given its stack back
+ * (`hero_cb_jumped`, `target` the landing).
+ *
+ * BUT NOT WHILE A HANDLER STILL STANDING INTERRUPTED IT (defect 3307). A jump
+ * that stays inside such a handler, a local recovery of its own or one made in
+ * a coroutine it switched into, leaves the decision interrupted and live, its
+ * frames on the decision stack below its record and, where the handler ran
+ * there, the handler's signal frame below them. Until this guard, the slot was
+ * given back under it, and the next jump's work, reading it free, ran at
+ * `top - HERO_CB_DECIDED_BYTES - 16` over those frames (`hero_cb_hook_run`):
+ * the 2919 timer case's coroutine recovering by a local jump died under
+ * MemorySanitizer at -O0 on Linux x86-64, a SEGV in the decision or a walk of
+ * spare stacks that met itself, and on this Mac at plain -O0 with the
+ * decision slowed, every run of 5 trapped where Darwin's `sigreturn` refused
+ * the handler's context. A handler's entry stands until a jump leaves it
+ * (`hero_rebind_prune_at`, `hero_sig_prune_at`, made before this is asked, which
+ * follow the switches a handler makes into a coroutine and out), and says
+ * whether the decision stack was held as its signal came (`decided`, read as
+ * the entry is made): one standing that came while it was held, or whose
+ * `int_sp`, the stack pointer its signal interrupted, lies on the decision
+ * stack, keeps the slot held, and the stub gives it back as it leaves, as
+ * every stub does. The stack pointer alone does not say it: the stub takes
+ * the slot on C's stack and gives it back on the callback's runtime stack, so
+ * a signal between the take and the switch interrupts it with C's stack
+ * pointer, and with that question alone the case died 3 runs of 3 on this Mac
+ * with that window widened by a scratch spin, and 1 run of 20 at plain -O0 in
+ * Linux x86-64. The landing's address is
+ * not asked (`hero_cb_decision_back`): a coroutine a handler carved from a
+ * frame of C's own lies above the decided callback's frames on the thread's
+ * stack, so a local jump inside it reads as a jump back across the decision,
+ * and with that question asked the 2919 case still trapped on this Mac, 3 runs
+ * of 3 with the decision slowed. Where a handler is left by a jump the signal
+ * layer does not follow, a pinned entry among them, its entry stands though
+ * the decision is abandoned and the slot stays held until a later jump finds
+ * it gone: the thread's callbacks run in place meanwhile, the route each took
+ * before the decision stack, and no live decision's frames are written over.
+ * Plain reads of this thread's own records: inside a jump. */
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+static bool hero_cb_decide_free(void);
+
+/* Whether this thread's decision stack is held now: it has one, and its slot
+ * reads 0, from a stub's take to its give, or while a jump's hook works there
+ * with the signals held. Asked as a signal's entry is made
+ * (`hero_signal_mark_from`): a plain read of this thread's own slot. */
+static bool hero_cb_decision_held(void) {
+    if (hero_cb_thread.decide_top == 0) return false;
+#if defined(__APPLE__)
+    return pthread_getspecific(hero_cb_dkey) == NULL;
+#else
+    return hero_cb_dtop == 0;
+#endif
+}
+#endif
+
+__attribute__((unused)) static bool hero_cb_decision_standing(const HeroCbThread *t) {
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    uintptr_t top = t->decide_top, lo = top - t->decide_size;
+    const HeroSignalStack *own = &hero_signal_stack;
+    for (int i = 0; i < own->depth; i += 1) {
+        const HeroSigEntry *e = &own->entries[i];
+        if (!e->dead && (e->decided || (e->int_sp >= lo && e->int_sp < top))) return true;
+    }
+#else
+    (void)t;
+#endif
+    return false;
+}
+
 __attribute__((unused)) static void hero_cb_decide_restore(HeroCbThread *t) {
     if (t->decide_top == 0) return;
 #if !defined(_WIN32)
     /* A jump's hook at work there holds it (`hero_cb_hook_run`). */
     if (t->hook != NULL) return;
+#endif
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    if (!hero_cb_decide_free() && hero_cb_decision_standing(t)) return;
 #endif
 #if defined(__APPLE__)
     if (pthread_getspecific(hero_cb_dkey) == NULL) (void)pthread_setspecific(hero_cb_dkey, (void *)t->decide_top);
@@ -5199,6 +5269,16 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
             t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
 #endif
             hero_cb_leaves(t, f.entry, target, back);
+        } else if (f.kind == HERO_CB_FROM_DECISION && hero_cb_decision_standing(t)) {
+            /* A JUMP THAT STAYS INSIDE THE HANDLER WHOSE SIGNAL INTERRUPTED THE
+             * DECISION (defect 3307, as `hero_cb_decide_restore` reads it):
+             * the decision lives under the handler and resumes when it
+             * returns, so nothing of it is given back, not the callback it
+             * made current, whose stack it is about to switch onto. Given
+             * back, the case's alarm on an alternate stack died 1 run of 3
+             * at plain -O2 in Linux x86-64, and under MemorySanitizer at -O0
+             * read a wild record as the current callback's in
+             * `hero_cb_decide_c`. */
         } else if (f.kind == HERO_CB_FROM_DECISION) {
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
             const HeroCbDecided *b = f.decided;

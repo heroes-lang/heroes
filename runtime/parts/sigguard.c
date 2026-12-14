@@ -510,6 +510,10 @@ typedef struct {
      * kernel hands the handler (defect 2918); 0 where none was read (an entry
      * a landing pushed). */
     uintptr_t int_sp;
+    /* Whether this thread's decision stack was held as the signal came, a
+     * callback's stub between taking its slot and giving it back (defect
+     * 3307, `hero_cb_decision_held`); 0 for an entry a landing pushed. */
+    int decided;
 } HeroSigEntry;
 
 /* A switch of contexts a wrapper of `swapcontext` or `setcontext` has begun
@@ -1174,18 +1178,23 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_switch(const 
 #endif
 }
 
+static bool hero_cb_decision_held(void);
+
 /* A delivery's entry, `mine` its serial, given the stack pointer the signal
  * interrupted, read from the kernel's context (defect 2918): a jump out of
  * the handler that lands at or above it, on the stack it lies on, lands back
- * in the call the signal interrupted. */
+ * in the call the signal interrupted; and whether the signal came while this
+ * thread's decision stack was held (defect 3307), which a jump that stays
+ * inside the handler leaves held (`hero_cb_decision_standing`). */
 __attribute__((no_sanitize("address"))) static void hero_signal_mark_from(HeroSignalStack *own, uint64_t mine,
                                                                          void *context) {
-    if (mine == 0 || context == NULL) return;
+    if (mine == 0) return;
     uintptr_t pc = 0, fp = 0, sp = 0, lr = 0;
-    hero_stack_regs(context, &pc, &fp, &sp, &lr);
+    if (context != NULL) hero_stack_regs(context, &pc, &fp, &sp, &lr);
     for (int i = own->depth - 1; i >= 0; i -= 1) {
         if (own->entries[i].serial == mine) {
             own->entries[i].int_sp = sp;
+            own->entries[i].decided = hero_cb_decision_held();
             return;
         }
     }
