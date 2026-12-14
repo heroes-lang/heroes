@@ -75,3 +75,12 @@ On Windows a program counts Ctrl-C alone: whether a console's close, a logoff,
 a shutdown and a service's stop are counted there as `.terminate` is on Darwin
 and Linux, or their absence is what `os` promises, is this row's ruling on
 what the library's surface promises on each platform.
+
+**2026-12-14: task 3296 comes to this row**, by the author's answer *3004 a*
+(M-homed-issues' page, the author's answers of that day; panel 263, § The
+author's word on the cost, a fourth time). A callback under route (b'') may
+take +360 instructions at `-O2` on Darwin arm64 since then, 26 of the 38 that
+carried it past +320 being `hero_rebind_ranges_seen`'s since defect 3259's
+repair. What a callback costs on each platform is a promise of the runtime
+beside the language, so taking those 26 back, every stack 3259 learned to tell
+dead from live kept, is this row's.

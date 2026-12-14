@@ -223,3 +223,16 @@ counted, the box's `clang -v` reading `Target: x86_64-pc-windows-msvc` at
 `compare` sets two compilers against each other where neither reads the
 other's `compiler/`; the clock lands first, and the still sitting runs in this
 row's close.
+
+**The author's answers of 2026-12-14**, given between 01:19 and 01:22 to two
+questions the coordinator put with its recommendations, meant as: *3004 (a),
+the frame's task (a)*. *3004 a*: task 3004's count on this Mac, Darwin arm64
++357 a callback over the base on 2026-12-13, past the +320 of 2026-12-11 by
+defect 3259's repair, raises Darwin's ceiling to +360 with 3259 named as its
+cause (panel 263, § The author's word on the cost, a fourth time); slimming
+`hero_rebind_ranges_seen`, 26 of the 38, is task 3296 on M-promised-surface,
+never a condition of this row's tag, and Linux x86-64 stays judged at +320 by
+the job the author dispatches after the push. *The frame's task a*: lane
+r-3290's 150 samples of a jump out of a handler under Linux's AddressSanitizer,
+and what would bring the question back, are a comment on defect 3290 rather
+than a task of their own.
