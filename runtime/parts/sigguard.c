@@ -178,17 +178,34 @@ static void hero_signal_stop_begin(void) {
     hero_runtime_spoke = 1;
 }
 
+/* ON WINDOWS THE STOP IS `abort`, NEVER `raise` (defect 3309). Ended by
+ * `raise(SIGABRT)` under the default disposition, three stops through this
+ * file ended 3 at -O0 when the harness started them, their words said, on the
+ * CI's Windows leg and on the box: a callback's room exhausted
+ * (`parts/cbstack.c`) and two calls from a thread C made (`parts/thread.c`);
+ * started from cmd, PowerShell or MSYS bash, the same binaries ended
+ * 0xC0000409. So how `raise` ends a program here depends on what started it,
+ * and why is not established. Ended by `abort`, as the stops of
+ * `parts/panic.c` end (`hero_abort_said`), the three ended 0xC0000409 from
+ * each of those starters and passed the harness's run form (the box,
+ * Windows 10.0.26100, 2026-12-14). A signal there is `raise`'s, run on the
+ * raising thread, or a console's Ctrl-C, run on a thread of the system's
+ * (`parts/thread.c`'s reading of Microsoft's pages), so `abort` is reached in
+ * a thread's own code; POSIX keeps `raise`, which the async-signal-safe list
+ * names and which ends 134 under the default. */
 static _Noreturn void hero_signal_stop_end(void) {
     hero_signal_say("\n");
     signal(SIGABRT, SIG_DFL);
-#if !defined(_WIN32)
+#if defined(_WIN32)
+    abort();
+#else
     sigset_t abort_only;
     sigemptyset(&abort_only);
     sigaddset(&abort_only, SIGABRT);
     pthread_sigmask(SIG_UNBLOCK, &abort_only, NULL);
-#endif
     raise(SIGABRT);
     _exit(134);
+#endif
 }
 
 static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
