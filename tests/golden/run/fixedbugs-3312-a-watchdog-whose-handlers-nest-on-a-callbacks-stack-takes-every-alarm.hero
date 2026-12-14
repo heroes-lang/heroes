@@ -1,0 +1,54 @@
+# fixedbugs, defect 3312, 2026-12-14, lane r-3312: a watchdog whose alarm
+# repeats every 100 microseconds, its handler installed with `SA_NODEFER`,
+# taken while a Heroes function C called back computes on the stack the
+# runtime gave that call and asks C, between its steps, whether to stop;
+# every eighth entry outlasts the period, so the next alarm is taken inside
+# it, one level deeper. Correct C, by spec section 13: the handler counts and
+# returns, and nothing allocates.
+# Symptom: under MemorySanitizer at -O0, in the amd64 Linux container, the
+# runtime refused this program before its first line, *stack exhausted*,
+# 1,047 to 1,063 handlers nested on the stack it decides callbacks on, 3 runs
+# of 3, as it refused `run/fixedbugs-a-watchdog-on-main-beside-...` in 2 of
+# 3; -O2 ran both, and this Mac ran this case plain and under ASan at -O0.
+# Cause: before entering a nested handler the runtime asks, every signal
+# held, which stack its frame stands on, to keep defect 3293's floor; a frame
+# on none of the thread's own stack, its alternate one or a coroutine's it
+# looked for in the 8,192 slots of the register of callback stacks, one by
+# one, before the decision stack: all of them for a frame on that stack,
+# 261 to 270 microseconds on average against a period of 100, so each nested
+# handler's hold ended with the next alarm waiting, to the stack's end.
+# Fix: the decision stack is asked first, one range, then the thread's own
+# record of the stacks it mapped for callbacks, sorted and read by halves,
+# never the register (`runtime/parts/signest.c`, `runtime/parts/cbstack.c`'s
+# `hero_cb_mine_of`); on this Mac every nested entry of this case, 498 of
+# 498, was answered by that record, and a nested hold there is now 8 to 13
+# microseconds on average under the sanitizer, in the container.
+# MUST RUN, every alarm taken and some of them nested.
+extern "fixedbugs-3312-a-watchdog-whose-handlers-nest-on-a-callbacks-stack-takes-every-alarm.h"
+    function wn_run(cb: (function(i64) -> i64), want: i64) -> i64
+    function wn_done() -> i64
+    function wn_nests() -> i64
+
+# Computes on the stack the runtime gave this call until the round has its
+# alarms, and returns how many steps it took, at least one.
+function spin(want: i64) -> i64
+    steps: i64 @= 0
+    acc: i64 @= want
+
+    while wn_done() == 0
+        k: i64 @= 0
+
+        while k < 1000
+            acc @ (acc * 31 + k) % 1000003
+            k @ k + 1
+
+        steps @ steps + 1
+
+    if acc < 0
+        return -1
+
+    return steps + 1
+
+function main()
+    print("the watchdog took ", wn_run(cb: spin, want: 2000), " alarms")
+    print("some nested inside another ", wn_nests() > 0)
