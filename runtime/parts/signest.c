@@ -74,11 +74,11 @@
 #define HERO_SIG_NEST_ALT(lo, hi) hero_rebind_alt_now(lo, hi)
 #endif
 
-/* `parts/cbstack.c`, below: the stack this runtime gave callbacks holding an
- * address, where one does, and this thread's decision stack where it holds
- * the address. */
-static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+/* `parts/cbstack.c`, below: this thread's decision stack where it holds an
+ * address, and the runtime stack this thread mapped for callbacks holding it,
+ * found in the thread's own record of them (defect 3312). */
 static bool hero_cb_decide_bounds(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+static bool hero_cb_mine_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 
 /* `v` in decimal, written into `out` from its end: the first digit. */
 static const char *hero_signal_dec(char out[24], uint64_t v) {
@@ -148,13 +148,39 @@ static void hero_signal_nest_floor(const HeroSignalStack *own, int sig, uintptr_
 #endif
     int standing = hero_signal_standing(own);
     if (standing == 0) return;
+    /* WHICH STACK THE FRAME STANDS ON, ASKED AT A COST THAT STAYS SMALL
+     * (defect 3312). This question runs with every signal held, so its cost is
+     * a hold, and a signal sent meanwhile is taken at the hold's end as one
+     * level more: a question slower than a watchdog's period makes the nest it
+     * then refuses. Until this defect the runtime stacks were asked by the
+     * registry's 8,192 slots, read one by one, before the decision stack:
+     * under MemorySanitizer at -O0 that read was 373 to 405 microseconds of a
+     * nested wrapper's 390 to 425 (the first lane's probe, the amd64
+     * container), each alarm of a 100-microsecond watchdog taken inside the
+     * last, and `run/fixedbugs-a-watchdog-on-main-beside-...` refused on the
+     * decision stack with 978 handlers standing, the program's own never run.
+     * So the innermost range first, then the stacks this runtime maps, each
+     * apart from every other, whose order is only their cost:
+     * - a coroutine's range, the thread's own stack, the alternate stack
+     *   (`HERO_SIG_NEST_RANGE`): a range `makecontext` was handed may be carved
+     *   from any stack below, so it is asked before them, by its table's 256
+     *   slots and only once a range was ever named; the two others are a
+     *   compare and a system call;
+     * - this thread's decision stack, one range;
+     * - the runtime stacks this thread mapped for callbacks, its own record of
+     *   them by halves (`hero_cb_mine_of`), at most 32 reads a pass and a pass
+     *   again only where a change overtook it, never the registry: the record
+     *   names every one the thread can stand on, a callback's suspended by a
+     *   jump and resumed with none current and one given back as its entry
+     *   ends among them, which no other record of the thread names while it
+     *   stands there. */
     uintptr_t lo = 0, hi = 0;
     bool callbacks = false, deciding = false;
     if (!HERO_SIG_NEST_RANGE(own, me, &lo, &hi)) {
-        if (hero_cb_bounds_of(me, &lo, &hi)) {
-            callbacks = true;
-        } else if (hero_cb_decide_bounds(me, &lo, &hi)) {
+        if (hero_cb_decide_bounds(me, &lo, &hi)) {
             deciding = true;
+        } else if (hero_cb_mine_of(me, &lo, &hi)) {
+            callbacks = true;
         } else {
             return;
         }

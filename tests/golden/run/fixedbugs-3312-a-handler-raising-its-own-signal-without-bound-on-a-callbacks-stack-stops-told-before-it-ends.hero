@@ -1,0 +1,33 @@
+# fixedbugs, defect 3312, 2026-12-14, lane r-3312: the nest of defect 3293,
+# a handler installed with `SA_NODEFER` raising its own signal from inside
+# itself without bound, begun while a Heroes function C called back computes
+# on the stack the runtime gave that call, so every level stands there.
+# Correct C, by spec section 13. Beside the case of a watchdog whose handlers
+# nest on that stack: the guard now finds that stack in the thread's own
+# record of the stacks it mapped for callbacks (`runtime/parts/cbstack.c`'s
+# `hero_cb_mine_of`), where it read the process's register until then, and
+# this case holds the record's answer to the stack's own bounds, since a
+# record that missed the stack would let the nest run to its end and one that
+# named it shorter or longer would move where the nest is stopped. MUST STOP,
+# before the callback's stack ends, in words naming the nest and the stack,
+# the refusal and its words defect 3293's, unchanged.
+extern "fixedbugs-3312-a-handler-raising-its-own-signal-without-bound-on-a-callbacks-stack-stops-told-before-it-ends.h"
+    function nc_run(cb: (function(i64) -> i64)) -> i64
+    function nc_begin() -> i64
+
+# Says it began, then computes on the stack the runtime gave this call,
+# calling nothing, until a nest stops the program; a bound far past it ends
+# the loop otherwise.
+function spin(n: i64) -> i64
+    acc: i64 @= n + nc_begin()
+    k: i64 @= 0
+
+    while k < 2000000000
+        acc @ (acc * 31 + k) % 1000003
+        k @ k + 1
+
+    return acc
+
+function main()
+    print("the handler raises its own signal on a callback's stack")
+    print("the nest returned ", nc_run(cb: spin))
