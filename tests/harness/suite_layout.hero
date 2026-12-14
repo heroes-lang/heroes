@@ -822,8 +822,15 @@ constant BUDGETS: [str]
 # 2295's `cli/archiver`, `cli/layer` and `cli/library_held`, defect 2485's
 # `cli/doctor_asks` and defect 2477's `variables_probe` among them, and 835
 # is past 665 by more than a quarter.
+#
+# **1064 on 2026-12-14**, re-based when `floors.check` said so at
+# M-homed-issues' close, over round 274's head `1b861804b`: the rounds since
+# 835 added their modules, panel 272's `cli/layer_left`, `cli/layer_member`,
+# `cli/layer_swift_run` and `cli/value_layer`, and defect 3175's
+# `cli/held_ir`, `cli/held_text` and `cli/held_twice` among them, and 1064 is
+# past 835 by more than a quarter.
 constant LEAST: i64
-    835
+    1064
 
 # THE LEXER'S GROWING ARRAYS ARE APPENDED ONLY THROUGH ITS TWO HELPERS
 # (defect 103, 2026-09-26). `l.tokens @ l.tokens.push(t)` is a field place,

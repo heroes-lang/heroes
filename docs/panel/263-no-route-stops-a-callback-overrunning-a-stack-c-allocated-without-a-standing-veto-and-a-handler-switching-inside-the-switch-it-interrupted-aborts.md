@@ -2012,3 +2012,20 @@ is task 3296, on M-promised-surface, never a condition of the tag. Linux x86-64 
 job after the push. Linux arm64 and Windows x86-64 have not been counted since defect 3259's repair, so whether the
 same repair carries them past +320 is unread, a question rather than a premise; a count past +320 on either goes to
 the author by the same decision.
+
+### The author's word on the cost, a fifth time, 2026-12-14, between 16:36 and 16:37
+
+Task 3004's job (`.github/workflows/owed-runs.yml`, `task=3004`), dispatched by the author after round 274's push
+and run on the hosted `ubuntu-26.04` leg over `1b861804b` (run 49300666826, job 151691807645, Ubuntu clang 21.1.8):
+three interleaved rounds, the base `991f06a12` **223.01** a callback in each, today **600.00** in each, and the
+`HERO_CB_DIRECT 2` road 710.00; today over the base, its greatest run against the base's least, **+376.99 on Linux
+x86-64**, past the +320 by 56.99. A count over the ceiling goes to the author (the decision of 2026-12-02). Its cause
+on this platform is an inference, not a measurement: Darwin arm64's 38 more since defect 3259's repair are counted
+function by function above, and Linux x86-64 had never been counted before that repair, so how much of the +376.99 is
+that repair's is unread. The coordinator recommended the ceiling of Linux x86-64 raised to +380 as Darwin's was to
++360, naming defect 3259's repair as its cause there by inference, the slimming staying task 3296; the other routes
+put were a repair before the tag, or a count of the runtime from before defect 3259's repair first, each a run of the
+job, about three to six hours by the owed runs of 2026-12-13. The author chose the first. So **on Linux x86-64 a
+callback under route (b'') may take +380 instructions at `-O2`**, by the author's decision; the job holds today to
++380 since this commit, and task 3004 closes on its table. Linux arm64 and Windows x86-64 stay uncounted since defect
+3259's repair, a question rather than a premise, a count past +320 on either going to the author by the same decision.

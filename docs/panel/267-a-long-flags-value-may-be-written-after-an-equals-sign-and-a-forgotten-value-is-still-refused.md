@@ -197,3 +197,17 @@ manager's second version.
 **The blind seat sat, 2026-12-04, on the author's *1a*** (with panel 266's, 1.51 dollars of 10 in all, this sitting's five sessions 0.7874; preflight at cost 0, every transcript scanned clean, each `context:` answer *no*). Five readers were handed the round's help lines for `test` and `--only` and a task needing the title `--help is the help` alone, another test titled `help is the help`. **All five first tries were `heroes test args.hero '--only=--help is the help'`**, each running exactly the one test at exit 0 on the round's compiler. **The spec-warden's P1, at least 80% of first tries the two-word form: FALSIFIED, 0 of 5.** **P2, at least 90% of refused tries succeeding at the second: not scorable, no first try refused.** Found by a reader and confirmed by the coordinator: R2's hint prints `--only=<text>` unquoted, so a text with spaces copied as shown fails (defect 3096), and the refusal it then meets counts the extra words as *two* whatever they are, an older defect (3095). Reports `267-reports/llm-ergonomist-1.md` to `-5.md`, briefs `267-briefs/blind/`.
 
 **Ratified by the author's reading, 2026-12-06 at about 03:24** (in BIG BANG's session, after the coordinator listed decisions 3065, 3066 and 3072 as the open ones; the author's words, meant as: *I ratify everything*). A reading, not by delegation. R1 to R4 stand as written, `--flag=value` as landed at `2400f76d4`, the provisional mark lifted from `.claude/rules/cli-surface.md`; questions 2 and 3 stay as the author answered them on 2026-12-04 (*3a* and *4a*). Decision 3072 closes on the commit that carries this paragraph.
+
+## Scored at M-homed-issues' close, measured 2026-12-14
+
+- **spec-warden: falsified as worded, held in substance**, the strict reading taken because a
+  prediction is scored on its words. The first `m-*` tag after the landing is `m-compiler-layout`.
+  `git grep -E` at that tag of the 32 long flags of `compiler/cli/table.hero` followed by `=`, over
+  `.github`, `.claude/hooks`, `.claude/skills`, `tests/harness`, `ROADMAP.md` and `CLAUDE.md`: eleven
+  lines in `tests/harness/suite_surface.hero`, three in `tests/harness/surface_values.hero`, one in
+  `.claude/hooks/test_hooks.py` (a `python3` line, not `heroes`); `.github`, the skills, `ROADMAP.md`
+  and `CLAUDE.md` none. Of `suite_surface`'s, eight are `row(name:` rows, and `git blame` at the tag
+  gives four to the landing, `2400f76d4`, one to defect 3095's repair (`ae314618d`) and three to
+  defect 3102's (`044b1309c`): four uses that are not *the landing's own tests*. Every use is in the
+  CLI's own surface tests, and the four are repairs of the same form found by this sitting's blind
+  reading.

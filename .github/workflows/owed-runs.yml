@@ -9,9 +9,9 @@
 # which settles the task's items as written below them; nothing here goes red
 # on a reading, since a reading is what is asked (a run outside the words is
 # a `blocking` defect by the task's own rule, filed from the artifact by
-# whoever reads it). Task 3171's job alone is a verdict and not a reading:
-# its leg's exit is the job's, since a run of it reading green is what moves
-# the leg into `ci.yml` (the author's 1B of 2026-12-11).
+# whoever reads it). Task 3171's job, the MemorySanitizer leg, stood here
+# from 2026-12-11 to 2026-12-14, the one verdict among these readings (the
+# author's 1B of 2026-12-11); it is `ci.yml`'s `msan` job since.
 #
 # **A workflow of its own and not a job of `ci.yml`**: `ci.yml`'s concurrency
 # group is the workflow and the ref, so a dispatch of it on `main` would cancel
@@ -33,13 +33,12 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3171, the MemorySanitizer leg over the run cases; 3012, the stale-range witnesses of steps 261a to 261d where they were not run; 3004, a callback''s instructions at -O2 on Linux x86-64 against the +320 ceiling'
+        description: 'Whose runs: 3013, step 264a''s switch entries a thousand times a build; 3015, R26''s alternations past their deepest; 3012, the stale-range witnesses of steps 261a to 261d where they were not run; 3004, a callback''s instructions at -O2 on Linux x86-64 against the +380 ceiling'
         type: choice
         default: '3013'
         options:
           - '3013'
           - '3015'
-          - '3171'
           - '3012'
           - '3004'
 
@@ -462,110 +461,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-  # TASK 3171: THE MemorySanitizer LEG, dispatched by hand until a run of it
-  # here reads green, then a job of `ci.yml` again (the author's 1B of
-  # 2026-12-11): it stood there from 85370991c, and its first run, by hand in
-  # Linux arm64 (lane c-ci, 2026-12-11), read 1,261 passed and 54 failed,
-  # classified by cause, the leg's own causes repaired in the lane. The steps
-  # are the ones it had there. AddressSanitizer is blind to a read of bytes
-  # nothing wrote; MemorySanitizer sees it, on Linux alone, and run by hand on
-  # 2026-10-17 it found defect 2112 on x86-64 at `-O0`, which no leg had seen
-  # (measurement 046). `tests/harness/msan.hero` builds every case of
-  # `tests/golden/run/` from its `--emit-c` with the runtime, both under the
-  # sanitizer at `-O0` and `-O2`, with the compiler's own words, runs it, and
-  # is red on a report it does not tell apart: measurement 046's shape 4, the
-  # x86-64 ABI's padding, is told apart by its origin and never silenced, and
-  # two live controls prove the instrument fires and tells it. **x86-64 and
-  # not arm64**: the two shapes measurement 046 saw reach C, the ABI's and
-  # defect 2112's, were x86-64's alone. **The checkout is a repository**:
-  # twelve cases ask git for its root (`tests/harness/case_setting.hero`), and
-  # reach the leg's written skip only where it answers.
-  msan:
-    name: Task 3171, MemorySanitizer over the run cases on Linux x86-64
-    if: inputs.task == '3171'
-    runs-on: ubuntu-26.04
-    # The leg over every case at both levels, four at a time, read 1,970 s in
-    # Linux arm64 on this project's Mac (lane c-ci's container, three CPUs,
-    # 2026-12-11: 1,261 passed, 54 failed, 95 skipped); the ceiling is about
-    # three and a half times that.
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      # clang, its MemorySanitizer runtime with it; `llvm` for
-      # `llvm-symbolizer`, which names a report's frames (a report's origin it
-      # reads from the binary, but the frame that read, and the origin's
-      # function, are the symbolizer's to name); and `pkg-config`, so a case
-      # binding a library this runner lacks is told by the compiler's own
-      # `ffi_pkgconfig` and skipped as the `run` form skips it.
-      - name: Install clang, its symbolizer and pkg-config
-        run: |
-          # Ubuntu's own sources alone: `ci.yml`'s step "Install clang,
-          # pkg-config, and the C libraries the FFI examples bind" says why
-          # (defect 3272).
-          ubuntu_only=(-o Dir::Etc::SourceList=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::SourceParts=/dev/null -o Acquire::Retries=3)
-          test -f /etc/apt/sources.list.d/ubuntu.sources \
-            || { echo '::error::this image has no /etc/apt/sources.list.d/ubuntu.sources, the one file the update reads Ubuntu from (defect 3272)'; exit 1; }
-          sudo apt-get "${ubuntu_only[@]}" update
-          sudo apt-get "${ubuntu_only[@]}" install -y clang llvm pkg-config
-          llvm-symbolizer --version \
-            || { echo '::error::llvm-symbolizer does not answer `--version` after the install, so a report of MemorySanitizer would name no frame'; exit 1; }
-
-      - name: Build the compiler from the seed
-        shell: bash
-        run: |
-          clang --version
-          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed --version
-
-      # `ci.yml`'s step of this name, its script line for line: stage 3,
-      # since stage 2 carries the seed's library and stage 3 the tree's
-      # (defect 3265).
-      - name: The judge, stage 3, this commit's source built by stage 2
-        shell: bash
-        run: |
-          ./heroes-from-seed build compiler/main.hero -o heroes-next
-          ./heroes-next --version
-          ./heroes-next build compiler/main.hero -o heroes
-          ./heroes --version
-
-      # Built by stage 1 and judging stage 3, as the net's parts are. The
-      # leg's every line is kept, and its counts, every reading told apart,
-      # every skip and every failure go to the run's summary; the job ends as
-      # the leg does.
-      - name: The run cases under MemorySanitizer
-        shell: bash
-        run: |
-          set +e -uo pipefail
-          mkdir -p "$RUNNER_TEMP/msan"
-          ./heroes-from-seed run tests/harness/msan.hero -- ./heroes > "$RUNNER_TEMP/msan/leg.out" 2> "$RUNNER_TEMP/msan/leg.err"
-          code=$?
-          {
-            echo "### Task 3171, the MemorySanitizer leg on $(uname -m), $(clang --version | head -n 1): exit $code"
-            echo
-            echo '```'
-            grep -E '^msan: ' "$RUNNER_TEMP/msan/leg.out" || echo 'msan: no count line'
-            echo '```'
-            for kind in FAIL TOLD SKIP; do
-              echo
-              echo "$kind, $(grep -c "^$kind " "$RUNNER_TEMP/msan/leg.out") lines, each cut at 300 bytes:"
-              echo '```'
-              grep "^$kind " "$RUNNER_TEMP/msan/leg.out" | cut -c 1-300 || true
-              echo '```'
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
-          tail -n 3 "$RUNNER_TEMP/msan/leg.out"
-          exit "$code"
-
-      - name: Hand back every reading
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: task-3171
-          path: ${{ runner.temp }}/msan/
-          if-no-files-found: warn
-          retention-days: 90
-
   # TASK 3012: the stale-range witnesses of steps 261a to 261d where they were
   # not run. Their programs, the C libraries they link and their runner are in
   # `docs/measurements/task-3012/`, whose README says what each item asks and
@@ -673,8 +568,9 @@ jobs:
   # compiler built in two stages from that commit's own seed and its own
   # runtime; and **today**, this ref's, its compiler the first stage whose
   # `--version` names the tree's key (the provenance hook's mirror), with this
-  # ref's runtime. The summary is the verdict: the ceiling is +320 over the
-  # base (the author's decision of 2026-12-11, recorded beneath panel 263), a
+  # ref's runtime. The summary is the verdict: the ceiling is +380 over the
+  # base (the author's decision of 2026-12-14, recorded beneath panel 263, a
+  # fifth time; +320 from 2026-12-11 to that day), a
   # today over it is told in red there and as an error annotation, and the
   # job itself ends green on a reading, as the others here do. A base or a
   # build that does not build is said and left out, never the job's end.
@@ -805,7 +701,7 @@ jobs:
           ls -l "$r"
 
       # The verdict, from the readings alone: each run's count, the
-      # calibration, and today over the base held to +320, the base's least
+      # calibration, and today over the base held to +380, the base's least
       # run against today's greatest, so three runs that disagree are read
       # against the ceiling at their worst.
       - name: The verdict
@@ -843,7 +739,7 @@ jobs:
             echo '| build | what | run 1 | run 2 | run 3 | over the base | ceiling |'
             echo '|---|---|---|---|---|---|---|'
             row base 'base 991f06a12' "\`wcost.hero\`, its stage 2 and runtime" '' ''
-            row today 'today' "\`wcost.hero\`, this ref's compiler and runtime" "${over:++}${over:-unread}" '+320'
+            row today 'today' "\`wcost.hero\`, this ref's compiler and runtime" "${over:++}${over:-unread}" '+380'
             row direct2 'today, `HERO_CB_DIRECT 2`' "\`wcost2.hero\`, not counted at the base" '' ''
             echo
             if [ "$calibrated" != yes ]; then
@@ -853,11 +749,11 @@ jobs:
               echo '> [!CAUTION]'
               echo '> **The base or today is unread**, so nothing is held to the ceiling.'
             else
-              if awk -v o="$over" 'BEGIN { exit !(o > 320) }'; then
+              if awk -v o="$over" 'BEGIN { exit !(o > 380) }'; then
                 echo '> [!CAUTION]'
-                echo "> **Today is +$over a callback over the base ($most against $least), past the +320 ceiling by $(awk -v o="$over" 'BEGIN { printf "%.2f", o - 320 }').**"
+                echo "> **Today is +$over a callback over the base ($most against $least), past the +380 ceiling by $(awk -v o="$over" 'BEGIN { printf "%.2f", o - 380 }').**"
               else
-                echo "**Today is +$over a callback over the base ($most against $least), under the +320 ceiling.**"
+                echo "**Today is +$over a callback over the base ($most against $least), under the +380 ceiling.**"
               fi
             fi
             for side in today base; do
@@ -876,8 +772,8 @@ jobs:
             echo '::error title=Task 3004::the counter did not read 3 and 40 in every calibration run'
           elif [ -z "$over" ]; then
             echo '::error title=Task 3004::the base or today is unread'
-          elif awk -v o="$over" 'BEGIN { exit !(o > 320) }'; then
-            echo "::error title=Task 3004::today is +$over a callback over the base on Linux x86-64, past the +320 ceiling"
+          elif awk -v o="$over" 'BEGIN { exit !(o > 380) }'; then
+            echo "::error title=Task 3004::today is +$over a callback over the base on Linux x86-64, past the +380 ceiling"
           fi
 
       - name: Hand back every reading

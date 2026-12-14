@@ -186,3 +186,22 @@ that leaves out a member that does not compile here is the fallback refused on
 stopped, clang's words and the level, at exit 2, never `internal error`, as panel 272's R3 words it; a build
 whose link needs nothing of a member that does not compile here leaves it out and builds (panel 272's R1).
 R1 and R3 stand. Landed with feature 3094 (`compiler/cli/layer_refused.hero`, `compiler/cli/layer_left.hero`).
+
+## Scored at M-homed-issues' close, measured 2026-12-14
+
+- **ffi-pragmatist: held.** R1 is `0b69cfce3`; the first ci.yml run whose head holds it is
+  47509979194, head `089476783`, 2026-12-05T10:33:24Z (`git merge-base --is-ancestor`; its
+  predecessor's head `9f9b90525` lacks R1). At that head `tests/harness/suite_runtime.hero` runs
+  `keep_cups` (line 581), a skip only on Windows. The runtime shards' logs, read now: Darwin arm64
+  (job 145642885650), Linux arm64 (145642885705) and Linux x86-64 (145642885799) each print
+  `runtime: 15 passed, 0 failed` and no `SKIP runtime` line. The run was red elsewhere, never on the
+  check.
+- **historian: void.** The route that landed, (b′) with (g) at `c7173875c`, tells the left-out member,
+  where clang stopped, the level and clang's words at the link (`compiler/cli/layer_refused.hero`), so
+  the antecedent, a route like (b) landing without the member's words, never held.
+- **compiler-engineer: falsified as worded**, held on the place. Panel 272 built (b′) with (g) and its
+  R3 message, wider than the (b′) this seat priced; its landing `c7173875c` alone adds, by `git diff
+  --numstat`, +1,156 and -302 lines in fifteen files, every one under `compiler/cli/`, and **+583 code
+  lines** by `suite_layout.hero`'s `code_lines` (replicated in Python over `git show` of each file,
+  the suite not run), past the 180 registered; none in lex, parse, check, ir or emit.
+- **spec-warden** was scored above, *HELD, 5 of 5*. Nothing more is owed here.

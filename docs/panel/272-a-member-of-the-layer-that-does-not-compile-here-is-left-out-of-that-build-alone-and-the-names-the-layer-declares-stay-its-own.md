@@ -539,3 +539,40 @@ The answers, verbatim, and the key are in `272-reports/llm-ergonomist-1b-rerun.m
 `.claude/worktrees/272-blind2/` without its `homes/`, `tmps/` and the sessions' `.git`, and the message's
 build: the ticket's script and log, the judge's `--version`, the cut member, `printers.hero`,
 `printers.err` and its status, and the scoring script.
+
+## Scored at M-homed-issues' close, measured 2026-12-14
+
+- **spec-warden (b), the asm slip's `clock` at the landing: falsified**, as the prototype read. On
+  this Mac with round 274's compiler (`heroes 0.7.0`, `sources 52a1c0f83967d8c5`, the tree's key at
+  `1b861804b`, on `main` since that day), a copy of `runtime/` whose
+  `platform/hero_audio_coreaudio.c` line 62 reads `.linker_optoin`, and a fresh build folder:
+  `HEROES_RUNTIME=<copy> heroes build docs/panel/272-briefs/blind/clock.hero -o clock` exits 0 and
+  writes a binary of 573,192 bytes, the build's frozen runtime holding the slip. The control, the
+  same runtime under `tests/golden/run/fixedbugs-a-program-taking-the-audio-member-links-at-every-level.hero`,
+  exits 2 with no binary, its words naming `hero_audio_coreaudio` left out *because it does not
+  compile here at `-O0`: clang stopped in the member's inline assembly, at its line 1: unknown
+  directive*. So the slip is seen, and R1 leaves the member out of a build whose link needs nothing
+  of it, which is what the sitting adopted.
+- **spec-warden (c): void by its own clause.** R7's sentence landed at `2a093e155` (2026-12-12), one
+  line of § 13; `heroes measure spec/heroes-spec.md` reads `real 14739`, the pin
+  `60b28ee16d31111c` (`tests/harness/suite_spec.hero`), not `14553` and `2d45068977ed8ddd`.
+- **compiler-engineer: falsified on the count, held on the place.** (b′) landed with R1 and R3 to R6
+  at `c7173875c` (feature 3094): **+583 code lines** by `suite_layout.hero`'s `code_lines`
+  (replicated in Python over `git show` of each file, the suite not run), past the 450 registered,
+  in fifteen files every one under `compiler/cli/`: four new, `layer_left` +177, `layer_member` +118,
+  `layer_swift_run` +96 and `value_layer` +52, and `layer_refused` +66, `layer_compiled` +50, `layer` +32,
+  `clang_jobs` +9, `deps` +7, `produce` +7, `round_link` +6, `layer_reach` +1, `told_failure` +1,
+  `value_run` -2, `layer_swift` -37. R2 landed in a step of its own (`b7f642d99`) and is not counted.
+- **ffi-pragmatist: held as worded; the plant does not decide it.** In `heroes-linux-arm64` (`--pull never`),
+  the tree at `1b861804b` copied by `git ls-files`, the compiler built there from the seed in two stages and a third
+  (stage 2 `sources 4bd7ac0728db56c1`, stage 3 `sources 52a1c0f83967d8c5`, the tree's key), `libswap.a` from panel
+  266's probe in `/usr/local/lib`, and a copy of `runtime/` whose `platform/hero_printing.c` takes an `#error` as its
+  line 3075: § 2b's `swap.hero` exits 1 and writes no binary, by stage 2 and by stage 3, its words seven lines of
+  `error[ffi_defined_elsewhere]` naming `/usr/local/lib/libswap.a(swap.o)`. The control, the runtime unplanted, reads
+  the same bytes, exit 1 and no binary: R2 (`b7f642d99`, defect 3241) refuses the program whether or not the member
+  is planted, so the sooner half's `printing: 42 swap: 7` no longer prints and the exit is R2's, not the left-out
+  member's. The plant reached the layer: a program taking the layer alone, `solo.hero`, with the same planted copy and
+  no `libswap`, exits 2 naming `hero_printing` left out and clang's words at line 3075, and with the clean copy builds
+  and prints `printing: 0`. Read by a seat's agent at the close, its files under
+  `.claude/worktrees/blocking-268/checks/r274/pred/swap-272ffi/`, not kept in the tree.
+- **spec-warden (a)** and **the historian** were scored above. Nothing more is owed here.
