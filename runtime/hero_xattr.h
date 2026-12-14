@@ -104,8 +104,9 @@ int64_t hero_xattr_read(const char *path, const char *name, int64_t follow, void
 /* `size` bytes of `value` as `path`'s attribute `name`, whole: on Darwin and
  * Linux the system writes it at once or not at all; on Windows the stream is
  * written and then cut to `size`, so a failure part way may leave it short.
- * `mode` is `HERO_XATTR_EITHER`, `HERO_XATTR_ONLY_NEW` or
- * `HERO_XATTR_ONLY_EXISTING`. 0, or -1. */
+ * The file's write time stays as it was on every platform, as Darwin's and
+ * Linux's attributes leave it (defect 3304). `mode` is `HERO_XATTR_EITHER`,
+ * `HERO_XATTR_ONLY_NEW` or `HERO_XATTR_ONLY_EXISTING`. 0, or -1. */
 int64_t hero_xattr_write(const char *path, const char *name, const void *value, uint64_t size, int64_t follow,
                          int64_t mode);
 

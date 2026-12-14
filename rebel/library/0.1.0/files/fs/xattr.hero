@@ -40,6 +40,7 @@ use fs/xattr/hero_xattr
 use fs/xattr/internal/calls
 use fs/xattr/internal/fixture
 use fs/xattr/internal/whys
+use time
 
 ## Codes
 
@@ -336,6 +337,30 @@ test "write and read: an empty value, every byte from 0 to 255, and a value of t
     large_written.must()
     assert large_back.must() == large
     assert own.must() == [7]
+
+# Defect 3304: on Windows an attribute is a named stream, and NTFS moved the
+# file's write time when one was written, so `backup` read the file as changed
+# and its restore, putting back the time and then the attribute, read another
+# time. The time is set far in the past first, so a clock too coarse to see a
+# write a few microseconds later cannot pass the test.
+test "write: the file's write time stays as it was, as Darwin's and Linux's attributes leave it (defect 3304)"
+    dir = fixture.folder("written")
+    file = dir + "/f"
+    made = fs.write_bytes(file, data: [7])
+
+    if !fixture.kept_or_cleared(dir: dir, path: file)
+        skip_test(reason: "this volume keeps no user. extended attribute: write answers unsupported")
+    when = time.Instant(unix_nanoseconds: 1577836800000000000)
+    set = fs.set_times(file, written: when, read: when)
+    written = write(path: file, name: "user.rebel.kept", value: [1, 2, 3])
+    rewritten = write(path: file, name: "user.rebel.kept", value: [4])
+    found = fs.info(file)
+    fs.remove_all(dir).must()
+    made.must()
+    set.must()
+    written.must()
+    rewritten.must()
+    assert found.must().written.unix_nanoseconds == 1577836800000000000
 
 test "a value of two hundred thousand bytes, where the volume keeps one that large"
     huge: [u8] @= []

@@ -1,0 +1,18 @@
+# Task 3015, item 4: C's jump footprint, the bytes a C jump's own work leaves
+# below the frame it is made from (`jf.h` says how they are counted). `low` is
+# called back by C and calls `jf_jump`, which fills 32 KiB below its stack
+# pointer and jumps over `low` to the point `jf_run` saved; at the landing C
+# counts what changed. Correct C: MUST RUN, and print `landed: 0`.
+extern "jf.h"
+    function jf_run(cb: (function(i64) -> i64)) -> i64
+    function jf_jump()
+    function jf_depth() -> i64
+    function jf_written() -> i64
+
+function low(n: i64) -> i64
+    jf_jump()
+    return n
+
+function main()
+    landed = jf_run(cb: low)
+    print("landed: ", landed, ", depth below the jump: ", jf_depth(), " bytes, written: ", jf_written(), " bytes")
