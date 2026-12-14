@@ -752,7 +752,9 @@ static uintptr_t hero_rebind_leave_at(uintptr_t judged) {
     if (atomic_load_explicit(&hero_rebind_mask_read, memory_order_acquire) == 0) return 0;
     if (!hero_rebind_alt_now(&al, &ah) || here < al || here >= ah) return 0;
     if (judged - 1 >= al && judged - 1 < ah) return 0;
-    if (!hero_rebind_target_range(own, judged - 1, &lo, &hi) && !hero_cb_bounds_of(judged - 1, &lo, &hi)) return 0;
+    /* A jump lands on this thread's stacks, which its own record names: never
+     * the registry's 8,192 slots on a jump's path (defect 3316). */
+    if (!hero_rebind_target_range(own, judged - 1, &lo, &hi) && !hero_cb_mine_of(judged - 1, &lo, &hi)) return 0;
     uintptr_t at = (judged - HERO_REBIND_LEAVE_GAP) & ~(uintptr_t)15;
     if (judged > hi || at < lo || at - lo < HERO_REBIND_LEAVE_ROOM) return 0;
     return at;
