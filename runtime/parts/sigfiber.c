@@ -285,13 +285,16 @@ static void hero_fiber_tell_own(HeroSignalStack *own) {
  * are asked last, being mapped apart from every stack rule 4 reads (their
  * registry is 8,192 slots, and asked first at every switch it cost a coroutine
  * ping-pong under `--sanitize` 187 s for 1,000,000 round trips and as many
- * jumps where the runtime before this file took 21 s, Linux arm64, measured). */
+ * jumps where the runtime before this file took 21 s, Linux arm64, measured),
+ * and since defect 3316 in this thread's own record of the ones it mapped
+ * (`hero_cb_mine_of`), never the registry: a jump lands on this thread's
+ * stacks. */
 static bool hero_fiber_aim(HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uintptr_t *hi) {
     if (own == NULL || own->fiber_open) return false;
     if (t != 0 && own->fiber_hi > own->fiber_lo && t - 1 >= own->fiber_lo && t - 1 < own->fiber_hi) return false;
     if (t != 0 && HERO_FIBER_STACK(own, t, lo, hi)) {
         if (*lo != own->lo || *hi != own->hi) return true;
-    } else if (t != 0 && hero_cb_bounds_of(t - 1, lo, hi)) {
+    } else if (t != 0 && hero_cb_mine_of(t - 1, lo, hi)) {
         return true;
     }
     /* The thread's own, as the sanitizer knew it; nothing where no switch was
@@ -521,8 +524,19 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
     l.lo = 0;
     l.hi = 0;
     l.tell = hero_fiber_aim(l.own, t, &l.lo, &l.hi);
+    /* The landing's stack in this thread's own record of the runtime stacks
+     * it mapped, never the registry's 8,192 slots (defect 3316): a jump
+     * lands on this thread's stacks. Read one by one on a jump's path to a
+     * stack this runtime does not know, here and where a handler's entry is
+     * judged, the slots were most of the jump's time under MemorySanitizer at
+     * -O0 (the amd64 container, two runs of
+     * `run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-...`):
+     * 1,517 and 1,601 reads for 762 and 808 jumps, 231 to 244 microseconds
+     * of CPU each, of a handler's mean 516 to 546 from its entry to the C
+     * library's jump, against its timer's period of 1,000; with this record
+     * read in their place, three runs, no slot read and a mean of 65 to 73. */
     if (!l.tell && (l.own == NULL || l.own->fiber_open || t == 0 ||
-                    (!HERO_FIBER_STACK(l.own, t, &l.lo, &l.hi) && !hero_cb_bounds_of(t - 1, &l.lo, &l.hi)))) {
+                    (!HERO_FIBER_STACK(l.own, t, &l.lo, &l.hi) && !hero_cb_mine_of(t - 1, &l.lo, &l.hi)))) {
         if (l.own != NULL) l.own->fiber_owed = 0;
         hero_cb_hook_unmask();
         real(env, val);

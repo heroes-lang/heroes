@@ -795,10 +795,12 @@ static void hero_rebind_saved_at(HeroSignalStack *own, uintptr_t frame) {
     }
 }
 
-/* `parts/cbstack.c`, included later: the runtime stack holding `at`; and the
- * stack of the runtime's own holding it, a callback's or this thread's
- * decision stack. */
-static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+/* `parts/cbstack.c`, included later: the runtime stack this thread mapped
+ * holding `at`, read in the thread's own record and never in the registry's
+ * 8,192 slots (defect 3316; `parts/sigfiber.c` and `parts/rebind_jump.c` ask
+ * it too); and the stack of the runtime's own holding it, a callback's or
+ * this thread's decision stack. */
+static bool hero_cb_mine_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 /* `parts/cbstack.c`: whether `t` lies on a runtime stack of the callback the
  * thread runs or one it is nested under, its chain's records alone. */
@@ -821,7 +823,8 @@ static int hero_rebind_back_into_one(const HeroSignalStack *own, const HeroRebin
     int across = hero_cb_back_across(e->int_sp, t, bound);
     if (across != 0) return across;
     if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi)) {
-        if (!hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+        /* This thread's own record, as on Linux (defect 3316). */
+        if (!hero_cb_mine_of(e->int_sp - 1, &lo, &hi)) return -1;
         /* A stack of the runtime's own no callback current names, as on
          * Linux (`parts/sigentries.c`). */
         if (!(t - 1 >= lo && t - 1 < hi) && !hero_cb_chain_holds(e->int_sp)) return -1;

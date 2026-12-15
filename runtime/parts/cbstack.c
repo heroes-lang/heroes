@@ -3194,7 +3194,12 @@ __attribute__((unused)) static uintptr_t hero_cb_hook_here(uintptr_t here, uintp
  * of callbacks 20,000 times, 20 runs of 20 in Linux arm64 at `-O0` and at
  * `-O2` and on this Mac at `-O0`. The decision stack is asked first, being one
  * range against the registry's 8,192 slots. Atomic loads and this thread's
- * own record alone: inside a signal. */
+ * own record alone: inside a signal. And the runtime stacks in this thread's
+ * own record of the ones it mapped, never the registry (defect 3316): a
+ * handler's frame is this thread's, and the slots read one by one on a
+ * jump's path out of a handler were most of its time under MemorySanitizer
+ * (`parts/sigfiber.c`'s `hero_fiber_leap` measures it). Windows, which keeps
+ * no such record and has no caller of this here, asks the registry. */
 __attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     uintptr_t top = hero_cb_thread.decide_top;
     size_t size = hero_cb_thread.decide_size;
@@ -3203,7 +3208,11 @@ __attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t
         *hi = top;
         return true;
     }
+#if defined(_WIN32)
     return hero_cb_bounds_of(at, lo, hi);
+#else
+    return hero_cb_mine_of(at, lo, hi);
+#endif
 }
 
 /* THE DECISION, on the decision stack: the entry on a runtime stack the
@@ -5141,8 +5150,9 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
 static bool hero_cb_jump_sure(const HeroCbThread *t, uintptr_t here, const HeroCbDoor *door, uintptr_t lo) {
     /* Asked cheapest first: the stacks of the callback current and of the
      * newest door's owner, the decision stack, the door's C call, the
-     * alternate stack (a system call), every runtime stack of the registry
-     * last (8,192 slots). */
+     * alternate stack (a system call), every runtime stack this thread mapped
+     * last, in its own record, never the registry's 8,192 slots (defect
+     * 3316: `here` is this thread's frame). */
     const HeroCbEntry *cur = (const HeroCbEntry *)hero_cb_current;
     if (cur != NULL && here >= cur->stack->lo && here < cur->stack->hi) return true;
     const HeroCbEntry *owner = t->newest != NULL ? t->newest->owner : NULL;
@@ -5155,7 +5165,7 @@ static bool hero_cb_jump_sure(const HeroCbThread *t, uintptr_t here, const HeroC
         return true;
     }
     uintptr_t rlo = 0, rhi = 0;
-    return hero_cb_bounds_of(here, &rlo, &rhi);
+    return hero_cb_mine_of(here, &rlo, &rhi);
 }
 
 /* The fake stack the stack of C's `[lo, hi)` a jump lands on had, `fake`,

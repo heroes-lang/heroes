@@ -19,6 +19,22 @@
 # once, never a file rewritten, so neither a read beside a write nor a kill in
 # the middle of one can make a living program look ended. `build/` for the
 # directory, `edges-file-args-exit.hero`'s reason.
+#
+# Corrected 2026-12-14, defect 3317: the third beat once every 2^24 turns of
+# its loop, so whether a beat stood when the watchdog ended the second rested
+# on how fast the machine turned it. Under MemorySanitizer at -O0 on the CI's
+# Linux x86-64 leg, four cases at once, the case read "the third generation
+# never beat" (run 49379166247); in the amd64 container the third's first beat
+# came 736 to 782 ms after it started, alone, and beside sixteen busy loops the
+# case read the same 3 runs of 3. It beats now as it starts and every 20
+# milliseconds of a clock that never goes back after, read by a header of the
+# case's own (`f425_now_ns`) so that the MemorySanitizer leg still builds it,
+# so a third that ran has beaten before the first counts, and one still
+# running beats many times in the first's second of waiting, however fast the
+# build or the machine turns a loop.
+
+extern "fixedbugs-425-a-program-ended-by-its-watchdog-ends-the-one-it-runs.h"
+    function f425_now_ns() -> i64
 
 extern "hero_os.h"
     function hero_run_reset()
@@ -55,21 +71,24 @@ function again(words: [str], seconds: i64) -> i64
     hero_run_reset()
     return code
 
-# The third generation: a beat in `dir` every 2^24 turns until something ends
-# it, each a file of its own.
+# The nanoseconds between two beats of the third generation.
+constant BEAT_NS: i64
+    20000000
+
+# The third generation: a beat in `dir` as it starts and every `BEAT_NS` of
+# the clock after, until something ends it, each a file of its own.
 function beat(dir: str)
-    n: i64 @= 0
     k: i64 @= 0
+    last: i64 @= 0
 
     while true
-        n @ n + 1
+        now = f425_now_ns()
 
-        if n % 16777216 == 0
-            k @ k + 1
-
-            # A beat that cannot be written is the next one's to make.
-            if write_file(path: dir + "/" + k.to_str(), text: "").is_err()
-                k @ k - 1
+        if k == 0 || now - last >= BEAT_NS
+            # A beat that cannot be written is the next turn's to make.
+            if !write_file(path: dir + "/" + (k + 1).to_str(), text: "").is_err()
+                k @ k + 1
+                last @ now
 
 # A loop the watchdog ends, which is how the first generation waits.
 function spin() -> i64

@@ -981,10 +981,12 @@ static void hero_sig_saved_at(HeroSignalStack *own, uintptr_t frame) {
     }
 }
 
-/* `parts/cbstack.c`, included later: the runtime stack holding `at`; and the
- * stack of the runtime's own holding it, a callback's or this thread's
- * decision stack. */
-static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+/* `parts/cbstack.c`, included later: the runtime stack this thread mapped
+ * holding `at`, read in the thread's own record and never in the registry's
+ * 8,192 slots (defect 3316; `parts/sigfiber.c` asks it too); and the stack of
+ * the runtime's own holding it, a callback's or this thread's decision
+ * stack. */
+static bool hero_cb_mine_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 /* `parts/cbstack.c`: whether `t` lies on a runtime stack of the callback the
  * thread runs or one it is nested under, its chain's records alone. */
@@ -1022,7 +1024,11 @@ static int hero_sig_back_into_one(const HeroSignalStack *own, const HeroSigEntry
     int across = hero_cb_back_across(e->int_sp, t, bound);
     if (across != 0) return across;
     if (!hero_sig_target_range(own, e->int_sp, &lo, &hi)) {
-        if (!hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+        /* The signal interrupted this thread, so the stack it interrupted is
+         * one this thread stands on, which its own record names: the
+         * registry's 8,192 slots read one by one here were most of a jump's
+         * time out of a handler under MemorySanitizer at -O0 (defect 3316). */
+        if (!hero_cb_mine_of(e->int_sp - 1, &lo, &hi)) return -1;
         /* A stack of the runtime's own that no callback current names: the
          * signal interrupted the runtime's code entering or ending a
          * callback (step 232b's words), so the call it interrupted is C's
