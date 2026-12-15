@@ -1,0 +1,239 @@
+# What a repository's configuration says that only git may settle, read as
+# git reads it (defect 3318; panel 270's R2, feature 3222; design.md §1.11):
+# the question `fetch/repo_root.hero`'s walk asks of the repository it finds,
+# whose answer is "" where the walk's own answer is git's, and else why git
+# is asked.
+#
+# **What it looks for**: `core.worktree`, a `core.bare` but `false`, a
+# `core.repositoryformatversion` but 0 and 1, and any `extensions.*`, in the
+# file and in every file it includes. Until defect 3318 a word was enough,
+# `worktree`, `include` or `extensions` anywhere in the text, and every
+# checkout `actions/checkout` makes holds two: its credentials are a file
+# the configuration includes under `[includeIf "gitdir:<top>/.git"]` and
+# `[includeIf "gitdir:<top>/.git/worktrees/*"]`, so on every leg of the CI
+# the walk asked a git its case had taken away.
+#
+# **An include is followed whatever its condition.** Reading the file as if
+# every condition held reads more than git does, never less, and every
+# question asked of it can only send the walk to git: so an included file
+# that settles nothing settles nothing under any condition. A file git
+# passes over, one that does not exist, is passed over; one it would refuse
+# to read, and an include deeper than git follows, are git's.
+#
+# **How the file is read is `fetch/config_syntax.hero`'s**: git's syntax,
+# and git asked of every form `git config` never writes.
+
+use bytes
+use cli/environment
+use cli/process
+use cli/strings
+use fetch/config_syntax
+use fetch/git_folder
+use fetch/made_repo
+
+extern "hero_os.h"
+    function hero_fs_kind(path: cstr lent) -> i64
+    constant HERO_FS_ABSENT: i64
+    constant HERO_FS_FILE: i64
+
+# How deep git follows an include inside an include (`MAX_INCLUDE_DEPTH` in
+# git's `config.c`); past it git stops with an error.
+constant DEPTH: i64
+    10
+
+# What in the configuration at `path`, or a file it includes, only git
+# settles, or "".
+function configured(path: str) -> str
+    return configured_at(path: path, depth: 0)
+
+function configured_at(path: str, depth: i64) -> str
+    kind = hero_fs_kind(path: path.cstr())
+
+    if kind == HERO_FS_ABSENT
+        return ""
+    text = git_folder.text_at(path)
+
+    if kind != HERO_FS_FILE || text.len() == 0
+        return "`" + path + "` is not a file of text"
+    read = config_syntax.variables_of(text)
+
+    if read.why.len() > 0
+        return "`" + path + "` " + read.why
+
+    for entry in read.entries
+        wrong = settled(entry)
+
+        if wrong.len() > 0
+            return "`" + path + "` " + wrong
+
+    for entry in read.entries
+        if included(entry)
+            wrong = include_settled(entry: entry, config: path, depth: depth)
+
+            if wrong.len() > 0
+                return wrong
+
+    return ""
+
+# What one variable settles that only git may, or "".
+function settled(entry: config_syntax.Entry) -> str
+    if config_syntax.folded_is(text: entry.section, word: "extensions")
+        return "names an extension, `extensions." + entry.key + "`"
+
+    if !config_syntax.folded_is(text: entry.section, word: "core")
+        return ""
+
+    if config_syntax.folded_is(text: entry.key, word: "worktree")
+        return "names a work tree"
+
+    if config_syntax.folded_is(text: entry.key, word: "bare") && !(entry.given && config_syntax.folded_is(text: entry.value, word: "false"))
+        return "says whether the repository is bare otherwise than `bare = false`"
+
+    if config_syntax.folded_is(text: entry.key, word: "repositoryformatversion") && !(entry.given && (entry.value == "0" || entry.value == "1"))
+        return "names a format of repository other than 0 and 1"
+    return ""
+
+# Whether `entry` is an include's `path`, `include.path` or
+# `includeIf.<condition>.path`.
+function included(entry: config_syntax.Entry) -> bool
+    including = config_syntax.folded_is(text: entry.section, word: "include") || config_syntax.folded_is(text: entry.section, word: "includeif")
+    return including && config_syntax.folded_is(text: entry.key, word: "path")
+
+# What the file an include names settles that only git may, or "".
+function include_settled(entry: config_syntax.Entry, config: str, depth: i64) -> str
+    if !entry.given || entry.value.len() == 0
+        return "`" + config + "` includes a file it names by no path, which git refuses"
+
+    if depth + 1 > DEPTH
+        return "`" + config + "` includes files deeper than the " + DEPTH.to_str() + " git follows"
+    target = include_target(value: entry.value, config: config)
+
+    if target.len() == 0
+        return "`" + config + "` includes `" + entry.value + "`, a path git reads by a home or a prefix this walk does not"
+    return configured_at(path: target, depth: depth + 1)
+
+# The file an include's `path` names, as git's `handle_path_include` reads
+# it: from `HOME` where it opens `~/`, as written where it is absolute, else
+# from the folder of the file that includes it; "" where git reads it by what
+# the walk does not, another user's home, a `%(prefix)` or a `HOME` unset.
+function include_target(value: str, config: str) -> str
+    if strings.starts_with(text: value, prefix: "~/")
+        home = environment.env("HOME").default("")
+
+        if home.len() == 0
+            return ""
+        return git_folder.joined(dir: home, name: value.slice(from: 2, to: value.len()))
+
+    if value[0] == '~' || strings.starts_with(text: value, prefix: "%(")
+        return ""
+
+    if absolute(value)
+        return value
+    return git_folder.joined(dir: folder_of(config), name: value)
+
+# Whether git reads `path` as absolute: a `/` first, and on Windows a `\` or
+# a drive's letter and `:` (`is_absolute_path`, `has_dos_drive_prefix`).
+function absolute(path: str) -> bool
+    if path[0] == '/'
+        return true
+
+    if process.exe_suffix() != ".exe"
+        return false
+    return path[0] == '\\' || path.len() >= 2 && bytes.is_alpha(path[0]) && path[1] == ':'
+
+# The folder `path` stands in, up to its last `/`, or `\` on Windows: `.`
+# where it names none, as git then reads the include from its own folder.
+function folder_of(path: str) -> str
+    at: i64 @= path.len() - 1
+
+    while at >= 0 && !separator(path[at])
+        at @ at - 1
+
+    if at < 0
+        return "."
+
+    if at == 0
+        return path.slice(from: 0, to: 1)
+    return path.slice(from: 0, to: at)
+
+# Whether git reads `b` as a folder's separator (`is_dir_sep`).
+function separator(b: u8) -> bool
+    return b == '/' || b == '\\' && process.exe_suffix() == ".exe"
+
+## Tests## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-config"
+
+test "a configuration git writes for a repository it makes asks nothing of git, and one that moves its work tree, calls it bare or names a format git may refuse does"
+    made_repo.made(SCRATCH + "/r").must()
+    assert configured(SCRATCH + "/r/.git/config") == ""
+    write_file(path: SCRATCH + "/plain", text: "[core]\n\tBare = False\n").must()
+    assert configured(SCRATCH + "/plain") == ""
+    write_file(path: SCRATCH + "/bare", text: "[core]\n\tbare\n").must()
+    assert configured(SCRATCH + "/bare").len() > 0
+    write_file(path: SCRATCH + "/held", text: "[core]\n\tbare = no\n").must()
+    assert configured(SCRATCH + "/held").len() > 0
+    write_file(path: SCRATCH + "/moved", text: "[core]\n\tWorkTree = /x\n").must()
+    assert configured(SCRATCH + "/moved").len() > 0
+    write_file(path: SCRATCH + "/format", text: "[core]\n\trepositoryformatversion = 2\n").must()
+    assert configured(SCRATCH + "/format").len() > 0
+    write_file(
+        path: SCRATCH + "/extended",
+        text: "[core]\n\trepositoryformatversion = 1\n[extensions]\n\tobjectformat = sha256\n"
+    ).must()
+    assert configured(SCRATCH + "/extended").len() > 0
+    assert configured(SCRATCH + "/absent") == ""
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "the includes `actions/checkout` writes, a credentials file under two conditions, ask nothing of git, and a word in a header or a value is no key"
+    process.mkdir_all(SCRATCH + "/temp").must()
+    write_file(
+        path: SCRATCH + "/temp/credentials.config",
+        text: "[http \"https://github.com/\"]\n\textraheader = AUTHORIZATION: basic eA==\n"
+    ).must()
+    held = git_folder.physical(SCRATCH + "/temp/credentials.config")
+    assert held.len() > 0
+    write_file(
+        path: SCRATCH + "/config",
+        text: "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.invalid/include/worktree/extensions\n[includeIf \"gitdir:/w/.git\"]\n\tpath = " + held + "\n[includeIf \"gitdir:/w/.git/worktrees/*\"]\n\tpath = " + held + "\n"
+    ).must()
+    assert configured(SCRATCH + "/config") == ""
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "an included file is read as the file that includes it, wherever its condition, from that file's folder, and nested up to the depth git follows"
+    process.mkdir_all(SCRATCH + "/a/b").must()
+    write_file(path: SCRATCH + "/a/b/deep", text: "[core]\n\tworktree = /x\n").must()
+    write_file(path: SCRATCH + "/a/middle", text: "[include]\n\tpath = b/deep\n").must()
+    write_file(path: SCRATCH + "/top", text: "[includeIf \"onbranch:never\"]\n\tpath = a/middle\n").must()
+    assert configured(SCRATCH + "/top").len() > 0
+    write_file(path: SCRATCH + "/a/b/deep", text: "[user]\n\tname = x\n").must()
+    assert configured(SCRATCH + "/top") == ""
+    write_file(path: SCRATCH + "/gone", text: "[include]\n\tpath = nowhere\n").must()
+    assert configured(SCRATCH + "/gone") == ""
+    write_file(path: SCRATCH + "/loop", text: "[include]\n\tpath = loop\n").must()
+    assert strings.holds(text: configured(SCRATCH + "/loop"), needle: "deeper than the 10")
+    write_file(path: SCRATCH + "/folder", text: "[include]\n\tpath = a\n").must()
+    assert configured(SCRATCH + "/folder").len() > 0
+    write_file(path: SCRATCH + "/bare-path", text: "[include]\n\tpath\n").must()
+    assert configured(SCRATCH + "/bare-path").len() > 0
+    write_file(path: SCRATCH + "/quoted", text: "[include]\n\tpath = \"a/b/de\"ep # a comment\n").must()
+    assert configured(SCRATCH + "/quoted") == ""
+    write_file(path: SCRATCH + "/a/b/deep", text: "[extensions]\n\tworktreeConfig = true\n").must()
+    assert configured(SCRATCH + "/quoted").len() > 0
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a path an include names is read as git reads it: from `HOME`, as written, or from its file's folder, and git's where it names a home or a prefix"
+    home = environment.env("HOME").default("")
+
+    if home.len() > 0
+        assert include_target(value: "~/x", config: "/a/config") == git_folder.joined(dir: home, name: "x")
+    assert include_target(value: "~other/x", config: "/a/config") == ""
+    assert include_target(value: "%(prefix)/x", config: "/a/config") == ""
+    assert include_target(value: "/b/x", config: "/a/config") == "/b/x"
+    assert include_target(value: "x", config: "/a/config") == "/a/x"
+    assert include_target(value: "x", config: "config") == "./x"
+    assert include_target(value: "x", config: "/config") == "/x"
+    assert absolute("/x")
+    assert !absolute("x")
+    assert absolute("C:x") == (process.exe_suffix() == ".exe")

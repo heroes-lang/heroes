@@ -1,0 +1,255 @@
+# A git configuration file's variables, read as git's `config.c` reads
+# them (defect 3318; design.md §1.11): the text `fetch/git_config.hero`
+# asks its questions of, each variable with its section and key as written
+# and its value as git parses it, or why the walk leaves the file to git.
+#
+# **The syntax is git's `config.c`, the forms `git config` writes, and git
+# asked of the rest**: a key on its section's header line, a value carried
+# onto the next line, an escape but `\\` and `\"`, a quote left open, a key
+# before any section and every header or key git refuses.
+
+use bytes
+use cli/strings
+
+# One variable as git reads it: its section and key as written, which git
+# reads without regard to case, and its value where `given`, a key alone
+# being git's `true`.
+record Entry
+    section: str
+    key: str
+    given: bool
+    value: str
+
+# A file's variables in order, or `why` the walk reads it otherwise than git.
+record Variables
+    entries: [Entry]
+    why: str
+
+record Header
+    section: str
+    why: str
+
+record Keyed
+    entry: Entry
+    why: str
+
+record Valued
+    value: str
+    why: str
+
+# `text`'s variables as git's `git_parse_source` reads them, or `why` git is
+# asked.
+function variables_of(text: str) -> Variables
+    out: [Entry] @= []
+    section: str @= ""
+
+    for raw in lines_of(text)
+        line = strings.trimmed(raw_line(raw))
+
+        if line.len() == 0 || line[0] == '#' || line[0] == ';'
+            continue
+
+        if line[0] == '['
+            head = header_of(line)
+
+            if head.why.len() > 0
+                return Variables(entries: [], why: head.why)
+            section @ head.section
+            continue
+
+        if section.len() == 0
+            return Variables(entries: [], why: "names a key before any section")
+        one = entry_of(line: line, section: section)
+
+        if one.why.len() > 0
+            return Variables(entries: [], why: one.why)
+        out @ out.push(one.entry)
+
+    return Variables(entries: out, why: "")
+
+# A line without the CR that ends it in a file written with CRLF, which git
+# reads as the end of the line.
+function raw_line(raw: str) -> str
+    if raw.len() > 0 && raw[raw.len() - 1] == '\r'
+        return raw.slice(from: 0, to: raw.len() - 1)
+    return raw
+
+# A section's header, `[name]`, `[name.sub]` or `[name "sub"]`, its name the
+# part before a `.`; anything after the `]` but a comment is git's.
+function header_of(line: str) -> Header
+    refused = Header(section: "", why: "has a section's header git reads otherwise than this walk, or refuses")
+    at: i64 @= 1
+
+    while at < line.len() && (bytes.is_alnum(line[at]) || line[at] == '-' || line[at] == '.')
+        at @ at + 1
+
+    name = line.slice(from: 1, to: at)
+
+    if name.len() == 0
+        return refused
+
+    if at < line.len() && (line[at] == ' ' || line[at] == '\t')
+        if strings.holds(text: name, needle: ".")
+            return refused
+
+        while at < line.len() && (line[at] == ' ' || line[at] == '\t')
+            at @ at + 1
+
+        if at >= line.len() || line[at] != '"'
+            return refused
+        at @ at + 1
+
+        while at < line.len() && line[at] != '"'
+            if line[at] == '\\'
+                at @ at + 1
+            at @ at + 1
+
+        if at >= line.len()
+            return refused
+        at @ at + 1
+
+    if at >= line.len() || line[at] != ']'
+        return refused
+    rest = strings.trimmed(line.slice(from: at + 1, to: line.len()))
+
+    if rest.len() > 0 && rest[0] != '#' && rest[0] != ';'
+        return Header(section: "", why: "names a key on its section's header line")
+    dot = first_dot(name)
+    return Header(section: name.slice(from: 0, to: dot), why: "")
+
+function first_dot(name: str) -> i64
+    for at in range(from: 0, to: name.len())
+        if name[at] == '.'
+            return at
+
+    return name.len()
+
+# One `key`, `key =` or `key = value` line, as git's `get_value` reads it.
+function entry_of(line: str, section: str) -> Keyed
+    refused = Keyed(entry: Entry(section: section, key: "", given: false, value: ""), why: "names a key git refuses")
+
+    if !bytes.is_alpha(line[0])
+        return refused
+    at: i64 @= 1
+
+    while at < line.len() && (bytes.is_alnum(line[at]) || line[at] == '-')
+        at @ at + 1
+
+    key = line.slice(from: 0, to: at)
+
+    while at < line.len() && (line[at] == ' ' || line[at] == '\t')
+        at @ at + 1
+
+    if at >= line.len()
+        return Keyed(entry: Entry(section: section, key: key, given: false, value: ""), why: "")
+
+    if line[at] != '='
+        return refused
+    valued = value_of(line.slice(from: at + 1, to: line.len()))
+
+    if valued.why.len() > 0
+        return Keyed(entry: Entry(section: section, key: key, given: false, value: ""), why: valued.why)
+    return Keyed(entry: Entry(section: section, key: key, given: true, value: valued.value), why: "")
+
+# A value as git's `parse_value` reads it: blanks before it dropped, and
+# after it where no quote holds them; `"` opening and closing a quote, which
+# keeps `#`, `;` and blanks; `#` or `;` outside one opening a comment; `\\`
+# and `\"` the characters they name. Every other escape, and a quote left
+# open, is git's.
+function value_of(raw: str) -> Valued
+    pieces: [str] @= []
+    blanks: i64 @= -1
+    quoted: bool @= false
+    at: i64 @= 0
+
+    while at < raw.len()
+        b = raw[at]
+
+        if !quoted && (b == ' ' || b == '\t')
+            if blanks < 0 && pieces.len() > 0
+                blanks @ at
+            at @ at + 1
+            continue
+
+        if !quoted && (b == '#' || b == ';')
+            break
+
+        if blanks >= 0
+            pieces @ pieces.push(raw.slice(from: blanks, to: at))
+            blanks @ -1
+
+        if b == '\\'
+            if at + 1 >= raw.len() || raw[at + 1] != '\\' && raw[at + 1] != '"'
+                return Valued(value: "", why: "holds a value git reads with an escape, or carries onto the next line")
+            pieces @ pieces.push(raw.slice(from: at + 1, to: at + 2))
+            at @ at + 2
+            continue
+
+        if b == '"'
+            quoted @ !quoted
+            at @ at + 1
+            continue
+        end: i64 @= at + 1
+
+        while end < raw.len() && !plain_ends(raw[end])
+            end @ end + 1
+
+        pieces @ pieces.push(raw.slice(from: at, to: end))
+        at @ end
+
+    if quoted
+        return Valued(value: "", why: "holds a quote it does not close, which git refuses")
+    return Valued(value: pieces.join(""), why: "")
+
+# Whether `b` may end a run of a value's plain characters: a blank, a quote,
+# an escape or a comment's start, each read alone by `value_of`.
+function plain_ends(b: u8) -> bool
+    return b == ' ' || b == '\t' || b == '"' || b == '\\' || b == '#' || b == ';'
+
+function folded_is(text: str, word: str) -> bool
+    return text.len() == word.len() && folded_at(text: text, at: 0, needle: word)
+
+# Whether `needle`, in small letters, stands in `text` at `at`, a capital
+# letter of `text` read as its small one.
+function folded_at(text: str, at: i64, needle: str) -> bool
+    if at + needle.len() > text.len()
+        return false
+
+    for one in range(from: 0, to: needle.len())
+        if bytes.lower(text[at + one]) != needle[one]
+            return false
+
+    return true
+
+# `text`'s lines, each without its LF.
+function lines_of(text: str) -> [str]
+    out: [str] @= []
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len() + 1)
+        if at == text.len() || text[at] == '\n'
+            out @ out.push(text.slice(from: from, to: at))
+            from @ at + 1
+
+    return out
+
+## Tests
+
+test "a value is read as git reads it, and a form git refuses, or reads otherwise than here, is git's"
+    assert value_of(" a b  ").value == "a b"
+    assert value_of(" \"a b \" # c").value == "a b "
+    assert value_of("a\\\\b\\\"c").value == "a\\b\"c"
+    assert value_of("a;b").value == "a"
+    assert value_of("\"a;b\"").value == "a;b"
+    assert value_of("\"\" a").value == "a"
+    assert value_of("a\\tb").why.len() > 0
+    assert value_of("a\\").why.len() > 0
+    assert value_of("\"a").why.len() > 0
+    assert variables_of("[core] bare = true\n").why.len() > 0
+    assert variables_of("bare = true\n").why.len() > 0
+    assert variables_of("[core\n").why.len() > 0
+    assert variables_of("[a \"b\\\"c\"]\n\tk = v\n").why == ""
+    assert variables_of("[a.b]\n\tk = v\n").entries[0].section == "a"
+    assert variables_of("[core]\r\n\tbare = false\r\n").entries[0].value == "false"
+    assert variables_of("[core]\n\t1key = v\n").why.len() > 0
+    assert variables_of("[core]\n\tkey # c\n").why.len() > 0

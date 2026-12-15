@@ -26,9 +26,11 @@
  *   `is_path_owned_by_current_uid` asks it) against `geteuid()`. Root owning
  *   nothing it runs in is -1, since git then reads `SUDO_UID`;
  * - Windows: the owner's SID (`GetNamedSecurityInfoW`) against the token's
- *   user. An owner that is the Administrators group is -1, since git for
- *   Windows then asks whether this user is one of them; a volume that keeps
- *   no owner, FAT's, answers no SID and is -1. */
+ *   user. An owner that is the Administrators group is 1 where this user is
+ *   one of them, as git for Windows asks it (`hero_fs_administrator`), and -1
+ *   otherwise; a volume that keeps no owner, FAT's, answers no SID and is
+ *   -1. An elevated process writes what it creates as the Administrators'
+ *   (defect 3318: GitHub's Windows runner, whose checkout git trusts). */
 
 #include <errno.h>
 #if defined(_WIN32)
@@ -41,6 +43,31 @@
 #else
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
+
+#if defined(_WIN32)
+/* Whether this process's user is one of the Administrators, as git for
+ * Windows asks it of a path that group owns (`is_path_owned_by_current_sid`,
+ * `compat/mingw.c`): the token's own membership, or, where an administrator
+ * runs unelevated (`TokenElevationTypeLimited`), its linked token's. A yes
+ * is git's yes, so the path is this user's; a no is -1, never 0, and git
+ * is asked, since its `safe.directory` may still name the path. */
+static int hero_fs_administrator(HANDLE token, PSID group) {
+    BOOL member = FALSE;
+    if (CheckTokenMembership(NULL, group, &member) && member) return 1;
+    TOKEN_ELEVATION_TYPE kind;
+    DWORD size = 0;
+    if (!GetTokenInformation(token, TokenElevationType, &kind, sizeof(kind), &size) ||
+        kind != TokenElevationTypeLimited) {
+        return 0;
+    }
+    TOKEN_LINKED_TOKEN linked;
+    if (!GetTokenInformation(token, TokenLinkedToken, &linked, sizeof(linked), &size)) return 0;
+    member = FALSE;
+    int answer = CheckTokenMembership(linked.LinkedToken, group, &member) && member;
+    CloseHandle(linked.LinkedToken);
+    return answer;
+}
 #endif
 
 int64_t hero_fs_owned_here(const char *path) {
@@ -74,7 +101,7 @@ int64_t hero_fs_owned_here(const char *path) {
             if (EqualSid(owner, user->User.Sid)) {
                 answer = 1;
             } else if (IsWellKnownSid(owner, WinBuiltinAdministratorsSid)) {
-                answer = -1;
+                answer = hero_fs_administrator(token, owner) ? 1 : -1;
             } else {
                 answer = 0;
             }

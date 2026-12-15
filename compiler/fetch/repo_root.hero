@@ -15,9 +15,10 @@
 # another object folder, configuration given on the command line), a folder
 # on another device than the one the walk began on, a folder that is itself a
 # repository's (a bare one, or a place inside `.git`), a `.git` that is a
-# link, or a file that names no repository, a repository whose configuration
-# sets its work tree or calls it bare or includes another file, and a
-# repository not certainly the user's, whose trust git reads from
+# link, or a file that names no repository, a repository whose configuration,
+# or a file it includes, sets its work tree, calls it bare or names a format
+# git may refuse (`fetch/git_config.hero` reads it as git does, defect 3318),
+# and a repository not certainly the user's, whose trust git reads from
 # `safe.directory` (`runtime/parts/owner.c` says when it is certain). So an
 # answer of this file is git's answer or no answer, and `root_of` asks git
 # for the rest as it did before.
@@ -31,6 +32,7 @@ use cli/environment
 use cli/files
 use cli/process
 use cli/strings
+use fetch/git_config
 use fetch/git_folder
 use fetch/made_repo
 
@@ -217,7 +219,7 @@ function trusted(top: str, start: str, git: Gitdir) -> Walked
 
     for folder in [git.dir, git.common]
         if folder.len() > 0
-            wrong = git_folder.configured(git_folder.joined(dir: folder, name: "config"))
+            wrong = git_config.configured(git_folder.joined(dir: folder, name: "config"))
 
             if wrong.len() > 0
                 return asked(wrong)
@@ -293,6 +295,25 @@ test "what git settles by what the walk does not read is git's: a variable set, 
     assert as_git(SCRATCH + "/r/app")
     made_repo.git(SCRATCH + "/r", words: ["config", "core.bare", "true"]).must()
     assert walked(SCRATCH + "/r/app", set: []).ask
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a repository whose configuration includes a credentials file as `actions/checkout` writes it is found where git finds it, and one whose included file moves its work tree is git's (defect 3318)"
+    repository_made()
+    top = walked(SCRATCH + "/r", set: []).top
+    assert top.len() > 0
+    write_file(
+        path: SCRATCH + "/credentials.config",
+        text: "[http \"https://github.com/\"]\n\textraheader = AUTHORIZATION: basic eA==\n"
+    ).must()
+    held = git_folder.physical(SCRATCH + "/credentials.config")
+    made_repo.git(SCRATCH + "/r", words: ["config", "--local", "includeIf.gitdir:" + top + "/.git.path", held]).must()
+    made_repo.git(
+        SCRATCH + "/r",
+        words: ["config", "--local", "includeIf.gitdir:" + top + "/.git/worktrees/*.path", held]
+    ).must()
+    assert as_git(SCRATCH + "/r/app/sub")
+    write_file(path: SCRATCH + "/credentials.config", text: "[core]\n\tworktree = ../app\n").must()
+    assert walked(SCRATCH + "/r/app/sub", set: []).ask
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "the machine's root holds no repository, and no git is asked"

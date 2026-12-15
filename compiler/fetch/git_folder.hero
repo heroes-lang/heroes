@@ -1,9 +1,9 @@
-# Whether a folder is a repository's as git asks it, and whether its
-# configuration is one git reads as this compiler does (panel 270's R2,
-# feature 3222; design.md §1.11): the questions `fetch/repo_root.hero`'s walk
-# asks of each folder on its way up, and of the repository it finds. Each
-# answers yes, no, or git's: a case git settles by what is not read here is
-# never guessed, and the walk hands it to git.
+# Whether a folder is a repository's as git asks it (panel 270's R2, feature
+# 3222; design.md §1.11): the question `fetch/repo_root.hero`'s walk asks of
+# each folder on its way up. It answers yes, no, or git's: a case git
+# settles by what is not read here is never guessed, and the walk hands it to
+# git. What the repository it finds says in its configuration is
+# `fetch/git_config.hero`'s question since defect 3318.
 #
 # **The paths are git's spelling**: a folder resolved through every link, as
 # git's own working folder is, and Windows' `\` written `/`, as git writes it
@@ -12,7 +12,6 @@
 use bytes
 use cli/process
 use cli/strings
-use fetch/made_repo
 use module/reading
 
 extern "hero_os.h"
@@ -100,79 +99,6 @@ function headed(text: str) -> bool
 
     return true
 
-# What in the configuration at `path` only git settles, or "": a work tree
-# named, a repository called anything but `bare = false`, another file
-# included, or a format git may refuse, a version but 0 and 1 or an
-# extension, each word read without regard to case, as git reads a key, and
-# a line's blanks dropped before its value is read.
-function configured(path: str) -> str
-    kind = hero_fs_kind(path: path.cstr())
-
-    if kind == HERO_FS_ABSENT
-        return ""
-    text = text_at(path)
-
-    if kind != HERO_FS_FILE || text.len() == 0
-        return "`" + path + "` is not a file of text"
-
-    for word in ["worktree", "include", "extensions"]
-        if holds_folded(text: text, needle: word)
-            return "`" + path + "` names a work tree, includes another file or names an extension"
-
-    for line in lines_of(text)
-        tight = without_blanks(line)
-
-        if folded_at(text: tight, at: 0, needle: "bare") && !folded_is(text: tight, word: "bare=false")
-            return "`" + path + "` says whether the repository is bare otherwise than `bare = false`"
-
-        if folded_at(text: tight, at: 0, needle: "repositoryformatversion") && !folded_is(text: tight, word: "repositoryformatversion=0") && !folded_is(text: tight, word: "repositoryformatversion=1")
-            return "`" + path + "` names a format of repository other than 0 and 1"
-
-    return ""
-
-function folded_is(text: str, word: str) -> bool
-    return text.len() == word.len() && folded_at(text: text, at: 0, needle: word)
-
-# `text`'s lines, each without its LF.
-function lines_of(text: str) -> [str]
-    out: [str] @= []
-    from: i64 @= 0
-
-    for at in range(from: 0, to: text.len() + 1)
-        if at == text.len() || text[at] == '\n'
-            out @ out.push(text.slice(from: from, to: at))
-            from @ at + 1
-
-    return out
-
-function without_blanks(line: str) -> str
-    out: [str] @= []
-
-    for c in line.chars()
-        if c != " " && c != "\t" && c != "\r"
-            out @ out.push(c)
-
-    return out.join("")
-
-# Whether `needle`, in small letters, stands in `text` at `at`, a capital
-# letter of `text` read as its small one.
-function folded_at(text: str, at: i64, needle: str) -> bool
-    if at + needle.len() > text.len()
-        return false
-
-    for one in range(from: 0, to: needle.len())
-        if bytes.lower(text[at + one]) != needle[one]
-            return false
-
-    return true
-
-function holds_folded(text: str, needle: str) -> bool
-    for at in range(from: 0, to: text.len())
-        if folded_at(text: text, at: at, needle: needle)
-            return true
-
-    return false
-
 # `path` as the filesystem resolves it, every link followed, written as git
 # writes a path; "" where it cannot be, or its name is not text.
 function physical(path: str) -> str
@@ -234,9 +160,6 @@ function line_ends_off(text: str) -> str
 
 ## Tests
 
-constant SCRATCH: str
-    "build/selftest-fetch-folder"
-
 test "a HEAD git takes names a branch under `refs/` or an object in hexadecimal"
     assert headed("ref: refs/heads/main\n")
     assert headed("ref:\trefs/heads/main")
@@ -245,26 +168,3 @@ test "a HEAD git takes names a branch under `refs/` or an object in hexadecimal"
     assert !headed("0123456789abcdef0123456789abcdef0123456\n")
     assert !headed("0123456789abcdef0123456789abcdef0123456g\n")
     assert !headed("")
-
-test "a configuration git writes for a repository it makes asks nothing of git, and one that moves its work tree, calls it bare, includes a file or names a format git may refuse does"
-    made_repo.made(SCRATCH + "/r").must()
-    assert configured(SCRATCH + "/r/.git/config") == ""
-    write_file(path: SCRATCH + "/plain", text: "[core]\n\tBare = False\n").must()
-    assert configured(SCRATCH + "/plain") == ""
-    write_file(path: SCRATCH + "/bare", text: "[core]\n\tbare\n").must()
-    assert configured(SCRATCH + "/bare").len() > 0
-    write_file(path: SCRATCH + "/held", text: "[core]\n\tbare = no\n").must()
-    assert configured(SCRATCH + "/held").len() > 0
-    write_file(path: SCRATCH + "/moved", text: "[core]\n\tWorkTree = /x\n").must()
-    assert configured(SCRATCH + "/moved").len() > 0
-    write_file(path: SCRATCH + "/included", text: "[include]\n\tpath = other\n").must()
-    assert configured(SCRATCH + "/included").len() > 0
-    write_file(path: SCRATCH + "/format", text: "[core]\n\trepositoryformatversion = 2\n").must()
-    assert configured(SCRATCH + "/format").len() > 0
-    write_file(
-        path: SCRATCH + "/extended",
-        text: "[core]\n\trepositoryformatversion = 1\n[extensions]\n\tobjectformat = sha256\n"
-    ).must()
-    assert configured(SCRATCH + "/extended").len() > 0
-    assert configured(SCRATCH + "/absent") == ""
-    assert !process.remove_tree(SCRATCH).is_err()
