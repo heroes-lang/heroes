@@ -457,7 +457,9 @@ function held(e: Expectation, out: str, err: str, code: i64, tested: bool) -> st
                 )
         .panics p =>
             if !strings.contains(s: err, substr: p.message)
-                return ok("must abort saying `" + p.message + "`, and said:\n" + err)
+                return ok(
+                    "must abort saying `" + p.message + "`, and exited " + stop_status.named(code) + " saying:\n" + err
+                )
 
             if code == 0
                 return ok(
@@ -476,10 +478,14 @@ function held(e: Expectation, out: str, err: str, code: i64, tested: bool) -> st
                     return ended
 
             if !e.place.is_err() && !strings.contains(s: err, substr: "  at " + e.place.must() + ",")
-                return ok("must abort at " + e.place.must() + ", and said:\n" + err)
+                return ok(
+                    "must abort at " + e.place.must() + ", and exited " + stop_status.named(code) + " saying:\n" + err
+                )
 
             if e.calls.len() > 0 && !calls_met(e, err: err)
-                return ok("must tell the calls " + declared_calls(e).join(" · ") + ", and said:\n" + err)
+                return ok(
+                    "must tell the calls " + declared_calls(e).join(" · ") + ", and exited " + stop_status.named(code) + " saying:\n" + err
+                )
 
     return fail(code: "met", msg: "the run matched its expectation")
 
@@ -630,6 +636,13 @@ test "!panic asks stderr for the message and refuses a zero exit"
 
     # Aborted, but about something else.
     assert !unmet(e, out: "half\n", err: "hero: divide by zero\n", code: 134).is_err()
+
+    # Nothing said, and the verdict names how it ended, so a death that left
+    # stderr empty is told from an abort whose words were lost (defect 3319).
+    told = unmet(e, out: "half\n", err: "", code: 0xc00000fd)
+    assert !told.is_err()
+    assert strings.contains(s: told.must(), substr: "exited 3221225725 (0xC00000FD) saying:")
+    assert strings.contains(s: unmet(e, out: "half\n", err: "", code: 134).must(), substr: "exited 134 saying:")
 
 # Defect 3255: the words said and then a fault passed, any status but 0 being
 # taken for the abort's. Each platform's abort is held, and every other death
