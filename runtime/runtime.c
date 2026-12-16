@@ -171,6 +171,12 @@
  * stack.c below, for every name a fault's report gives. */
 #include "parts/symbols.c"
 
+/* How to step out of a frame of the executable from the call frame
+ * information its link wrote, on Linux (defect 3321): read over the file
+ * symbols.c maps; asked by stack.c below, whose walk climbs a fault's frames
+ * of C that keep no frame record. */
+#include "parts/cfi.c"
+
 /* A Windows program's functions, lines and inlined calls from the PDB its link
  * wrote (panel 253's R5): read over bytes its caller hands it, so it compiles on
  * every platform and asks no loader. Needs nothing; asked by calls.c below for

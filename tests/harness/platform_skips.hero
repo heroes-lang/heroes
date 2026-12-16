@@ -334,6 +334,10 @@ function windows() -> [Skip]
             name: "fixedbugs-3244-a-packages-function-exhausting-the-stack-is-named-whole",
             why: FRAME_NAMED_ON_WINDOWS
         )
+        Skip(
+            name: "fixedbugs-3321-a-c-function-keeping-no-frame-record-names-its-heroes-caller",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -2063,7 +2067,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 38
+    assert windows().len() == 39
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2132,6 +2136,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # say (the box, 2026-12-11, at -O0).
     for one in windows().slice(from: 36, to: 38)
         assert shell.exists("tests/golden/run/" + one.name + ".case/main.hero")
+
+    # Defect 3321's function of C keeping no frame record, whose caller is
+    # pinned by the name Windows' guard does not say.
+    assert shell.exists("tests/golden/run/" + windows()[38].name + ".hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).

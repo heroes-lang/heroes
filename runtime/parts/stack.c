@@ -809,22 +809,154 @@ static const char *hero_stack_symbol(uintptr_t addr) {
 #endif
 }
 
+/* A WORD OF THE STACK A STEP OUT OF C READS (defect 3321), into `*out`: only
+ * where it lies whole in `[lo - HERO_STACK_WINDOW, hi)` and is aligned, as
+ * every frame record the walks below read is. A stack nobody measured, `lo`
+ * zero, reads nothing: its window wraps past every address. */
+__attribute__((unused)) static int hero_stack_c_word(uintptr_t at, uintptr_t lo, uintptr_t hi, uintptr_t *out) {
+    if ((at & 7) != 0 || hi < 8 || at < lo - HERO_STACK_WINDOW || at > hi - 8) return 0;
+    *out = hero_stack_word(at);
+    return 1;
+}
+
+/* A return address AArch64's pointer authentication signed, its signature
+ * taken off by `xpaclri` (`hint #7`), which a core without the extension runs
+ * as a no-op on an address that was never signed; elsewhere the address. */
+__attribute__((unused)) static uintptr_t hero_stack_unsigned(uintptr_t ra) {
+#if defined(__aarch64__)
+    register uintptr_t x30 __asm__("x30") = ra;
+    __asm__("hint #7" : "+r"(x30));
+    return x30;
+#else
+    return ra;
+#endif
+}
+
+#if defined(HERO_CFI)
+/* ONE FRAME OF C STEPPED OUT OF, BY THE EXECUTABLE'S OWN TABLE (defect 3321,
+ * `parts/cfi.c`): from the frame whose code holds `*pc` (its return address,
+ * where `caller`), with its stack pointer `*sp`, its frame register `*fp`
+ * and, on AArch64, its link register `*lr`, to its caller's: `*pc` becomes the
+ * return address, `*sp` the canonical frame address, `*fp` what the caller's
+ * frame register held, 0 where the row cannot say. Every word read is
+ * `hero_stack_c_word`'s, and the caller's stack pointer lies at or above this
+ * frame's, so a row that does not describe this stack climbs nothing. The
+ * link register answers a return address only where the row keeps it there,
+ * a leaf's on AArch64, and only for the frame the fault stopped: a caller
+ * saved its own before its call. 1 where it stepped. */
+static int hero_stack_c_step(uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintptr_t *lr, int caller, uintptr_t lo,
+                             uintptr_t hi) {
+    HeroCfiRow row;
+    if (!hero_own_cfi_row(*pc, caller, &row)) return 0;
+    uintptr_t base = row.cfa_reg == HERO_CFI_SP ? *sp : *fp;
+    uintptr_t cfa = base + (uintptr_t)row.cfa_off;
+    if (base == 0 || cfa < *sp || cfa < lo - HERO_STACK_WINDOW || cfa > hi) return 0;
+    uintptr_t ra = 0;
+    if (row.ra.how == HERO_CFI_AT) {
+        if (!hero_stack_c_word(cfa + (uintptr_t)row.ra.off, lo, hi, &ra)) return 0;
+    } else if (row.ra.how == HERO_CFI_SAME && *lr != 0) {
+        ra = *lr;
+    } else {
+        return 0;
+    }
+    if (row.ra_signed) ra = hero_stack_unsigned(ra);
+    if (ra == 0) return 0;
+    uintptr_t up = *fp;
+    if (row.fp.how == HERO_CFI_AT) {
+        if (!hero_stack_c_word(cfa + (uintptr_t)row.fp.off, lo, hi, &up)) return 0;
+    } else if (row.fp.how == HERO_CFI_IS) {
+        up = cfa + (uintptr_t)row.fp.off;
+    } else if (row.fp.how != HERO_CFI_SAME) {
+        up = 0;
+    }
+    *pc = ra;
+    *sp = cfa;
+    *fp = up;
+    *lr = 0;
+    return 1;
+}
+#endif
+
+/* How many frames of C a fault's walk steps out of before it gives up on
+ * finding the program's: the sanitizer's runtime nests three or four between
+ * an instrumented frame and the one a stack runs out in. */
+#define HERO_STACK_C_FRAMES 16
+
+/* What the climb out of C below found. */
+enum { HERO_STACK_C_NONE, HERO_STACK_C_PART, HERO_STACK_C_FOUND };
+
+/* THE FRAMES OF C ABOVE A FAULT, CLIMBED BY THE EXECUTABLE'S OWN TABLE (defect
+ * 3321), where the fault stopped a function that is not the program's, its
+ * registers `pc`, `sp`, `*fp` and `lr`. The frame records the walks below
+ * climb are the program's and the runtime's, which keep one; a function of C
+ * linked beside them may keep none and hold anything in the frame register,
+ * as MemorySanitizer's `__interceptor_memset` holds a byte of its own in
+ * `rbp`, so a walk from that register climbed nothing and the report named
+ * the interceptor where the program's function had run out
+ * (`parts/cfi.c`). FOUND: a return address into a Heroes function, `*ret`, its
+ * frame register as it called in `*fp`, from which its record is climbed as
+ * before. PART: stepped out of C's frames up to one the table does not
+ * describe (a shared library's), `*fp` that frame's register, from which the
+ * records are climbed. NONE: the table does not describe the faulting frame,
+ * or there is no table (Darwin, whose ABI keeps a frame record in every
+ * function; Windows walks no frame), or no stack pointer was given (a walk
+ * not made from a fault's registers); the walk is the frame records' alone,
+ * as it was before. */
+static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, uintptr_t lr, uintptr_t lo, uintptr_t hi,
+                                   uintptr_t *ret) {
+#if defined(HERO_CFI)
+    if (pc == 0 || sp == 0) return HERO_STACK_C_NONE;
+    uintptr_t at_fp = *fp;
+    for (int i = 0; i < HERO_STACK_C_FRAMES; i++) {
+        if (!hero_stack_c_step(&pc, &sp, &at_fp, &lr, i > 0, lo, hi)) {
+            if (i == 0) return HERO_STACK_C_NONE;
+            *fp = at_fp;
+            return HERO_STACK_C_PART;
+        }
+        if (hero_stack_is_heroes(hero_stack_symbol(pc - 1))) {
+            *fp = at_fp;
+            *ret = pc;
+            return HERO_STACK_C_FOUND;
+        }
+    }
+    *fp = at_fp;
+    return HERO_STACK_C_PART;
+#else
+    (void)pc;
+    (void)sp;
+    (void)fp;
+    (void)lr;
+    (void)lo;
+    (void)hi;
+    (void)ret;
+    return HERO_STACK_C_NONE;
+#endif
+}
+
 /* The Heroes function on the interrupted stack nearest the fault: the pc's own
  * symbol if it is one, else the first frame up the chain that is. Every fp is
  * checked against the stack range before it is read, and the walk must go up.
  * The range is the stack the fault ran on, `[lo, hi)` with the window below
  * it: the thread's own (`hero_stack_blame`), or since defect 2870 a C
- * coroutine's the guard found it ran out of. */
-static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t lr, uintptr_t lo, uintptr_t hi) {
+ * coroutine's the guard found it ran out of. `sp` is the fault's stack
+ * pointer, 0 for a walk made from no fault, and since defect 3321 a fault in
+ * C steps out of C's frames by the executable's own table before the chain is
+ * climbed (`hero_stack_up_through_c`). */
+static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo,
+                                       uintptr_t hi) {
     const char *first = hero_stack_symbol(pc);
     if (hero_stack_is_heroes(first)) return first;
+    uintptr_t ret = 0;
+    int through = hero_stack_up_through_c(pc, sp, &fp, lr, lo, hi, &ret);
+    if (through == HERO_STACK_C_FOUND) return hero_stack_symbol(ret - 1);
     /* The link register, once, BEFORE the chain: on AArch64 it holds the return
      * address of a leaf callee that saved no frame record, which is the one
      * frame the chain below structurally cannot see. `lr - 1` for the same
      * reason the loop uses `ret - 1` — the return address is the instruction
      * AFTER the call, and at the end of a function that can belong to the next
-     * symbol. Zero everywhere the chain suffices, so this costs one compare. */
-    if (lr != 0) {
+     * symbol. Zero everywhere the chain suffices, so this costs one compare;
+     * and spent by a climb out of C, whose first step read it. */
+    if (lr != 0 && through == HERO_STACK_C_NONE) {
         const char *caller = hero_stack_symbol(lr - 1);
         if (hero_stack_is_heroes(caller)) return caller;
     }
@@ -841,8 +973,8 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t lr,
     return first;
 }
 
-static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t lr) {
-    return hero_stack_blame_in(pc, fp, lr, hero_stack_lo, hero_stack_hi);
+static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr) {
+    return hero_stack_blame_in(pc, fp, sp, lr, hero_stack_lo, hero_stack_hi);
 }
 
 #endif
@@ -1360,12 +1492,12 @@ static pid_t hero_stack_sender(const siginfo_t *si) {
  * SIGSEGV began) ends the process by its signal as before, so no line is
  * written into the middle of another; and a fault after the runtime's own
  * report, which `hero_abort` ends, adds nothing to it. */
-static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t pc, uintptr_t fp, uintptr_t lr,
-                               int raised) {
+static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t pc, uintptr_t fp, uintptr_t sp,
+                               uintptr_t lr, int raised) {
     if (hero_stack_call_prior(signum, si, ctx)) return;
     if (!atomic_load(&hero_stack_telling) && !hero_runtime_spoke) {
         hero_stack_tell_first();
-        const char *who = hero_stack_blame(pc, fp, lr);
+        const char *who = hero_stack_blame(pc, fp, sp, lr);
         if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
         const char *name = signum == SIGBUS ? "SIGBUS" : "SIGSEGV";
         if (raised == HERO_RAISED_ACCESS) {
@@ -1438,13 +1570,25 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
  * the first sentence alone. */
 #define HERO_STACK_SEEN 64
 
-static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t lr, uintptr_t lo, uintptr_t hi, const char **out) {
+static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo, uintptr_t hi,
+                            const char **out) {
     int n = 0;
     uintptr_t first_ret = 0;
     const char *own = hero_stack_symbol(pc);
-    if (hero_stack_is_heroes(own)) out[n++] = own;
-    if (fp >= lo - HERO_STACK_WINDOW && fp + 16 <= hi && (fp & 7) == 0) first_ret = hero_stack_word(fp + 8);
-    if (lr != 0 && lr != first_ret) {
+    int through = HERO_STACK_C_NONE;
+    if (hero_stack_is_heroes(own)) {
+        out[n++] = own;
+    } else {
+        /* Out of C's frames first, as `hero_stack_blame_in` steps (defect
+         * 3321): the program's function C returns to is the walk's first. */
+        uintptr_t ret = 0;
+        through = hero_stack_up_through_c(pc, sp, &fp, lr, lo, hi, &ret);
+        if (through == HERO_STACK_C_FOUND) out[n++] = hero_stack_symbol(ret - 1);
+    }
+    if (through == HERO_STACK_C_NONE && fp >= lo - HERO_STACK_WINDOW && fp + 16 <= hi && (fp & 7) == 0) {
+        first_ret = hero_stack_word(fp + 8);
+    }
+    if (lr != 0 && lr != first_ret && through == HERO_STACK_C_NONE) {
         const char *caller = hero_stack_symbol(lr - 1);
         if (hero_stack_is_heroes(caller)) out[n++] = caller;
     }
@@ -1465,10 +1609,10 @@ static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t lr, uintptr_t 
  * from the cycle's first name by `strcmp`, so a mutual recursion reads the
  * same whichever of its functions ran out; nothing where no name repeats or
  * the cycle is `who` alone. */
-static void hero_stack_say_recursion(uintptr_t pc, uintptr_t fp, uintptr_t lr, uintptr_t lo, uintptr_t hi,
-                                     const char *who) {
+static void hero_stack_say_recursion(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo,
+                                     uintptr_t hi, const char *who) {
     const char *names[HERO_STACK_SEEN];
-    int n = hero_stack_names(pc, fp, lr, lo, hi, names);
+    int n = hero_stack_names(pc, fp, sp, lr, lo, hi, names);
     int start = -1, len = 0;
     for (int j = 1; j < n && start < 0; j++) {
         for (int k = 0; k < j; k++) {
@@ -1554,16 +1698,17 @@ static int hero_stack_ran_out(uintptr_t addr, uintptr_t sp, uintptr_t pc, uintpt
 }
 
 /* `panic: stack exhausted in <function>`, the walk bounded by the stack that
- * ran out, `[lo, hi)` and the window below it. */
-static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uintptr_t lr, uintptr_t lo,
+ * ran out, `[lo, hi)` and the window below it, and begun from the fault's
+ * registers, its stack pointer `sp` among them (defect 3321). */
+static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo,
                                                 uintptr_t hi) {
     hero_stack_tell_first();
-    const char *who = hero_stack_blame_in(pc, fp, lr, lo, hi);
+    const char *who = hero_stack_blame_in(pc, fp, sp, lr, lo, hi);
     hero_stack_say("panic: stack exhausted");
     if (who != NULL) {
         hero_stack_say(" in ");
         hero_stack_say_heroes_name(who);
-        hero_stack_say_recursion(pc, fp, lr, lo, hi, who);
+        hero_stack_say_recursion(pc, fp, sp, lr, lo, hi, who);
     }
     hero_stack_say("\n");
     hero_abort();
@@ -1676,15 +1821,17 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
      * `hero_stack_raised` above). */
     int raised = hero_stack_raised(si, ctx, pc);
     if (raised != HERO_RAISED_ACCESS) {
-        hero_stack_pass_on(signum, si, ctx, pc, fp, lr, raised);
+        hero_stack_pass_on(signum, si, ctx, pc, fp, sp, lr, raised);
         return;
     }
-    if (hero_stack_ran_out(addr, sp, pc, hero_stack_lo)) hero_stack_tell_exhausted(pc, fp, lr, hero_stack_lo, hero_stack_hi);
+    if (hero_stack_ran_out(addr, sp, pc, hero_stack_lo)) {
+        hero_stack_tell_exhausted(pc, fp, sp, lr, hero_stack_lo, hero_stack_hi);
+    }
     uintptr_t cb_lo = 0, cb_hi = 0;
-    if (hero_cb_guard_hit(addr, sp, &cb_lo, &cb_hi)) hero_stack_tell_exhausted(pc, fp, lr, cb_lo, cb_hi);
+    if (hero_cb_guard_hit(addr, sp, &cb_lo, &cb_hi)) hero_stack_tell_exhausted(pc, fp, sp, lr, cb_lo, cb_hi);
     uintptr_t co_lo = 0, co_hi = 0, walk_lo = 0;
     if (hero_stack_coroutine_ran_out(addr, sp, pc, fp, &co_lo, &co_hi, &walk_lo)) {
-        hero_stack_tell_exhausted(pc, fp, lr, walk_lo, co_hi);
+        hero_stack_tell_exhausted(pc, fp, sp, lr, walk_lo, co_hi);
     }
 
     /* C past a buffer it was lent (the third witness, declared above). */
@@ -1817,7 +1964,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
     uintptr_t dead_offset = 0;
     if (hero_handle_dead_at(addr, &dead_offset)) {
         hero_stack_tell_first();
-        const char *who = hero_stack_blame(pc, fp, lr);
+        const char *who = hero_stack_blame(pc, fp, sp, lr);
         hero_stack_say("panic: a dead C handle was used inside C, at offset ");
         hero_stack_say_hex(dead_offset);
         if (who != NULL) {
@@ -1830,7 +1977,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
     if ((unsigned long long)addr < HERO_NULL_WINDOW) {
         if (hero_stack_foreign(sp) && hero_stack_prior_recovered(signum, si, ctx)) return;
         hero_stack_tell_first();
-        const char *who = hero_stack_blame(pc, fp, lr);
+        const char *who = hero_stack_blame(pc, fp, sp, lr);
         int access = hero_null_access(ctx);
         hero_stack_say(access == HERO_NULL_WRITE  ? "panic: a null pointer was written through, at offset "
                        : access == HERO_NULL_READ ? "panic: a null pointer was read through, at offset "
@@ -1845,7 +1992,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
                                                   : "\n" HERO_NULL_USE_TAIL);
         hero_abort();
     }
-    hero_stack_pass_on(signum, si, ctx, pc, fp, lr, HERO_RAISED_ACCESS);
+    hero_stack_pass_on(signum, si, ctx, pc, fp, sp, lr, HERO_RAISED_ACCESS);
 }
 
 /* PER THREAD, and nothing here belongs to the process: the bounds are the

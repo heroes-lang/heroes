@@ -595,7 +595,7 @@ static void hero_lease_crash(int signum, siginfo_t *si, void *ctx) {
         int64_t held = hero_live_held;
         uintptr_t pc, fp, sp, lr;
         hero_stack_regs(ctx, &pc, &fp, &sp, &lr);
-        const char *who = hero_stack_blame(pc, fp, lr);
+        const char *who = hero_stack_blame(pc, fp, sp, lr);
         /* Only a HEROES frame is named. When the walk finds none it hands back
          * the symbol the signal arrived in, which serves stack.c's own report
          * and would here present `kill` as if the program had a function by that

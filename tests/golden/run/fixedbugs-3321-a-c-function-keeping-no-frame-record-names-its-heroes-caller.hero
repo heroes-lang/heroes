@@ -1,0 +1,26 @@
+# fixedbugs, defect 3321, 2026-12-16: the stack running out inside a function
+# of C that keeps no frame record, and holds a word of its own in the frame
+# register, was told in the C function's name on Linux x86-64, where it means
+# the program's function that called it. The walk up the stack follows frame
+# records, such a function leaves the register holding none, and x86-64 has
+# no link register to fall back on. MemorySanitizer's `__interceptor_memset`
+# is one: it holds a byte in `rbp` while it calls the C library's `memset`,
+# and defect 3244's case read `stack exhausted in _interceptor_memset` in
+# about one run in ten on the CI's msan leg. The runtime now steps out of the
+# frames of C by the call frame information the executable carries
+# (`runtime/parts/cfi.c`) until a return lands in the program's code. The
+# header's `heroes_dig` is such a function, its 3 KiB below every level's
+# frame, so the stack runs out inside it on every run, not one in ten.
+# Windows' guard names no function (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3321-no-record.h"
+    function heroes_dig(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = heroes_dig(n: n)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))

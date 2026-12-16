@@ -72,7 +72,9 @@
 #include <unistd.h>
 
 /* The executable's table as its file holds it, and where the file's
- * addresses landed in this process. */
+ * addresses landed in this process. The file itself stays mapped whole,
+ * `file_size` bytes from `file`, and `parts/cfi.c` reads the call frame
+ * information there (defect 3321). */
 typedef struct HeroOwnSymbols {
     const ElfW(Sym) *syms;
     size_t count;
@@ -81,6 +83,8 @@ typedef struct HeroOwnSymbols {
     const ElfW(Phdr) *segments;
     size_t segment_count;
     uintptr_t bias;
+    const unsigned char *file;
+    size_t file_size;
 } HeroOwnSymbols;
 
 /* Written once, by the handler that moves the state from UNREAD to READING,
@@ -159,16 +163,17 @@ static int hero_own_read(HeroOwnSymbols *t) {
         t->names_size = (size_t)strings->sh_size;
         t->segments = segments;
         t->segment_count = eh->e_phnum;
+        t->file = file;
+        t->file_size = size;
         return 1;
     }
     munmap(mapped, size);
     return 0;
 }
 
-/* The name of the function of this executable whose bytes hold `addr`, or
- * NULL: from a function's first byte to its last, `st_size` saying where it
- * ends, so an address past a function's end is never told as that function. */
-static const char *hero_own_symbol(uintptr_t addr) {
+/* The table, read by the first caller that finds it unread, or NULL where it
+ * cannot be read or another thread is reading it now. */
+static const HeroOwnSymbols *hero_own_table(void) {
     int state = atomic_load_explicit(&hero_own_symbols_state, memory_order_acquire);
     if (state == HERO_OWN_UNREAD) {
         int expected = HERO_OWN_UNREAD;
@@ -178,8 +183,15 @@ static const char *hero_own_symbol(uintptr_t addr) {
         }
         state = atomic_load_explicit(&hero_own_symbols_state, memory_order_acquire);
     }
-    if (state != HERO_OWN_READ) return NULL;
-    const HeroOwnSymbols *t = &hero_own_symbols;
+    return state == HERO_OWN_READ ? &hero_own_symbols : NULL;
+}
+
+/* The name of the function of this executable whose bytes hold `addr`, or
+ * NULL: from a function's first byte to its last, `st_size` saying where it
+ * ends, so an address past a function's end is never told as that function. */
+static const char *hero_own_symbol(uintptr_t addr) {
+    const HeroOwnSymbols *t = hero_own_table();
+    if (t == NULL) return NULL;
     if (addr < t->bias) return NULL;
     uintptr_t at = addr - t->bias;
     int in_code = 0;
