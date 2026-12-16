@@ -183,7 +183,10 @@ it. **Agents
 are kept short** (author, 2026-11-22, on a week whose spend was 58% contexts
 read again): a new task goes to a new agent whose brief points at files rather
 than restating them, never to a finished agent's long context; long output goes
-to a file, read back by `grep` or `tail`; the model stays Opus.
+to a file, read back by `grep` or `tail`; the model stays Opus. **Work goes to
+background agents, so that the session stays free to answer the author**
+(author, 2026-12-16, meant as: *in general, use the subagents, so that you stay
+responsive*).
 
 **Every decision put to the author comes with a recommendation and its reason**,
 resting on a measurement and never a hope; the decision stays theirs (CL-024). A
