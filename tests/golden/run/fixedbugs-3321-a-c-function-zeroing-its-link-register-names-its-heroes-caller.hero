@@ -1,0 +1,22 @@
+# fixedbugs, defect 3321 (the review of its repair, item M1), 2026-12-17:
+# the stack running out inside a function of C that keeps no frame record
+# and zeroes both the frame register and the link register after saving
+# them was told in the C function's name on Linux AArch64, where it means the
+# program's function that called it: neither register the fault leaves
+# names the caller, and only the call frame information's rule for the saved
+# return address does (`runtime/parts/cfi.c`, its AArch64 registers 29 and
+# 31). The header's `heroes_unlinked` is such a function on Linux AArch64,
+# defect 3321's own shape on x86-64, and keeps a frame record on Darwin.
+# Windows' guard names no function (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3321-registers-zeroed.h"
+    function heroes_unlinked(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = heroes_unlinked(n: n)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))

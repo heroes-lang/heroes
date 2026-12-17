@@ -1,0 +1,24 @@
+# fixedbugs, defect 3321 (the review of its repair, item M1), 2026-12-17:
+# the stack running out inside a function of C that signs its return
+# address (`paciasp`), saves it, keeps no frame record and zeroes both the
+# frame register and the link register was told in the C function's name on
+# Linux AArch64, where it means the program's function that called it. Only
+# the call frame information names the caller, its rule for the saved
+# return address and `DW_CFA_AARCH64_negate_ra_state`, by which the step
+# takes the signature off before it names the address (`runtime/parts/cfi.c`,
+# `runtime/parts/stack.c`'s `hero_stack_unsigned`). The header's
+# `heroes_signed` is such a function on Linux AArch64, defect 3321's own
+# shape on x86-64, and keeps a frame record on Darwin. Windows' guard names
+# no function (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3321-registers-zeroed.h"
+    function heroes_signed(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = heroes_signed(n: n)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))
