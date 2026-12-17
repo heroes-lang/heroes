@@ -7,9 +7,10 @@
  * `WITH` in the tag above, because that operator takes an exception from
  * SPDX's own registry and this one is not in it. */
 
-/* parts/cfi.c — how to step out of one frame of the executable, from the call
- * frame information its link wrote, on Linux (design.md §1.12, §4.17; defect
- * 3321, 2026-12-16).
+/* parts/cfi.c — how to step out of one frame of the executable, or of a shared
+ * object the loader had mapped when the program began, from the call frame
+ * information its link wrote, on Linux (design.md §1.12, §4.17; defect 3321,
+ * 2026-12-16; defect 3323, 2026-12-17).
  *
  * WHAT IT SERVES. A report of a fault names the function a program's author
  * goes to, so a name that is a function of C where the program's own ran out
@@ -55,10 +56,26 @@
  * rules point into is the walk's (`parts/stack.c`'s `hero_stack_c_step`),
  * which bounds every read by the stack that ran out.
  *
- * WHERE IT DOES NOT ANSWER: an address outside the executable, a shared
- * library's, whose table only the loader can locate, and asking the loader
- * inside a handler is what defect 2622 refused (defect 3323, a stack run out
- * inside glibc's `fnmatch`); a function no frame description covers, as a
+ * THE SHARED OBJECTS (defect 3323, 2026-12-17). A stack that ran out inside a
+ * function of a shared library keeping no frame record, glibc's `fnmatch` on
+ * Debian's x86-64, was told with no function at all: the table that steps out
+ * of it is the library's, and only the loader knows where each object lies,
+ * which a handler may not ask (defect 2622: `dladdr` waits on the loader's
+ * lock, which a thread inside `dlopen` holds). So the objects are found
+ * before any fault, as the program begins (`hero_cfi_objects_take`, from the
+ * guard's installation, before the program's first line): each object the
+ * loader names and whose headers hold an index, `PT_GNU_EH_FRAME`, its base and
+ * its program headers as the loader keeps them, and each kept mapped by one
+ * reference of `dlopen`'s that is never given back, so no `dlclose` of the
+ * program's can unmap what a handler reads. The handler reads such an object's
+ * index and entries where they lie in memory, each read inside the part of a
+ * loadable, readable segment its file fills, as it reads the executable's file.
+ *
+ * WHERE IT DOES NOT ANSWER: an address outside the executable and the objects
+ * found as the program began: one loaded later, by a `dlopen` of the
+ * program's, is the loader's to locate, which a handler may not ask; an object
+ * the loader does not name (the vDSO) or whose `dlopen` does not answer the
+ * object found; a function no frame description covers, as a
  * routine of assembly written without `.cfi_*` directives may be, whose
  * report still names the function of C (defect 3324); an image with no
  * `.eh_frame_hdr`, or whose index is not in the encoding both GNU ld and lld
@@ -72,6 +89,8 @@
     __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 
 #define HERO_CFI 1
+
+#include <dlfcn.h>
 
 /* The DWARF numbers of the registers a step reads (the psABIs' DWARF register
  * tables: x86-64's `rbp` 6 and `rsp` 7, AArch64's `x29` and `sp` 31). The
@@ -119,13 +138,39 @@ typedef struct {
     int bad;
 } HeroCfiCursor;
 
-/* The bytes of the segment holding the address `v` the file's headers give,
+/* AN IMAGE WHOSE TABLE IS READ: the executable, through the copy of its file
+ * `parts/symbols.c` maps, each segment's bytes found at its offset in the file;
+ * or a shared object found as the program began, read where it lies in memory
+ * (`in_memory`), `file` then its base, so that `file[v]` is the byte its
+ * headers place at `v`. Either way a read stays inside the part of one
+ * loadable segment its file fills. */
+typedef struct {
+    const unsigned char *file;
+    size_t file_size;
+    const ElfW(Phdr) *segments;
+    size_t segment_count;
+    uintptr_t bias;
+    int in_memory;
+} HeroCfiImage;
+
+/* The bytes of the segment holding the address `v` the image's headers give,
  * from it to the segment's end in the file, or a bad cursor. */
-static HeroCfiCursor hero_cfi_at(const HeroOwnSymbols *t, uint64_t v) {
+static HeroCfiCursor hero_cfi_at(const HeroCfiImage *t, uint64_t v) {
     HeroCfiCursor c = {t->file, 0, 0, 0, 0, 1};
     for (size_t i = 0; i < t->segment_count; i++) {
         const ElfW(Phdr) *p = &t->segments[i];
         if (p->p_type != PT_LOAD || v < p->p_vaddr || v - p->p_vaddr >= p->p_filesz) continue;
+        if (t->in_memory) {
+            /* Mapped readable, and the file's part of it no longer than the
+             * whole: else the headers are not what the loader mapped. */
+            if ((p->p_flags & PF_R) == 0 || p->p_filesz > p->p_memsz || p->p_vaddr > SIZE_MAX - p->p_filesz) return c;
+            c.start = (size_t)p->p_vaddr;
+            c.at = (size_t)v;
+            c.end = (size_t)(p->p_vaddr + p->p_filesz);
+            c.vdelta = 0;
+            c.bad = 0;
+            return c;
+        }
         if (p->p_offset > t->file_size || p->p_filesz > t->file_size - p->p_offset) return c;
         c.start = (size_t)p->p_offset;
         c.at = (size_t)(p->p_offset + (v - p->p_vaddr));
@@ -450,15 +495,108 @@ static int hero_cfi_run(HeroCfiCursor c, const HeroCfiCie *cie, unsigned fde_enc
     return !c.bad;
 }
 
-/* THE ROW AT `pc`, an address of this process, into `*row`: 1 where the
- * executable's table holds one. `caller` says `pc` is a return address, whose
- * call is the instruction before it and may be its function's last, so the row
- * is the one at `pc - 1`; else `pc` is where a fault stopped the frame. */
-static int hero_own_cfi_row(uintptr_t pc, int caller, HeroCfiRow *row) {
-    const HeroOwnSymbols *t = hero_own_table();
-    if (t == NULL || t->file == NULL || pc < t->bias + (caller ? 1u : 0u)) return 0;
-    uint64_t target = (uint64_t)(pc - t->bias) - (caller ? 1u : 0u);
+/* THE SHARED OBJECTS FOUND AS THE PROGRAM BEGAN (defect 3323): at most
+ * `HERO_CFI_OBJECTS`, a process's usual few dozen with room; one past them is
+ * left unread, as an object loaded later is. Written once, before the program's
+ * first line, and published by the count's release store, which a handler's
+ * acquire load reads before any entry. */
+#define HERO_CFI_OBJECTS 64
 
+typedef struct {
+    const char *name;
+    uintptr_t bias;
+    const ElfW(Phdr) *segments;
+    size_t segment_count;
+} HeroCfiObject;
+
+static HeroCfiObject hero_cfi_objects[HERO_CFI_OBJECTS];
+static _Atomic size_t hero_cfi_object_count = 0;
+
+/* `dl_iterate_phdr`'s visit of one object: kept where the loader names it, its
+ * base is not zero (a base of zero would make `file` a null pointer), and its
+ * headers hold an index; the executable, which the loader names with the empty
+ * string, is read from its file. Nothing is asked of the loader here, whose
+ * lock the iteration holds. */
+static int hero_cfi_object_seen(struct dl_phdr_info *info, size_t size, void *data) {
+    (void)size;
+    size_t *n = (size_t *)data;
+    if (*n >= HERO_CFI_OBJECTS) return 1;
+    if (info->dlpi_name == NULL || info->dlpi_name[0] == '\0' || info->dlpi_addr == 0) return 0;
+    for (ElfW(Half) i = 0; i < info->dlpi_phnum; i++) {
+        if (info->dlpi_phdr[i].p_type != PT_GNU_EH_FRAME) continue;
+        hero_cfi_objects[*n] =
+            (HeroCfiObject){info->dlpi_name, (uintptr_t)info->dlpi_addr, info->dlpi_phdr, (size_t)info->dlpi_phnum};
+        (*n)++;
+        return 0;
+    }
+    return 0;
+}
+
+/* ONCE, AS THE PROGRAM BEGINS, never in a handler: the objects the loader has
+ * mapped, each kept mapped by a reference `dlopen` hands back for the object
+ * already loaded (`RTLD_NOLOAD`) and that this runtime never gives back, so no
+ * `dlclose` of the program's unmaps a table a handler may read; an object whose
+ * reference names another base than the one found is given back and left
+ * unread. The references are taken after the iteration, whose lock `dlopen`
+ * must not be asked under; between the two, at the program's start, only a
+ * thread a C constructor began could unload an object, whose name would then be
+ * read by `dlopen` after it was freed, a shape no program of this project has
+ * and that this runtime does not guard. */
+__attribute__((unused)) static void hero_cfi_objects_take(void) {
+    size_t found = 0;
+    dl_iterate_phdr(hero_cfi_object_seen, &found);
+    size_t kept = 0;
+    for (size_t k = 0; k < found; k++) {
+        void *held = dlopen(hero_cfi_objects[k].name, RTLD_NOLOAD | RTLD_LAZY);
+        if (held == NULL) continue;
+        struct link_map *map = NULL;
+        if (dlinfo(held, RTLD_DI_LINKMAP, &map) != 0 || map == NULL || (uintptr_t)map->l_addr != hero_cfi_objects[k].bias) {
+            dlclose(held);
+            continue;
+        }
+        hero_cfi_objects[kept++] = hero_cfi_objects[k];
+    }
+    atomic_store_explicit(&hero_cfi_object_count, kept, memory_order_release);
+}
+
+/* Whether `at`, an address the image's headers give, lies in one of its
+ * loadable segments that hold code. */
+static int hero_cfi_holds(const ElfW(Phdr) *segments, size_t count, uint64_t at) {
+    for (size_t i = 0; i < count; i++) {
+        const ElfW(Phdr) *p = &segments[i];
+        if (p->p_type == PT_LOAD && (p->p_flags & PF_X) != 0 && at >= p->p_vaddr && at - p->p_vaddr < p->p_memsz) return 1;
+    }
+    return 0;
+}
+
+static int hero_cfi_row_in(const HeroCfiImage *t, uint64_t target, HeroCfiRow *row);
+
+/* THE ROW AT `pc`, an address of this process, into `*row`: 1 where the table
+ * of the image holding it, the executable or a shared object found as the
+ * program began, holds one. `caller` says `pc` is a return address, whose call
+ * is the instruction before it and may be its function's last, so the row is
+ * the one at `pc - 1`; else `pc` is where a fault stopped the frame. */
+static int hero_own_cfi_row(uintptr_t pc, int caller, HeroCfiRow *row) {
+    if (pc < (caller ? 1u : 0u)) return 0;
+    uintptr_t at = pc - (caller ? 1u : 0u);
+    const HeroOwnSymbols *own = hero_own_table();
+    if (own != NULL && own->file != NULL && at >= own->bias &&
+        hero_cfi_holds(own->segments, own->segment_count, at - own->bias)) {
+        HeroCfiImage exe = {own->file, own->file_size, own->segments, own->segment_count, own->bias, 0};
+        return hero_cfi_row_in(&exe, (uint64_t)(at - own->bias), row);
+    }
+    size_t count = atomic_load_explicit(&hero_cfi_object_count, memory_order_acquire);
+    for (size_t k = 0; k < count; k++) {
+        const HeroCfiObject *o = &hero_cfi_objects[k];
+        if (at < o->bias || !hero_cfi_holds(o->segments, o->segment_count, at - o->bias)) continue;
+        HeroCfiImage object = {(const unsigned char *)o->bias, 0, o->segments, o->segment_count, o->bias, 1};
+        return hero_cfi_row_in(&object, (uint64_t)(at - o->bias), row);
+    }
+    return 0;
+}
+
+/* The row at `target`, an address the image's headers give, from its table. */
+static int hero_cfi_row_in(const HeroCfiImage *t, uint64_t target, HeroCfiRow *row) {
     /* The index: version 1, its table sorted by the first address of each
      * function it covers, each entry two 4-byte offsets from the index. */
     const ElfW(Phdr) *hdr = NULL;

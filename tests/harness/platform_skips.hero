@@ -380,6 +380,10 @@ function windows() -> [Skip]
             name: "fixedbugs-3321-a-refused-read-in-c-keeping-no-frame-record-names-its-heroes-caller",
             why: CALLER_NAMED_ON_WINDOWS
         )
+        Skip(
+            name: "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -2109,7 +2113,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 48
+    assert windows().len() == 49
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2206,6 +2210,11 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # the Heroes caller it names, which Windows' reports do not say.
     for one in windows().slice(from: 45, to: 48)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
+    # Defect 3323's stack run out inside a function of a shared
+    # library, whose caller is pinned by the name Windows' guard does
+    # not say.
+    assert shell.exists("tests/golden/run/" + windows()[48].name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.

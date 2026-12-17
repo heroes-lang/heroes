@@ -1,0 +1,4 @@
+before
+!sanitizer: stack-overflow
+!panic at -O2: stack exhausted in fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.down
+!panic: stack exhausted in fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.leaf

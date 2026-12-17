@@ -958,9 +958,10 @@ enum { HERO_STACK_C_NONE, HERO_STACK_C_PART, HERO_STACK_C_FOUND };
  * the interceptor where the program's function had run out
  * (`parts/cfi.c`). FOUND: a return address into a Heroes function, `*ret`, its
  * frame register as it called in `*fp`, from which its record is climbed as
- * before. PART: stepped out of C's frames up to one the table does not
- * describe (a shared library's), `*fp` that frame's register, from which the
- * records are climbed. NONE: the table does not describe the faulting frame,
+ * before. PART: stepped out of C's frames up to one no table describes (a
+ * shared library's loaded after the program began, or a function with no
+ * frame description), `*fp` that frame's register, from which the records are
+ * climbed. NONE: the table does not describe the faulting frame,
  * or there is no table (Darwin, whose ABI keeps a frame record in every
  * function; Windows walks no frame), or no stack pointer was given (a walk
  * not made from a fault's registers); the walk is the frame records' alone,
@@ -2160,6 +2161,11 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+#if defined(HERO_CFI)
+    /* The shared objects whose tables the walk may read, found now, since a
+     * handler may not ask the loader (`parts/cfi.c`, defect 3323). */
+    hero_cfi_objects_take();
+#endif
 
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);

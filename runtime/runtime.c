@@ -173,8 +173,9 @@
 
 /* How to step out of a frame of the executable from the call frame
  * information its link wrote, on Linux (defect 3321): read over the file
- * symbols.c maps; asked by stack.c below, whose walk climbs a fault's frames
- * of C that keep no frame record. */
+ * symbols.c maps, and the shared objects' where they lie in memory, found as
+ * the program began (defect 3323); asked by stack.c below, whose walk climbs a
+ * fault's frames of C that keep no frame record. */
 #include "parts/cfi.c"
 
 /* A Windows program's functions, lines and inlined calls from the PDB its link

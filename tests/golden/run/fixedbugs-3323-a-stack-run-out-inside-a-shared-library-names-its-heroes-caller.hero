@@ -1,0 +1,26 @@
+# fixedbugs, defect 3323 (the review of defect 3321's repair, item M4),
+# 2026-12-17: a stack run out inside a function of a shared library that
+# keeps no frame record, the C library's `fnmatch` on Debian's glibc for
+# x86-64, was told as `panic: stack exhausted` with no function on Linux
+# x86-64, where the report owes the program's function that called into it.
+# The climb out of C now reads the call frame information of the shared
+# objects the loader had mapped as the program began, found then and kept
+# mapped, never asked of the loader inside the handler
+# (`runtime/parts/cfi.c`). `leaf` calls the library at every level of the
+# recursion of `down`, and at -O2 is inlined into it. Windows' guard names no
+# function (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3323-a-function-of-a-shared-library.h"
+    function heroes_matched(n: i64) -> i64
+
+function leaf(n: i64) -> i64
+    return heroes_matched(n: n)
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = leaf(n: n)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))
