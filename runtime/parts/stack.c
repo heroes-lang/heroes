@@ -809,6 +809,48 @@ static const char *hero_stack_symbol(uintptr_t addr) {
 #endif
 }
 
+/* THE CEILING ON A WALK UP THE STACK, a guard and never the bound (defect
+ * 3322, 2026-12-17). What ends a walk is the stack itself: each frame it
+ * steps to lies strictly above the last, on a word, inside `[lo -
+ * HERO_STACK_WINDOW, hi)`, so it ends within that span's words whatever the
+ * stack holds. Until defect 3322 the walk up the frame records also gave up
+ * after 64 of them, so a recursion of C keeping its records 100 deep under a
+ * Heroes call was told in the C function's name, `stack exhausted in
+ * heroes_c` where `main.down` ran out, on this Mac and both Linux containers.
+ * The ceiling is there for what no check of a step can see, a stack's bounds
+ * measured wider than the stack, and it stands where no recursion that fits
+ * in a stack reaches it: a frame takes one word at the least (x86-64's return
+ * address), so 2^24 frames take 128 MiB, sixteen times the 8 MiB the main
+ * thread is given (`ulimit -s`, 8192 in the CI's Linux image and both
+ * containers, 8176 on this Mac, read 2026-12-17), whose size every thread the
+ * runtime spawns takes too (`parts/spawn.c`). */
+#define HERO_STACK_WALK_CEILING ((uintptr_t)1 << 24)
+
+/* THE NAMES ONE WALK HAS ASKED, by the address asked (defect 3322). A walk up a
+ * recursion asks the same few return addresses again and again, and each
+ * answer is a scan of the executable's symbols on Linux (`parts/symbols.c`)
+ * and `dladdr`'s search on Darwin, so a walk up half a million frames would
+ * pay half a million of them. An answer depends on the address alone, so it is
+ * kept under the address, whole, in the slot its low bits choose; an address
+ * that finds another in its slot is asked again. It lives on the handler's
+ * stack, 32 slots, 512 bytes, and is zeroed before the walk: the address 0 is
+ * no function's, which is what its zeroed slot says. */
+#define HERO_STACK_ASKED 32
+
+typedef struct {
+    uintptr_t at[HERO_STACK_ASKED];
+    const char *name[HERO_STACK_ASKED];
+} HeroStackAsked;
+
+static const char *hero_stack_symbol_asked(HeroStackAsked *asked, uintptr_t addr) {
+    size_t k = (size_t)((addr ^ (addr >> 5)) & (HERO_STACK_ASKED - 1));
+    if (asked->at[k] != addr) {
+        asked->name[k] = hero_stack_symbol(addr);
+        asked->at[k] = addr;
+    }
+    return asked->name[k];
+}
+
 /* A WORD OF THE STACK A STEP OUT OF C READS (defect 3321), into `*out`: only
  * where it lies whole in `[lo - HERO_STACK_WINDOW, hi)` and is aligned, as
  * every frame record the walks below read is. A stack nobody measured, `lo`
@@ -960,12 +1002,16 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp,
         const char *caller = hero_stack_symbol(lr - 1);
         if (hero_stack_is_heroes(caller)) return caller;
     }
-    for (int i = 0; i < 64; i++) {
+    /* Up the frame records as far as the stack goes (defect 3322): each step
+     * goes strictly up, on a word, inside the range, so the ceiling is a guard
+     * and no count of frames ends the walk short of a Heroes caller. */
+    HeroStackAsked asked = {{0}, {0}};
+    for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i++) {
         if (fp < lo - HERO_STACK_WINDOW || fp + 16 > hi || (fp & 7) != 0) break;
         uintptr_t next_fp = hero_stack_word(fp);
         uintptr_t ret = hero_stack_word(fp + 8);
         if (ret == 0) break;
-        const char *caller = hero_stack_symbol(ret - 1);
+        const char *caller = hero_stack_symbol_asked(&asked, ret - 1);
         if (hero_stack_is_heroes(caller)) return caller;
         if (next_fp <= fp) break;
         fp = next_fp;
@@ -1592,12 +1638,15 @@ static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t 
         const char *caller = hero_stack_symbol(lr - 1);
         if (hero_stack_is_heroes(caller)) out[n++] = caller;
     }
-    for (int i = 0; i < 64 && n < HERO_STACK_SEEN; i++) {
+    /* As far as the stack goes, as `hero_stack_blame_in` climbs (defect 3322):
+     * frames of C between two of the program's cost a step and add no name. */
+    HeroStackAsked asked = {{0}, {0}};
+    for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING && n < HERO_STACK_SEEN; i++) {
         if (fp < lo - HERO_STACK_WINDOW || fp + 16 > hi || (fp & 7) != 0) break;
         uintptr_t next_fp = hero_stack_word(fp);
         uintptr_t ret = hero_stack_word(fp + 8);
         if (ret == 0) break;
-        const char *caller = hero_stack_symbol(ret - 1);
+        const char *caller = hero_stack_symbol_asked(&asked, ret - 1);
         if (hero_stack_is_heroes(caller)) out[n++] = caller;
         if (next_fp <= fp) break;
         fp = next_fp;

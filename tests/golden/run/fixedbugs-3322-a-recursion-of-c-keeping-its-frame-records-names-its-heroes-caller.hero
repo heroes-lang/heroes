@@ -1,0 +1,23 @@
+# fixedbugs, defect 3322, 2026-12-17: the stack running out inside a
+# recursion of C 100 deep, every level keeping its frame record, was told in
+# the C function's name, on Darwin and Linux alike, where it means the
+# program's function that called it. The walk up the frame records gave up
+# after 64 of them and named the function the fault stopped, so a recursion
+# of C deeper than that hid every Heroes frame above it; 40 deep was named
+# right. The walk now goes as far as the stack does, each step strictly up
+# and inside it, a ceiling of 2^24 frames its guard (`runtime/parts/stack.c`,
+# `HERO_STACK_WALK_CEILING`). The header's `heroes_records` is such a recursion, so
+# the stack runs out inside it on every run. Windows' guard names no
+# function (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3322-with-records.h"
+    function heroes_records(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = heroes_records(n: 100)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))
