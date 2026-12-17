@@ -1,0 +1,28 @@
+# fixedbugs, defect 3321 (the review of its repair, item M3), 2026-12-17: a
+# dead handle read through its cell inside a function of C that keeps no
+# frame record and zeroes the frame register, and on AArch64 the link
+# register, named the C function as its caller on Linux, where the report
+# means the program's function that called it. The report's walk climbs the
+# frames of C by the executable's call frame information since defect
+# 3321's repair (`runtime/parts/cfi.c`), and no case pinned it for this
+# report. The binding is `dead-handle-read-by-c-at-a-field-past-the-first`'s,
+# wrong on purpose, and the header's `ob_far_cell` reads 72 bytes into the
+# dead value, which points at a region this runtime maps with no access.
+# Windows' reports of these faults name no function
+# (`tests/harness/platform_skips.hero`), and under `--sanitize` the
+# sanitizer's own handler reports the fault.
+extern "fixedbugs-3321-dead-handle-without-records.h"
+    record X509 tag ob
+    function ob_new() -> X509 acquires ob_put
+    function ob_far_cell(@a: X509 retains ob_put) -> i32 when 1
+    function ob_put(a: X509 consumes)
+    function ob_refs(a: X509) -> i64
+    function one() -> i64
+
+function main()
+    cert: X509 @= ob_new()
+
+    if one() == 1
+        ob_put(a: cert)
+    assert ob_far_cell(a: @cert) == 1
+    print("references held: ", ob_refs(a: cert))

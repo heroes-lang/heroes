@@ -209,6 +209,9 @@ constant PACED_SIGNALS_ON_WINDOWS: str
 constant ELF_TABLE_ON_WINDOWS: str
     "the case writes a malformed rule into its function's call frame information, ELF's `.eh_frame`, which the runtime reads on Linux alone (`runtime/parts/cfi.c`); no part of the runtime reads a Windows image's unwind data, and a trap there is told as `exception 0xC000001D, an illegal instruction`, never as SIGILL (`runtime/parts/os.c`'s `hero_lease_trap_name_win`, read, unrun on the box), so the shape does not exist on Windows and the case is judged on Darwin and Linux (defect 3321's review, item M2)"
 
+constant CALLER_NAMED_ON_WINDOWS: str
+    "Windows' reports of a null pointer read, a dead handle used inside C and an access refused name no function: its vectored handler and its filter of last resort walk no frame (`runtime/parts/stack.c`'s Windows arm, read, unrun on the box), so a case pinning the Heroes function such a report names past a function of C keeping no frame record is judged where a name is said, Darwin and Linux (defect 3321's review, item M3)"
+
 # The cases and rows whose shape Windows cannot hold, by the name the report
 # gives them: each builds there, or is refused there in other words, so only
 # the forms that judge what it does skip it (every `run` case here was built,
@@ -364,6 +367,18 @@ function windows() -> [Skip]
         Skip(
             name: "fixedbugs-3321-an-offset-too-wide-to-negate-in-the-call-frame-information-stops-the-climb",
             why: ELF_TABLE_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3321-a-null-read-in-c-keeping-no-frame-record-names-its-heroes-caller",
+            why: CALLER_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3321-a-dead-handle-read-in-c-keeping-no-frame-record-names-its-heroes-caller",
+            why: CALLER_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3321-a-refused-read-in-c-keeping-no-frame-record-names-its-heroes-caller",
+            why: CALLER_NAMED_ON_WINDOWS
         )
     ]
 
@@ -2094,7 +2109,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 45
+    assert windows().len() == 48
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2184,6 +2199,12 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # only the call frame information names, pinned by the name Windows'
     # guard does not say.
     for one in windows().slice(from: 42, to: 44)
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
+    # Defect 3321's three reports of a fault inside C keeping no frame
+    # record, a null read, a dead handle and a refused read, each pinned by
+    # the Heroes caller it names, which Windows' reports do not say.
+    for one in windows().slice(from: 45, to: 48)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,

@@ -1,0 +1,17 @@
+# fixedbugs, defect 3321 (the review of its repair, item M3), 2026-12-17: a
+# null pointer read inside a function of C that keeps no frame record and
+# zeroes the frame register, and on AArch64 the link register, named the C
+# function as its caller on Linux, where the report means the program's
+# function that called it. The report's walk climbs the frames of C by the
+# executable's call frame information since defect 3321's repair
+# (`runtime/parts/cfi.c`), as the report of a stack run out does, and no case
+# pinned it for this report. The header's `heroes_null_read` reads at 0x10.
+# Windows' reports of these faults name no function
+# (`tests/harness/platform_skips.hero`), and under `--sanitize` the
+# sanitizer's own handler reports the fault.
+extern "fixedbugs-3321-faults-without-records.h"
+    function heroes_null_read(n: i64) -> i64
+
+function main()
+    print("before")
+    print(heroes_null_read(n: 1))

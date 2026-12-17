@@ -1,0 +1,3 @@
+before
+!sanitizer: on unknown address
+!panic: under fixedbugs-3321-a-refused-read-in-c-keeping-no-frame-record-names-its-heroes-caller.main

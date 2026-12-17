@@ -1,0 +1,20 @@
+# fixedbugs, defect 3321 (the review of its repair, item M3), 2026-12-17: a
+# read of a page given back to the system, inside a function of C that keeps
+# no frame record and zeroes the frame register, and on AArch64 the link
+# register, named no function as the one it happened under on Linux, where
+# the report owes the program's function that called it. The report's walk
+# climbs the frames of C by the executable's call frame information since
+# defect 3321's repair (`runtime/parts/cfi.c`), and no case pinned it for
+# this report, `parts/stack.c`'s `hero_stack_pass_on`. The address is the
+# system's answer and changes from run to run, so the expectation holds the
+# report's words from the name on, and its ending, SIGSEGV's.
+# Windows' reports of these faults name no function
+# (`tests/harness/platform_skips.hero`), and under `--sanitize` the
+# sanitizer's own handler reports the fault.
+extern "fixedbugs-3321-faults-without-records.h"
+    function heroes_given_back() -> i64
+    function heroes_far_read(at: i64) -> i64
+
+function main()
+    print("before")
+    print(heroes_far_read(at: heroes_given_back()))
