@@ -206,6 +206,9 @@ constant FORGED_SENDER_ON_WINDOWS: str
 constant PACED_SIGNALS_ON_WINDOWS: str
     "the case's header installs its handler by `sigaction` with `SA_NODEFER` and sends it from a thread of `pthread_create`'s by `pthread_kill`, none of them C11's (C11 7.14 holds `signal` and `raise` alone, read), so the Windows target's C refuses the header at `pthread.h` or at `struct sigaction`, an incomplete type, as it refuses every header of this list that binds them; inferred from the headers and unrun on the box, whose first run decides, and it is built nowhere there; the handlers' return it asks about is the POSIX routes' (`runtime/parts/rebind_entries.c`, `runtime/parts/siginstall.c`; defect 3044)"
 
+constant ELF_TABLE_ON_WINDOWS: str
+    "the case writes a malformed rule into its function's call frame information, ELF's `.eh_frame`, which the runtime reads on Linux alone (`runtime/parts/cfi.c`); no part of the runtime reads a Windows image's unwind data, and a trap there is told as `exception 0xC000001D, an illegal instruction`, never as SIGILL (`runtime/parts/os.c`'s `hero_lease_trap_name_win`, read, unrun on the box), so the shape does not exist on Windows and the case is judged on Darwin and Linux (defect 3321's review, item M2)"
+
 # The cases and rows whose shape Windows cannot hold, by the name the report
 # gives them: each builds there, or is refused there in other words, so only
 # the forms that judge what it does skip it (every `run` case here was built,
@@ -357,6 +360,10 @@ function windows() -> [Skip]
         Skip(
             name: "fixedbugs-3321-a-c-function-signing-its-return-address-names-its-heroes-caller",
             why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3321-an-offset-too-wide-to-negate-in-the-call-frame-information-stops-the-climb",
+            why: ELF_TABLE_ON_WINDOWS
         )
     ]
 
@@ -2087,7 +2094,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 44
+    assert windows().len() == 45
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2178,6 +2185,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # guard does not say.
     for one in windows().slice(from: 42, to: 44)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
+    # Defect 3321's malformed table, an offset of 2^63 a rule negates,
+    # which the runtime reads in ELF's call frame information alone.
+    assert shell.exists("tests/golden/run/" + windows()[44].name + ".hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).

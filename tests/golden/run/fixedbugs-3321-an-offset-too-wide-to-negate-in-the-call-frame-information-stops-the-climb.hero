@@ -1,0 +1,18 @@
+# fixedbugs, defect 3321 (the review of its repair, item M2), 2026-12-17: a
+# function of C whose call frame information holds an offset of 2^63 for a
+# rule that negates it, `DW_CFA_GNU_negative_offset_extended`, stops on a
+# trap, and the crash handler's walk, reading that table for the trap's pc,
+# negated the most negative signed number, undefined behaviour, which a
+# `--sanitize` build reported as `runtime error: negation of
+# -9223372036854775808` on Linux. Such an offset is now bad
+# (`runtime/parts/cfi.c`, `hero_cfi_uoff`): the table answers nothing for
+# that frame, and the walk reads the frame records alone, as for any table it
+# cannot read. The case holds the trap's report and, under `--sanitize`, that
+# nothing else is said. Windows reads no such table and tells a trap in its
+# own words (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3321-too-wide-to-negate.h"
+    function heroes_trapped(n: i64) -> i64
+
+function main()
+    print("before")
+    print(heroes_trapped(n: 1))

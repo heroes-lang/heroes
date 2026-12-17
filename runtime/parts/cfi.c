@@ -159,6 +159,27 @@ static uint64_t hero_cfi_uleb(HeroCfiCursor *c) {
     return 0;
 }
 
+/* An unsigned LEB128 number a rule takes as an offset, which it scales,
+ * adds or negates as a signed one: bad above `INT64_MAX`, the widest offset
+ * a signed number holds, so no offset read here is the most negative
+ * number, whose negation C leaves undefined. Until the review of defect
+ * 3321's repair (item M2, 2026-12-17) each was read by `hero_cfi_uleb` and
+ * cast, and `DW_CFA_GNU_negative_offset_extended` handed 2^63 negated
+ * INT64_MIN: UBSan's `negation of -9223372036854775808 cannot be
+ * represented`, in the review's harness over a table that holds it, and in a
+ * `--sanitize` program whose trap the crash handler's walk read it for
+ * (`run/fixedbugs-3321-an-offset-too-wide-to-negate-in-the-call-frame-information-stops-the-climb`).
+ * Such a table answers nothing for its function, and the walk reads the
+ * frame records alone, as for every other malformed instruction. */
+static int64_t hero_cfi_uoff(HeroCfiCursor *c) {
+    uint64_t v = hero_cfi_uleb(c);
+    if (v > (uint64_t)INT64_MAX) {
+        c->bad = 1;
+        return 0;
+    }
+    return (int64_t)v;
+}
+
 /* A signed LEB128 number. */
 static int64_t hero_cfi_sleb(HeroCfiCursor *c) {
     uint64_t v = 0;
@@ -317,7 +338,7 @@ static int hero_cfi_run(HeroCfiCursor c, const HeroCfiCie *cie, unsigned fde_enc
         switch (op >> 6) {
         case 1: delta = hero_cfi_units(&c, op & 0x3f, cie->code_align); advance = 1; break;
         case 2:
-            hero_cfi_rule(row, cie, op & 0x3f, HERO_CFI_AT, hero_cfi_scaled(&c, (int64_t)hero_cfi_uleb(&c), cie->data_align));
+            hero_cfi_rule(row, cie, op & 0x3f, HERO_CFI_AT, hero_cfi_scaled(&c, hero_cfi_uoff(&c), cie->data_align));
             break;
         case 3:
             reg = op & 0x3f;
@@ -339,7 +360,7 @@ static int hero_cfi_run(HeroCfiCursor c, const HeroCfiCie *cie, unsigned fde_enc
             case 0x04: delta = hero_cfi_units(&c, hero_cfi_fixed(&c, 4), cie->code_align); advance = 1; break;
             case 0x05:
                 reg = hero_cfi_uleb(&c);
-                hero_cfi_rule(row, cie, reg, HERO_CFI_AT, hero_cfi_scaled(&c, (int64_t)hero_cfi_uleb(&c), cie->data_align));
+                hero_cfi_rule(row, cie, reg, HERO_CFI_AT, hero_cfi_scaled(&c, hero_cfi_uoff(&c), cie->data_align));
                 break;
             case 0x06:
                 reg = hero_cfi_uleb(&c);
@@ -364,11 +385,11 @@ static int hero_cfi_run(HeroCfiCursor c, const HeroCfiCie *cie, unsigned fde_enc
                 break;
             case 0x0c:
                 row->cfa_reg = (unsigned)hero_cfi_uleb(&c);
-                row->cfa_off = (int64_t)hero_cfi_uleb(&c);
+                row->cfa_off = hero_cfi_uoff(&c);
                 row->cfa_known = 1;
                 break;
             case 0x0d: row->cfa_reg = (unsigned)hero_cfi_uleb(&c); break;
-            case 0x0e: row->cfa_off = (int64_t)hero_cfi_uleb(&c); break;
+            case 0x0e: row->cfa_off = hero_cfi_uoff(&c); break;
             case 0x0f:
                 hero_cfi_skip(&c, hero_cfi_uleb(&c));
                 row->cfa_known = 0;
@@ -391,7 +412,7 @@ static int hero_cfi_run(HeroCfiCursor c, const HeroCfiCie *cie, unsigned fde_enc
             case 0x13: row->cfa_off = hero_cfi_scaled(&c, hero_cfi_sleb(&c), cie->data_align); break;
             case 0x14:
                 reg = hero_cfi_uleb(&c);
-                hero_cfi_rule(row, cie, reg, HERO_CFI_IS, hero_cfi_scaled(&c, (int64_t)hero_cfi_uleb(&c), cie->data_align));
+                hero_cfi_rule(row, cie, reg, HERO_CFI_IS, hero_cfi_scaled(&c, hero_cfi_uoff(&c), cie->data_align));
                 break;
             case 0x15:
                 reg = hero_cfi_uleb(&c);
@@ -403,7 +424,7 @@ static int hero_cfi_run(HeroCfiCursor c, const HeroCfiCie *cie, unsigned fde_enc
             case 0x2e: (void)hero_cfi_uleb(&c); break;
             case 0x2f:
                 reg = hero_cfi_uleb(&c);
-                hero_cfi_rule(row, cie, reg, HERO_CFI_AT, hero_cfi_scaled(&c, -(int64_t)hero_cfi_uleb(&c), cie->data_align));
+                hero_cfi_rule(row, cie, reg, HERO_CFI_AT, hero_cfi_scaled(&c, -hero_cfi_uoff(&c), cie->data_align));
                 break;
             default: return 0;
             }
