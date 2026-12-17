@@ -8,7 +8,16 @@
  * SPDX's own registry and this one is not in it. */
 
 /* parts/cfi.c — how to step out of one frame of the executable, from the call
- * frame information its link wrote, on Linux (defect 3321, 2026-12-16).
+ * frame information its link wrote, on Linux (design.md §1.12, §4.17; defect
+ * 3321, 2026-12-16).
+ *
+ * WHAT IT SERVES. A report of a fault names the function a program's author
+ * goes to, so a name that is a function of C where the program's own ran out
+ * sends the reader, a model above all, to the wrong place: design.md §4.17
+ * asks an error to carry what fixing it needs. And it is read inside a
+ * handler of a process that is already failing, where a read that faults or
+ * strays is the corruption design.md §1.12 forbids: so every read below is
+ * bounded, and a table that is not what it claims gives no answer.
  *
  * WHY THE WALK NEEDS IT. A fault's report names the Heroes function nearest
  * the fault (`parts/stack.c`'s `hero_stack_blame_in`) by climbing frame
@@ -48,7 +57,10 @@
  *
  * WHERE IT DOES NOT ANSWER: an address outside the executable, a shared
  * library's, whose table only the loader can locate, and asking the loader
- * inside a handler is what defect 2622 refused; an image with no
+ * inside a handler is what defect 2622 refused (defect 3323, a stack run out
+ * inside glibc's `fnmatch`); a function no frame description covers, as a
+ * routine of assembly written without `.cfi_*` directives may be, whose
+ * report still names the function of C (defect 3324); an image with no
  * `.eh_frame_hdr`, or whose index is not in the encoding both GNU ld and lld
  * write (`DW_EH_PE_datarel | DW_EH_PE_sdata4`); a row whose canonical frame
  * address is a DWARF expression or a register other than those two; an
