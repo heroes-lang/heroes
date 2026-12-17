@@ -1,0 +1,628 @@
+{
+ "areas": {
+  "compiler": {
+   "generated": {
+    "blank": 307,
+    "code": 1453,
+    "comment": 700,
+    "files": 8
+   },
+   "program": {
+    "blank": 32592,
+    "code": 120182,
+    "comment": 62200,
+    "files": 1061
+   },
+   "test": {
+    "blank": 5272,
+    "code": 43324,
+    "comment": 8158,
+    "files": 785
+   }
+  },
+  "docs/measurements": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 133,
+    "code": 1034,
+    "comment": 348,
+    "files": 28
+   },
+   "test": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   }
+  },
+  "docs/panel": {
+   "generated": {
+    "blank": 951,
+    "code": 11600,
+    "comment": 81,
+    "files": 51
+   },
+   "program": {
+    "blank": 3772,
+    "code": 46119,
+    "comment": 5865,
+    "files": 2047
+   },
+   "test": {
+    "blank": 124,
+    "code": 752,
+    "comment": 5,
+    "files": 21
+   }
+  },
+  "docs/platforms": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 165,
+    "code": 1016,
+    "comment": 80,
+    "files": 2
+   },
+   "test": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   }
+  },
+  "examples": {
+   "generated": {
+    "blank": 65,
+    "code": 273,
+    "comment": 178,
+    "files": 2
+   },
+   "program": {
+    "blank": 3143,
+    "code": 8941,
+    "comment": 5059,
+    "files": 144
+   },
+   "test": {
+    "blank": 726,
+    "code": 3576,
+    "comment": 439,
+    "files": 131
+   }
+  },
+  "other": {
+   "generated": {
+    "blank": 32,
+    "code": 192,
+    "comment": 116,
+    "files": 2
+   },
+   "program": {
+    "blank": 2239,
+    "code": 15838,
+    "comment": 3564,
+    "files": 57
+   },
+   "test": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   }
+  },
+  "rebel/examples": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 36554,
+    "code": 139163,
+    "comment": 76674,
+    "files": 1471
+   },
+   "test": {
+    "blank": 2398,
+    "code": 20816,
+    "comment": 289,
+    "files": 928
+   }
+  },
+  "rebel/generators": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 2676,
+    "code": 9737,
+    "comment": 3587,
+    "files": 80
+   },
+   "test": {
+    "blank": 172,
+    "code": 1481,
+    "comment": 78,
+    "files": 67
+   }
+  },
+  "rebel/library": {
+   "generated": {
+    "blank": 838,
+    "code": 348164,
+    "comment": 4129,
+    "files": 51
+   },
+   "program": {
+    "blank": 79644,
+    "code": 312095,
+    "comment": 139548,
+    "files": 1904
+   },
+   "test": {
+    "blank": 23560,
+    "code": 146881,
+    "comment": 9602,
+    "files": 1643
+   }
+  },
+  "runtime": {
+   "generated": {
+    "blank": 202,
+    "code": 3101,
+    "comment": 1739,
+    "files": 6
+   },
+   "program": {
+    "blank": 14523,
+    "code": 120119,
+    "comment": 42675,
+    "files": 199
+   },
+   "test": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   }
+  },
+  "seed": {
+   "generated": {
+    "blank": 14400,
+    "code": 379953,
+    "comment": 6,
+    "files": 1
+   },
+   "program": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "test": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   }
+  },
+  "tests/emission": {
+   "generated": {
+    "blank": 81170,
+    "code": 1003888,
+    "comment": 2245,
+    "files": 1603
+   },
+   "program": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "test": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   }
+  },
+  "tests/golden": {
+   "generated": {
+    "blank": 65,
+    "code": 267,
+    "comment": 369,
+    "files": 15
+   },
+   "program": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "test": {
+    "blank": 32324,
+    "code": 195820,
+    "comment": 49849,
+    "files": 5614
+   }
+  },
+  "tests/harness": {
+   "generated": {
+    "blank": 123,
+    "code": 570,
+    "comment": 214,
+    "files": 3
+   },
+   "program": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "test": {
+    "blank": 15290,
+    "code": 70378,
+    "comment": 24240,
+    "files": 196
+   }
+  },
+  "tests/runtime": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "test": {
+    "blank": 27,
+    "code": 212,
+    "comment": 117,
+    "files": 5
+   }
+  },
+  "tests/thesis": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "test": {
+    "blank": 867,
+    "code": 2866,
+    "comment": 256,
+    "files": 50
+   }
+  }
+ },
+ "commit": "dc5d1f4b1",
+ "compiler_parts": {
+  "(top level)": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 2175,
+    "code": 8718,
+    "comment": 5452,
+    "files": 79
+   },
+   "test": {
+    "blank": 575,
+    "code": 4290,
+    "comment": 763,
+    "files": 62
+   }
+  },
+  "check": {
+   "generated": {
+    "blank": 62,
+    "code": 271,
+    "comment": 141,
+    "files": 2
+   },
+   "program": {
+    "blank": 3503,
+    "code": 14864,
+    "comment": 6613,
+    "files": 117
+   },
+   "test": {
+    "blank": 300,
+    "code": 2586,
+    "comment": 358,
+    "files": 61
+   }
+  },
+  "cli": {
+   "generated": {
+    "blank": 150,
+    "code": 743,
+    "comment": 346,
+    "files": 4
+   },
+   "program": {
+    "blank": 10010,
+    "code": 35241,
+    "comment": 18703,
+    "files": 310
+   },
+   "test": {
+    "blank": 1972,
+    "code": 16452,
+    "comment": 3887,
+    "files": 260
+   }
+  },
+  "emit": {
+   "generated": {
+    "blank": 95,
+    "code": 439,
+    "comment": 213,
+    "files": 2
+   },
+   "program": {
+    "blank": 5629,
+    "code": 21366,
+    "comment": 12282,
+    "files": 202
+   },
+   "test": {
+    "blank": 736,
+    "code": 7262,
+    "comment": 1042,
+    "files": 159
+   }
+  },
+  "fetch": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 1254,
+    "code": 4245,
+    "comment": 1766,
+    "files": 40
+   },
+   "test": {
+    "blank": 285,
+    "code": 2041,
+    "comment": 274,
+    "files": 36
+   }
+  },
+  "ir": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 1408,
+    "code": 5598,
+    "comment": 2489,
+    "files": 39
+   },
+   "test": {
+    "blank": 280,
+    "code": 1918,
+    "comment": 197,
+    "files": 24
+   }
+  },
+  "lex": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 2058,
+    "code": 6757,
+    "comment": 3733,
+    "files": 64
+   },
+   "test": {
+    "blank": 235,
+    "code": 2021,
+    "comment": 278,
+    "files": 51
+   }
+  },
+  "measure": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 115,
+    "code": 321,
+    "comment": 366,
+    "files": 5
+   },
+   "test": {
+    "blank": 24,
+    "code": 100,
+    "comment": 31,
+    "files": 4
+   }
+  },
+  "module": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 805,
+    "code": 2597,
+    "comment": 1752,
+    "files": 33
+   },
+   "test": {
+    "blank": 231,
+    "code": 1568,
+    "comment": 358,
+    "files": 23
+   }
+  },
+  "mutate": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 1865,
+    "code": 6822,
+    "comment": 1518,
+    "files": 46
+   },
+   "test": {
+    "blank": 113,
+    "code": 922,
+    "comment": 135,
+    "files": 30
+   }
+  },
+  "parse": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 1489,
+    "code": 5521,
+    "comment": 3566,
+    "files": 58
+   },
+   "test": {
+    "blank": 203,
+    "code": 1616,
+    "comment": 251,
+    "files": 30
+   }
+  },
+  "print": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 1000,
+    "code": 3575,
+    "comment": 1697,
+    "files": 24
+   },
+   "test": {
+    "blank": 128,
+    "code": 1069,
+    "comment": 319,
+    "files": 18
+   }
+  },
+  "probe": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 304,
+    "code": 910,
+    "comment": 297,
+    "files": 7
+   },
+   "test": {
+    "blank": 25,
+    "code": 195,
+    "comment": 48,
+    "files": 7
+   }
+  },
+  "resolve": {
+   "generated": {
+    "blank": 0,
+    "code": 0,
+    "comment": 0,
+    "files": 0
+   },
+   "program": {
+    "blank": 977,
+    "code": 3647,
+    "comment": 1966,
+    "files": 37
+   },
+   "test": {
+    "blank": 165,
+    "code": 1284,
+    "comment": 217,
+    "files": 20
+   }
+  }
+ },
+ "extensions": [
+  ".c",
+  ".h",
+  ".hero",
+  ".js",
+  ".py",
+  ".s",
+  ".sh",
+  ".swift",
+  ".ts"
+ ],
+ "measured_at": "2026-12-16 19:33 CET",
+ "skipped": [
+  "tests/golden/check/fixedbugs-227-a-character-cut-short.hero",
+  "tests/golden/check/fixedbugs-227-a-latin-1-byte-in-a-comment.hero",
+  "tests/golden/check/fixedbugs-227-each-line-holding-such-a-byte-is-told.hero",
+  "tests/golden/check/fixedbugs-227-past-eight-lines-the-rest-are-counted.hero",
+  "tests/golden/surface-fixtures/notext227/latin1.h",
+  "tests/golden/surface-fixtures/tree607/notext/b.hero",
+  "tests/golden/unsupported/fixedbugs-337-located.h"
+ ]
+}
