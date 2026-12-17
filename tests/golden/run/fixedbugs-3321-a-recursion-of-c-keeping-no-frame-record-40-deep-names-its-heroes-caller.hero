@@ -1,0 +1,25 @@
+# fixedbugs, defect 3321 (the review of its repair, item B1), 2026-12-17:
+# the stack running out inside a recursion of C 40 deep that keeps no frame
+# record and zeroes the frame register at every level was told in the C
+# function's name on Linux, where it means the program's function that
+# called it. The repair's climb out of C by the executable's call frame
+# information stopped after 16 frames, a count, so it named the function the
+# fault stopped. It now climbs as far as the stack does, each step strictly
+# up, on a word and inside it, every row it reads kept for the steps that
+# return to the same address, a ceiling of 2^24 frames its guard
+# (`runtime/parts/stack.c`, `hero_stack_up_through_c`). The header's
+# `heroes_roomy` is such a recursion; on Darwin it keeps the frame record
+# that platform's ABI asks for. Windows' guard names no function
+# (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3321-no-record-recursions.h"
+    function heroes_roomy(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = heroes_roomy(n: 40)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))

@@ -1,0 +1,25 @@
+# fixedbugs, defect 3321 (the review of its repair, item B1), 2026-12-17:
+# the stack running out about half a million levels inside a recursion of C
+# that keeps no frame record, 16 bytes a level, was told in the C function's
+# name on Linux, where it means the program's function that called it: the
+# repair's climb out of C stopped after 16 frames. It now climbs as far as
+# the stack does, each step strictly up, on a word and inside it, and keeps
+# every row it reads under the return address it was read for, so a climb up
+# one recursion reads one row and one name and not half a million; its
+# ceiling, 2^24 frames, is a guard against bounds measured wider than the
+# stack (`runtime/parts/stack.c`, `hero_stack_up_through_c`). The header's
+# `heroes_tight` is such a recursion; on Darwin it keeps the frame record
+# that platform's ABI asks for, which is defect 3322's walk. Windows' guard
+# names no function (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3321-no-record-recursions.h"
+    function heroes_tight(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = heroes_tight(n: 1048576)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))

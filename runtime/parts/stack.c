@@ -876,39 +876,42 @@ __attribute__((unused)) static uintptr_t hero_stack_unsigned(uintptr_t ra) {
 
 #if defined(HERO_CFI)
 /* ONE FRAME OF C STEPPED OUT OF, BY THE EXECUTABLE'S OWN TABLE (defect 3321,
- * `parts/cfi.c`): from the frame whose code holds `*pc` (its return address,
- * where `caller`), with its stack pointer `*sp`, its frame register `*fp`
- * and, on AArch64, its link register `*lr`, to its caller's: `*pc` becomes the
- * return address, `*sp` the canonical frame address, `*fp` what the caller's
- * frame register held, 0 where the row cannot say. Every word read is
- * `hero_stack_c_word`'s, and the caller's stack pointer lies at or above this
- * frame's, so a row that does not describe this stack climbs nothing. The
- * link register answers a return address only where the row keeps it there,
- * a leaf's on AArch64, and only for the frame the fault stopped: a caller
- * saved its own before its call. 1 where it stepped. */
-static int hero_stack_c_step(uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintptr_t *lr, int caller, uintptr_t lo,
-                             uintptr_t hi) {
-    HeroCfiRow row;
-    if (!hero_own_cfi_row(*pc, caller, &row)) return 0;
-    uintptr_t base = row.cfa_reg == HERO_CFI_SP ? *sp : *fp;
-    uintptr_t cfa = base + (uintptr_t)row.cfa_off;
-    if (base == 0 || cfa < *sp || cfa < lo - HERO_STACK_WINDOW || cfa > hi) return 0;
+ * `parts/cfi.c`): from the frame `*row` describes, with its stack pointer
+ * `*sp`, its frame register `*fp` and, on AArch64, its link register `*lr`,
+ * to its caller's: `*pc` becomes the return address, `*sp` the canonical
+ * frame address, `*fp` what the caller's frame register held, 0 where the row
+ * cannot say. Every word read is `hero_stack_c_word`'s. The caller's stack
+ * pointer lies strictly above this frame's, on a word, inside the stack, so a
+ * row that does not describe this stack climbs nothing and a climb ends
+ * within the stack's words (defect 3321's review, item B1); the one frame
+ * whose caller's stack pointer may be its own is the `first`, the frame the
+ * fault stopped, where its return address is still the link register's: a
+ * function stopped before it moved `sp`, at its first instruction or a leaf
+ * that never does. The link register answers a return address only where the
+ * row keeps it there and only for that frame: a caller saved its own before
+ * its call. 1 where it stepped. */
+static int hero_stack_c_step(const HeroCfiRow *row, uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintptr_t *lr,
+                             int first, uintptr_t lo, uintptr_t hi) {
+    uintptr_t base = row->cfa_reg == HERO_CFI_SP ? *sp : *fp;
+    uintptr_t cfa = base + (uintptr_t)row->cfa_off;
+    if (base == 0 || (cfa & 7) != 0 || cfa < lo - HERO_STACK_WINDOW || cfa > hi) return 0;
+    if (cfa < *sp || (cfa == *sp && !(first && row->ra.how == HERO_CFI_SAME))) return 0;
     uintptr_t ra = 0;
-    if (row.ra.how == HERO_CFI_AT) {
-        if (!hero_stack_c_word(cfa + (uintptr_t)row.ra.off, lo, hi, &ra)) return 0;
-    } else if (row.ra.how == HERO_CFI_SAME && *lr != 0) {
+    if (row->ra.how == HERO_CFI_AT) {
+        if (!hero_stack_c_word(cfa + (uintptr_t)row->ra.off, lo, hi, &ra)) return 0;
+    } else if (row->ra.how == HERO_CFI_SAME && *lr != 0) {
         ra = *lr;
     } else {
         return 0;
     }
-    if (row.ra_signed) ra = hero_stack_unsigned(ra);
+    if (row->ra_signed) ra = hero_stack_unsigned(ra);
     if (ra == 0) return 0;
     uintptr_t up = *fp;
-    if (row.fp.how == HERO_CFI_AT) {
-        if (!hero_stack_c_word(cfa + (uintptr_t)row.fp.off, lo, hi, &up)) return 0;
-    } else if (row.fp.how == HERO_CFI_IS) {
-        up = cfa + (uintptr_t)row.fp.off;
-    } else if (row.fp.how != HERO_CFI_SAME) {
+    if (row->fp.how == HERO_CFI_AT) {
+        if (!hero_stack_c_word(cfa + (uintptr_t)row->fp.off, lo, hi, &up)) return 0;
+    } else if (row->fp.how == HERO_CFI_IS) {
+        up = cfa + (uintptr_t)row->fp.off;
+    } else if (row->fp.how != HERO_CFI_SAME) {
         up = 0;
     }
     *pc = ra;
@@ -919,10 +922,28 @@ static int hero_stack_c_step(uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintpt
 }
 #endif
 
-/* How many frames of C a fault's walk steps out of before it gives up on
- * finding the program's: the sanitizer's runtime nests three or four between
- * an instrumented frame and the one a stack runs out in. */
-#define HERO_STACK_C_FRAMES 16
+/* THE ROWS ONE CLIMB HAS READ, by the return address each was read for
+ * (defect 3321's review, item B1). Until then the climb gave up after 16
+ * frames of C, so a recursion of C keeping no frame record deeper than that
+ * under a Heroes call was told in the C function's name, 40 deep 5 runs of 5
+ * at -O0 and -O2 on Linux x86-64 and arm64 alike (the cases
+ * `run/fixedbugs-3321-a-recursion-of-c-keeping-no-frame-record-*`). Climbing
+ * as far as the stack goes, a
+ * climb up a recursion returns to the same few addresses again and again,
+ * and each costs a search of the table and a scan of the symbols, both
+ * depending on the address alone; so each row is kept under its address,
+ * whole, with the word that it is no Heroes function's, in the slot the
+ * address's low bits choose, and an address that finds another in its slot
+ * is read again. On the handler's stack: 16 slots, 1,280 bytes. */
+#define HERO_STACK_ROWS 16
+
+#if defined(HERO_CFI)
+typedef struct {
+    uintptr_t at;
+    int ok;
+    HeroCfiRow row;
+} HeroStackRowRead;
+#endif
 
 /* What the climb out of C below found. */
 enum { HERO_STACK_C_NONE, HERO_STACK_C_PART, HERO_STACK_C_FOUND };
@@ -948,18 +969,30 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
                                    uintptr_t *ret) {
 #if defined(HERO_CFI)
     if (pc == 0 || sp == 0) return HERO_STACK_C_NONE;
+    HeroCfiRow row;
+    if (!hero_own_cfi_row(pc, 0, &row)) return HERO_STACK_C_NONE;
+    HeroStackRowRead read[HERO_STACK_ROWS];
+    for (int k = 0; k < HERO_STACK_ROWS; k++) read[k].at = 0;
     uintptr_t at_fp = *fp;
-    for (int i = 0; i < HERO_STACK_C_FRAMES; i++) {
-        if (!hero_stack_c_step(&pc, &sp, &at_fp, &lr, i > 0, lo, hi)) {
+    /* As far as the stack goes: every step strictly up, on a word, inside it
+     * (`hero_stack_c_step`), the ceiling a guard. */
+    for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i++) {
+        if (!hero_stack_c_step(&row, &pc, &sp, &at_fp, &lr, i == 0, lo, hi)) {
             if (i == 0) return HERO_STACK_C_NONE;
-            *fp = at_fp;
-            return HERO_STACK_C_PART;
+            break;
         }
-        if (hero_stack_is_heroes(hero_stack_symbol(pc - 1))) {
-            *fp = at_fp;
-            *ret = pc;
-            return HERO_STACK_C_FOUND;
+        HeroStackRowRead *r = &read[(pc ^ (pc >> 5)) & (HERO_STACK_ROWS - 1)];
+        if (r->at != pc) {
+            if (hero_stack_is_heroes(hero_stack_symbol(pc - 1))) {
+                *fp = at_fp;
+                *ret = pc;
+                return HERO_STACK_C_FOUND;
+            }
+            r->at = pc;
+            r->ok = hero_own_cfi_row(pc, 1, &r->row);
         }
+        if (!r->ok) break;
+        row = r->row;
     }
     *fp = at_fp;
     return HERO_STACK_C_PART;
