@@ -883,7 +883,7 @@ __attribute__((unused)) static uintptr_t hero_stack_unsigned(uintptr_t ra) {
  * cannot say. Every word read is `hero_stack_c_word`'s. The caller's stack
  * pointer lies strictly above this frame's, on a word, inside the stack, so a
  * row that does not describe this stack climbs nothing and a climb ends
- * within the stack's words (defect 3321's review, item B1); the one frame
+ * within the stack's words (defect 3321's review); the one frame
  * whose caller's stack pointer may be its own is the `first`, the frame the
  * fault stopped, where its return address is still the link register's: a
  * function stopped before it moved `sp`, at its first instruction or a leaf
@@ -923,7 +923,7 @@ static int hero_stack_c_step(const HeroCfiRow *row, uintptr_t *pc, uintptr_t *sp
 #endif
 
 /* THE ROWS ONE CLIMB HAS READ, by the return address each was read for
- * (defect 3321's review, item B1). Until then the climb gave up after 16
+ * (defect 3321's review). Until then the climb gave up after 16
  * frames of C, so a recursion of C keeping no frame record deeper than that
  * under a Heroes call was told in the C function's name, 40 deep 5 runs of 5
  * at -O0 and -O2 on Linux x86-64 and arm64 alike (the cases

@@ -1,4 +1,4 @@
-# fixedbugs, defect 3323 (the review of defect 3321's repair, item M4),
+# fixedbugs, defect 3323 (the review of defect 3321's repair),
 # 2026-12-17: a stack run out inside a function of a shared library that
 # keeps no frame record, the C library's `fnmatch` on Debian's glibc for
 # x86-64, was told as `panic: stack exhausted` with no function on Linux

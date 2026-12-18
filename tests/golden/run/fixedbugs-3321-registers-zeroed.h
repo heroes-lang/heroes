@@ -1,5 +1,5 @@
 /* The header of defect 3321's two AArch64 cases (the review of its repair,
- * item M1, 2026-12-17): two functions of C that keep no frame record and
+ * 2026-12-17): two functions of C that keep no frame record and
  * take 3 KiB of stack below their own, as `fixedbugs-3321-no-record.h`'s
  * `heroes_dig` does, so the stack runs out inside them on every run.
  *

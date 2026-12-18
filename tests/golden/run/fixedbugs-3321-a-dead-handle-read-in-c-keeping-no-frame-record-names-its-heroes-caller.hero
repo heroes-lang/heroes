@@ -1,4 +1,4 @@
-# fixedbugs, defect 3321 (the review of its repair, item M3), 2026-12-17: a
+# fixedbugs, defect 3321 (the review of its repair), 2026-12-17: a
 # dead handle read through its cell inside a function of C that keeps no
 # frame record and zeroes the frame register, and on AArch64 the link
 # register, named the C function as its caller on Linux, where the report

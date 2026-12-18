@@ -1,4 +1,4 @@
-# fixedbugs, defect 3321 (the review of its repair, item B1), 2026-12-17:
+# fixedbugs, defect 3321 (the review of its repair), 2026-12-17:
 # the stack running out about half a million levels inside a recursion of C
 # that keeps no frame record, 16 bytes a level, was told in the C function's
 # name on Linux, where it means the program's function that called it: the

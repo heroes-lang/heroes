@@ -1,4 +1,4 @@
-# fixedbugs, defect 3321 (the review of its repair, item M2), 2026-12-17: a
+# fixedbugs, defect 3321 (the review of its repair), 2026-12-17: a
 # function of C whose call frame information holds an offset of 2^63 for a
 # rule that negates it, `DW_CFA_GNU_negative_offset_extended`, stops on a
 # trap, and the crash handler's walk, reading that table for the trap's pc,

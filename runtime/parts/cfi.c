@@ -220,7 +220,7 @@ static uint64_t hero_cfi_uleb(HeroCfiCursor *c) {
  * adds or negates as a signed one: bad above `INT64_MAX`, the widest offset
  * a signed number holds, so no offset read here is the most negative
  * number, whose negation C leaves undefined. Until the review of defect
- * 3321's repair (item M2, 2026-12-17) each was read by `hero_cfi_uleb` and
+ * 3321's repair (2026-12-17) each was read by `hero_cfi_uleb` and
  * cast, and `DW_CFA_GNU_negative_offset_extended` handed 2^63 negated
  * INT64_MIN: UBSan's `negation of -9223372036854775808 cannot be
  * represented`, in the review's harness over a table that holds it, and in a

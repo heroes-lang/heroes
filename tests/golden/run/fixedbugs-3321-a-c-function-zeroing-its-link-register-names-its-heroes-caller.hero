@@ -1,4 +1,4 @@
-# fixedbugs, defect 3321 (the review of its repair, item M1), 2026-12-17:
+# fixedbugs, defect 3321 (the review of its repair), 2026-12-17:
 # the stack running out inside a function of C that keeps no frame record
 # and zeroes both the frame register and the link register after saving
 # them was told in the C function's name on Linux AArch64, where it means the

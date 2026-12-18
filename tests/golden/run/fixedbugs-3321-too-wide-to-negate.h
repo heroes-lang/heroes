@@ -1,5 +1,5 @@
 /* The header of defect 3321's malformed table (the review of its repair,
- * item M2, 2026-12-17): `heroes_trapped` keeps a frame record, carries in its
+ * 2026-12-17): `heroes_trapped` keeps a frame record, carries in its
  * call frame information one rule the format allows and no compiler writes,
  * `DW_CFA_GNU_negative_offset_extended` (0x2f) for a register no step reads
  * with the offset 2^63, written with `.cfi_escape` as ten bytes of unsigned

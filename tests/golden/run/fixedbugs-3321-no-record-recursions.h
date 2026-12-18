@@ -1,5 +1,5 @@
 /* The header of defect 3321's two recursions of C (the review of its repair,
- * item B1, 2026-12-17): `heroes_roomy` and `heroes_tight` each call
+ * 2026-12-17): `heroes_roomy` and `heroes_tight` each call
  * themselves `n` deep, through a local label, so no platform's prefix of a
  * symbol's name enters them. Written in assembly with the call frame
  * information every compiler writes, by the directives `.cfi_*`, so no word

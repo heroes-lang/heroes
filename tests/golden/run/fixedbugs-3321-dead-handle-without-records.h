@@ -1,5 +1,5 @@
-/* The header of defect 3321's dead handle (the review of its repair, item
- * M3, 2026-12-17): the object of `dead-handle-read-by-c-at-a-field-past-the-first.h`,
+/* The header of defect 3321's dead handle (the review of its repair,
+ * 2026-12-17): the object of `dead-handle-read-by-c-at-a-field-past-the-first.h`,
  * its field at offset 72 read through the cell by `ob_far_cell`, which on
  * Linux saves the frame register and the link register, zeroes both and
  * reads, keeping no frame record, so the report names the program's function

@@ -1,5 +1,5 @@
-/* The header of defect 3323's case (the review of defect 3321's repair, item
- * M4, 2026-12-17): `heroes_matched` calls the C library's `fnmatch`, a
+/* The header of defect 3323's case (the review of defect 3321's repair,
+ * 2026-12-17): `heroes_matched` calls the C library's `fnmatch`, a
  * function of a shared object, which on Debian's glibc for x86-64 keeps no
  * frame record and holds its own words in the frame register, so a stack that
  * runs out inside it leaves the walk up the frame records nothing to climb,

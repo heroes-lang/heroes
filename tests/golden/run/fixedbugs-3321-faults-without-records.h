@@ -1,5 +1,5 @@
-/* The header of defect 3321's fault reports (the review of its repair, item
- * M3, 2026-12-17): two functions of C that read memory nothing maps and keep
+/* The header of defect 3321's fault reports (the review of its repair,
+ * 2026-12-17): two functions of C that read memory nothing maps and keep
  * no frame record on Linux, so a report that names the program's function
  * under them names it only by climbing the executable's call frame
  * information (`runtime/parts/cfi.c`), as the report of a stack run out does
