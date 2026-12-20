@@ -27,7 +27,12 @@
 # 2.3.12's and the keyring's against libsecret 0.21.7's with GLib 2.84.4's
 # beneath (`unixodbc-dev` and `libsecret-1-dev`, installed in that image as
 # the CI's Linux legs install them), and each refuses a slot mistyped by one
-# `const`, one width or one sign, and the keyring's a record field so.
+# `const`, one width or one sign, and the keyring's a record field so. And on
+# 2026-12-20 TLS's, `hero_tls.c`'s 45 slots and 31 numbers (tasks 2593 and
+# 3229), against OpenSSL 3.5.10's headers and 4.1.1's (this Mac's Homebrew
+# copies) and in the Linux images' (3.5.10 on arm64, 3.5.9 on x86-64),
+# refusing on this Mac's two a `const`, a width, a sign, a callback's
+# parameter and two numbers planted wrong, and a function OpenSSL deprecated.
 #
 # **THE KEYRING'S HEADERS ARE PLACED BY `pkg-config`**: libsecret's and
 # GLib's stand in folders of their own, which `pkg-config --cflags
@@ -60,6 +65,12 @@ function units() -> [Unit]
         Unit(
             check: "tests/runtime/hero_crypto_pbkdf2_openssl.c",
             member: "runtime/platform/hero_crypto_pbkdf2.c",
+            package: "libssl-dev",
+            placed: ""
+        )
+        Unit(
+            check: "tests/runtime/hero_tls_openssl.c",
+            member: "runtime/platform/hero_tls.c",
             package: "libssl-dev",
             placed: ""
         )
@@ -180,10 +191,10 @@ test "a missing header is told with its package, any other refusal as a slot the
         err: "error: static assertion failed due to requirement '...': hero_crypto.c's slot for EVP_PKEY_is_a is not OpenSSL's type\n"
     )
     assert strings.contains(s: wrong, substr: "holds a slot, a number or a record that is not its library's")
-    assert units().len() == 4
+    assert units().len() == 5
 
 test "a unit whose headers pkg-config places is red with its package where pkg-config does not know them"
-    unit = units()[3]
+    unit = units()[4]
     assert unit.placed == "libsecret-1"
     told = unplaced(unit, err: "Package libsecret-1 was not found in the pkg-config search path.\n")
     assert strings.contains(s: told, substr: "`libsecret-1-dev` on Debian and Ubuntu")

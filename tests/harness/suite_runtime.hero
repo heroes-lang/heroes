@@ -79,7 +79,8 @@
 #    time, held to that library's own header by a check unit under
 #    `tests/runtime/` on every Linux leg (task 2593), as rule 6 holds CUPS's:
 #    OpenSSL 3's libcrypto for `hero_crypto.c` and `hero_crypto_pbkdf2.c`,
-#    unixODBC's driver manager for `hero_odbc.c`, and libsecret and GIO for
+#    OpenSSL's libssl and libcrypto for `hero_tls.c` (task 3229), unixODBC's
+#    driver manager for `hero_odbc.c`, and libsecret and GIO for
 #    `hero_keyring.c`, its two records laid out by hand among them.
 #    `tests/harness/layer_slots.hero` carries it.
 #

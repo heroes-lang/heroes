@@ -2765,7 +2765,8 @@ static size_t hero_tls_engine_protocol(hero_tls_engine *e, char *buffer, size_t 
  * `<openssl/ssl.h>` would stop every build on a machine without OpenSSL's
  * headers, and one linked `-lssl` every program on one without the library.
  * So the member names no OpenSSL header and no library: it declares the
- * functions it calls below, with OpenSSL 3's own signatures (its ABI is
+ * functions it calls in `hero_tls_openssl.h`, with OpenSSL 3's own
+ * signatures held to OpenSSL's headers on every Linux leg (its ABI is
  * kept across 3.x under the one `libssl.so.3`), and the first call that
  * needs TLS opens `libssl.so.3` and `libcrypto.so.3` once, `RTLD_LOCAL` so
  * nothing of theirs takes another library's name, and finds every function
@@ -2790,89 +2791,22 @@ static size_t hero_tls_engine_protocol(hero_tls_engine *e, char *buffer, size_t 
  * ========================================================================== */
 #if !defined(_WIN32) && !defined(__APPLE__)
 
-/* OpenSSL's numbers this engine reads, as its manual pages name them. */
-#define HERO_SSL_ERROR_NONE 0
-#define HERO_SSL_ERROR_SSL 1
-#define HERO_SSL_ERROR_WANT_READ 2
-#define HERO_SSL_ERROR_WANT_WRITE 3
-#define HERO_SSL_ERROR_SYSCALL 5
-#define HERO_SSL_ERROR_ZERO_RETURN 6
-#define HERO_SSL_VERIFY_NONE 0
-#define HERO_SSL_VERIFY_PEER 1
-#define HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME 55
-#define HERO_SSL_CTRL_CHAIN_CERT 89
-#define HERO_SSL_CTRL_SET_MIN_PROTO_VERSION 123
-#define HERO_TLSEXT_NAMETYPE_HOST_NAME 0
-#define HERO_TLS1_2_VERSION 0x0303
-#define HERO_TLS1_3_VERSION 0x0304
-#define HERO_SSL_TLSEXT_ERR_OK 0
-#define HERO_SSL_TLSEXT_ERR_NOACK 3
-#define HERO_BIO_CTRL_PENDING 10
-#define HERO_BIO_C_SET_BUF_MEM_EOF_RETURN 130
-#define HERO_X509_V_OK 0
-#define HERO_X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT 2
-#define HERO_X509_V_ERR_CERT_SIGNATURE_FAILURE 7
-#define HERO_X509_V_ERR_CERT_NOT_YET_VALID 9
-#define HERO_X509_V_ERR_CERT_HAS_EXPIRED 10
-#define HERO_X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT 18
-#define HERO_X509_V_ERR_SELF_SIGNED_CERT_IN_CHAIN 19
-#define HERO_X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY 20
-#define HERO_X509_V_ERR_UNABLE_TO_VERIFY_LEAF_SIGNATURE 21
-#define HERO_X509_V_ERR_CERT_REVOKED 23
-#define HERO_X509_V_ERR_CERT_UNTRUSTED 27
-#define HERO_X509_V_ERR_HOSTNAME_MISMATCH 62
-#define HERO_X509_V_ERR_IP_ADDRESS_MISMATCH 64
-
-typedef int (*hero_tls_alpn_pick_fn)(void *ssl, const unsigned char **out, unsigned char *out_count, const unsigned char *in, unsigned int in_count, void *arg);
-
-/* The functions this engine calls, found once. */
-typedef struct hero_tls_openssl {
-    const void *(*TLS_client_method)(void);
-    const void *(*TLS_server_method)(void);
-    void *(*SSL_CTX_new)(const void *method);
-    void (*SSL_CTX_free)(void *ctx);
-    long (*SSL_CTX_ctrl)(void *ctx, int cmd, long larg, void *parg);
-    int (*SSL_CTX_set_default_verify_paths)(void *ctx);
-    void (*SSL_CTX_set_verify)(void *ctx, int mode, void *callback);
-    void *(*SSL_CTX_get_cert_store)(const void *ctx);
-    int (*SSL_CTX_set_alpn_protos)(void *ctx, const unsigned char *protos, unsigned int count);
-    void (*SSL_CTX_set_alpn_select_cb)(void *ctx, hero_tls_alpn_pick_fn callback, void *arg);
-    int (*SSL_CTX_use_certificate)(void *ctx, void *x509);
-    int (*SSL_CTX_use_PrivateKey)(void *ctx, void *pkey);
-    int (*SSL_CTX_check_private_key)(const void *ctx);
-    void *(*SSL_new)(void *ctx);
-    void (*SSL_free)(void *ssl);
-    void (*SSL_set_connect_state)(void *ssl);
-    void (*SSL_set_accept_state)(void *ssl);
-    void (*SSL_set_bio)(void *ssl, void *rbio, void *wbio);
-    int (*SSL_do_handshake)(void *ssl);
-    int (*SSL_read)(void *ssl, void *buffer, int count);
-    int (*SSL_write)(void *ssl, const void *data, int count);
-    int (*SSL_shutdown)(void *ssl);
-    int (*SSL_get_error)(const void *ssl, int answer);
-    int (*SSL_set1_host)(void *ssl, const char *host);
-    long (*SSL_ctrl)(void *ssl, int cmd, long larg, void *parg);
-    long (*SSL_get_verify_result)(const void *ssl);
-    int (*SSL_version)(const void *ssl);
-    void (*SSL_get0_alpn_selected)(const void *ssl, const unsigned char **data, unsigned int *count);
-    void *(*SSL_get0_param)(void *ssl);
-    int (*X509_VERIFY_PARAM_set1_ip_asc)(void *param, const char *ip);
-    const void *(*BIO_s_mem)(void);
-    void *(*BIO_new)(const void *method);
-    int (*BIO_read)(void *bio, void *buffer, int count);
-    int (*BIO_write)(void *bio, const void *data, int count);
-    long (*BIO_ctrl)(void *bio, int cmd, long larg, void *parg);
-    int (*BIO_free)(void *bio);
-    void *(*d2i_X509)(void **out, const unsigned char **in, long count);
-    void (*X509_free)(void *x509);
-    void *(*d2i_AutoPrivateKey)(void **out, const unsigned char **in, long count);
-    void (*EVP_PKEY_free)(void *pkey);
-    int (*X509_STORE_add_cert)(void *store, void *x509);
-    unsigned long (*ERR_get_error)(void);
-    void (*ERR_error_string_n)(unsigned long error, char *buffer, size_t count);
-    void (*ERR_clear_error)(void);
-    const char *(*X509_verify_cert_error_string)(long error);
-} hero_tls_openssl;
+/* The functions this engine calls, found once, and the numbers it passes
+ * and reads: `hero_tls_openssl.h`'s lists, OpenSSL's types spelled as the
+ * pointers this engine never reads through, both held to OpenSSL's own
+ * headers by `tests/runtime/hero_tls_openssl.c` (tasks 2593 and 3229). */
+#define HERO_OSSL_SSL_METHOD void
+#define HERO_OSSL_SSL_CTX void
+#define HERO_OSSL_SSL void
+#define HERO_OSSL_X509 void
+#define HERO_OSSL_X509_STORE void
+#define HERO_OSSL_X509_STORE_CTX void
+#define HERO_OSSL_X509_VERIFY_PARAM void
+#define HERO_OSSL_BIO_METHOD void
+#define HERO_OSSL_BIO void
+#define HERO_OSSL_PKEY void
+#define HERO_OSSL_CONST_SINCE_4
+#include "hero_tls_openssl.h"
 
 /* The functions, found once by `hero_tls_load` under `hero_tls_once`, and
  * read only after it: whether they were all found, and where they were not,
@@ -2896,53 +2830,9 @@ typedef struct hero_tls_function {
 
 #define HERO_TLS_FUNCTION(name) {#name, offsetof(hero_tls_openssl, name), sizeof((hero_tls_openssl *)NULL)->name}
 
-static const hero_tls_function hero_tls_functions[] = {
-    HERO_TLS_FUNCTION(TLS_client_method),
-    HERO_TLS_FUNCTION(TLS_server_method),
-    HERO_TLS_FUNCTION(SSL_CTX_new),
-    HERO_TLS_FUNCTION(SSL_CTX_free),
-    HERO_TLS_FUNCTION(SSL_CTX_ctrl),
-    HERO_TLS_FUNCTION(SSL_CTX_set_default_verify_paths),
-    HERO_TLS_FUNCTION(SSL_CTX_set_verify),
-    HERO_TLS_FUNCTION(SSL_CTX_get_cert_store),
-    HERO_TLS_FUNCTION(SSL_CTX_set_alpn_protos),
-    HERO_TLS_FUNCTION(SSL_CTX_set_alpn_select_cb),
-    HERO_TLS_FUNCTION(SSL_CTX_use_certificate),
-    HERO_TLS_FUNCTION(SSL_CTX_use_PrivateKey),
-    HERO_TLS_FUNCTION(SSL_CTX_check_private_key),
-    HERO_TLS_FUNCTION(SSL_new),
-    HERO_TLS_FUNCTION(SSL_free),
-    HERO_TLS_FUNCTION(SSL_set_connect_state),
-    HERO_TLS_FUNCTION(SSL_set_accept_state),
-    HERO_TLS_FUNCTION(SSL_set_bio),
-    HERO_TLS_FUNCTION(SSL_do_handshake),
-    HERO_TLS_FUNCTION(SSL_read),
-    HERO_TLS_FUNCTION(SSL_write),
-    HERO_TLS_FUNCTION(SSL_shutdown),
-    HERO_TLS_FUNCTION(SSL_get_error),
-    HERO_TLS_FUNCTION(SSL_set1_host),
-    HERO_TLS_FUNCTION(SSL_ctrl),
-    HERO_TLS_FUNCTION(SSL_get_verify_result),
-    HERO_TLS_FUNCTION(SSL_version),
-    HERO_TLS_FUNCTION(SSL_get0_alpn_selected),
-    HERO_TLS_FUNCTION(SSL_get0_param),
-    HERO_TLS_FUNCTION(X509_VERIFY_PARAM_set1_ip_asc),
-    HERO_TLS_FUNCTION(BIO_s_mem),
-    HERO_TLS_FUNCTION(BIO_new),
-    HERO_TLS_FUNCTION(BIO_read),
-    HERO_TLS_FUNCTION(BIO_write),
-    HERO_TLS_FUNCTION(BIO_ctrl),
-    HERO_TLS_FUNCTION(BIO_free),
-    HERO_TLS_FUNCTION(d2i_X509),
-    HERO_TLS_FUNCTION(X509_free),
-    HERO_TLS_FUNCTION(d2i_AutoPrivateKey),
-    HERO_TLS_FUNCTION(EVP_PKEY_free),
-    HERO_TLS_FUNCTION(X509_STORE_add_cert),
-    HERO_TLS_FUNCTION(ERR_get_error),
-    HERO_TLS_FUNCTION(ERR_error_string_n),
-    HERO_TLS_FUNCTION(ERR_clear_error),
-    HERO_TLS_FUNCTION(X509_verify_cert_error_string),
-};
+#define HERO_TLS_FUNCTION_ENTRY(function, returns, parameters) HERO_TLS_FUNCTION(function),
+
+static const hero_tls_function hero_tls_functions[] = {HERO_TLS_OPENSSL_FUNCTIONS(HERO_TLS_FUNCTION_ENTRY)};
 #define HERO_TLS_FUNCTIONS (sizeof hero_tls_functions / sizeof hero_tls_functions[0])
 
 /* What the loader met at one pair: whether each file opened, the system's
@@ -3401,7 +3291,7 @@ static hero_tls_engine *hero_tls_engine_new(hero_tls_config *c, const char *host
 
         hero_tls_ssl.SSL_set_connect_state(e->ssl);
         /* SNI names a host, never an address (RFC 6066 § 3). */
-        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_HOST_NAME, (void *)(uintptr_t)host) != 1) {
+        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_host_name, (void *)(uintptr_t)host) != 1) {
             hero_tls_ssl_said(HERO_TLS_INVALID, "OpenSSL refused the host name");
             hero_tls_ssl.SSL_free(e->ssl);
             hero_layer_free(e);
