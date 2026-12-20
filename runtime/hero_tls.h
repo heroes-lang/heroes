@@ -29,7 +29,10 @@
  *     next listener of any program of the user's, which takes out every
  *     such key whose process no longer runs (defect 3035).
  *   - macOS: Network.framework, whose connection makes the socket itself,
- *     and the Security framework's trust evaluation. Nothing deprecated:
+ *     and the Security framework's trust evaluation, opened with
+ *     CoreFoundation when a program first asks for TLS and never named on
+ *     the link line, so a program that takes the member and never connects
+ *     maps none of the three at launch (task 3230). Nothing deprecated:
  *     Secure Transport, Apple's one API that runs TLS over a socket made by
  *     somebody else, is deprecated since macOS 10.15, so on macOS a TLS
  *     connection is made only by `hero_tls_connect` and `hero_tls_accept`,
@@ -407,7 +410,8 @@ int64_t hero_tls_why_words(int64_t why, int64_t number, void *buffer, uint64_t c
  * loader's do, its initialisers run as `dlopen` runs them and none of its
  * functions called; the member's own loading is not touched. -1 for a name
  * not given or empty (`HERO_TLS_INVALID`), and on macOS and Windows, whose
- * TLS is the system's own and loads no library (`HERO_TLS_UNSUPPORTED`). */
+ * TLS is the system's own and tries no pair of OpenSSL's files
+ * (`HERO_TLS_UNSUPPORTED`). */
 int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, const char *ssl_second, const char *crypto_second, void *buffer, uint64_t count);
 
 /* The last failure on this thread told in words, the system's own where it

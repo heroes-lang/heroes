@@ -1,0 +1,2 @@
+before the first call, none of the platform's TLS libraries is mapped: true
+after it, all of them are mapped where it listened, and none where it could not: true
