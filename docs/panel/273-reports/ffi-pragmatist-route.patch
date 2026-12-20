@@ -1,0 +1,758 @@
+diff --git a/runtime/parts/cfi.c b/runtime/parts/cfi.c
+index 5c4116c18..5e717b408 100644
+--- a/runtime/parts/cfi.c
++++ b/runtime/parts/cfi.c
+@@ -77,7 +77,9 @@
+  * the loader does not name (the vDSO) or whose `dlopen` does not answer the
+  * object found; a function no frame description covers, as a
+  * routine of assembly written without `.cfi_*` directives may be, whose
+- * report still names the function of C (defect 3324); an image with no
++ * first frame `parts/prologue.c` reads from its own instructions where they
++ * are a prologue's, and whose report otherwise names no function (panel
++ * 273, defect 3324); an image with no
+  * `.eh_frame_hdr`, or whose index is not in the encoding both GNU ld and lld
+  * write (`DW_EH_PE_datarel | DW_EH_PE_sdata4`); a row whose canonical frame
+  * address is a DWARF expression or a register other than those two; an
+diff --git a/runtime/parts/prologue.c b/runtime/parts/prologue.c
+new file mode 100644
+index 000000000..aba0e765f
+--- /dev/null
++++ b/runtime/parts/prologue.c
+@@ -0,0 +1,315 @@
++/* prologue.c: THE FIRST FRAME OF A FUNCTION NO FRAME DESCRIPTION COVERS, READ
++ * FROM ITS OWN INSTRUCTIONS (panel 273, defect 3324, 2026-12-20).
++ *
++ * A routine of assembly written without `.cfi_*` directives has no row in
++ * the call frame information `parts/cfi.c` reads, and may keep no frame
++ * record: defect 3324's zeroes its frame register (and on AArch64 its link
++ * register) after saving them, and the report named the routine itself,
++ * `panic: stack exhausted in heroes_c`, where the program's `leaf` had called
++ * it, on Linux x86-64 and arm64 alike. A stack runs out at the first touch of
++ * a frame: in a prologue, or at the first store below the room a prologue
++ * made. So the instructions from the function's first byte to the fault's pc
++ * are, where the shape is the usual one, a prologue and nothing else, and a
++ * debugger reads such a function the same way when it finds no table.
++ *
++ * THE READING IS STRAIGHT AND IT REFUSES. From the first byte of the one
++ * function the executable's own symbols say holds the pc (an `STT_FUNC` of
++ * nonzero size, all of it readable code: `hero_own_function_bounds`), every
++ * instruction up to the pc must be one of the few below, each a prologue's
++ * and none a branch, and the last must end exactly at the pc; anything else,
++ * a branch, an instruction this file does not know, a `sub` of a register, a
++ * link register lost before it was saved, more than `HERO_PROLOGUE_STEPS`
++ * instructions, refuses, and the walk goes on as before (`parts/stack.c`,
++ * whose report then names no function that is not the program's).
++ *
++ * AND THE PC IS REACHED ONLY FROM THE FIRST BYTE. A loop whose back edge
++ * lands inside that straight line would have moved the stack pointer more
++ * than one pass of it says, so the rest of the function, from the pc to its
++ * end, is searched for a direct branch or call whose target lies in `[first
++ * byte, pc]`, and one refuses (`hero_prologue_reentered`): on AArch64 every
++ * word, read as the instruction it is; on x86-64 every byte offset, since
++ * this reading cannot find the boundaries of instructions it does not know,
++ * so a run of bytes that only looks like a branch refuses too, the safe way.
++ * And once the climb has stepped, the instruction before the return address
++ * it found must be a direct call of this function's first byte or a call
++ * through a register (`hero_prologue_called`), so an entry jumping in from
++ * another routine, which a search of this one cannot see, is refused where
++ * it was called directly. What is left assumed: no indirect jump lands in
++ * the straight line. The row
++ * it gives is the one a table would have written at the pc: the canonical
++ * frame address as the stack pointer plus what the prologue moved it, the
++ * return address where the call or the `stp` put it, the caller's frame
++ * register where the prologue saved it. `hero_stack_c_step` steps it with the
++ * checks it gives a table's row (the caller's frame strictly above, on a word,
++ * inside the stack), so a reading that a stack could contradict climbs
++ * nothing.
++ *
++ * WHY THIS AND NOT A RECORD OR A SCAN (panel 273's ffi seat): a scan of the
++ * words above the fault named a dead frame in every run where an earlier call
++ * had left words below the live ones, and so did the scan proven by "the
++ * instruction before the word is a call to the faulting function"; a record
++ * written around every call into C costs every call and names the source
++ * function where every other report names the machine's frame. This reads
++ * only the faulting function's own bytes, bounded by its symbol's size and by
++ * `HERO_PROLOGUE_STEPS`, allocates nothing, takes no lock, and costs nothing
++ * until a fault.
++ *
++ * WHERE IT DOES NOT ANSWER: a function of a shared object, whose symbols no
++ * part of the runtime reads in a handler (a loader's lock); a function with
++ * no `.type` or `.size`; a fault past a branch, or after a frame sized by a
++ * register; and every platform but Linux x86-64 and AArch64, those `parts/
++ * cfi.c` reads (Darwin's ABI keeps a frame record in every function, and
++ * Windows' guard walks no frame). */
++
++#if defined(HERO_CFI)
++
++/* The most instructions read from a function's first byte to the pc. A
++ * prologue is a handful; a function whose fault stands further in is past
++ * code this reading does not follow. */
++#define HERO_PROLOGUE_STEPS 64
++
++/* The largest function whose rest is searched for a branch back into its
++ * straight line; a larger one is refused, so the search stays bounded. */
++#define HERO_PROLOGUE_SPAN ((uintptr_t)1 << 16)
++
++/* Where a register of the caller is, as the reading goes: in its own register
++ * still, saved at the canonical frame address plus an offset, or lost. */
++enum { HERO_PRO_LIVE, HERO_PRO_SAVED, HERO_PRO_LOST };
++
++typedef struct {
++    int how;
++    int64_t off; /* from the canonical frame address, where saved */
++} HeroProKept;
++
++/* The caller's register `kept`, written by an instruction of this frame: lost
++ * unless saved first. */
++static void hero_prologue_written(HeroProKept *kept) {
++    if (kept->how == HERO_PRO_LIVE) kept->how = HERO_PRO_LOST;
++}
++
++/* The caller's register `kept` stored at `at`, an offset from the stack
++ * pointer `depth` bytes below the canonical frame address: kept there unless
++ * an earlier store or a write already settled it. */
++static void hero_prologue_saved(HeroProKept *kept, int64_t depth, int64_t at) {
++    if (kept->how != HERO_PRO_LIVE) return;
++    kept->how = HERO_PRO_SAVED;
++    kept->off = at - depth;
++}
++
++#if defined(__x86_64__)
++
++/* x86-64, from the first byte to `pc`. `depth` counts the bytes pushed and
++ * subtracted below the stack pointer the call left, whose word at the top is
++ * the return address: the canonical frame address is the stack pointer at
++ * the pc plus `depth` plus 8. The return address is never in a register, so
++ * only the caller's `rbp` is followed. */
++static int hero_prologue_read(const unsigned char *p, const unsigned char *end, int64_t *depth, HeroProKept *fp,
++                              HeroProKept *ra, int *ra_signed) {
++    *ra_signed = 0;
++    ra->how = HERO_PRO_SAVED;
++    ra->off = -8;
++    for (int steps = 0; p < end; steps++) {
++        if (steps == HERO_PROLOGUE_STEPS) return 0;
++        size_t left = (size_t)(end - p);
++        if (left >= 4 && p[0] == 0xf3 && p[1] == 0x0f && p[2] == 0x1e && p[3] == 0xfa) { /* endbr64 */
++            p += 4;
++        } else if (p[0] >= 0x50 && p[0] <= 0x57) { /* push r64 */
++            *depth += 8;
++            if (p[0] == 0x55) hero_prologue_saved(fp, *depth + 8, 0);
++            p += 1;
++        } else if (left >= 2 && p[0] == 0x41 && p[1] >= 0x50 && p[1] <= 0x57) { /* push r8 to r15 */
++            *depth += 8;
++            p += 2;
++        } else if (left >= 2 && (p[0] == 0x31 || p[0] == 0x33) && (p[1] & 0xc0) == 0xc0) { /* xor r32, r32 */
++            unsigned dest = p[0] == 0x31 ? (p[1] & 7u) : ((p[1] >> 3) & 7u);
++            if (dest == 4) return 0; /* esp */
++            if (dest == 5) hero_prologue_written(fp);
++            p += 2;
++        } else if (left >= 3 && p[0] == 0x48 && p[1] == 0x89 && (p[2] & 0xc0) == 0xc0) { /* mov r64, r64 */
++            unsigned dest = p[2] & 7u;
++            if (dest == 4) return 0; /* rsp */
++            if (dest == 5) hero_prologue_written(fp);
++            p += 3;
++        } else if (left >= 4 && p[0] == 0x48 && p[1] == 0x83 && p[2] == 0xec && p[3] < 0x80) { /* sub $imm8, %rsp */
++            *depth += p[3];
++            p += 4;
++        } else if (left >= 7 && p[0] == 0x48 && p[1] == 0x81 && p[2] == 0xec) { /* sub $imm32, %rsp */
++            int32_t imm;
++            memcpy(&imm, p + 3, sizeof imm);
++            if (imm < 0) return 0;
++            *depth += imm;
++            p += 7;
++        } else {
++            return 0;
++        }
++    }
++    return p == end;
++}
++
++#else
++
++/* AArch64, from the first instruction to `pc`. `depth` counts the bytes the
++ * stack pointer moved down from the canonical frame address, which is the
++ * stack pointer at the call. The return address is in `x30` until a store
++ * saves it or an instruction overwrites it; `paciasp` signs it first. */
++static int hero_prologue_read(const unsigned char *bytes, const unsigned char *end, int64_t *depth, HeroProKept *fp,
++                              HeroProKept *ra, int *ra_signed) {
++    *ra_signed = 0;
++    ra->how = HERO_PRO_LIVE;
++    const unsigned char *p = bytes;
++    for (int steps = 0; p < end; steps++, p += 4) {
++        if (steps == HERO_PROLOGUE_STEPS || end - p < 4) return 0;
++        uint32_t w;
++        memcpy(&w, p, sizeof w);
++        if (w == 0xd503233fu) { /* paciasp */
++            if (ra->how != HERO_PRO_LIVE) return 0;
++            *ra_signed = 1;
++        } else if (w == 0xd503201fu || (w & 0xffffff3fu) == 0xd503241fu) { /* nop, bti */
++        } else if ((w & 0xffc003e0u) == 0xa98003e0u || (w & 0xffc003e0u) == 0xa90003e0u) {
++            /* stp xA, xB, [sp, #imm]! and stp xA, xB, [sp, #imm] */
++            int64_t imm = (int64_t)((w >> 15) & 0x7fu);
++            if (imm & 0x40) imm -= 0x80;
++            imm *= 8;
++            unsigned a = w & 31u, b = (w >> 10) & 31u;
++            int64_t at = imm;
++            if ((w & 0x00800000u) != 0) { /* pre-index: the stack pointer moves first */
++                if (imm > 0) return 0;
++                *depth -= imm;
++                at = 0;
++            }
++            if (a == 29) hero_prologue_saved(fp, *depth, at);
++            if (b == 29) hero_prologue_saved(fp, *depth, at + 8);
++            if (a == 30) hero_prologue_saved(ra, *depth, at);
++            if (b == 30) hero_prologue_saved(ra, *depth, at + 8);
++        } else if ((w & 0xffc003e0u) == 0xf90003e0u) { /* str xA, [sp, #imm] */
++            int64_t at = (int64_t)((w >> 10) & 0xfffu) * 8;
++            unsigned a = w & 31u;
++            if (a == 29) hero_prologue_saved(fp, *depth, at);
++            if (a == 30) hero_prologue_saved(ra, *depth, at);
++        } else if ((w & 0xff8003ffu) == 0xd10003ffu) { /* sub sp, sp, #imm{, lsl #12} */
++            uint32_t imm = (w >> 10) & 0xfffu;
++            if (w & 0x00400000u) imm <<= 12;
++            *depth += imm;
++        } else if ((w & 0xffc003ffu) == 0x910003fdu) { /* add x29, sp, #imm */
++            hero_prologue_written(fp);
++        } else if ((w & 0xffffffe0u) == 0xaa1f03e0u) { /* mov xN, xzr */
++            if ((w & 31u) == 29) hero_prologue_written(fp);
++            if ((w & 31u) == 30) hero_prologue_written(ra);
++        } else {
++            return 0;
++        }
++    }
++    return p == end;
++}
++
++#endif
++
++/* Whether a direct branch or call in `[from, end)` targets `[start, pc]`. */
++static int hero_prologue_reentered(uintptr_t start, uintptr_t pc, uintptr_t from, uintptr_t end) {
++#if defined(__x86_64__)
++    for (uintptr_t at = from; at < end; at++) {
++        const unsigned char *b = (const unsigned char *)at;
++        uintptr_t left = end - at;
++        int64_t rel = 0;
++        uintptr_t next = 0;
++        if (left >= 2 && (b[0] == 0xeb || (b[0] >= 0x70 && b[0] <= 0x7f) || (b[0] >= 0xe0 && b[0] <= 0xe3))) {
++            rel = (int8_t)b[1]; /* jmp, jcc, loop, jrcxz rel8 */
++            next = at + 2;
++        } else if (left >= 5 && (b[0] == 0xe9 || b[0] == 0xe8)) {
++            int32_t r;
++            memcpy(&r, b + 1, sizeof r); /* jmp, call rel32 */
++            rel = r;
++            next = at + 5;
++        } else if (left >= 6 && b[0] == 0x0f && b[1] >= 0x80 && b[1] <= 0x8f) {
++            int32_t r;
++            memcpy(&r, b + 2, sizeof r); /* jcc rel32 */
++            rel = r;
++            next = at + 6;
++        } else {
++            continue;
++        }
++        uintptr_t target = next + (uintptr_t)rel;
++        if (target >= start && target <= pc) return 1;
++    }
++    return 0;
++#else
++    for (uintptr_t at = from; at + 4 <= end; at += 4) {
++        uint32_t w;
++        memcpy(&w, (const void *)at, sizeof w);
++        int64_t off;
++        if ((w & 0x7c000000u) == 0x14000000u) { /* b, bl */
++            off = (int64_t)((int32_t)((w & 0x03ffffffu) << 6) >> 4);
++        } else if ((w & 0xff000010u) == 0x54000000u || (w & 0x7e000000u) == 0x34000000u) { /* b.cond, cbz, cbnz */
++            off = (int64_t)((int32_t)(((w >> 5) & 0x7ffffu) << 13) >> 11);
++        } else if ((w & 0x7e000000u) == 0x36000000u) { /* tbz, tbnz */
++            off = (int64_t)((int32_t)(((w >> 5) & 0x3fffu) << 18) >> 16);
++        } else {
++            continue;
++        }
++        uintptr_t target = at + (uintptr_t)off;
++        if (target >= start && target <= pc) return 1;
++    }
++    return 0;
++#endif
++}
++
++/* Whether the instruction before `ra` calls `start` directly, or calls
++ * through a register; its bytes read only where they are this executable's
++ * readable code. */
++static int hero_prologue_called(uintptr_t ra, uintptr_t start) {
++#if defined(__x86_64__)
++    if (ra < 6 || !hero_own_readable_code(ra - 6, 6)) return 0;
++    const unsigned char *b = (const unsigned char *)ra;
++    if (b[-5] == 0xe8) {
++        int32_t r;
++        memcpy(&r, b - 4, sizeof r);
++        return ra + (uintptr_t)(int64_t)r == start;
++    }
++    if (b[-2] == 0xff && (b[-1] & 0xf8) == 0xd0) return 1;                  /* call *%r64 */
++    if (b[-3] == 0x41 && b[-2] == 0xff && (b[-1] & 0xf8) == 0xd0) return 1; /* call *%r8 to %r15 */
++    return 0;
++#else
++    if (ra < 4 || !hero_own_readable_code(ra - 4, 4)) return 0;
++    uint32_t w;
++    memcpy(&w, (const void *)(ra - 4), sizeof w);
++    if ((w & 0xfc000000u) == 0x94000000u) {
++        int64_t off = (int64_t)((int32_t)((w & 0x03ffffffu) << 6) >> 4);
++        return ra - 4 + (uintptr_t)off == start;
++    }
++    return (w & 0xfffffc1fu) == 0xd63f0000u; /* blr */
++#endif
++}
++
++/* THE ROW AT `pc`, a fault's, read from the instructions of the function of
++ * the executable holding it, into `*row`, and that function's first byte
++ * into `*start`: 1 where every instruction from its first byte to `pc` is
++ * one `hero_prologue_read` knows, nothing in the rest of it branches back
++ * into them, and the return address is found, else 0. */
++static int hero_prologue_row(uintptr_t pc, HeroCfiRow *row, uintptr_t *start_out) {
++    uintptr_t start = 0, size = 0;
++    if (pc == 0 || !hero_own_function_bounds(pc, &start, &size) || start > pc) return 0;
++    if (size > HERO_PROLOGUE_SPAN || hero_prologue_reentered(start, pc, pc, start + size)) return 0;
++    int64_t depth = 0;
++    HeroProKept fp = {HERO_PRO_LIVE, 0}, ra = {HERO_PRO_LIVE, 0};
++    int ra_signed = 0;
++    if (!hero_prologue_read((const unsigned char *)start, (const unsigned char *)pc, &depth, &fp, &ra, &ra_signed)) {
++        return 0;
++    }
++    if (ra.how == HERO_PRO_LOST) return 0;
++    row->cfa_reg = HERO_CFI_SP;
++#if defined(__x86_64__)
++    row->cfa_off = depth + 8;
++#else
++    row->cfa_off = depth;
++#endif
++    row->cfa_known = 1;
++    row->ra.how = ra.how == HERO_PRO_SAVED ? HERO_CFI_AT : HERO_CFI_SAME;
++    row->ra.off = ra.off;
++    row->fp.how = fp.how == HERO_PRO_SAVED ? HERO_CFI_AT : fp.how == HERO_PRO_LIVE ? HERO_CFI_SAME : HERO_CFI_NONE;
++    row->fp.off = fp.off;
++    row->ra_signed = ra_signed;
++    *start_out = start;
++    return 1;
++}
++
++#endif
+diff --git a/runtime/parts/stack.c b/runtime/parts/stack.c
+index 2cfd354ed..a1d79c607 100644
+--- a/runtime/parts/stack.c
++++ b/runtime/parts/stack.c
+@@ -971,7 +971,13 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
+ #if defined(HERO_CFI)
+     if (pc == 0 || sp == 0) return HERO_STACK_C_NONE;
+     HeroCfiRow row;
+-    if (!hero_own_cfi_row(pc, 0, &row)) return HERO_STACK_C_NONE;
++    /* Where no frame description covers the fault, the faulting function's
++     * own instructions from its first byte to the pc, read as `parts/
++     * prologue.c` reads them, give the row a table would have (panel 273,
++     * defect 3324); a reading it refuses climbs nothing, as before, and so
++     * does one whose return address was not called into that first byte. */
++    uintptr_t read_from = 0;
++    if (!hero_own_cfi_row(pc, 0, &row) && !hero_prologue_row(pc, &row, &read_from)) return HERO_STACK_C_NONE;
+     HeroStackRowRead read[HERO_STACK_ROWS];
+     for (int k = 0; k < HERO_STACK_ROWS; k++) read[k].at = 0;
+     uintptr_t at_fp = *fp;
+@@ -982,6 +988,7 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
+             if (i == 0) return HERO_STACK_C_NONE;
+             break;
+         }
++        if (i == 0 && read_from != 0 && !hero_prologue_called(pc, read_from)) return HERO_STACK_C_NONE;
+         HeroStackRowRead *r = &read[(pc ^ (pc >> 5)) & (HERO_STACK_ROWS - 1)];
+         if (r->at != pc) {
+             if (hero_stack_is_heroes(hero_stack_symbol(pc - 1))) {
+@@ -1787,6 +1794,10 @@ static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uint
+                                                 uintptr_t hi) {
+     hero_stack_tell_first();
+     const char *who = hero_stack_blame_in(pc, fp, sp, lr, lo, hi);
++    /* Only the program's function is named (panel 273, defect 3324): where
++     * no walk reaches one, the symbol the pc stands in is a function of C,
++     * which the sentence `in <function>` would present as the program's. */
++    if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
+     hero_stack_say("panic: stack exhausted");
+     if (who != NULL) {
+         hero_stack_say(" in ");
+@@ -2032,7 +2043,11 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
+      * because unlike the `pc == 0` case the stack here is intact: the fault is
+      * inside the C function the program called, and its caller is the author's
+      * own line. Nothing is printed when the walk finds no Heroes name, which is
+-     * a fault raised entirely inside C.
++     * a fault raised entirely inside C. (Corrected 2026-12-20, panel 273,
++     * defect 3324: from 2026-09-15 to that day both arms below printed the
++     * symbol the pc stood in when the walk found no Heroes name, `called from
++     * heroes_c` for a fault inside `heroes_c`; panel 156's R2 had asked this
++     * comment corrected to that code, and the code is corrected to it.)
+      *
+      * NOTHING UNDER THE SANITIZER, as the file's head already says: ASan
+      * installs its own handler and reports `SEGV on unknown address` itself.
+@@ -2048,6 +2063,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
+     if (hero_handle_dead_at(addr, &dead_offset)) {
+         hero_stack_tell_first();
+         const char *who = hero_stack_blame(pc, fp, sp, lr);
++        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
+         hero_stack_say("panic: a dead C handle was used inside C, at offset ");
+         hero_stack_say_hex(dead_offset);
+         if (who != NULL) {
+@@ -2061,6 +2077,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
+         if (hero_stack_foreign(sp) && hero_stack_prior_recovered(signum, si, ctx)) return;
+         hero_stack_tell_first();
+         const char *who = hero_stack_blame(pc, fp, sp, lr);
++        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
+         int access = hero_null_access(ctx);
+         hero_stack_say(access == HERO_NULL_WRITE  ? "panic: a null pointer was written through, at offset "
+                        : access == HERO_NULL_READ ? "panic: a null pointer was read through, at offset "
+diff --git a/runtime/parts/symbols.c b/runtime/parts/symbols.c
+index 636a2be95..78e708dae 100644
+--- a/runtime/parts/symbols.c
++++ b/runtime/parts/symbols.c
+@@ -210,6 +210,51 @@ static const char *hero_own_symbol(uintptr_t addr) {
+     return NULL;
+ }
+ 
++/* Whether `[addr, addr + len)` lies in one loadable segment of this
++ * executable that is both executable and readable (panel 273, defect 3324):
++ * the bytes `parts/prologue.c` reads inside the handler, so a text a link
++ * made execute-only, which a read would fault on there, is never read. */
++__attribute__((unused)) static int hero_own_readable_code(uintptr_t addr, uintptr_t len) {
++    const HeroOwnSymbols *t = hero_own_table();
++    if (t == NULL || addr < t->bias) return 0;
++    uintptr_t at = addr - t->bias;
++    for (size_t i = 0; i < t->segment_count; i++) {
++        const ElfW(Phdr) *p = &t->segments[i];
++        if (p->p_type != PT_LOAD || (p->p_flags & PF_X) == 0 || (p->p_flags & PF_R) == 0) continue;
++        if (at >= p->p_vaddr && at - p->p_vaddr <= p->p_memsz && len <= p->p_memsz - (at - p->p_vaddr)) return 1;
++    }
++    return 0;
++}
++
++/* THE FUNCTION OF THIS EXECUTABLE WHOSE BYTES HOLD `addr`, its first byte
++ * into `*start` and its size into `*size`, and 1, where exactly one function
++ * symbol (an `STT_FUNC` of nonzero size, aliases at the same first byte
++ * counted once) covers `addr` and the whole of it is readable code; else 0
++ * (panel 273, defect 3324). Two functions covering one address, an entry
++ * nested inside another routine, would make "its first byte" two answers,
++ * and `parts/prologue.c`, which reads from it, is refused rather than handed
++ * one of them. */
++__attribute__((unused)) static int hero_own_function_bounds(uintptr_t addr, uintptr_t *start, uintptr_t *size) {
++    const HeroOwnSymbols *t = hero_own_table();
++    if (t == NULL || addr < t->bias) return 0;
++    uintptr_t at = addr - t->bias;
++    int found = 0;
++    uintptr_t first = 0, extent = 0;
++    for (size_t i = 0; i < t->count; i++) {
++        const ElfW(Sym) *s = &t->syms[i];
++        if ((s->st_info & 0xf) != STT_FUNC || s->st_shndx == SHN_UNDEF || s->st_size == 0) continue;
++        if (at < s->st_value || at - s->st_value >= s->st_size) continue;
++        if (found && ((uintptr_t)s->st_value != first || (uintptr_t)s->st_size != extent)) return 0;
++        found = 1;
++        first = (uintptr_t)s->st_value;
++        extent = (uintptr_t)s->st_size;
++    }
++    if (!found || !hero_own_readable_code(t->bias + first, extent)) return 0;
++    *start = t->bias + first;
++    *size = extent;
++    return 1;
++}
++
+ /* The address the executable's file gives the byte at `addr`, the one a
+  * symbolizer of that file takes (`llvm-symbolizer`, `addr2line`), into `*out`:
+  * 1 where the table above was read and `addr` lies in this image, else 0.
+diff --git a/runtime/runtime.c b/runtime/runtime.c
+index 08890b455..1d3e53e44 100644
+--- a/runtime/runtime.c
++++ b/runtime/runtime.c
+@@ -178,6 +178,12 @@
+  * fault's frames of C that keep no frame record. */
+ #include "parts/cfi.c"
+ 
++/* The first frame of a function no frame description covers, read from its
++ * own instructions on the same two Linux machines (panel 273, defect 3324):
++ * needs cfi.c's row and symbols.c's function start; asked by stack.c below,
++ * whose climb out of C begins with it where the table has no row. */
++#include "parts/prologue.c"
++
+ /* A Windows program's functions, lines and inlined calls from the PDB its link
+  * wrote (panel 253's R5): read over bytes its caller hands it, so it compiles on
+  * every platform and asks no loader. Needs nothing; asked by calls.c below for
+diff --git a/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.expected b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.expected
+new file mode 100644
+index 000000000..62cdce082
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.expected
+@@ -0,0 +1,4 @@
++before
++!sanitizer: stack-overflow
++!panic at -O2: stack exhausted in fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.down
++!panic: stack exhausted in fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.leaf, inside the recursion of fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.down
+diff --git a/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.hero b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.hero
+new file mode 100644
+index 000000000..b9932c5df
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller.hero
+@@ -0,0 +1,26 @@
++# fixedbugs, defect 3324 (panel 273), 2026-12-20: the stack running out
++# inside a function of C that no frame description covers and that keeps its
++# frame register and its link register, the usual leaf routine, was told on
++# Linux x86-64 at -O0 as `down`, the caller of the function that called it,
++# the walk reading the caller's own frame register (panel 273's ffi seat).
++# Since panel 273 the runtime reads such a function's first frame from
++# its own instructions, a prologue's, and names the caller as a table's row
++# would (`runtime/parts/prologue.c`); a reading it refuses names no function.
++# The header's `heroes_undescribed_kept` is such a function on Linux and keeps a
++# frame record on Darwin. Windows' guard names no function
++# (`tests/harness/platform_skips.hero`).
++extern "fixedbugs-3324-no-frame-description.h"
++    function heroes_undescribed_kept(n: i64) -> i64
++
++function leaf(n: i64) -> i64
++    return heroes_undescribed_kept(n: n)
++
++function down(n: i64) -> i64
++    if n == 0
++        return 0
++    d = leaf(n: n)
++    return d + down(n: n + 1)
++
++function main()
++    print("before")
++    print(down(n: 1))
+diff --git a/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.expected b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.expected
+new file mode 100644
+index 000000000..c9689f076
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.expected
+@@ -0,0 +1,4 @@
++before
++!sanitizer: stack-overflow
++!panic at -O2: stack exhausted in fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.down
++!panic: stack exhausted in fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.leaf, inside the recursion of fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.down
+diff --git a/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.hero b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.hero
+new file mode 100644
+index 000000000..a4871be56
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller.hero
+@@ -0,0 +1,26 @@
++# fixedbugs, defect 3324 (panel 273), 2026-12-20: the stack running out
++# inside a function of C that no frame description covers and that keeps no
++# frame record, zeroing its frame register and on AArch64 its link register
++# after saving them, was told in the C function's name on Linux, `stack
++# exhausted in heroes_c`, where it means the program's function that called
++# it. Since panel 273 the runtime reads such a function's first frame from
++# its own instructions, a prologue's, and names the caller as a table's row
++# would (`runtime/parts/prologue.c`); a reading it refuses names no function.
++# The header's `heroes_undescribed` is such a function on Linux and keeps a
++# frame record on Darwin. Windows' guard names no function
++# (`tests/harness/platform_skips.hero`).
++extern "fixedbugs-3324-no-frame-description.h"
++    function heroes_undescribed(n: i64) -> i64
++
++function leaf(n: i64) -> i64
++    return heroes_undescribed(n: n)
++
++function down(n: i64) -> i64
++    if n == 0
++        return 0
++    d = leaf(n: n)
++    return d + down(n: n + 1)
++
++function main()
++    print("before")
++    print(down(n: 1))
+diff --git a/tests/golden/run/fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.expected b/tests/golden/run/fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.expected
+new file mode 100644
+index 000000000..a402b69bd
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.expected
+@@ -0,0 +1,4 @@
++before
++!sanitizer: on unknown address
++!panic at -O2: a null pointer was read through, at offset 0x10, called from fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.main
++!panic: a null pointer was read through, at offset 0x10, called from fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.leaf
+diff --git a/tests/golden/run/fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.hero b/tests/golden/run/fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.hero
+new file mode 100644
+index 000000000..0672ba58f
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller.hero
+@@ -0,0 +1,20 @@
++# fixedbugs, defect 3324 (panel 273), 2026-12-20: a null pointer read inside
++# a function of C that no frame description covers and that keeps no frame
++# record, zeroing its frame register and on AArch64 its link register, named
++# the C function as its caller on Linux, `called from heroes_c`, a fault
++# raised inside it. Since panel 273 the runtime reads such a function's first
++# frame from its own instructions (`runtime/parts/prologue.c`), as the report
++# of a stack run out does, and a report names no function that is not the
++# program's. The header's `heroes_undescribed_null` reads at 0x10. Windows'
++# reports of these faults name no function
++# (`tests/harness/platform_skips.hero`), and under `--sanitize` the
++# sanitizer's own handler reports the fault.
++extern "fixedbugs-3324-no-frame-description.h"
++    function heroes_undescribed_null(n: i64) -> i64
++
++function leaf(n: i64) -> i64
++    return heroes_undescribed_null(n: n)
++
++function main()
++    print("before")
++    print(leaf(n: 1))
+diff --git a/tests/golden/run/fixedbugs-3324-no-frame-description.h b/tests/golden/run/fixedbugs-3324-no-frame-description.h
+new file mode 100644
+index 000000000..fa3a95cab
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-no-frame-description.h
+@@ -0,0 +1,111 @@
++/* The header of defect 3324's cases (panel 273, 2026-12-20): three functions
++ * of C that no frame description covers, written as one block of assembly at
++ * the file's top with no `.cfi_*` directive, as a hand-written routine of a
++ * static library may be, so the executable's call frame information holds no
++ * row for them and the climb out of C finds nothing to step by.
++ *
++ * ON LINUX `heroes_undescribed` saves the frame register (and on AArch64 the
++ * link register), zeroes them, and takes 3 KiB below its own frame, so the
++ * stack runs out inside it on every run and no register the fault leaves
++ * names the caller: the report named the routine itself, `stack exhausted in
++ * heroes_c`, 5 runs of 5 at -O0 and -O2 on x86-64 and AArch64 (defect 3324).
++ * `heroes_undescribed_kept` keeps both registers, the usual leaf routine,
++ * and on x86-64 the walk from the caller's own frame register read its
++ * return address and named the caller's caller, `down` where `leaf` called
++ * at -O0 (panel 273's ffi seat). `heroes_undescribed_null` reads at 0x10
++ * right after its prologue, named `called from heroes_c` until then. Since
++ * panel 273 the runtime reads such a function's first frame from its own
++ * instructions where they are a prologue's (`runtime/parts/prologue.c`).
++ *
++ * On Darwin they keep the frame record that platform's ABI asks of every
++ * function (and zero the link register where Linux does); on Windows, where
++ * the cases are skipped (its guard and its reports name no function,
++ * `tests/harness/platform_skips.hero`) and every suite still builds them,
++ * plain C. */
++#include <stdint.h>
++
++#if defined(_WIN32)
++
++static inline int64_t heroes_undescribed(int64_t n) {
++    volatile int64_t room[384];
++    room[0] = n;
++    return room[0];
++}
++
++static inline int64_t heroes_undescribed_kept(int64_t n) {
++    volatile int64_t room[384];
++    room[0] = n;
++    return room[0];
++}
++
++static __attribute__((noinline)) int64_t heroes_undescribed_null(int64_t n) {
++    volatile int64_t *at = (volatile int64_t *)(uintptr_t)(n * 16);
++    return *at;
++}
++
++#else
++
++int64_t heroes_undescribed(int64_t n);
++int64_t heroes_undescribed_kept(int64_t n);
++int64_t heroes_undescribed_null(int64_t n);
++
++#if defined(__x86_64__)
++
++__asm__(".text\n.p2align 4\n"
++        ".globl heroes_undescribed\n.hidden heroes_undescribed\n.type heroes_undescribed,@function\n"
++        "heroes_undescribed:\n"
++        "pushq %rbp\nxorl %ebp, %ebp\nsubq $3072, %rsp\nmovq %rdi, (%rsp)\nmovq (%rsp), %rax\n"
++        "addq $3072, %rsp\npopq %rbp\nretq\n"
++        ".size heroes_undescribed, .-heroes_undescribed\n"
++        ".p2align 4\n"
++        ".globl heroes_undescribed_kept\n.hidden heroes_undescribed_kept\n.type heroes_undescribed_kept,@function\n"
++        "heroes_undescribed_kept:\n"
++        "pushq %rbp\nsubq $3072, %rsp\nmovq %rdi, (%rsp)\nmovq (%rsp), %rax\n"
++        "addq $3072, %rsp\npopq %rbp\nretq\n"
++        ".size heroes_undescribed_kept, .-heroes_undescribed_kept\n"
++        ".p2align 4\n"
++        ".globl heroes_undescribed_null\n.hidden heroes_undescribed_null\n.type heroes_undescribed_null,@function\n"
++        "heroes_undescribed_null:\n"
++        "pushq %rbp\nxorl %ebp, %ebp\nsubq $32, %rsp\nxorl %eax, %eax\nmovq 16(%rax), %rax\n"
++        "addq $32, %rsp\npopq %rbp\nretq\n"
++        ".size heroes_undescribed_null, .-heroes_undescribed_null\n");
++
++#elif defined(__aarch64__) && defined(__APPLE__)
++
++__asm__(".text\n.p2align 4\n"
++        ".private_extern _heroes_undescribed\n.globl _heroes_undescribed\n_heroes_undescribed:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, sp\nmov x30, xzr\nsub sp, sp, #3072\nstr x0, [sp]\nldr x0, [sp]\n"
++        "add sp, sp, #3072\nldp x29, x30, [sp], #16\nret\n"
++        ".p2align 4\n"
++        ".private_extern _heroes_undescribed_kept\n.globl _heroes_undescribed_kept\n_heroes_undescribed_kept:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, sp\nsub sp, sp, #3072\nstr x0, [sp]\nldr x0, [sp]\n"
++        "add sp, sp, #3072\nldp x29, x30, [sp], #16\nret\n"
++        ".p2align 4\n"
++        ".private_extern _heroes_undescribed_null\n.globl _heroes_undescribed_null\n_heroes_undescribed_null:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, sp\nmov x30, xzr\nsub sp, sp, #32\nmov x0, xzr\nldr x0, [x0, #16]\n"
++        "add sp, sp, #32\nldp x29, x30, [sp], #16\nret\n");
++
++#elif defined(__aarch64__)
++
++__asm__(".text\n.p2align 4\n"
++        ".globl heroes_undescribed\n.hidden heroes_undescribed\n.type heroes_undescribed,%function\n"
++        "heroes_undescribed:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, xzr\nmov x30, xzr\nsub sp, sp, #3072\nstr x0, [sp]\nldr x0, [sp]\n"
++        "add sp, sp, #3072\nldp x29, x30, [sp], #16\nret\n"
++        ".size heroes_undescribed, .-heroes_undescribed\n"
++        ".p2align 4\n"
++        ".globl heroes_undescribed_kept\n.hidden heroes_undescribed_kept\n.type heroes_undescribed_kept,%function\n"
++        "heroes_undescribed_kept:\n"
++        "stp x29, x30, [sp, #-16]!\nsub sp, sp, #3072\nstr x0, [sp]\nldr x0, [sp]\n"
++        "add sp, sp, #3072\nldp x29, x30, [sp], #16\nret\n"
++        ".size heroes_undescribed_kept, .-heroes_undescribed_kept\n"
++        ".p2align 4\n"
++        ".globl heroes_undescribed_null\n.hidden heroes_undescribed_null\n.type heroes_undescribed_null,%function\n"
++        "heroes_undescribed_null:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, xzr\nmov x30, xzr\nsub sp, sp, #32\nmov x0, xzr\nldr x0, [x0, #16]\n"
++        "add sp, sp, #32\nldp x29, x30, [sp], #16\nret\n"
++        ".size heroes_undescribed_null, .-heroes_undescribed_null\n");
++
++#endif
++
++#endif
+diff --git a/tests/harness/platform_skips.hero b/tests/harness/platform_skips.hero
+index 441003553..c9aa81c29 100644
+--- a/tests/harness/platform_skips.hero
++++ b/tests/harness/platform_skips.hero
+@@ -384,6 +384,18 @@ function windows() -> [Skip]
+             name: "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller",
+             why: FRAME_NAMED_ON_WINDOWS
+         )
++        Skip(
++            name: "fixedbugs-3324-a-c-function-no-frame-description-covers-names-its-heroes-caller",
++            why: FRAME_NAMED_ON_WINDOWS
++        )
++        Skip(
++            name: "fixedbugs-3324-a-c-function-no-frame-description-covers-keeping-its-registers-names-its-heroes-caller",
++            why: FRAME_NAMED_ON_WINDOWS
++        )
++        Skip(
++            name: "fixedbugs-3324-a-null-read-in-c-no-frame-description-covers-names-its-heroes-caller",
++            why: CALLER_NAMED_ON_WINDOWS
++        )
+     ]
+ 
+ # The programs every other platform builds and the Windows target's C refuses,
+@@ -2113,7 +2125,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
+     surface = read_file("tests/harness/suite_surface.hero")
+     assert !surface.is_err()
+     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
+-    assert windows().len() == 49
++    assert windows().len() == 52
+ 
+     for one in windows().slice(from: 5, to: 17)
+         assert shell.exists("tests/golden/run/" + one.name + ".hero")
+@@ -2216,6 +2228,12 @@ test "every name skipped on Windows is a case or a surface row that exists"
+     # not say.
+     assert shell.exists("tests/golden/run/" + windows()[48].name + ".hero")
+ 
++    # Defect 3324's two stacks run out inside a function of C no frame
++    # description covers and its null read there, whose caller is pinned
++    # by the name Windows' guard and reports do not say.
++    for one in windows().slice(from: 49, to: 52)
++        assert shell.exists("tests/golden/run/" + one.name + ".hero")
++
+     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
+     # which the runtime reads in ELF's call frame information alone.
+     assert shell.exists("tests/golden/run/" + windows()[44].name + ".hero")

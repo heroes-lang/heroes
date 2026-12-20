@@ -1,0 +1,645 @@
+diff --git a/runtime/parts/cfi.c b/runtime/parts/cfi.c
+index 5c4116c18..033ac3ec6 100644
+--- a/runtime/parts/cfi.c
++++ b/runtime/parts/cfi.c
+@@ -77,7 +77,8 @@
+  * the loader does not name (the vDSO) or whose `dlopen` does not answer the
+  * object found; a function no frame description covers, as a
+  * routine of assembly written without `.cfi_*` directives may be, whose
+- * report still names the function of C (defect 3324); an image with no
++ * report names no function where its frame records name none either (defect
++ * 3324, `stack.c`'s `hero_stack_blame_in`); an image with no
+  * `.eh_frame_hdr`, or whose index is not in the encoding both GNU ld and lld
+  * write (`DW_EH_PE_datarel | DW_EH_PE_sdata4`); a row whose canonical frame
+  * address is a DWARF expression or a register other than those two; an
+diff --git a/runtime/parts/os.c b/runtime/parts/os.c
+index b43557dc0..1c9dcbf25 100644
+--- a/runtime/parts/os.c
++++ b/runtime/parts/os.c
+@@ -595,12 +595,12 @@ static void hero_lease_crash(int signum, siginfo_t *si, void *ctx) {
+         int64_t held = hero_live_held;
+         uintptr_t pc, fp, sp, lr;
+         hero_stack_regs(ctx, &pc, &fp, &sp, &lr);
++        /* Only a HEROES frame is named, and the walk answers NULL where it
++         * finds none (defect 3324). Until then it handed back the symbol the
++         * signal arrived in, which this report dropped by a check of its own,
++         * since it would here present `kill` as if the program had a function
++         * by that name, measured on Linux x86-64 at panel 175's landing. */
+         const char *who = hero_stack_blame(pc, fp, sp, lr);
+-        /* Only a HEROES frame is named. When the walk finds none it hands back
+-         * the symbol the signal arrived in, which serves stack.c's own report
+-         * and would here present `kill` as if the program had a function by that
+-         * name — measured on Linux x86-64 at panel 175's landing. */
+-        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
+         if (held > 0) {
+             hero_stack_say("panic: the process died with ");
+             hero_lease_say_count((long long)held);
+diff --git a/runtime/parts/stack.c b/runtime/parts/stack.c
+index 2cfd354ed..2a4d14a80 100644
+--- a/runtime/parts/stack.c
++++ b/runtime/parts/stack.c
+@@ -1017,7 +1017,25 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
+  * coroutine's the guard found it ran out of. `sp` is the fault's stack
+  * pointer, 0 for a walk made from no fault, and since defect 3321 a fault in
+  * C steps out of C's frames by the executable's own table before the chain is
+- * climbed (`hero_stack_up_through_c`). */
++ * climbed (`hero_stack_up_through_c`).
++ *
++ * A HEROES FUNCTION OR NULL, AND NEVER ANOTHER NAME (defect 3324, panel 273,
++ * 2026-12-19). Where no step reaches a Heroes frame the answer is NULL and
++ * every report names no function: a function of C no table describes and
++ * keeping no frame record (a routine of assembly written without `.cfi_*`
++ * directives, whose frame register and link register hold no caller) leaves
++ * nothing that names the program's function that called it, and until this
++ * defect the walk handed back that C function's own symbol, so the stack's
++ * report read `stack exhausted in heroes_c` where `main.leaf` had called it
++ * and `main.down`'s recursion had used the stack up, and the reports of a
++ * null pointer and a dead handle read `called from heroes_c`, the function
++ * the fault stopped in and never its caller. Four of the seven reports that
++ * name a function dropped such a name already, each by a check of its own
++ * (`os.c`'s crash handler, which said why: it presented `kill` as the
++ * program's function); the rule is this function's alone since. A report
++ * that names nothing is less exact and true (defect 3323's class, adjacent);
++ * a name the program did not write is a false message (defect 3324's,
++ * blocking). Windows' guard names no function either. */
+ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo,
+                                        uintptr_t hi) {
+     const char *first = hero_stack_symbol(pc);
+@@ -1050,7 +1068,7 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp,
+         if (next_fp <= fp) break;
+         fp = next_fp;
+     }
+-    return first;
++    return NULL;
+ }
+ 
+ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr) {
+@@ -1578,7 +1596,6 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
+     if (!atomic_load(&hero_stack_telling) && !hero_runtime_spoke) {
+         hero_stack_tell_first();
+         const char *who = hero_stack_blame(pc, fp, sp, lr);
+-        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
+         const char *name = signum == SIGBUS ? "SIGBUS" : "SIGSEGV";
+         if (raised == HERO_RAISED_ACCESS) {
+             hero_stack_say("panic: an access to memory was refused at address ");
+@@ -2032,7 +2049,10 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
+      * because unlike the `pc == 0` case the stack here is intact: the fault is
+      * inside the C function the program called, and its caller is the author's
+      * own line. Nothing is printed when the walk finds no Heroes name, which is
+-     * a fault raised entirely inside C.
++     * a fault raised entirely inside C. (False of the code from panel 156,
++     * whose R2 ordered this sentence corrected, until defect 3324, which made
++     * the walk answer NULL there, `hero_stack_blame_in`: the arms printed the
++     * C function the fault stopped in as the one it was called from.)
+      *
+      * NOTHING UNDER THE SANITIZER, as the file's head already says: ASan
+      * installs its own handler and reports `SEGV on unknown address` itself.
+diff --git a/runtime/parts/stack_check.c b/runtime/parts/stack_check.c
+index 8ab0b6c76..b49d31dbe 100644
+--- a/runtime/parts/stack_check.c
++++ b/runtime/parts/stack_check.c
+@@ -86,7 +86,7 @@ __attribute__((visibility("hidden"), noreturn, noinline, no_stack_protector, use
+     uintptr_t lr = (uintptr_t)__builtin_return_address(0);
+     const char *who = hi == 0 ? NULL : hero_stack_blame_in(0, fp, 0, lr, lo + HERO_STACK_WINDOW, hi);
+     hero_stack_say("panic: C's stack protector found a C function's stack overwritten");
+-    if (who != NULL && hero_stack_is_heroes(who)) {
++    if (who != NULL) {
+         hero_stack_say(", under ");
+         hero_stack_say_heroes_name(who);
+     }
+diff --git a/tests/emission/run-fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.c b/tests/emission/run-fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.c
+new file mode 100644
+index 000000000..12d344903
+--- /dev/null
++++ b/tests/emission/run-fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.c
+@@ -0,0 +1,367 @@
++/* Generated by heroes {\version} from tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero. Do not edit. */
++#include "heroes_unit.h"
++#include <heroes_unit.h>
++#include <hero_os.h>
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wall"
++#pragma clang diagnostic ignored "-Wsign-conversion"
++#pragma clang diagnostic error "-Wreturn-type"
++#pragma clang diagnostic error "-Wuninitialized"
++#pragma clang diagnostic error "-Wformat"
++#pragma clang diagnostic error "-Wconditional-uninitialized"
++#pragma clang diagnostic error "-Wimplicit-function-declaration"
++#pragma clang diagnostic ignored "-Wformat-extra-args"
++#pragma clang diagnostic ignored "-Wformat-zero-length"
++#pragma clang diagnostic ignored "-Wformat-truncation"
++#pragma clang diagnostic ignored "-Wformat-y2k"
++#pragma clang diagnostic error "-Wformat-nonliteral"
++#pragma clang diagnostic error "-Wmicrosoft-redeclare-static"
++#pragma clang diagnostic ignored "-Wdeprecated-declarations"
++#pragma clang diagnostic ignored "-Wdeprecated-pragma"
++#pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
++#pragma clang diagnostic ignored "-Winvalid-source-encoding"
++#pragma clang diagnostic ignored "-Wmissing-format-attribute"
++#pragma clang diagnostic error "-Wimplicit-int"
++#pragma clang diagnostic error "-Wuser-defined-warnings"
++#pragma clang diagnostic ignored "-Wpragma-pack"
++#pragma float_control(push)
++#include "heroes_guard_open.h"
++#include <fixedbugs-3324-no-table.h>
++#include "heroes_guard_close.h"
++#pragma push_macro("clang")
++#undef clang
++#pragma push_macro("diagnostic")
++#undef diagnostic
++#pragma push_macro("ignored")
++#undef ignored
++#pragma push_macro("pack")
++#undef pack
++#pragma push_macro("float_control")
++#undef float_control
++#pragma push_macro("pop")
++#undef pop
++#pragma push_macro("precise")
++#undef precise
++#pragma push_macro("on")
++#undef on
++#pragma push_macro("GCC")
++#undef GCC
++#pragma push_macro("visibility")
++#undef visibility
++#pragma push_macro("push")
++#undef push
++#pragma push_macro("default")
++#undef default
++#pragma push_macro("section")
++#undef section
++#pragma push_macro("bss")
++#undef bss
++#pragma push_macro("data")
++#undef data
++#pragma push_macro("rodata")
++#undef rodata
++#pragma push_macro("text")
++#undef text
++#pragma push_macro("relro")
++#undef relro
++#pragma push_macro("optimize")
++#undef optimize
++#pragma clang diagnostic ignored "-Wignored-pragmas"
++#pragma pack()
++#pragma float_control(pop)
++#pragma float_control(precise, on)
++#pragma GCC visibility push(default)
++#pragma clang section bss="" data="" rodata="" text="" relro=""
++#pragma clang optimize on
++#pragma pop_macro("clang")
++#pragma pop_macro("diagnostic")
++#pragma pop_macro("ignored")
++#pragma pop_macro("pack")
++#pragma pop_macro("float_control")
++#pragma pop_macro("pop")
++#pragma pop_macro("precise")
++#pragma pop_macro("on")
++#pragma pop_macro("GCC")
++#pragma pop_macro("visibility")
++#pragma pop_macro("push")
++#pragma pop_macro("default")
++#pragma pop_macro("section")
++#pragma pop_macro("bss")
++#pragma pop_macro("data")
++#pragma pop_macro("rodata")
++#pragma pop_macro("text")
++#pragma pop_macro("relro")
++#pragma pop_macro("optimize")
++#pragma clang diagnostic pop
++#pragma clang diagnostic error "-Wreturn-type"
++#pragma clang diagnostic error "-Wuninitialized"
++#pragma clang diagnostic error "-Wformat"
++#pragma clang diagnostic error "-Wconditional-uninitialized"
++#pragma clang diagnostic error "-Wshorten-64-to-32"
++#pragma clang diagnostic error "-Wsign-conversion"
++#pragma clang diagnostic error "-Wincompatible-pointer-types-discards-qualifiers"
++#pragma clang diagnostic error "-Wincompatible-pointer-types"
++#pragma clang diagnostic error "-Wmacro-redefined"
++#pragma clang diagnostic error "-Wint-conversion"
++#pragma clang diagnostic error "-Wimplicit-function-declaration"
++#pragma clang diagnostic error "-Wincompatible-function-pointer-types"
++#pragma clang diagnostic ignored "-Wdeprecated-declarations"
++#pragma clang diagnostic ignored "-Wdeprecated-pragma"
++#pragma clang diagnostic ignored "-Wattribute-warning"
++#pragma push_macro("heroes_c")
++#undef heroes_c
++#include "heroes_standard.h"
++#pragma pop_macro("heroes_c")
++
++_Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
++#define HERO_TU_LOCAL
++#define HERO_TU_QUIET
++#define HERO_NODEBUG __attribute__((__nodebug__))
++#ifdef __OPTIMIZE__
++#define HERO_ENTRY_STOP ((void)0)
++#else
++#define HERO_ENTRY_STOP __asm__ volatile("nop")
++#endif
++
++#define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
++#define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
++#define HERO_C_UNSIGNED(c) _Generic((c), unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0)
++#define HERO_RET_I8(c) (HERO_C_INTEGER(c) && (_Generic((c), _Bool:1, default:0) || (!HERO_C_UNSIGNED(c) && sizeof(c) == 1)))
++#define HERO_RET_I16(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 2 : sizeof(c) <= 2))
++#define HERO_RET_I32(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 4 : sizeof(c) <= 4))
++#define HERO_RET_U8(c) (HERO_C_INTEGER(c) && HERO_C_UNSIGNED(c) && sizeof(c) == 1)
++#define HERO_RET_U16(c) (HERO_C_INTEGER(c) && HERO_C_UNSIGNED(c) && sizeof(c) <= 2)
++#define HERO_RET_U32(c) (HERO_C_INTEGER(c) && HERO_C_UNSIGNED(c) && sizeof(c) <= 4)
++#define HERO_RET_U64(c) (HERO_C_INTEGER(c) && HERO_C_UNSIGNED(c) && sizeof(c) <= 8)
++#define HERO_RET_F32(c) _Generic((c), float:1, default:0)
++#define HERO_RET_F64(c) _Generic((c), float:1, double:1, long double:(__LDBL_MANT_DIG__ <= __DBL_MANT_DIG__ && __LDBL_MAX_EXP__ <= __DBL_MAX_EXP__ && __LDBL_MIN_EXP__ >= __DBL_MIN_EXP__), default:0)
++#define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
++#define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
++#define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
++#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
++#define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
++_Static_assert(HERO_RET_INT(heroes_c((int64_t)0)), "heroes-ffi-return heroes_c i64");
++_Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
++_Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
++_Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
++_Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
++_Static_assert(HERO_RET_INT(HERO_OS_NOT_TEXT), "heroes-ffi-return HERO_OS_NOT_TEXT i64");
++_Static_assert(__builtin_constant_p(HERO_OS_NOT_TEXT), "heroes-ffi-const HERO_OS_NOT_TEXT");
++_Static_assert(HERO_RET_INT(HERO_OS_BAD_NAME), "heroes-ffi-return HERO_OS_BAD_NAME i64");
++_Static_assert(__builtin_constant_p(HERO_OS_BAD_NAME), "heroes-ffi-const HERO_OS_BAD_NAME");
++_Static_assert(HERO_RET_STR(hero_file_read_str((HeroStr){0}, 0)), "heroes-ffi-return hero_file_read_str str");
++_Static_assert(HERO_RET_INT(hero_file_write_str((HeroStr){0}, (HeroStr){0})), "heroes-ffi-return hero_file_write_str i64");
++_Static_assert(HERO_RET_INT(hero_args_count()), "heroes-ffi-return hero_args_count i64");
++_Static_assert(HERO_RET_STR(hero_args_at((int64_t)0)), "heroes-ffi-return hero_args_at str");
++_Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero_args_raw cstr");
++_Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
++_Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
++_Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
++_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
++_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
++_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
++
++HERO_STR_STATIC(hero_str_43560e4d, "before");
++
++#line 167 "fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction.c"
++typedef struct h_0opt_f87774a {
++    int64_t hero_tag;
++    union {
++        HeroStr hero_ok;
++        HeroFailure hero_err;
++    } hero_as;
++} h_0opt_f87774a;
++
++typedef struct h_0opt_a8ea2 {
++    int64_t hero_tag;
++    union {
++        HeroFailure hero_err;
++    } hero_as;
++} h_0opt_a8ea2;
++
++typedef struct h_0opt_e201354 {
++    int64_t hero_tag;
++    union {
++        int64_t hero_ok;
++        HeroFailure hero_err;
++    } hero_as;
++} h_0opt_e201354;
++
++#pragma clang diagnostic error "-Wreturn-type"
++#pragma clang diagnostic error "-Wuninitialized"
++#pragma clang diagnostic error "-Wformat"
++#pragma clang diagnostic error "-Wconditional-uninitialized"
++#pragma clang diagnostic error "-Wshorten-64-to-32"
++#pragma clang diagnostic error "-Wsign-conversion"
++#pragma clang diagnostic error "-Wincompatible-pointer-types-discards-qualifiers"
++#pragma clang diagnostic error "-Wincompatible-pointer-types"
++#pragma clang diagnostic error "-Wmacro-redefined"
++#pragma clang diagnostic error "-Wint-conversion"
++#pragma clang diagnostic error "-Wimplicit-function-declaration"
++#pragma clang diagnostic error "-Wincompatible-function-pointer-types"
++#pragma clang diagnostic push
++#pragma clang diagnostic error "-Wdouble-promotion"
++#pragma clang diagnostic error "-Wimplicit-float-conversion"
++#pragma clang diagnostic error "-Wfloat-conversion"
++#pragma clang diagnostic error "-Wimplicit-int-conversion"
++#line 12 "tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero"
++__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_heroes_c(int64_t hero_a0) { (void)(heroes_c)(hero_a0); }
++#line 113 "<heroes library>"
++__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
++__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
++#line 116
++__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
++__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
++__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
++#line 125
++__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
++#line 219 "fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction.c"
++#pragma clang diagnostic pop
++
++HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
++HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
++HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
++HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
++HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
++HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
++HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
++HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
++HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
++HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
++HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
++HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
++
++int64_t h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_leaf(int64_t h0_n);
++int64_t h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_down(int64_t h0_n);
++void h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_main(void);
++
++#line 14 "tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero"
++int64_t h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_leaf(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
++    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero", "fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.leaf", 15, 12}; t2 = heroes_c(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_c"); } return t2;
++#line 242 "fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction.c"
++}
++
++#line 17 "tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero"
++int64_t h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_down(int64_t h0_n) { int64_t h1_d; HERO_NODEBUG int64_t h2_ret0, t1, t2, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
++    t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
++#line 20
++    t5 = h0_n; t6 = h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_leaf(t5); h1_d = t6;
++    t7 = h1_d; t8 = h0_n; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero", "fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.down", 21, 24); t11 = h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_down(t10); if (__builtin_add_overflow(t7, t11, &t12)) hero_panic_overflow_at("fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero", "fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.down", 21, 12); h2_ret0 = t12; goto hero_bb4; hero_bb2:
++#line 19
++    t4 = ((__INT64_TYPE__)0); h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
++#line 253 "fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction.c"
++    t13 = h2_ret0;
++    return t13;
++}
++
++#line 23 "tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero"
++void h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
++    t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
++    t2 = ((__INT64_TYPE__)1); t3 = h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_down(t2); hero_print_int(t3); hero_print_end(); return;
++#line 262 "fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction.c"
++}
++HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
++    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
++        hero_str_incref(hero_v->hero_as.hero_ok);
++    } else {
++        hero_failure_retain(&hero_v->hero_as.hero_err);
++    }
++}
++
++HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
++    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
++        hero_str_decref(hero_v->hero_as.hero_ok);
++    } else {
++        hero_failure_release(&hero_v->hero_as.hero_err);
++    }
++}
++
++HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
++    if (hero_a->hero_tag != hero_b->hero_tag) return false;
++    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
++    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
++}
++
++HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
++    const h_0opt_f87774a *hero_v = hero_elem;
++    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
++        * ((__UINT64_TYPE__)0x100000001b3);
++    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
++        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
++    }
++    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
++}
++
++HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
++    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
++        return;
++    } else {
++        hero_failure_retain(&hero_v->hero_as.hero_err);
++    }
++}
++
++HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
++    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
++        return;
++    } else {
++        hero_failure_release(&hero_v->hero_as.hero_err);
++    }
++}
++
++HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
++    if (hero_a->hero_tag != hero_b->hero_tag) return false;
++    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
++    return true;
++}
++
++HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
++    const h_0opt_a8ea2 *hero_v = hero_elem;
++    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
++        * ((__UINT64_TYPE__)0x100000001b3);
++    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
++        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
++    }
++    return hero_h;
++}
++
++HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
++    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
++        return;
++    } else {
++        hero_failure_retain(&hero_v->hero_as.hero_err);
++    }
++}
++
++HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
++    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
++        return;
++    } else {
++        hero_failure_release(&hero_v->hero_as.hero_err);
++    }
++}
++
++HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
++    if (hero_a->hero_tag != hero_b->hero_tag) return false;
++    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
++    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
++}
++
++HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
++    const h_0opt_e201354 *hero_v = hero_elem;
++    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
++        * ((__UINT64_TYPE__)0x100000001b3);
++    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
++        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
++    }
++    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
++}
++
++
++HeroStr hero_program_sources(void) { return hero_str_from_bytes("{\sources}", 16); }
++int main(int hero_argc, char **hero_argv) {
++    hero_args_set(hero_argc, hero_argv);
++    hero_stack_spell("fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction\tfixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function\n");
++    h_fixedbugs3324astackrunoutinsidecnotabledescribesandkeepingnoframerecordnamesnofunction_main();
++    hero_runtime_check_leaks();
++    return 0;
++}
+diff --git a/tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.expected b/tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.expected
+new file mode 100644
+index 000000000..f273ab2d1
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.expected
+@@ -0,0 +1,3 @@
++before
++!sanitizer: stack-overflow
++!panic line: stack exhausted
+diff --git a/tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero b/tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero
+new file mode 100644
+index 000000000..2a65bd4ce
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-a-stack-run-out-inside-c-no-table-describes-and-keeping-no-frame-record-names-no-function.hero
+@@ -0,0 +1,25 @@
++# fixedbugs, defect 3324, 2026-12-20 (panel 273): the stack running out
++# inside a function of C that no frame description covers and that keeps no
++# frame record was told in the C function's own name, `stack exhausted in
++# heroes_c`, where `leaf` called it and `down`'s recursion used the stack up:
++# nothing the fault leaves names the caller, and the walk handed back the
++# symbol the fault stopped in. The report names no function since, the rule
++# of every report that names one (`runtime/parts/stack.c`'s
++# `hero_stack_blame_in`). The ending is the line form (`!panic line:`,
++# `tests/harness/expectation.hero`), which `panic: stack exhausted in
++# heroes_c` does not meet, as it meets `!panic: stack exhausted`.
++extern "fixedbugs-3324-no-table.h"
++    function heroes_c(n: i64) -> i64
++
++function leaf(n: i64) -> i64
++    return heroes_c(n: n)
++
++function down(n: i64) -> i64
++    if n == 0
++        return 0
++    d = leaf(n: n)
++    return d + down(n: n + 1)
++
++function main()
++    print("before")
++    print(down(n: 1))
+diff --git a/tests/golden/run/fixedbugs-3324-no-table.h b/tests/golden/run/fixedbugs-3324-no-table.h
+new file mode 100644
+index 000000000..145e2f9f3
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3324-no-table.h
+@@ -0,0 +1,47 @@
++/* The header of defect 3324's case (panel 273, 2026-12-20): `heroes_c`, a
++ * function of C that no frame description covers and that keeps no frame
++ * record. Written as a top-level block of assembly with no `.cfi_*`
++ * directive, as a hand-written routine of a static library may be, so no
++ * table of the executable describes it; it saves the frame register (and on
++ * AArch64 the link register), then zeroes them, and takes 3 KiB of stack, so
++ * the stack runs out inside it on every run and neither register names the
++ * program's function that called it. The runtime before defect 3324's repair
++ * said `panic: stack exhausted in heroes_c`, the C function's own symbol, 5
++ * runs of 5 at -O0 and at -O2 on Linux arm64, Linux x86-64 and this Mac
++ * (panel 273's compiler-engineer); the report names no function since.
++ * Darwin's form is Mach-O's spelling of the same routine, which the assembler
++ * gives no unwind entry; on Windows, whose guard names no function, plain C. */
++#include <stdint.h>
++
++#if defined(_WIN32)
++
++static inline int64_t heroes_c(int64_t n) {
++    volatile int64_t room[384];
++    room[0] = n;
++    return room[0];
++}
++
++#elif defined(__APPLE__) && defined(__aarch64__)
++
++int64_t heroes_c(int64_t n);
++__asm__(".text\n.p2align 2\n.globl _heroes_c\n_heroes_c:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, xzr\nmov x30, xzr\nsub sp, sp, #3072\nstr x0, [sp]\nldr x0, [sp]\n"
++        "add sp, sp, #3072\nldp x29, x30, [sp], #16\nret\n");
++
++#elif defined(__x86_64__)
++
++int64_t heroes_c(int64_t n);
++__asm__(".text\n.p2align 4\n.globl heroes_c\n.hidden heroes_c\n.type heroes_c,@function\nheroes_c:\n"
++        "pushq %rbp\nxorl %ebp, %ebp\nsubq $3072, %rsp\nmovq %rdi, (%rsp)\nmovq (%rsp), %rax\n"
++        "addq $3072, %rsp\npopq %rbp\nretq\n.size heroes_c, .-heroes_c\n");
++
++#elif defined(__aarch64__)
++
++int64_t heroes_c(int64_t n);
++__asm__(".text\n.p2align 4\n.globl heroes_c\n.hidden heroes_c\n.type heroes_c,%function\nheroes_c:\n"
++        "stp x29, x30, [sp, #-16]!\nmov x29, xzr\nmov x30, xzr\nsub sp, sp, #3072\nstr x0, [sp]\nldr x0, [sp]\n"
++        "add sp, sp, #3072\nldp x29, x30, [sp], #16\nret\n.size heroes_c, .-heroes_c\n");
++
++#else
++#error "defect 3324's case writes its function of C for x86-64 and AArch64"
++#endif
+diff --git a/tests/harness/expectation.hero b/tests/harness/expectation.hero
+index 61565b59d..c93958ed0 100644
+--- a/tests/harness/expectation.hero
++++ b/tests/harness/expectation.hero
+@@ -13,8 +13,18 @@
+ # with a silent stderr:
+ #
+ #   !panic: <message>   an abort, and the text stderr must carry
++#   !panic line: <text> an abort whose report's line is `panic: <text>`
++#                       and ends there (defect 3324, panel 273)
+ #   !exit: <code>       exit(code), and the status the shell must see
+ #
++# THE LINE FORM, since defect 3324 (2026-12-20). `!panic:` asks for text the
++# report holds, so `!panic: stack exhausted` is met by `panic: stack exhausted
++# in heroes_c`, the false name that defect is about, and no case could pin a
++# report that names NO function. `!panic line: stack exhausted` asks for
++# `panic: stack exhausted` followed by the end of its line, the message held as
++# that text with its newline, so a report that adds ` in <name>` or `, called
++# from <name>` fails it.
++#
+ # Both exist because the interesting half of §4.14 is the aborts: a
+ # program that overflows must STOP, and the wrong emitter does not crash
+ # — it prints a wrapped number at exit 0. That is only a golden if the
+@@ -199,6 +209,13 @@ function split(text: str) -> Expectation?
+         if strings.has_prefix(s: last, prefix: "!panic: ")
+             ending @ .panics(message: strings.without_prefix(text: last, prefix: "!panic: "))
+             kept @ rows.slice(from: 0, to: rows.len() - 1)
++        else if strings.has_prefix(s: last, prefix: PANIC_LINE)
++            whole = strings.without_prefix(text: last, prefix: PANIC_LINE)
++
++            if whole.len() == 0
++                return fail(code: "bad_expectation", msg: "`!panic line:` names no text")
++            ending @ .panics(message: "panic: " + whole + "\n")
++            kept @ rows.slice(from: 0, to: rows.len() - 1)
+         else if strings.has_prefix(s: last, prefix: "!exit: ")
+             code = strings.to_number(strings.trimmed(strings.without_prefix(text: last, prefix: "!exit: ")))
+ 
+@@ -339,6 +356,10 @@ function split(text: str) -> Expectation?
+     )
+ 
+ # The line naming what an abort says at `-O2`.
++# The line form's opening (defect 3324): the report's line, whole.
++constant PANIC_LINE: str
++    "!panic line: "
++
+ constant O2_LINE: str
+     "!panic at -O2: "
+ 
+@@ -647,6 +668,21 @@ test "!panic asks stderr for the message and refuses a zero exit"
+ # Defect 3255: the words said and then a fault passed, any status but 0 being
+ # taken for the abort's. Each platform's abort is held, and every other death
+ # is refused unless the report names it (`stop_status.hero`).
++# Defect 3324: the line form refuses a report that names a function where the
++# case pins one that names none, which `!panic:` cannot.
++test "!panic line asks for the report's line whole"
++    e = split("before\n!panic line: stack exhausted\n").must()
++    assert e.stdout == "before\n"
++    assert unmet(e, out: "before\n", err: "panic: stack exhausted\n", code: 134).is_err()
++    assert !unmet(e, out: "before\n", err: "panic: stack exhausted in heroes_c\n", code: 134).is_err()
++    assert unmet(
++        split("before\n!panic: stack exhausted\n").must(),
++        out: "before\n",
++        err: "panic: stack exhausted in heroes_c\n",
++        code: 134
++    ).is_err()
++    assert split("x\n!panic line: \n").is_err()
++
+ test "!panic holds the status to the stop's report, and `heroes test`'s run to its red 1"
+     e = split("half\n!panic: integer overflow\n").must()
+     said = "panic: integer overflow\n  at m.hero:3:5, in m.main\n"
