@@ -11,6 +11,14 @@ lines, how far the running session is with the task it was given: a
 percentage, what is done, what remains, and two or three sentences in plain
 words. The periodic form, `/p 60`, was the author's addition the same evening.
 
+**Since 2026-12-19 it is the one way the author learns where the work stands**
+(CLAUDE.md § 3, the author's instruction of that day: no periodic status, no
+recurring reminder). So it answers **at once**: the glance is the first thing
+the next turn writes, before any tool call, and it needs none. What makes it
+wait is a turn already running, since a typed `/p` is read when that turn ends;
+the session therefore keeps its turns short, the work in background agents and
+no foreground wait, which § 3 asks for this reason.
+
 **This is the chat, not the project.** `/where` (`.claude/skills/where/SKILL.md`)
 orients the author in the Heroes project as a whole and reads the repository
 to do it. `/p` reads nothing but this conversation and answers in seconds. The
@@ -91,9 +99,10 @@ outside can speak. The session itself has to.
 
 - After each tool call, read the clock with one `date +%s`. When N seconds or
   more have passed since the last glance, emit the shape above before
-  continuing. This is CLAUDE.md § 3's own rule — never let three minutes pass,
-  every two minutes when the author is following — with N chosen by the author
-  (CL-034, CL-045). It has no floor: `/p 30` works.
+  continuing, with N chosen by the author. It has no floor: `/p 30` works.
+  Until 2026-12-19 this line called it CLAUDE.md § 3's own rule, *never let
+  three minutes pass* (CL-034, CL-045), which that day's instruction replaced:
+  the periodic form now runs only when the author types it.
 - `date +%s` is the one tool call the periodic form allows. The clock is read,
   not felt (CLAUDE.md § RUN IT).
 - When the turn ends, emit one closing glance.

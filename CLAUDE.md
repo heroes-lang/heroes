@@ -163,11 +163,14 @@ the recommended resolution as the default, say which way it went once (CL-002).
 and read through `tests/harness/issues.hero`; their rules are
 `.claude/rules/records.md` § The issues (CL-032, CL-066, CL-080).
 
-**Telling the author where you are.** Never let three minutes pass, in any
-session and not only a loop: what is running, what is being waited on, what was
-just found (CL-034). When the author says they are following, every two minutes
-and **in full**, which function and which number and which file (CL-045). Every
-update carries a percentage and the parts that produce it (CL-038). **Every
+**Telling the author where you are.** **No periodic status and no recurring
+reminder: the author asks with `/p`, and `/p` answers at once** (author,
+2026-12-19, meant as: *remove the reminder entirely; I ask with /p when I want
+to know; a fixed rule*), so every turn of the session stays short, no
+foreground wait and no long command, and a `/p` is never queued behind one.
+It replaces the status every three minutes (CL-034), every two when the author
+follows (CL-045), and the recurring prompt of 2026-12-08. Every update carries
+a percentage and the parts that produce it (CL-038). **Every
 significant step is announced to the author as it is taken, in full detail:
 what it is, why, which files and which commands, and what will judge it;
 absolutely, whatever it costs the conversation in tokens** (author instruction
@@ -175,11 +178,10 @@ absolutely, whatever it costs the conversation in tokens** (author instruction
 minutes, in a `/loop` and everywhere else, whatever a skill advises** (author
 instruction 2026-09-15), and each recap says what advanced, what was already
 closed, and what was deliberately not done and why (CL-010). **An agent an API
-limit stops is resumed by the session itself**, waiting in such wakeups until
-the limit resets, never for the author's word (author, 2026-11-22): **a
-recurring scheduled prompt every three minutes, from the first agent to the
-last** (author, 2026-12-08), since a monitor expires and only a turn re-arms
-it. **Agents
+limit stops is resumed by the session itself**, never for the author's word
+(author, 2026-11-22): its stop arrives as a notification, and the session sets
+one wakeup at the reset the error names, the one wakeup past three minutes
+(2026-12-19). **Agents
 are kept short** (author, 2026-11-22, on a week whose spend was 58% contexts
 read again): a new task goes to a new agent whose brief points at files rather
 than restating them, never to a finished agent's long context; long output goes
