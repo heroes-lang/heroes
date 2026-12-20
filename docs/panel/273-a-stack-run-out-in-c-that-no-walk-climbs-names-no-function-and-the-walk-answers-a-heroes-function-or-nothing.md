@@ -335,3 +335,10 @@ message where the program's function ran out (R2); panel 156's R1 takes R3's sen
 walk (R4); the filings stand by the classes R5 gives. What the author may turn: **(e)+(c) in place of (c)**, with what
 § Not adopted says it owes before it lands; (c') in place of the no-name answer on Linux; R3's sentence left unwritten;
 and any class of R5.
+
+**Ratified by the author's reading, 2026-12-21 at about 00:34** (the coordinator's `date` read 00:34:16 as the
+answer was applied), to the coordinator's `/decide` batch on decision 3331, in the author's words: *1a 2a 3a*. So
+R1 to R5 are adopted as § The resolution writes them: route (c) lands as R1 writes it, with every condition R1 lists,
+as the repair of defect 3324; (e)+(c) and (c') are not taken, (e) staying the candidate of defect 3330 once it has met
+the attack § Not adopted says it owes; R3's sentence is appended under panel 156's R1 by the commit that records this
+reading; and the classes of R5 stand. A reading, not by delegation. Decision 3331 is closed on this reading.
