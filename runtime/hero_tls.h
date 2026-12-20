@@ -139,6 +139,15 @@ typedef struct hero_tls_listener hero_tls_listener;
  * bytes than those expected, or a line or a step passed its bound. The words
  * show the bytes expected and the bytes heard, escaped. */
 #define HERO_TLS_PREAMBLE 36
+/* No authority could be trusted because this machine holds no store of
+ * them and no roots were given: on Linux, OpenSSL's file of authorities
+ * absent or empty and its folder holding none (`hero_tls_store` answering
+ * `HERO_TLS_STORE_NONE`), told apart from `HERO_TLS_CERT_UNTRUSTED`, a store
+ * that lacks the peer's authority, so a message naming the package that
+ * installs a store is said only where the store's absence is the cause
+ * (feature 3228; panel 270's R1, condition 5). Never on macOS or Windows,
+ * whose store is the system's own. */
+#define HERO_TLS_NO_STORE 37
 
 /* THE EXCHANGE BEFORE TLS (`hero_tls_connect_after`, `hero_tls_listen_after`):
  * what Postgres's SSLRequest, SMTP's and IMAP's STARTTLS and a proxy's
@@ -159,6 +168,13 @@ typedef struct hero_tls_listener hero_tls_listener;
  * a line that begins with them and then `-` is a continuation (SMTP's
  * `250-`), read past, until the line that does not. */
 #define HERO_TLS_STEP_EXPECT_LINE 3
+/* Read an HTTP/1 answer's head, its lines up to and with the empty one
+ * (`\r\n` or `\n` alone), its first line `HTTP/1.0 ` or `HTTP/1.1 ` and a
+ * status beginning with these bytes, 1 to 3 digits: `2` takes every success,
+ * `200` that one alone. What a proxy answers a `CONNECT` (feature 3228);
+ * a status not taken is `HERO_TLS_PREAMBLE`, its words the status line
+ * heard. */
+#define HERO_TLS_STEP_EXPECT_HEAD 4
 /* The most steps, the most bytes a step sends or expects, the most bytes of
  * one line read, its end included, the most bytes one step reads in every
  * line of it, and the most bytes of a line's beginning. */
@@ -228,6 +244,20 @@ hero_tls_listener *hero_tls_listen(const char *address, int64_t port, const void
  * that form or past a bound, and `HERO_TLS_PREAMBLE` where a step is not
  * met; `HERO_TLS_CLOSED_PEER` where the peer closes during the exchange. */
 hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count);
+
+/* `hero_tls_connect_after` THROUGH A TUNNEL (feature 3228; panel 270's R1,
+ * condition 3): the connection is made to `via` at `via_port`, a proxy, the
+ * exchange of `steps` run on it, which writes the proxy's `CONNECT` and reads
+ * its answer (`HERO_TLS_STEP_EXPECT_HEAD`), and TLS then begins over it with
+ * `host`: the name SNI sends and the certificate is checked against, never
+ * `via`. On macOS all of it runs inside the one Network.framework
+ * connection, the exchange a framer between TCP and TLS, so nothing goes
+ * around the proxy and nothing needs the framework's proxy configuration;
+ * elsewhere on the socket before TLS starts over it. `ms` bounds the
+ * connection, the exchange and the handshake together. Fails as
+ * `hero_tls_connect_after` does, the kinds of a connection told of the
+ * proxy's address, and `HERO_TLS_PREAMBLE` where the proxy refused. */
+hero_stream *hero_tls_connect_via(const char *via, int64_t via_port, const char *host, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count);
 
 /* `hero_tls_listen`, every connection it accepts running the exchange of
  * `steps` from the server's side before TLS begins, within `hero_tls_accept`'s
@@ -398,6 +428,35 @@ int64_t hero_tls_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t 
  * greater than `count` saying the buffer was short, which then holds nothing;
  * -1 where this platform holds no row for `why`. */
 int64_t hero_tls_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
+/* THE STORE OF AUTHORITIES A CLIENT TRUSTS WHERE IT IS GIVEN NO ROOTS
+ * (feature 3228, 2026-12-20; panel 270's R1, conditions 4 and 5): its kind,
+ * read at the call and never kept, so a store installed while the program
+ * runs is seen by the next call.
+ *   - `HERO_TLS_STORE_SYSTEM`: the system's own, on macOS the keychains the
+ *     Security framework reads, on Windows the certificate stores CryptoAPI
+ *     reads; every such machine has one.
+ *   - `HERO_TLS_STORE_FILES`: on Linux, the file and folders OpenSSL's
+ *     `SSL_CTX_set_default_verify_paths` reads, as it resolves them: the
+ *     file `SSL_CERT_FILE` names, else OpenSSL's default file, present and
+ *     not empty; or a folder `SSL_CERT_DIR` names, `:` between them, else
+ *     OpenSSL's default folder, holding an entry of a hashed name.
+ *   - `HERO_TLS_STORE_NONE`: on Linux, neither.
+ * Answers the kind, or -1 with `HERO_TLS_UNSUPPORTED` on a Linux machine
+ * with no OpenSSL it can call, its words what the loader met. A connection
+ * given roots trusts those alone on every platform and reads no store. */
+#define HERO_TLS_STORE_SYSTEM 1
+#define HERO_TLS_STORE_FILES 2
+#define HERO_TLS_STORE_NONE 3
+int64_t hero_tls_store(void);
+
+/* The words of the store, as `hero_tls_store` reads it: on Linux the file
+ * and folders asked, whether each name came from its variable or is
+ * OpenSSL's default, and what each held; written into `buffer` with no zero
+ * after them, the answer their length in bytes, an answer greater than
+ * `count` saying the buffer was short, which then holds nothing. -1 where
+ * `hero_tls_store` answers -1. */
+int64_t hero_tls_store_words(void *buffer, uint64_t count);
 
 /* WHAT THE LINUX LOADER MEETS (defect 3217, 2026-12-10). The words a call
  * says where TLS is not ready, had the loader tried `ssl_first` with

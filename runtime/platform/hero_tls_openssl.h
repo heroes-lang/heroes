@@ -94,7 +94,11 @@
     X(ERR_get_error, unsigned long, (void))                                                                             \
     X(ERR_error_string_n, void, (unsigned long error, char *buffer, size_t count))                                      \
     X(ERR_clear_error, void, (void))                                                                                    \
-    X(X509_verify_cert_error_string, const char *, (long error))
+    X(X509_verify_cert_error_string, const char *, (long error))                                                        \
+    X(X509_get_default_cert_file, const char *, (void))                                                                 \
+    X(X509_get_default_cert_dir, const char *, (void))                                                                  \
+    X(X509_get_default_cert_file_env, const char *, (void))                                                             \
+    X(X509_get_default_cert_dir_env, const char *, (void))
 
 /* The functions this engine calls, one slot each, found once. */
 #define HERO_TLS_OPENSSL_SLOT(function, returns, parameters) returns(*function) parameters;

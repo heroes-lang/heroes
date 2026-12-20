@@ -100,14 +100,19 @@
  * call (THE FRAMEWORKS, OPENED AT THE FIRST CALL, below). */
 #else
 #include <arpa/inet.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <sys/stat.h>
 #endif
 
 /* -- THE LAST FAILURE, PER THREAD ------------------------------------------ */
 
 /* The words kept of a failure, with their zero byte. */
 #define HERO_TLS_WORDS_MOST 640
+/* The words of the store, with their zero byte: two paths of a system's
+ * longest and the sentence around them (feature 3228). */
+#define HERO_TLS_STORE_WORDS_MOST 9216
 
 static _Thread_local int64_t hero_tls_kind;
 static _Thread_local int64_t hero_tls_os;
@@ -1301,6 +1306,20 @@ static size_t hero_tls_step_length(const unsigned char *at) {
 /* The `count` bytes of `steps` checked against their form and bounds and
  * copied into `*out`, NULL where there are none; false said
  * `HERO_TLS_INVALID` or `HERO_TLS_LIMIT`. */
+/* Whether `length` bytes are a status's beginning a head step takes: 1 to
+ * 3 digits (feature 3228). */
+static bool hero_tls_status_given(const unsigned char *bytes, size_t length) {
+    if (length == 0 || length > 3) {
+        return false;
+    }
+    for (size_t i = 0; i < length; i += 1) {
+        if (bytes[i] < '0' || bytes[i] > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool hero_tls_script_of(const void *steps, uint64_t count, hero_tls_script **out) {
     const unsigned char *bytes = steps;
     size_t at = 0;
@@ -1328,7 +1347,7 @@ static bool hero_tls_script_of(const void *steps, uint64_t count, hero_tls_scrip
             hero_tls_said(HERO_TLS_INVALID, 0, "there are more than 64 steps");
             return false;
         }
-        if (kind != HERO_TLS_STEP_SEND && kind != HERO_TLS_STEP_EXPECT && kind != HERO_TLS_STEP_EXPECT_LINE) {
+        if (kind != HERO_TLS_STEP_SEND && kind != HERO_TLS_STEP_EXPECT && kind != HERO_TLS_STEP_EXPECT_LINE && kind != HERO_TLS_STEP_EXPECT_HEAD) {
             (void)snprintf(words, sizeof words, "step %zu is of no kind the layer knows (%d)", number, kind);
             hero_tls_said(HERO_TLS_INVALID, 0, words);
             return false;
@@ -1340,6 +1359,11 @@ static bool hero_tls_script_of(const void *steps, uint64_t count, hero_tls_scrip
         }
         if (length > count - at - 5) {
             (void)snprintf(words, sizeof words, "step %zu runs past the end of the steps", number);
+            hero_tls_said(HERO_TLS_INVALID, 0, words);
+            return false;
+        }
+        if (kind == HERO_TLS_STEP_EXPECT_HEAD && !hero_tls_status_given(bytes + at + 5, length)) {
+            (void)snprintf(words, sizeof words, "step %zu expects an HTTP status beginning with other bytes than 1 to 3 digits", number);
             hero_tls_said(HERO_TLS_INVALID, 0, words);
             return false;
         }
@@ -1421,6 +1445,8 @@ typedef struct hero_tls_exchange {
     size_t matched;
     /* Every byte this step has read, every line of it. */
     size_t step_read;
+    /* Of a head, the lines ended so far, its status line the first. */
+    size_t lines;
     unsigned char heard[HERO_TLS_HEARD_MOST];
     size_t heard_count;
     bool heard_more;
@@ -1432,6 +1458,7 @@ typedef struct hero_tls_exchange {
 static void hero_tls_exchange_load(hero_tls_exchange *e) {
     e->matched = 0;
     e->step_read = 0;
+    e->lines = 0;
     e->heard_count = 0;
     e->heard_more = false;
     if (e->script == NULL || e->next >= e->script->count) {
@@ -1511,7 +1538,32 @@ static int hero_tls_exchange_byte(hero_tls_exchange *e, unsigned char b) {
         return e->state;
     }
     e->matched += 1;
-    if (b == '\n') {
+    if (e->kind == HERO_TLS_STEP_EXPECT_HEAD && b == '\n') {
+        /* An HTTP/1 answer's head (feature 3228, a proxy's answer to
+         * `CONNECT`): its status line, `HTTP/1.0 ` or `HTTP/1.1 ` and a
+         * status beginning with the step's bytes, then lines read past up to
+         * the empty one, which ends it. */
+        if (e->lines == 0) {
+            bool version = e->heard_count >= 9 && (memcmp(e->heard, "HTTP/1.0 ", 9) == 0 || memcmp(e->heard, "HTTP/1.1 ", 9) == 0);
+
+            if (!version || e->heard_count < 9 + e->length || memcmp(e->heard + 9, e->bytes, e->length) != 0) {
+                hero_tls_shown(e->bytes, e->length, false, expected);
+                hero_tls_shown(e->heard, e->heard_count, e->heard_more, heard);
+                (void)snprintf(words, sizeof words, "step %zu: expected an HTTP/1 answer whose status begins with %s, heard %s", e->number, expected, heard);
+                hero_tls_exchange_fail(e, HERO_TLS_PREAMBLE, words);
+                return e->state;
+            }
+        } else if (e->matched == 1 || (e->matched == 2 && e->heard[0] == '\r')) {
+            hero_tls_exchange_load(e);
+            return e->state;
+        }
+        e->lines += 1;
+        e->matched = 0;
+        e->heard_count = 0;
+        e->heard_more = false;
+        return e->state;
+    }
+    if (e->kind == HERO_TLS_STEP_EXPECT_LINE && b == '\n') {
         if (e->heard_count < e->length || memcmp(e->heard, e->bytes, e->length) != 0) {
             hero_tls_shown(e->bytes, e->length, false, expected);
             hero_tls_shown(e->heard, e->heard_count, e->heard_more, heard);
@@ -1717,6 +1769,25 @@ int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, con
     (void)count;
     hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member loads no library on Windows, whose TLS is SChannel, the system's own");
     return -1;
+}
+
+/* The store is the system's own on every Windows: the certificate stores
+ * CryptoAPI's chain engine reads, which the system keeps (feature 3228). */
+#define HERO_TLS_STORE_SYSTEM_WORDS "the system's certificate stores, which CryptoAPI's chain engine reads and Windows keeps"
+
+int64_t hero_tls_store(void) {
+    hero_tls_fine();
+    return HERO_TLS_STORE_SYSTEM;
+}
+
+int64_t hero_tls_store_words(void *buffer, uint64_t count) {
+    size_t length = strlen(HERO_TLS_STORE_SYSTEM_WORDS);
+
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, HERO_TLS_STORE_SYSTEM_WORDS, length);
+    }
+    return (int64_t)length;
 }
 
 /* Windows' words for `code`, after `what`, as UTF-8. */
@@ -3051,6 +3122,124 @@ int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, con
     return (int64_t)length;
 }
 
+/* THE STORE, ASKED AS OPENSSL READS IT (feature 3228; panel 270's R1,
+ * condition 5, the ffi-pragmatist's F3). `SSL_CTX_set_default_verify_paths`
+ * trusts the file its environment variable names, `SSL_CERT_FILE`, else
+ * OpenSSL's own default file, and the folders `SSL_CERT_DIR` names, `:`
+ * between them, else OpenSSL's own default folder, whose entries it reads by
+ * their hashed names, eight hexadecimal digits, a dot and a number. The
+ * names of the variables and the defaults are asked of the library itself,
+ * never written here, since every build of OpenSSL places them where its
+ * distribution chose. A store is there where the file is present and holds
+ * a byte, or where a folder holds one entry of that shape. */
+static bool hero_tls_hashed_name(const char *name) {
+    size_t at = 0;
+
+    while (at < 8) {
+        char c = name[at];
+
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+            return false;
+        }
+        at += 1;
+    }
+    if (name[at] != '.' || name[at + 1] == '\0') {
+        return false;
+    }
+    for (at += 1; name[at] != '\0'; at += 1) {
+        if (name[at] < '0' || name[at] > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* How many entries of a hashed name `folder` holds, `length` bytes of a
+ * path; 0 where it is no folder or cannot be read. */
+static size_t hero_tls_folder_entries(const char *folder, size_t length) {
+    char path[4096];
+    DIR *dir;
+    struct dirent *entry;
+    size_t entries = 0;
+
+    if (length == 0 || length >= sizeof path) {
+        return 0;
+    }
+    memcpy(path, folder, length);
+    path[length] = '\0';
+    dir = opendir(path);
+    if (dir == NULL) {
+        return 0;
+    }
+    while ((entry = readdir(dir)) != NULL) {
+        if (hero_tls_hashed_name(entry->d_name)) {
+            entries += 1;
+        }
+    }
+    (void)closedir(dir);
+    return entries;
+}
+
+/* The store's kind, and its words into `words` (`most` bytes with the
+ * zero): which file and folders were asked, and from where their names
+ * came. The library must be loaded. */
+static int64_t hero_tls_store_probe(char *words, size_t most) {
+    const char *file_env = hero_tls_ssl.X509_get_default_cert_file_env();
+    const char *dir_env = hero_tls_ssl.X509_get_default_cert_dir_env();
+    const char *file_set = file_env != NULL ? getenv(file_env) : NULL;
+    const char *dir_set = dir_env != NULL ? getenv(dir_env) : NULL;
+    const char *file = file_set != NULL ? file_set : hero_tls_ssl.X509_get_default_cert_file();
+    const char *dirs = dir_set != NULL ? dir_set : hero_tls_ssl.X509_get_default_cert_dir();
+    struct stat seen;
+    bool file_there = file != NULL && file[0] != '\0' && stat(file, &seen) == 0 && S_ISREG(seen.st_mode) && seen.st_size > 0;
+    size_t entries = 0;
+    const char *from = dirs != NULL ? dirs : "";
+
+    while (*from != '\0') {
+        const char *end = strchr(from, ':');
+        size_t length = end != NULL ? (size_t)(end - from) : strlen(from);
+
+        entries += hero_tls_folder_entries(from, length);
+        from += length;
+        if (*from == ':') {
+            from += 1;
+        }
+    }
+    (void)snprintf(words, most, "OpenSSL's file of authorities %s (%s %s) is %s, and its folder %s (%s %s) holds %zu %s of a hashed name",
+                   file != NULL ? file : "(none)", file_env != NULL ? file_env : "its variable", file_set != NULL ? "set" : "unset, OpenSSL's default",
+                   file_there ? "present" : "absent or empty", dirs != NULL ? dirs : "(none)", dir_env != NULL ? dir_env : "its variable",
+                   dir_set != NULL ? "set" : "unset, OpenSSL's default", entries, entries == 1 ? "entry" : "entries");
+    return file_there || entries > 0 ? HERO_TLS_STORE_FILES : HERO_TLS_STORE_NONE;
+}
+
+int64_t hero_tls_store(void) {
+    char words[HERO_TLS_STORE_WORDS_MOST];
+
+    if (!hero_tls_arm_ready()) {
+        hero_tls_arm_unready_said();
+        return -1;
+    }
+    hero_tls_fine();
+    return hero_tls_store_probe(words, sizeof words);
+}
+
+int64_t hero_tls_store_words(void *buffer, uint64_t count) {
+    char words[HERO_TLS_STORE_WORDS_MOST];
+    size_t length;
+
+    if (!hero_tls_arm_ready()) {
+        hero_tls_arm_unready_said();
+        return -1;
+    }
+    (void)hero_tls_store_probe(words, sizeof words);
+    length = strlen(words);
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, words, length);
+    }
+    return (int64_t)length;
+}
+
 /* OpenSSL's newest reason for the failure on this thread, as words, the
  * queue emptied. */
 static void hero_tls_ssl_said(int64_t kind, const char *what) {
@@ -3076,6 +3265,9 @@ struct hero_tls_config {
     void *ctx;
     bool server;
     int64_t checks;
+    /* A client trusting the system's store, given no roots: the one whose
+     * untrusted authority may be the store's absence (feature 3228). */
+    bool system_store;
     /* A server's ALPN list, as the protocol carries it. */
     unsigned char alpn[HERO_TLS_PROTOCOLS_MOST + 2];
     size_t alpn_count;
@@ -3155,6 +3347,7 @@ static hero_tls_config *hero_tls_config_client(const hero_tls_certs *roots, cons
     if (checks == HERO_TLS_CHECK_ALL) {
         hero_tls_ssl.SSL_CTX_set_verify(c->ctx, HERO_SSL_VERIFY_PEER, NULL);
         if (roots->count == 0) {
+            c->system_store = true;
             if (hero_tls_ssl.SSL_CTX_set_default_verify_paths(c->ctx) != 1) {
                 hero_tls_ssl_said(HERO_TLS_OTHER, "OpenSSL could not read the system's authorities");
                 hero_tls_config_drop(c);
@@ -3355,9 +3548,23 @@ static int hero_tls_engine_handshake(hero_tls_engine *e) {
         if (result != HERO_X509_V_OK) {
             char words[HERO_TLS_WORDS_MOST];
 
+            int64_t kind = hero_tls_verify_kind(result);
+
             (void)snprintf(words, sizeof words, "the peer's certificate was refused: %s", hero_tls_ssl.X509_verify_cert_error_string(result));
             hero_tls_ssl.ERR_clear_error();
-            hero_tls_said(hero_tls_verify_kind(result), (int64_t)result, words);
+            if (kind == HERO_TLS_CERT_UNTRUSTED && e->config->system_store) {
+                char store[HERO_TLS_STORE_WORDS_MOST];
+
+                if (hero_tls_store_probe(store, sizeof store) == HERO_TLS_STORE_NONE) {
+                    /* No authority could be trusted, since this machine holds
+                     * none: the cause is the store's absence, told apart from
+                     * a store that lacks the peer's authority (F3). */
+                    (void)snprintf(words, sizeof words, "this machine has no store of authorities, so none could be trusted: %s; the peer's certificate was refused: %s", store,
+                                   hero_tls_ssl.X509_verify_cert_error_string(result));
+                    kind = HERO_TLS_NO_STORE;
+                }
+            }
+            hero_tls_said(kind, (int64_t)result, words);
             return HERO_TLS_STEP_FAILED;
         }
     }
@@ -4095,7 +4302,7 @@ static int64_t hero_tls_left(int64_t ms, int64_t start) {
 
 /* A client's connection by name, the steps of `script` (NULL for none) run
  * on it before TLS: `hero_tls_connect` and `hero_tls_connect_after`. */
-static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
+static hero_stream *hero_tls_connect_with(const char *dial, const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     int64_t start = hero_time_monotonic_ns();
     hero_tls_config *c;
     hero_tls_engine *e;
@@ -4103,7 +4310,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
     hero_stream *inner;
     int64_t left;
 
-    if (!hero_tls_host_given(host) || !hero_tls_port_given(port, false)) {
+    if (!hero_tls_host_given(dial) || !hero_tls_host_given(host) || !hero_tls_port_given(port, false)) {
         return NULL;
     }
     if (!hero_tls_time_given(ms)) {
@@ -4118,7 +4325,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
     if (e == NULL) {
         return NULL;
     }
-    socket = hero_net_connect_within(host, port, ms);
+    socket = hero_net_connect_within(dial, port, ms);
     if (socket == NULL) {
         int64_t kind = hero_tls_from_net(hero_net_last_error());
         int64_t os = hero_net_last_os_error();
@@ -4158,7 +4365,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
 }
 
 hero_stream *hero_tls_connect(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {
-    return hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, NULL);
+    return hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, NULL);
 }
 
 hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
@@ -4168,7 +4375,19 @@ hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, 
     if (!hero_tls_script_of(steps, steps_count, &script)) {
         return NULL;
     }
-    stream = hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, script);
+    stream = hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, script);
+    hero_tls_script_drop(script);
+    return stream;
+}
+
+hero_stream *hero_tls_connect_via(const char *via, int64_t via_port, const char *host, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
+    hero_tls_script *script;
+    hero_stream *stream;
+
+    if (!hero_tls_script_of(steps, steps_count, &script)) {
+        return NULL;
+    }
+    stream = hero_tls_connect_with(via, host, via_port, ms, roots, roots_count, protocols, checks, script);
     hero_tls_script_drop(script);
     return stream;
 }
@@ -5253,7 +5472,7 @@ static size_t hero_tls_apple_framer_input(nw_framer_t framer, hero_tls_exchange 
                 ended = is_complete;
                 return 0;
             }
-            while (used < length && e->state == HERO_TLS_EXCHANGE_MORE && (e->kind == HERO_TLS_STEP_EXPECT || e->kind == HERO_TLS_STEP_EXPECT_LINE)) {
+            while (used < length && e->state == HERO_TLS_EXCHANGE_MORE && (e->kind == HERO_TLS_STEP_EXPECT || e->kind == HERO_TLS_STEP_EXPECT_LINE || e->kind == HERO_TLS_STEP_EXPECT_HEAD)) {
                 (void)hero_tls_exchange_byte(e, buffer[used]);
                 used += 1;
             }
@@ -5490,10 +5709,12 @@ static int64_t hero_tls_until(int64_t ms) {
  * made because the one before it failed EINVAL (`hero_tls_connect_with`). */
 #define HERO_TLS_SELF_TRIES 3
 
-/* A client's session for `host` at `port`, checked by the caller, its
- * connection made and started, the steps of `script` (NULL for none) run by
+/* A client's session for `host`, dialled at `dial` and `port` (the same
+ * name but through a proxy's tunnel, feature 3228, where `dial` is the
+ * proxy's and `host` the name SNI sends and the trust checks), checked by
+ * the caller, its connection made and started, the steps of `script` (NULL for none) run by
  * a framer below TLS; NULL said where none could be made. */
-static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
+static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, int64_t port, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     nw_protocol_options_t below = NULL;
     hero_tls_apple *a;
     char port_text[8];
@@ -5531,7 +5752,7 @@ static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const
         }
     }
     (void)snprintf(port_text, sizeof port_text, "%d", (int)port);
-    endpoint = hero_tls_fw.nw_endpoint_create_host(host, port_text);
+    endpoint = hero_tls_fw.nw_endpoint_create_host(dial, port_text);
     if (script != NULL) {
         hero_tls_script_keep(script);
         a->script = script;
@@ -5587,10 +5808,10 @@ static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const
  * TLS connect to a listener's port just closed was `failed`, "the system
  * failed (Invalid argument)", in 3 rounds of 80,000, eight programs at once
  * on a Mac, and one steered onto its own port in 495 of 500 (defect 2623). */
-static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
+static hero_stream *hero_tls_connect_with(const char *dial, const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     int64_t until;
 
-    if (!hero_tls_host_given(host) || !hero_tls_port_given(port, false) || !hero_tls_bytes_given(roots, roots_count, "the roots") || !hero_tls_protocols_given(protocols) || !hero_tls_checks_given(checks)) {
+    if (!hero_tls_host_given(dial) || !hero_tls_host_given(host) || !hero_tls_port_given(port, false) || !hero_tls_bytes_given(roots, roots_count, "the roots") || !hero_tls_protocols_given(protocols) || !hero_tls_checks_given(checks)) {
         return NULL;
     }
     if (!hero_tls_time_given(ms) || !hero_tls_ready_or_said()) {
@@ -5598,7 +5819,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
     }
     until = hero_tls_until(ms);
     for (int tries = 1;; tries += 1) {
-        hero_tls_apple *a = hero_tls_apple_dial(host, port, roots, roots_count, protocols, checks, script);
+        hero_tls_apple *a = hero_tls_apple_dial(dial, host, port, roots, roots_count, protocols, checks, script);
         int settled;
         bool invalid;
 
@@ -5618,7 +5839,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
 }
 
 hero_stream *hero_tls_connect(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {
-    return hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, NULL);
+    return hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, NULL);
 }
 
 hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
@@ -5628,7 +5849,19 @@ hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, 
     if (!hero_tls_script_of(steps, steps_count, &script)) {
         return NULL;
     }
-    stream = hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, script);
+    stream = hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, script);
+    hero_tls_script_drop(script);
+    return stream;
+}
+
+hero_stream *hero_tls_connect_via(const char *via, int64_t via_port, const char *host, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
+    hero_tls_script *script;
+    hero_stream *stream;
+
+    if (!hero_tls_script_of(steps, steps_count, &script)) {
+        return NULL;
+    }
+    stream = hero_tls_connect_with(via, host, via_port, ms, roots, roots_count, protocols, checks, script);
     hero_tls_script_drop(script);
     return stream;
 }
@@ -6050,6 +6283,26 @@ int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, con
     (void)count;
     hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member tries no pair of OpenSSL's files on macOS, whose TLS is Network.framework, the system's own, opened at the first call");
     return -1;
+}
+
+/* The store is the system's own on every macOS: the keychains the Security
+ * framework's trust evaluation reads, which the system keeps (feature
+ * 3228). Nothing is opened to say so. */
+#define HERO_TLS_STORE_SYSTEM_WORDS "the system's keychains, which the Security framework's trust evaluation reads and macOS keeps"
+
+int64_t hero_tls_store(void) {
+    hero_tls_fine();
+    return HERO_TLS_STORE_SYSTEM;
+}
+
+int64_t hero_tls_store_words(void *buffer, uint64_t count) {
+    size_t length = strlen(HERO_TLS_STORE_SYSTEM_WORDS);
+
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, HERO_TLS_STORE_SYSTEM_WORDS, length);
+    }
+    return (int64_t)length;
 }
 
 hero_stream *hero_tls_client(hero_stream *inner, const char *host, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {

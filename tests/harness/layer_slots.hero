@@ -33,6 +33,10 @@
 # copies) and in the Linux images' (3.5.10 on arm64, 3.5.9 on x86-64),
 # refusing on this Mac's two a `const`, a width, a sign, a callback's
 # parameter and two numbers planted wrong, and a function OpenSSL deprecated.
+# The same evening, 49 slots (feature 3228): OpenSSL's default file and
+# folder of authorities and the names of their two variables, which the
+# store's probe asks, compiled silent against 3.5.10's and 4.1.1's headers
+# on this Mac and 3.5.10's in the Linux arm64 image.
 #
 # **THE KEYRING'S HEADERS ARE PLACED BY `pkg-config`**: libsecret's and
 # GLib's stand in folders of their own, which `pkg-config --cflags
