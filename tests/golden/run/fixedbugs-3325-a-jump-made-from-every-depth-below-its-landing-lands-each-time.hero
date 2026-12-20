@@ -1,0 +1,31 @@
+# Fixed 2026-12-20, defect 3325: a C function that `siglongjmp`s back to the
+# `sigsetjmp` of the function that called it, from below a pad 16 bytes longer
+# at each jump, from none to 16 KiB, 1,025 jumps; then the same from C a
+# callback called, through its door. Correct C, by spec section 13: every jump
+# lands in a function still running, and the program never allocates there.
+# Symptom: the raw-installed watchdog's case died under MemorySanitizer at -O0
+# on the CI's Linux x86-64 leg, "a null pointer was used, at offset 0x1",
+# before its first line; this case, before the repair, died before its first
+# line under MemorySanitizer at -O0, a memory fault in the function the move
+# calls, 3 runs of 3 in the amd64 container and 3 of 3 in Linux arm64.
+# Cause: a jump made far enough below its landing is made from just below it,
+# the stack pointer moved there first, and the move copied its record from the
+# frame it left; what it called to copy stood below the new stack pointer, and
+# under MemorySanitizer the copy's own frames, about 2 KiB and more, reached a
+# record left a few thousand bytes below, writing over it before the copy read
+# it, and the C library's jump was called through what those frames had left
+# there: a 1, where the amd64 container gave the CI's words back with the leap
+# moved 3,328 bytes below its landing.
+# Fix: the record is written above the new stack pointer, between it and the
+# landing, where nothing the move calls reaches it.
+# MUST RUN, the counts printed.
+extern "fixedbugs-3325-a-jump-made-from-every-depth-below-its-landing-lands-each-time.h"
+    function dl_run(most: i64, step: i64) -> i64
+    function dl_through(cb: (function(i64) -> i64), most: i64) -> i64
+
+function jumped(most: i64) -> i64
+    return dl_run(most: most, step: 16)
+
+function main()
+    print("jumps from every depth below their landing, from C: ", dl_run(most: 16384, step: 16))
+    print("the same from C a callback called: ", dl_through(cb: jumped, most: 16384))
