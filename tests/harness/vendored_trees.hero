@@ -1,0 +1,383 @@
+# A VENDORED TREE'S FILES ARE UPSTREAM'S, and its provenance file says which
+# (2026-12-22). Panel 274's R12 carried Cisco's hash-sigs into
+# `rebel/generators/package_index/signer/hash-sigs/` for the index's signer,
+# 48 files as upstream holds them at `d711fa7` but one, beside the folder's
+# own `VENDORED.md`, and the `records` suite read them as this project's:
+# `records/c` reported its 25 `.c` and 22 `.h` files as strays, and
+# `records/citations` read upstream's `seed/I/q` on 2026-12-22 as a path of
+# this tree that does not exist (`lm_ots.h`, line 37).
+#
+# Neither file may be edited to quiet a check: its bytes are upstream's, and
+# that is what a reader holds them to. Listing the folder among the
+# directories that own C, or among `RECORD`'s trees, is the directory wider
+# than the fact the gallery's header and `tests/runtime/` were refused for (the
+# comment above `c_files` in `suite_records.hero`); listing its 48 paths in
+# `RECORD`, as Monocypher's five stand there, is a second copy of what the
+# folder's own provenance file says, kept where an update of the copy does not
+# look. So the claim is read where the tree makes it: a `VENDORED.md` holding a
+# section `## The files`, one indented line a file, `<blob> <name>`, the blob
+# being the one git names the file's bytes by (`git hash-object`), which is
+# what `git ls-tree` prints at upstream's commit, so a reader holds the list to
+# upstream's tree with one command.
+#
+# A file so listed, standing in the tree with exactly those bytes, is
+# upstream's, and `run_all` leaves it to no check that reads this project's
+# words, as it leaves a closed issue. Everything beside it is read as before:
+#
+# - a `.c` or `.h` the list does not name, a stray `probe.c` dropped into the
+#   folder, is reported by `records/c` as anywhere else;
+# - a vendored tree with no provenance file, or one whose `VENDORED.md` holds
+#   no such section, claims nothing, and its C is reported the same way;
+# - a listed file whose bytes are no longer its blob, edited here, is read as
+#   this project's again, and `records/vendored` tells it;
+# - a listed name the tree does not hold, a line of another shape, a name that
+#   leaves the folder or names the provenance file, and a name listed twice
+#   are refused by `records/vendored`.
+#
+# The provenance file itself is this project's, and every check reads it.
+#
+# **No floor**: a list read as nothing leaves its files to `records/c` and the
+# citations, which report them, so a reading that stopped reaching the lists is
+# a failure already, the loud direction.
+
+use report
+use shell
+use strings
+
+constant LABEL: str
+    "records/vendored"
+
+# The provenance file's name, the one `site/.claude/skills/` and the signer's
+# copy of hash-sigs give theirs.
+constant PROVENANCE: str
+    "VENDORED.md"
+
+# The heading of the section that lists the files, a line of its own.
+constant HEADING: str
+    "## The files"
+
+# How many paths one `git hash-object` is handed, so a long list never meets a
+# platform's limit on the length of a command line.
+constant BATCH: i64
+    100
+
+# One file a provenance file lists.
+record Listed
+    # Its path from the root.
+    path: str
+    # The blob git names its bytes by, as the list writes it.
+    blob: str
+
+# What one provenance file's list says.
+record Manifest
+    files: [Listed]
+    refused: [str]
+
+# The listed files the walk leaves to no check, and every refusal.
+record Carried
+    files: [str]
+    refused: [str]
+
+# One pass over the tree: every provenance file read, the blobs of the files
+# they list asked of git once, a pass or one failure naming every refusal. It
+# answers the paths the walk leaves to no check.
+#
+# - `scratch`: where the harness keeps a child's streams
+# - `present`: the paths the tree holds
+function check(@r: report.Report, scratch: str, present: [str]) -> [str]
+    held: {str: bool} @= {}
+    listed: [Listed] @= []
+    refused: [str] @= []
+
+    for path in present
+        held[path] @ true
+
+    for path in present
+        if strings.base_name(path) != PROVENANCE
+            continue
+        text = read_file(path)
+
+        if text.is_err()
+            refused @ refused.push("  " + path + " cannot be read")
+            continue
+        manifest = listed_in(provenance: path, text: text.must())
+
+        for one in manifest.files
+            listed @ listed.push(one)
+
+        for line in manifest.refused
+            refused @ refused.push(line)
+
+    asked: [str] @= []
+
+    for one in listed
+        if !held[one.path].is_err()
+            asked @ asked.push(one.path)
+
+    none: [str] = []
+    blobs: {str: str} @= {}
+
+    match blobs_of(scratch: scratch, paths: asked)
+        .ok got => blobs @ got
+        .err e =>
+            report.keep_failure(@r, label: LABEL, detail: "  " + e.msg + ", so no listed file was left out of the walk")
+            return none
+
+    got = carried(listed: listed, blobs: blobs, present: held)
+
+    for line in got.refused
+        refused @ refused.push(line)
+
+    if refused.len() == 0
+        report.keep_pass(@r)
+    else
+        report.keep_failure(
+            @r,
+            label: LABEL,
+            detail: refused.join("\n") + "\n  A vendored tree's `" + PROVENANCE + "` lists each file it carries as `<blob> <name>` under `" + HEADING + "`, the blob `git hash-object` names (tests/harness/vendored_trees.hero)."
+        )
+
+    return got.files
+
+# The list of the provenance file at `provenance`: each indented line of its
+# `## The files` section, up to the next heading, `<blob> <name>`, the name
+# joined to the file's folder. A file with no such section lists nothing and
+# refuses nothing, since it claims nothing.
+#
+# - `provenance`: the file's path from the root
+# - `text`: its text
+function listed_in(provenance: str, text: str) -> Manifest
+    folder = provenance.slice(from: 0, to: provenance.len() - PROVENANCE.len())
+    files: [Listed] @= []
+    refused: [str] @= []
+    seen: {str: bool} @= {}
+    inside: bool @= false
+    found: bool @= false
+    number: i64 @= 0
+
+    for line in strings.lines(text)
+        number @ number + 1
+
+        if line == HEADING
+            inside @ true
+            found @ true
+            continue
+
+        if inside && strings.has_prefix(s: line, prefix: "#")
+            inside @ false
+
+        if !inside || !strings.has_prefix(s: line, prefix: "    ")
+            continue
+        at = provenance + ":" + number.to_str()
+        words = strings.words(line)
+
+        if words.len() != 2 || !is_blob(words[0])
+            refused @ refused.push("  " + at + ": `" + strings.trimmed(line) + "` is not `<blob> <name>`")
+        else if !is_name(words[1])
+            refused @ refused.push(
+                "  " + at + ": `" + words[1] + "` is no file of the folder: a name leaves it by no part and is never the provenance file"
+            )
+        else if !seen[words[1]].is_err()
+            refused @ refused.push("  " + at + ": `" + words[1] + "` is listed twice")
+        else
+            seen[words[1]] @ true
+            files @ files.push(Listed(path: folder + words[1], blob: words[0]))
+
+    if found && files.len() == 0 && refused.len() == 0
+        refused @ refused.push("  " + provenance + "'s `" + HEADING + "` lists nothing")
+    return Manifest(files: files, refused: refused)
+
+# Which listed files the walk leaves to no check: each one the tree holds whose
+# bytes are the blob its list names. Every other one is refused and stays read.
+#
+# - `listed`: the files every provenance file lists
+# - `blobs`: the blob git names the bytes of each listed file the tree holds by
+# - `present`: the paths the tree holds
+function carried(listed: [Listed], blobs: {str: str}, present: {str: bool}) -> Carried
+    files: [str] @= []
+    refused: [str] @= []
+
+    for one in listed
+        got = blobs[one.path]
+
+        if present[one.path].is_err()
+            refused @ refused.push(
+                "  " + one.path + " is listed by its folder's " + PROVENANCE + ", and the tree does not hold it"
+            )
+        else if got.is_err()
+            refused @ refused.push("  " + one.path + ": git named no blob for its bytes")
+        else if got.must() != one.blob
+            refused @ refused.push(
+                "  " + one.path + " holds the blob " + got.must() + " and its folder's " + PROVENANCE + " lists " + one.blob + ": a file edited here is this project's, and is read as one until the list names the bytes it holds and says why"
+            )
+        else
+            files @ files.push(one.path)
+
+    return Carried(files: files, refused: refused)
+
+# The blob git names the bytes of each of `paths` by, asked `BATCH` paths at a
+# time; an error where git cannot answer.
+#
+# - `scratch`: where the harness keeps a child's streams
+# - `paths`: the files, from the root
+function blobs_of(scratch: str, paths: [str]) -> {str: str}?
+    out: {str: str} @= {}
+    at: i64 @= 0
+
+    while at < paths.len()
+        batch: [str] @= []
+
+        while at < paths.len() && batch.len() < BATCH
+            batch @ batch.push(paths[at])
+            at @ at + 1
+
+        words: [str] @= ["git", "hash-object", "--"]
+
+        for path in batch
+            words @ words.push(path)
+
+        ran = shell.attempted(scratch: scratch, program: "git", words: words)?
+
+        if !ran.started || ran.code != 0
+            return fail(
+                code: "git",
+                msg: "`git hash-object` could not name the blobs of " + batch.len().to_str() + " listed files, from " + batch[0]
+            )
+        answers: [str] @= []
+
+        for line in strings.lines(ran.out)
+            if strings.trimmed(line) != ""
+                answers @ answers.push(strings.trimmed(line))
+
+        if answers.len() != batch.len()
+            return fail(
+                code: "git",
+                msg: "`git hash-object` named " + answers.len().to_str() + " blobs for " + batch.len().to_str() + " listed files, from " + batch[0]
+            )
+        k: i64 @= 0
+
+        while k < batch.len()
+            out[batch[k]] @ answers[k]
+            k @ k + 1
+
+    return ok(out)
+
+# Whether `word` is a blob as git prints one: 40 lowercase hexadecimal digits,
+# or 64 in a repository of SHA-256 objects.
+function is_blob(word: str) -> bool
+    if word.len() != 40 && word.len() != 64
+        return false
+    at: i64 @= 0
+
+    while at < word.len()
+        if !is_hex(word[at])
+            return false
+        at @ at + 1
+
+    return true
+
+function is_hex(b: u8) -> bool
+    return b >= '0' && b <= '9' || b >= 'a' && b <= 'f'
+
+# Whether `name` is a file of the provenance file's folder: parts joined by
+# `/`, none of them empty, `.` or `..`, and not the provenance file itself.
+function is_name(name: str) -> bool
+    if name == PROVENANCE || strings.contains(s: name, substr: "\\")
+        return false
+
+    for part in strings.split_on(text: name, byte: 47)
+        if part == "" || part == "." || part == ".."
+            return false
+
+    return true
+
+## Tests
+
+constant BLOB_C: str
+    "acd2d363eb38a18c7c22e91f0fa0fb5f5474bd63"
+
+constant BLOB_H: str
+    "bf4b13281150eff520cb87b2948c4fd60f7cd7c2"
+
+test "the list is the indented lines of its own section, each a blob and a name joined to the folder"
+    rows = [
+        "# up, vendored"
+        ""
+        "    -#define USE_OPENSSL 1"
+        ""
+        "## The files"
+        ""
+        "Each line is a file and its blob."
+        ""
+        "    " + BLOB_C + " a.c"
+        "    " + BLOB_H + " inner/a.h"
+        ""
+        "## Why vendored"
+        ""
+        "    " + BLOB_C + " after.c"
+    ]
+    got = listed_in(provenance: "lib/up/VENDORED.md", text: rows.join("\n"))
+    assert got.refused.len() == 0
+    assert got.files.len() == 2
+    assert got.files[0].path == "lib/up/a.c" && got.files[0].blob == BLOB_C
+    assert got.files[1].path == "lib/up/inner/a.h" && got.files[1].blob == BLOB_H
+
+    # A provenance file at the root lists paths from the root.
+    assert listed_in(provenance: "VENDORED.md", text: "## The files\n\n    " + BLOB_C + " a.c\n").files[0].path == "a.c"
+
+test "a provenance file with no list claims nothing, and a list of nothing is refused"
+    none = listed_in(
+        provenance: "lib/up/VENDORED.md",
+        text: "# up\n\n    " + BLOB_C + " a.c\n\n## The file\n\n    " + BLOB_C + " b.c\n"
+    )
+    assert none.files.len() == 0 && none.refused.len() == 0
+    empty = listed_in(provenance: "lib/up/VENDORED.md", text: "## The files\n\nNothing yet.\n")
+    assert empty.files.len() == 0
+    assert empty.refused == ["  lib/up/VENDORED.md's `## The files` lists nothing"]
+
+test "a line of another shape, a name leaving the folder or naming the provenance file, and a name listed twice are refused"
+    rows = [
+        "## The files"
+        "    " + BLOB_C
+        "    " + BLOB_C + " a.c extra"
+        "    " + "ACD2D363EB38A18C7C22E91F0FA0FB5F5474BD63" + " upper.c"
+        "    " + BLOB_C.slice(from: 0, to: 39) + " short.c"
+        "    " + BLOB_C + " ../out.c"
+        "    " + BLOB_C + " inner/./a.c"
+        "    " + BLOB_C + " /abs.c"
+        "    " + BLOB_C + " inner/"
+        "    " + BLOB_C + " VENDORED.md"
+        "    " + BLOB_C + " a.c"
+        "    " + BLOB_H + " a.c"
+    ]
+    got = listed_in(provenance: "lib/up/VENDORED.md", text: rows.join("\n"))
+    assert got.files.len() == 1 && got.files[0].path == "lib/up/a.c"
+    assert got.refused.len() == 10
+    assert strings.contains(s: got.refused[0], substr: "lib/up/VENDORED.md:2: ")
+    assert strings.contains(s: got.refused[4], substr: "`../out.c` is no file of the folder")
+    assert strings.contains(s: got.refused[8], substr: "`VENDORED.md` is no file of the folder")
+    assert got.refused[9] == "  lib/up/VENDORED.md:12: `a.c` is listed twice"
+
+test "a listed file is left out of the walk only where the tree holds it with the bytes its blob names"
+    listed = [
+        Listed(path: "lib/up/a.c", blob: BLOB_C)
+        Listed(path: "lib/up/edited.h", blob: BLOB_H)
+        Listed(path: "lib/up/gone.c", blob: BLOB_C)
+    ]
+    present = {"lib/up/VENDORED.md": true, "lib/up/a.c": true, "lib/up/edited.h": true, "lib/up/probe.c": true}
+    got = carried(listed: listed, blobs: {"lib/up/a.c": BLOB_C, "lib/up/edited.h": BLOB_C}, present: present)
+    assert got.files == ["lib/up/a.c"]
+    assert got.refused.len() == 2
+    assert strings.contains(
+        s: got.refused[0],
+        substr: "lib/up/edited.h holds the blob " + BLOB_C + " and its folder's VENDORED.md lists " + BLOB_H
+    )
+    assert got.refused[1] == "  lib/up/gone.c is listed by its folder's VENDORED.md, and the tree does not hold it"
+
+test "a blob is 40 or 64 lowercase hexadecimal digits"
+    assert is_blob(BLOB_C)
+    assert is_blob(BLOB_C + BLOB_H.slice(from: 0, to: 24))
+    assert !is_blob(BLOB_C.slice(from: 0, to: 39))
+    assert !is_blob("ACD2D363EB38A18C7C22E91F0FA0FB5F5474BD63")
+    assert !is_blob(BLOB_C.slice(from: 0, to: 39) + "g")
+    assert !is_blob("")
