@@ -253,8 +253,9 @@ otherwise:
   (`docker run --rm`) over the lane's merge of round r-dt (9b31f6d5d, `sources
   7a38b63e073e5f11`), on 2026-12-21: the judge built by stage 2 at its default
   level, `-O2` since feature 1080, and the `runtime` suite 22 passed, 1
-  failed, its `runtime/threads` refusing `hero_stack_rescue_base`, a text this
-  Mac's run refuses too (defect 3351); the script's exit 1 after 1,010 s;
+  failed, its check of what threads share (`tests/harness/suite_runtime.hero`)
+  refusing `hero_stack_rescue_base`, a text this Mac's run refuses too (defect
+  3351); the script's exit 1 after 1,010 s;
 - on x86-64, `alpine:3.25.0` under Rosetta on this Mac: the leg's script
   exited 0 in 3,725 s (arm64 natively, 814 s), the `runtime` suite 22 passed,
   0 failed; `fixedbugs-every-name-*` held at `-O0` and `-O2` and its

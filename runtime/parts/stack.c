@@ -1109,8 +1109,9 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
  * handler on whichever thread ran out of stack. A release store once the
  * upper half is committed and an acquire load before any of it is used, so
  * a thread that reads the base reads a stack made whole, and one that reads
- * NULL tells where it stands; the `runtime` suite's `runtime/threads` reads
- * that decision in the spelling. The load is made inside the vectored
+ * NULL tells where it stands; the `runtime` suite's check of what threads
+ * share (`tests/harness/suite_runtime.hero`) reads that decision in the
+ * spelling. The load is made inside the vectored
  * handler, on what is left of a stack run out, so it must be lock-free: one
  * instruction, never a call to the atomic library's `__atomic_load`, which
  * the assertion holds every build of this member to. Measured that day with
