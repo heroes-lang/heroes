@@ -169,6 +169,17 @@ static _Atomic(hero_ctx_get_fn) hero_ctx_real_get = NULL;
 static _Atomic(hero_ctx_set_fn) hero_ctx_real_set = NULL;
 static _Atomic(hero_ctx_swap_fn) hero_ctx_real_swap = NULL;
 static _Atomic(hero_ctx_make_fn) hero_ctx_real_make = NULL;
+/* 1 once every name above was looked for; published last, with a release. */
+static _Atomic int hero_jmp_found = 0;
+
+/* What a C library may not define, found or not (task 3158): glibc's
+ * fortified jump, `__longjmp_chk`, and the four context functions, which
+ * POSIX.1-2008 removed and musl defines none of (its `nm -D` in Alpine 3.25
+ * arm64, 2026-12-21). Each is NULL where no image after the executable
+ * defines it, and a call of this runtime's definition of one then stops,
+ * saying so (`hero_jmp_lacks`); the calibration verifies contexts only where
+ * all four are found (`sigjump_decode.c`). */
+static void *hero_jmp_maybe(const char *name) { return hero_dl_next(name); }
 
 static void *hero_jmp_next(const char *name) {
     void *found = hero_dl_next(name);
@@ -181,22 +192,57 @@ static void *hero_jmp_next(const char *name) {
     return found;
 }
 
+/* A call of this runtime's `name`, whose C library's own was not found
+ * (`hero_jmp_maybe`): stopped, saying so, where a call through the missing
+ * pointer would end the program at address 0. Async-signal-safe. */
+static void hero_jmp_lacks(const void *real, const char *name) {
+    if (real != NULL) return;
+    hero_signal_say("panic: the C library's own ");
+    hero_signal_say(name);
+    hero_signal_say(" was not found, and the program called it\n");
+    _exit(134);
+}
+
+#if !defined(__GLIBC__)
+/* `parts/siglookup.c`, below: the entry of `name` in an image's dynamic
+ * symbol table, and the executable's dynamic section. */
+static const ElfW(Sym) *hero_dl_entry(const struct link_map *map, const char *name);
+extern ElfW(Dyn) _DYNAMIC[];
+#endif
+
 /* The bounds of the C library's own `setcontext` (`k` 0) and `swapcontext`
  * (1), its symbol's size, where the switch's last steps load the target
  * (defect 2916, `sigguard.c`'s `hero_signal_loading`); none where the
- * dynamic linker gives no size. */
+ * dynamic linker gives no size. glibc's `dladdr1` gives the symbol's entry;
+ * where the C library is not glibc and has none (task 3158), the entry is
+ * read from the dynamic symbol table of the image in the dynamic linker's
+ * list whose definition of the name `dladdr` gives lies at `fn`. */
 static void hero_jmp_load_bounds(int k, void *fn) {
     Dl_info info;
     const ElfW(Sym) *sym = NULL;
+#if defined(__GLIBC__)
     if (fn == NULL || dladdr1(fn, &info, (void **)&sym, RTLD_DL_SYMENT) == 0 || sym == NULL) return;
+#else
+    if (fn == NULL || dladdr(fn, &info) == 0 || info.dli_sname == NULL) return;
+    const struct r_debug *debug = NULL;
+    for (const ElfW(Dyn) *d = _DYNAMIC; d->d_tag != DT_NULL; d += 1) {
+        if (d->d_tag == DT_DEBUG) debug = (const struct r_debug *)d->d_un.d_ptr;
+    }
+    for (const struct link_map *map = debug != NULL ? debug->r_map : NULL; map != NULL && sym == NULL;
+         map = map->l_next) {
+        const ElfW(Sym) *entry = hero_dl_entry(map, info.dli_sname);
+        if (entry != NULL && (void *)(map->l_addr + entry->st_value) == fn) sym = entry;
+    }
+    if (sym == NULL) return;
+#endif
     if (sym->st_size == 0 || info.dli_saddr != fn) return;
     hero_signal_load_is(k, (uintptr_t)fn, (uintptr_t)fn + (uintptr_t)sym->st_size);
 }
 
-/* `swapcontext`'s pointer is published last, with a release, so one found
- * there means all are. */
+/* `hero_jmp_found` is published last, with a release, so one read there
+ * means every pointer above is written, found or NULL. */
 static void hero_jmp_find(void) {
-    if (atomic_load_explicit(&hero_ctx_real_swap, memory_order_acquire) != NULL) return;
+    if (atomic_load_explicit(&hero_jmp_found, memory_order_acquire) != 0) return;
     atomic_store_explicit(&hero_jmp_real_setjmp, (hero_jmp_save_fn)hero_jmp_next("setjmp"), memory_order_relaxed);
     atomic_store_explicit(&hero_jmp_real__setjmp, (hero_jmp_save_fn)hero_jmp_next("_setjmp"), memory_order_relaxed);
     atomic_store_explicit(&hero_jmp_real_sigsetjmp, (hero_jmp_sigsave_fn)hero_jmp_next("__sigsetjmp"),
@@ -205,14 +251,15 @@ static void hero_jmp_find(void) {
     atomic_store_explicit(&hero_jmp_real__longjmp, (hero_jmp_jump_fn)hero_jmp_next("_longjmp"), memory_order_relaxed);
     atomic_store_explicit(&hero_jmp_real_siglongjmp, (hero_jmp_jump_fn)hero_jmp_next("siglongjmp"),
                           memory_order_relaxed);
-    atomic_store_explicit(&hero_jmp_real_chk, (hero_jmp_jump_fn)hero_jmp_next("__longjmp_chk"), memory_order_relaxed);
-    atomic_store_explicit(&hero_ctx_real_get, (hero_ctx_get_fn)hero_jmp_next("getcontext"), memory_order_relaxed);
-    atomic_store_explicit(&hero_ctx_real_set, (hero_ctx_set_fn)hero_jmp_next("setcontext"), memory_order_relaxed);
-    atomic_store_explicit(&hero_ctx_real_make, (hero_ctx_make_fn)hero_jmp_next("makecontext"), memory_order_relaxed);
-    void *swap = hero_jmp_next("swapcontext");
+    atomic_store_explicit(&hero_jmp_real_chk, (hero_jmp_jump_fn)hero_jmp_maybe("__longjmp_chk"), memory_order_relaxed);
+    atomic_store_explicit(&hero_ctx_real_get, (hero_ctx_get_fn)hero_jmp_maybe("getcontext"), memory_order_relaxed);
+    atomic_store_explicit(&hero_ctx_real_set, (hero_ctx_set_fn)hero_jmp_maybe("setcontext"), memory_order_relaxed);
+    atomic_store_explicit(&hero_ctx_real_make, (hero_ctx_make_fn)hero_jmp_maybe("makecontext"), memory_order_relaxed);
+    void *swap = hero_jmp_maybe("swapcontext");
     hero_jmp_load_bounds(0, (void *)atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed));
     hero_jmp_load_bounds(1, swap);
-    atomic_store_explicit(&hero_ctx_real_swap, (hero_ctx_swap_fn)swap, memory_order_release);
+    atomic_store_explicit(&hero_ctx_real_swap, (hero_ctx_swap_fn)swap, memory_order_relaxed);
+    atomic_store_explicit(&hero_jmp_found, 1, memory_order_release);
 }
 
 /* 1 once the key is verified; written once, before `main`, by the

@@ -98,6 +98,21 @@
  * lookups of what it wraps (`hero_dl_next`) go to the C library's `dlsym`
  * directly.
  *
+ * WHERE THE C LIBRARY IS NOT glibc (task 3158: musl, Alpine Linux's), what
+ * glibc's `<dlfcn.h>` alone declares is not there: no `dlvsym`, no symbol
+ * versions, no `dladdr1` (musl 1.2.6's `nm -D` in Alpine 3.25 arm64, and its
+ * `<dlfcn.h>`, read 2026-12-21). The arm is chosen by the macro glibc's
+ * `<features.h>` defines, `__GLIBC__`, under which its `<dlfcn.h>` declares
+ * the three. There `dlsym` itself is read from the first image after the
+ * executable that defines it, as glibc's `dlvsym` is; this runtime defines
+ * no `dlvsym`, which such a C library neither declares nor exports; and a
+ * caller's image is named by `dladdr` and told from the executable's by the
+ * image `_DYNAMIC` lies in, since musl's list names the executable by the
+ * path it was run by (`./probe` for a program run so, 2026-12-21) where
+ * glibc's leaves it empty. Under a sanitizer the answer is armed by the
+ * executable's first constructor where no `.preinit_array` ran
+ * (`hero_dl_arm_late`, below).
+ *
  * WHAT IT DOES NOT REACH, said (defect 2522's rows): a name found by walking an
  * image's symbol table by hand; `__libc_dlsym` and `__libc_dlvsym`, which
  * glibc no longer exports (2.41's `nm -D` lists neither); glibc's internal
@@ -128,9 +143,12 @@
 #endif
 
 typedef void *(*hero_dl_sym_fn)(void *, const char *);
-typedef void *(*hero_dl_vsym_fn)(void *, const char *, const char *);
 
 static _Atomic(hero_dl_sym_fn) hero_dl_real_sym = NULL;
+
+#if defined(__GLIBC__)
+typedef void *(*hero_dl_vsym_fn)(void *, const char *, const char *);
+
 static _Atomic(hero_dl_vsym_fn) hero_dl_real_vsym = NULL;
 
 /* The version glibc gave `dlsym` at its first release on this architecture,
@@ -157,6 +175,7 @@ static _Atomic(hero_dl_vsym_fn) hero_dl_real_vsym = NULL;
 #else
 #error "the Heroes runtime names no first glibc version of dlsym for this machine (parts/siglookup.c, HERO_DL_FIRST_VERSION): add the version glibc's port gave it, as `objdump -T libc.so.6` names dlsym's oldest, once the machine runs the runtime's cases (defect 2849)"
 #endif
+#endif
 
 /* Whether two names are the same bytes; compared here, since the sanitizer
  * may answer `strcmp` before it can. */
@@ -181,48 +200,88 @@ HERO_DL_EARLY static uintptr_t hero_dl_at(const struct link_map *map, ElfW(Addr)
     return ptr < map->l_addr ? map->l_addr + ptr : ptr;
 }
 
+/* Whether the symbol `sym` at index `i` is the default definition of the
+ * function `name`: defined, a function, not a hidden version, the same name. */
+HERO_DL_EARLY static bool hero_dl_is(const ElfW(Sym) *sym, uint32_t i, const ElfW(Half) *versym, const char *strs,
+                                     const char *name) {
+    return sym->st_shndx != SHN_UNDEF && ELF64_ST_TYPE(sym->st_info) == STT_FUNC &&
+           (versym == NULL || (versym[i] & 0x8000) == 0) && hero_dl_same(strs + sym->st_name, name);
+}
+
 /* The default definition of the function `name` in the image `map`, read from
- * its dynamic symbol table by its GNU hash: its address, or NULL where the
- * image defines none. */
-HERO_DL_EARLY static void *hero_dl_defined(const struct link_map *map, const char *name) {
+ * its dynamic symbol table: its entry, or NULL where the image defines none.
+ * By its GNU hash where it has one, else by its System V hash (`DT_HASH`),
+ * which an image linked with `--hash-style=sysv` carries alone (task 3158: a
+ * library the musl arm of `sigjump.c` reads a size from may be one). */
+HERO_DL_EARLY static const ElfW(Sym) *hero_dl_entry(const struct link_map *map, const char *name) {
     const ElfW(Sym) *syms = NULL;
     const char *strs = NULL;
     const uint32_t *gnu = NULL;
+    const uint32_t *sysv = NULL;
     const ElfW(Half) *versym = NULL;
     for (const ElfW(Dyn) *d = map->l_ld; d != NULL && d->d_tag != DT_NULL; d += 1) {
         if (d->d_tag == DT_SYMTAB) syms = (const ElfW(Sym) *)hero_dl_at(map, d->d_un.d_ptr);
         if (d->d_tag == DT_STRTAB) strs = (const char *)hero_dl_at(map, d->d_un.d_ptr);
         if (d->d_tag == DT_GNU_HASH) gnu = (const uint32_t *)hero_dl_at(map, d->d_un.d_ptr);
+        if (d->d_tag == DT_HASH) sysv = (const uint32_t *)hero_dl_at(map, d->d_un.d_ptr);
         if (d->d_tag == DT_VERSYM) versym = (const ElfW(Half) *)hero_dl_at(map, d->d_un.d_ptr);
     }
-    if (syms == NULL || strs == NULL || gnu == NULL || gnu[0] == 0) return NULL;
-    uint32_t hash = 5381;
-    for (const unsigned char *c = (const unsigned char *)name; *c != '\0'; c += 1) hash = hash * 33 + *c;
-    const uint32_t *buckets = (const uint32_t *)((const ElfW(Addr) *)(gnu + 4) + gnu[2]);
-    const uint32_t *chain = buckets + gnu[0];
-    for (uint32_t i = buckets[hash % gnu[0]]; i != 0 && i >= gnu[1]; i += 1) {
-        uint32_t link = chain[i - gnu[1]];
-        const ElfW(Sym) *sym = &syms[i];
-        if ((link | 1) == (hash | 1) && sym->st_shndx != SHN_UNDEF && ELF64_ST_TYPE(sym->st_info) == STT_FUNC &&
-            (versym == NULL || (versym[i] & 0x8000) == 0) && hero_dl_same(strs + sym->st_name, name)) {
-            return (void *)(map->l_addr + sym->st_value);
+    if (syms == NULL || strs == NULL) return NULL;
+    if (gnu != NULL) {
+        if (gnu[0] == 0) return NULL;
+        uint32_t hash = 5381;
+        for (const unsigned char *c = (const unsigned char *)name; *c != '\0'; c += 1) hash = hash * 33 + *c;
+        const uint32_t *buckets = (const uint32_t *)((const ElfW(Addr) *)(gnu + 4) + gnu[2]);
+        const uint32_t *chain = buckets + gnu[0];
+        for (uint32_t i = buckets[hash % gnu[0]]; i != 0 && i >= gnu[1]; i += 1) {
+            uint32_t link = chain[i - gnu[1]];
+            if ((link | 1) == (hash | 1) && hero_dl_is(&syms[i], i, versym, strs, name)) return &syms[i];
+            if ((link & 1) != 0) break;
         }
-        if ((link & 1) != 0) break;
+        return NULL;
+    }
+    if (sysv == NULL || sysv[0] == 0) return NULL;
+    uint32_t hash = 0;
+    for (const unsigned char *c = (const unsigned char *)name; *c != '\0'; c += 1) {
+        hash = (hash << 4) + *c;
+        uint32_t high = hash & 0xf0000000u;
+        if (high != 0) hash ^= high >> 24;
+        hash &= ~high;
+    }
+    const uint32_t *chain = sysv + 2 + sysv[0];
+    for (uint32_t i = sysv[2 + hash % sysv[0]], n = 0; i != 0 && i < sysv[1] && n < sysv[1]; i = chain[i], n += 1) {
+        if (hero_dl_is(&syms[i], i, versym, strs, name)) return &syms[i];
     }
     return NULL;
 }
 
+/* The same definition's address, or NULL. */
+HERO_DL_EARLY static void *hero_dl_defined(const struct link_map *map, const char *name) {
+    const ElfW(Sym) *sym = hero_dl_entry(map, name);
+    return sym == NULL ? NULL : (void *)(map->l_addr + sym->st_value);
+}
+
+/* The first image after the executable, in the dynamic linker's list (the
+ * executable's `DT_DEBUG`), that defines the function `name`: its definition
+ * there, or NULL. Where `RTLD_NEXT` from the executable finds it. */
+HERO_DL_EARLY static void *hero_dl_after_executable(const char *name) {
+    const struct r_debug *debug = NULL;
+    for (const ElfW(Dyn) *d = _DYNAMIC; d->d_tag != DT_NULL; d += 1) {
+        if (d->d_tag == DT_DEBUG) debug = (const struct r_debug *)d->d_un.d_ptr;
+    }
+    void *found = NULL;
+    const struct link_map *map = debug != NULL && debug->r_map != NULL ? debug->r_map->l_next : NULL;
+    for (; map != NULL && found == NULL; map = map->l_next) found = hero_dl_defined(map, name);
+    return found;
+}
+
+#if defined(__GLIBC__)
 /* The C library's own `dlvsym`: the first image after the executable, in the
  * dynamic linker's list, that defines it. */
 HERO_DL_EARLY static hero_dl_vsym_fn hero_dl_real_v(void) {
     hero_dl_vsym_fn real = atomic_load_explicit(&hero_dl_real_vsym, memory_order_acquire);
     if (real != NULL) return real;
-    const struct r_debug *debug = NULL;
-    for (const ElfW(Dyn) *d = _DYNAMIC; d->d_tag != DT_NULL; d += 1) {
-        if (d->d_tag == DT_DEBUG) debug = (const struct r_debug *)d->d_un.d_ptr;
-    }
-    const struct link_map *map = debug != NULL && debug->r_map != NULL ? debug->r_map->l_next : NULL;
-    for (; map != NULL && real == NULL; map = map->l_next) real = (hero_dl_vsym_fn)hero_dl_defined(map, "dlvsym");
+    real = (hero_dl_vsym_fn)hero_dl_after_executable("dlvsym");
     if (real == NULL) {
         hero_signal_say("panic: the C library's own dlvsym was not found\n");
         _exit(134);
@@ -231,12 +290,19 @@ HERO_DL_EARLY static hero_dl_vsym_fn hero_dl_real_v(void) {
     return real;
 }
 
-/* The C library's own `dlsym`, found once. */
+#endif
+
+/* The C library's own `dlsym`, found once: asked of glibc's own `dlvsym` by
+ * its version, else read as `dlvsym` is, where no version exists. */
 HERO_DL_EARLY static hero_dl_sym_fn hero_dl_real(void) {
     hero_dl_sym_fn real = atomic_load_explicit(&hero_dl_real_sym, memory_order_acquire);
     if (real != NULL) return real;
+#if defined(__GLIBC__)
     real = (hero_dl_sym_fn)hero_dl_real_v()(RTLD_NEXT, "dlsym", "GLIBC_2.34");
     if (real == NULL) real = (hero_dl_sym_fn)hero_dl_real_v()(RTLD_NEXT, "dlsym", HERO_DL_FIRST_VERSION);
+#else
+    real = (hero_dl_sym_fn)hero_dl_after_executable("dlsym");
+#endif
     if (real == NULL) {
         hero_signal_say("panic: the C library's own dlsym was not found\n");
         _exit(134);
@@ -290,7 +356,9 @@ HERO_DL_EARLY static void *hero_dl_ours(const char *name) {
         {"makecontext", (void *)(makecontext)},
 #endif
         {"dlsym", (void *)dlsym},
+#if defined(__GLIBC__)
         {"dlvsym", (void *)dlvsym},
+#endif
     };
     if (name == NULL) return NULL;
     for (size_t i = 0; i < sizeof table / sizeof table[0]; i += 1) {
@@ -326,15 +394,42 @@ __attribute__((section(".preinit_array"), used)) static void (*hero_dl_arm_early
 #define HERO_DL_ARMED() 1
 #endif
 
+#if defined(HERO_JMP_ASAN) || defined(HERO_DL_MSAN)
+/* WHERE THE C LIBRARY RUNS NO `.preinit_array` (task 3158): musl runs the
+ * executable's `.init_array` and never its `.preinit_array` (Alpine 3.25,
+ * musl 1.2.6: a program with an entry in each ran the second alone,
+ * 2026-12-21), so the entry above never ran and the answer was never armed:
+ * under AddressSanitizer every door answered the C library's own, and a
+ * handler a `sigaction` so found installed went around this runtime (three
+ * cases of defect 2522 at `--sanitize` in Alpine arm64, the same day). The
+ * executable's first constructor arms it there, the sanitizer started first
+ * as the entry starts it, where it reads that the entry did not run; where
+ * the entry ran it finds the answer armed and does nothing. Before it, the
+ * constructors of the libraries the executable needs, which the dynamic
+ * linker runs before the executable's own, are answered the C library's
+ * own: the window a C library with no `.preinit_array` leaves, said. */
+HERO_DL_EARLY __attribute__((constructor(101))) static void hero_dl_arm_late(void) {
+    if (!HERO_DL_ARMED()) hero_dl_arm();
+}
+#endif
+
 /* Whether `caller` lies in a library, not the executable, that defines `name`
  * itself: asked of that library's own handle, its answer's image compared with
  * the caller's. */
 static bool hero_dl_caller_defines(const void *caller, const char *name, hero_dl_sym_fn real) {
     Dl_info info;
+#if defined(__GLIBC__)
     struct link_map *map = NULL;
     if (dladdr1(caller, &info, (void **)&map, RTLD_DL_LINKMAP) == 0 || map == NULL) return false;
     if (map->l_name == NULL || map->l_name[0] == '\0') return false;
-    void *self = dlopen(map->l_name, RTLD_NOLOAD | RTLD_LAZY);
+    const char *path = map->l_name;
+#else
+    Dl_info executable;
+    if (dladdr(caller, &info) == 0 || info.dli_fname == NULL || info.dli_fname[0] == '\0') return false;
+    if (dladdr(_DYNAMIC, &executable) == 0 || executable.dli_fbase == info.dli_fbase) return false;
+    const char *path = info.dli_fname;
+#endif
+    void *self = dlopen(path, RTLD_NOLOAD | RTLD_LAZY);
     if (self == NULL) return false;
     void *own = real(self, name);
     Dl_info where;
@@ -356,6 +451,7 @@ HERO_DL_EARLY void *dlsym(void *restrict handle, const char *restrict name) {
     return real(handle, name) != NULL ? ours : NULL;
 }
 
+#if defined(__GLIBC__)
 /* Whether `found` is the definition its own image gives `name` by default,
  * read from that image's dynamic symbol table: a version `dlvsym` was asked
  * for that names the same function the name names. */
@@ -383,5 +479,6 @@ HERO_DL_EARLY void *dlvsym(void *restrict handle, const char *restrict name, con
     }
     return ours;
 }
+#endif
 
 #endif

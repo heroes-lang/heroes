@@ -90,6 +90,14 @@
 /* `IOSSIOSPEED`, the speed a driver takes that `termios` names by no number:
  * a macro of a header of IOKit's, which needs no framework at the link. */
 #include <IOKit/serial/ioss.h>
+#else
+/* The type of `ioctl`'s request, read from the C library's own declaration,
+ * as `runtime/parts/replace.c`'s `HeroIoctlRequest` is and for its reason
+ * (task 3158): musl declares `int`, and `TIOCGPTN`, a request that reads,
+ * does not fit one, so the `-Werror -Wsign-conversion` the members are built
+ * under refused its silent conversion. Where the declaration is glibc's the
+ * cast is to the macro's own type and changes nothing. */
+typedef __typeof__(_Generic(ioctl, int (*)(int, int, ...): (int)0, default: (unsigned long)0)) HeroIoctlRequest;
 #endif
 #endif
 
@@ -2383,7 +2391,7 @@ hero_stream *hero_serial_pseudo(void) {
         size_t count = 0;
         static const char head[] = "/dev/pts/";
 
-        if (ioctl(controller, TIOCGPTN, &number) != 0) {
+        if (ioctl(controller, (HeroIoctlRequest)TIOCGPTN, &number) != 0) {
             hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
             (void)close(controller);
             return NULL;
