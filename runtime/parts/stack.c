@@ -1059,6 +1059,99 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
 
 #endif
 
+#if defined(_WIN32)
+/* A STACK RUN OUT IS TOLD FROM A STACK OF THE RUNTIME'S OWN, ON WINDOWS (defect
+ * 3319, 2026-12-21). A vectored handler runs on the stack that faulted, below
+ * the record the system pushed there, and after EXCEPTION_STACK_OVERFLOW that
+ * stack holds only what the system committed below its last guard page: the
+ * room `SetThreadStackGuarantee` asked on a thread of the runtime's, and on a
+ * stack nobody asked it of, a fibre C made with `CreateFiberEx` or a thread C
+ * made, what the system leaves of its own accord. Measured on the box with
+ * defect 3252's fibre at -O0, clang 23.1.1 and the CI's 20.1.8 alike: the
+ * fault's stack pointer 0x3fa0 to 0x4000 above the reservation's base, its
+ * lowest page never committed, the record and the dispatch 4,289 to 4,337
+ * bytes, 7,871 to 7,999 left to the handler, and the handler's way to its
+ * written line, through the writer thread `hero_stderr_put` makes, 2,015 of
+ * them. A handler made to need more than that room ended 0xC0000005 with
+ * nothing on stderr, 3 runs of 3, the system unable to push the second
+ * fault's record: the death the CI's Windows leg read on that case at
+ * 4ff91abde (run 50470416629). Why the room fell short there, a smaller room
+ * or a larger record, is unrun, the runner's processor unnamed in its log;
+ * and a fault the handler met with room to spare would end the same way, the
+ * filter of last resort keeping quiet once a stop is being told, though no
+ * such fault is known on the handler's way.
+ *
+ * So the handler needs of that stack only its first frame: it takes a stack
+ * the runtime mapped at start (`hero_stack_rescue_make`), points the thread's
+ * block at it as a fibre's switch does (`parts/cbstack.c`'s stacks the same
+ * way, its offsets read there on the box), and sends the thread on to the
+ * telling there (`hero_stack_rescue_to`), returning
+ * EXCEPTION_CONTINUE_EXECUTION with the context's stack pointer and
+ * instruction pointer moved; `hero_stack_tell_first` runs there too, so it
+ * still chooses which stop tells. Taken once per process: a second stop, on
+ * another thread or nested on this one, finds it taken and tells where it
+ * stands, as every stop did before. 64 KiB, against the 2,015 bytes
+ * measured, under a reservation as large left uncommitted, so a telling that
+ * outgrew it faults rather than writing past it. x86-64 alone, the one
+ * Windows the CI runs; elsewhere the stop is told where it stands.
+ *
+ * Under ASan the way to the switch is not instrumented, the sanitizer's
+ * handler and this function alike. Instrumented, with C's own handler
+ * leaving it a known room on 3252's fibre (`run/fixedbugs-3319-*`, built
+ * `--sanitize -O0` on the box): 1,024 and 2,048 bytes ended 0xC0000005 with
+ * nothing said, 3 runs of 3 each; 3,072 said the line and then ended
+ * 0xC0000005, 3 of 3; 4,096 and 6,000 told, 3 of 3. What the instrumented
+ * code spent there is the sanitizer's and unrun. */
+#define HERO_STACK_RESCUE_ROOM ((SIZE_T)64 << 10)
+#define HERO_STACK_TEB_DEALLOC 0x1478
+static char *hero_stack_rescue_base = NULL;
+static _Atomic int hero_stack_rescue_taken = 0;
+
+/* Once, as the handler is registered: the reservation's lower half left
+ * uncommitted, its upper half committed. Neither asked, the stop is told
+ * where it stands. */
+static void hero_stack_rescue_make(void) {
+    char *base = VirtualAlloc(NULL, 2 * HERO_STACK_RESCUE_ROOM, MEM_RESERVE, PAGE_NOACCESS);
+    if (base == NULL) return;
+    if (VirtualAlloc(base + HERO_STACK_RESCUE_ROOM, HERO_STACK_RESCUE_ROOM, MEM_COMMIT, PAGE_READWRITE) == NULL) {
+        VirtualFree(base, 0, MEM_RELEASE);
+        return;
+    }
+    hero_stack_rescue_base = base;
+}
+
+/* True where the thread will go on to `tell` on the rescue stack once the
+ * handler returns EXCEPTION_CONTINUE_EXECUTION: the block names that stack, so
+ * `__chkstk` probes from its limit and never from the fibre's, and the
+ * context enters `tell` as a call would, its stack pointer 8
+ * past a multiple of 16 on a return address of 0, where an unwinder stops,
+ * the four words of home space above it. False, nothing changed, where the
+ * stack was never made, another stop took it, the exception cannot be
+ * continued, or the machine is not x86-64. */
+__attribute__((no_sanitize("address"))) static bool hero_stack_rescue_to(EXCEPTION_POINTERS *ep, void (*tell)(void)) {
+#if defined(__x86_64__) || defined(_M_X64)
+    char *base = hero_stack_rescue_base;
+    if (base == NULL || (ep->ExceptionRecord->ExceptionFlags & EXCEPTION_NONCONTINUABLE) != 0) return false;
+    if (atomic_exchange(&hero_stack_rescue_taken, 1) != 0) return false;
+    char *lo = base + HERO_STACK_RESCUE_ROOM;
+    char *hi = lo + HERO_STACK_RESCUE_ROOM;
+    volatile NT_TIB *tib = (volatile NT_TIB *)NtCurrentTeb();
+    tib->StackLimit = lo;
+    *(void *volatile *)((volatile char *)tib + HERO_STACK_TEB_DEALLOC) = base;
+    tib->StackBase = hi;
+    uintptr_t *entry = (uintptr_t *)(hi - 64 - 8);
+    *entry = 0;
+    ep->ContextRecord->Rsp = (DWORD64)(uintptr_t)entry;
+    ep->ContextRecord->Rip = (DWORD64)(uintptr_t)tell;
+    return true;
+#else
+    (void)ep;
+    (void)tell;
+    return false;
+#endif
+}
+#endif
+
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
 
 /* ASan owns the signal; its report is the better one. All three doors exist,
@@ -1117,11 +1210,21 @@ static _Noreturn void hero_stack_veh_abort(void) {
     hero_abort_said();
 }
 
-static LONG WINAPI hero_stack_asan_veh(EXCEPTION_POINTERS *ep) {
+/* A stack run out, told inline as the arm's other line is: on the rescue
+ * stack where the handler could send the thread there, else where it stands
+ * (defect 3319, above). */
+static _Noreturn void hero_stack_asan_exhausted(void) {
+    hero_stack_tell_first();
+    hero_stderr_put_here("panic: stack exhausted\n", 23);
+    hero_stack_veh_abort();
+}
+
+/* Not instrumented, so that on a stack run out it reaches the switch
+ * without the sanitizer's own work there (defect 3319, above). */
+__attribute__((no_sanitize("address"))) static LONG WINAPI hero_stack_asan_veh(EXCEPTION_POINTERS *ep) {
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW) {
-        hero_stack_tell_first();
-        hero_stderr_put_here("panic: stack exhausted\n", 23);
-        hero_stack_veh_abort();
+        if (hero_stack_rescue_to(ep, hero_stack_asan_exhausted)) return EXCEPTION_CONTINUE_EXECUTION;
+        hero_stack_asan_exhausted();
     }
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION
         && (uintptr_t)ep->ExceptionRecord->ExceptionAddress == 0) {
@@ -1142,6 +1245,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_rescue_make();
     AddVectoredExceptionHandler(0, hero_stack_asan_veh);
 }
 #else
@@ -2205,19 +2309,36 @@ static void hero_stack_veh_say_hex(uintptr_t v) {
 
 /* The end of every stop a vectored handler tells, past the flag above, and
  * it enters no walk of the calls, as the sanitizer's arm's does and for its
- * reason (defect 3252): this arm's frames fit the page left on a fibre C made
- * in every run of the box at -O0 and -O2, which is no promise. */
+ * reason (defect 3252). A stack run out is told from the rescue stack
+ * (defect 3319, above), whose room is the runtime's; every other stop here
+ * stands on a stack that did not run out. */
 static _Noreturn void hero_stack_veh_abort(void) {
     atomic_store(&hero_stack_handler_stop, 1);
     hero_abort_said();
 }
 
+/* A stack run out, told: on the rescue stack where the handler could send the
+ * thread there, else where it stands. */
+static _Noreturn void hero_stack_veh_exhausted(void) {
+    hero_stack_tell_first();
+    hero_stack_veh_say("panic: stack exhausted\n");
+    hero_stack_veh_abort();
+}
+
+static LONG hero_stack_veh_faults(EXCEPTION_POINTERS *ep);
+
+/* The handler the system calls, its frame the one thing it puts on a stack
+ * run out (defect 3319): every other arm, and their locals, in
+ * `hero_stack_veh_faults`, never inlined here. */
 static LONG WINAPI hero_stack_veh(EXCEPTION_POINTERS *ep) {
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW) {
-        hero_stack_tell_first();
-        hero_stack_veh_say("panic: stack exhausted\n");
-        hero_stack_veh_abort();
+        if (hero_stack_rescue_to(ep, hero_stack_veh_exhausted)) return EXCEPTION_CONTINUE_EXECUTION;
+        hero_stack_veh_exhausted();
     }
+    return hero_stack_veh_faults(ep);
+}
+
+__attribute__((noinline)) static LONG hero_stack_veh_faults(EXCEPTION_POINTERS *ep) {
     /* THE POSIX HALF'S WITNESS, IN WINDOWS' OWN VOCABULARY (defect 013,
      * 2026-09-05). `ExceptionAddress` is where the program was EXECUTING,
      * which is the PC — the address it TOUCHED is `ExceptionInformation[1]`,
@@ -2381,6 +2502,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_rescue_make();
     AddVectoredExceptionHandler(0, hero_stack_veh);
     hero_stack_prev_filter = SetUnhandledExceptionFilter(hero_stack_last_chance);
 }
