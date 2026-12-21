@@ -224,7 +224,17 @@ otherwise:
   lane's first build (`sources 733c33130cca4dd4`) the 25 cases of
   `fixedbugs-2522-*` were refused at `-O2`, 665 lines of errors, and with that
   folder set aside in the container they read 25 passed, 0 failed, at `-O0`,
-  `-O2` and `--sanitize`;
+  `-O2` and `--sanitize`; **repaired by defect 3340** (lane dt-musl,
+  29d308f93), a declaration clang marks overloadable read as its own function:
+  with the folder in place, stage 3 built at `-O2` by stage 2 (`sources
+  020e1e2a7c8df023`), `fixedbugs-2522-*` read 25 passed, 0 failed, and
+  `fixedbugs-every-name-*` 1 and 0;
+- the leg's own step of `ci.yml`, run verbatim in a fresh container
+  (`docker run --rm`) over the lane's merge of round r-dt (9b31f6d5d, `sources
+  7a38b63e073e5f11`), on 2026-12-21: the judge built by stage 2 at its default
+  level, `-O2` since feature 1080, and the `runtime` suite 22 passed, 1
+  failed, its `runtime/threads` refusing `hero_stack_rescue_base`, a text this
+  Mac's run refuses too (defect 3351); the script's exit 1 after 1,010 s;
 - on x86-64, `alpine:3.25.0` under Rosetta on this Mac: the leg's script
   exited 0 in 3,725 s (arm64 natively, 814 s), the `runtime` suite 22 passed,
   0 failed; `fixedbugs-every-name-*` held at `-O0` and `-O2` and its
