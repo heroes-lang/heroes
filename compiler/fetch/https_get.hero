@@ -141,7 +141,7 @@ function redirect(status: i64) -> bool
 # - `cap`: the most bytes it may hold.
 # - `who`: the address asked, for messages.
 function asked(@s: Session, p: https_place.Place, into: str, cap: i64, who: str) -> Answer?
-    at = held_to(@s, p: p)?
+    at = dialled_for(held_to(@s, p: p), who: who)?
     reused = s.conns[at].served > 0
     first = once(@s, at: at, p: p, into: into, cap: cap, who: who)
 
@@ -154,8 +154,22 @@ function asked(@s: Session, p: https_place.Place, into: str, cap: i64, who: str)
             if !reused || answered > 0 || e.code != "stale" && e.code != "closed"
                 return fail(code: e.code, msg: e.msg)
 
-    again = held_to(@s, p: p)?
+    again = dialled_for(held_to(@s, p: p), who: who)?
     return once(@s, at: again, p: p, into: into, cap: cap, who: who)
+
+# A connection `held_to` could not make, told with the address it was dialled
+# for: the dial's words name the host and its port alone, and two indexes on
+# one host, or a file of one beside another, are told apart only by the
+# address (defects 3119 and 3121's rows of the `surface` net ask the refusal
+# for the index a typed command reached, as curl's words gave it until
+# feature 3227).
+#
+# - `held`: what `held_to` answered.
+# - `who`: the address asked.
+function dialled_for(held: i64?, who: str) -> i64?
+    match held
+        .ok at => return ok(at)
+        .err e => return fail(code: e.code, msg: "`" + who + "` could not be asked: " + e.msg)
 
 # The request written on the connection `at`, its answer's head read, and
 # its body written into `into` where the status is 200, else read past where
@@ -479,11 +493,12 @@ test "got: a certificate no root given signs is refused, and so is a port nothin
 
     # The system's words, and on a Linux machine with no store of
     # authorities the kind itself, are the platform's, so the words are held
-    # up to the check that refused.
-    head = "no TLS connection to `127.0.0.1:" + r.port.to_str() + "`: "
+    # up to the check that refused. Each opens with the address asked, the
+    # dial's words naming its host alone.
+    head = "`" + on(r, host: "127.0.0.1", path: "/x") + "` could not be asked: no TLS connection to `127.0.0.1:" + r.port.to_str() + "`: "
     assert unsigned[0] == "unreachable"
     assert strings.starts_with(text: unsigned[1], prefix: head + "its certificate is signed by no authority this machine trusts; the system says: ") || strings.starts_with(text: unsigned[1], prefix: head + "this machine holds no store of certificate authorities")
-    assert closed == ["unreachable", "no TLS connection to `127.0.0.1:1`: nothing listens there"]
+    assert closed == ["unreachable", "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: nothing listens there"]
     assert served.accepted == 0
 
 # What a proxy's side of a tunnel reads and answers before TLS: a `CONNECT`
@@ -550,7 +565,7 @@ test "got: a proxy nothing listens at is refused naming it and its variable, nev
     s @= begun(proxied(value: "127.0.0.1:1", around: "example.org"), bounds: loopback.quick())
     nothing = failed(got(@s, url: on(plain, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
     ended(@s)
-    head = "no TLS connection to `127.0.0.1:" + plain.port.to_str() + "` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: "
+    head = "`" + on(plain, host: "127.0.0.1", path: "/x") + "` could not be asked: no TLS connection to `127.0.0.1:" + plain.port.to_str() + "` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: "
     assert nothing == ["unreachable", head + "nothing listens at the proxy"]
     assert loopback.ended(plain).accepted == 0
     asks = "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic\r\n\r\n"
@@ -563,7 +578,7 @@ test "got: a proxy nothing listens at is refused naming it and its variable, nev
     refused = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
     ended(@s)
     _ = loopback.ended(r)
-    told = "no TLS connection to `" + at + "` through the proxy `" + at + "`, which `HTTPS_PROXY` names: the proxy opened no tunnel to it; the system says: "
+    told = "`https://" + at + "/x` could not be asked: no TLS connection to `" + at + "` through the proxy `" + at + "`, which `HTTPS_PROXY` names: the proxy opened no tunnel to it; the system says: "
     assert refused[0] == "unreachable" && strings.starts_with(text: refused[1], prefix: told)
     assert strings.holds(text: refused[1], needle: "HTTP/1.1 407 Proxy Authentication Required")
     assert strings.ends_with(
