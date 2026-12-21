@@ -1,0 +1,424 @@
+# The `<https>` a case of the fetch suite names (`suite_fetch.hero`;
+# feature 3227): an HTTPS server on 127.0.0.1 serving the case's own
+# folder, so `heroes add json --index <https>/idx` reads the case's `idx/`
+# over the compiler's own TLS client, end to end, with no network. The
+# server presents a certificate for `localhost` and 127.0.0.1 that a test
+# authority signed, and the suite writes that authority at
+# `<work>/authority.pem`, which a case names to its commands as
+# `SSL_CERT_FILE`, the one file of authorities the verbs then trust.
+#
+# **What it answers**: a GET of a path inside the folder that names a file
+# is a `200` holding the file's bytes, every other request a `404` with a
+# body of known length, and the connection is kept for the next request
+# until the client closes it. A `.hero` file goes out chunked in pieces of
+# `PIECE` bytes and every other file framed by its length, so a fetch of a
+# version reads both framings over its kept connections. No path reaches
+# outside the folder: a part `..`, a `%`, or a byte outside 33 to 126 is a
+# `404`.
+#
+# **Threads**: the acceptor makes its listener on its own thread, since a
+# handle is reached only on the thread holding it (spec § 11), sends the
+# port back, and hands each connection to `HANDLERS` threads through a
+# mailbox, each serving one connection at a time; the verbs' pool holds at
+# most eight at once (`compiler/fetch/fetch_pool.hero`'s `WORKERS`), so a
+# connection never waits for a handler. Every wait is bounded, the
+# acceptor's by `TICK_MS` between two looks at its stop, a handler's by
+# `WAIT_MS` a read, so `stopped` returns within seconds whatever a client
+# left open.
+
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    constant HERO_STREAM_ACCESS_READ: i64
+    function hero_stream_open(path: cstr lent, access: i64, perm: i64) -> Stream acquires hero_stream_close
+    function hero_stream_read(s: Stream, @buffer: [u8] counted_by count lent, count: u64) -> i64
+    function hero_stream_write(s: Stream, @data: [u8] counted_by count lent, count: u64) -> i64
+    function hero_stream_close(s: Stream consumes) -> i64
+
+extern "hero_tls.h" layer
+    record Listener tag hero_tls_listener
+    function hero_tls_available() -> i64
+    function hero_tls_listen(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent) -> Listener acquires hero_tls_close_listener
+    function hero_tls_port(l: Listener) -> i64
+    function hero_tls_accept(l: Listener, ms: i64) -> Stream acquires hero_stream_close
+    function hero_tls_set_accept_deadline(l: Listener, ms: i64) -> i64
+    function hero_tls_close_listener(l: Listener consumes) -> i64
+    function hero_tls_set_deadline(s: Stream, ms: i64) -> i64
+
+# The test authority, and a certificate for `localhost` and 127.0.0.1 it
+# signed, EC on P-256, valid until 2125, with its key: public test data, as
+# `tests/golden/run/`'s TLS cases carry it.
+# 127.0.0.1 it signed, EC on P-256, with its key.
+constant ROOT: str
+    "-----BEGIN CERTIFICATE-----\n" + "MIIBezCCASKgAwIBAgIUU+ux0vHDTtiXyMZoOL9TTtaBJ/AwCgYIKoZIzj0EAwIw\n" + "GzEZMBcGA1UEAwwQSGVyb2VzIFRlc3QgUm9vdDAgFw0xOTAxMDEwMDAwMDBaGA8y\n" + "MTI1MTIzMTAwMDAwMFowGzEZMBcGA1UEAwwQSGVyb2VzIFRlc3QgUm9vdDBZMBMG\n" + "ByqGSM49AgEGCCqGSM49AwEHA0IABMzbCCYGc15K/OxmW2JGd5uJ8GR5SAzsKAX4\n" + "IsRj9KlqEvAe4IokRPCJm64JYTeukLR1U9zFwnrhWCZIz162lf+jQjBAMA8GA1Ud\n" + "EwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBSTPamNrWDohiTj\n" + "yYvPi3wVJGUMzTAKBggqhkjOPQQDAgNHADBEAiBTncZGSj9iEGzP/Mn8/6rF55jy\n" + "brNvIftHCYrtIe2wxgIgKhThdSqplX0er7CrZ0HD9SGRx/aPT0u4z64cQ3YtFQg=\n" + "-----END CERTIFICATE-----\n"
+
+constant CHAIN: str
+    "-----BEGIN CERTIFICATE-----\n" + "MIIBpTCCAUygAwIBAgIBAjAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBIZXJvZXMg\n" + "VGVzdCBSb290MCAXDTE5MDYwMTAwMDAwMFoYDzIxMjUxMjMxMDAwMDAwWjAUMRIw\n" + "EAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATO79nj\n" + "NbopvreBu82h4GCHrmvyaJa1zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9n\n" + "gihslNCiOCwV0j01o4GFMIGCMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgWg\n" + "MBMGA1UdJQQMMAoGCCsGAQUFBwMBMCwGA1UdEQQlMCOCCWxvY2FsaG9zdIcEfwAA\n" + "AYcQAAAAAAAAAAAAAAAAAAAAATAfBgNVHSMEGDAWgBSTPamNrWDohiTjyYvPi3wV\n" + "JGUMzTAKBggqhkjOPQQDAgNHADBEAiAP1F0TEI7otH8UxVt3nyIHyyeJaBXFPu2c\n" + "QoF1uUJSZAIgeAYxh1TM5z2UBLpthzV+YMMUkk3Z8Z5xTtDOuuN4+nE=\n" + "-----END CERTIFICATE-----\n"
+
+constant KEY: str
+    "-----BEGIN PRIVATE KEY-----\n" + "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5ifBmeK8qwBRK+2E\n" + "gvXhhtbB7EoeX1Jt2XvVrTvh0+WhRANCAATO79njNbopvreBu82h4GCHrmvyaJa1\n" + "zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9ngihslNCiOCwV0j01\n" + "-----END PRIVATE KEY-----\n"
+
+# How many threads serve connections at once.
+constant HANDLERS: i64
+    12
+
+# The most milliseconds the acceptor waits for a connection before it looks
+# at its stop again, and a handshake or a handler for a byte of a request.
+constant TICK_MS: i64
+    100
+
+constant WAIT_MS: i64
+    10000
+
+# The bytes of one piece of a chunked body.
+constant PIECE: i64
+    1000
+
+# What the acceptor is given: the folder it serves, the mailbox its port
+# goes back through (-1 where it could not listen), and the one its stop
+# comes through.
+record Setup
+    folder: str
+    ports: (mailbox i64)
+    stop: (mailbox i64)
+
+# What a handler is given: the folder, and the connections handed to it.
+record Crew
+    folder: str
+    conns: (mailbox Stream)
+
+# A server running: the origin its addresses start with, its stop, and
+# its acceptor's thread, whose answer is how many connections it took.
+record Running
+    origin: str
+    stop: (mailbox i64)
+    t: (thread i64)
+
+# Whether this machine has a TLS library, without which no case served over
+# `<https>` can run.
+function available() -> bool
+    return hero_tls_available() == 1
+
+# The authority a client of the server trusts, as the PEM a case's
+# `SSL_CERT_FILE` names.
+function authority() -> str
+    return ROOT
+
+# A server of `folder` started, or a failure saying why it could not be.
+#
+# - `folder`: the folder served, `<https>/x` being its file `x`.
+function started(folder: str) -> Running?
+    ports: (mailbox i64) = mailbox()
+    stop: (mailbox i64) = mailbox()
+    t = spawn(acceptor, Setup(folder: folder, ports: ports, stop: stop))?
+
+    match ports.receive(within_ms: WAIT_MS)
+        .err e =>
+            stop.close()
+            _ = t.wait()
+            return fail(code: "served", msg: "the loopback server of " + folder + " gave no port: " + e.msg)
+        .ok port =>
+            if port < 0
+                _ = t.wait()
+                return fail(code: "served", msg: "the loopback server of " + folder + " could not listen on 127.0.0.1")
+            return ok(Running(origin: "https://127.0.0.1:" + port.to_str(), stop: stop, t: t))
+
+# The server stopped and waited for: its listener closed, its handlers
+# ended once the connections they hold end. Answers how many connections it
+# took.
+#
+# - `r`: the server, stopped once.
+function stopped(r: Running) -> i64
+    r.stop.close()
+    return r.t.wait()
+
+# The acceptor: its listener made and its port sent, each connection handed
+# to the handlers until its stop is closed, then every handler waited for.
+#
+# - `set`: what it serves and its two mailboxes.
+function acceptor(set: Setup) -> i64
+    chain: [u8] @= bytes_of(CHAIN)
+    key: [u8] @= bytes_of(KEY)
+    l = hero_tls_listen(
+        address: "127.0.0.1".cstr(),
+        port: 0,
+        chain: @chain,
+        chain_count: chain.len().to_u64().must(),
+        key: @key,
+        key_count: key.len().to_u64().must(),
+        protocols: "".cstr()
+    )
+
+    if l == nullptr
+        _ = set.ports.send(-1).is_err()
+        return 0
+    conns: (mailbox Stream) = mailbox()
+    crew = Crew(folder: set.folder, conns: conns)
+    handlers: [(thread i64)] @= []
+
+    for _ in range(from: 0, to: HANDLERS)
+        match spawn(handler, crew)
+            .ok h  => handlers @ handlers.push(h)
+            .err _ => break
+
+    _ = set.ports.send(hero_tls_port(l)).is_err()
+    taken: i64 @= 0
+
+    # The wait for a connection is the accept deadline's, set again before
+    # each wait (`runtime/hero_tls.h`); the time `hero_tls_accept` takes
+    # bounds the handshake alone.
+    while going(set.stop)
+        _ = hero_tls_set_accept_deadline(l, ms: TICK_MS)
+        s = hero_tls_accept(l, ms: WAIT_MS)
+
+        if s != nullptr
+            taken @ taken + 1
+            _ = conns.send(@s).is_err()
+
+    _ = hero_tls_close_listener(l)
+    conns.close()
+
+    for h in handlers
+        _ = h.wait()
+
+    return taken
+
+# Whether the acceptor goes on: its stop neither closed nor sent to.
+#
+# - `stop`: the stop.
+function going(stop: (mailbox i64)) -> bool
+    match stop.receive(within_ms: 0)
+        .ok _  => return false
+        .err e => return e.code == "timeout"
+
+# A handler: each connection handed to it answered until its client closes
+# it, then closed, until the connections are closed. Answers how many
+# requests it answered.
+#
+# - `crew`: the folder and the connections.
+function handler(crew: Crew) -> i64
+    answered: i64 @= 0
+
+    while true
+        match crew.conns.receive(within_ms: -1)
+            .err _ => break
+            .ok s =>
+                answered @ answered + conversed(s, folder: crew.folder)
+                _ = hero_stream_close(s)
+
+    return answered
+
+# Each request on `s` answered from `folder` until the client closes it,
+# sends nothing in time, or sends what is no request. Answers how many.
+#
+# - `s`: the connection.
+# - `folder`: the folder served.
+function conversed(s: Stream, folder: str) -> i64
+    _ = hero_tls_set_deadline(s, ms: WAIT_MS)
+    pending: [u8] @= []
+    answered: i64 @= 0
+
+    while true
+        line = request_line(s, @pending)
+
+        if line.len() == 0
+            return answered
+        path = path_of(line)
+        body: [u8] @= []
+        found = path.len() > 0 && read_whole(folder + path, @body)
+        sent: bool @= false
+
+        if !found
+            sent @ written(s, data: bytes_of("HTTP/1.1 404 Not Found\r\nContent-Length: 10\r\n\r\nnot found\n"))
+        else if path.len() > 5 && path.slice(from: path.len() - 5, to: path.len()) == ".hero"
+            sent @ written(s, data: chunked(body))
+        else
+            sent @ written(
+                s,
+                data: joined(
+                    a: bytes_of("HTTP/1.1 200 OK\r\nContent-Length: " + body.len().to_str() + "\r\n\r\n"),
+                    b: body
+                )
+            )
+
+        if !sent
+            return answered
+        answered @ answered + 1
+
+    return answered
+
+# The path a request line asks for, `/` and the parts after it, or "" where
+# it is no GET of a path inside the folder.
+#
+# - `line`: the request line, `GET /idx/json/versions HTTP/1.1`.
+function path_of(line: str) -> str
+    if line.len() < 15 || line.slice(from: 0, to: 4) != "GET "
+        return ""
+    end = line.len() - 9
+
+    if line.slice(from: end, to: line.len()) != " HTTP/1.1"
+        return ""
+    path = line.slice(from: 4, to: end)
+
+    if path.len() < 2 || path[0] != '/'
+        return ""
+
+    for at in range(from: 0, to: path.len())
+        b = path[at]
+
+        if b < 33 || b > 126 || b == '%'
+            return ""
+
+        if b == '.' && at + 1 < path.len() && path[at + 1] == '.'
+            return ""
+
+    return path
+
+# The first line of the next request's head, read whole into `pending` and
+# taken out of it; "" where the client closed or sent nothing in time.
+#
+# - `s`: the connection.
+# - `pending`: the bytes read and not yet taken.
+function request_line(s: Stream, @pending: [u8]) -> str
+    while true
+        end = head_end(pending)
+
+        if end > 0
+            head = pending.slice(from: 0, to: end)
+            pending @ pending.slice(from: end, to: pending.len())
+            first: i64 @= 0
+
+            while first < head.len() && head[first] != '\r'
+                first @ first + 1
+
+            return head.slice(from: 0, to: first).validated_bytes().default("")
+
+        if pending.len() > 65536
+            return ""
+        more: [u8] @= []
+        n = hero_stream_read(s, buffer: @more, count: 65536)
+
+        if n <= 0
+            return ""
+
+        for b in more.slice(from: 0, to: n)
+            pending @ pending.push(b)
+
+    return ""
+
+# Where the head in `bytes` ends, after its blank line; 0 where it has not.
+#
+# - `bytes`: the bytes read.
+function head_end(bytes: [u8]) -> i64
+    for at in range(from: 3, to: bytes.len())
+        if bytes[at - 3] == '\r' && bytes[at - 2] == '\n' && bytes[at - 1] == '\r' && bytes[at] == '\n'
+            return at + 1
+
+    return 0
+
+# The file at `path` read whole into `into`; false where it could not be,
+# a folder or a file not there among them.
+#
+# - `path`: the file.
+# - `into`: its bytes.
+function read_whole(path: str, @into: [u8]) -> bool
+    f = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if f == nullptr
+        return false
+    whole: bool @= true
+
+    while true
+        chunk: [u8] @= []
+        n = hero_stream_read(f, buffer: @chunk, count: 65536)
+
+        if n < 0
+            whole @ false
+
+        if n <= 0
+            break
+
+        for b in chunk.slice(from: 0, to: n)
+            into @ into.push(b)
+
+    _ = hero_stream_close(f)
+    return whole
+
+# A `200` holding `body` chunked, in pieces of `PIECE` bytes.
+#
+# - `body`: the bytes.
+function chunked(body: [u8]) -> [u8]
+    out: [u8] @= bytes_of("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n")
+    at: i64 @= 0
+
+    while at < body.len()
+        end: i64 @= at + PIECE
+
+        if end > body.len()
+            end @ body.len()
+
+        for b in bytes_of(hex(end - at) + "\r\n")
+            out @ out.push(b)
+
+        for b in body.slice(from: at, to: end)
+            out @ out.push(b)
+
+        out @ out.push('\r').push('\n')
+        at @ end
+
+    for b in bytes_of("0\r\n\r\n")
+        out @ out.push(b)
+
+    return out
+
+# `n` in lowercase hexadecimal.
+#
+# - `n`: a count, 1 or more.
+function hex(n: i64) -> str
+    digits = "0123456789abcdef"
+    out: str @= ""
+    left: i64 @= n
+
+    while left > 0
+        out @ digits.slice(from: left % 16, to: left % 16 + 1) + out
+        left @ left / 16
+
+    return out
+
+# Every byte of `data` written to `s`; false where a write failed.
+#
+# - `s`: the connection.
+# - `data`: the bytes.
+function written(s: Stream, data: [u8]) -> bool
+    left: [u8] @= data
+
+    while left.len() > 0
+        n = hero_stream_write(s, data: @left, count: left.len().to_u64().must())
+
+        if n <= 0
+            return false
+        left @ left.slice(from: n, to: left.len())
+
+    return true
+
+# The bytes of `text`.
+#
+# - `text`: the text.
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+# The bytes of `a`, then those of `b`.
+#
+# - `a`: the first bytes.
+# - `b`: the bytes after them.
+function joined(a: [u8], b: [u8]) -> [u8]
+    out: [u8] @= a
+
+    for x in b
+        out @ out.push(x)
+
+    return out
