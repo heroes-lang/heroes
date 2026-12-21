@@ -228,6 +228,15 @@ otherwise:
   (defect 3353) and 5 did not build on their headers' own `dlvsym` (defect
   3354), 208 unrun; the `alpine` job is unchanged until a repair makes the
   runtime use the library, which would add `libucontext` to its `apk add`;
+  **amended the same day by the repairs of defects 3352 to 3354** (lane
+  dt-musl, the judge `sources 56585ca134b1af0d`): with `libucontext.so.1`
+  preloaded in Alpine arm64, the families `fixedbugs-2916`, `-2706`,
+  `-2702`, `-2855`, `-2851` and the six coroutines on carved stacks read 81
+  passed, 0 failed, and with `libucontext_posix.so.1` those but 2702 read 19
+  passed, 0 failed; on x86-64 musl seven of them are still refused (defect
+  3358) and a program's own stack is still measured short (defect 3357);
+  the other cases of the 168 are unrun there, and the runtime still links
+  no libucontext, so the `alpine` job's `apk add` is as it was;
 - Alpine's clang defines `_FORTIFY_SOURCE=2` at `-O2` and reads
   `/usr/include/fortify` (`fortify-headers` 3.0.2, which its `clang23` package
   requires), whose `static` overloadable definitions of `memcpy`, `read` and

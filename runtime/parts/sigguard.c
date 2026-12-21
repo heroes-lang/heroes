@@ -1012,7 +1012,8 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const H
  * walk above never reached the noted frame: one death of four at `-O2` in
  * Linux arm64 was a delivery at `setcontext+84`, its handler's switch let
  * through. So the code of each such load is known by its bounds (glibc's
- * `swapcontext` and `setcontext` by their symbols' sizes, `sigjump.c`;
+ * `swapcontext` and `setcontext` by their symbols' sizes, others' decoded,
+ * and the functions their tail branches reach, `sigjump_bounds.c`;
  * Darwin's `_setcontext` by its words, `rebind_decode.c`), and a delivery
  * there is inside the switch noted where the C library is loading the very
  * context the note names: the interrupted stack pointer is that context's
@@ -1023,13 +1024,18 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const H
  * two words of the target are copied by the kernel, and only for a delivery
  * inside such a load. Where no load's bounds are known (a Darwin whose
  * `setcontext` reads otherwise) this reaches nothing, as before. */
-static _Atomic uintptr_t hero_signal_load_lo[2];
-static _Atomic uintptr_t hero_signal_load_hi[2];
+#define HERO_SIGNAL_LOADS 4
+static _Atomic uintptr_t hero_signal_load_lo[2][HERO_SIGNAL_LOADS];
+static _Atomic uintptr_t hero_signal_load_hi[2][HERO_SIGNAL_LOADS];
 
-static void hero_signal_load_is(int k, uintptr_t lo, uintptr_t hi) {
-    if (k < 0 || k > 1 || hi <= lo) return;
-    atomic_store_explicit(&hero_signal_load_hi[k], hi, memory_order_relaxed);
-    atomic_store_explicit(&hero_signal_load_lo[k], lo, memory_order_release);
+/* The load `k` (0 `setcontext`, 1 `swapcontext`) lies in [lo, hi), the
+ * `hop`th function on its way: the function itself (0) and those its tail
+ * branches reach (defect 3352, `sigjump_bounds.c`). Each slot is written by
+ * one caller with one value, so a second find writes the same again. */
+static void hero_signal_load_is(int k, int hop, uintptr_t lo, uintptr_t hi) {
+    if (k < 0 || k > 1 || hop < 0 || hop >= HERO_SIGNAL_LOADS || hi <= lo) return;
+    atomic_store_explicit(&hero_signal_load_hi[k][hop], hi, memory_order_relaxed);
+    atomic_store_explicit(&hero_signal_load_lo[k][hop], lo, memory_order_release);
 }
 
 /* Where a context keeps its stack and frame pointers, which the load takes. */
@@ -1060,8 +1066,12 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_loading(const He
     if (f == 0 || hi <= lo || to == 0 || HERO_SIG_CTX_SP == 0) return false;
     bool in = false;
     for (int k = 0; k < 2; k += 1) {
-        uintptr_t at = atomic_load_explicit(&hero_signal_load_lo[k], memory_order_acquire);
-        if (at != 0 && pc >= at && pc < atomic_load_explicit(&hero_signal_load_hi[k], memory_order_relaxed)) in = true;
+        for (int hop = 0; hop < HERO_SIGNAL_LOADS; hop += 1) {
+            uintptr_t at = atomic_load_explicit(&hero_signal_load_lo[k][hop], memory_order_acquire);
+            if (at != 0 && pc >= at && pc < atomic_load_explicit(&hero_signal_load_hi[k][hop], memory_order_relaxed)) {
+                in = true;
+            }
+        }
     }
     if (!in) return false;
     uintptr_t its_sp = 0, its_fp = 0;

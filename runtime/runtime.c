@@ -222,7 +222,7 @@
  * running (panel 251's R1): on Linux and every POSIX system but Darwin, a
  * wrapper around every handler a program's C installs (`siginstall.c`) and the
  * save points and jumps that tell a handler left from one jumped within
- * (`sigjump.c`, which names its six siblings, and `sigentries.c`, the rules they
+ * (`sigjump.c`, which names its seven siblings, and `sigentries.c`, the rules they
  * share with the wrapper), and `dlsym` answered with
  * their definitions for their names (`siglookup.c`); on Darwin, the rewritten
  * slots and the trampoline (`rebind.c`, which names its six siblings); and on
@@ -233,6 +233,7 @@
 #include "parts/sigentries.c"
 #include "parts/siginstall.c"
 #include "parts/sigjump.c"
+#include "parts/sigjump_bounds.c"
 #include "parts/sigjump_probe.c"
 #include "parts/sigjump_decode.c"
 #include "parts/sigjump_record.c"

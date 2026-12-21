@@ -491,7 +491,7 @@ hero_rebind_cal_load(hero_rebind_load_fn load) {
 static void hero_rebind_load_bounds(const uint32_t *t) {
     for (int i = 13; i < 64; i += 1) {
         if (t[i] == 0xd65f0fffu || t[i] == 0xd65f0bffu || t[i] == 0xd65f03c0u) {
-            hero_signal_load_is(0, (uintptr_t)t, (uintptr_t)(t + i + 1));
+            hero_signal_load_is(0, 0, (uintptr_t)t, (uintptr_t)(t + i + 1));
             return;
         }
     }
