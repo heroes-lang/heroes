@@ -2,7 +2,7 @@ $ heroes add json --index https://127.0.0.1:2/idx -C <work>/app
 exit 2
 stdout:
 stderr:
-error[unreachable]: no TLS connection to `127.0.0.1:2` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: nothing listens at the proxy
+error[unreachable]: `https://127.0.0.1:2/idx/json/versions` could not be asked: no TLS connection to `127.0.0.1:2` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: nothing listens at the proxy
 heroes.toml:
 # Feature 3228: `HTTPS_PROXY` names a proxy nothing listens at, and `heroes
 # add` is refused naming the proxy and the variable, exit 2, the catalogue

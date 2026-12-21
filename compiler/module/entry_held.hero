@@ -1,0 +1,55 @@
+# What a catalogue's entry holds, judged whole once its table is read (spec
+# § 1; panel 235's R6, ratified 2026-11-07): one source, and what that source
+# needs, each value in its one shape (`module/sums.hero`).
+#
+# Apart from `catalogue.hero` since panel 274's R13 (2026-12-21), which split
+# it before R4 moved the shape of a `sum`: it asks the entry's values and
+# never the catalogue's reading, so it takes them one by one, and
+# `catalogue.hero` keeps the record and tells the answer at its file.
+
+use module/sums
+
+# What is wrong with an entry read whole, "" where nothing is: one source,
+# and what that source needs (R6).
+function wrong(version: str, git: str, tag: str, commit: str, path: str, sum: str) -> str
+    sources: i64 @= 0
+
+    for given in [version, git, path]
+        if given.len() > 0
+            sources @ sources + 1
+
+    if sources != 1
+        return "names one source: a `version` from the index, a `git` address with its `tag` and `commit`, or a local `path`"
+
+    if path.len() > 0
+        if sum.len() > 0 || tag.len() > 0 || commit.len() > 0
+            return "is a local `path`, which holds no `sum`, `tag` or `commit`: a folder of the author's own is read as it stands, and told as unverified"
+        return ""
+
+    if version.len() > 0
+        if tag.len() > 0 || commit.len() > 0
+            return "comes from the index by its `version`, which takes no `tag` or `commit`"
+
+        if !sums.version_shape(version)
+            return "has the `version` `" + version + "`, and a version is exact, three numbers with no leading zero: `1.4.2`"
+    else
+        if tag.len() == 0 || commit.len() == 0
+            return "wants the `tag` its `git` address is fetched at and the `commit` that tag named when the entry was written"
+
+        if !sums.commit_shape(commit)
+            return "has the `commit` `" + commit + "`, and a commit is 40 or 64 lowercase hexadecimal digits"
+
+    if !sums.sum_shape(sum)
+        return "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
+    return ""
+
+## Tests
+
+test "an entry names one source and what that source needs, each value in its shape"
+    sum = "sha256-" + "d".repeat(64.to_u64().must())
+    commit = "e".repeat(40.to_u64().must())
+    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum) == ""
+    assert wrong(version: "", git: "https://a.example/json", tag: "v1", commit: commit, path: "", sum: sum) == ""
+    assert wrong(version: "", git: "", tag: "", commit: "", path: "../json", sum: "") == ""
+    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "../json", sum: sum) == "names one source: a `version` from the index, a `git` address with its `tag` and `commit`, or a local `path`"
+    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "sha256-abc") == "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"

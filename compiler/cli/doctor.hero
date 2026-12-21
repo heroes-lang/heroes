@@ -514,7 +514,8 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     # Every row a probe answers says it was not asked: the platform's linker
     # row and, on macOS, the swiftc row among them (defect 3083: the linker's
     # was a row named `linker` until then, its platform asked of `uname`). The
-    # arch row is the runtime's, asked of no program (defect 3086).
+    # arch row is the runtime's, asked of no program (defect 3086). One row
+    # fewer since task 3231's part B took curl's away.
     darwin = process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
     swift: i64 @= 0
 
@@ -530,7 +531,7 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
             assert one.detail == "not asked: no folder"
             assert !one.ok
 
-    assert unasked.len() == 8 + swift
+    assert unasked.len() == 7 + swift
     assert darwin == (unasked[1].name == "xcode CLT" && unasked[2].name == "swiftc")
     assert !process.path_exists(build)
     assert !process.remove_tree(root).is_err()

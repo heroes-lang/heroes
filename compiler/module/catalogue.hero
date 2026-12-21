@@ -34,11 +34,11 @@
 use cli/given_path
 use fetch/address
 use fetch/address_form
+use module/entry_held
 use module/listing
 use module/package_folder
 use module/reached
 use module/standing
-use module/sums
 use module/table_head
 use module/toml_line
 
@@ -156,7 +156,7 @@ function parsed(file: str, text: str) -> Catalogue
             return refused(c, code: code_of(c), at: file + ":" + row.number.to_str(), said: said)
 
     for e in c.entries
-        wrong = incomplete(e)
+        wrong = entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum)
 
         if wrong.len() > 0
             return refused(c, code: "catalogue_refused", at: file, said: "the entry `" + e.name + "` " + wrong)
@@ -297,42 +297,6 @@ function table(@c: Catalogue, row: str, at: i64) -> str
     if name.is_err()
         return toml_line.failure_of(name)
     c.entries @ c.entries.push(Entry(name: name.must(), version: "", git: "", tag: "", commit: "", path: "", sum: ""))
-    return ""
-
-## What an entry holds
-
-# What is wrong with an entry read whole, "" where nothing is: one source,
-# and what that source needs (R6).
-function incomplete(e: Entry) -> str
-    sources: i64 @= 0
-
-    for given in [e.version, e.git, e.path]
-        if given.len() > 0
-            sources @ sources + 1
-
-    if sources != 1
-        return "names one source: a `version` from the index, a `git` address with its `tag` and `commit`, or a local `path`"
-
-    if e.path.len() > 0
-        if e.sum.len() > 0 || e.tag.len() > 0 || e.commit.len() > 0
-            return "is a local `path`, which holds no `sum`, `tag` or `commit`: a folder of the author's own is read as it stands, and told as unverified"
-        return ""
-
-    if e.version.len() > 0
-        if e.tag.len() > 0 || e.commit.len() > 0
-            return "comes from the index by its `version`, which takes no `tag` or `commit`"
-
-        if !sums.version_shape(e.version)
-            return "has the `version` `" + e.version + "`, and a version is exact, three numbers with no leading zero: `1.4.2`"
-    else
-        if e.tag.len() == 0 || e.commit.len() == 0
-            return "wants the `tag` its `git` address is fetched at and the `commit` that tag named when the entry was written"
-
-        if !sums.commit_shape(e.commit)
-            return "has the `commit` `" + e.commit + "`, and a commit is 40 or 64 lowercase hexadecimal digits"
-
-    if !sums.sum_shape(e.sum)
-        return "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
     return ""
 
 # A catalogue that read, refused where two entries name one package (R3),
