@@ -21,11 +21,13 @@
 # deletes.
 #
 # `versions` is read as strictly as the client reads it, and written in the
-# order of the versions, oldest first, each line ended.
+# order of the versions, oldest first, each line ended. A line is
+# `<version> <sum>` as it was before panel 274, and the sum is now R2's, which
+# holds one space of its own between its two halves: a line is read as its
+# version, the first space, and the 209 characters of a sum after it.
 
 use <rebel>/fs
 use <rebel>/strings
-use <tablekit>/tablekit
 
 use listing
 use packages
@@ -68,8 +70,8 @@ function lines_of(index: str, name: str) -> [Line]?
     return lines_read(text: read_file(at)?, where: at)
 
 # The lines of a `versions` text, read as the client reads them: each
-# `<version> <sum>` and a line end, a version of the client's form, a sum
-# `sha256-` and 64 lowercase hexadecimal digits, no version twice.
+# `<version> <sum>` and a line end, a version of the client's form, the first
+# space, and a sum of `sum_shape`'s form, no version twice.
 #
 # - `text`: the file's text.
 # - `where`: the file, which a refusal names.
@@ -84,16 +86,21 @@ function lines_read(text: str, where: str) -> [Line]?
 
     for line in strings.split_terminated(s: text, sep: "\n")
         number @ number + 1
-        halves = strings.split(s: line, sep: " ")
+        space = strings.index_of(s: line, substr: " ").default(-1)
 
-        if halves.len() != 2 || !packages.version_shape(halves[0]) || !sum_shape(halves[1])
+        if space < 0
+            return fail(code: "invalid", msg: f"line {number} of {where} is not `<version> <sum>`: `{line}`")
+        version = line.slice(from: 0, to: space)
+        sum = line.slice(from: space + 1, to: line.len())
+
+        if !packages.version_shape(version) || !sum_shape(sum)
             return fail(code: "invalid", msg: f"line {number} of {where} is not `<version> <sum>`: `{line}`")
 
         for one in out
-            if one.version == halves[0]
+            if one.version == version
                 return fail(code: "invalid", msg: f"{where} lists {one.version} twice")
 
-        out @ out.push(Line(version: halves[0], sum: halves[1]))
+        out @ out.push(Line(version: version, sum: sum))
 
     return ok(out)
 
@@ -117,15 +124,24 @@ function lines_text(lines: [Line]) -> str
 function version_of(one: Line) -> str
     return one.version
 
-# Whether `sum` is a listing's sum as the client reads one.
+# Whether `sum` is a listing's sum as R2 writes one: `sha384-`, 96 lowercase
+# hexadecimal digits, one space, `sha3-384-` and 96 more, nothing else.
 #
 # - `sum`: the text asked.
 function sum_shape(sum: str) -> bool
-    if sum.len() != 71 || !strings.has_prefix(s: sum, prefix: "sha256-")
+    if sum.len() != listing.SUM_LENGTH || sum.slice(from: 0, to: 7) != "sha384-" || sum.slice(from: 103, to: 113) != " sha3-384-"
         return false
+    return hex_run(sum, from: 7, to: 103) && hex_run(sum, from: 113, to: listing.SUM_LENGTH)
 
-    for at in range(from: 7, to: 71)
-        if !(sum[at] >= '0' && sum[at] <= '9' || sum[at] >= 'a' && sum[at] <= 'f')
+# Whether every byte of `s` from `from` to `to` is a lowercase hexadecimal
+# digit.
+#
+# - `s`: the text.
+# - `from`: the first byte asked.
+# - `to`: the byte after the last.
+function hex_run(s: str, from: i64, to: i64) -> bool
+    for at in range(from: from, to: to)
+        if !(s[at] >= '0' && s[at] <= '9' || s[at] >= 'a' && s[at] <= 'f')
             return false
 
     return true
@@ -163,7 +179,7 @@ function settled(index: str, name: str, version: str, root: str, l: listing.List
         fs.make_dir_all(parent_of(target))?
         _ = fs.copy_file(from: root + "/" + one.name, to: target)?
 
-        if tablekit.sha256_hex(fs.read_bytes(target)?) != one.sha256
+        if !listing.holds(fs.read_bytes(target)?, one)
             return fail(
                 code: "differs",
                 msg: f"{target} was copied from {root}/{one.name} and does not hold its bytes: the file changed while the index was written"
@@ -188,7 +204,7 @@ function held(folder: str, l: listing.Listed, what: str) -> ()?
     for one in l.lines
         at = folder + "/" + packages.FILES + "/" + one.name
 
-        if !fs.is_file(at)? || tablekit.sha256_hex(fs.read_bytes(at)?) != one.sha256
+        if !fs.is_file(at)? || !listing.holds(fs.read_bytes(at)?, one)
             return fail(
                 code: "differs",
                 msg: f"{at} is missing or does not hold the bytes its line of {what}'s listing names"
@@ -242,7 +258,8 @@ function source_made(at: str, text: str) -> listing.Listed
     return listing.listed(at).must()
 
 test "lines_read: a versions file as the client reads it, and every other shape refused by its line"
-    sum = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    hex = "0123456789abcdef".repeat(6.to_u64().must())
+    sum = f"sha384-{hex} sha3-384-{hex}"
     got = lines_read(text: f"0.1.0 {sum}\n0.2.0 {sum}\n", where: "v").must()
     assert got.len() == 2 && got[1].version == "0.2.0" && got[1].sum == sum
     assert lines_read(text: "", where: "v").must().len() == 0
@@ -250,6 +267,15 @@ test "lines_read: a versions file as the client reads it, and every other shape 
     assert lines_read(text: f"0.1.0 {sum} extra\n", where: "v").is_err()
     assert lines_read(text: f"v0.1.0 {sum}\n", where: "v").is_err()
     assert lines_read(text: "0.1.0 sha256-ABC\n", where: "v").is_err()
+
+    # Today's form before panel 274, a `sha256-` sum, and each half of R2's
+    # alone, upper case or one digit short: none is a sum.
+    assert lines_read(text: "0.1.0 sha256-" + "a".repeat(64.to_u64().must()) + "\n", where: "v").is_err()
+    assert lines_read(text: f"0.1.0 sha384-{hex}\n", where: "v").is_err()
+    assert lines_read(text: f"0.1.0 sha3-384-{hex} sha384-{hex}\n", where: "v").is_err()
+    assert lines_read(text: "0.1.0 " + strings.to_upper_ascii(sum) + "\n", where: "v").is_err()
+    assert lines_read(text: "0.1.0 " + sum.slice(from: 0, to: 208) + "\n", where: "v").is_err()
+    assert lines_read(text: f"0.1.0  {sum}\n", where: "v").is_err()
     assert lines_read(text: f"0.1.0 {sum}\n0.1.0 {sum}\n", where: "v").is_err()
 
     match lines_read(text: f"0.1.0 {sum}\nlatest\n", where: "v")
@@ -257,7 +283,7 @@ test "lines_read: a versions file as the client reads it, and every other shape 
         .err e => assert e.msg == "line 2 of v is not `<version> <sum>`: `latest`"
 
 test "lines_text: oldest first, each line ended, whatever order the lines came in"
-    sum = "sha256-" + "a".repeat(64.to_u64().must())
+    sum = listing.sum_of("")
     lines = [Line(version: "0.10.0", sum: sum), Line(version: "0.2.0", sum: sum)]
     assert lines_text(lines) == f"0.2.0 {sum}\n0.10.0 {sum}\n"
     assert lines_text([]) == ""

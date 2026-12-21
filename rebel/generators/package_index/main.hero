@@ -5,13 +5,14 @@
 # (`compiler/fetch/index_source.hero`, `index_files.hero`):
 #
 #     <index>/<name>/versions                one `<version> <sum>` a line
-#     <index>/<name>/<version>/list          the listing `sum` is the SHA-256 of
+#     <index>/<name>/<version>/list          the listing `sum` is both digests of
 #     <index>/<name>/<version>/files/<path>  each file at its own address
 #     <index>/<name>/<version>/compilers     which releases of heroes check it
 #
 # The packages and their versions are the tree's (`packages.hero`: Rebel,
 # each version folder of `rebel/library/`); a version's listing and sum are
-# the compiler's own form (`listing.hero`), and the folder is written one
+# panel 274's R2, SHA-384 and SHA3-384 (`listing.hero`), the form the client
+# reads from the release that reads it on (R11), and the folder is written one
 # version at a time and never rewritten (`served.hero`). Beside each
 # version, the record no released compiler asks for (panel 270's R5,
 # feature 3225): one `<release> checks` or `<release> refuses` a line, each
