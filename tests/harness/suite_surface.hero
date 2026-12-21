@@ -898,7 +898,7 @@ function ffi_probes() -> [probe.Probe]
         row(name: "sqlite opens, queries and closes with no shim", argv: "run examples/sqlite/main.hero", code: 0).may_skip().out_is(
             "rows: 3\nlongest: 6\n"
         )
-        row(name: "a warning-marked call in a header's code is refused at -O0, with no order told (panel 245's R1)", argv: "build tests/golden/surface-fixtures/level2464/main.hero", code: 1).err_has("error[ffi_header_refused]").err_has("[-Werror,-Wattribute-warning]").err_has("repair the header").err_lacks("compiles after").err_lacks("compiles when").err_lacks("this build compiles at").err_lacks(
+        row(name: "a warning-marked call in a header's code is refused at -O0, with no order told (panel 245's R1)", argv: "build tests/golden/surface-fixtures/level2464/main.hero -O0", code: 1).err_has("error[ffi_header_refused]").err_has("[-Werror,-Wattribute-warning]").err_has("repair the header").err_lacks("compiles after").err_lacks("compiles when").err_lacks("this build compiles at").err_lacks(
             "internal error"
         )
         row(name: "and at -O2, where clang says nothing of it, refused by the -O0 compile, which the refusal names (panel 245's R1)", argv: "build tests/golden/surface-fixtures/level2464/main.hero -O2", code: 1).err_has("error[ffi_header_refused]").err_has("[-Werror,-Wattribute-warning]").err_has("this build compiles at `-O2`, and a group's header's own code is compiled once more at `-O0`").err_has("that compile is what refused it").err_lacks("compiles after").err_lacks(
@@ -1137,6 +1137,12 @@ function verb_probes() -> [probe.Probe]
             "note: the package `loc` is read from the folder `tests/golden/surface-fixtures/path2357/local/`, a `path` entry of the catalogue: unverified, no fingerprint holds it"
         )
         row(name: "a ring between two packages, each a `path` entry naming the other in its own catalogue, builds and runs, where `module_cycle` refused it until panel 252's R1 (2026-11-19)", argv: "run tests/golden/surface-fixtures/ring252/main.hero", code: 0).out_is("41\n").err_has("note: the package `beta`, read from the folder `tests/golden/surface-fixtures/ring252/vendor/beta/`, names the local folder `../alpha` for `alpha` in its own catalogue").err_lacks(
+            "error["
+        )
+        row(name: "a `path` package whose header climbs out of its folder runs, and is told the refusal a fetched build of it makes, with its code (feature 2460)", argv: "run tests/golden/surface-fixtures/would2460out/main.hero", code: 0).out_is("3\n").err_has("note: the package `pk`, read from the folder `tests/golden/surface-fixtures/would2460out/vendor/pk/`, builds here and is refused where it is fetched by its `version` or `git`, as `package_reads_outside`: a unit of the package at `tests/golden/surface-fixtures/would2460out/vendor/pk` reads `tests/golden/surface-fixtures/would2460out/vendor/pk/../../outside.h`, outside its root").err_lacks(
+            "error["
+        )
+        row(name: "a `path` package whose header names one the package does not ship, found beside the program, runs, and is told the refusal a fetched build of it makes (feature 2460)", argv: "run tests/golden/surface-fixtures/would2460unshipped/main.hero", code: 0).out_is("3\n").err_has("note: the package `pk`, read from the folder `tests/golden/surface-fixtures/would2460unshipped/vendor/pk/`, builds here and is refused where it is fetched by its `version` or `git`, as `ffi_missing_header`: `not-shipped.h` is not found where a unit of the fetched package at `tests/golden/surface-fixtures/would2460unshipped/vendor/pk` looks for a header").err_lacks(
             "error["
         )
         row(name: "a program holding a fetched package's record by value reads its header from the package's folder, searched after its own route, and runs (defect 2357)", argv: "run tests/golden/surface-fixtures/standin2357/main.hero", code: 0).out_is(
@@ -2591,7 +2597,10 @@ test "the tables are what this module is, so they are counted"
     # test`'s FAIL line says how a failed test's process ended, `death3256/`.
     # That commit added the row and left this line, and the net's own tests
     # read 233 against 232 on round 274 at `29dc27ab6` (2026-12-12).
-    assert verb_probes().len() == 233
+    # 233 -> 235 on 2026-12-21, feature 2460 (lane dt-cli): a `path` package
+    # told what a fetched build of it refuses, a header climbing out of its
+    # folder, `would2460out/`, and one it does not ship, `would2460unshipped/`.
+    assert verb_probes().len() == 235
 
     # 117 on 2026-09-27, panel 180 R5: the compiler-engineer's break map, one
     # row per shape, its exit the adopted sentence's; a shape added to the map

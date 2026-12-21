@@ -3,8 +3,10 @@
 # first, the third place after `$HEROES_RUNTIME` and `runtime/` under the
 # working directory, which until 2026-10-04 was never looked in, so an
 # installed compiler found no runtime without the variable while its own
-# help said *beside the compiler*; and the message naming the places looked
-# in. Its own module, out of `toolchain.hero`, for the ceiling and along a
+# help said *beside the compiler*; each directory's `runtime/` and then its
+# `share/heroes/runtime`, where a Homebrew formula or a Linux package lays a
+# program's files out (panel 270's R4, feature 3226); and the message naming
+# the places looked in. Its own module, out of `toolchain.hero`, for the ceiling and along a
 # seam: where things are, against what is built from them. And what is
 # missing at a place, which is what a `HEROES_RUNTIME` naming no runtime is
 # told (defect 276). And whether the runtime found is the one this compiler is
@@ -76,6 +78,31 @@ function beside_the_compiler() -> Beside
             why: "the compiler's own path, `" + shown_answer.written_value(answer: got, marks: marks) + "`, is not UTF-8"
         )
     return Beside(above: none, why: "this machine did not say where the compiler is")
+
+# **Where a prefix keeps a program's files**, below the directory that holds
+# `bin/` (panel 270's R4, ratified by the author's reading of 2026-12-10;
+# feature 3226). Homebrew installs a formula's files under
+# `<prefix>/Cellar/<name>/<version>/` and links `bin/heroes` to it, and a
+# Linux package puts them under `/usr`, a program's own data in each under
+# `share/<name>/`. Until 2026-12-21 the walk looked in each directory's
+# `runtime/` alone, so a runtime installed there was never found and the walk
+# went on up, to a checkout's `runtime/` where one stood above the prefix
+# (the sitting's K1, measured on this Mac).
+constant SHARED: str
+    "share/heroes/runtime"
+
+# The places a runtime is looked for, in order, where no `HEROES_RUNTIME` is
+# set: `runtime/` under the working directory, then, for each directory in
+# `above` (`beside_the_compiler`'s, nearest first), its `runtime/` and then
+# its `SHARED`, so a runtime laid beside the compiler's own folder stays the
+# nearer of the two.
+function candidates(above: [str]) -> [str]
+    out: [str] @= ["runtime"]
+
+    for dir in above
+        out @ out.push(dir + "/runtime").push(dir + "/" + SHARED)
+
+    return out
 
 # The directories holding `path`, nearest first, to the root: `/a/b/heroes`
 # gives `/a/b`, `/a` and "", whose `runtime/` is `/runtime`. `either` reads a
@@ -165,9 +192,10 @@ function unread_text(failed: reading.Text?) -> str
 #
 # Three places, in the order design.md §3.1 and panel 020 rule them:
 # `$HEROES_RUNTIME`, `runtime/` under the working directory, and `runtime/`
-# under an ancestor of the executable, nearest first, which until defect 277
-# was never looked in, so an installed compiler found none without the
-# variable while its help said *beside the compiler*.
+# then `share/heroes/runtime` under an ancestor of the executable, nearest
+# first (`candidates`), which until defect 277 was never looked in, so an
+# installed compiler found none without the variable while its help said
+# *beside the compiler*; `share/heroes/runtime` since feature 3226.
 #
 # **A hint the author set is the one place looked in, and one naming no
 # runtime is refused, saying so** (defect 276), as defect 243 refuses one that
@@ -194,13 +222,9 @@ function located(hint: str) -> str?
             return fail(code: "hint", msg: unheld(hint: hint, missing: missing))
         of_this_release(dir: hint, named: true)?
         return ok(hint)
-    candidates: [str] @= ["runtime"]
     beside = beside_the_compiler()
 
-    for above in beside.above
-        candidates @ candidates.push(above + "/runtime")
-
-    for candidate in candidates
+    for candidate in candidates(beside.above)
         if missing_at(candidate).len() == 0
             of_this_release(dir: candidate, named: false)?
             return ok(candidate)
@@ -213,7 +237,7 @@ function not_found(beside: Beside) -> str
     places: [str] @= ["./runtime"]
 
     if beside.above.len() > 0
-        places @ places.push("runtime/ in `" + beside.above[0] + "` and every directory above it")
+        places @ places.push("runtime/ and " + SHARED + "/ in `" + beside.above[0] + "` and every directory above it")
     else
         places @ places.push("nothing beside the compiler, since " + beside.why)
     return "cannot find the Heroes runtime (heroes_runtime.h and runtime.c).\n  looked in: " + places.join(", ") + "\n  set HEROES_RUNTIME=<dir> to say where it is"
@@ -232,10 +256,29 @@ test "the runtime is looked for under every directory above the compiler, neares
     assert here.above.len() > 0
     assert process.is_directory(path: here.above[0])
     told = not_found(Beside(above: ["/opt/heroes/bin", "/opt/heroes"], why: ""))
-    assert told == "cannot find the Heroes runtime (heroes_runtime.h and runtime.c).\n  looked in: ./runtime, runtime/ in `/opt/heroes/bin` and every directory above it\n  set HEROES_RUNTIME=<dir> to say where it is"
+    assert told == "cannot find the Heroes runtime (heroes_runtime.h and runtime.c).\n  looked in: ./runtime, runtime/ and share/heroes/runtime/ in `/opt/heroes/bin` and every directory above it\n  set HEROES_RUNTIME=<dir> to say where it is"
     none: [str] = []
     unsaid = not_found(Beside(above: none, why: "this machine did not say where the compiler is"))
     assert unsaid == "cannot find the Heroes runtime (heroes_runtime.h and runtime.c).\n  looked in: ./runtime, nothing beside the compiler, since this machine did not say where the compiler is\n  set HEROES_RUNTIME=<dir> to say where it is"
+
+# Feature 3226: a directory's `runtime/` and then its `share/heroes/runtime`,
+# nearest first, as Homebrew lays a formula out and links its `bin/heroes`,
+# the working directory's `runtime/` first of all.
+test "each directory above the compiler is asked its runtime/ and then its share/heroes/runtime, nearest first (feature 3226)"
+    cellar = "/opt/homebrew/Cellar/heroes/0.7.0"
+    asked = candidates(ancestors(cellar + "/bin/heroes", either: false))
+    assert asked[0] == "runtime"
+    assert asked[1] == cellar + "/bin/runtime"
+    assert asked[2] == cellar + "/bin/share/heroes/runtime"
+    assert asked[3] == cellar + "/runtime"
+    assert asked[4] == cellar + "/share/heroes/runtime"
+    assert asked[asked.len() - 2] == "/runtime"
+    assert asked[asked.len() - 1] == "/share/heroes/runtime"
+    assert asked.len() == 1 + 2 * 7
+    usr = candidates(["/usr/bin", "/usr", ""])
+    assert usr == ["runtime", "/usr/bin/runtime", "/usr/bin/share/heroes/runtime", "/usr/runtime", "/usr/share/heroes/runtime", "/runtime", "/share/heroes/runtime"]
+    none: [str] = []
+    assert candidates(none) == ["runtime"]
 
 # Defect 276: what is missing of a runtime, file by file, where nothing is,
 # where a file stands in the directory's place, and where one of the two is.

@@ -421,7 +421,30 @@ static void hero_fiber_settle(HeroSignalStack *own) { (void)own; }
  * and `HERO_FIBER_CLEARED` are empty elsewhere). The buffer the C library
  * reads is the one the program handed `setjmp`, which lies at the landing or
  * above it on the stack the jump lands on, or on no stack the move writes,
- * so nothing the move lets in writes it. Not lifted, said: a jump in a stack
+ * so nothing the move lets in writes it.
+ *
+ * AND ITS RECORD ABOVE THE MOVE (defect 3325). The record stood in this
+ * frame until then, and `HERO_FIBER_LIFT` kept it below the frame of
+ * `hero_fiber_landed` alone, never below what that frame calls: under
+ * MemorySanitizer at `-O0` the copy is the sanitizer's own `__msan_memcpy`,
+ * whose frame reserves 2,072 bytes, a stack trace among them, and which
+ * calls further frames below it, all before it reads a byte (its
+ * disassembly in the amd64 container, clang 22). A jump made from that
+ * reach had its record written over before the copy read it, and the C library's jump was called through what the sanitizer
+ * had left there: the raw-installed watchdog's case on the CI's Linux x86-64
+ * leg, *a null pointer was used, at offset 0x1* before its first line
+ * (run 50470416629, 1 run of 1 at -O0); in the amd64 container, the leap
+ * moved to 3,264, 3,328 and 3,392 bytes below the landing, every record of
+ * a jump so moved changed and, the probe's copy left aside, the program
+ * ended by the same words at 3,328; `fixedbugs-3325-a-jump-made-from-every-depth-...`,
+ * one jump from each pad of 0 to 16 KiB by 16, 15 records of 1,939 lifts
+ * changed, the first 3,216 bytes below its landing, and 3 runs of 3 dead
+ * before their first line in that container and in Linux arm64. So the
+ * record is written above the move's stack pointer, `HERO_FIBER_KEPT` bytes
+ * into the gap between it and the landing, which nothing the move calls
+ * reaches, since every frame it calls stands below that stack pointer, and
+ * which no live frame holds, since it lies below the landing; the
+ * threshold stays where it stood. Not lifted, said: a jump in a stack
  * whose extent the runtime does not know (the first branch). Not reached,
  * said: a `setcontext` or a `swapcontext`, whose context the C library loads
  * the same way (its mask, then its stack pointer) and whose saving half a
@@ -432,6 +455,7 @@ typedef void (*hero_fiber_real_fn)(void *, int);
 #define HERO_FIBER_CLEAR ((uintptr_t)64 << 10)
 #define HERO_FIBER_FRAME ((uintptr_t)2048)
 #define HERO_FIBER_LIFT (HERO_FIBER_FRAME + (uintptr_t)64)
+#define HERO_FIBER_KEPT ((uintptr_t)16)
 typedef struct {
     HeroSignalStack *own;
     hero_fiber_real_fn real;
@@ -443,6 +467,8 @@ typedef struct {
     uintptr_t hi;
     sigset_t was;
 } HeroFiberLeap;
+_Static_assert(HERO_FIBER_KEPT % 16 == 0 && HERO_FIBER_KEPT + sizeof(HeroFiberLeap) <= HERO_FIBER_GAP,
+               "the move's record fits the gap between its stack pointer and the landing");
 
 /* `fn(arg)` called with the stack pointer at `sp`, no frame record above it;
  * `fn` never returns. */
@@ -493,7 +519,10 @@ static void hero_cb_hook_unmask(void);
  * `run/fixedbugs-a-handler-returning-inside-a-watchdogs-jump-off-...`: 4 runs
  * of 30, ASan's SEGV at pc 0 called from here; a probe comparing the record
  * across the give-back told it changed in exactly its 5 failing runs of 30;
- * copied first, 30 of 30). */
+ * copied first, 30 of 30). Since defect 3325 the leap writes it above this
+ * frame, between the move's stack pointer and the landing, out of reach of
+ * what this frame calls, the copy among them (the leap's comment above), and
+ * it is copied first all the same. */
 __attribute__((noreturn, no_sanitize("address"))) static void hero_fiber_landed(HeroFiberLeap *from) {
     HeroFiberLeap l;
     memcpy(&l, from, sizeof l);
@@ -563,7 +592,12 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
     uintptr_t from = at - l.lo > HERO_FIBER_CLEAR ? at - HERO_FIBER_CLEAR : l.lo;
     HERO_FIBER_CLEARED(from, t - from);
     (void)from;
-    hero_fiber_on(at, &l, hero_fiber_landed);
+    /* The record above the move's stack pointer, where nothing the move
+     * calls reaches (defect 3325), in the gap whose shadow the line above
+     * cleared under AddressSanitizer. */
+    HeroFiberLeap *kept = (HeroFiberLeap *)(at + HERO_FIBER_KEPT);
+    memcpy(kept, &l, sizeof l);
+    hero_fiber_on(at, kept, hero_fiber_landed);
     __builtin_unreachable();
 }
 

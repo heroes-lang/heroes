@@ -1,0 +1,29 @@
+# fixedbugs, defect 3340, lane dt-musl, 2026-12-21.
+#
+# SYMPTOM: in Alpine at -O2, every case of `fixedbugs-2522-*` was refused,
+# *`read` is defined in `/usr/include/unistd.h` line 82, ... and the link
+# finds `read` in `libc.so` as well*, 665 lines of them, where the program
+# is correct: clang reads `fortify-headers` there, whose `static` overloads
+# of `read`, `memcpy` and 30 more follow musl's declarations of them.
+#
+# CAUSE: `build` read a header's declarations of one name together, by the
+# name, so a function clang marks `overloadable` was one function with the
+# library's declaration before it, an external definition of the name.
+#
+# FIX: such a function is its own, read under the declaration it redeclares
+# or its name and type: its symbol is mangled, no library's. Here a
+# `static` overload of `atoi` two modules hold and an external overload of
+# `labs` one module holds, each built and called on every platform, the
+# library's `labs` called beside it.
+use side
+
+extern "fixedbugs-3340-sized.h"
+    function fixedbugs_3340_sized() -> i32
+
+extern "fixedbugs-3340-whole.h"
+    function fixedbugs_3340_whole() -> i32
+
+function main()
+    print(fixedbugs_3340_sized())
+    print(fixedbugs_3340_whole())
+    print(side.sized())

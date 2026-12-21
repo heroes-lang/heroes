@@ -19,8 +19,18 @@
  * `_dyld_lookup_and_bind`. `dlsym` with `RTLD_MAIN_ONLY` may answer nothing, since the executable exports none of
  * them, and never another function.
  *
+ * WHERE THE C LIBRARY IS NOT glibc (task 3158: musl, Alpine Linux's), the names are read the same way and the doors
+ * are glibc's but three: no `dlvsym`, no symbol versions and no `dlmopen`, which such a C library neither declares
+ * nor exports (musl 1.2.6 in Alpine 3.25 arm64, 2026-12-21), chosen by `__GLIBC__`, the macro glibc's `features.h`
+ * defines and under which its `dlfcn.h` declares them. And an image's own initialiser and finaliser, the functions
+ * its `DT_INIT` and `DT_FINI` name, are no name the runtime defines: each image has its own, which the dynamic
+ * linker runs for that image alone, and musl's C library exports its `_init` and `_fini` (bound weak, at its own
+ * `DT_INIT` and `DT_FINI`), so read from the world they were asked of every door and answered the C library's own,
+ * as they must (the case's first run in Alpine, 2026-12-21); they are left out by the executable's two entries.
+ *
  * Prints one line per name and door answered otherwise, then one line saying whether every one was answered as a
- * call reaches; the names must hold `sigaction`, `dlsym` and `makecontext`, so an empty reading is never a pass.
+ * call reaches; the names must hold `sigaction`, `dlsym` and `makecontext`, so an empty reading is never a pass,
+ * and where the C library is not glibc `makecontext` only where it exports one (musl defines none).
  * `RTLD_NEXT`, `dlvsym` and `dlmopen` are glibc's only under `_GNU_SOURCE`, which glibc reads at its first header,
  * so it is defined here first. */
 #if defined(__APPLE__)
@@ -123,7 +133,9 @@ static inline void every_door(void) {
 #else
 #include <link.h>
 
+#if defined(__GLIBC__)
 typedef void *(*every_vsym_fn)(void *, const char *, const char *);
+#endif
 
 /* An image's dynamic symbols. */
 typedef struct {
@@ -133,6 +145,8 @@ typedef struct {
     const ElfW(Half) *versym;
     const ElfW(Verdef) *verdef;
     uint32_t count;
+    uintptr_t init;
+    uintptr_t fini;
 } every_image;
 
 /* An address a dynamic entry holds: the dynamic linker adds the base in place where the section is writable. */
@@ -141,7 +155,7 @@ static uintptr_t every_at(const struct link_map *map, ElfW(Addr) p) { return p <
 /* The image `handle` names, read: its count of symbols is the GNU hash's, past the last chain of its highest
  * bucket. */
 static every_image every_read(void *handle) {
-    every_image im = {NULL, NULL, NULL, NULL, NULL, 0};
+    every_image im = {NULL, NULL, NULL, NULL, NULL, 0, 0, 0};
     struct link_map *map = NULL;
     if (handle == NULL || dlinfo(handle, RTLD_DI_LINKMAP, &map) != 0 || map == NULL) return im;
     im.map = map;
@@ -152,6 +166,8 @@ static every_image every_read(void *handle) {
         if (d->d_tag == DT_GNU_HASH) gnu = (const uint32_t *)every_at(map, d->d_un.d_ptr);
         if (d->d_tag == DT_VERSYM) im.versym = (const ElfW(Half) *)every_at(map, d->d_un.d_ptr);
         if (d->d_tag == DT_VERDEF) im.verdef = (const ElfW(Verdef) *)every_at(map, d->d_un.d_ptr);
+        if (d->d_tag == DT_INIT) im.init = every_at(map, d->d_un.d_ptr);
+        if (d->d_tag == DT_FINI) im.fini = every_at(map, d->d_un.d_ptr);
     }
     if (gnu == NULL || gnu[0] == 0) return im;
     const uint32_t *buckets = (const uint32_t *)((const ElfW(Addr) *)(gnu + 4) + gnu[2]);
@@ -201,21 +217,31 @@ static const char *every_version(const every_image *libc, const char *name, int 
 /* `name` through every door, held to `call`. */
 static void every_name(const char *name, void *call, const char *version, void *libc) {
     void *own = dlopen(NULL, RTLD_NOW);
+#if defined(__GLIBC__)
     void *base = dlmopen(LM_ID_BASE, "libc.so.6", RTLD_NOW);
+#endif
     every_sym_fn ask = (every_sym_fn)dlsym(RTLD_NEXT, "dlsym");
+#if defined(__GLIBC__)
     every_vsym_fn vask = (every_vsym_fn)dlsym(RTLD_NEXT, "dlvsym");
+#endif
     every_judge(name, "dlsym with RTLD_DEFAULT", dlsym(RTLD_DEFAULT, name), call, 0);
     every_judge(name, "dlsym with RTLD_NEXT", dlsym(RTLD_NEXT, name), call, 0);
     every_judge(name, "dlsym with the C library's handle", dlsym(libc, name), call, 0);
     every_judge(name, "dlsym with the program's own handle", own != NULL ? dlsym(own, name) : NULL, call, 0);
+#if defined(__GLIBC__)
     every_judge(name, "dlsym with a dlmopen handle", base != NULL ? dlsym(base, name) : NULL, call, 0);
+#endif
     every_judge(name, "the dlsym of dlsym", ask != NULL ? ask(RTLD_NEXT, name) : NULL, call, 0);
+#if defined(__GLIBC__)
     if (version != NULL) {
         every_judge(name, "dlvsym with RTLD_DEFAULT", dlvsym(RTLD_DEFAULT, name, version), call, 0);
         every_judge(name, "dlvsym with RTLD_NEXT", dlvsym(RTLD_NEXT, name, version), call, 0);
         every_judge(name, "dlvsym with the C library's handle", dlvsym(libc, name, version), call, 0);
         every_judge(name, "the dlvsym of dlsym", vask != NULL ? vask(RTLD_NEXT, name, version) : NULL, call, 0);
     }
+#else
+    (void)version;
+#endif
     every_counted(name);
 }
 
@@ -226,13 +252,22 @@ static inline void every_door(void) {
     every_image lib = every_read(libc);
     for (uint32_t i = 0; exe.syms != NULL && lib.syms != NULL && i < exe.count; i += 1) {
         if (!every_exported(&exe, i, 1)) continue;
+        uintptr_t at = exe.map->l_addr + exe.syms[i].st_value;
+        if (at == exe.init || at == exe.fini) continue;
         const char *name = exe.strs + exe.syms[i].st_name;
         int found = 0;
         const char *version = every_version(&lib, name, &found);
-        if (found) every_name(name, (void *)(exe.map->l_addr + exe.syms[i].st_value), version, libc);
+        if (found) every_name(name, (void *)at, version, libc);
     }
-    printf("%s\n", every_wrong == 0 && every_core == 3 ? "every name answered as a call reaches"
-                                                       : "a name answered otherwise, or the names not found");
+#if defined(__GLIBC__)
+    int wanted = 3;
+#else
+    int makes = 0;
+    (void)every_version(&lib, "makecontext", &makes);
+    int wanted = 2 + makes;
+#endif
+    printf("%s\n", every_wrong == 0 && every_core == wanted ? "every name answered as a call reaches"
+                                                            : "a name answered otherwise, or the names not found");
     fflush(stdout);
 }
 #endif

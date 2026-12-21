@@ -185,7 +185,7 @@ test "Guard Malloc stops a C library at its read of freed bytes, on Darwin (defe
         built = shell.run(
             scratch: scratch,
             program: compiler,
-            words: [compiler, "build", dir + "/" + name + ".hero", "-o", dir + "/" + name + shell.exe_suffix()]
+            words: [compiler, "build", dir + "/" + name + ".hero", "-O0", "-o", dir + "/" + name + shell.exe_suffix()]
         ).must()
         assert built.code == 0
 

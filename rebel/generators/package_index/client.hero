@@ -1,0 +1,350 @@
+# The client's own reading of the index `check` writes: what a program's
+# `heroes add` does with it, run by the compiler named, and every file it
+# places held to the tree's (feature 3224: *the generator writes exactly
+# what the client reads, held by the client's own reading*). No reading of
+# the client's files is copied here: the compiler named reads the index as
+# it reads `https://index.heroes-lang.org`, through a `file://` address,
+# which names a folder inside the program's own repository
+# (`compiler/fetch/address.hero`), so the programs and the index stand in
+# one folder of `build/`.
+#
+# For each version the index publishes, two programs:
+#
+# - **whole**: `heroes add <name>@<version> --index file://../index`, which
+#   writes the entry with the version's `sum` and places every file. The
+#   catalogue must hold the version and the sum `versions` lists, and the
+#   placed tree's listing must be the tree's own, so every file the index
+#   served is the tree's, byte for byte, and none is missing or added;
+# - **part**: the same entry, then `heroes add <name>/<face>` for the
+#   version's first face in the order of its names' bytes, a module at its
+#   root that is no floor (`hero_*.hero`), which places that face and the
+#   modules it reaches with the version's listing beside them (panel 253's
+#   R6). The kept listing must be the index's, every other file placed must
+#   hold the bytes its line names, and `heroes doc <name>/<face>` must
+#   document the face from what was placed, which compiles every module it
+#   reaches.
+#
+# The compiler holds each listing to the entry's `sum` and each file to its
+# line as it lands; a placed file this module finds different is therefore
+# a fault of the compiler's checks, and one the compiler refuses is a fault
+# of the index, and either is told with what the compiler said.
+
+use <rebel>/fs
+use <rebel>/process
+use <rebel>/strings
+use <rebel>/time
+use <tablekit>/tablekit
+
+use listing
+use packages
+use served
+
+# Where `check` writes its index and its programs, from the repository's
+# root; removed and made again by each `check`.
+constant SCRATCH: str
+    "build/package_index/check"
+
+# The index's folder inside `SCRATCH`, which the programs beside it name as
+# `file://../index`.
+constant INDEX: str
+    "index"
+
+# The folder a program's placed packages stand in.
+constant PLACED: str
+    "heroes.packages"
+
+# How long one `heroes add` or `heroes doc` may run, in seconds: a whole
+# version of Rebel is about 2,100 files, each asked of the index alone.
+constant LIMIT_SECONDS: i64
+    1800
+
+# Every version the index under `scratch` publishes read back by `compiler`
+# and held to the tree.
+#
+# - `compiler`: the compiler whose `heroes add` reads the index.
+# - `scratch`: the folder holding the index, where the programs are made.
+#
+# Fails as running the compiler or reading a file fails.
+function read_back(compiler: str, scratch: str) -> i64?
+    code @= tablekit.DONE
+
+    for p in packages.published()
+        for one in served.lines_of(index: scratch + "/" + INDEX, name: p.name)?
+            root = p.library + "/" + one.version + "/" + packages.FILES
+            tree = listing.listed(root)?
+            code @ tablekit.worst(
+                a: code,
+                b: whole(compiler: compiler, scratch: scratch, name: p.name, one: one, tree: tree)?
+            )
+            code @ tablekit.worst(
+                a: code,
+                b: part(compiler: compiler, scratch: scratch, name: p.name, one: one, tree: tree)?
+            )
+
+    return ok(code)
+
+# The version `one` of `name` added whole by `compiler` into a program of
+# its own, its entry and its placed tree held to the tree's listing `tree`.
+#
+# - `compiler`: the compiler.
+# - `scratch`: the folder holding the index.
+# - `name`: the package.
+# - `one`: the version's line of `versions`.
+# - `tree`: the listing of the version's files in the tree.
+#
+# Fails as running the compiler or reading a file fails.
+function whole(compiler: str, scratch: str, name: str, one: served.Line, tree: listing.Listed) -> i64?
+    app = scratch + "/whole-" + name + "-" + one.version
+    fs.make_dir_all(app)?
+    what = f"{name} {one.version} added whole"
+
+    if !asked(compiler: compiler, words: added(app: app, name: name, version: one.version), dir: "", what: what)?
+        return ok(tablekit.DIFFERS)
+
+    if !entry_holds(app: app, one: one, what: what)?
+        return ok(tablekit.DIFFERS)
+    at = placed(app: app, name: name, version: one.version)?
+
+    if listing.listed(at)?.text != tree.text
+        print(f"{what}: the tree {compiler} placed, {at}, is not the tree's own files")
+        return ok(tablekit.DIFFERS)
+    print(f"{what}: the entry holds {one.sum}, and the {tree.lines.len()} files placed are the tree's byte for byte")
+    return ok(tablekit.DONE)
+
+# The version `one` of `name` added by `compiler` into a program of its own,
+# then narrowed to the version's first face, and the part placed held to the
+# tree's listing `tree`.
+#
+# - `compiler`: the compiler.
+# - `scratch`: the folder holding the index.
+# - `name`: the package.
+# - `one`: the version's line of `versions`.
+# - `tree`: the listing of the version's files in the tree.
+#
+# Fails `invalid` where the version holds no face, and as running the
+# compiler or reading a file fails.
+function part(compiler: str, scratch: str, name: str, one: served.Line, tree: listing.Listed) -> i64?
+    face = first_face(tree)?
+    app = scratch + "/part-" + name + "-" + one.version
+    fs.make_dir_all(app)?
+    what = f"{name} {one.version} narrowed to `{face}`"
+
+    if !asked(compiler: compiler, words: added(app: app, name: name, version: one.version), dir: "", what: what)?
+        return ok(tablekit.DIFFERS)
+
+    if !asked(compiler: compiler, words: ["add", name + "/" + face, "-C", app], dir: "", what: what)?
+        return ok(tablekit.DIFFERS)
+    at = placed(app: app, name: name, version: one.version)?
+    count = part_held(at: at, tree: tree, face: face, what: what)?
+
+    if count < 0
+        return ok(tablekit.DIFFERS)
+
+    if !asked(compiler: compiler, words: ["doc", "<" + name + ">/" + face], dir: app, what: what)?
+        return ok(tablekit.DIFFERS)
+    print(
+        f"{what}: {count} of {tree.lines.len()} files placed, each the tree's byte for byte, the listing kept beside them, and `heroes doc` documents the face from them"
+    )
+    return ok(tablekit.DONE)
+
+# The words of `heroes add` writing the entry of `name` at `version` from
+# the index beside the program `app`.
+#
+# - `app`: the program's folder.
+# - `name`: the package.
+# - `version`: the version.
+function added(app: str, name: str, version: str) -> [str]
+    return ["add", name + "@" + version, "--index", "file://../" + INDEX, "-C", app]
+
+# The first face of a version: a module at its root that is no floor, in
+# the order of the names' bytes, without its `.hero`.
+#
+# - `tree`: the version's listing.
+#
+# Fails `invalid` where it holds none.
+function first_face(tree: listing.Listed) -> str?
+    for one in tree.lines
+        if !strings.contains(s: one.name, substr: "/") && strings.has_suffix(s: one.name, suffix: ".hero") && !strings.has_prefix(s: one.name, prefix: "hero_")
+            return ok(strings.trim_suffix(s: one.name, suffix: ".hero"))
+
+    return fail(code: "invalid", msg: "the version holds no module at its root, so no face a program names")
+
+# How many files of the part placed at `at` hold the bytes the tree's
+# listing names for them, every file of it being one of the listing's, its
+# kept listing the listing itself and `face` among them; -1, the difference
+# printed, where one is not so.
+#
+# - `at`: the placed part's folder.
+# - `tree`: the version's listing in the tree.
+# - `face`: the face the part was narrowed to.
+# - `what`: the version and face, which the message names.
+#
+# Fails as walking the folder or reading a file fails.
+function part_held(at: str, tree: listing.Listed, face: str, what: str) -> i64?
+    if read_file(at + "/" + listing.LISTING)? != tree.text
+        print(f"{what}: {at}/{listing.LISTING} is not the version's listing")
+        return ok(-1)
+    sums: {str: str} @= {}
+
+    for one in tree.lines
+        sums[one.name] @ one.sha256
+
+    count @= 0
+    face_seen @= false
+
+    for e in fs.walk(at)?
+        name = listing.slashed(e.name)
+
+        match e.kind
+            .file =>
+                if name != listing.LISTING
+                    wanted = sums[name]
+
+                    if wanted.is_err() || tablekit.sha256_hex(fs.read_bytes(at + "/" + name)?) != wanted.must()
+                        print(f"{what}: {at}/{name} is no file of the version, or not its bytes")
+                        return ok(-1)
+                    count @ count + 1
+
+                    if name == face + ".hero"
+                        face_seen @ true
+            .directory => _ = 0
+            .link | .other =>
+                print(f"{what}: {at}/{name} is neither a file nor a folder")
+                return ok(-1)
+
+    if !face_seen
+        print(f"{what}: the part placed holds no {face}.hero")
+        return ok(-1)
+    return ok(count)
+
+# Whether the catalogue of `app` holds the version and the sum of `one`.
+#
+# - `app`: the program's folder.
+# - `one`: the version's line of `versions`.
+# - `what`: what was added, which the message names.
+#
+# Fails as reading the catalogue fails.
+function entry_holds(app: str, one: served.Line, what: str) -> bool?
+    text = read_file(app + "/heroes.toml")?
+
+    if strings.contains(s: text, substr: f"version = \"{one.version}\"\n") && strings.contains(s: text, substr: f"sum = \"{one.sum}\"\n")
+        return ok(true)
+    print(f"{what}: {app}/heroes.toml does not hold `version = \"{one.version}\"` and `sum = \"{one.sum}\"`:\n{text}")
+    return ok(false)
+
+# The folder the program `app` placed `name` at `version` in.
+#
+# - `app`: the program's folder.
+# - `name`: the package.
+# - `version`: the version.
+#
+# Fails `invalid` where it placed no such folder, or more than one.
+function placed(app: str, name: str, version: str) -> str?
+    found: [str] @= []
+
+    for e in fs.read_dir(app + "/" + PLACED)?
+        if strings.has_prefix(s: e.name, prefix: name + "@" + version + "-")
+            found @ found.push(e.name)
+
+    if found.len() != 1
+        return fail(
+            code: "invalid",
+            msg: f"{app}/{PLACED} holds {found.len()} folders of {name} {version}, where the compiler places one"
+        )
+    return ok(app + "/" + PLACED + "/" + found[0])
+
+# Whether `compiler` run with `words` in the folder `dir` ended with the
+# code 0; what it wrote printed beneath `what` either way.
+#
+# - `compiler`: the compiler.
+# - `words`: its words.
+# - `dir`: the folder it runs in, "" for this one.
+# - `what`: what is being asked, which the lines printed open with.
+#
+# Fails as starting it fails.
+function asked(compiler: str, words: [str], dir: str, what: str) -> bool?
+    c @= process.command(program: fs.to_abs(compiler)?, arguments: words)
+
+    if dir.len() > 0
+        c @ process.with_dir(c, dir)
+    piped = process.with_error(process.with_output(c, .pipe), .pipe)
+    finished = process.run(process.with_time_limit(piped, time.seconds(LIMIT_SECONDS)))?
+    said = finished.output.validated_bytes().default("") + finished.error.validated_bytes().default("")
+
+    match finished.status
+        .exited e =>
+            if e.code == 0
+                return ok(true)
+            print(f"{what}: `heroes {words.join(" ")}` ended with the code {e.code}:\n{said}")
+        .signaled s => print(f"{what}: `heroes {words.join(" ")}` was ended by the signal {s.signal}:\n{said}")
+        .timed_out  => print(f"{what}: `heroes {words.join(" ")}` ran past {LIMIT_SECONDS} s")
+
+    return ok(false)
+
+## Tests
+
+test "added: the entry written from the index beside the program, by `file://`"
+    assert added(app: "build/x/whole", name: "rebel", version: "0.1.0") == ["add", "rebel@0.1.0", "--index", "file://../index", "-C", "build/x/whole"]
+
+test "first_face: the first module at the root that is no floor, in the order of the names' bytes"
+    s = "0".repeat(64.to_u64().must())
+    l = listing.listed_of(
+        [
+            listing.Line(name: "README.md", sha256: s)
+            listing.Line(name: "a/deep.hero", sha256: s)
+            listing.Line(name: "hero_floor.hero", sha256: s)
+            listing.Line(name: "strings.hero", sha256: s)
+            listing.Line(name: "zip.hero", sha256: s)
+        ]
+    )
+    assert first_face(l).must() == "strings"
+    assert first_face(listing.listed_of([listing.Line(name: "a/b.hero", sha256: s)])).is_err()
+
+# The compiler a test reads its index with: the one every gate builds at the
+# repository's root, where `heroes test` of this program runs.
+constant TEST_COMPILER: str
+    "./heroes"
+
+# The scratch of the test below, a folder of the repository, as a `file://`
+# index must be.
+constant TEST_SCRATCH: str
+    "build/package_index/selftest-client"
+
+# A package of the test's own, `kit` 1.0.0: a face, the private module it
+# uses and a file no part places, written as a version and published into
+# the index under `TEST_SCRATCH`; its line of `versions` and its listing.
+function kit_published() -> served.Line
+    root = TEST_SCRATCH + "/tree"
+    fs.make_dir_all(root + "/kit/internal").must()
+    write_file(
+        path: root + "/kit.hero",
+        text: "# The test's face.\n\nuse kit/internal/helper\n\n# The number one.\nfunction one() -> i64\n    return helper.value()\n"
+    ).must()
+    write_file(
+        path: root + "/kit/internal/helper.hero",
+        text: "# What the face uses.\n\n# One.\nfunction value() -> i64\n    return 1\n"
+    ).must()
+    write_file(path: root + "/notes.txt", text: "no part places this\n").must()
+    l = listing.listed(root).must()
+    index = TEST_SCRATCH + "/" + INDEX
+    _ = served.settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: []).must()
+    one = served.Line(version: "1.0.0", sum: l.sum)
+    write_file(path: index + "/kit/versions", text: served.lines_text([one])).must()
+    return one
+
+test "whole and part: the compiler's own `heroes add` reads back what the generator writes, whole and as a part, and refuses a served file the index changed"
+    if !fs.is_file(TEST_COMPILER).default(false)
+        skip_test(reason: f"no compiler at {TEST_COMPILER}, which the repository's root holds once it is built")
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    one = kit_published()
+    tree = listing.listed(TEST_SCRATCH + "/tree").must()
+    assert whole(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DONE
+    assert part(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DONE
+    assert fs.is_file(TEST_SCRATCH + "/whole-kit-1.0.0/heroes.toml").must()
+
+    # One byte appended to a served file: the listing still sums to the
+    # entry's, the file no longer to its line, so the client places nothing.
+    write_file(path: TEST_SCRATCH + "/" + INDEX + "/kit/1.0.0/files/notes.txt", text: "no part places this!\n").must()
+    fs.remove_all(TEST_SCRATCH + "/whole-kit-1.0.0").must()
+    assert whole(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DIFFERS
+    fs.remove_all(TEST_SCRATCH).must()

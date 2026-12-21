@@ -1,0 +1,203 @@
+# The generator of the Heroes package index's static files (panel 270's R3
+# and the author's *4c*, decision 3218; feature 3224): every version of every
+# package this tree publishes, written as the files a static host serves,
+# one address per file, in exactly the layout the client reads
+# (`compiler/fetch/index_source.hero`, `index_files.hero`):
+#
+#     <index>/<name>/versions                one `<version> <sum>` a line
+#     <index>/<name>/<version>/list          the listing `sum` is the SHA-256 of
+#     <index>/<name>/<version>/files/<path>  each file at its own address
+#     <index>/<name>/<version>/compilers     which releases of heroes check it
+#
+# The packages and their versions are the tree's (`packages.hero`: Rebel,
+# each version folder of `rebel/library/`); a version's listing and sum are
+# the compiler's own form (`listing.hero`), and the folder is written one
+# version at a time and never rewritten (`served.hero`). Beside each
+# version, the record no released compiler asks for (panel 270's R5,
+# feature 3225): one `<release> checks` or `<release> refuses` a line, each
+# release's compiler built from its tag's seed and asked (`compilers.hero`,
+# `releases.hero`), which `heroes add` reads to take the newest version its
+# own release checks. The host serves
+# the folder as it stands; which host, and the upload, are the publishing
+# step's, never this program's (the author's answer of 2026-12-20 on 3224:
+# a Cloudflare R2 bucket behind `https://index.heroes-lang.org`).
+#
+# **Why it stands among the generators**, not among Rebel's programs or in
+# a folder of its own (feature 3224's commit says it with its readings): it
+# is a program the project runs, written with Rebel, that writes files from
+# Rebel's tree and nothing else, as `rebel_index` writes Rebel's pages, and
+# its `check` is the one Rebel's pipeline runs beside theirs; an application
+# of `rebel/examples/` is a program somebody uses, held to a demo, and no
+# capability of `heroes` is asked for (CLAUDE.md § 10: nothing a user types).
+#
+# Run from the repository's root:
+#
+#     heroes run rebel/generators/package_index/main.hero -- write <folder>
+#     heroes run rebel/generators/package_index/main.hero -- check <compiler>
+#
+# `write` writes every version the tree holds into `<folder>`, the copy the
+# host is given, and holds every version the folder publishes already to the
+# tree byte for byte; it refuses a version whose folder in the tree git does
+# not see as committed, untracked and ignored files included, so what is
+# published is what the repository holds; and it writes each version's
+# record, every release tag of this repository asked that the record does
+# not name yet, its compiler built under `build/` by git, tar and clang.
+# `check` writes the index of the
+# tree into a folder of its own under `build/` and runs the client's own
+# reading of it, `<compiler>`'s `heroes add` from a program in this
+# repository, every version placed whole and one face as a part, each placed
+# file held to the tree's (`client.hero`); it writes no record, which no
+# compiler reads yet, so it needs no release built. Each exits 0 where it did what it
+# was asked, 1 where the folder publishes other bytes than the tree's (for
+# `write`) or the client's reading does not give back the tree's files (for
+# `check`), and 2 where its words are not these or a file cannot be read or
+# written.
+
+use <rebel>/fs
+use <rebel>/process
+use <tablekit>/tablekit
+
+use client
+use compilers
+use listing
+use packages
+use releases
+use served
+
+# Does what `command` asks.
+#
+# - `command`: `write` or `check`.
+# - `operand`: the folder `write` writes, or the compiler `check` reads with.
+#
+# Fails as reading the tree, writing the folder or running the client fails.
+function run(command: str, operand: str) -> i64?
+    if command == "write"
+        return written(index: operand, guarded: true, asked: releases.every_release()?)
+    scratch = client.SCRATCH
+
+    if fs.exists(scratch)?
+        fs.remove_all(scratch)?
+    index = scratch + "/" + client.INDEX
+    code = written(index: index, guarded: false, asked: [])?
+
+    if code != tablekit.DONE
+        return ok(code)
+    return client.read_back(compiler: operand, scratch: scratch)
+
+# Every version of every package the tree publishes, written into the index
+# at `index` or held to it, then each package's `versions`.
+#
+# - `index`: the index's folder.
+# - `guarded`: whether a version folder git does not see as committed is
+#   refused, and each version's record written, as for the copy a host is
+#   given.
+# - `asked`: the releases each version's record asks, oldest first.
+#
+# Fails as `served.settled` and `compilers.recorded` fail but for
+# `differs`, which is answered as `tablekit.DIFFERS` with its message
+# printed.
+function written(index: str, guarded: bool, asked: [releases.Release]) -> i64?
+    for p in packages.published()
+        lines: [served.Line] @= served.lines_of(index: index, name: p.name)?
+        tree = packages.versions_of(p)?
+
+        for version in tree
+            root = p.library + "/" + version + "/" + packages.FILES
+
+            if guarded
+                committed(root)?
+            l = listing.listed(root)?
+
+            match served.settled(index: index, name: p.name, version: version, root: root, l: l, lines: lines)
+                .ok outcome =>
+                    match outcome
+                        .written w =>
+                            lines @ lines.push(served.Line(version: version, sum: l.sum))
+                            print(f"wrote {p.name} {version} into {index}: {w.files} files, {l.sum}")
+                        .held => print(
+                            f"{p.name} {version} is published in {index} already, its files the tree's byte for byte"
+                        )
+                .err e => return differs(code: e.code, msg: e.msg)
+
+            if guarded
+                folder = served.package_folder(index: index, name: p.name) + "/" + version
+
+                match compilers.recorded(folder: folder, name: p.name, version: version, l: l, asked: asked)
+                    .ok _  => _ = 0
+                    .err e => return differs(code: e.code, msg: e.msg)
+
+        for one in lines
+            if !held_by(tree, version: one.version)
+                print(
+                    f"{p.name} {one.version} is published in {index} and no longer in the tree: kept, since the index deletes nothing"
+                )
+
+        fs.make_dir_all(served.package_folder(index: index, name: p.name))?
+        write_file(path: served.package_folder(index: index, name: p.name) + "/versions", text: served.lines_text(lines))?
+
+    return ok(tablekit.DONE)
+
+# A failure answered: `differs` as `tablekit.DIFFERS` with its message
+# printed, any other code handed on.
+#
+# - `code`: the failure's code.
+# - `msg`: its message.
+function differs(code: str, msg: str) -> i64?
+    if code != "differs"
+        return fail(code: code, msg: msg)
+    print(msg)
+    return ok(tablekit.DIFFERS)
+
+# Whether `versions` holds `version`.
+#
+# - `versions`: the versions.
+# - `version`: the one asked.
+function held_by(versions: [str], version: str) -> bool
+    for v in versions
+        if v == version
+            return true
+
+    return false
+
+# Refuses a version folder git does not see as committed: a file changed,
+# staged, untracked or ignored under it, each of which would publish bytes
+# the repository does not hold.
+#
+# - `root`: the version's files, from the repository's root.
+#
+# Fails `uncommitted` naming git's first line, and `failed` where git
+# cannot answer.
+function committed(root: str) -> ()?
+    asked = process.command(
+        program: "git",
+        arguments: ["status", "--porcelain=v1", "--untracked-files=all", "--ignored", "--", root]
+    )
+    said = process.capture(process.with_error(asked, .pipe))?
+
+    if said.len() > 0
+        return fail(
+            code: "uncommitted",
+            msg: f"{root} is not as the repository's last commit holds it, so its bytes are not the repository's; git says:\n{said}"
+        )
+    return ok()
+
+function main()
+    words = tablekit.command_words("package_index")
+
+    if words.len() != 2 || words[0] != "write" && words[0] != "check"
+        print(
+            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <folder> | check <compiler>"
+        )
+        exit(code: 2)
+
+    match run(command: words[0], operand: words[1])
+        .ok code => exit(code: code)
+        .err e =>
+            print("error: ", e.code, ": ", e.msg)
+            exit(code: 2)
+
+## Tests
+
+test "held_by: a version held, and one not"
+    assert held_by(["0.1.0", "0.2.0"], version: "0.2.0")
+    assert !held_by(["0.1.0"], version: "0.1.1") && !held_by([], version: "0.1.0")

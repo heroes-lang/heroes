@@ -11,11 +11,13 @@
 # module's unit holds a reference to each function it calls
 # (`emit/extern_refs.hero`), so both levels are refused alike, and the
 # refusal is read here: an undefined symbol a group binds whose header list
-# gives it only a C99 inline definition (`cli/defined_twice.inline_only`) is
-# told what C wants and what the author may do, on the binding.
+# gives it only a C99 inline definition (`inline_named`) is told what C
+# wants and what the author may do, on the binding.
 
 use ast
+use cli/compiling
 use cli/defined_twice
+use cli/dump_tops
 use cli/probing
 use cli/toolchain
 use cli/two_ways_ask
@@ -43,12 +45,25 @@ function told(message: str, s: source.Source, decls: [ast.Decl], t: toolchain.To
             continue
 
         for one in asking
-            if !one.probe.is_err() && !one.probe.must().read.is_err() && !defined_twice.inline_only(t, one.probe.must())[name.must()].is_err()
+            if !one.probe.is_err() && !one.probe.must().read.is_err() && !inline_named(t, one.probe.must())[name.must()].is_err()
                 answer = two_ways_ask.answers(t, one.probe.must(), names: [name.must()])[name.must()]
                 out @ out.push(diagnostic(name: name.must(), bound: bound.must(), answer: answer))
                 break
 
     return out
+
+# Every function these headers alone give only a C99 inline definition of
+# (C11 6.7.4p7): a body, external linkage, and every declaration `inline` and
+# none `extern`, which provides no external definition (defect 562), read
+# from the dump `cli/defined_twice.hero` asks of the list. Asked on the
+# failure path alone.
+function inline_named(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
+    none: {str: bool} = {}
+    dumped = defined_twice.dump_of(t, probe)
+
+    if dumped.is_err()
+        return none
+    return dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target)).inline_only
 
 function diagnostic(name: str, bound: ffi_lookup.Declared, answer: two_ways_ask.Answer?) -> diag.Diagnostic
     place: str @= "`" + bound.header + "`"

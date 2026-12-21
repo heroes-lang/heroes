@@ -34,6 +34,12 @@ packages, every golden of its interface unchanged, moved here from M-core-packag
 answer *(b)* on panel 250 (decision 2564), panel 242's R7 *"Feature 2315 waits for that package"*
 holding here: the parts it would replace (`git` and `curl` launched, the index read over HTTP) wait
 for core packages that hold them.
+**Overtaken, written 2026-12-21** (panel 270's R7): feature 2315 was refused on 2026-12-08, the
+package manager taking no library (the retirement below), and none of the three parts waits for a
+package now. Panel 270's R1 and R2 (decision 3218, ratified by the author's reading of 2026-12-10)
+replace them in the compiler's own code: `curl` by an HTTPS client written in Heroes under
+`compiler/fetch/` over the runtime's TLS member, which reads the index too (feature 3227, open that
+day), and `git` run once, a consumer of an index running none (feature 3222, landed 2026-12-15).
 
 **Decided 2026-11-17, by the author's choice among three** (on the question *after the package
 manager and the web framework, should we make a site that acts as the Heroes package

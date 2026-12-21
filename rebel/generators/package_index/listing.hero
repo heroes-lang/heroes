@@ -1,0 +1,255 @@
+# A version's listing and its `sum`, written as the compiler writes them
+# (spec § 1; `compiler/module/fingerprint.hero`, Go's `h1` in hexadecimal):
+# one line per file under the version's root, its SHA-256 in lowercase
+# hexadecimal, two spaces, its name with `/` between its parts and a line
+# end, the lines in the order of the names' bytes; the `sum` is `sha256-` and
+# the SHA-256 of that text. The client holds the listing it fetches to the
+# catalogue's `sum` before it asks for any file, and each file to its line as
+# it lands (`compiler/fetch/index_source.hero`), so this text is the one
+# thing every byte the index serves is checked against.
+#
+# **The names are judged as the client judges a listing's**
+# (`compiler/fetch/tree_names.hero` and `listing_read.hero`), so a version
+# the client would refuse is refused here, before it is published, rather
+# than served and refused by every program that asks for it: an empty name,
+# one opening with `/`, holding a control character, `\`, `:` or `..`, with
+# an empty part, a part `.` or a part `.git` in any case; `heroes.list` at the
+# root, where a placed part keeps its version's listing; two names one where
+# ASCII case is ignored, or a file and a folder so; and anything under the
+# root that is neither a file nor a folder, a link above all, which the
+# client never places. A version holding no file is refused too: it is no
+# package. These rules are the client's, copied; `check` runs the client
+# itself over what `write` writes, which is where a rule that drifted shows.
+
+use <rebel>/bytes
+use <rebel>/crypto
+use <rebel>/fs
+use <rebel>/path
+use <rebel>/strings
+use <tablekit>/tablekit
+
+# The name a placed part keeps its version's listing under, at its root
+# (`compiler/module/fingerprint.hero`'s `LISTING`), which no file of a
+# version may take.
+constant LISTING: str
+    "heroes.list"
+
+# One line of a listing: a file's name and its SHA-256.
+record Line
+    # Its name below the version's root, `/` between its parts.
+    name: str
+    # Its SHA-256, 64 lowercase hexadecimal digits.
+    sha256: str
+
+# A version's listing.
+record Listed
+    # Its lines, in the order of the names' bytes.
+    lines: [Line]
+    # The listing's text, every line ended.
+    text: str
+    # `sha256-` and the SHA-256 of `text`: what a catalogue's entry holds.
+    sum: str
+
+# The listing of the files under `root`, each read and digested.
+#
+# - `root`: the version's root, its `files/` folder.
+#
+# Fails `invalid` where a name is one the client refuses, an entry is
+# neither a file nor a folder, or the root holds no file; and as walking the
+# root or reading a file fails.
+function listed(root: str) -> Listed?
+    names = names_under(root)?
+    lines: [Line] @= []
+
+    for name in names
+        lines @ lines.push(Line(name: name, sha256: tablekit.sha256_hex(fs.read_bytes(root + "/" + name)?)))
+
+    return ok(listed_of(lines))
+
+# The listing whose lines are `lines`, already in the order of their names'
+# bytes.
+#
+# - `lines`: the lines.
+function listed_of(lines: [Line]) -> Listed
+    written: [str] @= []
+
+    for one in lines
+        written @ written.push(one.sha256 + "  " + one.name + "\n")
+
+    text = written.join("")
+    return Listed(lines: lines, text: text, sum: sum_of(text))
+
+# The `sum` of a listing's text.
+#
+# - `text`: the listing.
+function sum_of(text: str) -> str
+    return "sha256-" + bytes.format_hex(crypto.sha256_text(text))
+
+# The names of the files under `root`, `/` between their parts, in the order
+# of their bytes, each judged as the client judges a listing's.
+#
+# - `root`: the folder walked.
+#
+# Fails as `listed` does, before any file is read.
+function names_under(root: str) -> [str]?
+    names: [str] @= []
+
+    for e in fs.walk(root)?
+        name = slashed(e.name)
+
+        match e.kind
+            .file      => names @ names.push(name)
+            .directory => _ = 0
+            .link => return fail(
+                code: "invalid",
+                msg: f"{root}/{name} is a symbolic link, which the client never places: a version holds files and folders alone"
+            )
+            .other => return fail(
+                code: "invalid",
+                msg: f"{root}/{name} is neither a file nor a folder: a version holds files and folders alone"
+            )
+
+    if names.len() == 0
+        return fail(code: "invalid", msg: f"{root} holds no file, and a version that holds none is no package")
+    sorted = sort(names)
+
+    for name in sorted
+        said = name_said(name)
+
+        if said.len() > 0
+            return fail(code: "invalid", msg: f"{root}: {said}")
+
+    twice = collision(sorted)
+
+    if twice.len() > 0
+        return fail(code: "invalid", msg: f"{root}: {twice}")
+    return ok(sorted)
+
+# A walk's name with the system's separator written `/`, as a listing
+# writes it.
+#
+# - `name`: the name as the walk gave it.
+function slashed(name: str) -> str
+    if path.sep() == "/"
+        return name
+    return strings.replace_all(s: name, old: path.sep(), new: "/")
+
+# What the client refuses in one name of a listing, or "" where it refuses
+# nothing (`compiler/fetch/tree_names.hero`'s `name_said`).
+#
+# - `name`: the name, `/` between its parts.
+function name_said(name: str) -> str
+    if name.len() == 0
+        return "an empty name"
+
+    if name[0] == '/'
+        return f"`{name}` opens with `/`, which names a place outside the package"
+
+    if name == LISTING
+        return f"`{name}` stands at the root, the name a placed part keeps its version's listing under"
+
+    for at in range(from: 0, to: name.len())
+        b = name[at]
+
+        if b < 32 || b == 127
+            return "a name holds a control character, which no file of a package's may"
+
+        if b == '\\' || b == ':'
+            return f"`{name}` holds a `\\` or a `:`, which one system reads as a separator or a drive"
+
+        if b == '.' && at + 1 < name.len() && name[at + 1] == '.'
+            return f"`{name}` holds `..`, which names a place above the package"
+
+    for part in strings.split(s: name, sep: "/")
+        if part.len() == 0
+            return f"`{name}` has an empty part"
+
+        if part == "."
+            return f"`{name}` has a part `.`"
+
+        if strings.to_lower_ascii(part) == ".git"
+            return f"`{name}` has a part `.git`, which would make the package's folder a repository inside the program's"
+
+    return ""
+
+# The first pair of `names` a volume that ignores ASCII case holds as one, a
+# file's name or a folder above one, or a file and a folder of one name; ""
+# where none is (`compiler/fetch/tree_names.hero`'s `collision`).
+#
+# - `names`: the names, `/` between their parts.
+function collision(names: [str]) -> str
+    seen: {str: str} @= {}
+
+    for name in names
+        for at in range(from: 0, to: name.len() + 1)
+            if at == name.len() || name[at] == '/'
+                spelt = name.slice(from: 0, to: at)
+                kind @= "d"
+
+                if at == name.len()
+                    kind @ "f"
+                folded = strings.to_lower_ascii(spelt)
+                held = seen[folded]
+
+                if held.is_err()
+                    seen[folded] @ kind + spelt
+                else
+                    first = held.must().slice(from: 1, to: held.must().len())
+
+                    if first != spelt
+                        return f"`{first}` and `{spelt}` are one name where case is ignored, as it is on macOS and Windows by default"
+
+                    if held.must().slice(from: 0, to: 1) != kind
+                        return f"`{spelt}` is a file and a folder at once"
+
+    return ""
+
+## Tests
+
+# The scratch these cases share, under the generator's own build folder.
+constant SCRATCH: str
+    "build/package_index/selftest-listing"
+
+test "listed: the compiler's listing, each file's SHA-256, two spaces and its name, in the order of the names' bytes, and the sum of that text"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(SCRATCH + "/sub").must()
+    write_file(path: SCRATCH + "/b.hero", text: "one\n").must()
+    write_file(path: SCRATCH + "/a.txt", text: "").must()
+    write_file(path: SCRATCH + "/sub/c.hero", text: "two\n").must()
+    got = listed(SCRATCH).must()
+    empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    one = "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+    two = "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+    assert got.text == f"{empty}  a.txt\n{one}  b.hero\n{two}  sub/c.hero\n"
+    assert got.lines.len() == 3 && got.lines[2].name == "sub/c.hero" && got.lines[2].sha256 == two
+    assert got.sum == "sha256-" + bytes.format_hex(crypto.sha256_text(got.text))
+    assert got.sum.len() == 71
+    fs.remove_all(SCRATCH).must()
+
+test "listed: a version holding no file, or a link, is refused before any file is read"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(SCRATCH + "/empty/deeper").must()
+    assert listed(SCRATCH + "/empty").is_err()
+    fs.make_dir_all(SCRATCH + "/linked").must()
+    write_file(path: SCRATCH + "/linked/a.hero", text: "x\n").must()
+    fs.symlink(target: "a.hero", name: SCRATCH + "/linked/b.hero").must()
+
+    match listed(SCRATCH + "/linked")
+        .ok _  => assert false
+        .err e => assert strings.contains(s: e.msg, substr: "symbolic link")
+
+    fs.remove_all(SCRATCH).must()
+
+test "name_said: every shape the client refuses is told, and a name it takes passes"
+    assert name_said("parse.hero") == "" && name_said("sub/deeper/note.txt") == ""
+    assert name_said("données.hero") == "" && name_said(".gitignore") == "" && name_said("a/heroes.list") == ""
+    assert name_said("") != "" && name_said("/abs") != "" && name_said("heroes.list") != ""
+    assert name_said("a\tb") != "" && name_said("a\\b") != "" && name_said("c:x") != ""
+    assert name_said("a/../b") != "" && name_said("a..b") != "" && name_said("a//b") != ""
+    assert name_said("a/./b") != "" && name_said(".git/x") != "" && name_said("sub/.GIT/x") != ""
+
+test "collision: two names one where case is ignored, and a file and a folder of one name"
+    assert collision(["a/b.hero", "a/c.hero", "b.hero"]) == ""
+    assert collision(["A.hero", "a.hero"]) == "`A.hero` and `a.hero` are one name where case is ignored, as it is on macOS and Windows by default"
+    assert collision(["Sub/x", "sub/y"]) != ""
+    assert collision(["x", "x/y"]) == "`x` is a file and a folder at once"

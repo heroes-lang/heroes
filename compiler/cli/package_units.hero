@@ -142,11 +142,18 @@ function holds(found: [Reach], one: Reach) -> bool
 # `path` entry's folder where it is one's, then the folder of each package
 # whose group record it reaches (defect 2357).
 function unit_under(under: compiling.Compiling, s: source.Source, decls: [ast.Decl], plan: unit_plan.Plan) -> compiling.Compiling
+    return unit_under_as(under, s, decls, plan: plan, fetched: place_of(s, plan.module).fetched)
+
+# The same, the unit's package compiled as a fetched one where `fetched`
+# holds: what a fetched build of a `path` entry's package would compile its
+# unit under, which its author's build asks (`cli/fetched_would.hero`,
+# feature 2460).
+function unit_under_as(under: compiling.Compiling, s: source.Source, decls: [ast.Decl], plan: unit_plan.Plan, fetched: bool) -> compiling.Compiling
     own = place_of(s, plan.module)
     base: compiling.Compiling @= under
     after: [str] @= []
 
-    if own.fetched
+    if fetched && own.folder.len() > 0
         base @ compiling.of_package(under, root: own.folder)
     else if own.folder.len() > 0
         after @ after.push(own.folder)

@@ -158,7 +158,11 @@ carries the map):
   `M-`; the tag is the same string lowercased. **One exception, the author's
   choice of 2026-11-15**: `M-rebel-packages-manager`, three words after the
   `M-`, the package manager written with Rebel (`docs/roadmap/names.md` has
-  its row); no other id takes three;
+  its row); no other id takes three. **Retired 2026-12-08 into
+  M-delivered-toolchain** with the exception it named (the author's decision
+  of that day, `.claude/rules/rebel.md`): the id stays as named, an id being
+  never renamed, and no live id takes three (panel 270's R7, written
+  2026-12-21);
 - **name the deliverable, never the area**, because the area must stay free for
   the second milestone that touches it. A one-word name appropriates a topic, and
   an identifier must make no claim a later milestone can falsify;

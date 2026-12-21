@@ -94,8 +94,11 @@ purpose**, each difference for a reason:
 - **`--` ends the options** in Rebel; here it hands the words after it to the
   program `heroes run` runs, and is refused on a command that runs none.
 
-Rebel's `flags` reads no argument of `heroes`: the package manager's verbs,
-written with Rebel, keep this reader, the one argv table.
+Rebel's `flags` reads no argument of `heroes`: the package manager's verbs
+keep this reader, the one argv table, the compiler taking no library
+(`.claude/rules/rebel.md`; *written with Rebel* left this sentence on
+2026-12-21 by panel 270's R7, the row that would have written them so retired
+on 2026-12-08).
 
 ## Four input classes: the catalogue is the fourth, and there is no fifth
 

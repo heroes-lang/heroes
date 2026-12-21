@@ -1119,19 +1119,22 @@ jobs:
           fi
 
       # THE COMPILER BUILT AT -O2 EMITS THE C THE COMPILER BUILT AT -O0 EMITS
-      # (the author's decision of 2026-10-25). The judge is built at
-      # `heroes build`'s default, -O0, so an optimiser taking an assumption the
-      # emitted C makes would change what the compiler emits only in a build
-      # that optimises, which no other step runs. Measured the day it was added,
-      # on a MacBook Air: the two compilers emitted the same 26,801,953 bytes for
-      # `compiler/`. One leg, its cost one optimised build of the compiler.
+      # (the author's decision of 2026-10-25). An optimiser taking an
+      # assumption the emitted C makes would change what the compiler emits
+      # only in a build that optimises, so the two levels are built and their
+      # emissions compared. Measured the day it was added, on a MacBook Air:
+      # the two compilers emitted the same 26,801,953 bytes for `compiler/`.
+      # One leg, its cost one more build of the compiler. Until feature 1080
+      # (panel 270's R6, 2026-12-21) the judge was built at `heroes build`'s
+      # default, -O0, and this step built the -O2 one; the default is -O2
+      # since, so the judge is the -O2 compiler and this step builds the -O0.
       - name: The compiler built at -O2 emits the C the compiler built at -O0 emits
         if: matrix.name == 'Linux x86-64'
         run: |
-          ./heroes${{ matrix.exe }} build compiler/main.hero -O2 -o heroes-o2${{ matrix.exe }}
-          ./heroes-o2${{ matrix.exe }} --version
-          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o0.c
-          ./heroes-o2${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o2.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero -O0 -o heroes-o0${{ matrix.exe }}
+          ./heroes-o0${{ matrix.exe }} --version
+          ./heroes-o0${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o0.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o2.c
           cmp /tmp/judge-o0.c /tmp/judge-o2.c
 
       # THE SEED THROUGH A SECOND C COMPILER (M-witnessed-seed, task 2096). The
@@ -2006,6 +2009,71 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: emission-${{ matrix.leg.os }}-part-${{ matrix.part.number }}
+          path: build/emission-handed-back
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  # THE musl LEG (task 3158): the runtime built and run against musl, the C
+  # library of Alpine Linux, on both Linux architectures. The author's *2b* of
+  # 2026-12-06 made musl a task, promising nothing until the platform is added.
+  # Lane dt-musl gave musl an arm at each glibc extension the runtime reached
+  # (`dladdr1`, `dlvsym`, `__longjmp_chk` and the context functions musl does
+  # not define, `ioctl`'s request type, a `.preinit_array` musl never runs) and
+  # ran this job's script in `alpine:3.25.0` on this project's Mac, arm64
+  # natively and x86-64 under Rosetta. **What it holds**: the seed, the judge
+  # and the `runtime` suite, so the runtime compiles under the compiler's own
+  # words and a compiler built against musl builds itself. **What it does not
+  # hold**: the net, for the reasons `.claude/rules/platforms.md` § musl writes
+  # down. The container is started by `docker run`, the line measured on the
+  # Mac, and the checkout is the runner's own. Not among the `release` job's
+  # needs until a push's run has read it green.
+  alpine:
+    name: ${{ matrix.leg.name }}, musl in Alpine, the runtime
+    if: github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arm'
+    runs-on: ${{ matrix.leg.os }}
+    # The step's script read 814 s in Alpine arm64 on this project's Mac and
+    # 3,725 s in Alpine x86-64 there under Rosetta (2026-12-21), the packages'
+    # install included; on GitHub's runners it is unrun.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.only == 'linux') && '[{"name":"Linux x86-64","os":"ubuntu-26.04"}]' || (github.event_name == 'workflow_dispatch' && inputs.only == 'arm') && '[{"name":"Linux arm64","os":"ubuntu-26.04-arm"}]' || '[{"name":"Linux x86-64","os":"ubuntu-26.04"},{"name":"Linux arm64","os":"ubuntu-26.04-arm"}]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # The image by its digest, `alpine:3.25.0`'s index on the day the lane
+      # measured it, so a later Alpine cannot change the question in silence.
+      # The packages: clang and its linker and runtimes, musl's headers, the
+      # kernel's, `build-base` for the `libgcc_s` the link names, and the
+      # headers the `runtime` suite compiles its CUPS, ODBC, libsecret and
+      # OpenSSL slots against (red, never skipped, where one is missing).
+      - name: In Alpine, the compiler from the seed, the judge, stage 3, and the runtime suite
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD":/w -w /w alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc sh -euc '
+            apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base cups-dev unixodbc-dev libsecret-dev openssl-dev
+            cat /etc/alpine-release
+            clang --version
+            clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+            ./heroes-from-seed --version
+            ./heroes-from-seed build compiler/main.hero -o heroes-next
+            ./heroes-next --version
+            ./heroes-next build compiler/main.hero -o heroes
+            ./heroes --version
+            ./heroes-from-seed run tests/harness/main.hero -- ./heroes runtime'
+
+      # The step every leg that runs the harness carries (decision 1a, defect
+      # 2925; `suite_emission.hero`'s test holds one upload to each net), the
+      # container's `/w` being the runner's checkout. The `runtime` suite
+      # hands back nothing today, so the folder is absent and the step uploads
+      # nothing; a suite this leg adds later that hands back is carried home.
+      - name: Hand back the emissions this platform has nothing blessed for
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: emission-alpine-${{ matrix.leg.os }}
           path: build/emission-handed-back
           if-no-files-found: ignore
           retention-days: 7

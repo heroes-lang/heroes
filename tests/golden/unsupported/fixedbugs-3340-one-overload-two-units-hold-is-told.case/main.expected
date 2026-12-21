@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `fixedbugs_3340_shared` is defined in `fixedbugs-3340-shared.h` line 8, which the units of `main` and `side` each compile: a C program holds one external definition of a function, and the link would find more
+  at tests/golden/unsupported/fixedbugs-3340-one-overload-two-units-hold-is-told.case/main.hero:11:8
+     |
+  11 | extern "fixedbugs-3340-shared.h"  #~ ffi_defined_twice
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a definition in a header is compiled into every unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: write `fixedbugs_3340_shared` `static inline` in the header, so each unit has its own, or declare `fixedbugs_3340_shared` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling it through that module's functions
