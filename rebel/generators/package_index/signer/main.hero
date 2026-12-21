@@ -1,0 +1,249 @@
+# The signer of the Heroes package index's log (panel 274's R5, R6, R9 and
+# R12; features 3223 and 3237): the step after the generator's `write`, a
+# program of its own, run where the keys are and nothing is built, never the
+# generator's process and never a word of `heroes` (R12, and
+# `.claude/rules/cli-surface.md` § One command's stopping rule). Its native
+# half is built first by `native.hero`; then, from the repository's root,
+# with `F` standing for `--include rebel/generators/package_index/signer
+# --include rebel/generators/package_index/signer/hash-sigs --library <out>`:
+#
+#     heroes run F .../signer/main.hero -- keys <keys> <origin> <height> <backend>
+#     heroes run F .../signer/main.hero -- sign <index> <log> <keys>
+#     heroes run F .../signer/main.hero -- rotate <keys> <log> <family> <choice>
+#     heroes run F .../signer/main.hero -- check <compiler> <out>
+#
+# `keys` makes the first LMS key, of `<height>` (5, 10, 15, 20 or 25;
+# decision 3342's question (b) recommends 20), and the first ML-DSA-87 key,
+# kept by `<backend>` (`software`, or `enclave` for the Secure Enclave),
+# into the folder `<keys>`, every key named `<origin>`; it prints the
+# verifier keys a release compiles in. **The key custody is the author's
+# open question (decision 3342, (a) to (c))**: a software key's secret is a
+# file of that folder, which the tests make and which is never a real key.
+#
+# `sign` appends to the log in `<log>` the records the index in `<index>` is
+# owed and signs a head of the log's size (`signing.hero`). The log is
+# served beside the index's files, at `<index>/_log` (`owed.LOG`), its
+# origin `index.heroes-lang.org/_log` for the index at
+# `https://index.heroes-lang.org` (C2SP tlog-tiles: an origin SHOULD be the
+# log's URL prefix without its scheme): the operand `<log>` is that folder.
+#
+# `rotate` replaces the current key of `<family>` (`lms` or `ml-dsa-87`) by
+# a new one, of the height or kept by the backend `<choice>` names, and signs
+# the bridge head (R9).
+#
+# `check` is the second-process test R12 asks before any real key is made:
+# it builds this program with `<compiler>` and the libraries in `<out>`,
+# then, each its own process, makes keys, signs, signs again after a version
+# is published (the LMS key loaded from its state by a second process), signs
+# with nothing new, rotates the LMS key and signs after the bridge, rotates
+# the ML-DSA-87 key and signs after that bridge, and holds every head in this
+# process: its root to the log's records, each line to its
+# key, the LMS state's count to the heads signed, and no line of the retired
+# key past its `until`. It leaves what it made under
+# `build/package_index/signer-check/`, for an independent verifier to read.
+#
+# Exits 0 where it did what it was asked, 1 where it refused, saying why,
+# and 2 where its words are not these.
+
+use <rebel>/fs
+use <rebel>/numbers
+use <rebel>/process
+
+use keyring
+use lms
+use log
+use note
+use signing
+use tiles
+use tree
+
+# Where `check` works, from the repository's root.
+constant CHECK: str
+    "build/package_index/signer-check"
+
+# The origin `check`'s keys name.
+constant CHECK_ORIGIN: str
+    "example.org/heroes-index-test"
+
+# The signer's folder, from the repository's root.
+constant HOME: str
+    "rebel/generators/package_index/signer"
+
+# Does what `words` ask.
+#
+# - `words`: the program's words.
+#
+# Fails as the word fails; `usage` where the words are none of these.
+function run(words: [str]) -> str?
+    if words.len() == 5 && words[0] == "keys"
+        height = numbers.parse_int(words[3]).default(0)
+        ring = signing.keys_made(vault: words[1], origin: words[2], height: height, backend: words[4])?
+        return ok(
+            f"keys made in {words[1]} for {ring.origin}; the verifier keys a release compiles in:\n{read_file(f"{words[1]}/{keyring.VERIFIERS}")?}"
+        )
+
+    if words.len() == 4 && words[0] == "sign"
+        done = signing.signed(index: words[1], folder: words[2], vault: words[3])?
+
+        if done.lines == 0
+            return ok(f"nothing new: the head of {done.size} records stands, no leaf spent")
+        return ok(f"head {done.size} signed by {done.lines} keys, {done.added} records appended")
+
+    if words.len() == 5 && words[0] == "rotate"
+        family = keyring.family_of(words[3])?
+        done = signing.rotated(vault: words[1], folder: words[2], family: family, choice: words[4])?
+        return ok(
+            f"bridge head {done.size} signed by {done.lines} keys; the old {words[3]} key retired at {done.size} records"
+        )
+
+    if words.len() == 3 && words[0] == "check"
+        return checked(compiler: words[1], out: words[2])
+    return fail(
+        code: "usage",
+        msg: "usage: main.hero -- keys <keys> <origin> <height> <backend> | sign <index> <log> <keys> | rotate <keys> <log> <family> <choice> | check <compiler> <out>"
+    )
+
+# One process of `check`: the built signer run with `words`, what it printed.
+#
+# - `words`: its words.
+function step(words: [str]) -> str?
+    said = process.capture(process.with_error(process.command(program: f"{CHECK}/signer", arguments: words), to: .pipe))?
+    print(f"  signer {words.join(" ")}: {said}")
+    return ok(said)
+
+# `name`'s `versions` in `check`'s index.
+#
+# - `name`: the package.
+# - `text`: the file.
+function published(name: str, text: str) -> ()?
+    fs.make_dir_all(f"{CHECK}/index/{name}")?
+    write_file(path: f"{CHECK}/index/{name}/versions", text: text)?
+    return ok()
+
+# A sum of R2's shape whose digits are all `digit`.
+#
+# - `digit`: one hexadecimal digit.
+function sum_made(digit: str) -> str
+    return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
+
+# The head in `check`'s log held: its size `size`, its root the log's, every
+# line one of the keyring's keys and verifying, `lines` of them, and none by
+# a key whose `until` is below `size`; then kept as `heads/<name>`, for the
+# independent verifier.
+#
+# - `size`: the size it must have.
+# - `lines`: how many lines it must carry.
+# - `name`: the name it is kept as.
+function held(size: i64, lines: i64, name: str) -> ()?
+    vault = f"{CHECK}/keys"
+    folder = f"{CHECK}/index/_log"
+    ring = keyring.read(vault)?
+    store = log.read(folder)?
+    n = note.parse(read_file(f"{folder}/{tiles.CHECKPOINT}")?)?
+    c = note.checkpoint_of(n.text)?
+
+    if c.size != size || store.entries.len() != size || c.root != tree.root_of(store.leaves) || c.origin != CHECK_ORIGIN || n.lines.len() != lines
+        return fail(
+            code: "differs",
+            msg: f"the head names {c.size} records and carries {n.lines.len()} lines, where {size} and {lines} were asked, or its root or origin is not the log's"
+        )
+
+    for line in n.lines
+        k = keyring.key_of_line(vault, ring: ring, line: line)?
+
+        if !keyring.verifies(vault: vault, k: k, line: line, text: n.text)? || k.until >= 0 && k.until < size
+            return fail(
+                code: "differs",
+                msg: f"a line of {keyring.family_word(k.family)} {k.n} does not verify, or signs past its until"
+            )
+
+    fs.make_dir_all(f"{CHECK}/heads")?
+    fs.write_atomic_bytes(path: f"{CHECK}/heads/{name}", data: fs.read_bytes(f"{folder}/{tiles.CHECKPOINT}")?)?
+    return ok()
+
+# How many leaves `check`'s LMS key `n` has spent.
+#
+# - `n`: the key's number.
+function spent(n: i64) -> i64?
+    return lms.spent(
+        keyring.folder_of(f"{CHECK}/keys", k: keyring.Key(family: .lms, n: n, backend: "software", until: -1))
+    )
+
+# Each count of `check`'s LMS keys held to `want`.
+#
+# - `first`: what key 1 must have spent.
+# - `second`: what key 2 must have spent, -1 where it is not made yet.
+function counted(first: i64, second: i64) -> ()?
+    if spent(1)? != first || second >= 0 && spent(2)? != second
+        return fail(
+            code: "differs",
+            msg: f"the LMS keys spent {spent(1)?} leaves and more, where {first} and {second} were asked"
+        )
+    return ok()
+
+# The second-process test.
+#
+# - `compiler`: the compiler that builds the signer.
+# - `out`: the folder `native.hero` built the libraries into.
+function checked(compiler: str, out: str) -> str?
+    if fs.exists(CHECK)?
+        fs.remove_all(CHECK)?
+    fs.make_dir_all(CHECK)?
+    build = process.command(
+        program: compiler,
+        arguments: [
+            "build"
+            f"{HOME}/main.hero"
+            "-o"
+            f"{CHECK}/signer"
+            "--include"
+            HOME
+            "--include"
+            f"{HOME}/hash-sigs"
+            "--library"
+            out
+        ]
+    )
+    _ = process.capture(process.with_error(build, to: .pipe))?
+    index = f"{CHECK}/index"
+    folder = f"{index}/_log"
+    vault = f"{CHECK}/keys"
+    published(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n")?
+    _ = step(["keys", vault, CHECK_ORIGIN, "5", "software"])?
+    _ = step(["sign", index, folder, vault])?
+    held(size: 3, lines: 2, name: "1-first-process")?
+    counted(first: 1, second: -1)?
+    published(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n2.1.0 {sum_made("c")}\n")?
+    _ = step(["sign", index, folder, vault])?
+    held(size: 4, lines: 2, name: "2-second-process")?
+    counted(first: 2, second: -1)?
+    _ = step(["sign", index, folder, vault])?
+    held(size: 4, lines: 2, name: "3-nothing-new")?
+    counted(first: 2, second: -1)?
+    _ = step(["rotate", vault, folder, "lms", "5"])?
+    held(size: 4, lines: 3, name: "4-bridge")?
+    counted(first: 3, second: 1)?
+    published(name: "zip", text: f"0.1.0 {sum_made("d")}\n")?
+    _ = step(["sign", index, folder, vault])?
+    held(size: 6, lines: 2, name: "5-after-bridge")?
+    counted(first: 3, second: 2)?
+    _ = step(["rotate", vault, folder, "ml-dsa-87", "software"])?
+    held(size: 6, lines: 3, name: "6-ml-dsa-87-bridge")?
+    counted(first: 3, second: 3)?
+    published(name: "zip", text: f"0.1.0 {sum_made("d")}\n0.2.0 {sum_made("e")}\n")?
+    _ = step(["sign", index, folder, vault])?
+    held(size: 7, lines: 2, name: "7-after-ml-dsa-87-bridge")?
+    counted(first: 3, second: 4)?
+    return ok(f"check: eight processes, seven heads held, the LMS state counted at each; left in {CHECK}")
+
+function main()
+    match run(args())
+        .ok said =>
+            print(said)
+            exit(code: 0)
+        .err e =>
+            print(f"refused: {e.code}: {e.msg}")
+
+            if e.code == "usage"
+                exit(code: 2)
+            exit(code: 1)

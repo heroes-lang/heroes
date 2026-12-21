@@ -1,0 +1,334 @@
+# The LMS half of every head (panel 274's R6, R9 and R12): an LMS SHA-256/192
+# key of one tree, `LMS_SHA256_N24_H<height>` under `LMOTS_SHA256_N24_W8`
+# (decision 3342's question (b) recommends height 20; the tests make height
+# 5), through Cisco's hash-sigs, its `192` branch vendored in `hash-sigs/`
+# and built by `native.hero`.
+#
+# **A key is stateful**: each signature spends one leaf, and the count of
+# leaves spent, the first 8 bytes of hash-sigs' private state, must be on
+# the storage before a signature leaves, or a crash reuses a leaf. hash-sigs
+# calls the update callback before it releases a signature, and this file's
+# callback answers true only once the state is written whole beside its
+# place, put on the storage, renamed and its folder put on the storage
+# (`fs.write_atomic_bytes`). **It is handed the whole state when the key is
+# made and only those 8 bytes at each signature** (`hss_reserve.c:85`), so it
+# lays what it is handed over the start of the state kept: a callback that
+# wrote what it was handed as the whole file lost the key at the next
+# process (build-publish's finding, panel 274's R12), which `main.hero`'s
+# `check` makes a key, signs and signs again in a second process to catch.
+#
+# **What a head carries is RFC 8554's**, not HSS's: hash-sigs makes an HSS
+# key of one level, whose public key is a 4-byte count of levels before the
+# LMS public key and whose signature a 4-byte count of signed public keys
+# before the LMS signature; both counts are checked, 1 and 0, and left off,
+# so the head names a single-tree LMS key, question (a)'s recommendation.
+#
+# Every signature is verified by hash-sigs' own verifier against the public
+# key kept before it is handed on; `main.hero`'s `check` and an independent
+# verifier hold the heads to the standard.
+#
+# The private state is a file of the key's folder, made 0o700 before any
+# secret is written into it: a software key. A
+# hardware module that exports no secret (question (b)) is a backend this
+# file does not have; it would stand behind the same `made` and `signed`.
+
+use <rebel>/bytes
+use <rebel>/fs
+
+extern "hss.h" link "heroes_signer_hss"
+    constant LMS_SHA256_N24_H5: i64
+    constant LMS_SHA256_N24_H10: i64
+    constant LMS_SHA256_N24_H15: i64
+    constant LMS_SHA256_N24_H20: i64
+    constant LMS_SHA256_N24_H25: i64
+    constant LMOTS_SHA256_N24_W8: i64
+    function hss_get_public_key_len(levels: u32, @lm_type: u32, @lm_ots_type: u32) -> u64
+    function hss_get_signature_len(levels: u32, @lm_type: u32, @lm_ots_type: u32) -> u64
+    function hss_get_private_key_len(levels: u32, @lm_type: u32, @lm_ots_type: u32) -> u64
+    function hss_free_working_key(working_key: ptr)
+
+extern "hss_verify.h" link "heroes_signer_hss"
+    function hss_validate_signature(@public_key: [u8] counted_by 52 lent, @message: [u8] counted_by message_len lent, message_len: u64, @signature: [u8] counted_by signature_len lent, signature_len: u64, info: ptr) -> bool
+
+extern "hss_shim.h"
+    function hss_shim_generate_private_key(random: (function(output: ptr, length: u64) -> bool), levels: u32, @lm: u32, @ots: u32, save: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @public_key: [u8] counted_by public_len lent, public_len: u64, @aux: [u8] counted_by aux_len lent, aux_len: u64) -> bool
+    function hss_shim_load_private_key(read: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @aux: [u8] counted_by aux_len lent, aux_len: u64) -> ptr
+    function hss_shim_generate_signature(w: ptr, save: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @message: [u8] counted_by message_len lent, message_len: u64, @signature: [u8] counted_by signature_len lent, signature_len: u64) -> bool
+
+extern "string.h"
+    function memcpy(@dest: [u8] counted_by n lent, src: ptr, n: u64) -> ptr
+    function memmove(dest: ptr, @src: [u8] counted_by n lent, n: u64) -> ptr
+
+extern "stdlib.h"
+    function arc4random_buf(buf: ptr, nbytes: u64)
+
+# The bytes of an HSS public key of one level: the count of levels, then the
+# LMS public key.
+constant HSS_PUBLIC_BYTES: i64
+    52
+
+# The bytes of RFC 8554's LMS public key at SHA-256/192.
+constant PUBLIC_BYTES: i64
+    48
+
+# The most aux bytes kept beside a key, which make loading it fast.
+constant AUX_BYTES: u64
+    4096
+
+# The heights a key may have, as RFC 9858 assigns their identifiers.
+constant HEIGHTS: [i64]
+    [5, 10, 15, 20, 25]
+
+# The parameter set of a key of `height`: its LMS type and its LM-OTS type.
+record Parameters
+    lm: u32
+    ots: u32
+
+# The parameter set of a key of `height`.
+#
+# - `height`: 5, 10, 15, 20 or 25.
+#
+# Fails `invalid` for any other height.
+function parameters_of(height: i64) -> Parameters?
+    types = [LMS_SHA256_N24_H5, LMS_SHA256_N24_H10, LMS_SHA256_N24_H15, LMS_SHA256_N24_H20, LMS_SHA256_N24_H25]
+
+    for at in range(from: 0, to: HEIGHTS.len())
+        if HEIGHTS[at] == height
+            return ok(Parameters(lm: types[at].to_u32().must(), ots: LMOTS_SHA256_N24_W8.to_u32().must()))
+
+    return fail(code: "invalid", msg: f"an LMS key of height {height}: a height is 5, 10, 15, 20 or 25")
+
+# The parameter set the public key `public` names.
+#
+# - `public`: an LMS public key.
+function parameters_named(public: [u8]) -> Parameters?
+    if public.len() != PUBLIC_BYTES
+        return fail(code: "invalid", msg: f"an LMS public key of {public.len()} bytes, where one is {PUBLIC_BYTES}")
+    lm = bytes.decode_u32_be(public, at: 0).must()
+    ots = bytes.decode_u32_be(public, at: 4).must()
+
+    for height in HEIGHTS
+        p = parameters_of(height).must()
+
+        if p.lm == lm && p.ots == ots
+            return ok(p)
+
+    return fail(
+        code: "invalid",
+        msg: f"an LMS public key of type {lm} and LM-OTS type {ots}, which this signer does not make"
+    )
+
+# The random bytes hash-sigs asks for, from the system's generator.
+#
+# - `output`: where they go.
+# - `length`: how many.
+function random_bytes(output: ptr, length: u64) -> bool
+    arc4random_buf(buf: output, nbytes: length)
+    return true
+
+# hash-sigs' update callback: what it hands written over the start of the
+# state kept at `path`, or as the whole state where none is kept; true only
+# once it is on the storage.
+#
+# - `key`: the bytes handed.
+# - `count`: how many.
+# - `path`: the state's file.
+function save_state(key: ptr, count: u64, path: cstr) -> bool
+    at = path.validated().default("")
+    given: [u8] @= []
+    _ = memcpy(dest: @given, src: key, n: count)
+
+    if at.len() == 0 || given.len() == 0
+        return false
+
+    kept: [u8] = if fs.exists(at).default(true)
+        fs.read_bytes(at).default([])
+    else
+        []
+
+    if fs.exists(at).default(true) && kept.len() <= given.len()
+        return false
+
+    whole = if kept.len() > given.len()
+        bytes.concat([given, kept.slice(from: given.len(), to: kept.len())])
+    else
+        given
+    return !fs.write_atomic_bytes(path: at, data: whole).is_err()
+
+# hash-sigs' read callback: the state kept at `path`, its first `count`
+# bytes.
+#
+# - `key`: where they go.
+# - `count`: how many hash-sigs asks.
+# - `path`: the state's file.
+function read_state(key: ptr, count: u64, path: cstr) -> bool
+    at = path.validated().default("")
+    kept @= fs.read_bytes(at).default([])
+
+    if at.len() == 0 || kept.len().to_u64().must() < count
+        return false
+    _ = memmove(dest: key, src: @kept, n: count)
+    return true
+
+# A key made in `folder`, its state `private`, its HSS public key `public`
+# and its aux `aux`: RFC 8554's public key.
+#
+# - `folder`: the key's folder, made here, never there before.
+# - `height`: its tree's height.
+#
+# Fails `exists` where the folder is there, `invalid` for a height, and
+# `failed` where hash-sigs makes no key or a file is not written.
+function made(folder: str, height: i64) -> [u8]?
+    if fs.exists(folder)?
+        return fail(code: "exists", msg: f"{folder} is there already, and a key is made once")
+    p = parameters_of(height)?
+    fs.make_dir_all(folder)?
+    fs.set_permission(folder, permission: 0o700)?
+    lm: u32 @= p.lm
+    ots: u32 @= p.ots
+    public_len = hss_get_public_key_len(levels: 1, lm_type: @lm, lm_ots_type: @ots)
+    public: [u8] @= []
+    aux: [u8] @= []
+    state = f"{folder}/private"
+    good = hss_shim_generate_private_key(
+        random: random_bytes,
+        levels: 1,
+        lm: @lm,
+        ots: @ots,
+        save: save_state,
+        path: state.cstr(),
+        public_key: @public,
+        public_len: public_len,
+        aux: @aux,
+        aux_len: AUX_BYTES
+    )
+
+    if !good || public.len() != HSS_PUBLIC_BYTES || bytes.decode_u32_be(public, at: 0).must() != 1
+        return fail(code: "failed", msg: f"hash-sigs made no LMS key of height {height} in {folder}")
+    fs.write_atomic_bytes(path: f"{folder}/public", data: public)?
+    fs.write_atomic_bytes(path: f"{folder}/aux", data: aux)?
+    return ok(public.slice(from: 4, to: HSS_PUBLIC_BYTES))
+
+# RFC 8554's public key of the key in `folder`.
+#
+# - `folder`: the key's folder.
+function public_of(folder: str) -> [u8]?
+    public = fs.read_bytes(f"{folder}/public")?
+
+    if public.len() != HSS_PUBLIC_BYTES || bytes.decode_u32_be(public, at: 0).must() != 1
+        return fail(code: "invalid", msg: f"{folder}/public is not an HSS public key of one level")
+    _ = parameters_named(public.slice(from: 4, to: HSS_PUBLIC_BYTES))?
+    return ok(public.slice(from: 4, to: HSS_PUBLIC_BYTES))
+
+# How many leaves the key in `folder` has spent, as its state counts them.
+#
+# - `folder`: the key's folder.
+function spent(folder: str) -> i64?
+    state = fs.read_bytes(f"{folder}/private")?
+
+    if state.len() < 8 || state[0] != 0 || state[1] != 0 || state[2] != 0
+        return fail(code: "invalid", msg: f"{folder}/private is not an LMS key's state")
+    return ok(bytes.decode_u64_be(state, at: 0).must().to_i64().must())
+
+# RFC 8554's signature of `message` by the key in `folder`, one leaf spent and
+# its count on the storage before the signature is made, the signature
+# verified against the key's public key before it is handed on.
+#
+# - `folder`: the key's folder.
+# - `message`: the bytes signed.
+#
+# Fails `failed` where the key does not load, has no leaf left, or its state
+# is not written, and `invalid` where the signature does not verify.
+function signed(folder: str, message: [u8]) -> [u8]?
+    hss_public @= fs.read_bytes(f"{folder}/public")?
+    p = parameters_named(public_of(folder)?)?
+    lm: u32 @= p.lm
+    ots: u32 @= p.ots
+    length = hss_get_signature_len(levels: 1, lm_type: @lm, lm_ots_type: @ots)
+    aux @= fs.read_bytes(f"{folder}/aux")?
+    state = f"{folder}/private"
+    w = hss_shim_load_private_key(read: read_state, path: state.cstr(), aux: @aux, aux_len: aux.len().to_u64().must())
+
+    if w == nullptr
+        return fail(code: "failed", msg: f"hash-sigs loads no LMS key from {folder}")
+    text @= message
+    signature: [u8] @= []
+    good = hss_shim_generate_signature(
+        w: w,
+        save: save_state,
+        path: state.cstr(),
+        message: @text,
+        message_len: text.len().to_u64().must(),
+        signature: @signature,
+        signature_len: length
+    )
+    hss_free_working_key(working_key: w)
+
+    if !good
+        return fail(
+            code: "failed",
+            msg: f"the LMS key in {folder} made no signature: its leaves are spent, or its state was not written"
+        )
+    valid = hss_validate_signature(
+        public_key: @hss_public,
+        message: @text,
+        message_len: text.len().to_u64().must(),
+        signature: @signature,
+        signature_len: length,
+        info: nullptr
+    )
+
+    if !valid || bytes.decode_u32_be(signature, at: 0).must() != 0
+        return fail(code: "invalid", msg: f"the LMS signature made by {folder} does not verify")
+    return ok(signature.slice(from: 4, to: signature.len()))
+
+# Whether `signature` is RFC 8554's signature of `message` by `public`, by
+# hash-sigs' verifier.
+#
+# - `public`: RFC 8554's public key.
+# - `message`: the bytes signed.
+# - `signature`: RFC 8554's signature.
+function verifies(public: [u8], message: [u8], signature: [u8]) -> bool
+    if parameters_named(public).is_err()
+        return false
+    hss_public @= bytes.concat([[0, 0, 0, 1], public])
+    hss_signature @= bytes.concat([[0, 0, 0, 0], signature])
+    text @= message
+    return hss_validate_signature(
+        public_key: @hss_public,
+        message: @text,
+        message_len: text.len().to_u64().must(),
+        signature: @hss_signature,
+        signature_len: hss_signature.len().to_u64().must(),
+        info: nullptr
+    )
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-lms"
+
+test "made and signed: a key of height 5 signs, loaded again from its state at each signature, one leaf a signature, and every signature verifies"
+    _ = fs.remove_all(SCRATCH).is_err()
+    public = made(f"{SCRATCH}/k", height: 5).must()
+    assert public.len() == PUBLIC_BYTES && public_of(f"{SCRATCH}/k").must() == public
+    assert spent(f"{SCRATCH}/k").must() == 0 && fs.info(f"{SCRATCH}/k").must().permission == 0o700
+    one = signed(f"{SCRATCH}/k", message: bytes.from_text("one\n")).must()
+    two = signed(f"{SCRATCH}/k", message: bytes.from_text("two\n")).must()
+    assert spent(f"{SCRATCH}/k").must() == 2 && fs.read_bytes(f"{SCRATCH}/k/private").must().len() > 8
+    assert one.len() == 4 + 4 + 24 + 26 * 24 + 4 + 5 * 24 && bytes.decode_u32_be(two, at: 0).must() == 1
+    assert verifies(public: public, message: bytes.from_text("one\n"), signature: one)
+    assert !verifies(public: public, message: bytes.from_text("two\n"), signature: one)
+    assert made(f"{SCRATCH}/k", height: 5).is_err() && made(f"{SCRATCH}/h", height: 6).is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "signed: a key whose state was cut to its counter, or is gone, signs nothing"
+    _ = fs.remove_all(SCRATCH).is_err()
+    _ = made(f"{SCRATCH}/k", height: 5).must()
+    state = fs.read_bytes(f"{SCRATCH}/k/private").must()
+    fs.write_bytes(path: f"{SCRATCH}/k/private", data: state.slice(from: 0, to: 8)).must()
+    assert signed(f"{SCRATCH}/k", message: [1]).is_err()
+    fs.remove_all(f"{SCRATCH}/k/private").must()
+    assert signed(f"{SCRATCH}/k", message: [1]).is_err()
+    fs.remove_all(SCRATCH).must()
