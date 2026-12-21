@@ -8,8 +8,10 @@
 # verb's code and words: `fetch/address.hero`'s `judged`, over the root
 # `fetch/transport.hero`'s `root_of` finds, the verb's own two calls, and
 # then whether the program the verb starts first starts at all, git for a
-# git source and curl for a `file://` index: the root is found with no git
-# since feature 3222, so a machine with no git is told by that question.
+# git source: the root is found with no git since feature 3222, so a machine
+# with no git is told by that question. An index is read by `heroes` itself
+# since feature 3227, so a `file://` index asks no program; until then curl
+# was asked.
 #
 # **Asked on that error path alone.** A build that reads every tree it needs
 # runs no git, and neither does a package whose tree is placed, nor an
@@ -85,16 +87,15 @@ function refusal(package: reached.Package, e: catalogue.Entry, index: str, progr
     return refused
 
 # The program `heroes fetch` starts first for `e`, asked whether it starts at
-# all: git for a git source, curl for a `file://` index. The program's root
-# is found with no git since feature 3222, so a machine without the one is
-# told here in the verb's own words, never as *`heroes fetch` places it*.
+# all: git for a git source, and none for an index's entry, which `heroes`
+# reads itself since feature 3227. The program's root is found with no git
+# since feature 3222, so a machine without git is told here in the verb's
+# own words, never as *`heroes fetch` places it*.
 function started(e: catalogue.Entry, scratch: str) -> ()?
-    tools = transport.path_tools()
-
     if e.version.len() > 0
-        return transport.curl_starts(tools)
+        return ok()
     asked = transport.git_ran(
-        tools,
+        transport.path_tools(),
         words: ["--version"],
         out: process.discard(),
         scratch: scratch,

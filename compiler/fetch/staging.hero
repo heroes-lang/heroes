@@ -232,7 +232,7 @@ record Ledger
     program: str
 
     # The run's own staging folder, where the transport may write the files
-    # it asks git or curl for, and where the ledger is written.
+    # it asks git or an index for, and where the ledger is written.
     folder: str
 
     # Whether `heroes.packages/` stood when the run began, so that only a

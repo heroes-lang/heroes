@@ -1,0 +1,235 @@
+# The platform layer's streams, as the package verbs move a file's bytes
+# through them (feature 3227; panel 270's R1, route (c) for `file://`): a
+# file of an index written byte for byte where it lands, and a `file://`
+# index's file copied with no program started. A package's file is any bytes
+# and a `str` is UTF-8 (spec § 3), so these bytes never pass through one.
+#
+# **Every byte written is counted against the caller's cap before it is
+# written**, so a file past its bound is refused with the bytes under the cap
+# on disk and never one more, as curl's `--max-filesize` did (its exit 63).
+#
+# This module is the one that binds `hero_stream.h` for `fetch/`, its
+# `Stream` the handle `fetch/tls_conn.hero`'s connections are too: two
+# records may not name one tag (spec § 13).
+
+use cli/process
+
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    constant HERO_STREAM_ACCESS_READ: i64
+    constant HERO_STREAM_ACCESS_WRITE: i64
+    constant HERO_STREAM_TIMED_OUT: i64
+    function hero_stream_open(path: cstr lent, access: i64, perm: i64) -> Stream acquires hero_stream_close
+    function hero_stream_read(s: Stream, @buffer: [u8] counted_by count lent, count: u64) -> i64
+    function hero_stream_write(s: Stream, @data: [u8] counted_by count lent, count: u64) -> i64
+    function hero_stream_close(s: Stream consumes) -> i64
+    function hero_stream_last_error() -> i64
+    function hero_stream_last_os_error() -> i64
+    function hero_stream_last_why() -> i64
+    function hero_stream_why_words(why: i64, number: i64, @buffer: [u8] counted_by count lent, count: u64) -> i64
+
+# The most bytes one read asks of a stream.
+constant CHUNK: i64
+    65536
+
+# The permission of a file a fetch writes, `0644`: read by all, written by
+# its owner, less what the process's mask takes away.
+constant PERM: i64
+    420
+
+# A file being written: its stream, its path for messages, and how many
+# bytes it holds.
+record Sink
+    handle: Stream
+    path: str
+    written: i64
+
+# The file at `path` opened to be written from its start, made where it is
+# absent and emptied where it is there.
+#
+# - `path`: where it is written.
+function opened(path: str) -> Sink?
+    handle = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_WRITE, perm: PERM)
+
+    if handle == nullptr
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be written: " + said())
+    return ok(Sink(handle: handle, path: path, written: 0))
+
+# The bytes of `data` from `from` to `to` written at the end of the sink.
+#
+# - `k`: the sink, which counts them.
+# - `data`: the bytes.
+# - `from`: the first written.
+# - `to`: where the bytes written end, excluded.
+function wrote(@k: Sink, data: [u8] lent, from: i64, to: i64) -> ()?
+    left: [u8] @= data.slice(from: from, to: to)
+
+    while left.len() > 0
+        n = hero_stream_write(k.handle, data: @left, count: left.len().to_u64().must())
+
+        if n <= 0
+            return fail(code: "cannot_place", msg: "`" + k.path + "` could not be written: " + said())
+        k.written @ k.written + n
+        left @ left.slice(from: n, to: left.len())
+
+    return ok()
+
+# The sink closed, its handle given back; a close the system refuses is a
+# file not wholly written.
+#
+# - `k`: the sink, closed once.
+function shut(@k: Sink) -> ()?
+    if k.handle == nullptr
+        return ok()
+    closed = hero_stream_close(k.handle)
+    k.handle @ nullptr
+
+    if closed != 0
+        return fail(code: "cannot_place", msg: "`" + k.path + "` could not be closed: " + said())
+    return ok()
+
+# The file at `from` copied byte for byte into `into`, at most `cap` bytes:
+# a `file://` index's file read with no program started. A source that
+# cannot be read is `absent`, told as `shown`, never this machine's path.
+#
+# - `from`: the file read.
+# - `into`: the file written.
+# - `cap`: the most bytes it may hold.
+# - `shown`: how a message names the source.
+function copied(from: str, into: str, cap: i64, shown: str) -> ()?
+    source = hero_stream_open(path: from.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if source == nullptr
+        return fail(code: "absent", msg: "`" + shown + "` could not be read: " + said())
+
+    match opened(into)
+        .err e =>
+            _ = hero_stream_close(source)
+            return fail(code: e.code, msg: e.msg)
+        .ok sink =>
+            k @= sink
+            done = poured(source: source, k: @k, cap: cap, shown: shown)
+            _ = hero_stream_close(source)
+            closed = shut(@k)
+
+            if done.is_err()
+                return done
+            return closed
+
+# Every byte of `source` written into `k`, refused past `cap`.
+#
+# - `source`: the stream read to its end.
+# - `k`: the sink written.
+# - `cap`: the most bytes the sink may hold.
+# - `shown`: how a message names the source.
+function poured(source: Stream, @k: Sink, cap: i64, shown: str) -> ()?
+    while true
+        buffer: [u8] @= []
+        n = hero_stream_read(source, buffer: @buffer, count: CHUNK.to_u64().must())
+
+        if n < 0
+            return fail(code: "absent", msg: "`" + shown + "` could not be read: " + said())
+
+        if n == 0
+            return ok()
+
+        if k.written + n > cap
+            return fail(
+                code: "too_large",
+                msg: "`" + shown + "` is past the " + cap.to_str() + " bytes a file read here may be"
+            )
+        wrote(@k, data: buffer, from: 0, to: n)?
+
+# Up to `CHUNK` bytes read off `s` into `into`, which then holds exactly
+# them: how many, 0 at its end, -1 where the read failed, `timed_out` then
+# saying whether a deadline ended it.
+#
+# - `s`: the stream.
+# - `into`: the bytes read.
+function read_some(s: Stream, @into: [u8]) -> i64
+    buffer: [u8] @= []
+    n = hero_stream_read(s, buffer: @buffer, count: CHUNK.to_u64().must())
+
+    if n > 0
+        into @ buffer.slice(from: 0, to: n)
+    else
+        into @ []
+    return n
+
+# How many bytes of `data` a write to `s` took, or -1 where it failed.
+#
+# - `s`: the stream.
+# - `data`: the bytes, from the first.
+function write_some(s: Stream, @data: [u8]) -> i64
+    return hero_stream_write(s, data: @data, count: data.len().to_u64().must())
+
+# Whether the last stream call on this thread was ended by a deadline.
+function timed_out() -> bool
+    return hero_stream_last_error() == HERO_STREAM_TIMED_OUT
+
+# The layer's own words for the last failure of a stream on this thread.
+function said() -> str
+    buffer: [u8] @= []
+    n = hero_stream_why_words(
+        why: hero_stream_last_why(),
+        number: hero_stream_last_os_error(),
+        buffer: @buffer,
+        count: 512
+    )
+
+    if n <= 0 || n > 512
+        return "the stream failed, kind " + hero_stream_last_error().to_str()
+    return buffer.slice(from: 0, to: n).validated_bytes().default(
+        "the stream failed, kind " + hero_stream_last_error().to_str()
+    )
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-byte-stream"
+
+test "copied: a file of any bytes is copied byte for byte, refused past its cap, and a source not there is absent"
+    made = opened(SCRATCH + "-src.bin")
+    assert !made.is_err()
+    k @= made.must()
+    bytes: [u8] = [0, 255, 10, 13, 128, 65]
+    assert !wrote(@k, data: bytes, from: 0, to: bytes.len()).is_err()
+    assert k.written == 6
+    assert !shut(@k).is_err()
+    assert !copied(from: SCRATCH + "-src.bin", into: SCRATCH + "-dst.bin", cap: 6, shown: "src.bin").is_err()
+    back = opened_for_reading(SCRATCH + "-dst.bin")
+    assert back == bytes
+
+    match copied(from: SCRATCH + "-src.bin", into: SCRATCH + "-dst.bin", cap: 5, shown: "src.bin")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "too_large"
+            assert e.msg == "`src.bin` is past the 5 bytes a file read here may be"
+
+    match copied(from: SCRATCH + "-none.bin", into: SCRATCH + "-dst.bin", cap: 5, shown: "none.bin")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "absent"
+            assert e.msg.slice(from: 0, to: 26) == "`none.bin` could not be re"
+
+    assert !process.remove_file(SCRATCH + "-src.bin").is_err()
+    assert !process.remove_file(SCRATCH + "-dst.bin").is_err()
+
+# Every byte of the file at `path`, for the tests.
+function opened_for_reading(path: str) -> [u8]
+    source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if source == nullptr
+        return []
+    out: [u8] @= []
+
+    while true
+        buffer: [u8] @= []
+        n = hero_stream_read(source, buffer: @buffer, count: CHUNK.to_u64().must())
+
+        if n <= 0
+            _ = hero_stream_close(source)
+            return out
+
+        for b in buffer.slice(from: 0, to: n)
+            out @ out.push(b)

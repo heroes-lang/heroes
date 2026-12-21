@@ -61,7 +61,6 @@ constant INPUT_CODES: [str]
 constant TOOL_CODES: [str]
     [
         "no_git"
-        "no_curl"
         "unreachable"
         "git_environment"
         "git_failed"

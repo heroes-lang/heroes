@@ -1,0 +1,479 @@
+# A file of an index read over `https://` by the compiler itself (feature
+# 3227; panel 270's R1, route (d), ratified with the author's answers on
+# decision 3218): HTTP/1.1 on connections `fetch/tls_conn.hero` holds, one
+# per host and kept from one file to the next, so a version's files cost a
+# handshake per host and never one per file (run E's 4,282 handshakes were
+# curl's two per file).
+#
+# **What curl was told is what this file does** (`fetch/transport.hero`
+# said it, R1's first condition): a refused answer is a failure, `404` and
+# `410` told apart as a file the index does not serve; a redirect followed to
+# `https://` alone, five at the most, to the same host or another; the bytes
+# bounded by the caller's cap (`fetch/http_body.hero`); and the connection's
+# own bounds. The host is asked for `gzip` (R3 as the author's 4c amended
+# it), and a plain body is taken as it comes.
+#
+# **A kept connection the host closed while it was idle is dialled again,
+# once** (RFC 9112 section 9.3.1): a request whose connection fails before
+# any byte of its answer, where that connection had served one before, is
+# written again on a new one. A GET reads and changes nothing, so asking
+# twice is safe.
+#
+# **What it does not do**, said so a reader does not look for it: no proxy
+# (feature 3228's), no HTTP/2, no cookie and no credential of any kind, from
+# `.netrc` or elsewhere, no request but GET.
+
+use cli/process
+use cli/strings
+use fetch/http_body
+use fetch/http_head
+use fetch/https_place
+use fetch/loopback
+use fetch/tls_conn
+
+# What one request was answered: its status, the status line, where a
+# redirect points, and whether its connection serves another.
+record Answer
+    status: i64
+    line: str
+    location: str
+    keep: bool
+
+# One run's connections, at most one per host, the authorities their peers
+# are checked against (none for the system's) and their bounds; and how
+# many connections it made and requests it wrote, which the tests read.
+record Session
+    conns: [tls_conn.Conn]
+    roots: [u8]
+    bounds: tls_conn.Bounds
+    dialled: i64
+    requests: i64
+
+# The most redirects followed, curl's `--max-redirs 5`.
+constant REDIRECTS: i64
+    5
+
+# The most hosts a session keeps a connection to at once; past it, the one
+# dialled first is closed.
+constant HOSTS_MOST: i64
+    4
+
+# A session with no connection yet.
+#
+# - `roots`: the only authorities trusted (PEM), or none for the system's.
+# - `bounds`: the bounds of each connection it makes.
+function begun(roots: [u8], bounds: tls_conn.Bounds) -> Session
+    return Session(conns: [], roots: roots, bounds: bounds, dialled: 0, requests: 0)
+
+# Every connection of `s` closed.
+#
+# - `s`: the session.
+function ended(@s: Session)
+    for at in range(from: 0, to: s.conns.len())
+        tls_conn.shut(@s.conns[at])
+
+    s.conns @ []
+
+# The file `url` names written into `into`, at most `cap` bytes, its
+# redirects followed.
+#
+# - `s`: the session, whose connections are kept for the next file.
+# - `url`: the `https://` address.
+# - `into`: the file written.
+# - `cap`: the most bytes it may hold.
+function got(@s: Session, url: str, into: str, cap: i64) -> ()?
+    at: str @= url
+    hops: i64 @= 0
+
+    while true
+        p = https_place.placed(at)?
+        answer = public(asked(@s, p: p, into: into, cap: cap, who: at))?
+
+        if answer.status == 200
+            return ok()
+
+        if answer.status == 404 || answer.status == 410
+            return fail(
+                code: "absent",
+                msg: "`" + at + "` answered " + answer.status.to_str() + ": the index serves no such file"
+            )
+
+        if !redirect(answer.status)
+            return fail(code: "unreachable", msg: "`" + at + "` answered `" + answer.line + "`")
+
+        if hops == REDIRECTS
+            return fail(code: "unreachable", msg: "`" + url + "` redirected more than " + REDIRECTS.to_str() + " times")
+        hops @ hops + 1
+        at @ https_place.followed(from: p, location: answer.location, who: at)?
+
+# A failure told in a code the verbs know: a connection's own words for a
+# host that closed it are the host not answering.
+#
+# - `answered`: what a request answered.
+function public(answered: Answer?) -> Answer?
+    match answered
+        .ok a => return ok(a)
+        .err e =>
+            if e.code == "stale" || e.code == "closed"
+                return fail(code: "unreachable", msg: e.msg)
+            return fail(code: e.code, msg: e.msg)
+
+# Whether `status` is a redirect a GET follows.
+#
+# - `status`: the answer's status.
+function redirect(status: i64) -> bool
+    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308
+
+# One request on `s`'s connection to `p`'s host, written again on a new one
+# where a kept connection failed before any byte of its answer.
+#
+# - `s`: the session.
+# - `p`: the place asked.
+# - `into`: where a `200`'s body goes.
+# - `cap`: the most bytes it may hold.
+# - `who`: the address asked, for messages.
+function asked(@s: Session, p: https_place.Place, into: str, cap: i64, who: str) -> Answer?
+    at = held_to(@s, p: p)?
+    reused = s.conns[at].served > 0
+    first = once(@s, at: at, p: p, into: into, cap: cap, who: who)
+
+    match first
+        .ok a => return ok(a)
+        .err e =>
+            answered = s.conns[at].answered
+            dropped(@s, at: at)
+
+            if !reused || answered > 0 || e.code != "stale" && e.code != "closed"
+                return fail(code: e.code, msg: e.msg)
+
+    again = held_to(@s, p: p)?
+    return once(@s, at: again, p: p, into: into, cap: cap, who: who)
+
+# The request written on the connection `at`, its answer's head read, and
+# its body written into `into` where the status is 200, else read past where
+# that keeps the connection; a connection that serves no more is closed.
+#
+# - `s`: the session.
+# - `at`: the connection's place in it.
+# - `p`: the place asked.
+# - `into`: where a `200`'s body goes.
+# - `cap`: the most bytes it may hold.
+# - `who`: the address asked, for messages.
+function once(@s: Session, at: i64, p: https_place.Place, into: str, cap: i64, who: str) -> Answer?
+    s.requests @ s.requests + 1
+    tls_conn.asking(@s.conns[at])
+    tls_conn.sent(s.conns[at], data: request(p))?
+    h = http_head.head(@s.conns[at], who: who)?
+    keep: bool @= !h.closing
+
+    if h.status == 200
+        http_body.written(@s.conns[at], h: h, into: into, cap: cap, who: who)?
+    else
+        keep @ http_body.skipped(@s.conns[at], h: h)?
+
+    # Bytes read past the answer's end, which a client that writes one
+    # request at a time never asked for, are no answer of the next request:
+    # the connection is not kept.
+    if tls_conn.held(s.conns[at]) > 0
+        keep @ false
+
+    if keep
+        s.conns[at].served @ s.conns[at].served + 1
+    else
+        dropped(@s, at: at)
+    return ok(Answer(status: h.status, line: h.line, location: h.location, keep: keep))
+
+# The place in `s` of a connection to `p`'s host, dialled where there is
+# none; past `HOSTS_MOST` hosts the one dialled first is closed.
+#
+# - `s`: the session.
+# - `p`: the place asked.
+function held_to(@s: Session, p: https_place.Place) -> i64?
+    for at in range(from: 0, to: s.conns.len())
+        if s.conns[at].host == p.host && s.conns[at].port == p.port
+            return ok(at)
+
+    if s.conns.len() >= HOSTS_MOST
+        dropped(@s, at: 0)
+    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.roots, bounds: s.bounds)?
+    s.dialled @ s.dialled + 1
+    grown: [tls_conn.Conn] @= s.conns
+    grown @ grown.push(c)
+    s.conns @ grown
+    return ok(s.conns.len() - 1)
+
+# The connection at `at` closed and taken out of `s`.
+#
+# - `s`: the session.
+# - `at`: its place.
+function dropped(@s: Session, at: i64)
+    tls_conn.shut(@s.conns[at])
+    left: [tls_conn.Conn] @= []
+
+    for i in range(from: 0, to: s.conns.len())
+        if i != at
+            left @ left.push(s.conns[i])
+
+    s.conns @ left
+
+# The bytes of a GET of `p`.
+#
+# - `p`: the place asked.
+function request(p: https_place.Place) -> [u8]
+    text = "GET " + p.path + " HTTP/1.1\r\nHost: " + p.authority + "\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: gzip\r\n\r\n"
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+## Tests
+
+test "request: a GET of the target naming its host and asking for gzip"
+    p = https_place.placed("https://h:8443/a/b").must()
+    assert request(p).validated_bytes().must() == "GET /a/b HTTP/1.1\r\nHost: h:8443\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: gzip\r\n\r\n"
+
+constant SCRATCH: str
+    "build/selftest-fetch-https-get"
+
+# The address of `path` on the loopback server `r`, by the name `host`.
+function on(r: loopback.Running, host: str, path: str) -> str
+    return "https://" + host + ":" + r.port.to_str() + path
+
+# The bytes `hex` writes, two digits a byte, as a test writes a body.
+#
+# - `hex`: lowercase hexadecimal digits, an even count.
+function hexed(hex: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: hex.len() / 2)
+        out @ out.push((digit(hex[2 * at]) * 16 + digit(hex[2 * at + 1])).to_u8().must())
+
+    return out
+
+# The value of the hexadecimal digit `c`.
+#
+# - `c`: a digit, `0` to `9` or `a` to `f`.
+function digit(c: u8) -> i64
+    if c >= '0' && c <= '9'
+        return (c - '0').to_i64().must()
+    return (c - 'a').to_i64().must() + 10
+
+# The failure `done` ended with, or "ok" and "" where it did not fail.
+function failed(done: ()?) -> [str]
+    match done
+        .ok _  => return ["ok", ""]
+        .err e => return [e.code, e.msg]
+
+test "got: a body framed by its length, one chunked with extensions and trailers, and one inflated from gzip, all on one kept connection"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    acts = [
+        loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("one\n"), then: loopback.KEEP)
+        loopback.raw(
+            "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4;name=value\r\ntwo\n\r\n0\r\nTrailer: dropped\r\n\r\n",
+            then: loopback.KEEP
+        )
+        loopback.answer(
+            status: "200 OK",
+            head: "Content-Encoding: gzip\r\n",
+            body: hexed("1f8b08000000000000ff4bafca2c50c8cf5328c9485528cf2c4ae54a1f15a0540000850685fd54010000"),
+            then: loopback.KEEP
+        )
+    ]
+    r = loopback.started(loopback.Script(conns: [acts])).must()
+    s @= begun(loopback.roots(), bounds: loopback.quick())
+    one = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/one"), into: SCRATCH + "/one", cap: 100))
+    two = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/two"), into: SCRATCH + "/two", cap: 100))
+    three = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/three"), into: SCRATCH + "/three", cap: 400))
+    ended(@s)
+    served = loopback.ended(r)
+    assert one == ["ok", ""] && two == ["ok", ""] && three == ["ok", ""]
+    assert read_file(SCRATCH + "/one").must() == "one\n"
+    assert read_file(SCRATCH + "/two").must() == "two\n"
+    assert read_file(SCRATCH + "/three").must() == "gzip on the wire\n".repeat(20.to_u64().must())
+    assert s.dialled == 1 && served.accepted == 1
+    assert served.requests == ["0 GET /one HTTP/1.1", "0 GET /two HTTP/1.1", "0 GET /three HTTP/1.1"]
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: a body cut short, a body past its cap either way it is framed, and a 404 are refused, each naming the address"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    conns = [
+        [loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc", then: loopback.CLOSE)]
+        [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("0123456789"), then: loopback.KEEP)]
+        [
+            loopback.raw(
+                "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\na\r\n0123456789\r\n0\r\n\r\n",
+                then: loopback.KEEP
+            )
+        ]
+        [loopback.answer(status: "404 Not Found", head: "", body: loopback.bytes_of("gone"), then: loopback.KEEP)]
+    ]
+    r = loopback.started(loopback.Script(conns: conns)).must()
+    s @= begun(loopback.roots(), bounds: loopback.quick())
+    cut = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/cut"), into: SCRATCH + "/cut", cap: 100))
+    long = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/long"), into: SCRATCH + "/long", cap: 5))
+    chunked = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/chunked"), into: SCRATCH + "/chunked", cap: 5))
+    gone = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/gone"), into: SCRATCH + "/gone", cap: 100))
+    ended(@s)
+    served = loopback.ended(r)
+    at = on(r, host: "127.0.0.1", path: "")
+    assert cut == ["unreachable", "`127.0.0.1` closed the connection 7 bytes before the end of the body of `" + at + "/cut`"]
+    assert long == ["too_large", "`" + at + "/long` is past the 5 bytes a file read here may be: it says 10"]
+    assert chunked == ["too_large", "`" + at + "/chunked` is past the 5 bytes a file read here may be"]
+    assert gone == ["absent", "`" + at + "/gone` answered 404: the index serves no such file"]
+    assert served.accepted == 4
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: redirects are followed to another host by name, five at the most, and never to http"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    hops = [
+        loopback.raw("HTTP/1.1 302 Found\r\nLocation: /r1\r\nContent-Length: 0\r\n\r\n", then: loopback.KEEP)
+        loopback.raw("HTTP/1.1 301 Moved Permanently\r\nLocation: r2\r\nContent-Length: 0\r\n\r\n", then: loopback.KEEP)
+        loopback.raw(
+            "HTTP/1.1 307 Temporary Redirect\r\nLocation: https://localhost:<port>/r3\r\nContent-Length: 0\r\n\r\n",
+            then: loopback.CLOSE
+        )
+    ]
+    landed = [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("moved\n"), then: loopback.KEEP)]
+    endless: [loopback.Act] @= []
+
+    for n in range(from: 0, to: 6)
+        endless @ endless.push(
+            loopback.raw(
+                "HTTP/1.1 302 Found\r\nLocation: /n" + n.to_str() + "\r\nContent-Length: 0\r\n\r\n",
+                then: loopback.KEEP
+            )
+        )
+
+    endless @ endless.push(
+        loopback.raw(
+            "HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:<port>/plain\r\nContent-Length: 0\r\n\r\n",
+            then: loopback.KEEP
+        )
+    )
+    r = loopback.started(loopback.Script(conns: [hops, landed, endless])).must()
+    s @= begun(loopback.roots(), bounds: loopback.quick())
+    moved = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/r0"), into: SCRATCH + "/moved", cap: 100))
+    dialled = s.dialled
+    ended(@s)
+    s @ begun(loopback.roots(), bounds: loopback.quick())
+    six = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n"), into: SCRATCH + "/six", cap: 100))
+    plain = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n5"), into: SCRATCH + "/plain", cap: 100))
+    ended(@s)
+    served = loopback.ended(r)
+    assert moved == ["ok", ""] && read_file(SCRATCH + "/moved").must() == "moved\n" && dialled == 2
+    at = on(r, host: "127.0.0.1", path: "")
+    assert six == ["unreachable", "`" + at + "/n` redirected more than 5 times"]
+    assert plain == ["unreachable", "`" + at + "/n5` redirects to `http://127.0.0.1:" + r.port.to_str() + "/plain`, and an index is read over `https://` alone"]
+    seen = served.requests
+    assert seen.slice(from: 0, to: 4) == ["0 GET /r0 HTTP/1.1", "0 GET /r1 HTTP/1.1", "0 GET /r2 HTTP/1.1", "1 GET /r3 HTTP/1.1"]
+    assert seen.slice(from: 4, to: seen.len()) == ["2 GET /n HTTP/1.1", "2 GET /n0 HTTP/1.1", "2 GET /n1 HTTP/1.1", "2 GET /n2 HTTP/1.1", "2 GET /n3 HTTP/1.1", "2 GET /n4 HTTP/1.1", "2 GET /n5 HTTP/1.1"]
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: a kept connection the host closed is dialled again once, and a new one closed before its answer is refused"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    conns = [
+        [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("a\n"), then: loopback.CLOSE)]
+        [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("b\n"), then: loopback.KEEP)]
+        [loopback.raw("", then: loopback.CLOSE)]
+    ]
+    r = loopback.started(loopback.Script(conns: conns)).must()
+    s @= begun(loopback.roots(), bounds: loopback.quick())
+    a = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/a"), into: SCRATCH + "/a", cap: 100))
+    b = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/b"), into: SCRATCH + "/b", cap: 100))
+    ended(@s)
+    s @ begun(loopback.roots(), bounds: loopback.quick())
+    c = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/c"), into: SCRATCH + "/c", cap: 100))
+    ended(@s)
+    served = loopback.ended(r)
+    assert a == ["ok", ""] && b == ["ok", ""]
+    assert read_file(SCRATCH + "/b").must() == "b\n"
+    assert c == ["unreachable", "`127.0.0.1` closed the connection before it answered `" + on(r, host: "127.0.0.1", path: "/c") + "`"]
+    assert served.requests == ["0 GET /a HTTP/1.1", "1 GET /b HTTP/1.1", "2 GET /c HTTP/1.1"]
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: a host that sends nothing for a window, or trickles under a byte a second, ends the fetch"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    padded = "HTTP/1.1 200 OK\r\nServer: the loopback server of the tests of heroes\r\nContent-Length: 1000\r\n\r\n"
+    hushed = loopback.raw(padded + "abc", then: loopback.HUSH)
+    slow = loopback.Act(
+        send: loopback.bytes_of(padded),
+        piece: loopback.bytes_of("xxxxx"),
+        times: 50,
+        then: loopback.SLOW
+    )
+    r = loopback.started(loopback.Script(conns: [[hushed], [slow]])).must()
+    s @= begun(loopback.roots(), bounds: loopback.quick())
+    silent = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/silent"), into: SCRATCH + "/silent", cap: 2000))
+    trickle = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/trickle"), into: SCRATCH + "/trickle", cap: 2000))
+    ended(@s)
+    served = loopback.ended(r)
+    assert silent == ["unreachable", "`127.0.0.1` sent nothing for 2 seconds"]
+
+    # A trickle's count is the bytes of one window, ten pieces of five where
+    # the pauses kept their time, so the words are held around it.
+    assert trickle[0] == "unreachable" && strings.starts_with(text: trickle[1], prefix: "`127.0.0.1` sent ")
+    assert strings.ends_with(text: trickle[1], suffix: " bytes in 2 seconds, under the one a second a fetch needs")
+    assert trickle[1] != silent[1]
+    assert served.accepted == 2
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: a file of 4.5 MB arrives whole, and its connection serves the next"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    block: [u8] @= []
+
+    for _ in range(from: 0, to: 65536)
+        block @ block.push('h')
+
+    big = loopback.Act(
+        send: loopback.bytes_of("HTTP/1.1 200 OK\r\nContent-Length: 4718592\r\n\r\n"),
+        piece: block,
+        times: 72,
+        then: loopback.KEEP
+    )
+    after = loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("after\n"), then: loopback.KEEP)
+    r = loopback.started(loopback.Script(conns: [[big, after]])).must()
+    s @= begun(loopback.roots(), bounds: loopback.quick())
+    whole = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/big"), into: SCRATCH + "/big", cap: 8388608))
+    next = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/after"), into: SCRATCH + "/after", cap: 100))
+    ended(@s)
+    served = loopback.ended(r)
+    assert whole == ["ok", ""] && next == ["ok", ""]
+    assert read_file(SCRATCH + "/big").must() == "h".repeat(4718592.to_u64().must())
+    assert read_file(SCRATCH + "/after").must() == "after\n"
+    assert s.dialled == 1 && served.accepted == 1
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: a certificate no root given signs is refused, and so is a port nothing listens on"
+    if !loopback.available()
+        return
+    r = loopback.started(loopback.Script(conns: [[]])).must()
+    s @= begun([], bounds: loopback.quick())
+    unsigned = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
+    ended(@s)
+    served = loopback.ended(r)
+    s @ begun(loopback.roots(), bounds: loopback.quick())
+    closed = failed(got(@s, url: "https://127.0.0.1:1/x", into: SCRATCH + "/x", cap: 100))
+    ended(@s)
+
+    # The system's words, and on a Linux machine with no store of
+    # authorities the kind itself, are the platform's, so the words are held
+    # up to the check that refused.
+    head = "no TLS connection to `127.0.0.1:" + r.port.to_str() + "`: "
+    assert unsigned[0] == "unreachable"
+    assert strings.starts_with(text: unsigned[1], prefix: head + "its certificate is signed by no authority this machine trusts; the system says: ") || strings.starts_with(text: unsigned[1], prefix: head + "this machine holds no store of certificate authorities")
+    assert closed == ["unreachable", "no TLS connection to `127.0.0.1:1`: nothing listens there"]
+    assert served.accepted == 0

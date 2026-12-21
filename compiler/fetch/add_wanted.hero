@@ -47,7 +47,7 @@ function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpor
 
     if looks_addressed(asked)
         return git_entry(@ledger, inv, tools: tools, address_text: asked, program: program, root: root, c: c)
-    return index_entry(@ledger, inv, tools: tools, asked: asked, program: program, root: root, c: c)
+    return index_entry(@ledger, inv, asked: asked, program: program, root: root, c: c)
 
 # The refusal of `name`, given with `--as`, as an entry's name (defect 3081):
 # the name is named as that flag's, and another is asked of it. Until then the
@@ -247,7 +247,7 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
 
 # A name from the index, at the version written or the highest it lists, its
 # sum the index's.
-function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transport.Tools, asked: str, program: str, root: address.Root, c: catalogue.Catalogue) -> catalogue.Entry?
+function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, program: str, root: address.Root, c: catalogue.Catalogue) -> catalogue.Entry?
     if argv.has(inv, spelling: "--tag") || argv.has(inv, spelling: "--as")
         return fail(
             code: "bad_usage",
@@ -284,10 +284,10 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: trans
             )
         )
     index = address.judged(index_source.written_index(c.index), root: root)?
-    listed = index_source.versions(tools, index: index, name: name, scratch: ledger.folder)?
+    listed = index_source.versions(index: index, name: name, scratch: ledger.folder)?
     pick = verb_place.version_picked(listed, asked: asked, at: at_sign, index: index.written)?
     e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)
-    _ = index_source.fetched(@ledger, tools, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?
+    _ = index_source.fetched(@ledger, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?
     return ok(e)
 
 # Whether the operand is an address rather than a name: a scheme, git's

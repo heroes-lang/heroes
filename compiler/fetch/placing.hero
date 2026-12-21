@@ -58,7 +58,7 @@ function placed_tree(@ledger: staging.Ledger, tools: transport.Tools, e: catalog
         )
     return ok(
         Placed(
-            folder: index_source.fetched(@ledger, tools, e: e, program: program, root: root, index: index, listed: listed)?,
+            folder: index_source.fetched(@ledger, e: e, program: program, root: root, index: index, listed: listed)?,
             fetched: true
         )
     )
