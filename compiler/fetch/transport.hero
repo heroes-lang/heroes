@@ -1,46 +1,56 @@
-# How a package is fetched: `git` and `curl` run as programs through
-# `process.run` (panel 235's R10, ratified 2026-11-07), never a library bound
-# into `heroes`: libgit2 is not on this Mac, libcurl would put a TLS client in
-# every `heroes`, and the seed's one clang line stays as it is (the
-# ffi-pragmatist's § 3). `build`, `check` and `run` reach neither program
-# (R8); `heroes add` and `heroes fetch` reach both, through this file alone.
+# How a package is fetched: an index's files read by the compiler itself,
+# over `https://` on the runtime's own TLS client or from a `file://` folder
+# with no program started (feature 3227; panel 270's R1, ratified with the
+# author's answers on decision 3218, which superseded panel 235's R10 for
+# `curl`), and `git` run as a program through `process.run` for a git source
+# (R10 as it stands for git; R2, one `git cat-file --batch`). `build`,
+# `check` and `run` reach neither (R8); `heroes add` and `heroes fetch`
+# reach both, through this file alone.
 #
 # **Every word a package or a catalogue controls stands after `--`** (R9's
-# C4), so an address or a tag that opens with `-` is never read as an option;
-# and each was judged before it got here (`fetch/address.hero`,
+# C4), so an address or a tag that opens with `-` is never read as an option
+# by git; and each was judged before it got here (`fetch/address.hero`,
 # `fetch/git_words.hero`).
 #
-# **What each program is told, and why.** curl: `-q` first, so no `.curlrc`
-# adds an option; `-fsS`, a refused answer an exit; `--proto =https,file`,
-# and `--proto-redir =https` with `--location` and `--max-redirs 5`, so a
-# redirect is followed to `https://` alone; `--globoff`, so `[1-3]` is no
-# glob; `--connect-timeout 30` and `--speed-limit 1 --speed-time 60`, so a
-# source that stops answering ends the fetch instead of holding it;
-# `--max-filesize`, the caller's bound, curl's exit 63; and `--write-out
-# %{http_code}`, so a 404 is told apart from a network that did not answer.
-# What git is given at every run, its settings and its environment, is
-# `fetch/git_given.hero`'s, said there.
+# **What an index's file is read with**: `fetch/https_get.hero` keeps what
+# curl was told until feature 3227 (`-fsS`, `--proto =https,file`,
+# `--proto-redir =https` with five redirects, `--connect-timeout 30`,
+# `--speed-limit 1 --speed-time 60`, `--max-filesize`), and says how; a
+# `file://` file is copied by `fetch/byte_stream.hero` under the same cap.
+# How an `https://` host is reached, the authorities its certificate is
+# checked against and the proxy it is reached through, is read once a run
+# and said on stderr where it says what a reader would not guess
+# (`fetch/reach.hero`, feature 3228). What git is given at every run, its
+# settings and its environment, is `fetch/git_given.hero`'s, said there.
 #
-# **A missing program is told by name, exit 2** (R10's note for row 83): a
+# **A missing git is told by name, exit 2** (R10's note for row 83): a
 # `heroes` that cannot start `git` says `git` and what it is needed for. Every
 # failure's code is `fetch/told.hero`'s, which gives its exit.
 
 use cli/environment
 use cli/files
+use cli/io
 use cli/os_reason
 use cli/process
 use cli/read_back
 use cli/stands
 use cli/strings
 use fetch/address
+use fetch/byte_stream
 use fetch/git_given
 use fetch/git_words
+use fetch/https_get
 use fetch/made_repo
+use fetch/reach
 use fetch/repo_root
+use fetch/staging
+use fetch/tls_conn
 use fetch/told
 
-# The programs this file runs, by name: `git` and `curl` as the PATH finds
-# them, or a test's own names where it asks what a missing one is told.
+# The programs this file runs, by name: `git` as the PATH finds it, or a
+# test's own name where it asks what a missing one is told. `curl` is named
+# for `heroes doctor`'s row alone (`cli/doctor_fetch.hero`), which task
+# 3231's part B retires: no verb starts it since feature 3227.
 record Tools
     git: str
     curl: str
@@ -48,91 +58,60 @@ record Tools
 function path_tools() -> Tools
     return Tools(git: "git", curl: "curl")
 
-# Whether curl starts at all, asked with `--version`, and `got`'s refusal
-# where it does not: a build asks it where a package is not placed and its
-# index is a `file://` one, which `heroes fetch` reads with curl and finds
-# with no git since feature 3222 (`module/unplaced.hero`).
-function curl_starts(tools: Tools) -> ()?
-    ran = process.run(
-        program: tools.curl,
-        words: [tools.curl, "--version"],
-        out: process.discard(),
-        err: process.discard()
-    )
+# The bytes `at` names written into the file `into`, read on a session of
+# their own; a file past `cap` bytes is refused.
+#
+# - `at`: the file's address.
+# - `into`: where it is written.
+# - `cap`: the most bytes it may hold.
+# - `route`: how an `https://` host is reached (`reach_of`).
+function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()?
+    s @= https_get.begun(route, bounds: tls_conn.curls())
+    done = got_in(@s, at: at, into: into, cap: cap)
+    https_get.ended(@s)
+    return done
 
-    if !ran.started
-        return no_curl(tools)
-    return ok()
-
-function no_curl(tools: Tools) -> ()?
-    return fail(
-        code: "no_curl",
-        msg: "`" + tools.curl + "` could not be started on this machine, and `heroes` runs it to read a package's index: install curl, or put it on the PATH"
-    )
-
-# The bytes `at` names written into the file `into`, read with curl; a file
-# past `cap` bytes is refused. The streams curl answers on land in `scratch`.
-function got(tools: Tools, at: address.Address, into: str, cap: i64, scratch: str) -> ()?
+# `got` on the session `s`, whose connections are kept for the next file: a
+# `file://` file copied byte for byte, an `https://` one asked of its host.
+#
+# - `s`: the session.
+# - `at`: the file's address.
+# - `into`: where it is written.
+# - `cap`: the most bytes it may hold.
+function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64) -> ()?
     if at.local.len() > 0
         here = local_said(path: at.local, shown: at.shown)
 
         if here.len() > 0
             return fail(code: "absent", msg: here)
-    code_path = scratch + "/curl-code.txt"
-    said_path = scratch + "/curl-said.txt"
-    words = [
-        tools.curl
-        "-q"
-        "-fsS"
-        "--globoff"
-        "--proto"
-        "=https,file"
-        "--proto-redir"
-        "=https"
-        "--location"
-        "--max-redirs"
-        "5"
-        "--connect-timeout"
-        "30"
-        "--speed-limit"
-        "1"
-        "--speed-time"
-        "60"
-        "--max-filesize"
-        cap.to_str()
-        "--output"
-        into
-        "--write-out"
-        "%{http_code}"
-        "--"
-        at.url
-    ]
-    ran = process.run(program: tools.curl, words: words, out: code_path, err: said_path)
+        return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
+    return https_get.got(@s, url: at.url, into: into, cap: cap)
 
-    if !ran.started
-        return no_curl(tools)
+# How the run `ledger` reaches the index at `index`: `reach.direct()` for a
+# `file://` one, which no host serves and no variable changes; else read from
+# the environment at the run's first `https://` index, what it says written
+# on stderr once, and kept for the rest of the run. A variable that names
+# what cannot be used is refused, never passed over (`fetch/reach.hero`).
+#
+# - `ledger`: the run.
+# - `index`: the index's address.
+function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reach?
+    if index.local.len() > 0
+        return ok(reach.direct())
 
-    if ran.code == 0
-        return ok()
-    status = strings.trimmed(read_back.words(code_path).default(""))
-    curl_said = strings.trimmed(read_back.words(said_path).default(""))
+    if !ledger.reach_read
+        ledger.reach @ reach.read(reach.given_now()?)?
+        ledger.reach_read @ true
 
-    if ran.code == 22 && (status == "404" || status == "410")
-        return fail(code: "absent", msg: "`" + at.url + "` answered " + status + ": the index serves no such file")
+        for note in reach.said(ledger.reach)
+            io.eprint(text: "note: " + note)
 
-    if ran.code == 63
-        return fail(
-            code: "too_large",
-            msg: "`" + at.url + "` is past the " + cap.to_str() + " bytes a file read here may be: " + curl_said
-        )
-    return fail(
-        code: "unreachable",
-        msg: "`curl` exited " + ran.code.to_str() + " reading `" + at.url + "`: " + curl_said
-    )
+    return ok(ledger.reach)
 
 # What stops a local index's file from being read, or "" where nothing does:
-# curl answers a folder at exit 0 with nothing read (measured 2026-11-08,
-# curl 8.7.1), and a link inside an index could name a file outside it. Asked
+# a folder is no file (curl answered one at exit 0 with nothing read,
+# measured 2026-11-08 with curl 8.7.1, and so the question was asked before
+# it), and a link inside an index could name a file outside it. Asked
 # at `path`, told as `shown`, never this machine's path (defect 2525).
 function local_said(path: str, shown: str) -> str
     match files.entry(path)
@@ -220,7 +199,7 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
 
     # A local failure is `absent`: git ran and found no repository here. A
     # git that could not be started leaves no root either, and is said so: a
-    # program reading its index over `https://` needs curl alone (R10), and
+    # program reading its index needs no program since feature 3227, and
     # only a `file://` source, which the root admits, is refused for it.
     if asked.is_err()
         if code_of(asked) == "absent"
@@ -371,8 +350,10 @@ test "a tag's commit is asked of a local source through git, an annotated tag pe
 
     assert !process.remove_tree(SCRATCH).is_err()
 
-# R10's note for row 83: a missing program is told by name, exit 2.
-test "a git or a curl that cannot be started is told by name, and the exit is the tool's"
+# R10's note for row 83: a missing program is told by name, exit 2; and
+# since feature 3227 a `file://` index's file is read with no program, so a
+# machine with neither git nor curl reads it.
+test "a git that cannot be started is told by name, the exit the tool's, and a local index's file is read with none"
     root = stage_made()
     source = address.judged("file://../src", root: root).must()
     missing = Tools(git: "heroes-no-such-git", curl: "heroes-no-such-curl")
@@ -389,7 +370,7 @@ test "a git or a curl that cannot be started is told by name, and the exit is th
     # With no git the root is found all the same, by the walk (feature 3222).
     # Where the walk must ask git, from inside `.git` here, the root is
     # unknown and said so: a `file://` source is refused as the tool's, and
-    # an `https://` one, which needs curl alone, is judged as ever.
+    # an `https://` one, which needs no program, is judged as ever.
     walked = root_of(missing, folder: SCRATCH + "/app", scratch: SCRATCH).must()
     assert walked.top == root.top && walked.here == root.here && walked.why == ""
     unknown = root_of(missing, folder: SCRATCH + "/.git", scratch: SCRATCH).must()
@@ -403,29 +384,24 @@ test "a git or a curl that cannot be started is told by name, and the exit is th
 
     assert address.judged("https://git.example.org/ana/yaml", root: unknown).must().url == "https://git.example.org/ana/yaml"
 
-    match got(missing, at: file, into: SCRATCH + "/got.txt", cap: 1024, scratch: SCRATCH)
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "no_curl"
-            assert e.msg == "`heroes-no-such-curl` could not be started on this machine, and `heroes` runs it to read a package's index: install curl, or put it on the PATH"
-            assert told.exit_of(e.code) == 2
-
+    got(at: file, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct()).must()
+    assert read_file(SCRATCH + "/got.txt").must() == "one\n"
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "curl reads a local file byte for byte, and a missing file, a folder and a file past its bound are refused as the input's"
+test "a local file is read byte for byte, and a missing file, a folder and a file past its bound are refused as the input's"
     root = stage_made()
     file = address.judged("file://../src/d/b.hero", root: root).must()
-    got(path_tools(), at: file, into: SCRATCH + "/got.txt", cap: 1024, scratch: SCRATCH).must()
+    got(at: file, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct()).must()
     assert read_file(SCRATCH + "/got.txt").must() == "function main()\n"
 
     for shape in ["file://../src/none.txt", "file://../src/d"]
-        match got(path_tools(), at: address.judged(shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, scratch: SCRATCH)
+        match got(at: address.judged(shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
             .ok _ => assert false
             .err e =>
                 assert e.code == "absent"
                 assert told.exit_of(e.code) == 1
 
-    match got(path_tools(), at: file, into: SCRATCH + "/got.txt", cap: 4, scratch: SCRATCH)
+    match got(at: file, into: SCRATCH + "/got.txt", cap: 4, route: reach.direct())
         .ok _ => assert false
         .err e =>
             assert e.code == "too_large"

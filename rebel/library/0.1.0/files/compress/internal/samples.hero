@@ -48,6 +48,20 @@ constant RAW_FIXED_OK: str
 constant RAW_DYN_OK: str
     "05e0050900000000206cf5ff0915"
 
+# Two gzip members made by hand (member_too_far): the first holds `a`, the
+# second opens on a repeat of distance 1 and length 3, which reaches into the
+# first member, its checksum and size those of `aaa`. Python's gzip: refuses:
+# Error -3 while decompressing data: invalid distance too far back. Made on
+# 2026-12-21 for defect 3338, which it reproduces, and given to Python first.
+constant GZIP_MEMBER_TOO_FAR: str
+    "1f8b08000000000000ff4b040043beb7e8010000001f8b08000000000000ff0302002d7307f003000000"
+
+# Two gzip members made by hand (member_at_start): the first holds `a`, the
+# second `a` and then a repeat of distance 1 and length 3, which reaches back
+# to its own first byte and no further. Python's gzip: accepts, 5 bytes out.
+constant GZIP_MEMBER_AT_START: str
+    "1f8b08000000000000ff4b040043beb7e8010000001f8b08000000000000ff4b04020045e598ad04000000"
+
 # A raw stream made by hand (cl_oversubscribed); Python's zlib: refuses: Error -3 while decompressing data: invalid code lengths set.
 constant RAW_CL_OVERSUBSCRIBED: str
     "05e08104000000001000"

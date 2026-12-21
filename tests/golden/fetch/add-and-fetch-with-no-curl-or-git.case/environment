@@ -1,1 +1,2 @@
 PATH=<work>/no-tools
+SSL_CERT_FILE=<work>/authority.pem

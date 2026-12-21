@@ -1,0 +1,350 @@
+# Whether a host is reached around the proxy: `no_proxy`'s list, read as
+# curl reads it (feature 3228; panel 270's R1, its third condition, *read as
+# `curl` reads them today*), curl's `lib/noproxy.c`, `Curl_check_noproxy`,
+# read for this file on 2026-12-21.
+#
+# **The list**: `*` alone, every host; else entries split by commas, each
+# with the blanks around it dropped, a list going on only past a comma, so
+# `a b` reads `a` alone. **A host name** matches an entry it equals or ends
+# with after a dot, letters of either case alike, a dot at either end of the
+# entry and at the end of the name read past: `example.com` and
+# `.example.com` both match `example.com` and `www.example.com`, never
+# `nonexample.com`. **An address** matches an entry of its own family by
+# value, `/<bits>` making the entry a network: `127.0.0.1`, `10.0.0.0/8`,
+# `::1`, `fd00::/8`. An entry neither reads as is no match.
+
+# Whether `host`, as dialled (an IPv6 address unbracketed), is one `list`
+# says to reach around the proxy.
+#
+# - `host`: the host a request goes to.
+# - `list`: the variable's value.
+function around(host: str, list: str) -> bool
+    if host.len() == 0 || list.len() == 0
+        return false
+
+    if list == "*"
+        return true
+    v4 = v4_value(host)
+    v6 = v6_bytes(host)
+    name: str @= host
+
+    if name[name.len() - 1] == '.'
+        name @ name.slice(from: 0, to: name.len() - 1)
+
+    for entry in entries(list)
+        if !v4.is_err()
+            if v4_matched(address: v4.must(), entry: entry)
+                return true
+        else if !v6.is_err()
+            if v6_matched(address: v6.must(), entry: entry)
+                return true
+        else if name_matched(name: name, entry: entry)
+            return true
+
+    return false
+
+# The entries of `list`, in its order: split at commas, the blanks around
+# each dropped, the empty ones skipped, and the list read no further past an
+# entry a comma does not follow.
+#
+# - `list`: the variable's value.
+function entries(list: str) -> [str]
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < list.len()
+        while at < list.len() && blank(list[at])
+            at @ at + 1
+
+        from = at
+
+        while at < list.len() && !blank(list[at]) && list[at] != ','
+            at @ at + 1
+
+        if at > from
+            out @ out.push(list.slice(from: from, to: at))
+
+        while at < list.len() && blank(list[at])
+            at @ at + 1
+
+        if at >= list.len() || list[at] != ','
+            break
+
+        while at < list.len() && list[at] == ','
+            at @ at + 1
+
+    return out
+
+# Whether `b` is a blank, a space or a tab.
+function blank(b: u8) -> bool
+    return b == ' ' || b == '\t'
+
+# Whether the host name `name` is `entry` or ends with it after a dot.
+#
+# - `name`: the host, its last dot dropped.
+# - `entry`: one entry of the list.
+function name_matched(name: str, entry: str) -> bool
+    e: str @= entry
+
+    if e.len() > 0 && e[e.len() - 1] == '.'
+        e @ e.slice(from: 0, to: e.len() - 1)
+
+    if e.len() > 0 && e[0] == '.'
+        e @ e.slice(from: 1, to: e.len())
+
+    if e.len() == 0 || e.len() > name.len()
+        return false
+
+    if e.len() < name.len() && name[name.len() - e.len() - 1] != '.'
+        return false
+    return lower(name.slice(from: name.len() - e.len(), to: name.len())) == lower(e)
+
+# `text` with its ASCII capitals made small.
+function lower(text: str) -> str
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+
+        if b >= 'A' && b <= 'Z'
+            out @ out.push(b + 32)
+        else
+            out @ out.push(b)
+
+    return out.validated_bytes().must()
+
+# The address and the bits `entry` writes, `<address>/<bits>` or the address
+# alone, whose bits are then `whole`; the bits are -1 where they are no
+# number from 0 to `whole`.
+record Network
+    address: str
+    bits: i64
+
+function network_of(entry: str, whole: i64) -> Network
+    for at in range(from: 0, to: entry.len())
+        if entry[at] == '/'
+            bits = decimal(entry.slice(from: at + 1, to: entry.len()))
+
+            if bits.is_err() || bits.must() > whole
+                return Network(address: entry.slice(from: 0, to: at), bits: -1)
+            return Network(address: entry.slice(from: 0, to: at), bits: bits.must())
+
+    return Network(address: entry, bits: whole)
+
+# Whether the IPv4 address `address` is in the network `entry` writes.
+function v4_matched(address: i64, entry: str) -> bool
+    n = network_of(entry, whole: 32)
+    check = v4_value(n.address)
+
+    if n.bits < 0 || check.is_err()
+        return false
+    shift = 32 - n.bits
+    return address >> shift == check.must() >> shift
+
+# Whether the IPv6 address `address` is in the network `entry` writes.
+function v6_matched(address: [u8], entry: str) -> bool
+    n = network_of(entry, whole: 128)
+    check = v6_bytes(n.address)
+
+    if n.bits < 0 || check.is_err()
+        return false
+    whole = n.bits / 8
+
+    for at in range(from: 0, to: whole)
+        if address[at] != check.must()[at]
+            return false
+
+    rest = n.bits % 8
+
+    if rest == 0
+        return true
+    mask = 255 << 8 - rest & 255
+    return address[whole].to_i64().must() & mask == check.must()[whole].to_i64().must() & mask
+
+# A number of one to three decimal digits, no zero before another digit.
+function decimal(text: str) -> i64?
+    if text.len() == 0 || text.len() > 3 || text.len() > 1 && text[0] == '0'
+        return fail(code: "invalid", msg: "no number")
+    value: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] < '0' || text[at] > '9'
+            return fail(code: "invalid", msg: "no number")
+        value @ value * 10 + (text[at] - '0').to_i64().must()
+
+    return ok(value)
+
+# The IPv4 address `text` writes, as `inet_pton` reads one: four numbers
+# from 0 to 255 between dots, its first byte the highest.
+function v4_value(text: str) -> i64?
+    value: i64 @= 0
+    parts: i64 @= 0
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len() + 1)
+        if at == text.len() || text[at] == '.'
+            part = decimal(text.slice(from: from, to: at))?
+
+            if part > 255
+                return fail(code: "invalid", msg: "no IPv4 address")
+            value @ value << 8 | part
+            parts @ parts + 1
+            from @ at + 1
+
+    if parts != 4
+        return fail(code: "invalid", msg: "no IPv4 address")
+    return ok(value)
+
+# The sixteen bytes of the IPv6 address `text` writes (RFC 4291 section
+# 2.2): eight groups of one to four hexadecimal digits between colons, one
+# `::` standing for the groups of zeros it leaves out, and an IPv4 address
+# for the last two groups.
+function v6_bytes(text: str) -> [u8]?
+    if text.len() < 2 || text.len() > 45
+        return fail(code: "invalid", msg: "no IPv6 address")
+    groups: [i64] @= []
+    gap: i64 @= -1
+    at: i64 @= 0
+
+    if text.slice(from: 0, to: 2) == "::"
+        gap @ 0
+        at @ 2
+
+    while at < text.len()
+        end: i64 @= at
+
+        while end < text.len() && text[end] != ':'
+            end @ end + 1
+
+        part = text.slice(from: at, to: end)
+
+        if end == text.len() && !v4_value(part).is_err()
+            whole = v4_value(part).must()
+            groups @ groups.push(whole >> 16)
+            groups @ groups.push(whole & 65535)
+        else
+            groups @ groups.push(hexadecimal(part)?)
+
+        if end == text.len()
+            at @ end
+        else if end + 1 < text.len() && text[end + 1] == ':'
+            if gap >= 0
+                return fail(code: "invalid", msg: "no IPv6 address")
+            gap @ groups.len()
+            at @ end + 2
+        else if end + 1 == text.len()
+            return fail(code: "invalid", msg: "no IPv6 address")
+        else
+            at @ end + 1
+
+    return ok(spread(groups: groups, gap: gap)?)
+
+# The sixteen bytes of `groups`, the zeros `::` stands for put at `gap`, -1
+# where there is none.
+function spread(groups: [i64], gap: i64) -> [u8]?
+    if gap < 0 && groups.len() != 8 || gap >= 0 && groups.len() > 7
+        return fail(code: "invalid", msg: "no IPv6 address")
+    whole: [i64] @= []
+
+    for at in range(from: 0, to: groups.len())
+        if at == gap
+            for _ in range(from: 0, to: 8 - groups.len())
+                whole @ whole.push(0)
+
+        whole @ whole.push(groups[at])
+
+    if gap == groups.len()
+        for _ in range(from: 0, to: 8 - groups.len())
+            whole @ whole.push(0)
+
+    out: [u8] @= []
+
+    for g in whole
+        out @ out.push((g >> 8).to_u8().must())
+        out @ out.push((g & 255).to_u8().must())
+
+    return ok(out)
+
+# A group of one to four hexadecimal digits.
+function hexadecimal(text: str) -> i64?
+    if text.len() == 0 || text.len() > 4
+        return fail(code: "invalid", msg: "no IPv6 group")
+    value: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+        digit: i64 @= -1
+
+        if b >= '0' && b <= '9'
+            digit @ (b - '0').to_i64().must()
+        else if b >= 'a' && b <= 'f'
+            digit @ (b - 'a').to_i64().must() + 10
+        else if b >= 'A' && b <= 'F'
+            digit @ (b - 'A').to_i64().must() + 10
+
+        if digit < 0
+            return fail(code: "invalid", msg: "no IPv6 group")
+        value @ value * 16 + digit
+
+    return ok(value)
+
+## Tests
+
+test "around: a host name matches an entry it equals or ends with after a dot, letters of either case alike, and never a name that merely ends the same"
+    assert around(host: "example.com", list: "example.com")
+    assert around(host: "www.example.com", list: "example.com")
+    assert around(host: "www.example.com", list: ".example.com")
+    assert around(host: "WWW.Example.COM", list: "example.com.")
+    assert around(host: "example.com.", list: "example.com")
+    assert !around(host: "nonexample.com", list: "example.com")
+    assert !around(host: "example.org", list: "example.com")
+    assert !around(host: "example.com", list: "www.example.com")
+
+test "around: `*` alone takes every host, and a list is split at commas, blanks dropped, read no further past a word no comma follows"
+    assert around(host: "anything.example", list: "*")
+    assert !around(host: "anything.example", list: "a, *")
+    assert around(host: "b.example", list: " a.example ,, b.example ")
+    assert around(host: "b.example", list: "a.example,\tb.example")
+    assert !around(host: "b.example", list: "a.example b.example")
+    assert entries(" a , b,,c d,e") == ["a", "b", "c"]
+    assert !around(host: "a", list: "")
+    assert !around(host: "", list: "*")
+
+test "around: an IPv4 address matches its own address and the networks holding it, never a name or an IPv6 entry"
+    assert around(host: "127.0.0.1", list: "127.0.0.1")
+    assert around(host: "10.1.2.3", list: "localhost, 10.0.0.0/8")
+    assert around(host: "192.168.7.9", list: "192.168.0.0/16")
+    assert !around(host: "192.169.7.9", list: "192.168.0.0/16")
+    assert around(host: "8.8.8.8", list: "0.0.0.0/0")
+    assert !around(host: "127.0.0.1", list: "127.0.0.2")
+    assert !around(host: "127.0.0.1", list: "0.0.1")
+    assert !around(host: "127.0.0.1", list: "127.0.0.1/33")
+    assert !around(host: "127.0.0.1", list: "::1")
+
+test "around: an IPv6 address matches by value, the networks holding it included, and an IPv4 entry never"
+    assert around(host: "::1", list: "::1")
+    assert around(host: "0:0:0:0:0:0:0:1", list: "::1")
+    assert around(host: "fd12:3456::7", list: "fd00::/8")
+    assert !around(host: "fe80::1", list: "fd00::/8")
+    assert around(host: "2001:db8::5", list: "2001:db8::/33")
+    assert around(host: "::ffff:10.0.0.1", list: "::ffff:10.0.0.0/120")
+    assert !around(host: "::1", list: "127.0.0.1")
+    assert !around(host: "::1", list: "::1/129")
+
+test "v6_bytes: the forms RFC 4291 writes, and what is none"
+    assert v6_bytes("::").must() == [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    assert v6_bytes("1::").must() == [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    assert v6_bytes("1:2:3:4:5:6:7:8").must() == [0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 8]
+    assert v6_bytes("::1.2.3.4").must() == [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4]
+    assert v6_bytes("FFFF::abcd").must() == [255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 171, 205]
+
+    for bad in ["1:2:3:4:5:6:7", "1::2::3", "1:2:3:4:5:6:7:8:9", "12345::", "1:", ":1", "g::", "1:2:3:4:5:6:7::8", "example.com", "1.2.3.4"]
+        assert v6_bytes(bad).is_err()
+
+test "v4_value: four numbers from 0 to 255, no zero before another digit"
+    assert v4_value("1.2.3.4").must() == 16909060
+    assert v4_value("255.255.255.255").must() == 4294967295
+    assert v4_value("0.0.0.0").must() == 0
+
+    for bad in ["1.2.3", "1.2.3.4.5", "256.0.0.1", "01.2.3.4", "1..3.4", "a.b.c.d", "", "1.2.3.4."]
+        assert v4_value(bad).is_err()

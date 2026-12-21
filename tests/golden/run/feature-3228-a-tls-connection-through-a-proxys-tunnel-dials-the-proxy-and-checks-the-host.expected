@@ -1,0 +1,5 @@
+through a proxy answering 200 with a header line, it connects to the host: true
+a host the certificate does not name is refused for its name, never as a name not found: true
+through a proxy answering in HTTP/1.0, it connects: true
+a proxy answering 407 is refused before TLS, the words its status line: true
+a head step expecting other than digits is refused before any connection: true

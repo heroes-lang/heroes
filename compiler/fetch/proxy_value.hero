@@ -1,0 +1,315 @@
+# A proxy as a variable names it (feature 3228; panel 270's R1, its third
+# condition, *read as `curl` reads them today*): an HTTP proxy, `http://` or
+# no scheme, `[<user>[:<password>]@]<host>[:<port>]`, port 1080 where it
+# names none as curl's is, a `/` after it allowed; its user and password,
+# percent-decoded, sent as Basic credentials (RFC 7617) in the tunnel's
+# request and never written in a message; and that request, a `CONNECT`
+# (RFC 9110 section 9.3.6). **A value naming another scheme**, `https://`,
+# `socks5://` and their kin, or a path, **is refused naming the variable,
+# exit 2**: never a connection around the proxy. Which variable is read, and
+# when, is `fetch/reach.hero`'s.
+
+use cli/strings
+use fetch/http_head
+use fetch/url_bytes
+
+extern "hero_tls.h" layer
+    constant HERO_TLS_STEP_SEND: i64
+    constant HERO_TLS_STEP_EXPECT_HEAD: i64
+
+# A proxy: the variable naming it, "" for none; its host as dialled, an IPv6
+# address unbracketed, and its port; the Basic credentials its tunnel's
+# request carries, "" for none; and the list of hosts reached around it, with
+# the variable holding it.
+record Proxy
+    named: str
+    host: str
+    port: i64
+    auth: str
+    around: str
+    around_named: str
+
+# The port curl dials a proxy at where its value names none.
+constant PROXY_PORT: i64
+    1080
+
+# No proxy.
+function none() -> Proxy
+    return Proxy(named: "", host: "", port: 0, auth: "", around: "", around_named: "")
+
+# The proxy `value` names, the variable `named` holding it; refused, exit 2,
+# where it is no HTTP proxy `heroes` can tunnel through. A message shows the
+# host and the port, never the user or the password.
+#
+# - `named`: the variable.
+# - `value`: its value.
+function parsed(named: str, value: str) -> Proxy?
+    rest: str @= value
+
+    for at in range(from: 0, to: value.len() - 2)
+        if value.slice(from: at, to: at + 3) == "://"
+            scheme = http_head.lower(value.slice(from: 0, to: at))
+
+            if scheme != "http"
+                return fail(
+                    code: "unreachable",
+                    msg: "`" + named + "` names a proxy of the scheme `" + scheme + "`, and `heroes` reaches an `https://` index through an HTTP proxy alone, `http://<host>:<port>`, by a `CONNECT` tunnel: name one, or unset `" + named + "`"
+                )
+            rest @ value.slice(from: at + 3, to: value.len())
+            break
+
+    auth: str @= ""
+    at_sign: i64 @= -1
+
+    for at in range(from: 0, to: rest.len())
+        if rest[at] == '@'
+            at_sign @ at
+        else if rest[at] == '/'
+            break
+
+    if at_sign >= 0
+        auth @ credentials(named: named, userinfo: rest.slice(from: 0, to: at_sign))?
+        rest @ rest.slice(from: at_sign + 1, to: rest.len())
+    slash: i64 @= 0
+
+    while slash < rest.len() && rest[slash] != '/'
+        slash @ slash + 1
+
+    place = rest.slice(from: 0, to: slash)
+
+    if slash < rest.len() && rest.slice(from: slash, to: rest.len()) != "/"
+        return fail(
+            code: "unreachable",
+            msg: "`" + named + "` names the proxy `" + place + "` with the path `" + url_bytes.shown(rest.slice(from: slash, to: rest.len())) + "` after it, and a proxy is named by its host and port alone: write `http://" + place + "`"
+        )
+    wrong = url_bytes.host_said(place)
+
+    if wrong.len() > 0
+        return fail(
+            code: "unreachable",
+            msg: "`" + named + "` names the proxy `" + url_bytes.shown(place) + "`, which " + wrong
+        )
+    host: str @= place
+    port: i64 @= PROXY_PORT
+    colon: i64 @= place.len() - 1
+
+    while colon >= 0 && place[colon] != ':' && place[colon] != ']'
+        colon @ colon - 1
+
+    if colon >= 0 && place[colon] == ':'
+        host @ place.slice(from: 0, to: colon)
+        port @ http_head.digits(place.slice(from: colon + 1, to: place.len()))
+
+    if host.len() > 1 && host[0] == '['
+        host @ host.slice(from: 1, to: host.len() - 1)
+    return ok(Proxy(named: named, host: host, port: port, auth: auth, around: "", around_named: ""))
+
+# The Basic credentials of a proxy value's `userinfo`, `<user>[:<password>]`
+# percent-decoded (RFC 7617): the base 64 of the user, a colon and the
+# password, an absent password empty, as curl sends it.
+#
+# - `named`: the variable, for a refusal.
+# - `userinfo`: what stands before the `@`.
+function credentials(named: str, userinfo: str) -> str?
+    colon: i64 @= userinfo.len()
+
+    for at in range(from: 0, to: userinfo.len())
+        if userinfo[at] == ':'
+            colon @ at
+            break
+
+    pair: [u8] @= decoded(named: named, text: userinfo.slice(from: 0, to: colon))?
+    pair @ pair.push(':')
+
+    if colon < userinfo.len()
+        for b in decoded(named: named, text: userinfo.slice(from: colon + 1, to: userinfo.len()))?
+            pair @ pair.push(b)
+
+    return ok(base64(pair))
+
+# `text`'s `%XX` read as the byte each writes; a `%` without two
+# hexadecimal digits after it refused, the user and the password unquoted.
+function decoded(named: str, text: str) -> [u8]?
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < text.len()
+        if text[at] != '%'
+            out @ out.push(text[at])
+            at @ at + 1
+        else if at + 2 < text.len() && url_bytes.hex_digit(text[at + 1]) && url_bytes.hex_digit(text[at + 2])
+            out @ out.push((url_bytes.hex_value(text[at + 1]) * 16 + url_bytes.hex_value(text[at + 2])).to_u8().must())
+            at @ at + 3
+        else
+            return fail(
+                code: "unreachable",
+                msg: "`" + named + "` names a proxy whose user or password holds a `%` that two hexadecimal digits do not follow, which percent-encoding writes a byte with"
+            )
+
+    return ok(out)
+
+# The base 64 of `data` (RFC 4648 section 4), padded.
+function base64(data: [u8]) -> str
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < data.len()
+        left = data.len() - at
+        packed: i64 @= data[at].to_i64().must() << 16
+
+        if left > 1
+            packed @ packed | data[at + 1].to_i64().must() << 8
+
+        if left > 2
+            packed @ packed | data[at + 2].to_i64().must()
+        out @ out.push(alphabet[packed >> 18 & 63])
+        out @ out.push(alphabet[packed >> 12 & 63])
+
+        if left > 1
+            out @ out.push(alphabet[packed >> 6 & 63])
+        else
+            out @ out.push('=')
+
+        if left > 2
+            out @ out.push(alphabet[packed & 63])
+        else
+            out @ out.push('=')
+        at @ at + 3
+
+    return out.validated_bytes().must()
+
+# How a message names `p`: its host and its port, never its credentials.
+#
+# - `p`: the proxy.
+function shown(p: Proxy) -> str
+    return bracketed(p.host) + ":" + p.port.to_str()
+
+# `host` as an authority writes it: an IPv6 address in brackets.
+function bracketed(host: str) -> str
+    for at in range(from: 0, to: host.len())
+        if host[at] == ':'
+            return "[" + host + "]"
+
+    return host
+
+# The request that asks `p` for a tunnel to `host` at `port` (RFC 9110
+# section 9.3.6): its target in the authority form, the same `Host`, and the
+# credentials where `p` has them.
+#
+# - `p`: the proxy.
+# - `host`: the host, an IPv6 address unbracketed.
+# - `port`: its port.
+function request(p: Proxy, host: str, port: i64) -> str
+    target = bracketed(host) + ":" + port.to_str()
+    asked: str @= "CONNECT " + target + " HTTP/1.1\r\nHost: " + target + "\r\nUser-Agent: heroes\r\n"
+
+    if p.auth.len() > 0
+        asked @ asked + "Proxy-Authorization: Basic " + p.auth + "\r\n"
+    return asked + "\r\n"
+
+# The exchange the runtime runs on a connection to `p` before TLS
+# (`runtime/hero_tls.h`, `hero_tls_connect_via`): `request`'s bytes written,
+# and an answer whose status is a success read whole; none where `p` names
+# no proxy.
+#
+# - `p`: the proxy.
+# - `host`: the host, an IPv6 address unbracketed.
+# - `port`: its port.
+function steps(p: Proxy, host: str, port: i64) -> [u8]
+    if p.named.len() == 0
+        return []
+    out: [u8] @= step(kind: HERO_TLS_STEP_SEND, text: request(p, host: host, port: port))
+
+    for b in step(kind: HERO_TLS_STEP_EXPECT_HEAD, text: "2")
+        out @ out.push(b)
+
+    return out
+
+# One step of an exchange, in `runtime/hero_tls.h`'s form: its kind, one
+# byte, the length of its bytes, four bytes with the highest first, then
+# them.
+#
+# - `kind`: the step's kind, a `HERO_TLS_STEP_` constant.
+# - `text`: its bytes.
+function step(kind: i64, text: str) -> [u8]
+    n = text.len()
+    out: [u8] @= [
+        kind.to_u8().must()
+        (n >> 24 & 255).to_u8().must()
+        (n >> 16 & 255).to_u8().must()
+        (n >> 8 & 255).to_u8().must()
+        (n & 255).to_u8().must()
+    ]
+
+    for b in bytes_of(text)
+        out @ out.push(b)
+
+    return out
+
+# The bytes of `text`.
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+## Tests
+
+test "parsed: an HTTP proxy with or without its scheme, port 1080 where none is named, an IPv6 host, and a slash after it"
+    a = parsed(named: "HTTPS_PROXY", value: "http://proxy.example:3128").must()
+    assert a.host == "proxy.example" && a.port == 3128 && a.auth == "" && shown(a) == "proxy.example:3128"
+    assert parsed(named: "HTTPS_PROXY", value: "proxy.example").must().port == 1080
+    assert parsed(named: "HTTPS_PROXY", value: "HTTP://proxy.example:8080/").must().port == 8080
+    six = parsed(named: "HTTPS_PROXY", value: "http://[::1]:3128").must()
+    assert six.host == "::1" && shown(six) == "[::1]:3128"
+
+test "parsed: a user and a password, percent-decoded, become Basic credentials, and no message shows them"
+    p = parsed(named: "HTTPS_PROXY", value: "http://user:pass@proxy.example:3128").must()
+    assert p.auth == "dXNlcjpwYXNz" && shown(p) == "proxy.example:3128"
+    assert parsed(named: "HTTPS_PROXY", value: "http://us%40er:p%3Ass@proxy.example").must().auth == base64(bytes_of("us@er:p:ss"))
+    assert parsed(named: "HTTPS_PROXY", value: "user@proxy.example").must().auth == base64(bytes_of("user:"))
+
+    match parsed(named: "HTTPS_PROXY", value: "http://ana:se%zzret@proxy.example")
+        .ok _  => assert false
+        .err e => assert e.code == "unreachable" && !strings.holds(text: e.msg, needle: "ana") && !strings.holds(text: e.msg, needle: "se%zz")
+
+test "parsed: another scheme, a path, a port out of range and no host are refused naming the variable"
+    match parsed(named: "ALL_PROXY", value: "socks5://user:secret@127.0.0.1:1080")
+        .ok _  => assert false
+        .err e => assert e.msg == "`ALL_PROXY` names a proxy of the scheme `socks5`, and `heroes` reaches an `https://` index through an HTTP proxy alone, `http://<host>:<port>`, by a `CONNECT` tunnel: name one, or unset `ALL_PROXY`"
+
+    match parsed(named: "HTTPS_PROXY", value: "http://wpad.example/proxy.pac")
+        .ok _  => assert false
+        .err e => assert e.msg == "`HTTPS_PROXY` names the proxy `wpad.example` with the path `/proxy.pac` after it, and a proxy is named by its host and port alone: write `http://wpad.example`"
+
+    match parsed(named: "https_proxy", value: "http://proxy.example:99999")
+        .ok _  => assert false
+        .err e => assert e.msg == "`https_proxy` names the proxy `proxy.example:99999`, which names a port that is not a number from 1 to 65535"
+
+    assert parsed(named: "HTTPS_PROXY", value: "http://").is_err()
+    assert parsed(named: "HTTPS_PROXY", value: "https://proxy.example:443").is_err()
+
+test "base64: RFC 4648's own vectors"
+    for pair in [["", ""], ["f", "Zg=="], ["fo", "Zm8="], ["foo", "Zm9v"], ["foob", "Zm9vYg=="], ["fooba", "Zm9vYmE="], ["foobar", "Zm9vYmFy"]]
+        assert base64(bytes_of(pair[0])) == pair[1]
+
+test "request: CONNECT to the host and port in the authority form, the same Host, and the credentials where there are"
+    p = parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
+    assert request(p, host: "index.example", port: 443) == "CONNECT index.example:443 HTTP/1.1\r\nHost: index.example:443\r\nUser-Agent: heroes\r\n\r\n"
+    assert request(p, host: "::1", port: 8443) == "CONNECT [::1]:8443 HTTP/1.1\r\nHost: [::1]:8443\r\nUser-Agent: heroes\r\n\r\n"
+    a = parsed(named: "HTTPS_PROXY", value: "user:pass@proxy.example:3128").must()
+    assert request(a, host: "h", port: 443) == "CONNECT h:443 HTTP/1.1\r\nHost: h:443\r\nUser-Agent: heroes\r\nProxy-Authorization: Basic dXNlcjpwYXNz\r\n\r\n"
+
+test "steps: no exchange without a proxy, else the request sent and a success read, each in the runtime's form"
+    assert steps(none(), host: "h", port: 443).len() == 0
+    p = parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
+    asked = request(p, host: "h", port: 443)
+    got = steps(p, host: "h", port: 443)
+    assert got.len() == 5 + asked.len() + 5 + 1
+    assert got[0] == 1 && got[1] == 0 && got[2] == 0 && got[3] == 0 && got[4].to_i64().must() == asked.len()
+    assert got.slice(from: 5, to: 5 + asked.len()) == bytes_of(asked)
+    assert got.slice(from: 5 + asked.len(), to: got.len()) == [4, 0, 0, 0, 1, '2']
+    assert step(kind: 2, text: "x".repeat(300.to_u64().must())).slice(from: 0, to: 5) == [2, 0, 0, 1, 44]

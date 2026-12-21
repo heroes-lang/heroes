@@ -1,0 +1,364 @@
+# A TLS server on 127.0.0.1 for the tests of `fetch/https_get.hero` (feature
+# 3227): it answers each connection it accepts by a script, an act for each
+# request it reads, so a test asks the client over a real TLS connection for
+# what no index on the network can be made to do on demand: a body framed
+# both ways, a gzip body, a body cut short, a redirect chain, a connection
+# closed while the client keeps it, a host that stops sending or trickles,
+# and a proxy's tunnel, each connection's `CONNECT` read and answered before
+# TLS begins on it (`started_after`), the one server standing for the proxy
+# and the host behind it.
+# Every test here runs on the machine alone: the server listens on the
+# loopback, and the client trusts only `ROOT`, given as `SSL_CERT_FILE`'s
+# roots would be.
+#
+# **The server runs on a thread of its own and makes its listener there**,
+# since a handle is reached only on the thread holding it (spec § 11): the
+# port goes back through a mailbox, the requests it read come back as the
+# thread's answer. It takes the connections one at a time, in the script's
+# order, and every wait it makes is bounded, so a client that fails early
+# leaves a server that ends within seconds rather than a test that hangs.
+#
+# Compiled into the compiler only because its tests use it, as
+# `fetch/made_index.hero` is.
+
+use fetch/byte_stream
+use fetch/tls_conn
+
+extern "hero_tls.h" layer
+    record Listener tag hero_tls_listener
+    function hero_tls_available() -> i64
+    function hero_tls_listen_after(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent, @steps: [u8] counted_by steps_count lent, steps_count: u64) -> Listener acquires hero_tls_close_listener
+    function hero_tls_port(l: Listener) -> i64
+    function hero_tls_accept(l: Listener, ms: i64) -> byte_stream.Stream acquires hero_stream_close
+    function hero_tls_set_accept_deadline(l: Listener, ms: i64) -> i64
+    function hero_tls_close_listener(l: Listener consumes) -> i64
+    function hero_tls_set_deadline(s: byte_stream.Stream, ms: i64) -> i64
+    function hero_stream_close(s: byte_stream.Stream consumes) -> i64
+
+# The test authority, and a certificate for `localhost` and 127.0.0.1 it
+# signed, EC on P-256, valid until 2125, with its key: public test data,
+# Rebel's (`rebel/library/0.1.0/files/tls/internal/fixture.hero`) as
+# `tests/golden/run/`'s TLS cases carry it; data, never a function of
+# Rebel's (`.claude/rules/rebel.md`).
+# 127.0.0.1 it signed, EC on P-256, with its key.
+constant ROOT: str
+    "-----BEGIN CERTIFICATE-----\n" + "MIIBezCCASKgAwIBAgIUU+ux0vHDTtiXyMZoOL9TTtaBJ/AwCgYIKoZIzj0EAwIw\n" + "GzEZMBcGA1UEAwwQSGVyb2VzIFRlc3QgUm9vdDAgFw0xOTAxMDEwMDAwMDBaGA8y\n" + "MTI1MTIzMTAwMDAwMFowGzEZMBcGA1UEAwwQSGVyb2VzIFRlc3QgUm9vdDBZMBMG\n" + "ByqGSM49AgEGCCqGSM49AwEHA0IABMzbCCYGc15K/OxmW2JGd5uJ8GR5SAzsKAX4\n" + "IsRj9KlqEvAe4IokRPCJm64JYTeukLR1U9zFwnrhWCZIz162lf+jQjBAMA8GA1Ud\n" + "EwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMB0GA1UdDgQWBBSTPamNrWDohiTj\n" + "yYvPi3wVJGUMzTAKBggqhkjOPQQDAgNHADBEAiBTncZGSj9iEGzP/Mn8/6rF55jy\n" + "brNvIftHCYrtIe2wxgIgKhThdSqplX0er7CrZ0HD9SGRx/aPT0u4z64cQ3YtFQg=\n" + "-----END CERTIFICATE-----\n"
+
+constant CHAIN: str
+    "-----BEGIN CERTIFICATE-----\n" + "MIIBpTCCAUygAwIBAgIBAjAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBIZXJvZXMg\n" + "VGVzdCBSb290MCAXDTE5MDYwMTAwMDAwMFoYDzIxMjUxMjMxMDAwMDAwWjAUMRIw\n" + "EAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATO79nj\n" + "NbopvreBu82h4GCHrmvyaJa1zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9n\n" + "gihslNCiOCwV0j01o4GFMIGCMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgWg\n" + "MBMGA1UdJQQMMAoGCCsGAQUFBwMBMCwGA1UdEQQlMCOCCWxvY2FsaG9zdIcEfwAA\n" + "AYcQAAAAAAAAAAAAAAAAAAAAATAfBgNVHSMEGDAWgBSTPamNrWDohiTjyYvPi3wV\n" + "JGUMzTAKBggqhkjOPQQDAgNHADBEAiAP1F0TEI7otH8UxVt3nyIHyyeJaBXFPu2c\n" + "QoF1uUJSZAIgeAYxh1TM5z2UBLpthzV+YMMUkk3Z8Z5xTtDOuuN4+nE=\n" + "-----END CERTIFICATE-----\n"
+
+constant KEY: str
+    "-----BEGIN PRIVATE KEY-----\n" + "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5ifBmeK8qwBRK+2E\n" + "gvXhhtbB7EoeX1Jt2XvVrTvh0+WhRANCAATO79njNbopvreBu82h4GCHrmvyaJa1\n" + "zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9ngihslNCiOCwV0j01\n" + "-----END PRIVATE KEY-----\n"
+
+# What a connection does after an act's bytes: wait for the next request,
+# close, write its pieces a pause apart and then wait for the client to
+# close, or send nothing more while it waits.
+constant KEEP: i64
+    0
+
+constant CLOSE: i64
+    1
+
+constant SLOW: i64
+    2
+
+constant HUSH: i64
+    3
+
+# How long the server waits for a connection or a byte, and the pause
+# between a slow act's pieces.
+constant WAIT_MS: i64
+    10000
+
+constant PAUSE_MS: i64
+    200
+
+# One act: the bytes written after a request is read, `<port>` in them
+# written as the server's port; then `piece` written `times` times, a pause
+# apart where it is `SLOW`; and what follows.
+record Act
+    send: [u8]
+    piece: [u8]
+    times: i64
+    then: i64
+
+# A script: the acts of each connection, in the order they are accepted.
+record Script
+    conns: [[Act]]
+
+# What the server was given: its script, the exchange each connection runs
+# before TLS (`runtime/hero_tls.h`'s form, none for none), and the mailbox
+# its port goes back through, -1 where it could not listen.
+record Setup
+    script: Script
+    steps: [u8]
+    ports: (mailbox i64)
+
+# What the server read: each request's first line, after its connection's
+# number in the order accepted, and how many connections it accepted.
+record Served
+    requests: [str]
+    accepted: i64
+
+# A server running: its port and its thread.
+record Running
+    port: i64
+    t: (thread Served)
+
+# Whether this machine has a TLS library; where it has none no test here
+# can run, and each says so by returning before its first connection.
+function available() -> bool
+    return hero_tls_available() == 1
+
+# A server started on its thread, listening at the port it answers, or a
+# failure where it could not.
+#
+# - `script`: what it answers.
+function started(script: Script) -> Running?
+    return started_after(script, steps: [])
+
+# `started`, each connection running `steps` before TLS.
+#
+# - `script`: what it answers.
+# - `steps`: the exchange, as `proxy_value.step` writes each.
+function started_after(script: Script, steps: [u8]) -> Running?
+    ports: (mailbox i64) = mailbox()
+    t = spawn(server, Setup(script: script, steps: steps, ports: ports))?
+
+    match ports.receive(within_ms: WAIT_MS)
+        .err e =>
+            _ = t.wait()
+            return fail(code: "unreachable", msg: "the loopback server gave no port: " + e.msg)
+        .ok port =>
+            if port < 0
+                _ = t.wait()
+                return fail(code: "unreachable", msg: "the loopback server could not listen on 127.0.0.1")
+            return ok(Running(port: port, t: t))
+
+# The server's requests, once it has played its script or given up.
+#
+# - `r`: the server, waited for once.
+function ended(r: Running) -> Served
+    return r.t.wait()
+
+# The roots a client of the server trusts: the test authority alone.
+function roots() -> [u8]
+    return bytes_of(ROOT)
+
+# Bounds for a test: five seconds to connect, and a window of two seconds a
+# source must send 60 bytes in.
+function quick() -> tls_conn.Bounds
+    return tls_conn.Bounds(connect_ms: 5000, window_ms: 2000, least: 60)
+
+# An act answering `status` with `head` lines and `body`, framed by its
+# length, then `then`.
+#
+# - `status`: the status line after `HTTP/1.1 `, `200 OK`.
+# - `head`: header lines, each ending `\r\n`.
+# - `body`: the body.
+# - `then`: what follows.
+function answer(status: str, head: str, body: [u8], then: i64) -> Act
+    top = bytes_of("HTTP/1.1 " + status + "\r\n" + head + "Content-Length: " + body.len().to_str() + "\r\n\r\n")
+    return Act(send: joined(a: top, b: body), piece: [], times: 0, then: then)
+
+# An act writing `text` as it is, then `then`.
+#
+# - `text`: the bytes, as text.
+# - `then`: what follows.
+function raw(text: str, then: i64) -> Act
+    return Act(send: bytes_of(text), piece: [], times: 0, then: then)
+
+# The server: its listener made, its port sent, each connection of the
+# script accepted and answered in turn.
+#
+# - `set`: its script and the mailbox for its port.
+function server(set: Setup) -> Served
+    chain: [u8] @= bytes_of(CHAIN)
+    key: [u8] @= bytes_of(KEY)
+    steps: [u8] @= set.steps
+    l = hero_tls_listen_after(
+        address: "127.0.0.1".cstr(),
+        port: 0,
+        chain: @chain,
+        chain_count: chain.len().to_u64().must(),
+        key: @key,
+        key_count: key.len().to_u64().must(),
+        protocols: "".cstr(),
+        steps: @steps,
+        steps_count: steps.len().to_u64().must()
+    )
+
+    if l == nullptr
+        _ = set.ports.send(-1).is_err()
+        return Served(requests: [], accepted: 0)
+    _ = set.ports.send(hero_tls_port(l)).is_err()
+    log: [str] @= []
+    accepted: i64 @= 0
+
+    # The wait for a connection is the accept deadline's, set before each
+    # wait (`runtime/hero_tls.h`); the time `hero_tls_accept` takes bounds
+    # the handshake alone.
+    for acts in set.script.conns
+        _ = hero_tls_set_accept_deadline(l, ms: WAIT_MS)
+        s = hero_tls_accept(l, ms: WAIT_MS)
+
+        if s != nullptr
+            for line in conversed(s, acts: acts, number: accepted, port: hero_tls_port(l))
+                log @ log.push(line)
+
+            _ = hero_stream_close(s)
+            accepted @ accepted + 1
+
+    _ = hero_tls_close_listener(l)
+    return Served(requests: log, accepted: accepted)
+
+# One connection answered by `acts`: each request's first line read, after
+# `number`, until the acts end, the client closes, or an act closes.
+#
+# - `s`: the connection.
+# - `acts`: its acts.
+# - `number`: its place in the order accepted.
+# - `port`: the server's port, which `<port>` in an act is written as.
+function conversed(s: byte_stream.Stream, acts: [Act], number: i64, port: i64) -> [str]
+    _ = hero_tls_set_deadline(s, ms: WAIT_MS)
+    log: [str] @= []
+    pending: [u8] @= []
+
+    for act in acts
+        line = request_line(s, @pending)
+
+        if line.len() == 0
+            return log
+        log @ log.push(number.to_str() + " " + line)
+        pause: i64 @= 0
+
+        if act.then == SLOW
+            pause @ PAUSE_MS
+        whole = written(s, data: ported(act.send, port: port), times: 1, pause: 0) && written(s, data: act.piece, times: act.times, pause: pause)
+
+        if act.then == CLOSE
+            return log
+
+        if act.then == HUSH || act.then == SLOW
+            drained(s)
+            return log
+
+        if !whole
+            return log
+
+    drained(s)
+    return log
+
+# The first line of the next request's head, read whole into `pending`
+# and taken out of it; "" where the client closed or sent nothing in time.
+#
+# - `s`: the connection.
+# - `pending`: the bytes read and not yet taken.
+function request_line(s: byte_stream.Stream, @pending: [u8]) -> str
+    while true
+        end = head_end(pending)
+
+        if end > 0
+            head = pending.slice(from: 0, to: end)
+            pending @ pending.slice(from: end, to: pending.len())
+            first: i64 @= 0
+
+            while first < head.len() && head[first] != '\r'
+                first @ first + 1
+
+            return head.slice(from: 0, to: first).validated_bytes().default("?")
+        more: [u8] @= []
+
+        if byte_stream.read_some(s, into: @more) <= 0
+            return ""
+
+        for b in more
+            pending @ pending.push(b)
+
+    return ""
+
+# Where the head in `bytes` ends, after its blank line; 0 where it has not.
+#
+# - `bytes`: the bytes read.
+function head_end(bytes: [u8]) -> i64
+    for at in range(from: 3, to: bytes.len())
+        if bytes[at - 3] == '\r' && bytes[at - 2] == '\n' && bytes[at - 1] == '\r' && bytes[at] == '\n'
+            return at + 1
+
+    return 0
+
+# `data` written `times` times, `pause` milliseconds between two; false where
+# a write failed, the client having gone.
+#
+# - `s`: the connection.
+# - `data`: the bytes.
+# - `times`: how many times.
+# - `pause`: the pause between two, 0 for none.
+function written(s: byte_stream.Stream, data: [u8], times: i64, pause: i64) -> bool
+    nap: (mailbox i64) = mailbox()
+
+    for round in range(from: 0, to: times)
+        if round > 0 && pause > 0
+            _ = nap.receive(within_ms: pause).is_err()
+        left: [u8] @= data
+
+        while left.len() > 0
+            n = byte_stream.write_some(s, data: @left)
+
+            if n <= 0
+                return false
+            left @ left.slice(from: n, to: left.len())
+
+    return true
+
+# The connection read until the client closes it or sends nothing in time.
+#
+# - `s`: the connection.
+function drained(s: byte_stream.Stream)
+    more: [u8] @= []
+
+    while byte_stream.read_some(s, into: @more) > 0
+        more @ []
+
+# `bytes` with each `<port>` in them written as `port`.
+#
+# - `bytes`: the bytes.
+# - `port`: the port.
+function ported(bytes: [u8], port: i64) -> [u8]
+    mark = bytes_of("<port>")
+    number = bytes_of(port.to_str())
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < bytes.len()
+        if at + mark.len() <= bytes.len() && bytes.slice(from: at, to: at + mark.len()) == mark
+            out @ joined(a: out, b: number)
+            at @ at + mark.len()
+        else
+            out @ out.push(bytes[at])
+            at @ at + 1
+
+    return out
+
+# The bytes of `text`.
+#
+# - `text`: the text.
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+# The bytes of `a`, then those of `b`.
+#
+# - `a`: the first bytes.
+# - `b`: the bytes after them.
+function joined(a: [u8], b: [u8]) -> [u8]
+    out: [u8] @= a
+
+    for x in b
+        out @ out.push(x)
+
+    return out

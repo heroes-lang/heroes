@@ -1,7 +1,7 @@
 # A path on this machine as a `file://` source names it (panel 235's R9, its
 # C4): made whole as text, asked whether it stands inside the program's own
-# repository, and handed to curl and git as an address (`fetch/address.hero`
-# is the judge that asks).
+# repository, and handed to git, or read by `heroes`, as an address
+# (`fetch/address.hero` is the judge that asks).
 #
 # **Inside the repository is asked of the path, part by part.** The path is
 # made whole (`.` dropped, `..` taking the part before it) and must stand at

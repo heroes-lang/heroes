@@ -9,7 +9,9 @@
 # second (measured 2026-11-08 on this Mac, a repository under `sp ace/x#y`). A
 # `#` left raw ends curl's path, and a `[` or `{` is curl's glob, so every byte
 # but the unreserved ones, `/` and a drive's `:` is written `%XX`, whatever
-# else the tool is told.
+# else the tool is told. Since feature 3227 an index's file is asked by
+# `heroes` itself (`fetch/https_get.hero`), whose request line holds no byte
+# outside 33 to 126, so the encoded form is the one it sends too.
 
 # What is wrong with an address's host and port, or "" where nothing is: a
 # name of letters, digits, `.` and `-`, or an IPv6 address in brackets, and a
@@ -132,12 +134,12 @@ function decoded(path: str) -> str?
     return ok(text.must())
 
 # `path` with every byte but RFC 3986's unreserved ones, the `/` between parts
-# and `:` written `%XX`: what curl and git are handed for a path on this
-# machine or a file's path inside an index. A run of plain bytes is copied
-# whole, and a byte that is not is written by its value. A run is cut only
-# where it holds a byte: between two bytes of one character `from` stands
-# inside it, and even an empty slice there aborts (spec § 10), which `é`
-# found the first time this ran.
+# and `:` written `%XX`: what git and `fetch/https_get.hero` are handed for a
+# path on this machine or a file's path inside an index. A run of plain bytes
+# is copied whole, and a byte that is not is written by its value. A run is
+# cut only where it holds a byte: between two bytes of one character `from`
+# stands inside it, and even an empty slice there aborts (spec § 10), which
+# `é` found the first time this ran.
 function encoded(path: str) -> str
     out: [str] @= []
     from: i64 @= 0

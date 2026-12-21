@@ -1,0 +1,337 @@
+# A gzip body inflated piece by piece (RFC 1952 over RFC 1951): what `heroes
+# add` and `heroes fetch` read when they ask an index's host for
+# `Accept-Encoding: gzip` and it answers `Content-Encoding: gzip` (feature
+# 3227; panel 270's R3 as the author's 4c amended it, decision 3218). The
+# client feeds each piece of the body read off the connection to `fed`, takes
+# what it inflates with `out` until `out` answers none, and asks `ended` at
+# the body's end. Members one after another are one body, a gzip file being
+# a series of members (RFC 1952 section 2.2); zero bytes after a member are
+# padding, as Rebel's inflate and Python's `gzip.decompress` read them.
+#
+# **A compressed body is not trusted.** At most `limit` bytes come out of it
+# in all, every member counted, and `out` fails `limit` before it would make
+# one more; a body that is no gzip, a CRC-32 or a size that does not hold, a
+# body cut short and bytes after its last member that begin no member fail
+# `invalid`, each message naming the byte of the body where it stopped. What
+# a reader holds at once is the window a repeat may reach back into (32,768
+# bytes) and up to 65,536 bytes more that are dropped at once, in output and
+# in input alike, plus what `out` was asked for and the body fed and not yet
+# read, whatever the body inflates to: 98,269 bytes of output and 81,921 of
+# input at most over a body of 16 MiB fed 16 KiB at a time and asked 64 KiB
+# at a time (measured 2026-12-21).
+#
+# The inflate is Rebel 0.1.0's (`rebel/library/0.1.0/files/compress.hero`'s
+# reading side), copied under `fetch/inflate/internal/` as the compiler's own
+# code, its `limit` and every refusal kept; this module is the face the
+# compiler reads it through, as `compress.hero`'s `reader` is Rebel's.
+
+use fetch/inflate/internal/bitout
+use fetch/inflate/internal/checksum
+use fetch/inflate/internal/codes
+use fetch/inflate/internal/inflate_run
+use fetch/inflate/internal/inflater
+use fetch/inflate/internal/samples
+use fetch/inflate/internal/wrapping
+
+# The code of a body that is not gzip, or not all of it: a header, a block, a
+# CRC-32 or a size that does not hold, a body cut short, bytes after its last
+# member that begin none; and of a count or a limit out of its range.
+constant INVALID: str
+    codes.INVALID
+
+# The code of a body that would inflate past the limit its reader was made
+# with: what a body that expands without measure answers.
+constant LIMIT: str
+    codes.LIMIT
+
+# The code `ended` answers where `out` has not yet handed out every byte the
+# body inflates to: the caller's mistake, never the body's.
+constant PENDING: str
+    "pending"
+
+# A gzip body being inflated: the window, the body fed and not yet read, and
+# the bytes inflated and not yet handed out. It holds no handle, and `=`
+# copies it.
+record Gunzip
+    # The work in progress: Rebel's decompressor, reading every member.
+    state: inflater.State
+
+# A reader of a gzip body that may inflate to at most `limit` bytes, members
+# one after another read as one body.
+#
+# - `limit`: the most bytes the whole body may inflate to, every member
+#   counted, 0 or more; a limit below 0 makes the first `out` fail `invalid`.
+function gunzip(limit: i64) -> Gunzip
+    return Gunzip(state: inflater.start(wrap: wrapping.GZIP, limit: limit, multi: true))
+
+# Gives `g` more of the compressed body, which `out` inflates.
+#
+# - `g`: the reader, which keeps what it has not read yet.
+# - `data`: the next bytes of the body, as they came off the connection.
+function fed(@g: Gunzip, data: [u8] lent)
+    inflater.feed(@g.state, more: data)
+
+# Up to `most` inflated bytes of what `g` was fed, or none where it needs
+# more of the body first.
+#
+# - `g`: the reader, which keeps the bytes past `most` for the next call.
+# - `most`: the most bytes answered, 1 or more.
+#
+# Fails `invalid` where the body is not gzip (a header, a block, a CRC-32 or
+# a size that does not hold, a byte after a member that begins none) or
+# `most` is below 1, and `limit` where the body would inflate past `g`'s
+# limit, the message naming the byte of the body where it stopped; once the
+# body has failed, every later call fails the same way.
+function out(@g: Gunzip, most: i64) -> [u8]?
+    if most < 1
+        return fail(code: INVALID, msg: f"at most {most} bytes, where a count is 1 or more")
+    _ = inflate_run.run(@g.state, want: most)?
+    return ok(inflater.take(@g.state, most: most))
+
+# Says the body has ended, and answers whether it ended whole: every member
+# read to its CRC-32 and size, and every byte they inflate to handed out.
+#
+# - `g`: the reader, fed the whole body and drained by `out` until it
+#   answered none.
+#
+# Fails `invalid` where the body was cut short, inside a member or before
+# any (an empty body is no gzip), or where bytes follow it, a byte fed after
+# an earlier `ended` among them; and `pending` where `out` has not yet
+# handed out every byte the body inflates to.
+function ended(@g: Gunzip) -> ()?
+    inflater.end_input(@g.state)
+    _ = inflate_run.run(@g.state, want: 1)?
+
+    if !inflater.is_done(g.state)
+        return fail(
+            code: PENDING,
+            msg: "the body ended with inflated bytes `out` has not handed out; `out` is called until it answers none"
+        )
+    left = inflater.unused(g.state).len()
+
+    if left > 0
+        return codes.invalid_at(at: inflater.used(g.state), why: f"{left} bytes after the body's last member")
+    return ok()
+
+## Tests
+
+# Every byte `out` answers until it answers none, put at the end of `into`.
+#
+# - `g`: the reader drained.
+# - `into`: where its bytes go.
+# - `most`: what each call of `out` is asked for.
+function drain(@g: Gunzip, @into: [u8], most: i64) -> ()?
+    while true
+        piece = out(@g, most: most)?
+
+        if piece.len() == 0
+            return ok()
+        assert piece.len() <= most
+
+        for b in piece
+            into @ into.push(b)
+
+# What a stream inflates to, fed and drained piece by piece, its end asked of
+# `ended`.
+#
+# - `stream`: the gzip body.
+# - `limit`: the reader's limit.
+# - `step`: how many bytes of the body each `fed` is given.
+# - `most`: what each call of `out` is asked for, after each piece.
+function inflated(stream: [u8], limit: i64, step: i64, most: i64) -> [u8]?
+    g @= gunzip(limit)
+    got: [u8] @= []
+    at: i64 @= 0
+
+    while at < stream.len()
+        end: i64 @= at + step
+
+        if end > stream.len()
+            end @ stream.len()
+        fed(@g, data: stream.slice(from: at, to: end))
+        at @ end
+        drain(@g, into: @got, most: most)?
+
+    ended(@g)?
+    return ok(got)
+
+# Two lists of bytes, one after the other.
+#
+# - `a`: the first.
+# - `b`: what follows it.
+function joined(a: [u8], b: [u8]) -> [u8]
+    both @= a
+
+    for x in b
+        both @ both.push(x)
+
+    return both
+
+test "out: a Python-made stream fed one byte at a time and read seven bytes at a time, and fed whole"
+    named = samples.of(samples.GZIP_NAMED)
+    assert inflated(named, limit: 10000, step: 1, most: 7).must() == samples.text()
+    assert inflated(named, limit: 10000, step: named.len(), most: 65536).must() == samples.text()
+    assert checksum.crc32(samples.text()) == 13033868
+
+test "gunzip: two members as Python wrote them, zeros after, and one member twice, each read as one body"
+    text = samples.text()
+    members = samples.of(samples.GZIP_MEMBERS)
+    assert inflated(members, limit: 10000, step: 100, most: 512).must() == text
+    named = samples.of(samples.GZIP_NAMED)
+    twice = joined(a: named, b: named)
+    assert inflated(twice, limit: 10000, step: 1000, most: 4096).must() == joined(a: text, b: text)
+    assert inflated(joined(a: named, b: [0, 0, 0]), limit: 10000, step: 7, most: 4096).must() == text
+
+# Each member is a stream of its own (RFC 1952 section 2.2): the second
+# member here, made by hand, opens on a repeat of distance 1 into the
+# first's `a`, which Python's `gzip.decompress` refuses, *invalid distance
+# too far back*, and which Rebel's inflate read as `aaaa` until defect 3338.
+test "out: a repeat that reaches back into the member before its own is refused"
+    body = samples.of("1f8b08000000000000ff4b040043beb7e8010000001f8b08000000000000ff0302002d7307f003000000")
+
+    match inflated(body, limit: 10000, step: body.len(), most: 4096)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "invalid"
+            assert e.msg == "not a valid compressed stream at byte 32: a repeat at distance 1, before the start of its gzip member, which has made 0 bytes"
+
+# The edge beside it: the second member's repeat reaches back to that
+# member's own first byte and no further, which Python reads as `aaaaa`.
+test "out: a repeat that reaches back to its own member's first byte is read, fed whole or a byte at a time"
+    body = samples.of("1f8b08000000000000ff4b040043beb7e8010000001f8b08000000000000ff4b04020045e598ad04000000")
+    five: [u8] = [0x61, 0x61, 0x61, 0x61, 0x61]
+    assert inflated(body, limit: 10000, step: body.len(), most: 4096).must() == five
+    assert inflated(body, limit: 10000, step: 1, most: 2).must() == five
+
+test "ended: a stream of two members cut short at every byte is refused, the end of its first member aside"
+    named = samples.of(samples.GZIP_NAMED)
+    twice = joined(a: named, b: named)
+
+    for cut in range(from: 0, to: twice.len())
+        g @= gunzip(10000)
+        fed(@g, data: twice.slice(from: 0, to: cut))
+        got: [u8] @= []
+        drain(@g, into: @got, most: 4096).must()
+
+        match ended(@g)
+            .ok _ => assert cut == named.len()
+            .err e =>
+                told = f"not a valid compressed stream at byte {cut}: the input ends inside "
+                assert cut != named.len()
+                assert e.code == "invalid"
+                assert e.msg.slice(from: 0, to: told.len()) == told
+
+    match inflated(named.slice(from: 0, to: named.len() - 4), limit: 10000, step: 99, most: 512)
+        .ok _  => assert false
+        .err e => assert e.msg == f"not a valid compressed stream at byte {named.len() - 4}: the input ends inside the checksum at the end"
+
+test "out: bytes after the last member that begin none are refused, here and by `ended`, and so are bytes fed after the end"
+    named = samples.of(samples.GZIP_NAMED)
+    g @= gunzip(10000)
+    fed(@g, data: joined(a: named, b: [0x41]))
+    got: [u8] @= []
+
+    match drain(@g, into: @got, most: 4096)
+        .ok _  => assert false
+        .err e => assert e.msg == f"not a valid compressed stream at byte {named.len()}: a byte 65 after a gzip member, where only another member or zeros may follow"
+
+    match ended(@g)
+        .ok _  => assert false
+        .err e => assert e.code == "invalid"
+
+    match inflated(joined(a: named, b: [0x1f]), limit: 10000, step: 4096, most: 4096)
+        .ok _  => assert false
+        .err e => assert e.msg == f"not a valid compressed stream at byte {named.len() + 1}: the input ends inside the header"
+
+    magic: [u8] = [0x1f, 0x8c, 8, 0, 0, 0, 0, 0, 0, 0xff]
+
+    match inflated(joined(a: named, b: magic), limit: 10000, step: 4096, most: 4096)
+        .ok _  => assert false
+        .err e => assert e.msg == f"not a valid compressed stream at byte {named.len()}: gzip begins with 1f 8b, and this begins with 1f 8c"
+
+    late @= gunzip(10000)
+    fed(@late, data: named)
+    drain(@late, into: @got, most: 4096).must()
+    ended(@late).must()
+    fed(@late, data: [1, 2])
+
+    match ended(@late)
+        .ok _  => assert false
+        .err e => assert e.msg == f"not a valid compressed stream at byte {named.len()}: 2 bytes after the body's last member"
+
+test "out: a CRC-32 or a size that does not hold is refused"
+    named = samples.of(samples.GZIP_NAMED)
+
+    for at in [named.len() - 8, named.len() - 1]
+        wrong @= named
+        wrong[at] @ to_u8(to_i64(named[at]).must() ^ 1).must()
+
+        match inflated(wrong, limit: 10000, step: 4096, most: 4096)
+            .ok _  => assert false
+            .err e => assert e.code == "invalid"
+
+test "gunzip: a limit one byte short is refused `limit`, the limit itself kept, members counted together, and a limit below 0"
+    named = samples.of(samples.GZIP_NAMED)
+    size = samples.text().len()
+    assert inflated(named, limit: size, step: 64, most: 1000).must().len() == size
+    told = f"the output would pass the limit of {size - 1} bytes, reading byte "
+
+    for stream in [named, samples.of(samples.GZIP_MEMBERS)]
+        match inflated(stream, limit: size - 1, step: 64, most: 1000)
+            .ok _ => assert false
+            .err e =>
+                assert e.code == "limit"
+                assert e.msg.slice(from: 0, to: told.len()) == told
+
+    match inflated(named, limit: -1, step: 64, most: 1000)
+        .ok _  => assert false
+        .err e => assert e.msg == "a limit of -1 bytes, where a limit is 0 or more"
+
+test "ended: an empty body is no gzip, and a body `out` has not drained is the caller's mistake"
+    g @= gunzip(10000)
+    assert out(@g, most: 10).must().len() == 0
+
+    match ended(@g)
+        .ok _  => assert false
+        .err e => assert e.msg == "not a valid compressed stream at byte 0: the input ends inside the header"
+
+    undrained @= gunzip(10000)
+    fed(@undrained, data: samples.of(samples.GZIP_NAMED))
+    assert out(@undrained, most: 7).must().len() == 7
+
+    match ended(@undrained)
+        .ok _  => assert false
+        .err e => assert e.code == "pending"
+
+    match out(@undrained, most: 0)
+        .ok _  => assert false
+        .err e => assert e.msg == "at most 0 bytes, where a count is 1 or more"
+
+test "out: a million bytes inflated a thousand at a time keep a bounded window"
+    zlib = samples.of(samples.ZLIB_ZEROS)
+    body: [u8] @= [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff]
+
+    for b in zlib.slice(from: 2, to: zlib.len() - 4)
+        body @ body.push(b)
+
+    bitout.put_little(@body, value: samples.ZLIB_ZEROS_CRC, width: 4)
+    bitout.put_little(@body, value: samples.ZLIB_ZEROS_LEN, width: 4)
+    g @= gunzip(samples.ZLIB_ZEROS_LEN)
+    fed(@g, data: body)
+    total: i64 @= 0
+    held_most: i64 @= 0
+
+    while true
+        piece = out(@g, most: 1000).must()
+
+        if piece.len() == 0
+            break
+        total @ total + piece.len()
+
+        if g.state.out.len() > held_most
+            held_most @ g.state.out.len()
+
+    ended(@g).must()
+    assert total == samples.ZLIB_ZEROS_LEN
+    assert held_most < 2 * inflater.DROP_AT + inflater.WINDOW
+    assert body.len() < 1100

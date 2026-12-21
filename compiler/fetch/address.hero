@@ -9,8 +9,8 @@
 #
 # **An address is judged by what it is, never by what a tool would make of
 # it.** `git` reads `ext::<command>` as a command to run and `git@host:path` as
-# ssh, and `curl` reads a `[1-3]` in an address as three files and a `#` as the
-# end of its path; so two shapes are admitted and every other is refused by
+# ssh, and `curl`, which read an index until feature 3227, reads a `[1-3]` in
+# an address as three files and a `#` as the end of its path; so two shapes are admitted and every other is refused by
 # name (`fetch/scheme_told.hero` says what each looks like), and what is handed
 # on is an address neither tool reads two ways (`fetch/url_bytes.hero`).
 #
@@ -33,8 +33,9 @@ record Address
     # As it was written, which every message quotes.
     written: str
 
-    # What `git` or `curl` is handed: an `https://` address as written, a
-    # `file://` one absolute and percent-encoded.
+    # What `git` or an index's reader (`fetch/https_get.hero`) is handed: an
+    # `https://` address as written, a `file://` one absolute and
+    # percent-encoded.
     url: str
 
     # The absolute path a `file://` address names, and "" for one on the
@@ -61,7 +62,8 @@ constant REFUSED: str
     "source_refused"
 
 # What a root that could not be asked says, `git` not being on the machine:
-# an index over `https://` needs `curl` alone (R10), so the verbs go on
+# an index over `https://` needs no program, `heroes` reading it itself
+# since feature 3227 (R10; curl until then), so the verbs go on
 # without a root, and a `file://` source, which only the root admits, is
 # refused as the tool's, exit 2.
 constant NO_GIT: str

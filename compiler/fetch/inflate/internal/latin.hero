@@ -1,0 +1,42 @@
+# Text in Latin-1 (ISO 8859-1), the one gzip writes a name and a comment in
+# (RFC 1952 section 2.3.1): one byte per character, U+0000 to U+00FF, the
+# byte 0 ending the field. A `str` is UTF-8, so a character of Latin-1 past
+# U+007F is two bytes of it and one byte of Latin-1.
+#
+# Copied from Rebel 0.1.0 (`rebel/library/0.1.0/files/compress/internal/latin.hero`)
+# for feature 3227, `heroes add` and `heroes fetch` inflating an index's gzip
+# body: `from_latin`, which reads a gzip header's name and comment, came, and
+# `to_latin`, which writes them, stayed behind with the compressor; Rebel's
+# `bytes.to_text` is the built-in `validated_bytes` here.
+
+# The text of `latin`, Latin-1 bytes: each byte past 0x7f becomes the two
+# bytes of its character in UTF-8, so every byte is a character.
+function from_latin(latin: [u8] lent) -> str
+    out: [u8] @= []
+
+    for b in latin
+        if b < 0x80
+            out @ out.push(b)
+        else
+            value = to_i64(b).must()
+            out @ out.push(to_u8(0xc0 | value >> 6).must())
+            out @ out.push(to_u8(0x80 | value & 0x3f).must())
+
+    # Every byte above was made a character of UTF-8 just now.
+    return out.validated_bytes().must()
+
+test "from_latin: empty, ASCII, and every byte past 0x7f"
+    none: [u8] = []
+    assert from_latin(none) == ""
+    assert from_latin([0x61, 0xe9]) == "aé"
+    high: [u8] @= []
+
+    for b in range(from: 0x80, to: 0x100)
+        high @ high.push(to_u8(b).must())
+
+    text = from_latin(high)
+    assert text.len() == 256
+    assert text.chars().len() == 128
+    assert text.slice(from: 0, to: 2) == "\u{80}"
+    assert from_latin([0xa1, 0xff]) == "¡ÿ"
+    assert from_latin([0xe9]) == "é"

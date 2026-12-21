@@ -61,6 +61,26 @@
 # program's folder is under `build/`, inside this repository, which is what
 # admits a `file://` source (R9's C4). So the suite runs in a checkout.
 #
+# **A case whose commands or `before.toml` name `<https>` is served over TLS
+# on the loopback** (feature 3227): its folder is served by
+# `fetch_served.hero` for as long as its commands run, `<https>/idx` being
+# its `idx/`, and `<https>` stands in its commands, its `before.toml` and its
+# transcript for the server's origin, whose port the system picks. The suite
+# writes the server's test authority at `<work>/authority.pem`, which the
+# case names as `SSL_CERT_FILE` in its `environment`. A placed tree's folder
+# is keyed by the index's address, port and all (`module/placed.hero`), so in
+# such a case the sixteen digits of each key are written `<key>`. Where the
+# machine has no TLS library the case is skipped by name.
+#
+# **A case whose `environment` names `<proxy>` is served through a proxy's
+# tunnel** (feature 3228): its server reads each connection's `CONNECT`
+# before TLS (`fetch_served.hero`), and `<proxy>` in a value is written as
+# that server's address as an HTTP proxy, so the one server stands for the
+# proxy and the index behind it, and a command that went around the proxy
+# would be refused. **No case inherits a proxy**: the six variables a proxy
+# is named by are given empty to every command, which reads them as unset,
+# before the case's own.
+#
 # **The transcript**: each command as `$ heroes <words>`, `exit <code>`,
 # `stdout:` and its lines, `stderr:` and its lines; then `heroes.toml:` and
 # the catalogue the commands left, and `heroes.packages:` and the folders
@@ -72,6 +92,7 @@
 # harness's own environment, and with `core.autocrlf=false`.
 
 use case_setting
+use fetch_served
 use floors
 use report
 use shell
@@ -102,14 +123,36 @@ constant LEAST: i64
     108
 
 # The variables a case's `environment` may give its commands, a fact about
-# each: `PATH`, through which the verbs find `git` and `curl` (panel 235's
-# R10), so a case names a folder holding neither and reads what a machine
-# without them is told; `GIT_DIR` and `GIT_WORK_TREE`, which name a repository
-# git would answer for in the program's place, so a case reads the verbs'
-# refusal of them (`git_environment`). Any other name is refused with the
-# case's file named, never given.
+# each: `PATH`, through which the verbs find `git` (panel 235's R10; and
+# `curl` until feature 3227), so a case names a folder holding none and
+# reads what a machine without it is told; `GIT_DIR` and `GIT_WORK_TREE`,
+# which name a repository git would answer for in the program's place, so a
+# case reads the verbs' refusal of them (`git_environment`); and
+# `SSL_CERT_FILE`, the one file of authorities the verbs trust where it
+# names one (feature 3227), so a case served over `<https>` names the test
+# authority the suite writes, or a file that is not there; and the six a
+# proxy is named and gone around by (`PROXIES`, feature 3228). Any other
+# name is refused with the case's file named, never given.
 constant SETTABLE: [str]
-    ["PATH", "GIT_DIR", "GIT_WORK_TREE"]
+    [
+        "PATH"
+        "GIT_DIR"
+        "GIT_WORK_TREE"
+        "SSL_CERT_FILE"
+        "https_proxy"
+        "HTTPS_PROXY"
+        "all_proxy"
+        "ALL_PROXY"
+        "no_proxy"
+        "NO_PROXY"
+    ]
+
+# The variables `heroes` reads a proxy and the hosts reached around it from,
+# curl's six (`compiler/fetch/reach.hero`): each given empty to every
+# command before the case's own, so a proxy the machine running the suite
+# names never reaches a case.
+constant PROXIES: [str]
+    ["https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY", "no_proxy", "NO_PROXY"]
 
 # The identity and the date every git source of a case is committed with.
 constant IDENTITY: [str]
@@ -171,6 +214,9 @@ function sets_path(dir: str) -> bool
 function given_of(dir: str, work: str, root: str) -> [shell.Variable]?
     out: [shell.Variable] @= identity()
     spelled = rooted(work)
+
+    for name in PROXIES
+        out @ out.push(shell.Variable(name: name, value: ""))
 
     for pair in environment_of(dir)
         cut = strings.index_of(text: pair, needle: "=")
@@ -252,7 +298,17 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
         report.keep_skip(
             @r,
             label: label,
-            detail: "  the case hides `git` and `curl` from `heroes` through `PATH`, and Windows finds a program started with no variable of its own in its system's folders before `PATH`"
+            detail: "  the case hides `git` from `heroes` through `PATH`, and Windows finds a program started with no variable of its own in its system's folders before `PATH`"
+        )
+        return
+    tunnel = strings.contains(s: read_file(dir + "/environment").default(""), substr: "<proxy>")
+    served = tunnel || strings.contains(s: read_file(dir + "/command").default("") + read_file(dir + "/before.toml").default(""), substr: "<https>")
+
+    if served && !fetch_served.available()
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  the case is served over `<https>`, and this machine has no TLS library for the loopback server"
         )
         return
     given = given_of(dir: dir, work: work, root: root)
@@ -270,12 +326,61 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     if linked.is_err()
         report.keep_failure(@r, label: label, detail: "  the case's links could not be made: " + why(linked))
         return
-    got = transcript(scratch: scratch, compiler: compiler, dir: dir, work: work, root: root, given: given.must())
+    origin: str @= ""
 
+    if served
+        listening = fetch_served.started(dir, tunnel: tunnel)
+
+        if listening.is_err()
+            report.keep_failure(@r, label: label, detail: "  " + listening_said(listening))
+            return
+        origin @ listening.must().origin
+        readied = served_work(work: work, origin: origin)
+
+        if readied.is_err()
+            _ = fetch_served.stopped(listening.must())
+            report.keep_failure(
+                @r,
+                label: label,
+                detail: "  the served case's folder could not be written: " + why(readied)
+            )
+            return
+        got = transcript(
+            scratch: scratch,
+            compiler: compiler,
+            dir: dir,
+            work: work,
+            root: root,
+            given: through(given.must(), proxy: listening.must().proxy),
+            origin: origin
+        )
+        _ = fetch_served.stopped(listening.must())
+        judged(@r, label: label, dir: dir, work: work, root: root, got: got, origin: origin)
+        return
+    got = transcript(
+        scratch: scratch,
+        compiler: compiler,
+        dir: dir,
+        work: work,
+        root: root,
+        given: given.must(),
+        origin: origin
+    )
+    judged(@r, label: label, dir: dir, work: work, root: root, got: got, origin: origin)
+
+# The transcript `got` held to the case's `expected`: the server's
+# `origin`, where the case was served, written `<https>` and each key's
+# digits `<key>`, then the case's scratch folder and the root written as
+# `replaced` writes them.
+function judged(@r: report.Report, label: str, dir: str, work: str, root: str, got: str?, origin: str)
     if got.is_err()
         report.keep_failure(@r, label: label, detail: "  " + why_text(got))
         return
-    actual = replaced(text: got.must(), work: work, root: root, windows: shell.exe_suffix() == ".exe")
+    text: str @= got.must()
+
+    if origin.len() > 0
+        text @ keys_hidden(swapped(text: text, old: origin, new: "<https>"))
+    actual = replaced(text: text, work: work, root: root, windows: shell.exe_suffix() == ".exe")
     expected = read_file(dir + "/expected")
 
     if expected.is_err()
@@ -293,6 +398,80 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     else
         report.keep_pass(@r)
     _ = shell.remove_tree(work).is_err()
+
+# `given` with `<proxy>` in each value written as `proxy`, the served
+# case's server as an HTTP proxy.
+function through(given: [shell.Variable], proxy: str) -> [shell.Variable]
+    out: [shell.Variable] @= []
+
+    for one in given
+        out @ out.push(shell.Variable(name: one.name, value: swapped(text: one.value, old: "<proxy>", new: proxy)))
+
+    return out
+
+# A served case's scratch folder made ready: the test authority written at
+# `<work>/authority.pem`, and `<https>` in the program's catalogue, where
+# `before.toml` wrote one, written as the server's `origin`.
+function served_work(work: str, origin: str) -> ()?
+    write_file(path: work + "/authority.pem", text: fetch_served.authority())?
+    before = read_file(work + "/app/heroes.toml")
+
+    if !before.is_err()
+        write_file(path: work + "/app/heroes.toml", text: swapped(text: before.must(), old: "<https>", new: origin))?
+    return ok()
+
+# Why the loopback server did not start.
+function listening_said(listening: fetch_served.Running?) -> str
+    match listening
+        .ok _  => return ""
+        .err e => return e.msg
+
+# `text` with the sixteen hexadecimal digits after each `@<version>-` of a
+# placed tree's folder written `<key>`: a line of `heroes.packages:`, or a
+# path inside one, names its folder by a key the index's address and so the
+# server's port make.
+function keys_hidden(text: str) -> str
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < text.len()
+        if text[at] == '-' && at + 17 <= text.len() && keyed_before(text: text, at: at) && hex_run(text: text, from: at + 1)
+            mark = "-<key>"
+
+            for i in range(from: 0, to: mark.len())
+                out @ out.push(mark[i])
+
+            at @ at + 17
+        else
+            out @ out.push(text[at])
+            at @ at + 1
+
+    return out.validated_bytes().must()
+
+# Whether the `-` at `at` ends a folder's `<name>@<version>`: a version's
+# digit before it and an `@` before that, on its line.
+function keyed_before(text: str, at: i64) -> bool
+    if at == 0 || text[at - 1] < '0' || text[at - 1] > '9'
+        return false
+    back: i64 @= at - 1
+
+    while back >= 0 && text[back] != '\n' && text[back] != ' ' && text[back] != '/' && text[back] != '`'
+        if text[back] == '@'
+            return true
+        back @ back - 1
+
+    return false
+
+# Whether sixteen lowercase hexadecimal digits start at `from`, and no
+# seventeenth follows them.
+function hex_run(text: str, from: i64) -> bool
+    for at in range(from: from, to: from + 16)
+        b = text[at]
+
+        if !(b >= '0' && b <= '9' || b >= 'a' && b <= 'f')
+            return false
+
+    return from + 16 == text.len() || !(text[from + 16] >= '0' && text[from + 16] <= '9' || text[from + 16] >= 'a' && text[from + 16] <= 'f')
 
 # The case's scratch folder: the program's folder with its own files and its
 # catalogue, a `local/` beside it, and each git source made a repository and
@@ -421,8 +600,8 @@ function git(scratch: str, at: str, words: [str]) -> ()?
     return ok()
 
 # What the case's commands print, and what they leave, each command given
-# `given` at its spawn.
-function transcript(scratch: str, compiler: str, dir: str, work: str, root: str, given: [shell.Variable]) -> str?
+# `given` at its spawn, `<https>` in a word written `origin`.
+function transcript(scratch: str, compiler: str, dir: str, work: str, root: str, given: [shell.Variable], origin: str) -> str?
     out: [str] @= []
 
     for line in lines_of(read_file(dir + "/command")?)
@@ -446,7 +625,7 @@ function transcript(scratch: str, compiler: str, dir: str, work: str, root: str,
             told @ "$ cd " + start + " && heroes " + parts.join(" ")
 
         for word in parts
-            words @ words.push(swapped(text: word, old: "<work>", new: put))
+            words @ words.push(swapped(text: swapped(text: word, old: "<work>", new: put), old: "<https>", new: origin))
 
         ran = shell.attempted_in(scratch: scratch, program: program, words: words, given: given, folder: folder)?
         out @ out.push(told + "\n")
@@ -677,3 +856,21 @@ test "a command line may start in a folder of the case, every path then written 
     assert whole(root: "/r", path: "./heroes-next") == "/r/heroes-next"
     assert whole(root: "/r", path: "build/h-1/fetch/x") == "/r/build/h-1/fetch/x"
     assert whole(root: "/r", path: "/abs/heroes") == "/abs/heroes"
+
+test "no case inherits a proxy: the six variables are given empty before the case's own, and `<proxy>` is written as the served case's server"
+    given = given_of(dir: ROOT + "/add-over-https-through-a-proxy.case", work: "/w", root: "/r").must()
+    said: [str] @= []
+
+    for one in given
+        said @ said.push(one.name + "=" + one.value)
+
+    blanks: [str] @= []
+
+    for name in PROXIES
+        blanks @ blanks.push(name + "=")
+
+    assert said.slice(from: IDENTITY.len(), to: IDENTITY.len() + 6) == blanks
+    assert said.slice(from: IDENTITY.len() + 6, to: said.len()) == ["SSL_CERT_FILE=/w/authority.pem", "HTTPS_PROXY=<proxy>"]
+    proxied = through(given, proxy: "http://127.0.0.1:9")
+    assert proxied[proxied.len() - 1].name == "HTTPS_PROXY" && proxied[proxied.len() - 1].value == "http://127.0.0.1:9"
+    assert proxied[0].value == given[0].value

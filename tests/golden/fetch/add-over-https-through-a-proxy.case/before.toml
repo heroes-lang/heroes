@@ -1,0 +1,7 @@
+# Feature 3228: `HTTPS_PROXY` names an HTTP proxy, `<proxy>`, the case's own
+# server read as one, and `heroes add` reaches the index behind it,
+# `<https>`, through a `CONNECT` tunnel on every connection it makes, its
+# certificate checked against the index's host and the authorities
+# `SSL_CERT_FILE` names, which a note on stderr says once. The server reads
+# a `CONNECT` before TLS on every connection, so a fetch that went around
+# the proxy would be refused.

@@ -1,0 +1,22 @@
+# The bits of a DEFLATE stream written as RFC 1951 section 3.1.1 packs them:
+# the first bit lowest in its byte, a number of n bits least significant bit
+# first. A Huffman code goes the other way, so `huffman` hands out each code
+# reversed ahead of time and it is written here as a number.
+#
+# Copied from Rebel 0.1.0 (`rebel/library/0.1.0/files/compress/internal/bitout.hero`)
+# for feature 3227, `heroes add` and `heroes fetch` inflating an index's gzip
+# body: `put_little` alone came, which `wrap_read` writes a gzip header's extra
+# length with into the bytes the header's CRC covers; the bit sink and
+# `put_big` stayed behind with the compressor.
+
+# Writes `value` as `width` bytes, the lowest first, after aligning: a
+# stored block's lengths and gzip's numbers.
+function put_little(@out: [u8], value: i64, width: i64)
+    for i in range(from: 0, to: width)
+        out @ out.push(to_u8(value >> 8 * i & 255).must())
+
+test "put_little: a number the lowest byte first, after what was there"
+    out: [u8] @= [7]
+    put_little(@out, value: 0x12345678, width: 4)
+    put_little(@out, value: 0xffff, width: 2)
+    assert out == [7, 0x78, 0x56, 0x34, 0x12, 0xff, 0xff]

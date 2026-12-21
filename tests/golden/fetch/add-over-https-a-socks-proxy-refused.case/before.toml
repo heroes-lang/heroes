@@ -1,0 +1,3 @@
+# Feature 3228: `ALL_PROXY` names a SOCKS proxy, which `heroes` does not
+# speak, so `heroes add` is refused naming the variable, exit 2, before any
+# connection: never one around the proxy.

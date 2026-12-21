@@ -30,6 +30,17 @@ library either: feature 2315 is refused, and the row was retired into
 M-delivered-toolchain (`docs/roadmap/scheduling.md`). Nothing under `compiler/`
 reaches the library, with no exception.
 
+**Amended 2026-12-10 by the author's *4c* on decision 3218** (panel 270's
+reading, R3 amended), meant as: *`heroes add` asks the host for `gzip`,
+inflating with Rebel's inflate brought into `compiler/fetch/` as the
+compiler's own code, since the compiler is written with no library*. So one
+copy stands: Rebel 0.1.0's reading side of DEFLATE and `gzip`, its `limit`
+kept, is `compiler/fetch/inflate.hero` and `compiler/fetch/inflate/internal/`
+since feature 3227 (2026-12-21), the compiler's own from then on, changed and
+tested in its own tree, and reaching the library by no `use`. The sentence
+above, *no copy of a Rebel function under another name*, holds for every
+other function.
+
 ## The examples are two groups
 
 - **`examples/`** holds the programs the compiler is tested on. They use no
