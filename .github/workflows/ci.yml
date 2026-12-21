@@ -1119,19 +1119,22 @@ jobs:
           fi
 
       # THE COMPILER BUILT AT -O2 EMITS THE C THE COMPILER BUILT AT -O0 EMITS
-      # (the author's decision of 2026-10-25). The judge is built at
-      # `heroes build`'s default, -O0, so an optimiser taking an assumption the
-      # emitted C makes would change what the compiler emits only in a build
-      # that optimises, which no other step runs. Measured the day it was added,
-      # on a MacBook Air: the two compilers emitted the same 26,801,953 bytes for
-      # `compiler/`. One leg, its cost one optimised build of the compiler.
+      # (the author's decision of 2026-10-25). An optimiser taking an
+      # assumption the emitted C makes would change what the compiler emits
+      # only in a build that optimises, so the two levels are built and their
+      # emissions compared. Measured the day it was added, on a MacBook Air:
+      # the two compilers emitted the same 26,801,953 bytes for `compiler/`.
+      # One leg, its cost one more build of the compiler. Until feature 1080
+      # (panel 270's R6, 2026-12-21) the judge was built at `heroes build`'s
+      # default, -O0, and this step built the -O2 one; the default is -O2
+      # since, so the judge is the -O2 compiler and this step builds the -O0.
       - name: The compiler built at -O2 emits the C the compiler built at -O0 emits
         if: matrix.name == 'Linux x86-64'
         run: |
-          ./heroes${{ matrix.exe }} build compiler/main.hero -O2 -o heroes-o2${{ matrix.exe }}
-          ./heroes-o2${{ matrix.exe }} --version
-          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o0.c
-          ./heroes-o2${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o2.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero -O0 -o heroes-o0${{ matrix.exe }}
+          ./heroes-o0${{ matrix.exe }} --version
+          ./heroes-o0${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o0.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/judge-o2.c
           cmp /tmp/judge-o0.c /tmp/judge-o2.c
 
       # THE SEED THROUGH A SECOND C COMPILER (M-witnessed-seed, task 2096). The

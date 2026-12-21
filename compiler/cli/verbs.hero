@@ -37,10 +37,26 @@ use library_source
 use module/reading as file_reading
 use source
 
+# **The level a verb compiles at where its invocation asks none.** `build`
+# and `run` at `-O2`, the one fastest at run time, so the binary somebody
+# ships is the fast one without their knowing to ask (panel 270's R6,
+# ratified by the author's reading of 2026-12-10, the answer *5a*; feature
+# 1080): a panic's message and its frames were measured unmoved between the
+# two levels (the sitting's `O2.md`), and the cache is shared with `run`.
+# `test` and an author who debugs spell `-O0`, the build whose debug
+# information describes the variables (design.md Part 2). Until 2026-12-21
+# `build` compiled at `-O0` (panel 197).
+constant SHIPPED: str
+    "-O2"
+
+# The level `test` compiles at where its invocation asks none.
+constant DEBUGGED: str
+    "-O0"
+
 function run_build(path: str, s: source.Source, inv: argv.Invocation, t: toolchain.Toolchain, version: str) -> cli_table.Exit
     # The flags its stop cannot answer, the two stops together among them,
     # were refused before the file was read (`cli/build_stops.hero`).
-    level = compile.level_from(inv, default_level: "-O0")
+    level = compile.level_from(inv, default_level: SHIPPED)
 
     if level.is_err()
         return .failed_exit
@@ -71,7 +87,7 @@ function run_build(path: str, s: source.Source, inv: argv.Invocation, t: toolcha
     return .ok_exit
 
 function run_run(path: str, s: source.Source, inv: argv.Invocation, t: toolchain.Toolchain, version: str) -> cli_table.Exit
-    level = compile.level_from(inv, default_level: "-O2")
+    level = compile.level_from(inv, default_level: SHIPPED)
 
     if level.is_err()
         return .failed_exit
@@ -156,7 +172,7 @@ function output_refused(inv: argv.Invocation) -> bool
     return true
 
 function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchain.Toolchain, version: str) -> cli_table.Exit
-    level = compile.level_from(inv, default_level: "-O0")
+    level = compile.level_from(inv, default_level: DEBUGGED)
 
     if level.is_err()
         return .failed_exit
@@ -442,6 +458,15 @@ function bytes_long(path: str) -> i64
 # never the literal's spelling: `-q"uote` is held by the test titled
 # `"-q\"uote"`, and the spelling's backslash is in no title; the same for a
 # backslash written `\\` and a tab written `\t`.
+test "build and run compile at -O2 where no level is asked, test at -O0, and a level asked is kept (feature 1080)"
+    none: [argv.FlagHit] = []
+    empty = argv.Invocation(tag: .build_cmd, file: ok("t.hero"), program_args: [], flags: none)
+    assert compile.level_from(empty, default_level: SHIPPED).must() == "-O2"
+    assert compile.level_from(empty, default_level: DEBUGGED).must() == "-O0"
+    zero: [argv.FlagHit] = [argv.FlagHit(spelling: "-O0", value: fail(code: "none", msg: "n"))]
+    asked = argv.Invocation(tag: .build_cmd, file: ok("t.hero"), program_args: [], flags: zero)
+    assert compile.level_from(asked, default_level: SHIPPED).must() == "-O0"
+
 test "--only asks the title's value, never its spelling (defect 3102)"
     assert title_holds(title: "\"-q\\\"uote\"", text: "-q\"uote")
     assert !title_holds(title: "\"-q\\\"uote\"", text: "-q\\\"uote")

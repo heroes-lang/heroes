@@ -21,3 +21,8 @@ extern "fixedbugs-2464-a-warning-marked-call-is-refused-and-told-no-order.h"  #~
 
 function main()
     print(door(x: 1))
+
+# Since 2026-12-21 `heroes build` compiles at `-O2` by default (panel 270's
+# R6, feature 1080), so this case, built as the form builds every case, with
+# no level, is that `-O2` build, and its last note is the `-O0` compile's
+# (the expectation's line beneath the others, added that day).

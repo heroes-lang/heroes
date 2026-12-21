@@ -361,10 +361,12 @@ function binary_of(binaries: str, item: cases.Case, by: Starter) -> str
     return binary
 
 # The words of a case's build: its source, as the form names it, into its
-# `binary` (`binary_of`); a case's setting rewrites them where it asks
-# (`compiled`).
+# `binary` (`binary_of`), at `-O0`, the level the form judges this build at
+# and `heroes run` does not (since panel 270's R6, feature 1080, `build`'s
+# default is `-O2`, so the level is spelled); a case's setting rewrites them
+# where it asks (`compiled`).
 function build_words(compiler: str, item: cases.Case, binary: str) -> [str]
-    return [compiler, "build", item.source, "-o", binary]
+    return [compiler, "build", item.source, "-O0", "-o", binary]
 
 # How a case that asks nothing is started: plainly.
 function plain() -> Starter
@@ -720,7 +722,11 @@ test "fixedbugs: four threads out of stack at once tell one whole line, run afte
     compiler = shell.some_compiler().must()
     binary = scratch + "/four-threads" + shell.exe_suffix()
     source = RUN_DIR + "/fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero"
-    built = shell.run(scratch: scratch, program: compiler, words: [compiler, "build", source, "-o", binary]).must()
+    built = shell.run(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", source, "-O0", "-o", binary]
+    ).must()
     assert built.code == 0
 
     for _ in range(from: 0, to: 8)
@@ -980,7 +986,7 @@ test "the run form starts a case folder's compiler as its setting asks, a folder
     alone = cases.Case(source: scratch + "/y.hero", expected: "", name: "y")
     assert binary_of(binaries: "b", item: item, by: by) == "b/x" + exe
     assert binary_of(binaries: "b", item: alone, by: one) == "b/y" + exe
-    assert build_words(compiler: "./heroes", item: item, binary: "b/x" + exe) == ["./heroes", "build", dir + "/main.hero", "-o", "b/x" + exe]
+    assert build_words(compiler: "./heroes", item: item, binary: "b/x" + exe) == ["./heroes", "build", dir + "/main.hero", "-O0", "-o", "b/x" + exe]
     assert !write_file(path: dir + "/directory", text: "here\n").is_err()
     started = starter_of(scratch: scratch, item: item).must()
     assert started.setting.directory == "here" && started.root == by.root && case_setting.started_in_folder(started.setting)

@@ -55,7 +55,7 @@ function symptom(p: gen_tree.Program lent, compiler: str, dir: str, level: [str]
 
     words: [str] @= [compiler, "build", source, "-o", binary]
 
-    for flag in level
+    for flag in built_at(level)
         words @ words.push(flag)
 
     built = shell.run_bounded(
@@ -87,6 +87,16 @@ function symptom(p: gen_tree.Program lent, compiler: str, dir: str, level: [str]
     if ran.is_err()
         return ""
     return difference(p, got: said(ran.must()), want: gen_eval.expected(p), level: level)
+
+# The words the configuration `level` builds with: itself, and `-O0` where it
+# names no level, since `[]` is the plain build read as `-O0` and `build`'s
+# default is `-O2` since panel 270's R6 (feature 1080).
+function built_at(level: [str]) -> [str]
+    for flag in level
+        if flag == "-O0" || flag == "-O2"
+            return level
+
+    return level.push("-O0")
 
 # The symptom of `got` against `want`, "" where they are the same text.
 function difference(p: gen_tree.Program lent, got: str, want: str, level: [str]) -> str
@@ -276,6 +286,12 @@ function line_end(text: str) -> i64
         i @ i + 1
 
     return i
+
+test "a configuration that names no level builds at -O0, the level it is read as (feature 1080)"
+    none: [str] = []
+    assert built_at(none) == ["-O0"]
+    assert built_at(["-O2"]) == ["-O2"]
+    assert built_at(["--sanitize", "-O0"]) == ["--sanitize", "-O0"]
 
 test "a symptom names the kind of difference and the operator that printed the first wrong line"
     p: gen_tree.Program @= gen_tree.Program(nodes: [], fns: [], body: [], shapes: [])

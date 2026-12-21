@@ -158,7 +158,7 @@ function floored(@r: report.Report, compiler: str, dir: str) -> ()?
         source = dir + "/" + shape.name + ".hero"
         binary = dir + "/" + shape.name + shell.exe_suffix()
         write_file(path: source, text: shape.text)?
-        built = shell.run_bounded(scratch: dir, program: compiler, words: [compiler, "build", source, "-o", binary], seconds: DEPTH_SECONDS, bytes: 0, stdin_path: "")?
+        built = shell.run_bounded(scratch: dir, program: compiler, words: [compiler, "build", source, "-O0", "-o", binary], seconds: DEPTH_SECONDS, bytes: 0, stdin_path: "")?
         fell = gen_judge.fallen(built, stage: "build")
 
         if !fell.is_err()

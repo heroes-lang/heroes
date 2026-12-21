@@ -748,8 +748,12 @@ State these plainly so nobody drifts:
   stopped process.** Line-level debugging works at every level: generated C
   carries `#line` directives and every build carries line tables, so lldb breaks on and steps
   through `.hero` source lines and a sanitiser names the `.hero` line. The variables are described
-  at an `-O0` build (`heroes build`, `heroes test`), the one an author debugs; `-O2` (`heroes run`)
-  carries the line tables alone (panel 197). At `-O0` a stopped frame lists the author's bindings
+  at an `-O0` build (`heroes build -O0`, `heroes test`), the one an author debugs; `-O2` (`heroes
+  run`, and `heroes build` by default since panel 270's R6, ratified 2026-12-10, so the binary
+  somebody ships is the one fastest at run time) carries the line tables alone (panel 197; until
+  2026-12-21 this read *(`heroes build`, `heroes test`)* and *`-O2` (`heroes run`)*, panel 197's
+  ruling that `build` compiles at `-O0`, superseded in that sentence alone by R6). At `-O0` a
+  stopped frame lists the author's bindings
   alone, the emitter declaring every slot it invented and every temporary `nodebug`, and one fixed
   formatter, `editors/lldb/heroes_lldb.py`, which the editor extension hands lldb-dap and lldb's
   own prompt imports in one line, shows their values in Heroes' syntax: a record, a `str`, a `[T]`,
@@ -891,7 +895,8 @@ Part 2 rules out as a justification.
 Pipeline:
 
 ```
-heroes build prog.hero        # emit build/<hash>/prog.c, clang, link runtime.o
+heroes build prog.hero        # emit build/<hash>/prog.c, clang at -O2, link runtime.o
+heroes build prog.hero -O0    # the same at -O0, the build an author debugs
 heroes run prog.hero          # same at -O2, then execute (the dev loop)
 heroes build --emit-c ...     # stop at the C and read it (stdout, or -o)
 ```

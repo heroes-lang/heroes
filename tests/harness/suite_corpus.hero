@@ -371,7 +371,7 @@ function prints(scratch: str, compiler: str, binaries: str, p: Program, @r: repo
     binary = binaries + "/" + name + shell.exe_suffix()
     built = shell.run_guarded(
         scratch: scratch,
-        words: [compiler, "build", main, "-o", binary]
+        words: [compiler, "build", main, "-O0", "-o", binary]
     )
 
     if built.is_err() || built.must().code != 0
