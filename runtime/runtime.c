@@ -403,6 +403,12 @@
 /* The SHA-256 of a file's bytes, for a package's fingerprint (panel 235's
  * R6): after `os.c`, whose `hero_file_bytes` it reads through. */
 #include "parts/sha256.c"
+/* The SHA-384 and the SHA3-384 of bytes in hand, and the two doors that take
+ * both of a file's bytes or of a listing, for a package's sum (panel 274's R1
+ * and R2): after `os.c`, whose `hero_file_bytes` the doors read through. */
+#include "parts/sha384.c"
+#include "parts/sha3.c"
+#include "parts/sums.c"
 /* One answer of `git cat-file --batch` split into its objects' files, and
  * whether a path is the user's this process runs as, for a git source
  * fetched with one `git` and a repository found without one (panel 270's
