@@ -1,0 +1,45 @@
+Giuseppe
+Arici
+codermine
+BIG BANG
+heroes-lang
+index.heroes-lang.org
+heroes-index
+Cloudflare
+Rebel
+design.md
+ROADMAP
+.claude/rules
+.claude/worktrees
+case-law
+spec-warden
+llm-ergonomist
+compiler-engineer
+ffi-pragmatist
+completeness critic
+panel 274
+panel 273
+panel 270
+panel 266
+panel 253
+panel 237
+panel 235
+feature 3237
+feature 3223
+feature 3224
+feature 974
+decision 3218
+decision 3331
+defect 3320
+M-delivered-toolchain
+M-package-index
+M-homed-issues
+step U
+LMS
+ML-DSA
+SLH-DSA
+PP-26-4956
+CNSA
+SP 800-208
+FIPS 204
+R2 bucket

@@ -1,0 +1,146 @@
+check_area: the area and 33 folders, 9 texts sessions read, 45 names, 0 faults
+2026-12-21 02:07:28 claude 2.1.352 (Claude Code)
+2026-12-21 02:07:32 preflight: preflight run exit=1 subtype=success is_error=True terminal_reason=api_error cost=0 models=none turns=1 denials=0 report.md=no answer=result session=ca2819c8-163d-485f-bc69-b65fb9059eb7 does not count
+2026-12-21 02:07:32 preflight: /private/tmp/claude-501 listing before and after differ in 0 lines (other sessions on this Mac write there too)
+2026-12-21 02:07:33 preflight: cost 0, session ca2819c8-163d-485f-bc69-b65fb9059eb7
+2026-12-21 02:07:36 preflight scan: preflight ca2819c8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:07:36 preflight: holds: cost 0, no file naming its session under /private/tmp/claude-501, /var/folders/4d/plq81gbs77g3wb7zx_rf66lc0000gn/T/, /private/tmp or /Users/joseph/.claude, a clean scan
+2026-12-21 02:07:36 preflight only: stopped before any paid session
+check_area: the area and 33 folders, 9 texts sessions read, 45 names, 0 faults
+2026-12-21 02:14:25 claude 2.1.352 (Claude Code)
+2026-12-21 02:14:25 preflight: cost 0, session ca2819c8-163d-485f-bc69-b65fb9059eb7
+2026-12-21 02:14:27 preflight scan: preflight ca2819c8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:14:27 preflight: holds: cost 0, no file naming its session under /private/tmp/claude-501, /var/folders/4d/plq81gbs77g3wb7zx_rf66lc0000gn/T/, /private/tmp or /Users/joseph/.claude, a clean scan
+2026-12-21 02:14:27 spec-warden copied to warden-at-20261221-021427.md, sha256 7e76ebc9a22d36c41a9550390342cb32d28aed7bb7de5533282cbdfb0db2d944
+2026-12-21 02:14:28 r01 S-X (spent 0.000000, cap 0.80)
+2026-12-21 02:15:14 r01 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1825094 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=f313f9c7-62d1-4864-a062-978aacc7a9a5 counts
+2026-12-21 02:15:16 r01 scan: r01 f313f9c7 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:15:16 r01: proved by r01: claude-opus-5-5 alone, counts
+2026-12-21 02:15:16 r02 S-X (spent 0.182509, cap 0.80)
+2026-12-21 02:16:12 r02 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2019414 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=8dd8f5c9-3e32-4a64-8d26-09eb241f3ddf counts
+2026-12-21 02:16:18 r02 scan: r02 8dd8f5c9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:16:18 r03 S-X (spent 0.384451, cap 0.80)
+2026-12-21 02:17:13 r03 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18982139999999997 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=6eddd441-99af-4325-8434-2b49e5861d9d counts
+2026-12-21 02:17:18 r03 scan: r03 6eddd441 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:17:18 r04 S-X (spent 0.574272, cap 0.80)
+2026-12-21 02:18:05 r04 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1783814 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=5843a06e-8728-444b-aa93-1ba1c3d6b880 counts
+2026-12-21 02:18:09 r04 scan: r04 5843a06e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:18:09 r05 S-X (spent 0.752654, cap 0.80)
+2026-12-21 02:18:49 r05 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.16418639999999998 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=69cde4fb-dc1c-4dba-abec-94d461f4525b counts
+2026-12-21 02:18:51 r05 scan: r05 69cde4fb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:18:51 r06 S-Y (spent 0.916840, cap 0.80)
+2026-12-21 02:19:38 r06 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18085639999999997 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=4ad47ee0-5ae7-425f-b414-5b89b24414be counts
+2026-12-21 02:19:40 r06 scan: r06 4ad47ee0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:19:40 r07 B (spent 1.097696, cap 0.80)
+2026-12-21 02:21:12 r07 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2830664 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=60a1c27f-0a4c-46ab-b082-eea3d50c4d57 counts
+2026-12-21 02:21:15 r07 scan: r07 60a1c27f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:21:15 r08 B (spent 1.380763, cap 0.80)
+2026-12-21 02:23:18 r08 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.3516864 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=066f809b-9b6b-47ba-b617-42339b7745d5 counts
+2026-12-21 02:23:20 r08 scan: r08 066f809b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:23:20 r09 B (spent 1.732449, cap 0.80)
+2026-12-21 02:25:43 r09 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.39376639999999996 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=d32d6239-4902-4586-a37c-7582cdcd7772 counts
+2026-12-21 02:25:46 r09 scan: r09 d32d6239 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:25:46 r10 S-Y (spent 2.126216, cap 0.80)
+2026-12-21 02:26:34 r10 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1794964 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=97e9f52c-d3fb-433b-907f-651ce9af0c6d counts
+2026-12-21 02:26:37 r10 scan: r10 97e9f52c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:26:37 r11 S-X (spent 2.305712, cap 0.80)
+2026-12-21 02:27:21 r11 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18180139999999997 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=5e16a362-9c7a-406a-a2f3-07d485f4b449 counts
+2026-12-21 02:27:23 r11 scan: r11 5e16a362 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:27:23 r12 S-Y (spent 2.487513, cap 0.80)
+2026-12-21 02:28:11 r12 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18479639999999997 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=485c1ce4-2fee-4432-ae84-538173158192 counts
+2026-12-21 02:28:14 r12 scan: r12 485c1ce4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:28:14 r13 B (spent 2.672310, cap 0.80)
+2026-12-21 02:30:06 r13 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.3269264 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=4ade8318-cc18-44f9-9bfb-923465e1ef81 counts
+2026-12-21 02:30:09 r13 scan: r13 4ade8318 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:30:09 r14 S-Y (spent 2.999236, cap 0.80)
+2026-12-21 02:31:01 r14 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1924764 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=f3410a09-c126-42e0-b0bf-f04d7738fc0e counts
+2026-12-21 02:31:03 r14 scan: r14 f3410a09 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:31:03 r15 B (spent 3.191713, cap 0.80)
+2026-12-21 02:32:39 r15 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.29308639999999997 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=76f1e6ce-c5ad-4ac0-9b06-53a3bca6e93d counts
+2026-12-21 02:32:41 r15 scan: r15 76f1e6ce prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:32:41 r16 S-Y (spent 3.484799, cap 0.80)
+2026-12-21 02:33:36 r16 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1929764 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=329fb53f-cde5-4ba0-baf7-9c9104b44775 counts
+2026-12-21 02:33:38 r16 scan: r16 329fb53f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:33:38 r17 S-X (spent 3.677775, cap 0.80)
+2026-12-21 02:34:28 r17 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.17454139999999999 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=fac99070-c8da-43d0-853e-971352420835 counts
+2026-12-21 02:34:30 r17 scan: r17 fac99070 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:34:30 r18 S-Y (spent 3.852317, cap 0.80)
+2026-12-21 02:35:20 r18 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18941639999999998 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=453f1f17-931a-4e8a-a4d2-fd826c43070d counts
+2026-12-21 02:35:22 r18 scan: r18 453f1f17 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:35:22 r19 V-Pproposal (spent 4.041733, cap 1.50)
+2026-12-21 02:37:13 r19 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.34439020000000004 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=71c272f6-ef7b-45f1-82b5-bb5a1599d2db counts
+2026-12-21 02:37:15 r19 scan: r19 71c272f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:37:15 r20 S-X (spent 4.386123, cap 0.80)
+2026-12-21 02:37:57 r20 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1743014 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=a55c2676-1413-47ef-af71-cd77f98e81ca counts
+2026-12-21 02:38:00 r20 scan: r20 a55c2676 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:38:00 r21 S-Y (spent 4.560425, cap 0.80)
+2026-12-21 02:38:45 r21 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1736764 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=6e188543-d9c9-4032-be4b-bf1191168995 counts
+2026-12-21 02:38:47 r21 scan: r21 6e188543 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:38:47 r22 B (spent 4.734101, cap 0.80)
+2026-12-21 02:40:52 r22 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.3302864 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=7cec77ed-4092-4129-8bb4-59c8905fa2c2 counts
+2026-12-21 02:40:54 r22 scan: r22 7cec77ed prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:40:55 r23 S-Y (spent 5.064388, cap 0.80)
+2026-12-21 02:41:53 r23 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20617639999999998 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=53d5b85b-9624-450d-88da-fbc3eb8ed09b counts
+2026-12-21 02:41:55 r23 scan: r23 53d5b85b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:41:55 r24 S-Y (spent 5.270564, cap 0.80)
+2026-12-21 02:42:43 r24 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1825564 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=85aa65f6-297c-4c7f-9651-e28a26b837bf counts
+2026-12-21 02:42:46 r24 scan: r24 85aa65f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:42:46 r25 B (spent 5.453120, cap 0.80)
+2026-12-21 02:44:40 r25 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.3226664 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=12a1d13c-03b2-457e-a921-155f42703653 counts
+2026-12-21 02:44:42 r25 scan: r25 12a1d13c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:44:42 r26 S-Y (spent 5.775787, cap 0.80)
+2026-12-21 02:45:35 r26 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1875964 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=0ef10130-8b19-403f-b09c-77b54bb473ad counts
+2026-12-21 02:45:36 r26 scan: r26 0ef10130 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:45:36 r27 V-Pproposal (spent 5.963383, cap 1.50)
+2026-12-21 02:47:29 r27 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.3477152 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=13390a96-1529-48f9-ad8c-9a5ef6f2eff2 counts
+2026-12-21 02:47:32 r27 scan: r27 13390a96 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:47:32 r28 S-X (spent 6.311098, cap 0.80)
+2026-12-21 02:48:20 r28 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1674214 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=81c4d92d-de6a-47bb-b7fc-90545661fe25 counts
+2026-12-21 02:48:21 r28 scan: r28 81c4d92d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:48:21 r29 V-Ptoday (spent 6.478520, cap 1.50)
+2026-12-21 02:50:26 r29 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.36961620000000006 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=5505d6c2-dd19-4347-bd66-f7bc392a2a0b counts
+2026-12-21 02:50:27 r29 scan: r29 5505d6c2 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:50:27 r30 B (spent 6.848136, cap 0.80)
+2026-12-21 02:51:52 r30 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2488664 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=c205be97-81cb-4308-8c57-0d2b62518847 counts
+2026-12-21 02:51:54 r30 scan: r30 c205be97 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:51:54 r31 S-X (spent 7.097002, cap 0.80)
+2026-12-21 02:52:42 r31 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1750814 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=0409fcfd-765a-4088-8fc3-0746150431c7 counts
+2026-12-21 02:52:44 r31 scan: r31 0409fcfd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:52:44 r32 V-Ptoday (spent 7.272084, cap 1.50)
+2026-12-21 02:54:24 r32 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.32784019999999997 models=claude-opus-5-5 turns=4 denials=0 report.md=no answer=result session=0c5ac153-e63c-4b2e-8d80-949c40f37cc7 counts
+2026-12-21 02:54:26 r32 scan: r32 0c5ac153 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 02:54:26 spent 7.599924 USD in all
+preflight ca2819c8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r01 f313f9c7 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r02 8dd8f5c9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r03 6eddd441 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r04 5843a06e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r05 69cde4fb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r06 4ad47ee0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r07 60a1c27f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r08 066f809b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r09 d32d6239 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r10 97e9f52c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r11 5e16a362 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r12 485c1ce4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r13 4ade8318 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r14 f3410a09 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r15 76f1e6ce prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r16 329fb53f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r17 fac99070 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r18 453f1f17 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r19 71c272f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r20 a55c2676 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r21 6e188543 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r22 7cec77ed prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r23 53d5b85b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r24 85aa65f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r25 12a1d13c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r26 0ef10130 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r27 13390a96 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r28 81c4d92d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r29 5505d6c2 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r30 c205be97 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r31 0409fcfd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+r32 0c5ac153 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+33 transcripts read; prompt-alone=NO: 0, git-status=LEAK: 0, claude-md-or-memory=YES: 0, prompts=OTHER: 0, names>0: 0, no transcript: 0

@@ -1,0 +1,5 @@
+S-X 0.80 brief.md=blind/brief-single.md task.md=blind/task1-X.md spec.md=inputs/spec.md
+S-Y 0.80 brief.md=blind/brief-single.md task.md=blind/task1-Y.md spec.md=inputs/spec-Y.md
+B 0.80 brief.md=blind/brief-single.md task.md=blind/task2.md spec.md=inputs/spec.md
+V-Ptoday 1.50 brief.md=llm-ergonomist.md spec-P.md=inputs/spec.md spec-Q.md=inputs/spec-Y.md
+V-Pproposal 1.50 brief.md=blind/brief-V-swapped.md spec-P.md=inputs/spec-Y.md spec-Q.md=inputs/spec.md
