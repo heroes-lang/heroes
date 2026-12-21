@@ -1,0 +1,25 @@
+# Fixed 2026-12-21, defect 3324 (panel 273's route (c), ratified that day):
+# the stack running out inside a function of C that no frame description
+# covers and that keeps no frame record was told in the C function's own
+# name, `stack exhausted in heroes_c`, where `leaf` called it and `down`'s
+# recursion used the stack up: nothing the fault leaves names the caller, and
+# the walk handed back the symbol the fault stopped in. The report names no
+# function since, the rule of every report that names one
+# (`runtime/parts/stack.c`'s `hero_stack_blame_in`). The ending is the line
+# form (`!panic line:`, `tests/harness/expectation.hero`), which `panic: stack
+# exhausted in heroes_c` does not meet, as it meets `!panic: stack exhausted`.
+extern "fixedbugs-3324-no-table.h"
+    function heroes_c(n: i64) -> i64
+
+function leaf(n: i64) -> i64
+    return heroes_c(n: n)
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = leaf(n: n)
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))

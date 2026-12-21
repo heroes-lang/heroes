@@ -1017,7 +1017,25 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
  * coroutine's the guard found it ran out of. `sp` is the fault's stack
  * pointer, 0 for a walk made from no fault, and since defect 3321 a fault in
  * C steps out of C's frames by the executable's own table before the chain is
- * climbed (`hero_stack_up_through_c`). */
+ * climbed (`hero_stack_up_through_c`).
+ *
+ * A HEROES FUNCTION OR NULL, AND NEVER ANOTHER NAME (defect 3324, panel 273,
+ * ratified 2026-12-21). Where no step reaches a Heroes frame the answer is
+ * NULL and every report names no function: a function of C no table
+ * describes and keeping no frame record (a routine of assembly written
+ * without `.cfi_*` directives, whose frame register and link register hold no
+ * caller) leaves nothing that names the program's function that called it,
+ * and until this defect the walk handed back that C function's own symbol,
+ * so the stack's report read `stack exhausted in heroes_c` where `main.leaf`
+ * had called it and `main.down`'s recursion had used the stack up, and the
+ * reports of a null pointer and a dead handle read `called from heroes_c`,
+ * the function the fault stopped in and never its caller. Four of the seven
+ * reports that name a function dropped such a name already, each by a check
+ * of its own (`os.c`'s crash handler, which said why: it presented `kill` as
+ * the program's function); the rule is this function's alone since. A report
+ * that names nothing is less exact and true (defect 3323's class, adjacent);
+ * a name the program did not write is a false message (defect 3324's,
+ * blocking). Windows' guard names no function either. */
 static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo,
                                        uintptr_t hi) {
     const char *first = hero_stack_symbol(pc);
@@ -1050,7 +1068,7 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp,
         if (next_fp <= fp) break;
         fp = next_fp;
     }
-    return first;
+    return NULL;
 }
 
 static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr) {
@@ -1682,7 +1700,6 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
     if (!atomic_load(&hero_stack_telling) && !hero_runtime_spoke) {
         hero_stack_tell_first();
         const char *who = hero_stack_blame(pc, fp, sp, lr);
-        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
         const char *name = signum == SIGBUS ? "SIGBUS" : "SIGSEGV";
         if (raised == HERO_RAISED_ACCESS) {
             hero_stack_say("panic: an access to memory was refused at address ");
@@ -1908,15 +1925,19 @@ static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uint
  * (`parts/cbstack.c`, `hero_cb_guard_hit` above), so a recursion of the
  * program's never reaches here from a coroutine's stack; what does is C's own
  * frames running past it (shape D, C's by spec § 9), a callback run in place
- * (a spawned thread's body, or one entered where no switch is written, x86-64
- * and Windows), and a stack no wrapper saw. The paragraphs below are the rule
- * of 2026-11-27 and stand for those. The guard measured the thread's own stack
- * alone, so a callback recursing past the stack a C library gave its
- * coroutine faulted where no range of this file lay: the fault went on to the
- * default and the program died by it with nothing said, 139 on Linux arm64
- * and 138 on this Mac, from `malloc` and from `mmap` with a page of no access
- * below, where the same recursion on the thread's own stack says `panic: stack
- * exhausted in so.deep`. A coroutine's stack is one `makecontext` was handed,
+ * (a spawned thread's body, or one entered where no switch is written, any
+ * target but x86-64 and AArch64 outside Windows), and a stack no wrapper saw.
+ * (Corrected 2026-12-21, defect 3328: until then this sentence named x86-64
+ * and Windows as targets with no switch, which both left at step 221p,
+ * `aabd61009`, as `parts/thread.c`'s note was corrected to say on
+ * 2026-11-29.) The paragraphs below are the rule of 2026-11-27 and stand for
+ * those. The guard measured the thread's own stack alone, so a callback
+ * recursing past the stack a C library gave its coroutine faulted where no
+ * range of this file lay: the fault went on to the default and the program
+ * died by it with nothing said, 139 on Linux arm64 and 138 on this Mac, from
+ * `malloc` and from `mmap` with a page of no access below, where the same
+ * recursion on the thread's own stack says `panic: stack exhausted in
+ * so.deep`. A coroutine's stack is one `makecontext` was handed,
  * which the runtime notes as it is (`parts/sigentries.c`, Darwin's
  * `parts/rebind_entries.c`): where the thread's own stack does not explain
  * the fault, the known range whose lowest address lies nearest above it is
@@ -2136,7 +2157,12 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
      * because unlike the `pc == 0` case the stack here is intact: the fault is
      * inside the C function the program called, and its caller is the author's
      * own line. Nothing is printed when the walk finds no Heroes name, which is
-     * a fault raised entirely inside C.
+     * a fault raised entirely inside C. (True of the code since 2026-12-21,
+     * defect 3324, which made the walk answer a Heroes function or NULL,
+     * `hero_stack_blame_in`. Until that day it was false: the arms printed the
+     * C function the fault stopped in as the one it was called from, and panel
+     * 156's R2 had ordered this sentence corrected to the code; panel 273
+     * corrected the code to the sentence instead.)
      *
      * NOTHING UNDER THE SANITIZER, as the file's head already says: ASan
      * installs its own handler and reports `SEGV on unknown address` itself.
