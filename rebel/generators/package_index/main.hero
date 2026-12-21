@@ -23,6 +23,16 @@
 # step's, never this program's (the author's answer of 2026-12-20 on 3224:
 # a Cloudflare R2 bucket behind `https://index.heroes-lang.org`).
 #
+# **The default address never serves today's `sha256-` form** (panel 274's
+# R11), and this program knows no address: it writes shape A alone, into the
+# folder it is given. A folder holding a line of the form it wrote before
+# R2, the form heroes 0.7.0 reads, is told as that form and refused, exit 1,
+# never rewritten (`served.lines_read`), so no copy it hands a host holds the
+# two forms. A private trial reads a folder through a catalogue's `index`
+# line at an address of its own, as `check` does with `file://../index`
+# (`client.added`); the release that reads shape A is published first and
+# the default address connected after, both the author's acts.
+#
 # **Why it stands among the generators**, not among Rebel's programs or in
 # a folder of its own (feature 3224's commit says it with its readings): it
 # is a program the project runs, written with Rebel, that writes files from
@@ -94,12 +104,17 @@ function run(command: str, operand: str) -> i64?
 #   given.
 # - `asked`: the releases each version's record asks, oldest first.
 #
-# Fails as `served.settled` and `compilers.recorded` fail but for
-# `differs`, which is answered as `tablekit.DIFFERS` with its message
-# printed.
+# Fails as `served.lines_of`, `served.settled` and `compilers.recorded`
+# fail but for `differs`, which is answered as `tablekit.DIFFERS` with its
+# message printed.
 function written(index: str, guarded: bool, asked: [releases.Release]) -> i64?
     for p in packages.published()
-        lines: [served.Line] @= served.lines_of(index: index, name: p.name)?
+        lines: [served.Line] @= []
+
+        match served.lines_of(index: index, name: p.name)
+            .ok got => lines @ got
+            .err e  => return differs(code: e.code, msg: e.msg)
+
         tree = packages.versions_of(p)?
 
         for version in tree
