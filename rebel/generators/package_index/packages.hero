@@ -12,6 +12,7 @@
 # so every version this index lists is one the client can order.
 
 use <rebel>/fs
+use <rebel>/strings
 use <tablekit>/tablekit
 
 # One package the index publishes.
@@ -147,6 +148,21 @@ function numbers(v: str) -> [i64]
     out @ out.push(current)
     return out
 
+# Whether `name` holds a part `internal` after its first, which a program
+# outside the folder before that part may not name (spec § 1): a module's
+# own last part among them, its `.hero` taken away, since `use a/internal`
+# names a path whose last part is `internal`.
+#
+# - `name`: a file's name, `/` between its parts.
+function private(name: str) -> bool
+    parts = strings.split(s: strings.trim_suffix(s: name, suffix: ".hero"), sep: "/")
+
+    for at in range(from: 1, to: parts.len())
+        if parts[at] == "internal"
+            return true
+
+    return false
+
 ## Tests
 
 test "version_shape: three numbers apart by dots, none with a leading zero or past nine digits, as the client reads one"
@@ -161,6 +177,10 @@ test "newer and oldest_first: versions ordered number by number, never by their 
     assert !newer(a: "1.4.2", than: "1.4.2")
     assert oldest_first(["1.0.0", "0.10.0", "0.2.0", "0.9.1"]) == ["0.2.0", "0.9.1", "0.10.0", "1.0.0"]
     assert oldest_first([]) == []
+
+test "private: a part `internal` after the first, a module's own last part among them, and never the first"
+    assert private("a/internal/x.hero") && private("a/b/internal.hero") && private("a/internal")
+    assert !private("internal/top.hero") && !private("internal.hero") && !private("a/internals.hero")
 
 test "published: Rebel, read from the library every generator reads"
     p = published()

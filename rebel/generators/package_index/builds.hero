@@ -1,0 +1,443 @@
+# The record the index keeps beside a version of what each of the CI's legs
+# made of it (panel 274's R10, feature 974): the version built as a fetched
+# package inside its consumer program (`consumer.hero`), nothing run, on
+# each leg, and the leg's outcome written with its class.
+#
+#     <index>/<name>/<version>/_builds       one `<leg> <class>[ <code>]` a line
+#
+# **At an address no released compiler asks for**: a name opening with `_`,
+# as the log's `_log` is, which no file a client reads takes (`list`,
+# `files/`, `compilers` and the package's `versions`).
+#
+# **Its shape, read back strictly**:
+#
+# - each line is a leg of `LEGS`, one space, and a class: `built`; or
+#   `header-absent`, one space and `ffi_missing_header`, the leg holding no
+#   header a group names; or `binding-refused`, one space and the code of
+#   the compiler's refusal, any other code opening with `ffi_` (R10's
+#   `ffi_parameter_type` and its kin); then a line end;
+# - the lines stand in the order of `LEGS`, no leg twice, nothing else in
+#   the file, every line ended; a leg with no line was not built there or
+#   gave no verdict.
+#
+# **A build ending otherwise gives no line**: one refused by a code that is
+# no `ffi_` code, ended at 2, by a signal or past its time, is a fault of the
+# compiler, of the package's own code or of the machine, never what the leg
+# says of the binding, so the leg's step fails, saying what it said, and the
+# version holds no line of that leg.
+#
+# **A version is published only where a leg built it** (`refused_unless_built`):
+# every gate measured refuses a correct package for one platform, and a
+# record refuses none and still tells a consumer before its first build
+# (build-publish's Part 2), so a version none of whose legs built it is the
+# one the record refuses.
+
+use <rebel>/fs
+use <rebel>/strings
+
+# The record's file name, beside a version's `list` and `files/`.
+constant RECORD: str
+    "_builds"
+
+# The CI's legs, in the order a record's lines stand: `.github/workflows/ci.yml`'s
+# `test` job, Windows' the LLP64 one, and its `alpine` job, musl's.
+constant LEGS: [str]
+    ["linux-x86-64", "linux-arm64", "darwin-arm64", "windows-x86-64", "alpine-x86-64", "alpine-arm64"]
+
+# The class of a leg that built the version.
+constant BUILT: str
+    "built"
+
+# The class of a leg holding no header a group names.
+constant HEADER_ABSENT: str
+    "header-absent"
+
+# The class of a leg on which the compiler refused a binding.
+constant BINDING_REFUSED: str
+    "binding-refused"
+
+# The code of a header the leg does not hold.
+constant MISSING_HEADER: str
+    "ffi_missing_header"
+
+# One line of the record.
+record Line
+    # The leg.
+    leg: str
+    # Its class.
+    kind: str
+    # The code that classed a refusal, "" where the leg built it.
+    code: str
+
+# What merging a record with the legs' new lines gave.
+record Merged
+    # The lines, in the order of `LEGS`.
+    lines: [Line]
+    # The legs whose new line differs from the one the record holds, each
+    # told: `<leg>: <held> stands, <new> now`.
+    moved: [str]
+
+# Whether `leg` is one of `LEGS`.
+#
+# - `leg`: the text asked.
+function leg_shape(leg: str) -> bool
+    for one in LEGS
+        if one == leg
+            return true
+
+    return false
+
+# Whether `code` is a compiler's code a refusal of a binding is classed by:
+# `ffi_` and at least one more letter, digit or `_`.
+#
+# - `code`: the text asked.
+function ffi_code(code: str) -> bool
+    if code.len() <= 4 || !strings.has_prefix(s: code, prefix: "ffi_")
+        return false
+
+    for at in range(from: 0, to: code.len())
+        c = code[at]
+
+        if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_')
+            return false
+
+    return true
+
+# The line of `leg` for a refusal coded `code`: `header-absent` for
+# `ffi_missing_header`, `binding-refused` for any other `ffi_` code.
+#
+# - `leg`: the leg.
+# - `code`: the refusal's code, an `ffi_code`.
+function refused_line(leg: str, code: str) -> Line
+    if code == MISSING_HEADER
+        return Line(leg: leg, kind: HEADER_ABSENT, code: code)
+    return Line(leg: leg, kind: BINDING_REFUSED, code: code)
+
+# The record of the version folder `folder`, none where it holds none yet.
+#
+# - `folder`: the version's folder in the index.
+#
+# Fails `invalid` where it is not of the record's shape, and as reading it
+# fails.
+function record_of(folder: str) -> [Line]?
+    at = folder + "/" + RECORD
+
+    if !fs.exists(at)?
+        return ok([])
+    return lines_read(text: read_file(at)?, where: at)
+
+# The lines of a record's text, read as strictly as its shape says.
+#
+# - `text`: the file's text.
+# - `where`: the file, which a refusal names.
+#
+# Fails `invalid` naming the first line that is not so.
+function lines_read(text: str, where: str) -> [Line]?
+    out: [Line] @= []
+
+    if text.len() > 0 && !strings.has_suffix(s: text, suffix: "\n")
+        return fail(code: "invalid", msg: f"{where} does not end with a line end")
+    number @= 0
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        number @ number + 1
+        one = line_read(line)
+
+        if one.is_err()
+            return fail(
+                code: "invalid",
+                msg: f"line {number} of {where} is not `<leg> built`, `<leg> header-absent ffi_missing_header` or `<leg> binding-refused <ffi_ code>`: `{line}`"
+            )
+        got = one.must()
+
+        if out.len() > 0 && place_of(got.leg) <= place_of(out[out.len() - 1].leg)
+            return fail(
+                code: "invalid",
+                msg: f"line {number} of {where} names {got.leg} after {out[out.len() - 1].leg}, where the legs stand in the order of `LEGS`, each once"
+            )
+        out @ out.push(got)
+
+    return ok(out)
+
+# One line of a record read, its line end taken away.
+#
+# - `line`: the line.
+#
+# Fails `invalid` where it is not of the record's shape.
+function line_read(line: str) -> Line?
+    words = strings.split(s: line, sep: " ")
+
+    if words.len() == 2 && leg_shape(words[0]) && words[1] == BUILT
+        return ok(Line(leg: words[0], kind: BUILT, code: ""))
+
+    if words.len() == 3 && leg_shape(words[0]) && ffi_code(words[2])
+        made = refused_line(leg: words[0], code: words[2])
+
+        if made.kind == words[1]
+            return ok(made)
+    return fail(code: "invalid", msg: "not a line of the record")
+
+# The place of `leg` in `LEGS`, -1 where it is none.
+#
+# - `leg`: the leg.
+function place_of(leg: str) -> i64
+    for at in range(from: 0, to: LEGS.len())
+        if LEGS[at] == leg
+            return at
+
+    return -1
+
+# The text of one line.
+#
+# - `one`: the line.
+function line_text(one: Line) -> str
+    if one.kind == BUILT
+        return one.leg + " " + BUILT + "\n"
+    return one.leg + " " + one.kind + " " + one.code + "\n"
+
+# The record's text holding `lines`, in the order of `LEGS`.
+#
+# - `lines`: the lines, no leg twice.
+function lines_text(lines: [Line]) -> str
+    out: [str] @= []
+
+    for leg in LEGS
+        for one in lines
+            if one.leg == leg
+                out @ out.push(line_text(one))
+
+    return out.join("")
+
+# The record `held` with the legs' new lines `given`: a leg it does not name
+# gains its line, and a leg it names keeps it, a new line that differs being
+# told and never written, since a published record never changes and a
+# leg's answer moves with its machine, never with the version's bytes.
+#
+# - `held`: what the record holds.
+# - `given`: the legs' new lines.
+function merged(held: [Line], given: [Line]) -> Merged
+    out: [Line] @= held
+    moved: [str] @= []
+
+    for one in given
+        found @= false
+
+        for line in held
+            if line.leg == one.leg
+                found @ true
+
+                if line != one
+                    moved @ moved.push(f"{one.leg}: `{said(line)}` stands, `{said(one)}` now")
+
+        if !found
+            out @ out.push(one)
+
+    return Merged(lines: in_order(out), moved: moved)
+
+# `lines` in the order of `LEGS`.
+#
+# - `lines`: the lines, no leg twice.
+function in_order(lines: [Line]) -> [Line]
+    out: [Line] @= []
+
+    for leg in LEGS
+        for one in lines
+            if one.leg == leg
+                out @ out.push(one)
+
+    return out
+
+# A line as it is written, without its line end.
+#
+# - `one`: the line.
+function said(one: Line) -> str
+    return strings.trim_suffix(s: line_text(one), suffix: "\n")
+
+# Whether a leg of `lines` built the version.
+#
+# - `lines`: the record's lines.
+function built_by(lines: [Line]) -> bool
+    for one in lines
+        if one.kind == BUILT
+            return true
+
+    return false
+
+# Refuses a version none of whose legs built it, naming every leg and its
+# class, and every leg that gave no line.
+#
+# - `what`: the package and version, `<name> <version>`.
+# - `lines`: the legs' lines for it.
+#
+# Fails `unbuilt` where no line is `built`.
+function refused_unless_built(what: str, lines: [Line]) -> ()?
+    if built_by(lines)
+        return ok()
+    told: [str] @= []
+
+    for leg in LEGS
+        found @= false
+
+        for one in lines
+            if one.leg == leg
+                found @ true
+                told @ told.push(f"{leg} {one.kind} ({one.code})")
+
+        if !found
+            told @ told.push(f"{leg} gave no line")
+
+    return fail(
+        code: "unbuilt",
+        msg: f"{what} holds an `extern` group a face reaches and no leg of the CI built it, so it is not published (panel 274's R10): {told.join("; ")}. A version is published once one leg builds it; a header absent on a leg tells a consumer it is not for that platform, a binding refused that it is wrong there"
+    )
+
+# The legs' new lines in the folder `given`, where each leg's step left its
+# record: every file `<given>/<anything>/<name>/<version>/_builds`, read as
+# strictly as a record, gathered by `<name> <version>`.
+#
+# - `given`: the folder the legs' records were put in, one folder per leg's
+#   artifact, or the record of one leg alone.
+#
+# Fails `invalid` where a file is not of the record's shape or two files
+# give one leg two lines for one version, and as reading fails.
+function given_of(given: str) -> {str: [Line]}?
+    out: {str: [Line]} @= {}
+
+    for e in fs.walk(given)?
+        name = strings.replace_all(s: e.name, old: "\\", new: "/")
+
+        if e.kind != .file || name != RECORD && !strings.has_suffix(s: name, suffix: "/" + RECORD)
+            continue
+        parts = strings.split(s: name, sep: "/")
+
+        if parts.len() < 3
+            return fail(
+                code: "invalid",
+                msg: f"{given}/{name} stands in no `<name>/<version>/` folder, so it says of no version"
+            )
+        key = parts[parts.len() - 3] + " " + parts[parts.len() - 2]
+        lines = lines_read(text: read_file(given + "/" + name)?, where: given + "/" + name)?
+        held: [Line] = out[key].default([])
+        added: [Line] @= held
+
+        for one in lines
+            for line in held
+                if line.leg == one.leg && line != one
+                    return fail(
+                        code: "invalid",
+                        msg: f"{given} gives {key} two lines of {one.leg}, `{said(line)}` and `{said(one)}`"
+                    )
+
+            added @ added.push(one)
+
+        out[key] @ in_order(unique(added))
+
+    return ok(out)
+
+# `lines` with each leg's line once.
+#
+# - `lines`: the lines, a leg's repeats equal.
+function unique(lines: [Line]) -> [Line]
+    out: [Line] @= []
+
+    for one in lines
+        seen @= false
+
+        for kept in out
+            if kept.leg == one.leg
+                seen @ true
+
+        if !seen
+            out @ out.push(one)
+
+    return out
+
+## Tests
+
+test "lines_read: the record's one shape, each class with its code, the legs in order, and every other refused by its line"
+    text = "linux-x86-64 built\nwindows-x86-64 binding-refused ffi_parameter_type\nalpine-arm64 header-absent ffi_missing_header\n"
+    got = lines_read(text: text, where: "r").must()
+    assert got.len() == 3 && got[0].kind == BUILT && got[0].code == ""
+    assert got[1].kind == BINDING_REFUSED && got[1].code == "ffi_parameter_type"
+    assert got[2].kind == HEADER_ABSENT && got[2].code == MISSING_HEADER
+    assert lines_text(got) == text
+    assert lines_read(text: "", where: "r").must().len() == 0
+    assert lines_read(text: "linux-x86-64 built", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 built ffi_parameter_type\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 header-absent ffi_parameter_type\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 binding-refused ffi_missing_header\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 binding-refused unused_binding\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 binding-refused ffi_\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 binding-refused ffi_Type\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64 header-absent\n", where: "r").is_err()
+    assert lines_read(text: "freebsd-x86-64 built\n", where: "r").is_err()
+    assert lines_read(text: "linux-x86-64  built\n", where: "r").is_err()
+    assert lines_read(text: "darwin-arm64 built\nlinux-x86-64 built\n", where: "r").is_err()
+    assert lines_read(text: "darwin-arm64 built\ndarwin-arm64 built\n", where: "r").is_err()
+
+    match lines_read(text: "linux-x86-64 built\nyes\n", where: "r")
+        .ok _  => assert false
+        .err e => assert strings.has_prefix(s: e.msg, prefix: "line 2 of r is not `<leg> built`")
+
+test "merged: a leg the record lacks gains its line, a leg it names keeps it, and a line that moved is told"
+    held = [Line(leg: "darwin-arm64", kind: BUILT, code: "")]
+    given = [
+        Line(leg: "linux-x86-64", kind: HEADER_ABSENT, code: MISSING_HEADER)
+        Line(leg: "darwin-arm64", kind: BINDING_REFUSED, code: "ffi_return_type")
+    ]
+    got = merged(held: held, given: given)
+    assert lines_text(got.lines) == "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\n"
+    assert got.moved == ["darwin-arm64: `darwin-arm64 built` stands, `darwin-arm64 binding-refused ffi_return_type` now"]
+    assert merged(held: held, given: held).moved.len() == 0
+
+test "refused_unless_built: a version one leg built passes, and one no leg built is refused naming every leg and its class"
+    built = [
+        Line(leg: "linux-x86-64", kind: HEADER_ABSENT, code: MISSING_HEADER)
+        Line(leg: "darwin-arm64", kind: BUILT, code: "")
+    ]
+    assert !refused_unless_built(what: "kit 1.0.0", lines: built).is_err()
+
+    match refused_unless_built(what: "kit 1.0.1", lines: [Line(leg: "linux-x86-64", kind: HEADER_ABSENT, code: MISSING_HEADER), Line(leg: "windows-x86-64", kind: BINDING_REFUSED, code: "ffi_parameter_type")])
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "unbuilt"
+            assert strings.contains(
+                s: e.msg,
+                substr: "linux-x86-64 header-absent (ffi_missing_header); linux-arm64 gave no line; darwin-arm64 gave no line; windows-x86-64 binding-refused (ffi_parameter_type); alpine-x86-64 gave no line; alpine-arm64 gave no line."
+            )
+
+    match refused_unless_built(what: "kit 1.0.2", lines: [])
+        .ok _  => assert false
+        .err e => assert strings.has_prefix(
+            s: e.msg,
+            prefix: "kit 1.0.2 holds an `extern` group a face reaches and no leg of the CI built it"
+        )
+
+# The scratch of the test below.
+constant TEST_SCRATCH: str
+    "build/package_index/selftest-builds"
+
+test "given_of: every leg's record gathered by version, a leg's two equal lines kept once, and two that differ refused"
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    fs.make_dir_all(TEST_SCRATCH + "/builds-linux-x86-64/kit/1.0.0").must()
+    fs.make_dir_all(TEST_SCRATCH + "/builds-darwin-arm64/kit/1.0.0").must()
+    fs.make_dir_all(TEST_SCRATCH + "/builds-darwin-arm64/kit/1.0.1").must()
+    write_file(path: TEST_SCRATCH + "/builds-linux-x86-64/kit/1.0.0/" + RECORD, text: "linux-x86-64 built\n").must()
+    write_file(
+        path: TEST_SCRATCH + "/builds-darwin-arm64/kit/1.0.0/" + RECORD,
+        text: "darwin-arm64 header-absent ffi_missing_header\n"
+    ).must()
+    write_file(path: TEST_SCRATCH + "/builds-darwin-arm64/kit/1.0.1/" + RECORD, text: "darwin-arm64 built\n").must()
+    got = given_of(TEST_SCRATCH).must()
+    assert lines_text(got["kit 1.0.0"].must()) == "linux-x86-64 built\ndarwin-arm64 header-absent ffi_missing_header\n"
+    assert lines_text(got["kit 1.0.1"].must()) == "darwin-arm64 built\n"
+
+    fs.make_dir_all(TEST_SCRATCH + "/again/kit/1.0.1").must()
+    write_file(path: TEST_SCRATCH + "/again/kit/1.0.1/" + RECORD, text: "darwin-arm64 built\n").must()
+    assert lines_text(given_of(TEST_SCRATCH).must()["kit 1.0.1"].must()) == "darwin-arm64 built\n"
+    write_file(
+        path: TEST_SCRATCH + "/again/kit/1.0.1/" + RECORD,
+        text: "darwin-arm64 binding-refused ffi_return_type\n"
+    ).must()
+    assert given_of(TEST_SCRATCH).is_err()
+    fs.remove_all(TEST_SCRATCH).must()

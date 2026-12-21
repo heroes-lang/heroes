@@ -1,0 +1,396 @@
+# The consumer program panel 274's R10 builds a version inside before it is
+# published (feature 974): the version added as a fetched package, and
+# every face touching a module that holds an `extern` group named once,
+# `use <name>/<face>` and `_ = <face>.<its first function>`, nothing called
+# and nothing run. A function named as a value calls nothing, an unused
+# `use` is refused, and naming an `extern` itself across modules is
+# refused (build-publish's Part 2, measured with the compiler of that
+# sitting), so one function of each face is what makes the build compile it
+# and every module it reaches, C's included.
+#
+# **A face is a module a program may name**: a `.hero` file of the version
+# with no part `internal` after its first (spec § 1, as `releases.faces_of` reads it),
+# every part of its name an identifier. **A face touches an `extern`
+# group** where it holds one, uses a module that holds one, or reaches one
+# through modules no program may name, its own private ones; a face that
+# reaches C only through another face does not, since that face is named
+# itself. So every module holding a group that any program can reach is
+# compiled, and nothing else is named twice over: the faces between a
+# program and C, never every face above them.
+#
+# **A module holding a group that no face reaches is told, never named**:
+# spec § 1 lets no program name an `internal` path, so no consumer compiles
+# it and none can meet it either. Rebel 0.1.0's `threads/internal/lives.hero`
+# is one (panel 274's R14, defect 3348).
+#
+# The modules are read from their text, never compiled: a `use` with no
+# package in angle brackets starts at the version's root (spec § 1: inside a
+# package a `use` starts at the package's own root), a line opening with
+# `extern ` declares a group, and a line opening with `function ` names a
+# function, the first one whose name is followed by `(` and not by `<`, a
+# generic one being named by no value. A face holding no such function is
+# named through the faces that use it, since nothing of it could be named.
+
+use <rebel>/strings
+
+use listing
+use packages
+
+# One module of a version, as the consumer needs it.
+record Module
+    # Its name below the version's root, without its `.hero`.
+    name: str
+    # The modules of the same version it uses, each by its name.
+    uses: [str]
+    # Whether it declares an `extern` group.
+    holds_extern: bool
+    # Its first function a value can name, "" where it has none.
+    first: str
+
+# One face the consumer names.
+record Named
+    # The face, without its `.hero`.
+    face: str
+    # The function of it the consumer names.
+    function_name: str
+
+# What the consumer of a version names, and what it cannot reach.
+record Plan
+    # The faces, in the order of their names' bytes.
+    named: [Named]
+    # Every module holding a group, in the order of their names' bytes.
+    holding: [str]
+    # Those that no face reaches.
+    unreached: [str]
+
+# The module `name` whose text is `text`.
+#
+# - `name`: its name below the version's root, without its `.hero`.
+# - `text`: its text.
+function module_of(name: str, text: str) -> Module
+    uses: [str] @= []
+    holds @= false
+    first @= ""
+
+    for line in strings.split(s: text, sep: "\n")
+        if strings.has_prefix(s: line, prefix: "use ")
+            used = used_path(line)
+
+            if used.len() > 0
+                uses @ uses.push(used)
+        else if strings.has_prefix(s: line, prefix: "extern ")
+            holds @ true
+        else if first.len() == 0 && strings.has_prefix(s: line, prefix: "function ")
+            first @ function_named(line)
+
+    return Module(name: name, uses: uses, holds_extern: holds, first: first)
+
+# The module a `use` line names inside its own version, "" where it names
+# another package's or is no `use` of a module.
+#
+# - `line`: the line, opening with `use `.
+function used_path(line: str) -> str
+    words = strings.words(strings.split(s: line, sep: "#")[0])
+
+    if words.len() < 2 || strings.has_prefix(s: words[1], prefix: "<")
+        return ""
+    return words[1]
+
+# The function a line opening with `function ` declares, "" where its name
+# is followed by anything but `(`, a generic one's `<` among them.
+#
+# - `line`: the line.
+function function_named(line: str) -> str
+    rest = strings.trim_prefix(s: line, prefix: "function ")
+    at = strings.index_of(s: rest, substr: "(").default(-1)
+
+    if at <= 0 || !identifier(rest.slice(from: 0, to: at))
+        return ""
+    return rest.slice(from: 0, to: at)
+
+# Whether `s` is an identifier: a letter or `_`, then letters, digits and
+# `_`.
+#
+# - `s`: the text asked.
+function identifier(s: str) -> bool
+    if s.len() == 0 || s[0] >= '0' && s[0] <= '9'
+        return false
+
+    for at in range(from: 0, to: s.len())
+        c = s[at]
+
+        if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_')
+            return false
+
+    return true
+
+# Whether a program may name the module `name`: no part `internal` after its
+# first, and every part an identifier, as a `use` writes it.
+#
+# - `name`: the module's name, without its `.hero`.
+function nameable(name: str) -> bool
+    if packages.private(name + ".hero")
+        return false
+
+    for part in strings.split(s: name, sep: "/")
+        if !identifier(part)
+            return false
+
+    return true
+
+# The plan of the version whose modules are `modules`.
+#
+# - `modules`: every module of the version, in the order of their names'
+#   bytes.
+function plan_of(modules: [Module]) -> Plan
+    by: {str: Module} @= {}
+
+    for m in modules
+        by[m.name] @ m
+
+    touching: [str] @= []
+    holding: [str] @= []
+
+    for m in modules
+        if m.holds_extern
+            holding @ holding.push(m.name)
+
+        if nameable(m.name) && touches(by, start: m)
+            touching @ touching.push(m.name)
+
+    named = faces_named(by, touching: touching)
+    reached = reached_from(by, faces: named)
+    unreached: [str] @= []
+
+    for h in holding
+        if reached[h].is_err()
+            unreached @ unreached.push(h)
+
+    return Plan(named: named, holding: holding, unreached: unreached)
+
+# Whether the face `start` touches an `extern` group: holds one, uses a
+# module that holds one, or reaches one through modules no program may name.
+#
+# - `by`: the version's modules by name.
+# - `start`: the face.
+function touches(by: {str: Module}, start: Module) -> bool
+    if start.holds_extern
+        return true
+    seen: {str: bool} @= {}
+    pending: [str] @= start.uses
+
+    while pending.len() > 0
+        name = pending[pending.len() - 1]
+        pending @ pending.slice(from: 0, to: pending.len() - 1)
+
+        if !seen[name].is_err()
+            continue
+        seen[name] @ true
+
+        match by[name]
+            .ok m =>
+                if m.holds_extern
+                    return true
+
+                if !nameable(m.name)
+                    for u in m.uses
+                        pending @ pending.push(u)
+            .err _ => _ = 0
+
+    return false
+
+# The faces the consumer names: each of `touching` that holds a function a
+# value can name, and, for one that holds none, the faces that use it,
+# asked the same way, so a face of no function is still reached.
+#
+# - `by`: the version's modules by name.
+# - `touching`: the faces touching a group, in the order of their names'
+#   bytes.
+function faces_named(by: {str: Module}, touching: [str]) -> [Named]
+    chosen: {str: str} @= {}
+    asked: {str: bool} @= {}
+    pending: [str] @= touching
+
+    while pending.len() > 0
+        name = pending[0]
+        pending @ pending.slice(from: 1, to: pending.len())
+
+        if !asked[name].is_err()
+            continue
+        asked[name] @ true
+
+        match by[name]
+            .ok m =>
+                if m.first.len() > 0
+                    chosen[name] @ m.first
+                else
+                    for user in users_of(by, name: name)
+                        pending @ pending.push(user)
+            .err _ => _ = 0
+
+    out: [Named] @= []
+
+    for face in sort(keys(chosen))
+        out @ out.push(Named(face: face, function_name: chosen[face].default("")))
+
+    return out
+
+# The faces that use the module `name`, in the order of their names' bytes.
+#
+# - `by`: the version's modules by name.
+# - `name`: the module used.
+function users_of(by: {str: Module}, name: str) -> [str]
+    out: [str] @= []
+
+    for key in sort(keys(by))
+        m = by[key].must()
+
+        if nameable(m.name)
+            for u in m.uses
+                if u == name
+                    out @ out.push(m.name)
+                    break
+
+    return out
+
+# Every module the faces `faces` reach, themselves included.
+#
+# - `by`: the version's modules by name.
+# - `faces`: the faces named.
+function reached_from(by: {str: Module}, faces: [Named]) -> {str: bool}
+    seen: {str: bool} @= {}
+    pending: [str] @= []
+
+    for f in faces
+        pending @ pending.push(f.face)
+
+    while pending.len() > 0
+        name = pending[pending.len() - 1]
+        pending @ pending.slice(from: 0, to: pending.len() - 1)
+
+        if !seen[name].is_err()
+            continue
+        seen[name] @ true
+
+        match by[name]
+            .ok m =>
+                for u in m.uses
+                    pending @ pending.push(u)
+            .err _ => _ = 0
+
+    return seen
+
+# The plan of the version whose files stand at `root`.
+#
+# - `root`: the version's files.
+#
+# Fails as `listing.names_under` fails and as reading a file fails.
+function planned(root: str) -> Plan?
+    modules: [Module] @= []
+
+    for name in listing.names_under(root)?
+        if strings.has_suffix(s: name, suffix: ".hero")
+            modules @ modules.push(
+                module_of(name: strings.trim_suffix(s: name, suffix: ".hero"), text: read_file(root + "/" + name)?)
+            )
+
+    return ok(plan_of(modules))
+
+# The consumer program's text: `use <name>/<face> as f<n>` and
+# `_ = f<n>.<function>` for each face of `plan`, in its order. Each face is
+# bound to a name of its own, `f` and its place from 1, so two faces whose
+# last parts are one name, or a last part that is a word of the language,
+# never collide.
+#
+# - `name`: the package.
+# - `version`: the version.
+# - `plan`: the version's plan, at least one face named.
+function program_text(name: str, version: str, plan: Plan) -> str
+    out: [str] @= []
+    out @ out.push(
+        f"# The build of {name} {version} before it is published (panel 274's R10): every face touching a module that holds an `extern` group used, one function of each named and none called, nothing run.\n"
+    )
+
+    for h in plan.unreached
+        out @ out.push(f"# {h}.hero holds an `extern` group no face reaches, so no program compiles it.\n")
+
+    for at in range(from: 0, to: plan.named.len())
+        out @ out.push(f"use <{name}>/{plan.named[at].face} as f{at + 1}\n")
+
+    out @ out.push("\nfunction main()\n")
+
+    for at in range(from: 0, to: plan.named.len())
+        out @ out.push(f"    _ = f{at + 1}.{plan.named[at].function_name}\n")
+
+    return out.join("")
+
+## Tests
+
+test "module_of: a module's uses inside its version, its group and its first function a value can name"
+    text = "# A face.\n\nuse <other>/thing\nuse kit/internal/floor\nuse kit/codes as c  # the codes\n\nextern \"kit.h\"\n    function kit_one() -> i64\n\nfunction pick<T>(x: T) -> T\n    return x\n\nfunction one() -> i64\n    return 1\n\nfunction two() -> i64\n    return 2\n"
+    m = module_of(name: "kit", text: text)
+    assert m.uses == ["kit/internal/floor", "kit/codes"]
+    assert m.holds_extern && m.first == "one"
+    bare = module_of(name: "bare", text: "# Nothing to name.\n\nconstant ONE: i64\n    1\n")
+    assert !bare.holds_extern && bare.first == "" && bare.uses.len() == 0
+
+test "nameable: a module with no part `internal` after its first, each part an identifier"
+    assert nameable("kit") && nameable("kit/acl") && nameable("internal/top")
+    assert !nameable("kit/internal/floor") && !nameable("a/b/internal") && !nameable("kit/my-face") && !nameable("kit/2d")
+
+# A module of the cases below.
+#
+# - `name`: its name.
+# - `uses`: what it uses.
+# - `holds`: whether it holds a group.
+# - `first`: its first function.
+function made(name: str, uses: [str], holds: bool, first: str) -> Module
+    return Module(name: name, uses: uses, holds_extern: holds, first: first)
+
+test "plan_of: every face touching a group named once, a face reaching C through another face left out, and a group no face reaches told"
+    modules = [
+        made(name: "app", uses: ["net"], holds: false, first: "serve")
+        made(name: "net", uses: ["net/hero_net", "net/internal/whys"], holds: false, first: "listen")
+        made(name: "net/hero_net", uses: [], holds: true, first: "socket")
+        made(name: "net/internal/whys", uses: ["net/internal/codes"], holds: false, first: "why")
+        made(name: "net/internal/codes", uses: [], holds: true, first: "code")
+        made(name: "plain", uses: [], holds: false, first: "one")
+        made(name: "threads", uses: [], holds: false, first: "start")
+        made(name: "threads/internal/lives", uses: [], holds: true, first: "live")
+    ]
+    p = plan_of(modules)
+    assert p.named.len() == 2
+    assert p.named[0].face == "net" && p.named[0].function_name == "listen"
+    assert p.named[1].face == "net/hero_net" && p.named[1].function_name == "socket"
+    assert p.holding == ["net/hero_net", "net/internal/codes", "threads/internal/lives"]
+    assert p.unreached == ["threads/internal/lives"]
+
+test "plan_of: a face holding a group and no function is reached through the faces that use it"
+    modules = [
+        made(name: "kit", uses: ["kit/hero_kit"], holds: false, first: "one")
+        made(name: "kit/hero_kit", uses: [], holds: true, first: "")
+        made(name: "other", uses: ["kit/hero_kit"], holds: false, first: "two")
+    ]
+    p = plan_of(modules)
+    assert p.named.len() == 2 && p.named[0].face == "kit" && p.named[1].face == "other"
+    assert p.unreached.len() == 0
+
+test "plan_of: a version holding no group names nothing"
+    p = plan_of([made(name: "kit", uses: [], holds: false, first: "one")])
+    assert p.named.len() == 0 && p.holding.len() == 0 && p.unreached.len() == 0
+
+test "program_text: each face bound to a name of its own and one function of it named, nothing called"
+    p = Plan(
+        named: [Named(face: "fs/acl", function_name: "read"), Named(face: "sql/acl", function_name: "open")],
+        holding: ["fs/acl", "sql/acl", "x/internal/y"],
+        unreached: ["x/internal/y"]
+    )
+    text = program_text(name: "kit", version: "1.0.0", plan: p)
+    assert strings.contains(
+        s: text,
+        substr: "# x/internal/y.hero holds an `extern` group no face reaches, so no program compiles it.\n"
+    )
+    assert strings.contains(
+        s: text,
+        substr: "use <kit>/fs/acl as f1\nuse <kit>/sql/acl as f2\n\nfunction main()\n    _ = f1.read\n    _ = f2.open\n"
+    )
