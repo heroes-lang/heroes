@@ -1,0 +1,294 @@
+# The releases of `heroes`, each asked whether it checks a version of a
+# package (panel 270's R5, feature 3225's generator half). A release is a
+# tag `v<version>` of this repository (`.claude/rules/records.md` § Release
+# tags: nothing else opens with `v`), and its compiler is the one its own
+# seed builds with the one clang line every channel runs (R4; V1b built
+# `v0.6.0`'s so), from `git archive <tag> seed runtime` into
+# `build/package_index/releases/<tag>/`, its runtime beside it, and kept
+# there for the next run. A compiler built from the tree is never asked in a
+# release's place: between two releases it prints the last release's number
+# and compiles what the tree compiles, so it would answer for a release that
+# refuses what it accepts (measured 2026-12-21: `v0.7.0`'s seed refuses
+# `consumes` on an `@` parameter in Rebel 0.1.0's `io/hero_stream.hero`,
+# which the tree's compiler checks).
+#
+# **What "checks" means**: `heroes doc <name>/<face>` exits 0 for every
+# module of the version a program may name, each one with no part `internal`
+# after its first (spec § 1), from a program whose catalogue reads the
+# version's files by a `path` entry. `doc` compiles the module and every
+# module it reaches, where a `heroes check` of a program naming a module it
+# does not use stops at that unused name before it reads the package
+# (measured the same day). The first face it refuses ends the asking, with
+# what it said.
+#
+# **A release that documents no package is not asked**: before each
+# release is asked of a version, it is asked to document a control, a
+# package of one face this program writes, which every release that reads a
+# catalogue and has `doc` documents; one that does not (`v0.6.0` and before,
+# which predate packages, and `doc` came with `v0.7.0`) gives no line, its
+# refusal printed, and is asked again by the next run, so a fault of a
+# machine never becomes a release's verdict.
+
+use <rebel>/fs
+use <rebel>/path
+use <rebel>/process
+use <rebel>/strings
+use <rebel>/time
+
+use packages
+
+# Where the releases' compilers are built and kept, and where they are
+# asked, from the repository's root.
+constant RELEASES: str
+    "build/package_index/releases"
+
+# How long building one release's compiler, or one `heroes doc`, may take,
+# in seconds.
+constant LIMIT_SECONDS: i64
+    1800
+
+# The control's name, the one package every release that reads one is asked
+# to document first.
+constant CONTROL: str
+    "control"
+
+# The control's one face.
+constant CONTROL_TEXT: str
+    "# The face of the control every release is asked to document first.\n\n# The number one.\nfunction one() -> i64\n    return 1\n"
+
+# One release, its compiler built.
+record Release
+    # Its number, `heroes --version`'s first line after `heroes `.
+    number: str
+    # Its compiler, from the repository's root.
+    compiler: str
+
+# What one release answers of one version.
+variant Verdict
+    # It documents every face.
+    checks
+    # It refuses one.
+    refuses
+        # The face, and what it said.
+        face: str
+        said: str
+    # It documents no package, the control among them: no verdict.
+    unasked
+        said: str
+
+# The releases of this repository, oldest first: each tag `v<version>`.
+#
+# Fails `invalid` where a tag opening with `v` is no version, and as git
+# fails.
+function tags() -> [str]?
+    listed = process.capture(process.with_error(process.command(program: "git", arguments: ["tag", "--list", "v*"]), .pipe))?
+    numbers: [str] @= []
+
+    for tag in strings.split_terminated(s: listed, sep: "\n")
+        number = strings.trim_prefix(s: tag, prefix: "v")
+
+        if !packages.version_shape(number)
+            return fail(
+                code: "invalid",
+                msg: f"the tag `{tag}` opens with `v` and is no release: a release's tag is `v` and three numbers"
+            )
+        numbers @ numbers.push(number)
+
+    return ok(packages.oldest_first(numbers))
+
+# The release `number`'s compiler, built from its tag's seed where it is not
+# built yet.
+#
+# - `number`: the release, its tag `v<number>`.
+#
+# Fails `failed` where git, tar or clang fails or the compiler built says
+# another number, and as the file system fails.
+function built(number: str) -> Release?
+    tag = "v" + number
+    dir = RELEASES + "/" + tag
+    compiler = dir + "/" + binary_name()
+
+    if fs.is_file(compiler)? && said_number(compiler).default("") == number
+        return ok(Release(number: number, compiler: compiler))
+
+    if fs.exists(dir)?
+        fs.remove_all(dir)?
+    fs.make_dir_all(dir)?
+    archive = RELEASES + "/" + tag + ".tar"
+    ran(process.command(program: "git", arguments: ["archive", "--format=tar", "-o", archive, tag, "seed", "runtime"]))?
+    ran(process.command(program: "tar", arguments: ["-x", "-f", fs.to_abs(archive)?, "-C", dir]))?
+    ran(process.with_dir(process.command(program: "clang", arguments: clang_words()), dir))?
+    fs.remove(archive)?
+    got = said_number(compiler)?
+
+    if got != number
+        return fail(code: "failed", msg: f"{compiler}, built from {tag}'s seed, says it is heroes {got}")
+    return ok(Release(number: number, compiler: compiler))
+
+# Every release of this repository, oldest first, each compiler built from
+# its tag's seed or found built already.
+#
+# Fails as `tags` and `built` fail.
+function every_release() -> [Release]?
+    out: [Release] @= []
+
+    for number in tags()?
+        r = built(number)?
+        print(f"heroes {number}: {r.compiler}, built from v{number}'s seed")
+        out @ out.push(r)
+
+    return ok(out)
+
+# The compiler's file name on this system.
+function binary_name() -> str
+    if path.sep() == "\\"
+        return "heroes.exe"
+    return "heroes"
+
+# The one clang line a release's seed is built with, run in its folder:
+# `seed/README.md`'s, with the stack Windows' linker is told of there.
+function clang_words() -> [str]
+    words @= ["-I", "runtime", "seed/heroes.c", "runtime/runtime.c"]
+
+    if path.sep() == "\\"
+        words @ words.push("-Wl,/STACK:67108864")
+    words @ words.push("-o")
+    words @ words.push(binary_name())
+    return words
+
+# The number `heroes --version` prints first, after `heroes `.
+#
+# - `compiler`: the compiler.
+#
+# Fails `failed` where it prints no such line.
+function said_number(compiler: str) -> str?
+    printed = process.capture(own(process.command(program: fs.to_abs(compiler)?, arguments: ["--version"])))?
+    first = strings.split_once(s: printed, sep: "\n")?.before
+
+    if !strings.has_prefix(s: first, prefix: "heroes ")
+        return fail(code: "failed", msg: f"{compiler} --version printed `{first}`")
+    return ok(strings.trim_prefix(s: first, prefix: "heroes "))
+
+# What `release` answers of the version whose files stand at `files`,
+# published as `name`, every one of `faces` asked until one is refused.
+#
+# - `release`: the release.
+# - `name`: the package's name, which its catalogue entry takes.
+# - `files`: the version's files.
+# - `faces`: the modules a program may name, each without its `.hero`.
+#
+# Fails where the release ends otherwise than at 0 or 1 on a face, which is
+# no verdict, and as the file system fails.
+function asked(release: Release, name: str, files: str, faces: [str]) -> Verdict?
+    control = RELEASES + "/" + CONTROL
+    fs.make_dir_all(control + "/files")?
+    fs.make_dir_all(control + "/app")?
+    write_file(path: control + "/files/" + CONTROL + ".hero", text: CONTROL_TEXT)?
+    write_file(path: control + "/app/heroes.toml", text: f"[dependencies.{CONTROL}]\npath = \"../files\"\n")?
+    tried = documented(release, app: control + "/app", module: f"<{CONTROL}>/{CONTROL}")?
+
+    if tried.code != 0
+        return ok(.unasked(said: tried.said))
+    app = RELEASES + "/asked-" + release.number + "-" + name
+    fs.make_dir_all(app)?
+    write_file(path: app + "/heroes.toml", text: f"[dependencies.{name}]\npath = \"{fs.to_abs(files)?}\"\n")?
+
+    for face in faces
+        one = documented(release, app: app, module: f"<{name}>/{face}")?
+
+        if one.code == 1
+            return ok(.refuses(face: face, said: one.said))
+
+        if one.code != 0
+            return fail(
+                code: "failed",
+                msg: f"heroes {release.number} ended with the code {one.code} on <{name}>/{face}, which is no verdict:\n{one.said}"
+            )
+
+    return ok(.checks)
+
+# The modules of a version a program may name: every `.hero` file with no
+# part `internal` after its first (spec § 1), without its `.hero`, in the
+# order of the names' bytes.
+#
+# - `names`: the version's files, `/` between their parts.
+function faces_of(names: [str]) -> [str]
+    out: [str] @= []
+
+    for name in names
+        if strings.has_suffix(s: name, suffix: ".hero") && !private(name)
+            out @ out.push(strings.trim_suffix(s: name, suffix: ".hero"))
+
+    return out
+
+# Whether `name` holds a part `internal` after its first.
+#
+# - `name`: a file's name, `/` between its parts.
+function private(name: str) -> bool
+    parts = strings.split(s: name, sep: "/")
+
+    for at in range(from: 1, to: parts.len())
+        if parts[at] == "internal"
+            return true
+
+    return false
+
+# How one `heroes doc` ended: its code, and what it wrote.
+record Ended
+    # The exit code, -1 where it was ended by a signal or its time ran out.
+    code: i64
+    # Its output and its error, as text.
+    said: str
+
+# `release`'s `heroes doc <module>` run in the program `app`.
+#
+# - `release`: the release.
+# - `app`: the program's folder.
+# - `module`: the module, `<name>/<path>`.
+#
+# Fails as starting it fails.
+function documented(release: Release, app: str, module: str) -> Ended?
+    c = process.with_dir(own(process.command(program: fs.to_abs(release.compiler)?, arguments: ["doc", module])), app)
+    piped = process.with_error(process.with_output(c, .pipe), .pipe)
+    finished = process.run(process.with_time_limit(piped, time.seconds(LIMIT_SECONDS)))?
+    said = finished.error.validated_bytes().default("") + finished.output.validated_bytes().default("")
+
+    match finished.status
+        .exited e   => return ok(Ended(code: e.code, said: said))
+        .signaled s => return ok(Ended(code: -1, said: f"ended by the signal {s.signal}\n{said}"))
+        .timed_out  => return ok(Ended(code: -1, said: f"ran past {LIMIT_SECONDS} s\n{said}"))
+
+# `c` with the variable that would point a release's compiler at another
+# runtime taken away, so it finds its own beside it.
+#
+# - `c`: the command.
+function own(c: process.Command) -> process.Command
+    return process.with_env_removed(c, "HEROES_RUNTIME")
+
+# Runs `c`, its output and error held, and fails where it does not end at 0.
+#
+# - `c`: the command.
+#
+# Fails `failed` with what it wrote.
+function ran(c: process.Command) -> ()?
+    _ = process.capture(process.with_error_to_output(c))?
+    return ok()
+
+## Tests
+
+test "faces_of: every module a program may name, none with a part `internal` after its first"
+    names = [
+        "a.hero"
+        "a/internal/x.hero"
+        "b/c.hero"
+        "b/internal/d/e.hero"
+        "internal/top.hero"
+        "notes.txt"
+        "a.ledger"
+    ]
+    assert faces_of(names) == ["a", "b/c", "internal/top"]
+
+test "clang_words: the seed's one line, built where the release is unpacked"
+    words = clang_words()
+    assert words[0] == "-I" && words[1] == "runtime" && words[2] == "seed/heroes.c" && words[3] == "runtime/runtime.c"
+    assert words[words.len() - 1] == binary_name()
