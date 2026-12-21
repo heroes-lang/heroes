@@ -19,7 +19,7 @@ use source
 # them, each as `entry`: made good (`hero_handle_ended`) or withdrawn
 # (`hero_handle_kept`). An end made good poisons the argument's place when the
 # runtime answers that the life ended, one handle at a time.
-function ends(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast.Decl], fd: ast.FunctionDecl, arguments: [str], places: [str?], entry: str, which: str)
+function ends(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast.Decl], fd: ast.FunctionDecl, arguments: [str], places: [handle_place.Spot?], entry: str, which: str)
     at: i64 @= 0
 
     for p in fd.params
@@ -28,7 +28,7 @@ function ends(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast
             wanted = p.consumes && which != "transfers" || !p.transfers.is_err() && which != "consumes"
 
             if !written.is_err() && wanted
-                place: str? @= fail(code: "none", msg: "no place")
+                place: handle_place.Spot? @= fail(code: "none", msg: "no place")
 
                 if at < places.len()
                     place @ places[at]
@@ -46,7 +46,7 @@ function ends(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast
                             @w,
                             text: handle_place.ended_line(
                                 value: value,
-                                place: handle_text.with_suffix(place, suffix),
+                                place: handle_place.with_suffix(place, suffix),
                                 life: life
                             )
                         )

@@ -1,0 +1,29 @@
+# Fixed 2026-12-21, defect 3356, a shape beside it: the element ended is named
+# by an index the program computes, `counters[at]`, and read back by a
+# literal one.
+# Symptom: `check` 0, and the program printed `100` at exit 0.
+# Cause: the ending call wrote the dead value into a name, a field and an
+# element of a fixed array, never into an element of a `[T]`, on the reading
+# that copy-on-write put it out of reach (`compiler/emit/handle_place.hero`);
+# the dead set alone was left, and C handing the address out again clears it.
+# Fix: the element is a place, reached after one unshare per array on its way,
+# outermost first, and only once the life ended; each bound is tested first.
+# MUST STOP at the read, in the poison's words, before C runs.
+
+extern "fixedbugs-3356-counter-pool.h"
+    record Counter tag counter
+    function counter_open(start: i64) -> Counter acquires counter_close
+    function counter_close(c: Counter consumes)
+    function counter_next(c: Counter) -> i64
+
+function main()
+    counters = [counter_open(start: 10), counter_open(start: 20)]
+    at = args().len()
+
+    if at == 0
+        counter_close(c: counters[at])
+
+    again = counter_open(start: 100)
+    print(counter_next(c: counters[0]))
+    counter_close(c: counters[1])
+    counter_close(c: again)

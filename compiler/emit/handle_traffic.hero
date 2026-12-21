@@ -22,6 +22,7 @@ use ast
 use check/reaches
 use check/state
 use emit/handle_ends
+use emit/handle_place
 use emit/handle_result
 use emit/handle_text
 use emit/stop_place
@@ -60,7 +61,7 @@ use source
 # (`emit/handle_place.hero`): an end that closes a life poisons that lvalue
 # (panel 177's item 1), and the poison rides the same `if` as the end so the
 # two can never disagree about whether the life ended.
-function after_call(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast.Decl], decl: i64, arguments: [str], places: [str?], target: str?, when: str?)
+function after_call(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast.Decl], decl: i64, arguments: [str], places: [handle_place.Spot?], target: str?, when: str?)
     match decls[decl].kind
         .function_decl fd =>
             if !when.is_err() && target.is_err()

@@ -1,0 +1,2 @@
+served: 60
+!panic: a dead C handle reached the argument `c` of `counter_next`: a call marked `consumes` or `transfers` ended this handle's life and emptied the binding, field or element it was read from
