@@ -37,6 +37,8 @@ use module/reading
 extern "hero_compiler.h"
     function hero_file_sha256(path: cstr lent, @status: i64) -> str
     function hero_text_sha256(text: str) -> str
+    function hero_file_sums(path: cstr lent, @status: i64) -> str
+    function hero_text_sums(text: str) -> str
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
@@ -323,6 +325,33 @@ test "the door's SHA-256 is the standard's, and the compiler's own over texts"
     for n in [0, 1, 55, 56, 63, 64, 65, 119, 128, 1000]
         text = "é".repeat(n.to_u64().must())
         assert hero_text_sha256(text: text) == sha256.of(text)
+
+# Panel 274's R1: the two doors a package's sum is made through answer the
+# SHA-384 (FIPS 180-4) and the SHA3-384 (FIPS 202) of the same bytes, the
+# SHA-384 first, one space between. Each expected value is Python's
+# `hashlib.sha384` and `hashlib.sha3_384` (2026-12-21): the empty message,
+# `abc`, FIPS 180-4's two-block message and FIPS 202's 448-bit one; and a
+# file's door answers what the text's does over the same bytes.
+test "the doors' SHA-384 and SHA3-384 are the standards', over one text or one file"
+    assert hero_text_sums(text: "") == "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
+    assert hero_text_sums(text: "abc") == "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7 ec01498288516fc926459f58e2c6ad8df9b473cb0fc08c2596da7cf0e49be4b298d88cea927ac7f539f1edf228376d25"
+    two_blocks = hero_text_sums(
+        text: "abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu"
+    )
+    assert two_blocks.slice(from: 0, to: 96) == "09330c33f71147e83d192fc782cd1b4753111b173b3b05d22fa08086e3b0f712fcc7c71a557e2db966c3e9fa91746039"
+    bits_448 = hero_text_sums(text: "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")
+    assert bits_448.slice(from: 97, to: 193) == "991c665755eb3a4b6bbdfb75c78a492e8c56a22c5c4d7e429bfdbc32b9d4ad5aa04a1f076e62fea19eef51acd0657c22"
+
+    dir = "build/selftest-fingerprint-sums"
+    assert !process.remove_tree(dir).is_err() || !process.is_directory(path: dir)
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/parse.hero", text: "function x() -> i64\n    return 1\n").is_err()
+    status: i64 @= 0
+    assert hero_file_sums(path: (dir + "/parse.hero").cstr(), status: @status) == hero_text_sums(text: "function x() -> i64\n    return 1\n")
+    assert status == HERO_OS_OK
+    missing = hero_file_sums(path: (dir + "/absent").cstr(), status: @status)
+    assert missing == "" && status != HERO_OS_OK
+    assert !process.remove_tree(dir).is_err()
 
 # A fixed tree's fingerprint, its listing and its hash computed apart by
 # `shasum -a 256` (2026-11-08): `parse.hero` and `sub/note.txt`.

@@ -1,0 +1,91 @@
+# Panel 274's R1, 2026-12-21: a package's sum is the SHA-384 (FIPS 180-4)
+# and the SHA3-384 (FIPS 202) of its listing, and each line of the listing
+# both hashes of one file's bytes, made in the runtime's C
+# (`runtime/parts/sha384.c`, `parts/sha3.c`) behind two doors the compiler
+# binds (`hero_compiler.h`, `parts/sums.c`). Each door answers both hashes,
+# the SHA-384 first, one space between, 96 lower-case hexadecimal digits
+# each.
+#
+# WHAT HOLDS THEM. Every expected line was computed apart by Python's
+# `hashlib.sha384` and `hashlib.sha3_384` over the same bytes (2026-12-21),
+# and the standards' own examples are among them: the empty message, `abc`,
+# FIPS 180-4's two-block message for SHA-384, FIPS 202's 448-bit message,
+# and a million `a`. The lengths beside each padding edge are written out:
+# SHA-384 pads within its 128-byte block up to 111 bytes and takes a second
+# block from 112, and SHA3-384 absorbs 104 bytes a block, its two padding
+# bytes meeting in one at 103. A file is read whole, whatever its bytes, so
+# the fixtures that are not text are built through C, as defect 484's case
+# builds its own.
+
+extern "stdio.h"
+    function fopen(path: cstr lent, mode: cstr lent) -> ptr
+    function fputc(c: i32, stream: ptr) -> i32
+    function fclose(stream: ptr) -> i32
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    constant HERO_OS_NOT_FOUND: i64
+
+extern "hero_compiler.h"
+    function hero_file_sums(path: cstr lent, @status: i64) -> str
+    function hero_text_sums(text: str) -> str
+
+constant AT: str
+    "build/heroes-golden-sums-274.bin"
+
+function put(path: str, bytes: [i64]) -> bool
+    handle = fopen(path: path.cstr(), mode: "wb".cstr())
+
+    if handle == nullptr
+        return false
+
+    for b in bytes
+        _ = fputc(c: b.to_i32().must(), stream: handle)
+
+    _ = fclose(stream: handle)
+    return true
+
+# The text `n` characters long, `0123456789` over and over.
+function digits(n: i64) -> str
+    whole = "0123456789".repeat((n / 10 + 1).to_u64().must())
+    return whole.slice(from: 0, to: n)
+
+function said_text(name: str, text: str)
+    print(name, " ", hero_text_sums(text))
+
+function said_file(name: str, bytes: [i64])
+    if !put(path: AT, bytes: bytes)
+        print("cannot build the fixture")
+        return
+    status: i64 @= 0
+    sums = hero_file_sums(path: AT.cstr(), status: @status)
+    print(name, " ", sums, " ", status == HERO_OS_OK)
+
+function main()
+    said_text(name: "empty", text: "")
+    said_text(name: "abc", text: "abc")
+    said_text(
+        name: "fips-180-4-two-blocks",
+        text: "abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu"
+    )
+    said_text(name: "fips-202-448-bits", text: "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")
+    said_text(name: "million-a", text: "a".repeat(1000000.to_u64().must()))
+
+    for n in [1, 55, 56, 64, 103, 104, 105, 111, 112, 127, 128, 129, 207, 208, 239, 240, 255, 256, 1000]
+        said_text(name: "digits-" + n.to_str(), text: digits(n))
+
+    # A text beyond ASCII is hashed over its UTF-8 bytes.
+    said_text(name: "utf-8", text: "é".repeat(60.to_u64().must()))
+
+    said_file(name: "file-empty", bytes: [])
+    said_file(name: "file-abc", bytes: [97, 98, 99])
+    every: [i64] @= []
+
+    for k in range(from: 0, to: 768)
+        every @ every.push(k % 256)
+
+    said_file(name: "file-every-byte-thrice", bytes: every)
+    said_file(name: "file-not-utf-8", bytes: [0, 255, 254, 128, 191, 192, 245])
+    status: i64 @= 0
+    missing = hero_file_sums(path: "build/heroes-golden-sums-274-not-there.bin".cstr(), status: @status)
+    print("missing [", missing, "] ", status == HERO_OS_NOT_FOUND)
