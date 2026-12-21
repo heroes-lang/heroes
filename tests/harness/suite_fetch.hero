@@ -72,6 +72,15 @@
 # such a case the sixteen digits of each key are written `<key>`. Where the
 # machine has no TLS library the case is skipped by name.
 #
+# **A case whose `environment` names `<proxy>` is served through a proxy's
+# tunnel** (feature 3228): its server reads each connection's `CONNECT`
+# before TLS (`fetch_served.hero`), and `<proxy>` in a value is written as
+# that server's address as an HTTP proxy, so the one server stands for the
+# proxy and the index behind it, and a command that went around the proxy
+# would be refused. **No case inherits a proxy**: the six variables a proxy
+# is named by are given empty to every command, which reads them as unset,
+# before the case's own.
+#
 # **The transcript**: each command as `$ heroes <words>`, `exit <code>`,
 # `stdout:` and its lines, `stderr:` and its lines; then `heroes.toml:` and
 # the catalogue the commands left, and `heroes.packages:` and the folders
@@ -121,10 +130,29 @@ constant LEAST: i64
 # case reads the verbs' refusal of them (`git_environment`); and
 # `SSL_CERT_FILE`, the one file of authorities the verbs trust where it
 # names one (feature 3227), so a case served over `<https>` names the test
-# authority the suite writes, or a file that is not there. Any other name is
-# refused with the case's file named, never given.
+# authority the suite writes, or a file that is not there; and the six a
+# proxy is named and gone around by (`PROXIES`, feature 3228). Any other
+# name is refused with the case's file named, never given.
 constant SETTABLE: [str]
-    ["PATH", "GIT_DIR", "GIT_WORK_TREE", "SSL_CERT_FILE"]
+    [
+        "PATH"
+        "GIT_DIR"
+        "GIT_WORK_TREE"
+        "SSL_CERT_FILE"
+        "https_proxy"
+        "HTTPS_PROXY"
+        "all_proxy"
+        "ALL_PROXY"
+        "no_proxy"
+        "NO_PROXY"
+    ]
+
+# The variables `heroes` reads a proxy and the hosts reached around it from,
+# curl's six (`compiler/fetch/reach.hero`): each given empty to every
+# command before the case's own, so a proxy the machine running the suite
+# names never reaches a case.
+constant PROXIES: [str]
+    ["https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY", "no_proxy", "NO_PROXY"]
 
 # The identity and the date every git source of a case is committed with.
 constant IDENTITY: [str]
@@ -186,6 +214,9 @@ function sets_path(dir: str) -> bool
 function given_of(dir: str, work: str, root: str) -> [shell.Variable]?
     out: [shell.Variable] @= identity()
     spelled = rooted(work)
+
+    for name in PROXIES
+        out @ out.push(shell.Variable(name: name, value: ""))
 
     for pair in environment_of(dir)
         cut = strings.index_of(text: pair, needle: "=")
@@ -270,10 +301,8 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             detail: "  the case hides `git` from `heroes` through `PATH`, and Windows finds a program started with no variable of its own in its system's folders before `PATH`"
         )
         return
-    served = strings.contains(
-        s: read_file(dir + "/command").default("") + read_file(dir + "/before.toml").default(""),
-        substr: "<https>"
-    )
+    tunnel = strings.contains(s: read_file(dir + "/environment").default(""), substr: "<proxy>")
+    served = tunnel || strings.contains(s: read_file(dir + "/command").default("") + read_file(dir + "/before.toml").default(""), substr: "<https>")
 
     if served && !fetch_served.available()
         report.keep_skip(
@@ -300,7 +329,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     origin: str @= ""
 
     if served
-        listening = fetch_served.started(dir)
+        listening = fetch_served.started(dir, tunnel: tunnel)
 
         if listening.is_err()
             report.keep_failure(@r, label: label, detail: "  " + listening_said(listening))
@@ -322,7 +351,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             dir: dir,
             work: work,
             root: root,
-            given: given.must(),
+            given: through(given.must(), proxy: listening.must().proxy),
             origin: origin
         )
         _ = fetch_served.stopped(listening.must())
@@ -369,6 +398,16 @@ function judged(@r: report.Report, label: str, dir: str, work: str, root: str, g
     else
         report.keep_pass(@r)
     _ = shell.remove_tree(work).is_err()
+
+# `given` with `<proxy>` in each value written as `proxy`, the served
+# case's server as an HTTP proxy.
+function through(given: [shell.Variable], proxy: str) -> [shell.Variable]
+    out: [shell.Variable] @= []
+
+    for one in given
+        out @ out.push(shell.Variable(name: one.name, value: swapped(text: one.value, old: "<proxy>", new: proxy)))
+
+    return out
 
 # A served case's scratch folder made ready: the test authority written at
 # `<work>/authority.pem`, and `<https>` in the program's catalogue, where
@@ -817,3 +856,21 @@ test "a command line may start in a folder of the case, every path then written 
     assert whole(root: "/r", path: "./heroes-next") == "/r/heroes-next"
     assert whole(root: "/r", path: "build/h-1/fetch/x") == "/r/build/h-1/fetch/x"
     assert whole(root: "/r", path: "/abs/heroes") == "/abs/heroes"
+
+test "no case inherits a proxy: the six variables are given empty before the case's own, and `<proxy>` is written as the served case's server"
+    given = given_of(dir: ROOT + "/add-over-https-through-a-proxy.case", work: "/w", root: "/r").must()
+    said: [str] @= []
+
+    for one in given
+        said @ said.push(one.name + "=" + one.value)
+
+    blanks: [str] @= []
+
+    for name in PROXIES
+        blanks @ blanks.push(name + "=")
+
+    assert said.slice(from: IDENTITY.len(), to: IDENTITY.len() + 6) == blanks
+    assert said.slice(from: IDENTITY.len() + 6, to: said.len()) == ["SSL_CERT_FILE=/w/authority.pem", "HTTPS_PROXY=<proxy>"]
+    proxied = through(given, proxy: "http://127.0.0.1:9")
+    assert proxied[proxied.len() - 1].name == "HTTPS_PROXY" && proxied[proxied.len() - 1].value == "http://127.0.0.1:9"
+    assert proxied[0].value == given[0].value

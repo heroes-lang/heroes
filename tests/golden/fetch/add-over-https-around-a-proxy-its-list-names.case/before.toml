@@ -1,0 +1,4 @@
+# Feature 3228: `https_proxy` names a proxy nothing listens at, and
+# `no_proxy` lists the index's host, so `heroes add` reaches the index,
+# `<https>`, around the proxy, as curl does: the list's entries parted by a
+# comma, the blanks around them dropped, an address matched by its value.

@@ -18,34 +18,22 @@
 # say whether the source is too slow. curl averages over a sliding window;
 # these windows follow one another, each judged whole.
 #
-# **What a failure to connect says** is the layer's kind in this file's
-# words, the system's own words after them where they name more than the
-# kind does: a certificate refused, a handshake that failed, a machine with
-# no TLS library, a name with no address (defects 3217 and 3221 made those
-# words true on every platform). `ca-certificates` is named only where the
-# layer says the machine holds no store of authorities at all,
-# `HERO_TLS_NO_STORE`, never for a store that lacks the peer's (R1's fifth
-# condition).
+# **Through a proxy** (feature 3228; R1's third condition) the connection
+# is made to the proxy, its `CONNECT` written and its answer read by the
+# layer before TLS begins over the same connection with the host
+# (`hero_tls_connect_via`), so the certificate is checked against the host,
+# never the proxy, and nothing goes around it. **What a failure to connect
+# says** is `fetch/tls_said.hero`'s.
 
 use fetch/byte_stream
+use fetch/proxy_value
+use fetch/tls_said
 
 extern "hero_tls.h" layer
     constant HERO_TLS_CHECK_ALL: i64
-    constant HERO_TLS_NOT_FOUND: i64
-    constant HERO_TLS_UNSUPPORTED: i64
-    constant HERO_TLS_TIMED_OUT: i64
-    constant HERO_TLS_REFUSED: i64
-    constant HERO_TLS_UNREACHABLE: i64
-    constant HERO_TLS_CLOSED_PEER: i64
-    constant HERO_TLS_CERT_EXPIRED: i64
-    constant HERO_TLS_CERT_HOST: i64
-    constant HERO_TLS_CERT_UNTRUSTED: i64
-    constant HERO_TLS_CERT_REVOKED: i64
-    constant HERO_TLS_CERT_INVALID: i64
-    constant HERO_TLS_HANDSHAKE: i64
-    constant HERO_TLS_NO_STORE: i64
     function hero_stream_close(s: byte_stream.Stream consumes) -> i64
     function hero_tls_connect(host: cstr lent, port: i64, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64) -> byte_stream.Stream acquires hero_stream_close
+    function hero_tls_connect_via(via: cstr lent, via_port: i64, host: cstr lent, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64, @steps: [u8] counted_by steps_count lent, steps_count: u64) -> byte_stream.Stream acquires hero_stream_close
     function hero_tls_set_deadline(s: byte_stream.Stream, ms: i64) -> i64
     function hero_tls_last_error() -> i64
     function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
@@ -77,35 +65,55 @@ record Conn
     bounds: Bounds
 
 # A connection to `host` at `port`, its peer checked against `roots` (PEM)
-# where they hold any, else against the system's own authorities.
+# where they hold any, else against the system's own authorities; through
+# the proxy `via` where it names one, by a tunnel.
 #
 # - `host`: the name or address dialled, sent to the peer and checked
 #   against its certificate.
 # - `port`: the port.
 # - `roots`: the only authorities trusted, or none for the system's store.
+# - `via`: the proxy, `proxy_value.none()` for none.
 # - `bounds`: the connection's bounds.
-function dialled(host: str, port: i64, roots: [u8], bounds: Bounds) -> Conn?
+function dialled(host: str, port: i64, roots: [u8], via: proxy_value.Proxy, bounds: Bounds) -> Conn?
     given: [u8] @= roots
-    handle = hero_tls_connect(
-        host: host.cstr(),
-        port: port,
-        ms: bounds.connect_ms,
-        roots: @given,
-        roots_count: roots.len().to_u64().must(),
-        protocols: "".cstr(),
-        checks: HERO_TLS_CHECK_ALL
-    )
+    steps: [u8] @= proxy_value.steps(via, host: host, port: port)
+    handle: byte_stream.Stream @= nullptr
+
+    if via.named.len() == 0
+        handle @ hero_tls_connect(
+            host: host.cstr(),
+            port: port,
+            ms: bounds.connect_ms,
+            roots: @given,
+            roots_count: roots.len().to_u64().must(),
+            protocols: "".cstr(),
+            checks: HERO_TLS_CHECK_ALL
+        )
+    else
+        handle @ hero_tls_connect_via(
+            via: via.host.cstr(),
+            via_port: via.port,
+            host: host.cstr(),
+            ms: bounds.connect_ms,
+            roots: @given,
+            roots_count: roots.len().to_u64().must(),
+            protocols: "".cstr(),
+            checks: HERO_TLS_CHECK_ALL,
+            steps: @steps,
+            steps_count: steps.len().to_u64().must()
+        )
 
     if handle == nullptr
         return fail(
             code: "unreachable",
-            msg: dial_said(
+            msg: tls_said.said(
                 host: host,
                 port: port,
                 kind: hero_tls_last_error(),
                 words: tls_words(),
                 rooted: roots.len() > 0,
-                bounds: bounds
+                connect_ms: bounds.connect_ms,
+                via: via
             )
         )
     c = Conn(
@@ -120,67 +128,6 @@ function dialled(host: str, port: i64, roots: [u8], bounds: Bounds) -> Conn?
         bounds: bounds
     )
     return ok(c)
-
-# Why `host` at `port` gave no connection: the layer's `kind` told in this
-# file's words, which say what was checked and what to change, and the
-# layer's own `words` after them where the system said more than the kind
-# does. The words are the system's sentence, which may begin by naming the
-# kind again; a kind is never told by them alone, so a system that gives
-# none still says what failed.
-#
-# - `host`: the host dialled.
-# - `port`: its port.
-# - `kind`: the layer's kind of failure.
-# - `words`: the layer's words for it.
-# - `rooted`: whether the peer was checked against roots given, rather than
-#   the system's own store.
-# - `bounds`: the bounds the connection was dialled with.
-function dial_said(host: str, port: i64, kind: i64, words: str, rooted: bool, bounds: Bounds) -> str
-    head = "no TLS connection to `" + host + ":" + port.to_str() + "`: "
-    said = "; the system says: " + words
-
-    if kind == HERO_TLS_REFUSED
-        return head + "nothing listens there"
-
-    if kind == HERO_TLS_TIMED_OUT
-        return head + "it was not made within " + (bounds.connect_ms / 1000).to_str() + " seconds"
-
-    if kind == HERO_TLS_UNREACHABLE
-        return head + "no route reaches it"
-
-    if kind == HERO_TLS_NOT_FOUND
-        return head + "the name `" + host + "` has no address" + said
-
-    if kind == HERO_TLS_CLOSED_PEER
-        return head + "it closed the connection before the TLS handshake ended" + said
-
-    if kind == HERO_TLS_NO_STORE
-        return head + "this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`" + said
-
-    if kind == HERO_TLS_CERT_EXPIRED
-        return head + "its certificate, or one of its chain, is past its last day or before its first" + said
-
-    if kind == HERO_TLS_CERT_HOST
-        return head + "its certificate names other hosts than `" + host + "`" + said
-
-    if kind == HERO_TLS_CERT_UNTRUSTED && rooted
-        return head + "its certificate is signed by no authority of the file `SSL_CERT_FILE` names, the only ones trusted while it names one" + said
-
-    if kind == HERO_TLS_CERT_UNTRUSTED
-        return head + "its certificate is signed by no authority this machine trusts" + said
-
-    if kind == HERO_TLS_CERT_REVOKED
-        return head + "its certificate was revoked by the authority that signed it" + said
-
-    if kind == HERO_TLS_CERT_INVALID
-        return head + "its certificate was refused" + said
-
-    if kind == HERO_TLS_HANDSHAKE
-        return head + "the TLS handshake failed" + said
-
-    if kind == HERO_TLS_UNSUPPORTED
-        return head + "this machine has no TLS library `heroes` can use" + said
-    return head + words + " (kind " + kind.to_str() + ")"
 
 # The layer's own words for its last failure on this thread.
 function tls_words() -> str
@@ -333,18 +280,6 @@ function shut(@c: Conn)
         c.handle @ nullptr
 
 ## Tests
-
-test "dial_said: each kind of failure in this file's words, the layer's words after them where they say more"
-    b = curls()
-    assert dial_said(host: "127.0.0.1", port: 1, kind: HERO_TLS_REFUSED, words: "w", rooted: false, bounds: b) == "no TLS connection to `127.0.0.1:1`: nothing listens there"
-    assert dial_said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: false, bounds: b) == "no TLS connection to `h:443`: it was not made within 30 seconds"
-    assert dial_said(host: "h", port: 443, kind: HERO_TLS_CERT_EXPIRED, words: "past its last day", rooted: false, bounds: b) == "no TLS connection to `h:443`: its certificate, or one of its chain, is past its last day or before its first; the system says: past its last day"
-    assert dial_said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: false, bounds: b) == "no TLS connection to `h:443`: its certificate names other hosts than `h`; the system says: w"
-    assert dial_said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: false, bounds: b) == "no TLS connection to `h:443`: its certificate is signed by no authority this machine trusts; the system says: w"
-    assert dial_said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: true, bounds: b) == "no TLS connection to `h:443`: its certificate is signed by no authority of the file `SSL_CERT_FILE` names, the only ones trusted while it names one; the system says: w"
-    store = dial_said(host: "h", port: 443, kind: HERO_TLS_NO_STORE, words: "w", rooted: false, bounds: b)
-    assert store == "no TLS connection to `h:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: w"
-    assert dial_said(host: "h", port: 443, kind: 99, words: "w", rooted: false, bounds: b) == "no TLS connection to `h:443`: w (kind 99)"
 
 test "printable: a control byte is written as a question mark, and so is every byte past 126 where the bytes are no UTF-8"
     assert printable([104, 105, 10, 27, 127]) == "hi???"

@@ -27,6 +27,7 @@
 use cli/process
 use fetch/address
 use fetch/https_get
+use fetch/reach
 use fetch/tls_conn
 use fetch/transport
 
@@ -64,7 +65,7 @@ record Done
 record Crew
     jobs: (mailbox Job)
     done: (mailbox Done)
-    roots: [u8]
+    reach: reach.Reach
     bounds: tls_conn.Bounds
 
 # The threads of a fetch and what they share.
@@ -75,14 +76,14 @@ record Pool
 # A pool of at most `workers` threads, fewer where the system gives fewer;
 # with none, its waves run on the calling thread.
 #
-# - `roots`: the authorities each connection trusts, none for the system's.
+# - `route`: how each connection reaches its host (`fetch/reach.hero`).
 # - `bounds`: each connection's bounds.
 # - `workers`: the most threads, `WORKERS` for a network index and 0 for a
 #   local one.
-function opened(roots: [u8], bounds: tls_conn.Bounds, workers: i64) -> Pool
+function opened(route: reach.Reach, bounds: tls_conn.Bounds, workers: i64) -> Pool
     jobs: (mailbox Job) = mailbox()
     done: (mailbox Done) = mailbox()
-    crew = Crew(jobs: jobs, done: done, roots: roots, bounds: bounds)
+    crew = Crew(jobs: jobs, done: done, reach: route, bounds: bounds)
     threads: [(thread i64)] @= []
 
     for _ in range(from: 0, to: workers)
@@ -156,7 +157,7 @@ function handed(crew: Crew, job: Job) -> ()?
 # - `crew`: what its connections are made with.
 # - `jobs`: the wave.
 function inline(crew: Crew, jobs: [Job]) -> ()?
-    s @= https_get.begun(crew.roots, bounds: crew.bounds)
+    s @= https_get.begun(crew.reach, bounds: crew.bounds)
 
     for job in jobs
         done = one(@s, job: job)
@@ -173,7 +174,7 @@ function inline(crew: Crew, jobs: [Job]) -> ()?
 #
 # - `crew`: what the workers share.
 function worker(crew: Crew) -> i64
-    s @= https_get.begun(crew.roots, bounds: crew.bounds)
+    s @= https_get.begun(crew.reach, bounds: crew.bounds)
 
     while true
         match crew.jobs.receive(within_ms: -1)
@@ -270,7 +271,7 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
     for n in range(from: 0, to: 40)
         whole @ whole.push(copy_job(index: n, name: names[n], sum: sum_of(SCRATCH + "/src/" + names[n]), told: ""))
 
-    p: Pool @= opened([], bounds: tls_conn.curls(), workers: WORKERS)
+    p: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: WORKERS)
     assert p.threads.len() == WORKERS
     assert !ran(p, jobs: whole).is_err()
 
@@ -305,7 +306,7 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
     assert closed(@p) == 0
 
     # With no thread, the wave runs on the calling thread and tells the same.
-    alone: Pool @= opened([], bounds: tls_conn.curls(), workers: 0)
+    alone: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: 0)
     assert alone.threads.len() == 0
 
     match ran(alone, jobs: wrong)

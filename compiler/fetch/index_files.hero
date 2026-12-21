@@ -22,9 +22,9 @@ use fetch/address
 use fetch/closure
 use fetch/fetch_pool
 use fetch/listing_read
+use fetch/reach
 use fetch/staging
 use fetch/tls_conn
-use fetch/transport
 use module/fingerprint
 use module/reading
 
@@ -46,15 +46,14 @@ record Version
 
 # The files `files` of `name` at `version`, from the listing `listing` at the
 # index's `base`, written into `s`'s tree: all of them where `packages` is
-# empty, else the part it places with the listing kept.
-function written(index: address.Address, base: str, s: staging.Staging, listing: str, files: [listing_read.Line], packages: [str], name: str, version: str) -> ()?
-    roots: [u8] @= []
+# empty, else the part it places with the listing kept; the index's host
+# reached as `route` says.
+function written(index: address.Address, base: str, s: staging.Staging, listing: str, files: [listing_read.Line], packages: [str], name: str, version: str, route: reach.Reach) -> ()?
     workers: i64 @= 0
 
     if index.local.len() == 0
-        roots @ transport.roots_given()?
         workers @ fetch_pool.WORKERS
-    p: fetch_pool.Pool @= fetch_pool.opened(roots, bounds: tls_conn.curls(), workers: workers)
+    p: fetch_pool.Pool @= fetch_pool.opened(route, bounds: tls_conn.curls(), workers: workers)
     v = Version(index: index, base: base, s: s, what: name + " " + version, quoted: "`" + name + "` " + version)
     done = placed(p, v: v, listing: listing, files: files, packages: packages)
     _ = fetch_pool.closed(@p)

@@ -1,0 +1,2 @@
+SSL_CERT_FILE=<work>/authority.pem
+HTTPS_PROXY=<proxy>

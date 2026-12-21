@@ -1,0 +1,209 @@
+# How an `https://` index's host is reached (feature 3228; panel 270's R1,
+# conditions 3 and 4, with the author's 2b and 3a on decision 3218): the
+# authorities its certificate is checked against, and the proxy it is reached
+# through. Read once a run, at its first `https://` index, and kept for the
+# rest of it (`fetch/transport.hero`, `reach_of`), so every file is fetched
+# with one set of authorities and one proxy, and what that says on stderr is
+# said once.
+#
+# **The authorities**: the system's own store, always, where `SSL_CERT_FILE`
+# is unset; where it names a file, the authorities of that file alone, on
+# every platform, said on stderr when used, curl's `--cacert`: what a test
+# against a local server and a network behind a proxy that inspects TLS both
+# need. No roots are carried by `heroes` (the author's 2b). A file named and
+# not read is refused, never passed over for the store.
+#
+# **The proxy, read as curl reads it** (curl's `lib/url.c`, `detect_proxy`,
+# and `lib/getenv.c`, read for this file on 2026-12-21): `https_proxy`, else
+# `HTTPS_PROXY`, else `all_proxy`, else `ALL_PROXY`, a variable set empty read
+# as unset; and `no_proxy`, else `NO_PROXY`, the hosts reached around it
+# (`fetch/no_proxy.hero`). What a value may name, and the tunnel's request, are
+# `fetch/proxy_value.hero`'s; the tunnel is made by the runtime on every
+# platform (`hero_tls_connect_via`, `runtime/hero_tls.h`), the certificate
+# checked against the host and never the proxy, so nothing goes around it.
+# The system's own proxy settings are not read, as curl never read them;
+# whether they should be is panel 270's queued question.
+
+use cli/environment
+use fetch/no_proxy
+use fetch/proxy_value
+use module/reading
+
+# How a run reaches an `https://` index's host: the only authorities
+# trusted (PEM), none for the system's store, the file they were read from,
+# "" for none, and the proxy.
+record Reach
+    roots: [u8]
+    roots_file: str
+    proxy: proxy_value.Proxy
+
+# The variables a reach is read from, as this process's environment holds
+# them, "" for unset.
+record Given
+    https_lower: str
+    https_upper: str
+    all_lower: str
+    all_upper: str
+    no_lower: str
+    no_upper: str
+    cert_file: str
+
+# The system's store and no proxy: how a `file://` index, which no host
+# serves, is read, and what a test asks of a host it serves itself.
+function direct() -> Reach
+    return Reach(roots: [], roots_file: "", proxy: proxy_value.none())
+
+# `roots` alone trusted, and no proxy.
+#
+# - `roots`: the authorities (PEM).
+function trusting(roots: [u8]) -> Reach
+    return Reach(roots: roots, roots_file: "", proxy: proxy_value.none())
+
+# The variables as this process's environment holds them; one set and not
+# UTF-8 is refused naming it.
+function given_now() -> Given?
+    return ok(
+        Given(
+            https_lower: variable("https_proxy")?,
+            https_upper: variable("HTTPS_PROXY")?,
+            all_lower: variable("all_proxy")?,
+            all_upper: variable("ALL_PROXY")?,
+            no_lower: variable("no_proxy")?,
+            no_upper: variable("NO_PROXY")?,
+            cert_file: variable("SSL_CERT_FILE")?
+        )
+    )
+
+# One variable, "" where it is unset; refused, exit 2, where it is not
+# UTF-8, since a proxy or a file it would name cannot be read.
+function variable(name: str) -> str?
+    match environment.env(name)
+        .ok value => return ok(value)
+        .err e    => return fail(code: "unreachable", msg: e.msg)
+
+# How the run reaches an `https://` host, read from `g`: the file
+# `SSL_CERT_FILE` names read whole, and the proxy.
+#
+# - `g`: the variables.
+function read(g: Given) -> Reach?
+    p = proxy_of(g)?
+
+    if g.cert_file.len() == 0
+        return ok(Reach(roots: [], roots_file: "", proxy: p))
+
+    match reading.text_of(g.cert_file)
+        .err e =>
+            return fail(
+                code: "unreachable",
+                msg: "`SSL_CERT_FILE` names `" + g.cert_file + "`, the file of the only authorities an `https://` host is checked against, and it could not be read: " + e.msg
+            )
+        .ok text => return ok(Reach(roots: bytes_of(text), roots_file: g.cert_file, proxy: p))
+
+# What the run says on stderr of how it reaches a host, once: the file of
+# authorities it trusts alone, where it trusts one.
+#
+# - `r`: the run's reach.
+function said(r: Reach) -> [str]
+    if r.roots_file.len() == 0
+        return []
+    return [
+        "an `https://` index's host is checked against the authorities of the file `" + r.roots_file + "` alone, which `SSL_CERT_FILE` names, and not against this machine's store"
+    ]
+
+# The proxy the variables name, curl's order; none where none is set.
+#
+# - `g`: the variables.
+function proxy_of(g: Given) -> proxy_value.Proxy?
+    named: str @= ""
+    value: str @= ""
+
+    for pair in [["https_proxy", g.https_lower], ["HTTPS_PROXY", g.https_upper], ["all_proxy", g.all_lower], ["ALL_PROXY", g.all_upper]]
+        if named.len() == 0 && pair[1].len() > 0
+            named @ pair[0]
+            value @ pair[1]
+
+    if named.len() == 0
+        return ok(proxy_value.none())
+    p: proxy_value.Proxy @= proxy_value.parsed(named: named, value: value)?
+
+    if g.no_lower.len() > 0
+        p.around @ g.no_lower
+        p.around_named @ "no_proxy"
+    else if g.no_upper.len() > 0
+        p.around @ g.no_upper
+        p.around_named @ "NO_PROXY"
+    return ok(p)
+
+# The proxy a request to `host` goes through, `none()` where the run has none
+# or its list names `host`.
+#
+# - `r`: the run's reach.
+# - `host`: the host as dialled, an IPv6 address unbracketed.
+function via(r: Reach, host: str) -> proxy_value.Proxy
+    if r.proxy.named.len() == 0 || no_proxy.around(host: host, list: r.proxy.around)
+        return proxy_value.none()
+    return r.proxy
+
+# The bytes of `text`.
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+## Tests
+
+# The variables, every one unset but those given.
+function given(https_lower: str, https_upper: str, all_lower: str, all_upper: str) -> Given
+    return Given(
+        https_lower: https_lower,
+        https_upper: https_upper,
+        all_lower: all_lower,
+        all_upper: all_upper,
+        no_lower: "",
+        no_upper: "",
+        cert_file: ""
+    )
+
+test "proxy_of: curl's order, the lower case before the upper and the scheme's before all_proxy, a variable set empty read as unset"
+    assert proxy_of(given(https_lower: "", https_upper: "", all_lower: "", all_upper: "")).must().named == ""
+    both = proxy_of(given(https_lower: "a:1", https_upper: "b:2", all_lower: "c:3", all_upper: "d:4")).must()
+    assert both.named == "https_proxy" && both.host == "a" && both.port == 1
+    assert proxy_of(given(https_lower: "", https_upper: "b:2", all_lower: "c:3", all_upper: "")).must().named == "HTTPS_PROXY"
+    assert proxy_of(given(https_lower: "", https_upper: "", all_lower: "c:3", all_upper: "d:4")).must().named == "all_proxy"
+    assert proxy_of(given(https_lower: "", https_upper: "", all_lower: "", all_upper: "d:4")).must().host == "d"
+    g: Given @= given(https_lower: "a:1", https_upper: "", all_lower: "", all_upper: "")
+    g.no_lower @ "x.example"
+    g.no_upper @ "y.example"
+    p = proxy_of(g).must()
+    assert p.around == "x.example" && p.around_named == "no_proxy"
+    g.no_lower @ ""
+    assert proxy_of(g).must().around_named == "NO_PROXY"
+
+test "via: a host its list names goes around the proxy, every other through it, and a reach with no proxy never through one"
+    p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
+    p.around @ "localhost, .internal.example"
+    r = Reach(roots: [], roots_file: "", proxy: p)
+    assert via(r, host: "index.heroes-lang.org").named == "HTTPS_PROXY"
+    assert via(r, host: "localhost").named == ""
+    assert via(r, host: "a.internal.example").named == ""
+    assert via(direct(), host: "index.heroes-lang.org").named == ""
+
+test "read and said: a file `SSL_CERT_FILE` names is read whole and said once, and one not there is refused naming it"
+    folder = "build/selftest-fetch-reach"
+    write_file(path: folder + "-roots.pem", text: "-----BEGIN CERTIFICATE-----\n").must()
+    g: Given @= given(https_lower: "", https_upper: "", all_lower: "", all_upper: "")
+    assert said(read(g).must()).len() == 0
+    g.cert_file @ folder + "-roots.pem"
+    r = read(g).must()
+    assert r.roots == bytes_of("-----BEGIN CERTIFICATE-----\n") && r.roots_file == g.cert_file
+    assert said(r) == ["an `https://` index's host is checked against the authorities of the file `" + g.cert_file + "` alone, which `SSL_CERT_FILE` names, and not against this machine's store"]
+    g.cert_file @ folder + "-absent.pem"
+
+    match read(g)
+        .ok _ => assert false
+        .err e =>
+            head = "`SSL_CERT_FILE` names `" + folder + "-absent.pem`, the file of the only authorities"
+            assert e.code == "unreachable" && e.msg.slice(from: 0, to: head.len()) == head

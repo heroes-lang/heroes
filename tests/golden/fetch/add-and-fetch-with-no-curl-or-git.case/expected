@@ -4,6 +4,7 @@ stdout:
 added json 1.4.2
 wrote <work>/app/heroes.toml
 stderr:
+note: an `https://` index's host is checked against the authorities of the file `<work>/authority.pem` alone, which `SSL_CERT_FILE` names, and not against this machine's store
 $ heroes add file://../git/yaml --tag v0.3.1 -C <work>/app
 exit 2
 stdout:

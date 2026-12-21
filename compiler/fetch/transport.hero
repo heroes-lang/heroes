@@ -17,9 +17,10 @@
 # `--proto-redir =https` with five redirects, `--connect-timeout 30`,
 # `--speed-limit 1 --speed-time 60`, `--max-filesize`), and says how; a
 # `file://` file is copied by `fetch/byte_stream.hero` under the same cap.
-# The authorities an `https://` host is checked against are the system's
-# own, or only those of the file `SSL_CERT_FILE` names where it is set, on
-# every platform (the author's 3a). What git is given at every run, its
+# How an `https://` host is reached, the authorities its certificate is
+# checked against and the proxy it is reached through, is read once a run
+# and said on stderr where it says what a reader would not guess
+# (`fetch/reach.hero`, feature 3228). What git is given at every run, its
 # settings and its environment, is `fetch/git_given.hero`'s, said there.
 #
 # **A missing git is told by name, exit 2** (R10's note for row 83): a
@@ -28,6 +29,7 @@
 
 use cli/environment
 use cli/files
+use cli/io
 use cli/os_reason
 use cli/process
 use cli/read_back
@@ -39,10 +41,11 @@ use fetch/git_given
 use fetch/git_words
 use fetch/https_get
 use fetch/made_repo
+use fetch/reach
 use fetch/repo_root
+use fetch/staging
 use fetch/tls_conn
 use fetch/told
-use module/reading
 
 # The programs this file runs, by name: `git` as the PATH finds it, or a
 # test's own name where it asks what a missing one is told. `curl` is named
@@ -61,12 +64,9 @@ function path_tools() -> Tools
 # - `at`: the file's address.
 # - `into`: where it is written.
 # - `cap`: the most bytes it may hold.
-function got(at: address.Address, into: str, cap: i64) -> ()?
-    roots: [u8] @= []
-
-    if at.local.len() == 0
-        roots @ roots_given()?
-    s @= https_get.begun(roots, bounds: tls_conn.curls())
+# - `route`: how an `https://` host is reached (`reach_of`).
+function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()?
+    s @= https_get.begun(route, bounds: tls_conn.curls())
     done = got_in(@s, at: at, into: into, cap: cap)
     https_get.ended(@s)
     return done
@@ -87,30 +87,26 @@ function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64)
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
     return https_get.got(@s, url: at.url, into: into, cap: cap)
 
-# The authorities an `https://` host is checked against where the
-# environment names a file of them, `SSL_CERT_FILE` as OpenSSL and curl read
-# it, the only ones trusted then, on every platform (the author's 3a on
-# decision 3218); none, and the system's own store is used. A file named
-# that cannot be read is refused, never passed over for the system's store.
-function roots_given() -> [u8]?
-    named = environment.env("SSL_CERT_FILE").default("")
+# How the run `ledger` reaches the index at `index`: `reach.direct()` for a
+# `file://` one, which no host serves and no variable changes; else read from
+# the environment at the run's first `https://` index, what it says written
+# on stderr once, and kept for the rest of the run. A variable that names
+# what cannot be used is refused, never passed over (`fetch/reach.hero`).
+#
+# - `ledger`: the run.
+# - `index`: the index's address.
+function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reach?
+    if index.local.len() > 0
+        return ok(reach.direct())
 
-    if named.len() == 0
-        return ok([])
+    if !ledger.reach_read
+        ledger.reach @ reach.read(reach.given_now()?)?
+        ledger.reach_read @ true
 
-    match reading.text_of(named)
-        .err e =>
-            return fail(
-                code: "unreachable",
-                msg: "`SSL_CERT_FILE` names `" + named + "`, the file of the only authorities an `https://` host is checked against, and it could not be read: " + e.msg
-            )
-        .ok text =>
-            out: [u8] @= []
+        for note in reach.said(ledger.reach)
+            io.eprint(text: "note: " + note)
 
-            for at in range(from: 0, to: text.len())
-                out @ out.push(text[at])
-
-            return ok(out)
+    return ok(ledger.reach)
 
 # What stops a local index's file from being read, or "" where nothing does:
 # a folder is no file (curl answered one at exit 0 with nothing read,
@@ -388,24 +384,24 @@ test "a git that cannot be started is told by name, the exit the tool's, and a l
 
     assert address.judged("https://git.example.org/ana/yaml", root: unknown).must().url == "https://git.example.org/ana/yaml"
 
-    got(at: file, into: SCRATCH + "/got.txt", cap: 1024).must()
+    got(at: file, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct()).must()
     assert read_file(SCRATCH + "/got.txt").must() == "one\n"
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a local file is read byte for byte, and a missing file, a folder and a file past its bound are refused as the input's"
     root = stage_made()
     file = address.judged("file://../src/d/b.hero", root: root).must()
-    got(at: file, into: SCRATCH + "/got.txt", cap: 1024).must()
+    got(at: file, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct()).must()
     assert read_file(SCRATCH + "/got.txt").must() == "function main()\n"
 
     for shape in ["file://../src/none.txt", "file://../src/d"]
-        match got(at: address.judged(shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024)
+        match got(at: address.judged(shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
             .ok _ => assert false
             .err e =>
                 assert e.code == "absent"
                 assert told.exit_of(e.code) == 1
 
-    match got(at: file, into: SCRATCH + "/got.txt", cap: 4)
+    match got(at: file, into: SCRATCH + "/got.txt", cap: 4, route: reach.direct())
         .ok _ => assert false
         .err e =>
             assert e.code == "too_large"

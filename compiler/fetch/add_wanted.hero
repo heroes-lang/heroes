@@ -284,7 +284,8 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
             )
         )
     index = address.judged(index_source.written_index(c.index), root: root)?
-    listed = index_source.versions(index: index, name: name, scratch: ledger.folder)?
+    how = transport.reach_of(@ledger, index: index)?
+    listed = index_source.versions(index: index, name: name, scratch: ledger.folder, route: how)?
     pick = verb_place.version_picked(listed, asked: asked, at: at_sign, index: index.written)?
     e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)
     _ = index_source.fetched(@ledger, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?

@@ -19,9 +19,14 @@
 # written again on a new one. A GET reads and changes nothing, so asking
 # twice is safe.
 #
-# **What it does not do**, said so a reader does not look for it: no proxy
-# (feature 3228's), no HTTP/2, no cookie and no credential of any kind, from
-# `.netrc` or elsewhere, no request but GET.
+# **Through a proxy where the run has one** (feature 3228): each host's
+# connection is a tunnel through the proxy `fetch/reach.hero` read, or goes
+# around it where its `no_proxy` list names the host, decided per host as
+# the host is dialled, a redirect's included.
+#
+# **What it does not do**, said so a reader does not look for it: no HTTP/2,
+# no cookie and no credential of any kind, from `.netrc` or elsewhere, but a
+# proxy's own, no request but GET.
 
 use cli/process
 use cli/strings
@@ -29,6 +34,8 @@ use fetch/http_body
 use fetch/http_head
 use fetch/https_place
 use fetch/loopback
+use fetch/proxy_value
+use fetch/reach
 use fetch/tls_conn
 
 # What one request was answered: its status, the status line, where a
@@ -39,12 +46,13 @@ record Answer
     location: str
     keep: bool
 
-# One run's connections, at most one per host, the authorities their peers
-# are checked against (none for the system's) and their bounds; and how
-# many connections it made and requests it wrote, which the tests read.
+# One run's connections, at most one per host, how each host is reached,
+# the authorities its peer is checked against and the proxy, and their
+# bounds; and how many connections it made and requests it wrote, which the
+# tests read.
 record Session
     conns: [tls_conn.Conn]
-    roots: [u8]
+    reach: reach.Reach
     bounds: tls_conn.Bounds
     dialled: i64
     requests: i64
@@ -60,10 +68,10 @@ constant HOSTS_MOST: i64
 
 # A session with no connection yet.
 #
-# - `roots`: the only authorities trusted (PEM), or none for the system's.
+# - `route`: how each host is reached (`fetch/reach.hero`).
 # - `bounds`: the bounds of each connection it makes.
-function begun(roots: [u8], bounds: tls_conn.Bounds) -> Session
-    return Session(conns: [], roots: roots, bounds: bounds, dialled: 0, requests: 0)
+function begun(route: reach.Reach, bounds: tls_conn.Bounds) -> Session
+    return Session(conns: [], reach: route, bounds: bounds, dialled: 0, requests: 0)
 
 # Every connection of `s` closed.
 #
@@ -195,7 +203,7 @@ function held_to(@s: Session, p: https_place.Place) -> i64?
 
     if s.conns.len() >= HOSTS_MOST
         dropped(@s, at: 0)
-    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.roots, bounds: s.bounds)?
+    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, via: reach.via(s.reach, host: p.host), bounds: s.bounds)?
     s.dialled @ s.dialled + 1
     grown: [tls_conn.Conn] @= s.conns
     grown @ grown.push(c)
@@ -284,7 +292,7 @@ test "got: a body framed by its length, one chunked with extensions and trailers
         )
     ]
     r = loopback.started(loopback.Script(conns: [acts])).must()
-    s @= begun(loopback.roots(), bounds: loopback.quick())
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     one = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/one"), into: SCRATCH + "/one", cap: 100))
     two = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/two"), into: SCRATCH + "/two", cap: 100))
     three = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/three"), into: SCRATCH + "/three", cap: 400))
@@ -314,7 +322,7 @@ test "got: a body cut short, a body past its cap either way it is framed, and a 
         [loopback.answer(status: "404 Not Found", head: "", body: loopback.bytes_of("gone"), then: loopback.KEEP)]
     ]
     r = loopback.started(loopback.Script(conns: conns)).must()
-    s @= begun(loopback.roots(), bounds: loopback.quick())
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     cut = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/cut"), into: SCRATCH + "/cut", cap: 100))
     long = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/long"), into: SCRATCH + "/long", cap: 5))
     chunked = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/chunked"), into: SCRATCH + "/chunked", cap: 5))
@@ -359,11 +367,11 @@ test "got: redirects are followed to another host by name, five at the most, and
         )
     )
     r = loopback.started(loopback.Script(conns: [hops, landed, endless])).must()
-    s @= begun(loopback.roots(), bounds: loopback.quick())
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     moved = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/r0"), into: SCRATCH + "/moved", cap: 100))
     dialled = s.dialled
     ended(@s)
-    s @ begun(loopback.roots(), bounds: loopback.quick())
+    s @ begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     six = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n"), into: SCRATCH + "/six", cap: 100))
     plain = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n5"), into: SCRATCH + "/plain", cap: 100))
     ended(@s)
@@ -387,11 +395,11 @@ test "got: a kept connection the host closed is dialled again once, and a new on
         [loopback.raw("", then: loopback.CLOSE)]
     ]
     r = loopback.started(loopback.Script(conns: conns)).must()
-    s @= begun(loopback.roots(), bounds: loopback.quick())
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     a = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/a"), into: SCRATCH + "/a", cap: 100))
     b = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/b"), into: SCRATCH + "/b", cap: 100))
     ended(@s)
-    s @ begun(loopback.roots(), bounds: loopback.quick())
+    s @ begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     c = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/c"), into: SCRATCH + "/c", cap: 100))
     ended(@s)
     served = loopback.ended(r)
@@ -414,7 +422,7 @@ test "got: a host that sends nothing for a window, or trickles under a byte a se
         then: loopback.SLOW
     )
     r = loopback.started(loopback.Script(conns: [[hushed], [slow]])).must()
-    s @= begun(loopback.roots(), bounds: loopback.quick())
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     silent = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/silent"), into: SCRATCH + "/silent", cap: 2000))
     trickle = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/trickle"), into: SCRATCH + "/trickle", cap: 2000))
     ended(@s)
@@ -446,7 +454,7 @@ test "got: a file of 4.5 MB arrives whole, and its connection serves the next"
     )
     after = loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("after\n"), then: loopback.KEEP)
     r = loopback.started(loopback.Script(conns: [[big, after]])).must()
-    s @= begun(loopback.roots(), bounds: loopback.quick())
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     whole = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/big"), into: SCRATCH + "/big", cap: 8388608))
     next = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/after"), into: SCRATCH + "/after", cap: 100))
     ended(@s)
@@ -461,11 +469,11 @@ test "got: a certificate no root given signs is refused, and so is a port nothin
     if !loopback.available()
         return
     r = loopback.started(loopback.Script(conns: [[]])).must()
-    s @= begun([], bounds: loopback.quick())
+    s @= begun(reach.direct(), bounds: loopback.quick())
     unsigned = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
     ended(@s)
     served = loopback.ended(r)
-    s @ begun(loopback.roots(), bounds: loopback.quick())
+    s @ begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
     closed = failed(got(@s, url: "https://127.0.0.1:1/x", into: SCRATCH + "/x", cap: 100))
     ended(@s)
 
@@ -477,3 +485,88 @@ test "got: a certificate no root given signs is refused, and so is a port nothin
     assert strings.starts_with(text: unsigned[1], prefix: head + "its certificate is signed by no authority this machine trusts; the system says: ") || strings.starts_with(text: unsigned[1], prefix: head + "this machine holds no store of certificate authorities")
     assert closed == ["unreachable", "no TLS connection to `127.0.0.1:1`: nothing listens there"]
     assert served.accepted == 0
+
+# What a proxy's side of a tunnel reads and answers before TLS: a `CONNECT`
+# to `host`, its `Host` and `User-Agent`, the credentials `auth` where it is
+# not "", the blank line, then `answer`.
+#
+# - `host`: the host the tunnel is asked to.
+# - `auth`: the Basic credentials, "" for none.
+# - `answer`: what the proxy answers.
+function tunnel(host: str, auth: str, answer: str) -> [u8]
+    lines: [str] @= ["CONNECT " + host + ":", "Host: " + host + ":", "User-Agent: heroes"]
+
+    if auth.len() > 0
+        lines @ lines.push("Proxy-Authorization: Basic " + auth + "\r")
+    out: [u8] @= []
+
+    for line in lines
+        for b in proxy_value.step(kind: 3, text: line)
+            out @ out.push(b)
+
+    for b in proxy_value.step(kind: 2, text: "\r\n")
+        out @ out.push(b)
+
+    for b in proxy_value.step(kind: 1, text: answer)
+        out @ out.push(b)
+
+    return out
+
+# A reach trusting the test authority alone, through the proxy `value`
+# names as `HTTPS_PROXY`, the hosts `around` lists reached around it.
+function proxied(value: str, around: str) -> reach.Reach
+    p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: value).must()
+    p.around @ around
+    p.around_named @ "NO_PROXY"
+    return reach.Reach(roots: loopback.roots(), roots_file: "", proxy: p)
+
+test "got: a file read through a proxy's tunnel, its credentials sent and its certificate checked against the host, and a host the proxy's list names reached around it"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    acts = [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("tunnelled\n"), then: loopback.KEEP)]
+    opened = "HTTP/1.1 200 Connection established\r\n\r\n"
+    r = loopback.started_after(
+        loopback.Script(conns: [acts]),
+        steps: tunnel(host: "localhost", auth: "dXNlcjpwYXNz", answer: opened)
+    ).must()
+    s @= begun(proxied(value: "http://user:pass@127.0.0.1:" + r.port.to_str(), around: ""), bounds: loopback.quick())
+    one = failed(got(@s, url: on(r, host: "localhost", path: "/one"), into: SCRATCH + "/one", cap: 100))
+    ended(@s)
+    served = loopback.ended(r)
+    assert one == ["ok", ""] && read_file(SCRATCH + "/one").must() == "tunnelled\n"
+    assert served.accepted == 1 && served.requests == ["0 GET /one HTTP/1.1"]
+    plain = loopback.started(loopback.Script(conns: [acts])).must()
+    s @ begun(proxied(value: "127.0.0.1:1", around: "example.org, localhost"), bounds: loopback.quick())
+    two = failed(got(@s, url: on(plain, host: "localhost", path: "/two"), into: SCRATCH + "/two", cap: 100))
+    ended(@s)
+    assert two == ["ok", ""] && loopback.ended(plain).requests == ["0 GET /two HTTP/1.1"]
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "got: a proxy nothing listens at is refused naming it and its variable, never gone around, and one that answers 407 says how to give it credentials"
+    if !loopback.available()
+        return
+    plain = loopback.started(loopback.Script(conns: [[]])).must()
+    s @= begun(proxied(value: "127.0.0.1:1", around: "example.org"), bounds: loopback.quick())
+    nothing = failed(got(@s, url: on(plain, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
+    ended(@s)
+    head = "no TLS connection to `127.0.0.1:" + plain.port.to_str() + "` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: "
+    assert nothing == ["unreachable", head + "nothing listens at the proxy"]
+    assert loopback.ended(plain).accepted == 0
+    asks = "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic\r\n\r\n"
+    r = loopback.started_after(
+        loopback.Script(conns: [[]]),
+        steps: tunnel(host: "127.0.0.1", auth: "", answer: asks)
+    ).must()
+    at = "127.0.0.1:" + r.port.to_str()
+    s @ begun(proxied(value: at, around: ""), bounds: loopback.quick())
+    refused = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
+    ended(@s)
+    _ = loopback.ended(r)
+    told = "no TLS connection to `" + at + "` through the proxy `" + at + "`, which `HTTPS_PROXY` names: the proxy opened no tunnel to it; the system says: "
+    assert refused[0] == "unreachable" && strings.starts_with(text: refused[1], prefix: told)
+    assert strings.holds(text: refused[1], needle: "HTTP/1.1 407 Proxy Authentication Required")
+    assert strings.ends_with(
+        text: refused[1],
+        suffix: "; it asks who you are: name the proxy with them, `http://<user>:<password>@" + at + "`, in `HTTPS_PROXY`"
+    )

@@ -49,6 +49,7 @@ use cli/files
 use cli/process
 use cli/strings
 use fetch/edited
+use fetch/reach
 use fetch/run_lock
 use fetch/stage_home
 use module/fingerprint
@@ -247,6 +248,10 @@ record Ledger
     # a tree placed, its key and its sum between a tab.
     text: str
 
+    # How an `https://` host is reached, once read (`transport.reach_of`).
+    reach: reach.Reach
+    reach_read: bool
+
 # One tree a run moved into place, the sum it was placed at, and where the
 # tree it replaced was set aside, "" where it replaced none.
 record Landed
@@ -268,7 +273,18 @@ function begun(program: str) -> Ledger?
         dropped(@s)
         return fail(code: "cannot_place", msg: "the run's ledger cannot be written: " + why(kept))
     none: [Landed] = []
-    return ok(Ledger(program: program, folder: s.folder, found: found, landed: none, lock: s.lock, text: text))
+    return ok(
+        Ledger(
+            program: program,
+            folder: s.folder,
+            found: found,
+            landed: none,
+            lock: s.lock,
+            text: text,
+            reach: reach.direct(),
+            reach_read: false
+        )
+    )
 
 # What the run `ledger` placed taken back, the last first; then the run
 # ended. "" where every step held; else what could not be taken back, said

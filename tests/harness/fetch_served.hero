@@ -16,6 +16,16 @@
 # outside the folder: a part `..`, a `%`, or a byte outside 33 to 126 is a
 # `404`.
 #
+# **As a proxy's tunnel** (feature 3228): a case whose `environment` names
+# `<proxy>` is served by a server that first reads the `CONNECT` a client
+# writes to an HTTP proxy, its request line, `Host` and `User-Agent`, and
+# answers it `200` before TLS begins on the same connection
+# (`hero_tls_listen_after`), so `<proxy>`, `http://127.0.0.1:<port>`, is
+# the proxy and `<https>` the origin it opens a tunnel to, one server
+# standing for both as `tests/golden/run/`'s tunnel case does. A client that
+# goes around the proxy writes a TLS handshake where the `CONNECT` is read,
+# and its connection is closed: such a case passes only through the tunnel.
+#
 # **Threads**: the acceptor makes its listener on its own thread, since a
 # handle is reached only on the thread holding it (spec § 11), sends the
 # port back, and hands each connection to `HANDLERS` threads through a
@@ -38,6 +48,10 @@ extern "hero_tls.h" layer
     record Listener tag hero_tls_listener
     function hero_tls_available() -> i64
     function hero_tls_listen(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent) -> Listener acquires hero_tls_close_listener
+    function hero_tls_listen_after(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent, @steps: [u8] counted_by steps_count lent, steps_count: u64) -> Listener acquires hero_tls_close_listener
+    constant HERO_TLS_STEP_SEND: i64
+    constant HERO_TLS_STEP_EXPECT: i64
+    constant HERO_TLS_STEP_EXPECT_LINE: i64
     function hero_tls_port(l: Listener) -> i64
     function hero_tls_accept(l: Listener, ms: i64) -> Stream acquires hero_stream_close
     function hero_tls_set_accept_deadline(l: Listener, ms: i64) -> i64
@@ -73,11 +87,12 @@ constant WAIT_MS: i64
 constant PIECE: i64
     1000
 
-# What the acceptor is given: the folder it serves, the mailbox its port
-# goes back through (-1 where it could not listen), and the one its stop
-# comes through.
+# What the acceptor is given: the folder it serves, whether it reads a
+# proxy's `CONNECT` first, the mailbox its port goes back through (-1 where
+# it could not listen), and the one its stop comes through.
 record Setup
     folder: str
+    tunnel: bool
     ports: (mailbox i64)
     stop: (mailbox i64)
 
@@ -86,10 +101,12 @@ record Crew
     folder: str
     conns: (mailbox Stream)
 
-# A server running: the origin its addresses start with, its stop, and
-# its acceptor's thread, whose answer is how many connections it took.
+# A server running: the origin its addresses start with, the proxy a client
+# names to reach it through its tunnel, its stop, and its acceptor's thread,
+# whose answer is how many connections it took.
 record Running
     origin: str
+    proxy: str
     stop: (mailbox i64)
     t: (thread i64)
 
@@ -106,10 +123,11 @@ function authority() -> str
 # A server of `folder` started, or a failure saying why it could not be.
 #
 # - `folder`: the folder served, `<https>/x` being its file `x`.
-function started(folder: str) -> Running?
+# - `tunnel`: whether each connection opens with a proxy's `CONNECT`.
+function started(folder: str, tunnel: bool) -> Running?
     ports: (mailbox i64) = mailbox()
     stop: (mailbox i64) = mailbox()
-    t = spawn(acceptor, Setup(folder: folder, ports: ports, stop: stop))?
+    t = spawn(acceptor, Setup(folder: folder, tunnel: tunnel, ports: ports, stop: stop))?
 
     match ports.receive(within_ms: WAIT_MS)
         .err e =>
@@ -120,7 +138,14 @@ function started(folder: str) -> Running?
             if port < 0
                 _ = t.wait()
                 return fail(code: "served", msg: "the loopback server of " + folder + " could not listen on 127.0.0.1")
-            return ok(Running(origin: "https://127.0.0.1:" + port.to_str(), stop: stop, t: t))
+            return ok(
+                Running(
+                    origin: "https://127.0.0.1:" + port.to_str(),
+                    proxy: "http://127.0.0.1:" + port.to_str(),
+                    stop: stop,
+                    t: t
+                )
+            )
 
 # The server stopped and waited for: its listener closed, its handlers
 # ended once the connections they hold end. Answers how many connections it
@@ -138,14 +163,20 @@ function stopped(r: Running) -> i64
 function acceptor(set: Setup) -> i64
     chain: [u8] @= bytes_of(CHAIN)
     key: [u8] @= bytes_of(KEY)
-    l = hero_tls_listen(
+    steps: [u8] @= []
+
+    if set.tunnel
+        steps @ tunnel_steps()
+    l = hero_tls_listen_after(
         address: "127.0.0.1".cstr(),
         port: 0,
         chain: @chain,
         chain_count: chain.len().to_u64().must(),
         key: @key,
         key_count: key.len().to_u64().must(),
-        protocols: "".cstr()
+        protocols: "".cstr(),
+        steps: @steps,
+        steps_count: steps.len().to_u64().must()
     )
 
     if l == nullptr
@@ -181,6 +212,36 @@ function acceptor(set: Setup) -> i64
         _ = h.wait()
 
     return taken
+
+# What a proxy's side of a tunnel reads and writes before TLS: the
+# `CONNECT` line to the server's own address, its `Host` and `User-Agent`,
+# the blank line, and the answer that opens the tunnel. Its port is the
+# system's choice, made after the steps are given, so a line is held to its
+# beginning.
+function tunnel_steps() -> [u8]
+    out: [u8] @= []
+
+    for line in ["CONNECT 127.0.0.1:", "Host: 127.0.0.1:", "User-Agent: heroes"]
+        out @ joined(a: out, b: step(kind: HERO_TLS_STEP_EXPECT_LINE, text: line))
+
+    out @ joined(a: out, b: step(kind: HERO_TLS_STEP_EXPECT, text: "\r\n"))
+    return joined(a: out, b: step(kind: HERO_TLS_STEP_SEND, text: "HTTP/1.1 200 Connection established\r\n\r\n"))
+
+# One step of the exchange before TLS, in `runtime/hero_tls.h`'s form: its
+# kind, the length of its bytes in four bytes, the highest first, and them.
+#
+# - `kind`: the step's kind.
+# - `text`: its bytes.
+function step(kind: i64, text: str) -> [u8]
+    n = text.len()
+    head: [u8] = [
+        kind.to_u8().must()
+        (n >> 24 & 255).to_u8().must()
+        (n >> 16 & 255).to_u8().must()
+        (n >> 8 & 255).to_u8().must()
+        (n & 255).to_u8().must()
+    ]
+    return joined(a: head, b: bytes_of(text))
 
 # Whether the acceptor goes on: its stop neither closed nor sent to.
 #

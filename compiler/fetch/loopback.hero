@@ -3,7 +3,10 @@
 # request it reads, so a test asks the client over a real TLS connection for
 # what no index on the network can be made to do on demand: a body framed
 # both ways, a gzip body, a body cut short, a redirect chain, a connection
-# closed while the client keeps it, a host that stops sending or trickles.
+# closed while the client keeps it, a host that stops sending or trickles,
+# and a proxy's tunnel, each connection's `CONNECT` read and answered before
+# TLS begins on it (`started_after`), the one server standing for the proxy
+# and the host behind it.
 # Every test here runs on the machine alone: the server listens on the
 # loopback, and the client trusts only `ROOT`, given as `SSL_CERT_FILE`'s
 # roots would be.
@@ -24,7 +27,7 @@ use fetch/tls_conn
 extern "hero_tls.h" layer
     record Listener tag hero_tls_listener
     function hero_tls_available() -> i64
-    function hero_tls_listen(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent) -> Listener acquires hero_tls_close_listener
+    function hero_tls_listen_after(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent, @steps: [u8] counted_by steps_count lent, steps_count: u64) -> Listener acquires hero_tls_close_listener
     function hero_tls_port(l: Listener) -> i64
     function hero_tls_accept(l: Listener, ms: i64) -> byte_stream.Stream acquires hero_stream_close
     function hero_tls_set_accept_deadline(l: Listener, ms: i64) -> i64
@@ -83,10 +86,12 @@ record Act
 record Script
     conns: [[Act]]
 
-# What the server was given: its script, and the mailbox its port goes back
-# through, -1 where it could not listen.
+# What the server was given: its script, the exchange each connection runs
+# before TLS (`runtime/hero_tls.h`'s form, none for none), and the mailbox
+# its port goes back through, -1 where it could not listen.
 record Setup
     script: Script
+    steps: [u8]
     ports: (mailbox i64)
 
 # What the server read: each request's first line, after its connection's
@@ -110,8 +115,15 @@ function available() -> bool
 #
 # - `script`: what it answers.
 function started(script: Script) -> Running?
+    return started_after(script, steps: [])
+
+# `started`, each connection running `steps` before TLS.
+#
+# - `script`: what it answers.
+# - `steps`: the exchange, as `proxy_value.step` writes each.
+function started_after(script: Script, steps: [u8]) -> Running?
     ports: (mailbox i64) = mailbox()
-    t = spawn(server, Setup(script: script, ports: ports))?
+    t = spawn(server, Setup(script: script, steps: steps, ports: ports))?
 
     match ports.receive(within_ms: WAIT_MS)
         .err e =>
@@ -163,14 +175,17 @@ function raw(text: str, then: i64) -> Act
 function server(set: Setup) -> Served
     chain: [u8] @= bytes_of(CHAIN)
     key: [u8] @= bytes_of(KEY)
-    l = hero_tls_listen(
+    steps: [u8] @= set.steps
+    l = hero_tls_listen_after(
         address: "127.0.0.1".cstr(),
         port: 0,
         chain: @chain,
         chain_count: chain.len().to_u64().must(),
         key: @key,
         key_count: key.len().to_u64().must(),
-        protocols: "".cstr()
+        protocols: "".cstr(),
+        steps: @steps,
+        steps_count: steps.len().to_u64().must()
     )
 
     if l == nullptr
