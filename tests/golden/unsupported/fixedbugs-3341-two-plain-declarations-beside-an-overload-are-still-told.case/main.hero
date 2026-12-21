@@ -1,0 +1,15 @@
+# fixedbugs, defect 3341, lane dt-musl, 2026-12-21: the line the repair
+# draws, held from the other side.
+#
+# Since defect 3341 a list that overloads a name with clang's
+# `overloadable` attribute is no side of the check of two ways, its symbol
+# being its own. Two other modules' headers that declare the same name
+# plainly, in two types, still meet at one symbol, and are told.
+use longs
+use reals
+
+extern "fixedbugs-3341-over.h"
+    function fixedbugs_3341_over() -> i32
+
+function main()
+    print(fixedbugs_3341_over() + longs.long() + reals.real())

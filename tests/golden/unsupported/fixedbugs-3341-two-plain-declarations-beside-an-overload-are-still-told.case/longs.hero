@@ -1,0 +1,6 @@
+extern "fixedbugs-3341-long.h"  #~ ffi_declared_two_ways
+    function fixedbugs_3341_long() -> i32
+
+# This module's unit reads the plain declaration taking a `long`.
+function long() -> i32
+    return fixedbugs_3341_long()

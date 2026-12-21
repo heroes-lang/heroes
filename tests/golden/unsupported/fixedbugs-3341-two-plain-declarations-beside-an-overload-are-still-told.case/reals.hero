@@ -1,0 +1,6 @@
+extern "fixedbugs-3341-real.h"
+    function fixedbugs_3341_real() -> i32
+
+# This module's unit reads the plain declaration taking a `double`.
+function real() -> i32
+    return fixedbugs_3341_real()

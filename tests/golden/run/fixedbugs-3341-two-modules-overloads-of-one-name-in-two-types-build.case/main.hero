@@ -1,0 +1,24 @@
+# fixedbugs, defect 3341, lane dt-musl, 2026-12-21.
+#
+# SYMPTOM: two modules whose headers each define an overload of one C name,
+# marked `overloadable`, one taking an `int32_t` and one a `double`, were
+# refused, *`fixedbugs_3341_twin` is declared `int (double)` in ... and `int
+# (int)` in ...: two modules' headers declare one C name two ways, which C
+# takes as one function*, where clang gives each its own mangled symbol.
+#
+# CAUSE: the check of two ways compared each list's type of the name, and
+# its questions cannot tell an overloaded name from a plain one.
+#
+# FIX: each list holding a name declared two ways is asked whether it
+# overloads it, by two more unmarked declarations clang refuses as an
+# overloaded name's; such a list's declaration is no side. Here the program
+# builds and calls both overloads on every platform, and defect 3340's
+# reading tells the two definitions apart, two symbols.
+use side
+
+extern "fixedbugs-3341-whole.h"
+    function fixedbugs_3341_whole() -> i32
+
+function main()
+    print(fixedbugs_3341_whole())
+    print(side.half())

@@ -1,0 +1,7 @@
+error[ffi_declared_two_ways]: `fixedbugs_3341_pair` is declared `long (long)` in `fixedbugs-3341-long.h` line 6 and `double (double)` in `fixedbugs-3341-real.h` line 6: two modules' headers declare one C name two ways, which C takes as one function (C11 6.2.2)
+  at tests/golden/unsupported/fixedbugs-3341-two-plain-declarations-beside-an-overload-are-still-told.case/longs.hero:1:8
+    |
+  1 | extern "fixedbugs-3341-long.h"  #~ ffi_declared_two_ways
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: the other module's group is at tests/golden/unsupported/fixedbugs-3341-two-plain-declarations-beside-an-overload-are-still-told.case/reals.hero:1
+  note: each module's unit reads its own headers, so both compile, and neither module's C calls `fixedbugs_3341_pair` through a group, so each reaches it only where its headers' own code names it, a body it calls or a macro it uses; C leaves one function declared with two types undefined, called or not (C11 6.2.7): only one of them can declare it as it is defined: a program binds the two groups together only where their headers agree

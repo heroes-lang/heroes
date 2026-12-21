@@ -38,6 +38,14 @@ constant LINKAGE: str
 constant EXTERNAL: str
     "static declaration of '"
 
+# The overload question's file name, and clang's refusal of a second
+# unmarked declaration of an overloaded name (defect 3341).
+constant OVERLOAD: str
+    "hero-c1-over "
+
+constant UNMARKED: str
+    "at most one overload for a given name may lack the 'overloadable' attribute"
+
 # The same refusal where clang reads C with Microsoft's extensions, the
 # Windows target's default: there a `static` redeclaration of an external
 # name is allowed, and said only under `-Wmicrosoft-redeclare-static`, which
@@ -151,6 +159,64 @@ function unit(headers: [str], names: [str]) -> str
         index @ index + 1
 
     return lines.join("\n") + "\n"
+
+# Which of `names` these headers declare with clang's `overloadable`
+# attribute (defect 3341), asked of the names two lists declare two ways
+# alone and kept as `answers` keeps its answers: two more unmarked
+# declarations of each, of types no header writes, are refused *at most one
+# overload for a given name may lack the 'overloadable' attribute* exactly
+# where the name is overloaded, and *conflicting types* or *redefinition
+# ... as different kind of symbol* where it is a plain function or an
+# object (this Mac's clang 21, 2026-12-21). The refusal is the evidence; a
+# name clang does not answer so stays a plain one, and is compared.
+function overloaded(t: toolchain.Toolchain, probe: compiling.Probe, names: [str]) -> {str: bool}
+    out: {str: bool} = {}
+
+    if names.len() == 0
+        return out
+    text = overload_unit(headers: probe.headers, names: names)
+    key = digest.digest(
+        t.fingerprint + "|overloaded|" + t.compiler_key + "|" + text + "|words:" + libraries.key_text(probe.words) + "|reads:" + probe.read.must() + "|" + t.runtime_key
+    )
+    dir = t.build + "/twoways-" + key
+    said_path = dir + "/overloaded.txt"
+    known = kept.read(said_path)
+
+    if !known.is_err()
+        return overloads_in(known.must())
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
+    said = asked_of(dir: dir, text: text, words: probe.words)
+
+    if said.is_err()
+        return out
+
+    # Kept only where the files the key names stood still (defect 3129).
+    _ = stood.kept_if_held(path: said_path, text: said.must(), by: by).is_err()
+    return overloads_in(said.must())
+
+# The overload question's unit: the headers, then each name's two unmarked
+# declarations under the question's own line.
+function overload_unit(headers: [str], names: [str]) -> str
+    lines: [str] @= guarded_names.reserved_around(c_text.includes(headers))
+    lines @ lines.push("struct hero_c1 { char hero_c; };")
+
+    for name in names
+        lines @ lines.push(c_text.line_directive(at: 1, file: OVERLOAD + name))
+        lines @ lines.push(
+            "void " + name + "(struct hero_c1 *, struct hero_c1 *); void " + name + "(struct hero_c1 *, struct hero_c1 **);"
+        )
+
+    return lines.join("\n") + "\n"
+
+# The names whose overload question clang refused as an overloaded name's.
+function overloads_in(said: str) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for row in rows_of(said)
+        if bytes.bytes_at(text: row, at: 0, needle: OVERLOAD) && !found(text: row, needle: UNMARKED).is_err()
+            out[asked_name(row: row, prefix: OVERLOAD)] @ true
+
+    return out
 
 # clang's words about the unit, or absent where it could not be asked.
 function asked_of(dir: str, text: str, words: [str]) -> str?
@@ -318,3 +384,13 @@ test "a static redeclaration allowed by Microsoft's extensions reads external, i
     got = read(said)
     assert got["twice"].must() == Answer(type: "long long (*)(long long)", external: true, path: ".\\a.h", row: 1)
     assert got["counter"].must() == Answer(type: "int *", external: true, path: "C:\\w\\qv.c", row: 2)
+
+# The words this Mac's clang 21 wrote for the overload question of an
+# overloadable function, a plain one, an object, and the C library's
+# declaration with a `static` overload after it (2026-12-21).
+test "a name clang refuses a second unmarked overload of is overloaded, a plain function's and an object's refusals none (defect 3341)"
+    said = "hero-c1-over twin:1:89: error: at most one overload for a given name may lack the 'overloadable' attribute\nhero-c1-over twin:1:6: note: previous unmarked overload of function is here\nhero-c1-over plainf:1:6: error: conflicting types for 'plainf'\nq2.c:3:9: note: previous declaration is here\nhero-c1-over counter:1:6: error: redefinition of 'counter' as different kind of symbol\nhero-c1-over rd:1:6: error: at most one overload for a given name may lack the 'overloadable' attribute\r\n"
+    got = overloads_in(said)
+    assert sort(keys(got)) == ["rd", "twin"]
+    unit_text = overload_unit(headers: ["a.h"], names: ["twin"])
+    assert !found(text: unit_text, needle: "void twin(struct hero_c1 *, struct hero_c1 *); void twin(struct hero_c1 *, struct hero_c1 **);").is_err()
