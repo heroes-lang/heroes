@@ -1,0 +1,75 @@
+# What a built program needs where it runs, read from the binary
+
+Feature 1080's measurements, and the commands that take them again. A binary `heroes build` writes
+needs, on the machine that runs it, the libraries its link names and a system at least as new as its
+floor: the oldest macOS its load commands claim, the newest glibc symbol version it asks for. Both are
+read from the binary itself, never from the machine that built it. `heroes build` compiles at `-O2`
+since feature 1080 (panel 270's R6, ratified by the author's reading of 2026-12-10), `-O0` where an
+author debugs; the readings below are the same at both levels.
+
+## The commands
+
+| platform | the libraries | the floor |
+|---|---|---|
+| macOS | `otool -L <binary>` | `otool -l <binary> \| grep -A4 LC_BUILD_VERSION`, its `minos` line |
+| Linux | `ldd <binary>`, or `readelf -d <binary> \| grep NEEDED` where `ldd` must not run it | `objdump -T <binary> \| grep -o 'GLIBC_[0-9.]*' \| sort -V \| tail -1` |
+| Windows | `llvm-objdump -p <binary>.exe`, its `DLL Name` lines | none of its own: a DLL the machine lacks is told by the loader (unrun) |
+
+## macOS, measured 2026-12-21
+
+On this Mac, macOS 27.2.1 on arm64, Apple clang 21.0.0, SDK 27.2, with the tree's compiler at
+`61f0944e0` (`sources 7054be7c6f54261f`):
+
+- **A program that binds nothing** (`print("hello")`) built at `-O2` and at `-O0`, and the compiler
+  itself, each name `/usr/lib/libSystem.B.dylib` and nothing else. So a Heroes binary carries no
+  sidecar, as feature 1080's first reading found on 2026-09-10.
+- **Its floor is the build machine's** where `MACOSX_DEPLOYMENT_TARGET` is unset: `minos 27.2`,
+  the SDK's version, for all three. With the variable at `13.0` the same program says `minos 13.0`.
+  clang reads the variable, and `swiftc` is handed the same number (`compiler/cli/macos_floor.hero`,
+  `compiler/cli/swift_floor.hero`; defect 3220).
+- **A program that binds a library names it**: `examples/sqlite` built with the variable at `14.0`
+  names `/usr/lib/libsqlite3.dylib`, the system's, and says `minos 14.0`; `examples/raylib` names
+  `/opt/homebrew/opt/raylib/lib/libraylib.620.dylib`, and its link prints, through `heroes build`,
+  at exit 0: `ld: warning: building for macOS-14.0, but linking with dylib
+  '/opt/homebrew/opt/raylib/lib/libraylib.620.dylib' which was built for newer version 27.0`.
+  Homebrew's libraries on this Mac say `minos 27.0` (`otool -l` of `libSDL2-2.0.0.dylib` too), so
+  such a binary needs macOS 27.0 whatever its own `minos` says.
+- **No static binary**: macOS ships no static libc (design.md §3.1).
+
+**Still open, panel 270's R6 second bullet**: *a floor stated, one number, that does not move with the
+build machine*. Where the variable is unset the floor is still the SDK's. The reading above is why the
+number is not set here: a stated floor below the build machine's makes every link against a library
+built for that machine warn, and the binary's `minos` then claims a macOS its libraries do not run
+on. Which floor a build states where it links such a library is a question put to the coordinator on
+2026-12-21, unrun as a resolution.
+
+## Linux arm64, measured 2026-12-21
+
+In the `heroes-linux-arm64` image (Debian 13, glibc 2.41, Debian clang 22.1.8), the compiler built
+there from the seed with the one clang line (`sources 6a6f271f7d98b0d9`):
+
+- **A program that binds nothing** built at `-O2` and at `-O0`, and the compiler itself, each need
+  `libgcc_s.so.1`, `libc.so.6` and the loader `ld-linux-aarch64.so.1` (`ldd`), and nothing else.
+- **Their floor is glibc 2.34**: the newest version `objdump -T` names, asked by `__libc_start_main`,
+  `dlopen`, `dladdr`, `pthread_create` and the other calls glibc 2.34 moved into `libc.so.6`; `stat`,
+  `lstat` and `fstat` ask 2.33, `pthread_getattr_np` and `pthread_sigmask` 2.32.
+- **On an older glibc the loader refuses it** and nothing of the program runs: in `debian:bullseye`
+  (glibc 2.31) the `-O2` binary exits 1 with three lines, one a version,
+  ``./hello-o2: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by
+  ./hello-o2)``, then `GLIBC_2.32` and `GLIBC_2.34`. In `ubuntu:22.04` (glibc 2.35) it prints `hello`
+  at exit 0.
+- **Built from the seed, the floor is the building machine's glibc** (panel 270's R4): a channel builds
+  `heroes` and the programs it builds on the machine that runs them, so this floor binds only a binary
+  carried to another machine.
+- **No static binary as a channel's need** (panel 270's R4): a static binary cannot `dlopen` OpenSSL,
+  which the platform layer opens at run time, and the runtime against musl is task 3158's.
+
+**Unrun**: Linux x86-64 (the CI's leg reads the same commands), and whether a program whose groups
+reach the platform layer names more than these three libraries at link (the layer opens its
+libraries with `dlopen`, so `ldd` would not show them; a question, not a premise).
+
+## Windows, unrun
+
+Not measured on 2026-12-21: the box was not started for it. The first reading there runs
+`llvm-objdump -p` on a program built at `-O2` and on `heroes.exe`, and writes their `DLL Name` lines
+here.

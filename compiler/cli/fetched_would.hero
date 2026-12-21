@@ -1,0 +1,109 @@
+# What a fetched build of a package refuses and its author's build through a
+# `path` entry does not, noted beside that entry's *unverified* note, so the
+# author meets it before a consumer does (panel 244's R4, ratified
+# 2026-11-11; feature 2460).
+#
+# **Which refusals, measured on 2026-12-21** (lane dt-cli): the 29 golden
+# cases holding a fetched package, each built as placed and again with every
+# placed package turned into a `path` entry of the same files. A constant C
+# leaves undefined (feature 2358) and a package's file standing in for a
+# header of the C library's (defect 2357) are refused both ways, with the
+# same code; a `path` in a package's own catalogue is noted since defect
+# 2446 (`module/path_entries.hero`). Two built at exit 0 through the entry
+# and are refused fetched: a header of the package reading a file outside its
+# root (`package_reads_outside`, panel 235's R9, its C2), and one naming a
+# header the package does not ship, found in the author's tree
+# (`ffi_missing_header`, its C1). Those are what this module asks: each
+# `path` entry's header list is judged as a fetched build judges it, under
+# the package's own search (`compiling.of_package`), and a refusal there is
+# a note here, naming its code; the build goes on and its exit is unchanged.
+#
+# **Asked where clang is**: `build`, `run` and `test` (`cli/agreed.hero`).
+# `check` asks clang nothing (panel 237's R4), so its answer, the JSON one
+# included, holds the *unverified* note alone.
+
+use ast
+use cli/compiling
+use cli/package_units
+use cli/probing
+use cli/reads_refused
+use cli/toolchain
+use diag
+use emit/unit_plan
+use source
+use token
+
+# One note per `path` entry's header list a fetched build would refuse, in
+# the order the lists come; none where every list reads as a fetched build
+# lets it.
+function notes(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], planned: probing.Planned, pkgconfig_words: {str: [str]}, by_header: {str: [str]}) -> [str]
+    out: [str] @= []
+    memo: {str: str} @= {}
+
+    for one in planned.probings
+        if one.own.fetched || one.own.folder.len() == 0 || one.headers.len() == 0
+            continue
+        plan = plan_of(planned.plans, modules: one.modules)
+
+        if plan.is_err()
+            continue
+        base = probing.plan_base(under, plan: plan.must(), pkgconfig_words: pkgconfig_words, by_header: by_header)
+        words = package_units.unit_under_as(base, s, decls, plan: plan.must(), fetched: true)
+        verdict = package_units.read_within(
+            build: t.build,
+            under: words,
+            root: one.own.folder,
+            headers: one.headers,
+            memo: @memo
+        )
+
+        if verdict.is_err()
+            told = reads_refused.refusal(
+                s,
+                decls,
+                modules: one.modules,
+                root: one.own.folder,
+                reached: one.reached,
+                failed: verdict
+            )
+            said = noted(alias: one.own.alias, folder: one.own.folder, refused: told)
+
+            if !holds(out, one: said)
+                out @ out.push(said)
+
+    return out
+
+# The note of the package `alias`, read from `folder`, whose fetched build
+# refuses `refused`: its code and its words, as that build says them. The
+# code is never written `error[...]`, the opening of a diagnostic's line,
+# since the build this note is said in goes on and a reader of its stderr
+# would count a refusal that is not there.
+function noted(alias: str, folder: str, refused: diag.Diagnostic) -> str
+    return "the package `" + alias + "`, read from the folder `" + folder + "/`, builds here and is refused where it is fetched by its `version` or `git`, as `" + refused.code + "`: " + refused.message
+
+# The first plan of one of `modules`, whose unit the list's words are.
+function plan_of(plans: [unit_plan.Plan], modules: [str]) -> unit_plan.Plan?
+    for plan in plans
+        for module in modules
+            if plan.module == module
+                return ok(plan)
+
+    return fail(code: "none", msg: "no plan holds these modules")
+
+function holds(list: [str], one: str) -> bool
+    for said in list
+        if said == one
+            return true
+
+    return false
+
+## Tests
+
+test "a fetched build's refusal is noted with its code and its words, the build's own folder named"
+    d = diag.new_diagnostic(
+        code: "package_reads_outside",
+        message: "a unit of the package at `vendor/pk` reads `vendor/pk/../o.h`, outside its root",
+        span: token.Span(start: 0, end: 0)
+    )
+    said = noted(alias: "pk", folder: "vendor/pk", refused: d)
+    assert said == "the package `pk`, read from the folder `vendor/pk/`, builds here and is refused where it is fetched by its `version` or `git`, as `package_reads_outside`: a unit of the package at `vendor/pk` reads `vendor/pk/../o.h`, outside its root"

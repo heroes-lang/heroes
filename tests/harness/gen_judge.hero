@@ -220,7 +220,11 @@ function judged(compiler: str, source: str, work: str) -> Verdict?
 
         if proof != ""
             return ok(.header(said: proof))
-    built = shell.run_bounded(scratch: work, program: compiler, words: [compiler, "build", source, "-o", binary], seconds: COMPILE_SECONDS, bytes: 0, stdin_path: "")?
+
+    # At `-O0`, spelled since `build`'s default is `-O2` (panel 270's R6,
+    # feature 1080): this binary is the one read as `-O0` below and the one
+    # `leaks --atExit` reads.
+    built = shell.run_bounded(scratch: work, program: compiler, words: [compiler, "build", source, "-O0", "-o", binary], seconds: COMPILE_SECONDS, bytes: 0, stdin_path: "")?
     fell = fallen(built, stage: "build")
 
     if !fell.is_err()
@@ -338,7 +342,7 @@ function formatted(compiler: str, source: str, work: str, plain: shell.Run, decl
     if twice.code != 0 || twice.out != once.out
         return ok(.misformatted(said: "fmt's output is not a fixed point: a second fmt moved it"))
     binary = work + "/" + base_name(strings.without_suffix(text: copy, suffix: ".hero")) + shell.exe_suffix()
-    built = shell.run_bounded(scratch: work, program: compiler, words: [compiler, "build", copy, "-o", binary], seconds: COMPILE_SECONDS, bytes: 0, stdin_path: "")?
+    built = shell.run_bounded(scratch: work, program: compiler, words: [compiler, "build", copy, "-O0", "-o", binary], seconds: COMPILE_SECONDS, bytes: 0, stdin_path: "")?
 
     if built.code != 0
         return ok(.misformatted(said: "fmt's output does not build: " + first_line(built.err)))

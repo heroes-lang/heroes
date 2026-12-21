@@ -1,0 +1,14 @@
+# Feature 2460, lane dt-cli, 2026-12-21: a surface fixture rather than a
+# `run` case, since what it pins is said on the build's stderr.
+#
+# A package developed through a `path` entry, its header reading a file of
+# the program's by a climb out of the package's folder: defect 2351's
+# climbing case, read from the author's folder instead of a placed tree. The
+# author's build reads the file and runs; a fetched build of the same files
+# refuses it, `package_reads_outside` (panel 235's R9, its C2). So the
+# author's build notes that refusal, with its code, beside the *unverified*
+# note, and changes no exit (panel 244's R4).
+use <pk>/pk
+
+function main()
+    print(pk.v())

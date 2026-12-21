@@ -178,6 +178,60 @@ M-generated-programs' gate: `leaks` attaches to the program it starts, and with 
 (`tests/harness/gen_cjudge.hero`, `leak_free`). GitHub's macOS images run that command in their
 `configure-machine.sh` (read that day); the CI's Darwin leg is unrun until the push.
 
+## musl, Alpine Linux's C library: the runtime's leg
+
+**The runtime builds and runs against musl since 2026-12-21** (task 3158,
+lane dt-musl), and `ci.yml`'s `alpine` job holds it on both Linux
+architectures: the seed, the judge and the `runtime` suite in
+`alpine:3.25.0`, pinned by its digest. Until that day `runtime.c` did not
+compile there: eight errors, every one a name of glibc's `<dlfcn.h>` that musl
+does not declare (`dladdr1` and its `RTLD_DL_*`, `dlvsym`).
+
+**A repair under `runtime/` that reaches what glibc alone declares gives musl
+an arm**, chosen by `__GLIBC__` (the macro glibc's `<features.h>` defines, and
+under which its headers declare their extensions) or by a probe of the value,
+never by a premise about the world (`.claude/rules/module-shape.md`). Those of
+the first day, each measured in Alpine 3.25 arm64 (musl 1.2.6, Alpine clang
+23.1.6): `dlsym` read from the dynamic linker's list where there is no
+`dlvsym` (`parts/siglookup.c`); a caller's image named by `dladdr` where there
+is no `dladdr1`, a symbol's size read from its image's table, and its entry
+found by `DT_HASH` where an image has no `DT_GNU_HASH`; the context
+functions and `__longjmp_chk`, which musl does not define, looked for and
+stopped, saying so, only where a program calls one (`parts/sigjump.c`);
+`ioctl`'s request converted to the type the C library declares, `int` in musl
+(`parts/replace.c`, `platform/hero_serial.c`); and a sanitizer's answer armed
+by the executable's first constructor, since musl never runs a
+`.preinit_array`. A container of it is the Linux machine's
+(`docs/platforms/linux/LINUX-MACHINE.md` § How to run something), the image
+`alpine:3.25.0` in place of `heroes-linux`, after the `apk add` of the leg's
+line.
+
+**The net does not run there: the leg runs the `runtime` suite alone**, and
+the rest waits on what was measured beside it, each a question for the work
+that adds the net to the leg. Measured in Alpine arm64 on the tree of the
+lane's commit, the judge `sources 34b6fd98584aece9`, unless a line says
+otherwise:
+
+- musl defines no `getcontext`, `setcontext`, `swapcontext` or `makecontext`,
+  so a case calling one stops at its first call, *panic: the C library's own
+  getcontext was not found, and the program called it* (`fixedbugs-2916-*`,
+  five of five, at `-O0`); 358 files of `tests/golden/run/` name one of the
+  four (`git grep -l`), 168 of its 1,380 top-level `.hero` cases among them;
+- Alpine's clang defines `_FORTIFY_SOURCE=2` at `-O2` and reads
+  `/usr/include/fortify` (`fortify-headers` 3.0.2, which its `clang23` package
+  requires), whose `static` overloadable definitions of `memcpy`, `read` and
+  the rest the compiler's `ffi_defined_twice` reads as the program's: on the
+  lane's first build (`sources 733c33130cca4dd4`) the 25 cases of
+  `fixedbugs-2522-*` were refused at `-O2`, 665 lines of errors, and with that
+  folder set aside in the container they read 25 passed, 0 failed, at `-O0`,
+  `-O2` and `--sanitize`;
+- on x86-64, `alpine:3.25.0` under Rosetta on this Mac: the leg's script
+  exited 0 in 3,725 s (arm64 natively, 814 s), the `runtime` suite 22 passed,
+  0 failed; `fixedbugs-every-name-*` held at `-O0` and `-O2` and its
+  `--sanitize` program was cut by the harness's limit, exit 124 and no stderr,
+  whether by Rosetta or by musl's x86-64 a question; `fixedbugs-2522-*` was
+  not run there.
+
 ## Measuring in a copy
 
 A copy of the tree without `.git` cannot run the net's `records` suite, because

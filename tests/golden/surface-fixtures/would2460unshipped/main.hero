@@ -1,0 +1,14 @@
+# Feature 2460, lane dt-cli, 2026-12-21: a surface fixture rather than a
+# `run` case, since what it pins is said on the build's stderr.
+#
+# A package developed through a `path` entry, its header naming one the
+# package does not ship, which the program has beside this file: defect
+# 2351's case of a header not shipped, read from the author's folder. The
+# author's build finds it, its units keeping the program's route (panel
+# 235's R6); a fetched build searches the package's own root and not the
+# program's folder (its C1), and refuses it, `ffi_missing_header`. So the
+# author's build notes that refusal, with its code, and changes no exit.
+use <pk>/pk
+
+function main()
+    print(pk.v())

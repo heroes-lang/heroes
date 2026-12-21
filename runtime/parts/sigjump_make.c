@@ -64,6 +64,7 @@
 __attribute__((used, visibility("hidden"))) void hero_sig_made_context(const void *context);
 __attribute__((used, visibility("hidden"))) void hero_sig_made_context(const void *context) {
     hero_jmp_find();
+    hero_jmp_lacks((const void *)atomic_load_explicit(&hero_ctx_real_make, memory_order_relaxed), "makecontext");
     const ucontext_t *uc = (const ucontext_t *)context;
     HeroSignalStack *own = hero_sig_own();
     if (own != NULL && uc != NULL) {

@@ -101,6 +101,15 @@
 #include <linux/fs.h>
 #include <sys/ioctl.h>
 #include <sys/xattr.h>
+/* The type of `ioctl`'s request, read from the C library's own declaration
+ * (task 3158): glibc declares `unsigned long`, musl `int`, as POSIX writes it
+ * (Alpine 3.25's `<sys/ioctl.h>`, musl 1.2.6, read 2026-12-21). Every request
+ * below is converted to it in the open: `FS_IOC_GETFLAGS` does not fit an
+ * `int`, and the runtime's `-Werror -Wsign-conversion` refused the conversion
+ * a call made silently there. The kernel reads the request's low 32 bits,
+ * which the conversion keeps. Where the declaration is glibc's the cast is to
+ * the macro's own type and changes nothing. */
+typedef __typeof__(_Generic(ioctl, int (*)(int, int, ...): (int)0, default: (unsigned long)0)) HeroIoctlRequest;
 #endif
 #endif
 
@@ -1039,7 +1048,7 @@ static int64_t hero_stage_flags(int fd, const char *like) {
         return HERO_STAGE_FLAGS;
     }
     int old = 0;
-    int asked = ioctl(from, FS_IOC_GETFLAGS, &old);
+    int asked = ioctl(from, (HeroIoctlRequest)FS_IOC_GETFLAGS, &old);
     int why = errno;
     close(from);
     if (asked != 0) {
@@ -1050,13 +1059,13 @@ static int64_t hero_stage_flags(int fd, const char *like) {
     int wanted = old & HERO_CARRIED_FLAGS;
     if (wanted == 0) return HERO_STAGE_DONE;
     int now = 0;
-    if (ioctl(fd, FS_IOC_GETFLAGS, &now) != 0) {
+    if (ioctl(fd, (HeroIoctlRequest)FS_IOC_GETFLAGS, &now) != 0) {
         hero_fs_why_code = (int64_t)errno;
         return HERO_STAGE_FLAGS;
     }
     if ((now & HERO_CARRIED_FLAGS) == wanted) return HERO_STAGE_DONE;
     int given = (now & ~HERO_CARRIED_FLAGS) | wanted;
-    if (ioctl(fd, FS_IOC_SETFLAGS, &given) == 0) return HERO_STAGE_DONE;
+    if (ioctl(fd, (HeroIoctlRequest)FS_IOC_SETFLAGS, &given) == 0) return HERO_STAGE_DONE;
     hero_fs_why_code = (int64_t)errno;
     return HERO_STAGE_FLAGS;
 }
@@ -1697,7 +1706,7 @@ int64_t hero_fs_flagged(const char *path) {
         return -1;
     }
     int flags = 0;
-    int asked = ioctl(fd, FS_IOC_GETFLAGS, &flags);
+    int asked = ioctl(fd, (HeroIoctlRequest)FS_IOC_GETFLAGS, &flags);
     if (asked != 0) hero_fs_why_code = (int64_t)errno;
     close(fd);
     return asked != 0 ? -1 : (flags & FS_NODUMP_FL) != 0 ? 1 : 0;
@@ -1727,12 +1736,12 @@ int64_t hero_fs_set_flag(const char *path) {
     }
     int flags = 0;
     int64_t answer = HERO_OS_OK;
-    if (ioctl(fd, FS_IOC_GETFLAGS, &flags) != 0) {
+    if (ioctl(fd, (HeroIoctlRequest)FS_IOC_GETFLAGS, &flags) != 0) {
         answer = errno == ENOTTY || errno == EOPNOTSUPP || errno == EINVAL ? HERO_OS_UNSUPPORTED : HERO_OS_FAILED;
         hero_fs_why_code = (int64_t)errno;
     } else {
         flags |= FS_NODUMP_FL;
-        if (ioctl(fd, FS_IOC_SETFLAGS, &flags) != 0) {
+        if (ioctl(fd, (HeroIoctlRequest)FS_IOC_SETFLAGS, &flags) != 0) {
             answer = errno == ENOTTY || errno == EOPNOTSUPP || errno == EINVAL ? HERO_OS_UNSUPPORTED : HERO_OS_FAILED;
             hero_fs_why_code = (int64_t)errno;
         }

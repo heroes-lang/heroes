@@ -607,13 +607,28 @@ Linux among them, it types that library's functions by hand, and no header check
 So the language still ships its runtime and nothing a program could carry instead.
 
 **The compiler is written with no library.** It takes nothing of Rebel (M-rebel-library's decision 6)
-and holds no catalogue of its own; the one exception that decision foresees is the package manager,
-written with Rebel on its own row, M-rebel-packages-manager. A package it takes would meet panel
-242's ruler: taken only
+and holds no catalogue of its own, **with no exception**: the one that decision foresaw, the package
+manager written with Rebel on its own row, M-rebel-packages-manager, was withdrawn by the author's
+decision of 2026-12-08, meant as *bringing Rebel into the compiler would spare us external
+dependencies, but would break the no-standard-library promise for good*, and the row retired into
+M-delivered-toolchain (`.claude/rules/rebel.md`); `heroes add` and `heroes fetch` are verbs of the
+compiler, so they take no library either. Until 2026-12-21 this paragraph named that exception (panel
+270's R7). Panel 242's ruler stays, as the rule for any package the compiler would take: taken only
 where the compiler's own tree, every line of every placed file counted, is smaller after the step than
 before, or a copy the step deletes is measured crashing or answering wrong, the step deleting every
 live copy of that package's contract in the compiler (panel 242's R1 to R4, ratified 2026-11-10; the
 unit, every placed file, is panel 250's R2, ratified 2026-11-15).
+
+**How the two verbs reach the network is panel 270's R1 and R2** (ratified by the author's reading of
+2026-12-10, decision 3218): they speak HTTPS themselves, an HTTP/1.1 client written in Heroes under
+`compiler/fetch/` over the runtime's TLS member of the platform layer, and read a `file://` address
+in-house, trusting the system's store of roots or `SSL_CERT_FILE`'s file alone and carrying none; and
+`git`, where a `git = ...` entry still needs it, runs once, a consumer of an index needing none. **R1
+supersedes panel 235's R10 for `curl`** (*`git` and `curl` run as programs ... never a library bound
+into `heroes`*), and panel 242's R5 keeps its refusal of libcurl, its reason *nothing else installed*
+retired by the runtime's TLS member, which entered on 2026-11-17; both sittings are records and are
+not rewritten. R2 landed on 2026-12-15 (feature 3222); until R1 lands (feature 3227), `heroes add`
+and `heroes fetch` launch `curl` as panel 235's R10 had them (`compiler/fetch/transport.hero`).
 
 **The consequence for design priorities: FFI ergonomics rank alongside comprehension, not below it.**
 Every package that reaches the platform reaches it through the FFI: Rebel 0.1.0 declares 433 C
@@ -733,8 +748,12 @@ State these plainly so nobody drifts:
   stopped process.** Line-level debugging works at every level: generated C
   carries `#line` directives and every build carries line tables, so lldb breaks on and steps
   through `.hero` source lines and a sanitiser names the `.hero` line. The variables are described
-  at an `-O0` build (`heroes build`, `heroes test`), the one an author debugs; `-O2` (`heroes run`)
-  carries the line tables alone (panel 197). At `-O0` a stopped frame lists the author's bindings
+  at an `-O0` build (`heroes build -O0`, `heroes test`), the one an author debugs; `-O2` (`heroes
+  run`, and `heroes build` by default since panel 270's R6, ratified 2026-12-10, so the binary
+  somebody ships is the one fastest at run time) carries the line tables alone (panel 197; until
+  2026-12-21 this read *(`heroes build`, `heroes test`)* and *`-O2` (`heroes run`)*, panel 197's
+  ruling that `build` compiles at `-O0`, superseded in that sentence alone by R6). At `-O0` a
+  stopped frame lists the author's bindings
   alone, the emitter declaring every slot it invented and every temporary `nodebug`, and one fixed
   formatter, `editors/lldb/heroes_lldb.py`, which the editor extension hands lldb-dap and lldb's
   own prompt imports in one line, shows their values in Heroes' syntax: a record, a `str`, a `[T]`,
@@ -865,8 +884,17 @@ Part 2 rules out as a justification.
   emitted C **never mentions the output path**, so it is the same bytes on stdout and in `-o a.c`.
 - **`f64` literals emitted round-trip-exact** (`%a`).
 - **Where the runtime comes from**, since an installed compiler has no repository above it:
-  `$HEROES_RUNTIME`, then `runtime/` under the working directory, then `runtime/` under an ancestor
-  of the executable. The header defines `HERO_RUNTIME_ABI` and every generated translation unit
+  `$HEROES_RUNTIME`, then `runtime/` under the working directory, then, for each ancestor of the
+  executable nearest first, its `runtime/` and then its `share/heroes/runtime`, where a Homebrew
+  formula or a Linux package lays a program's files out (panel 270's R4, ratified 2026-12-10;
+  feature 3226; until 2026-12-21 an ancestor's `runtime/` alone, and the walk went on past an
+  installed runtime to a checkout's above it). **The walk reaches `/`, and that is kept**, the
+  question panel 270 queued, answered on this Mac on 2026-12-21 with a compiler installed under a
+  home folder at `.local/bin/heroes`: its runtime in `.local/share/heroes/runtime` is found before
+  a checkout's `runtime/` standing in the home folder itself; with none installed that checkout's
+  is taken, and one of another release is refused by its stamp, saying which. The walk asks the
+  executable's own ancestors alone, so past the working directory's `runtime/` a checkout's is
+  reached only where its folder holds the executable. The header defines `HERO_RUNTIME_ABI` and every generated translation unit
   `_Static_assert`s it, because a directory named `runtime/` is the commonest thing in the world:
   measured, a decoy replaced the contract with **zero warnings under `-Weverything`** and printed
   `0x1e` where `30` was expected (panel 020). The cached `runtime.o` is keyed on the contents of
@@ -876,7 +904,8 @@ Part 2 rules out as a justification.
 Pipeline:
 
 ```
-heroes build prog.hero        # emit build/<hash>/prog.c, clang, link runtime.o
+heroes build prog.hero        # emit build/<hash>/prog.c, clang at -O2, link runtime.o
+heroes build prog.hero -O0    # the same at -O0, the build an author debugs
 heroes run prog.hero          # same at -O2, then execute (the dev loop)
 heroes build --emit-c ...     # stop at the C and read it (stdout, or -o)
 ```
@@ -902,7 +931,9 @@ Document these so they don't get relitigated:
   headers on the route from this IR** — QBE's IL has no way to include a C header, so every FFI
   signature would be transcribed by hand with nothing verifying it, and macros and `inline`
   functions are unreachable; `cproc` by Michael Forney, a C front end over QBE, reads headers
-  itself, which is why M-standalone-compiler may weigh it as a C compiler. Its debug information is
+  itself, which is why M-standalone-compiler was to weigh it as a C compiler, a row retired into none
+  on 2026-12-08, the C toolchain staying the machine's (M-delivered-toolchain's decision 3; until
+  2026-12-21 this said *may weigh*, panel 270's R7). Its debug information is
   line tables, through the `dbgfile` and `dbgloc` directives since 1.2; no DWARF for variables or
   types was found on its pages (read 2026-12-03). It was originally chosen *for the learning value*
   (contact with basic blocks and registers), and decision 6 kept that lesson as its second reason
@@ -938,7 +969,8 @@ Vala, Chicken Scheme, Cython and early Haskell. The compile toolchain is clang o
 and passes its tests on Apple Silicon by its own CI (`test-aarch64-osx` on `macos-15`, read
 2026-12-03), and names no `__builtin_add_overflow` and no `__builtin_classify_type`, both of which
 this emitter writes, so the C it could compile would be a second emission
-(`docs/roadmap/milestones/M-standalone-compiler.md`); `zig cc` compiles the emitted C for other
+(`docs/roadmap/milestones/M-standalone-compiler.md`, a row retired into none on 2026-12-08, the C
+toolchain staying the machine's); `zig cc` compiles the emitted C for other
 targets with its bindings checked (panel 265), and whether a program crosses to a machine its
 compiler does not run on is M-microcontroller-verdict's question (decision 820 refused
 cross-compilation on 2026-09-03). Until 2026-12-03 this sentence read *(`tcc` is not usable on
@@ -999,7 +1031,14 @@ address of the index the verbs read, and nothing else; a program that reaches no
 entries the `use` lines name; its purpose is kept as the admission's falsifier: **deleting or
 mistyping an entry never changes which module compiles, only whether the program builds**, which
 holds only where a `use` without brackets never reaches fetched code and every source is checked
-against its fingerprint, a `path` entry being the one exemption and told at every build. Every
+against its fingerprint, a `path` entry being the one exemption and told at every build. **What a
+fetched build of that entry's package refuses of what its headers read is told beside it**, a note
+naming the refusal's code, at no change of exit (panel 244's R4, feature 2460), so the package's
+author meets in their own build what a consumer would: measured on 2026-12-21 over the golden cases
+holding a fetched package, built again through a `path` entry, a header reading outside the
+package's folder (`package_reads_outside`) and one the package does not ship
+(`ffi_missing_header`), the other refusals R4 named being made by both builds or noted already
+(defect 2446). `check` asks clang nothing, so it is told by `build`, `run` and `test`. Every
 other per-project file stays examined and unplaced, its three conditions kept on
 M-package-manager's page (panel 056's: one key, not two, a `prefix <dir>` from which `-I` and `-L`
 are both derived; no string in the file also in a `.hero` file; one named binding that `pkgconfig
@@ -3842,7 +3881,7 @@ in `tests/golden/`; where it is a measurement, it belongs in `docs/measurements/
 | An INFERRED release obligation — the compiler deduces that a call hands a handle over because the binding elsewhere declares a releaser for that type, so no mark is written on the acquiring call | **refused because twelve of nineteen real headers make it wrong, and the wrongness it produces is a compelled free** (panel 148, 2026-09-14, M-marked-acquisition; ratified 2026-09-14). **The count is the refusal and it was taken from headers rather than argued**: in twelve of nineteen libraries surveyed, the same library declares BOTH a releaser for a type AND a function handing back a *borrowed* instance of that same type, so an inference keyed on *this type has a releaser* marks the borrowed one too. `SSL_get0_peer_certificate` and `SSL_get1_peer_certificate` are **adjacent lines** in `openssl/ssl.h`, differ by one digit in their names, return the identical C type, and are opposite in ownership — and a probe taking both through one function type compiles with **zero warnings under `-Weverything`**, so clang cannot separate them either. The ffi seat then stopped arguing and reproduced the corruption **twice** against real libraries. **What makes this a refusal and not a price** is the direction of the error: an inference that is wrong does not omit a release, it COMPELS one the program does not own, which is §1.12's corruption rather than §1.12's leak, and CLAUDE.md § Precedence rank 3 settles it. **The falsifier, and it is the ffi seat's own words**: a rule, derivable from header text alone, separating `SSL_get0_peer_certificate` from `SSL_get1_peer_certificate`, with a measured false-acquire rate of **zero** across the twelve. Produce one and this row becomes a cost argument. **What this row does NOT refuse**: the obligation itself. It is written rather than inferred, and `acquires <releaser>` names the function that ends the life — panel 148's R2, in the language since 2026-09-14 |
 | A mark (`acquires`, `borrows`, `consumes`) on a `ptr`, or on any result or parameter whose type reaches no handle | **refused because the word cannot be read there, and a word nobody reads is a comment that looks like a guarantee** (panel 150 R3, ratified 2026-09-15; `error[unread_mark]`). `check/acquiring.hero` keys its map on the handle's DECLARATION and a `ptr` has none, so `malloc(size: u64) -> ptr acquires sqlite3_notafunction` checked at exit 0 and the pointer leaked at exit 0 with zero diagnostics on every platform — the silent half of defect 037. Obeying the word was measured to be worse than ignoring it: `fopen(…) -> ptr acquires free`, released with `free`, is *attempting free on address which was not malloc()-ed* under the sanitizer, and the two `netdb.h` releasers swapped are a `SEGV` inside `freeaddrinfo`. Not widened to `ptr`, because the type system holds no pointee for one and the rule that reads the mark has nothing to key on. **What a program does instead**: name the C type the pointer stands for — `record Block tag void` is `void *`, `record AI tag addrinfo` is `struct addrinfo *` since the same day — and every mark on it is read. **The falsifier**: a program that is correct, needs the mark, and has no handle spelling. `one_tag_one_type` caps `tag void` at one per program, so two opaque `void *` families bound in one program — `malloc`/`free` beside `dlopen`/`dlclose`, say — is that program: the second family is a `ptr` with no mark, which is what it was in effect before this row. The day such a program is written and needed, this row is wrong and the row above it about the tag is where the answer would go |
 | Line coverage (`heroes cover`, a per-line executed/not-executed report) | **refused because on a §1.11 program the number measures the glue and reports it as the program** — the first row here whose subject is a tool rather than a language form, which is why the column head above says *or tool* (panel 144, 2026-09-13; M-deferral-ledger's last item, where the answer was owed because the word `coverage` occurs **once** in this document, at :132, meaning *spec* coverage, and **zero** times in `spec/heroes-spec.md`, so a production reader finds a silence rather than a ruling). Instrumented rather than argued: a real SQLite binding compiled with `clang -fprofile-instr-generate -fcoverage-mapping` and linked against real `-lsqlite3` executed eight SQLite entry points, prepared and stepped a 65 KB statement and bound 65 532 values — and **`sqlite3` appears 0 times in the `llvm-cov` report**, while **all 8 `hero_ffi_probe_*` functions read 0.00%**, they being emitted so clang type-checks an argument list and never called. So the instrument reports 0% on the lines that do the checking and nothing at all about the library that, by §1.11, **is** the program. `heroes mutate` is the instrument this language already has and it reaches where coverage cannot: over the two pure bindings, 79 mutants, 66 killed, **not one survivor at a C call site**, **44 of 44** one-character edits to `extern` names dead at compile time, and the two constructs mutation cannot reach — the `cstr` lend and the `owned` freer — are compile errors by construction. **Two falsifiers, the first stronger**: an instrument that attributes executed regions to the C library a Heroes program calls, without that program building the library from source — name one and this becomes a cost argument rather than an honesty one; **or** a defect class `mutate` cannot reach because no operator produces it **which a covered-line report would have named** — a line no test runs carrying a defect no operator kills. The second was the ledger's own and **half-fired** at this sitting: `compiler/mutate/edits.hero:322-323` returns `""` for every arithmetic and relational operator, so `i < n` → `i <= n` is unreachable by mutation, but that defect sits on a line that ran in a test that passed, so coverage is blind to it too. It argues for a sixteenth operator, not for a tool. Either falsifier's home is `docs/measurements/`. **This refuses the per-line report and nothing else**: §132's spec coverage and M-corpus-coverage, closed 2026-09-02, are two practices this project performs under that word |
-| A code generator that reads this compiler's IR and writes anything but C (QBE's IL, LLVM's `.ll`, wasm, machine code) | **refused because the C clang checks against the headers is the C that runs, and a header's doors, macros and `inline` functions, the runtime's own `heroes_runtime.h` among them, are reached only by compiling C** (§1.11 points 2 and 3, spec § 13): a second generator would either transcribe what clang read, so that what runs is not what was checked, or compile a C unit beside itself for every crossing, which is this route with a second one to keep in step. QBE by the author's word of 2026-12-03, *never*, given when asked whether it meant *not now*; `.ll` and wasm from the IR by panel 265 in its own name. **What would make it wrong**: a robustness class (§1.12), or a program the compiler needs, that the emitted C cannot close or express, with the C-level remedies tried named in `docs/measurements/`, and that a code generator from the IR can; its witness is a program in `tests/golden/` that aborts wrongly, corrupts memory or cannot be built on the C route. The nearest candidates on the row's day, neither a witness, are a frame sized by a whole function's body (feature 813; panel 107's row, scored 2026-12-03, 2 of the compiler's 13,908 functions over 65,536 bytes of frame at `-O0`), and the guaranteed tail call, which C as clang reads it expresses (`musttail`, 100,000,000 calls at `-O0`). **A bound on the reason, not a falsifier**: a route that keeps clang reading every header and generates the code otherwise, every binding refused today still refused, makes this row a cost argument rather than a robustness one. **And a question it leaves to another row**: whether a program crosses to a machine its compiler does not run on is M-microcontroller-verdict's (decision 820 refused cross-compilation, 2026-09-03); if a crossing is admitted, a target no C compiler generates code for and another generator does is a second falsifier, and this row is read again. **This refuses a second code generator from the IR and nothing else**: not a C compiler below the emitter, whatever it is built on (clang, `zig cc`, GCC, TinyCC, cproc on QBE), which is §3.2's question and M-standalone-compiler's and M-microcontroller-verdict's, spec § 13 holding each to clang's reading of the header or to a spec change paid under §1.6; not a second emission of C from the IR for another C compiler, owed an instrument that its boundary's lines are the ones clang checked; not a consumer of the IR that writes no code (`compiler/cli/`'s questions to clang, `compiler/ir/verify.hero`, an interpreter, which would need a Principle 0 ticket of its own); and not the emitted C compiled to wasm by a C compiler, M-online-compiler's question, which needs the runtime ported first (577 errors for `wasm32-wasi` on 2026-12-03) (panel 265, 2026-12-03; ratified by the author's readings of 2026-12-04 and 2026-12-06) |
+| A code generator that reads this compiler's IR and writes anything but C (QBE's IL, LLVM's `.ll`, wasm, machine code) | **refused because the C clang checks against the headers is the C that runs, and a header's doors, macros and `inline` functions, the runtime's own `heroes_runtime.h` among them, are reached only by compiling C** (§1.11 points 2 and 3, spec § 13): a second generator would either transcribe what clang read, so that what runs is not what was checked, or compile a C unit beside itself for every crossing, which is this route with a second one to keep in step. QBE by the author's word of 2026-12-03, *never*, given when asked whether it meant *not now*; `.ll` and wasm from the IR by panel 265 in its own name. **What would make it wrong**: a robustness class (§1.12), or a program the compiler needs, that the emitted C cannot close or express, with the C-level remedies tried named in `docs/measurements/`, and that a code generator from the IR can; its witness is a program in `tests/golden/` that aborts wrongly, corrupts memory or cannot be built on the C route. The nearest candidates on the row's day, neither a witness, are a frame sized by a whole function's body (feature 813; panel 107's row, scored 2026-12-03, 2 of the compiler's 13,908 functions over 65,536 bytes of frame at `-O0`), and the guaranteed tail call, which C as clang reads it expresses (`musttail`, 100,000,000 calls at `-O0`). **A bound on the reason, not a falsifier**: a route that keeps clang reading every header and generates the code otherwise, every binding refused today still refused, makes this row a cost argument rather than a robustness one. **And a question it leaves to another row**: whether a program crosses to a machine its compiler does not run on is M-microcontroller-verdict's (decision 820 refused cross-compilation, 2026-09-03); if a crossing is admitted, a target no C compiler generates code for and another generator does is a second falsifier, and this row is read again. **This refuses a second code generator from the IR and nothing else**: not a C compiler below the emitter, whatever it is built on (clang, `zig cc`, GCC, TinyCC, cproc on QBE), which is §3.2's question and M-microcontroller-verdict's (and was M-standalone-compiler's until that row retired into none on 2026-12-08, the C toolchain staying the machine's: M-delivered-toolchain's decision 3, panel 270's R7), spec § 13 holding each to clang's reading of the header or to a spec change paid under §1.6; not a second emission of C from the IR for another C compiler, owed an instrument that its boundary's lines are the ones clang checked; not a consumer of the IR that writes no code (`compiler/cli/`'s questions to clang, `compiler/ir/verify.hero`, an interpreter, which would need a Principle 0 ticket of its own); and not the emitted C compiled to wasm by a C compiler, M-online-compiler's question, which needs the runtime ported first (577 errors for `wasm32-wasi` on 2026-12-03) (panel 265, 2026-12-03; ratified by the author's readings of 2026-12-04 and 2026-12-06) |
 
 **What the closures row rests on, since a refusal is held to a feature's standard** (§12 of
 CLAUDE.md; panel 119, and every number below was run on 2026-09-08 rather than recalled).

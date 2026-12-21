@@ -124,10 +124,12 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
             count @ count + lists[one.list].modules.len()
             held @ held.push(one.list)
 
-        if count >= 2 && skip[name].is_err() && !library_defined.every_library(t, lists, at: held, name: name)
+        shown = dump_tops.entity_name(name)
+
+        if count >= 2 && skip[shown].is_err() && !library_defined.every_library(t, lists, at: held, name: name)
             if linkage.len() == 0
                 linkage @ defined_weak.linkages_of(t, lists)
-            out @ out.push(diagnostic(t, lists, name: name, found: found, linkage: linkage, s: s, decls: decls))
+            out @ out.push(diagnostic(t, lists, name: shown, found: found, linkage: linkage, s: s, decls: decls))
 
     return out
 
@@ -304,27 +306,16 @@ function named(s: source.Source, modules: [str]) -> str
 
 # Every name a unit of these headers alone would define with external
 # linkage, and whether it is a function's: clang's dump, read at its top
-# level. Absent from the answer where clang could not dump the headers, which
-# the probes and the units say first.
+# level, an `overloadable` function under its name and type (defect 3340).
+# Absent where clang could not dump the headers, which the probes say first.
 function definitions(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
     none: {str: bool} = {}
     dumped = dump_of(t, probe)
 
     if dumped.is_err()
         return none
-    return dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target)).external
-
-# Every function these headers alone give only a C99 inline definition of
-# (C11 6.7.4p7): a body, external linkage, and every declaration `inline` and
-# none `extern`, which provides no external definition (defect 562,
-# `cli/inline_only.hero`). Asked on the failure path alone.
-function inline_only(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
-    none: {str: bool} = {}
-    dumped = dump_of(t, probe)
-
-    if dumped.is_err()
-        return none
-    return dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target)).inline_only
+    read = dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target))
+    return dump_tops.defining(read)
 
 # clang's dump of a unit of these headers alone, absent where it could not
 # dump them, which the probes and the units say first.

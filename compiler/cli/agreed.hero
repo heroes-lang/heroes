@@ -29,6 +29,8 @@ use cli/agreed_order
 use cli/agreed_told
 use cli/compile
 use cli/compiling
+use cli/fetched_would
+use cli/io
 use cli/package_stand_in
 use cli/package_units
 use cli/probing
@@ -79,6 +81,14 @@ function planned(t: toolchain.Toolchain, under: compiling.Compiling, art: compil
     # folders before the program's own, so the record or the value its group
     # binds would be the library's file's, before any unit compiles.
     shadowed_own.stopped(t, probed.probings, s: s, decls: art.decls, site: site)?
+
+    # **And what a fetched build of a `path` entry's package would refuse of
+    # what its headers read, noted and never refused** (panel 244's R4,
+    # `cli/fetched_would.hero`, feature 2460), so the package's author meets
+    # it in their own build before a consumer meets it in theirs.
+    for note in fetched_would.notes(t, under: under, s, art.decls, planned: probed, pkgconfig_words: site.pkgconfig_words, by_header: site.by_header)
+        io.eprint(text: "note: " + note)
+
     foreign: [[i64]] @= []
     crossing: bool @= false
 

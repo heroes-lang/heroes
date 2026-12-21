@@ -1,0 +1,6 @@
+extern "fixedbugs-3340-shared.h"
+    function fixedbugs_3340_door() -> i32
+
+# The door through this module's unit, which holds the overload too.
+function door() -> i32
+    return fixedbugs_3340_door()

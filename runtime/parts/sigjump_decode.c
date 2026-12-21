@@ -132,6 +132,17 @@ __attribute__((noinline, no_sanitize("address"))) static bool hero_jmp_try_far(v
     return ok;
 }
 
+/* Whether the C library defines all four context functions, which the
+ * contexts' verification and the start routine's reading call (task 3158:
+ * musl defines none, `sigjump.c`'s `hero_jmp_maybe`); where one is missing
+ * contexts are not verified, and route A stands for them. */
+static bool hero_jmp_contexts_found(void) {
+    return atomic_load_explicit(&hero_ctx_real_get, memory_order_relaxed) != NULL &&
+           atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed) != NULL &&
+           atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed) != NULL &&
+           atomic_load_explicit(&hero_ctx_real_make, memory_order_relaxed) != NULL;
+}
+
 /* Every save name the C library has, at a frame and 0x9230 bytes below it,
  * on whatever stack this runs on: the three of the `setjmp` family under one
  * key, then `getcontext` and `swapcontext`'s save half by their field. */
@@ -145,8 +156,9 @@ __attribute__((no_sanitize("address"))) static void hero_jmp_calibrate_here(void
     }
     void *get = (void *)atomic_load_explicit(&hero_ctx_real_get, memory_order_relaxed);
     void *swap = (void *)atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed);
-    cal->ctx_ok = cal->ctx_ok && hero_jmp_try(get, HERO_JMP_GET, cal) && hero_jmp_try_far(get, HERO_JMP_GET, cal) &&
-                  hero_jmp_try(swap, HERO_JMP_SWAP, cal) && hero_jmp_try_far(swap, HERO_JMP_SWAP, cal);
+    cal->ctx_ok = cal->ctx_ok && hero_jmp_contexts_found() && hero_jmp_try(get, HERO_JMP_GET, cal) &&
+                  hero_jmp_try_far(get, HERO_JMP_GET, cal) && hero_jmp_try(swap, HERO_JMP_SWAP, cal) &&
+                  hero_jmp_try_far(swap, HERO_JMP_SWAP, cal);
 }
 
 /* THE C LIBRARY'S START ROUTINE (defect 2868): what runs a context

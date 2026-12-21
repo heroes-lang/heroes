@@ -348,8 +348,9 @@ int(__sigsetjmp)(struct __jmp_buf_tag env[1], int savemask) {
 int(getcontext)(ucontext_t *ucp) {
     hero_jmp_find();
     hero_jmp_saving();
-    if (hero_ctx_recording()) hero_jmp_note(ucp, HERO_JMP_CONTEXT_BYTES, hero_jmp_below());
     hero_ctx_get_fn real = atomic_load_explicit(&hero_ctx_real_get, memory_order_relaxed);
+    hero_jmp_lacks((const void *)real, "getcontext");
+    if (hero_ctx_recording()) hero_jmp_note(ucp, HERO_JMP_CONTEXT_BYTES, hero_jmp_below());
     __attribute__((musttail)) return real(ucp);
 }
 
@@ -452,6 +453,7 @@ __attribute__((no_sanitize("address"))) void(siglongjmp)(struct __jmp_buf_tag en
 void __longjmp_chk(struct __jmp_buf_tag env[1], int val);
 __attribute__((no_sanitize("address"))) void __longjmp_chk(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
+    hero_jmp_lacks((const void *)atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), "__longjmp_chk");
     HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP_CHK, (uintptr_t)__builtin_frame_address(0), 0};
     hero_cb_hook_run(&j, hero_jmp_jumping);
     hero_jmp_go(atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), env, val, j.t);
@@ -493,6 +495,7 @@ hero_ctx_set_entered(const ucontext_t *ucp, volatile uintptr_t *slots) {
         hero_signal_switch_none(&outer);
     }
     hero_jmp_find();
+    hero_jmp_lacks((const void *)atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed), "setcontext");
     if (own != NULL) {
         hero_jmp_switch_begins(own, "setcontext", (uintptr_t)__builtin_frame_address(0), NULL, ucp);
     }
@@ -536,6 +539,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     }
     hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     hero_jmp_find();
+    hero_jmp_lacks((const void *)atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), "swapcontext");
     if (own != NULL) {
         hero_jmp_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), oucp, ucp);
     }
