@@ -7,7 +7,7 @@
 #
 # The place a call writes through an `@` argument is that call's to set, so
 # the poison now compares PLACES and never poisons one an `@` argument of the
-# same call overlaps (`emit/handle_place.hero`, `overlaps`). The end still
+# same call overlaps (`emit/handle_overlap.hero`, `overlaps`). The end still
 # marks the old address dead, and the acquisition clears the mark, since C
 # has handed the address out again.
 

@@ -87,7 +87,7 @@ function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, names: cty
     # call leaves there (panel 177's item 1); and a Heroes function
     # handed to C goes as its thunk (item 2), through the table
     # `emit/callback_thunk.hero` writes once per unit.
-    places = handle_place.places_of(c, s, decls, f, run: run, site: site)
+    places = handle_place.places_of(c, names, s, decls, f, run: run, site: site)
     crossed = callback_thunk.crossings(p, c, names, decl: decl, arguments: guarded)
 
     # The result half of the const cast: sqlite3_column_blob

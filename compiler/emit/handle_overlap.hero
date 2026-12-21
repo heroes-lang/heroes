@@ -1,0 +1,155 @@
+# Which places a C call writes itself, through its `@` arguments, and
+# whether the place a value argument was read from overlaps one of them: the
+# question `emit/handle_place.hero` asks before it poisons a place, cut from
+# that module when an element of a `[T]` became a place too (defect 3356,
+# 2026-12-21), along the seam between comparing places and spelling them.
+#
+# **Places are compared, never values, and the comparison was written after
+# the value test was found insufficient** (the landing's skeptic, 2026-09-25,
+# probe `a14`). `node_swap(n: a, out: @a)` ends `a` and hands a new life back
+# into the same cell; a pool that reuses the address hands back the SAME
+# address, so `a == t` holds after the call and the value test cannot tell
+# the new life from the old one: the poison overwrote the new handle and
+# `hero_handle_acquired` then registered the dead page. So the arguments of
+# the call are compared as places, the root slot and the path, `overlaps`
+# below, and a place that overlaps any `@` argument of the call is not
+# poisoned at all. The comparison is in the conservative direction: an
+# element is one place whatever its index, and a record whose field is
+# passed `@` keeps all its handles, since a place left unpoisoned is still
+# caught through its address by the dead set.
+#
+# A place is compared as a KEY: the root slot and the path, `4.1[]` for slot
+# 4's field 1's element, the producers walked as `emit/handle_place.hero`'s
+# `place_of` walks them.
+
+use check/state
+use cli/strings
+use ir
+use ir/containers
+
+# The places a call writes through `@`, held for the question `rewritten`
+# asks of each of its value arguments (defect 479, 2026-10-07): the keys
+# themselves, and every key a step boundary cuts one short at. Until then
+# each value argument was compared with each `@` argument, `overlaps` pair by
+# pair, a cost growing with the two counts' product; now each argument asks
+# two sets once per step of its own key.
+record Writes
+    places: {str: bool}
+    outers: {str: bool}
+
+function writes_of(written: [str]) -> Writes
+    places: {str: bool} @= {}
+    outers: {str: bool} @= {}
+
+    for one in written
+        places[one] @ true
+
+        for outer in outers_of(one)
+            outers[outer] @ true
+
+    return Writes(places: places, outers: outers)
+
+# Does a place overlap one the call writes through `@`? It does when it is
+# one of them, lies inside one (a key it is cut short to is written), or one
+# lies inside it (it is a key a written one is cut short to): `overlaps`, the
+# pairwise test, asked of every pair at once.
+function rewritten(writes: Writes, key: str) -> bool
+    if !writes.places[key].is_err() || !writes.outers[key].is_err()
+        return true
+
+    for outer in outers_of(key)
+        if !writes.places[outer].is_err()
+            return true
+
+    return false
+
+# Every place a key lies inside: the key cut at each step boundary, a `.` or
+# a `[`, so `3[].0` lies inside `3` and `3[]`, as `inside` reads a boundary.
+function outers_of(key: str) -> [str]
+    out: [str] @= []
+    at: i64 @= 1
+
+    while at < key.len()
+        if key[at] == 46 || key[at] == 91
+            out @ out.push(key.slice(from: 0, to: at))
+        at @ at + 1
+
+    return out
+
+# Two places overlap when one is the other or lies inside it. The key is
+# the root slot and the path spelled for comparison, `4.1[]` for slot 4's
+# field 1's element, so a boundary is a `.` or a `[` right after the shorter
+# key, and slot 1 does not overlap slot 10.
+function overlaps(one: str, other: str) -> bool
+    return one == other || inside(inner: one, outer: other) || inside(inner: other, outer: one)
+
+function inside(inner: str, outer: str) -> bool
+    if inner.len() <= outer.len() || !strings.starts_with(text: inner, prefix: outer)
+        return false
+    next = inner[outer.len()]
+    return next == 46 || next == 91
+
+function key_of_place(f: containers.Function, at: ir.Place) -> str
+    parts: [str] @= [at.root.to_str()]
+
+    for step in containers.steps_of(f, at.path)
+        match step
+            .field_step fs => parts @ parts.push("." + fs.at.to_str())
+            .index_step    => parts @ parts.push("[]")
+
+    return parts.join("")
+
+# The key of the place a value was read from, walking the producers
+# `place_of` walks, with an element spelled `[]` whatever its index.
+function key_of(c: state.Checked, f: containers.Function, value: i64) -> str?
+    for blk in f.blocks
+        for inst in blk.insts
+            if !inst.dest.is_err() && inst.dest.must() == value
+                match inst.op
+                    .load ld  => return ok(key_of_place(f, at: ld.place))
+                    .field fl => return ok(key_of(c, f, value: fl.base)? + "." + fl.at.to_str())
+                    .index ix => return ok(key_of(c, f, value: ix.base)? + "[]")
+                    .lit | .store | .push_owned | .unary | .binary | .cast => return fail(
+                        code: "none",
+                        msg: "not a place"
+                    )
+                    .call | .construct | .map_get | .len_of => return fail(code: "none", msg: "not a place")
+                    .tag_of | .payload | .func_ref | .abort_op | .incref => return fail(
+                        code: "none",
+                        msg: "not a place"
+                    )
+                    .decref | .decref_slot | .hole | .missing | .copy_out => return fail(
+                        code: "none",
+                        msg: "not a place"
+                    )
+
+    return fail(code: "none", msg: "no producer")
+
+## Tests
+
+# The rule the skeptic's `a14` changed: a place the same call writes through
+# `@` is never poisoned, and the comparison is of places at a path boundary.
+test "a place overlaps one it lies in, and a slot does not overlap a longer number"
+    assert overlaps(one: "0", other: "0")
+    assert overlaps(one: "0.1", other: "0")
+    assert overlaps(one: "0", other: "0.1")
+    assert overlaps(one: "3[].0", other: "3[]")
+    assert !overlaps(one: "0.1", other: "0.2")
+    assert !overlaps(one: "1", other: "10")
+    assert !overlaps(one: "1.2", other: "12")
+    assert rewritten(writes_of(["5", "0.1"]), key: "0.1")
+    assert !rewritten(writes_of(["5", "0.2"]), key: "0.1")
+
+# Defect 479's oracle: the sets answer as the pairwise walk over `overlaps`
+# answers, for every key against every set of written keys drawn from one
+# list of shapes: equal, inside, around, a sibling, a longer slot number and
+# an element's field.
+test "the written places answer as the pairwise walk does (defect 479)"
+    shapes = ["0", "1", "10", "0.1", "0.2", "0.1.3", "0[]", "0[].1", "3[].0", "3[]", "3", "12", "1.2", "4.1[]"]
+
+    for one in shapes
+        for other in shapes
+            for third in shapes
+                written = [other, third]
+                pairwise = overlaps(one: one, other: other) || overlaps(one: one, other: third)
+                assert rewritten(writes_of(written), key: one) == pairwise

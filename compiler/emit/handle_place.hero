@@ -17,9 +17,25 @@
 # and writing the dead value into it would poison nothing the program can
 # see. A `.load` is the place; a `.field` is one step off its base's; an
 # `.index` on a FIXED array is one subscript off its base's, because a fixed
-# array is C storage the program addresses directly. An element of a growing
-# array is not a place here: it lives behind copy-on-write, and the dead set
-# (route T, `runtime/parts/alloc.c`) is what catches a copy left there.
+# array is C storage the program addresses directly.
+#
+# **An element of a growing array is a place too, after its array is
+# unshared** (defect 3356, 2026-12-21). Until then it was not, on the reading
+# that copy-on-write put it out of reach, and the dead set (route T,
+# `runtime/parts/alloc.c`) was left to catch it: it caught the element only
+# until C handed the address out again, so `counters[0]` ended and read after
+# the next open read the new counter at exit 0, and `==` on it, which asks
+# only for the dead value, never aborted. The element is reached as a store
+# through the same place reaches it (`emit/element_store.hero`, panel 022):
+# one unshare per array step, outermost first, written only once the life
+# ended, so a list that shares its block with another binding is given a
+# block of its own and the sharer keeps the old address, a copy made before
+# the end, which the dead set is for. Each step's bound is asked before the
+# element is read, so a place that is no longer there is left unpoisoned
+# rather than stopped. And only a slot that holds its own reference is
+# unshared, a local or an `@` parameter: a parameter handed by value is the
+# caller's block, which unsharing would give back on the caller's behalf
+# (`owns`, below; the checker refuses ending one, `consumed_borrowed_handle`).
 #
 # **The poison is written under three conditions.** `hero_handle_ended`
 # returned that the life ended, so a handle holding a second reference from
@@ -28,59 +44,68 @@
 # to set. And the place still holds the value the call was handed, so a place
 # something else rewrote is not poisoned over its new content.
 #
-# **The second condition compares PLACES, never values, and it was written
-# after the third was found insufficient** (the landing's skeptic, 2026-09-25,
-# probe `a14`). `node_swap(n: a, out: @a)` ends `a` and hands a new life back
-# into the same cell; a pool that reuses the address hands back the SAME
-# address, so `a == t` holds after the call and the value test cannot tell
-# the new life from the old one: the poison overwrote the new handle and
-# `hero_handle_acquired` then registered the dead page. So the arguments of
-# the call are compared as places — the root slot and the path, `overlaps`
-# below — and a place that overlaps any `@` argument of the call is not
-# poisoned at all. The comparison is in the conservative direction: an
-# element is one place whatever its index, and a record whose field is
-# passed `@` keeps all its handles, since a place left unpoisoned is still
-# caught through its address by the dead set.
+# **The second condition compares PLACES, never values**, and
+# `emit/handle_overlap.hero` asks it: a place that overlaps any `@` argument
+# of the call is not poisoned at all, the conservative direction, since a
+# place left unpoisoned is still caught through its address by the dead set.
 
 use ast
 use check/state
 use check/table
-use cli/strings
 use emit/aggregate
+use emit/array_read
+use emit/ctype
+use emit/handle_overlap
 use emit/mangle
+use emit/places as lvalues
+use emit/stop_place
 use ir
 use ir/containers
 use source
 
-# One entry per argument of the call, in the call's order: the lvalue the
+# A place the poison writes. `lvalue` is its C; `bounds` what must hold
+# before it is read, one test per element of a `[T]` on its way, outermost
+# first; `unshares` what must run before it is written, one per such array,
+# outermost first. Both are empty for a name, a field and a fixed array's
+# element. `pure` is whether `lvalue` is a slot and fields alone, which holds
+# no call (`emit/array_read.hero`'s `place`), and `owned` whether its root
+# slot holds its own reference, which an unshare gives back.
+record Spot
+    lvalue: str
+    bounds: [str]
+    unshares: [str]
+    pure: bool
+    owned: bool
+
+# One entry per argument of the call, in the call's order: the place the
 # argument was read from, or absent where the argument is not a place, or is
 # a place the call itself writes through an `@` argument. An `@` argument is
 # absent for that reason too: `check/acquiring.hero` refuses `consumes` and
 # `transfers` on a cell (`cell_cannot_end`), so C writes it and nothing here
 # ends a life read from it.
 #
-# `site` is the call's: no place here holds an element's bound (`lvalue`), and
-# the walk that spells one is still handed the place it would name.
-function places_of(c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function, run: ir.Run, site: i64) -> [str?]
+# `site` is the call's, the place an element's bound names, and `names` spell
+# an element's C type.
+function places_of(c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, run: ir.Run, site: i64) -> [Spot?]
     given = containers.args_of(f, run)
     written: [str] @= []
 
     for arg in given
         match arg
-            .inout_arg io => written @ written.push(key_of_place(f, at: io.place))
+            .inout_arg io => written @ written.push(handle_overlap.key_of_place(f, at: io.place))
             .value_arg    => continue
 
-    writes = writes_of(written)
+    writes = handle_overlap.writes_of(written)
 
-    out: [str?] @= []
+    out: [Spot?] @= []
 
     for arg in given
         match arg
             .value_arg v =>
-                place = place_of(c, s, decls, f, value: v.value, site: site)
-                key = key_of(c, f, value: v.value)
+                place = place_of(c, names, s, decls, f, value: v.value, site: site)
+                key = handle_overlap.key_of(c, f, value: v.value)
 
-                if !place.is_err() && !key.is_err() && rewritten(writes, key: key.must())
+                if !place.is_err() && !key.is_err() && handle_overlap.rewritten(writes, key: key.must())
                     out @ out.push(fail(code: "none", msg: "the call writes this place itself, through `@`"))
                 else
                     out @ out.push(place)
@@ -88,115 +113,38 @@ function places_of(c: state.Checked, s: source.Source, decls: [ast.Decl], f: con
 
     return out
 
-# The places a call writes through `@`, held for the question `rewritten`
-# asks of each of its value arguments (defect 479, 2026-10-07): the keys
-# themselves, and every key a step boundary cuts one short at. Until then
-# each value argument was compared with each `@` argument, `overlaps` pair by
-# pair, a cost growing with the two counts' product; now each argument asks
-# two sets once per step of its own key.
-record Writes
-    places: {str: bool}
-    outers: {str: bool}
-
-function writes_of(written: [str]) -> Writes
-    places: {str: bool} @= {}
-    outers: {str: bool} @= {}
-
-    for one in written
-        places[one] @ true
-
-        for outer in outers_of(one)
-            outers[outer] @ true
-
-    return Writes(places: places, outers: outers)
-
-# Does a place overlap one the call writes through `@`? It does when it is
-# one of them, lies inside one (a key it is cut short to is written), or one
-# lies inside it (it is a key a written one is cut short to): `overlaps`, the
-# pairwise test, asked of every pair at once.
-function rewritten(writes: Writes, key: str) -> bool
-    if !writes.places[key].is_err() || !writes.outers[key].is_err()
-        return true
-
-    for outer in outers_of(key)
-        if !writes.places[outer].is_err()
-            return true
-
-    return false
-
-# Every place a key lies inside: the key cut at each step boundary, a `.` or
-# a `[`, so `3[].0` lies inside `3` and `3[]`, as `inside` reads a boundary.
-function outers_of(key: str) -> [str]
-    out: [str] @= []
-    at: i64 @= 1
-
-    while at < key.len()
-        if key[at] == 46 || key[at] == 91
-            out @ out.push(key.slice(from: 0, to: at))
-        at @ at + 1
-
-    return out
-
-# Two places overlap when one is the other or lies inside it. The key is
-# the root slot and the path spelled for comparison, `4.1[]` for slot 4's
-# field 1's element, so a boundary is a `.` or a `[` right after the shorter
-# key, and slot 1 does not overlap slot 10.
-function overlaps(one: str, other: str) -> bool
-    return one == other || inside(inner: one, outer: other) || inside(inner: other, outer: one)
-
-function inside(inner: str, outer: str) -> bool
-    if inner.len() <= outer.len() || !strings.starts_with(text: inner, prefix: outer)
-        return false
-    next = inner[outer.len()]
-    return next == 46 || next == 91
-
-function key_of_place(f: containers.Function, at: ir.Place) -> str
-    parts: [str] @= [at.root.to_str()]
-
+# A load's path holds fields alone, an index step being an `@` argument's
+# (`emit/places.hero`), so a path that held one would be no lvalue the C
+# names (its `aggregate.place` spelling says so in capitals): absent here.
+function lvalue(c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function, at: ir.Place, site: i64) -> Spot?
     for step in containers.steps_of(f, at.path)
         match step
-            .field_step fs => parts @ parts.push("." + fs.at.to_str())
-            .index_step    => parts @ parts.push("[]")
-
-    return parts.join("")
-
-# The key of the place a value was read from, walking the producers
-# `place_of` walks, with an element spelled `[]` whatever its index.
-function key_of(c: state.Checked, f: containers.Function, value: i64) -> str?
-    for blk in f.blocks
-        for inst in blk.insts
-            if !inst.dest.is_err() && inst.dest.must() == value
-                match inst.op
-                    .load ld  => return ok(key_of_place(f, at: ld.place))
-                    .field fl => return ok(key_of(c, f, value: fl.base)? + "." + fl.at.to_str())
-                    .index ix => return ok(key_of(c, f, value: ix.base)? + "[]")
-                    .lit | .store | .push_owned | .unary | .binary | .cast => return fail(
-                        code: "none",
-                        msg: "not a place"
-                    )
-                    .call | .construct | .map_get | .len_of => return fail(code: "none", msg: "not a place")
-                    .tag_of | .payload | .func_ref | .abort_op | .incref => return fail(
-                        code: "none",
-                        msg: "not a place"
-                    )
-                    .decref | .decref_slot | .hole | .missing | .copy_out => return fail(
-                        code: "none",
-                        msg: "not a place"
-                    )
-
-    return fail(code: "none", msg: "no producer")
-
-# A place whose path ends in an index is not an lvalue the C names (its
-# `aggregate.place` spelling says so in capitals), so it is absent here.
-function lvalue(c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function, at: ir.Place, site: i64) -> str?
-    for step in containers.steps_of(f, at.path)
-        match step
-            .index_step => return fail(code: "none", msg: "an element behind copy-on-write is not a place")
+            .index_step => return fail(code: "none", msg: "a load's path holds no element")
             .field_step => continue
 
-    return ok(aggregate.place(c, s, decls, f, at: at, site: site))
+    return ok(
+        Spot(
+            lvalue: aggregate.place(c, s, decls, f, at: at, site: site),
+            bounds: [],
+            unshares: [],
+            pure: true,
+            owned: owns(f.slots[at.root])
+        )
+    )
 
-function place_of(c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function, value: i64, site: i64) -> str?
+# Whether a slot holds its own reference to what it holds, the one an unshare
+# gives back: a local, and an `@` parameter, which reaches the caller's slot.
+# A parameter handed by value or lent to be read borrows the caller's, the
+# return slot borrows by its own definition (`ir/containers.hero`), and a slot
+# the lowering invented is left to the dead set as every element was before
+# defect 3356, no argument of a program being read from one's element.
+function owns(slot: containers.Slot) -> bool
+    return match slot.kind
+        .local_slot                    => true
+        .param_slot ps                 => ps.mutable && !ps.read_only
+        .synthetic_slot | .return_slot => false
+
+function place_of(c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, value: i64, site: i64) -> Spot?
     for blk in f.blocks
         for inst in blk.insts
             if !inst.dest.is_err() && inst.dest.must() == value
@@ -208,13 +156,17 @@ function place_of(c: state.Checked, s: source.Source, decls: [ast.Decl], f: cont
 
                         if found.is_err()
                             return fail(code: "none", msg: "not a field of this type")
-                        base = place_of(c, s, decls, f, value: fl.base, site: site)?
-                        return ok(base + "." + found.must().member)
-                    .index ix =>
-                        if !is_fixed(c, f, value: ix.base)
-                            return fail(code: "none", msg: "an element behind copy-on-write is not a place")
-                        base = place_of(c, s, decls, f, value: ix.base, site: site)?
-                        return ok(base + "[" + mangle.value(ix.at) + "]")
+                        base = place_of(c, names, s, decls, f, value: fl.base, site: site)?
+                        return ok(
+                            Spot(
+                                lvalue: base.lvalue + "." + found.must().member,
+                                bounds: base.bounds,
+                                unshares: base.unshares,
+                                pure: base.pure,
+                                owned: base.owned
+                            )
+                        )
+                    .index ix => return element_of(c, names, s, decls, f, base: ix.base, index: ix.at, site: site)
                     .lit | .store | .push_owned | .unary | .binary | .cast => return fail(
                         code: "none",
                         msg: "not a place"
@@ -231,49 +183,116 @@ function place_of(c: state.Checked, s: source.Source, decls: [ast.Decl], f: cont
 
     return fail(code: "none", msg: "no producer")
 
-function is_fixed(c: state.Checked, f: containers.Function, value: i64) -> bool
-    return match table.get(c.types, containers.value_type(f, value))
-        .fixed                                                             => true
-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => false
-        .array | .map | .fallible | .function_ty | .named                  => false
-        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
+# An element: of a FIXED array, one subscript off its base, C storage the
+# program addresses directly; of a `[T]`, the element's own place in its
+# block, after the base's tests its bound, and after the base's unshares its
+# array's. A base whose root slot borrows its block is no place for the
+# second (`owns`). The bound is tested rather than asserted: the poison only
+# ever writes a place that still holds the value the call was handed.
+function element_of(c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, base: i64, index: i64, site: i64) -> Spot?
+    at = mangle.value(index)
+
+    match table.get(c.types, containers.value_type(f, base))
+        .fixed =>
+            held = place_of(c, names, s, decls, f, value: base, site: site)?
+            return ok(
+                Spot(
+                    lvalue: held.lvalue + "[" + at + "]",
+                    bounds: held.bounds,
+                    unshares: held.unshares,
+                    pure: false,
+                    owned: held.owned
+                )
+            )
+        .array arr =>
+            held = place_of(c, names, s, decls, f, value: base, site: site)?
+
+            if !held.owned
+                return fail(code: "none", msg: "an element of a block this slot borrows")
+            spelled = lvalues.element_c_type(c, names, ty: arr.element)?
+            block = held.lvalue
+            bounds: [str] @= held.bounds
+            bounds @ bounds.push("(" + block + " != ((void *)0) && " + at + " >= 0 && " + at + " < " + block + "->len)")
+            unshares: [str] @= held.unshares
+            unshares @ unshares.push("hero_array_unshare(&(" + block + "));")
+            return ok(
+                Spot(
+                    lvalue: array_read.place(
+                        spelling: spelled,
+                        base: block,
+                        index: at,
+                        pure: held.pure,
+                        where: stop_place.of(s, f, offset: site)
+                    ),
+                    bounds: bounds,
+                    unshares: unshares,
+                    pure: false,
+                    owned: true
+                )
+            )
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => return fail(code: "none", msg: "not a container")
+        .map | .fallible | .function_ty | .named | .case_ty       => return fail(code: "none", msg: "not a container")
+        .failure | .generic | .error | .thread_ty | .mailbox_ty   => return fail(code: "none", msg: "not a container")
 
 # The one line that ends a life and poisons where it lay, or ends it alone
-# where the argument was no place. `value` and `place` are the C texts with
+# where the argument was no place. `value` and the place are the C texts with
 # the handle's suffix already on them, so a record's field and a fixed
 # array's element are poisoned one handle at a time, as they are released.
-# `life` is the local the announcement kept (defect 098).
-function ended_line(value: str, place: str?, life: str) -> str
-    if place.is_err()
-        return "    hero_handle_ended(" + value + ", " + life + ");"
+# `life` is the local the announcement kept (defect 098). An element of a
+# `[T]` is read after its bounds are tested and written after its arrays are
+# unshared, both only once the life ended: the read finds the same value in a
+# shared block as in its copy, and the write, spelled again from the slot,
+# reaches the block the unshares left.
+function ended_line(value: str, place: Spot?, life: str) -> str
+    ended = "hero_handle_ended(" + value + ", " + life + ")"
 
-    return "    if (hero_handle_ended(" + value + ", " + life + ") && " + place.must() + " == " + value + ") " + place.must() + " = hero_handle_dead();"
+    if place.is_err()
+        return "    " + ended + ";"
+    at = place.must()
+    tests: [str] @= [ended]
+
+    for bound in at.bounds
+        tests @ tests.push(bound)
+
+    tests @ tests.push(at.lvalue + " == " + value)
+    guarded = "    if (" + tests.join(" && ") + ")"
+
+    if at.unshares.len() == 0
+        return guarded + " " + at.lvalue + " = hero_handle_dead();"
+
+    return guarded + " { " + at.unshares.join(" ") + " " + at.lvalue + " = hero_handle_dead(); }"
+
+# The place of one handle a record reaches: the record's place with the same
+# suffix the value carries, its tests and unshares the record's.
+function with_suffix(place: Spot?, suffix: str) -> Spot?
+    if place.is_err()
+        return place
+    at = place.must()
+    return ok(
+        Spot(lvalue: at.lvalue + suffix, bounds: at.bounds, unshares: at.unshares, pure: at.pure, owned: at.owned)
+    )
 
 ## Tests
 
-# The rule the skeptic's `a14` changed: a place the same call writes through
-# `@` is never poisoned, and the comparison is of places at a path boundary.
-test "a place overlaps one it lies in, and a slot does not overlap a longer number"
-    assert overlaps(one: "0", other: "0")
-    assert overlaps(one: "0.1", other: "0")
-    assert overlaps(one: "0", other: "0.1")
-    assert overlaps(one: "3[].0", other: "3[]")
-    assert !overlaps(one: "0.1", other: "0.2")
-    assert !overlaps(one: "1", other: "10")
-    assert !overlaps(one: "1.2", other: "12")
-    assert rewritten(writes_of(["5", "0.1"]), key: "0.1")
-    assert !rewritten(writes_of(["5", "0.2"]), key: "0.1")
+# Defect 3356: the line a name's or a field's end writes is the line it always
+# was, and an element of a `[T]` is read past its bounds' tests and written past
+# its arrays' unshares, all inside the `if` the end decides.
+test "an element of a growing array is poisoned past its bounds and its unshares, a name as it always was (defect 3356)"
+    name = Spot(lvalue: "h0_a", bounds: [], unshares: [], pure: true, owned: true)
+    assert ended_line(value: "t1", place: ok(name), life: "L") == "    if (hero_handle_ended(t1, L) && h0_a == t1) h0_a = hero_handle_dead();"
+    assert ended_line(value: "t1", place: fail(code: "none", msg: "no place"), life: "L") == "    hero_handle_ended(t1, L);"
+    held = Spot(lvalue: "E", bounds: ["B0", "B1"], unshares: ["U0;", "U1;"], pure: false, owned: true)
+    assert ended_line(value: "t2", place: ok(held), life: "L") == "    if (hero_handle_ended(t2, L) && B0 && B1 && E == t2) { U0; U1; E = hero_handle_dead(); }"
+    field = with_suffix(ok(held), suffix: ".f_h").must()
+    assert field.lvalue == "E.f_h" && field.bounds == ["B0", "B1"] && field.unshares == ["U0;", "U1;"]
 
-# Defect 479's oracle: the sets answer as the pairwise walk over `overlaps`
-# answers, for every key against every set of written keys drawn from one
-# list of shapes: equal, inside, around, a sibling, a longer slot number and
-# an element's field.
-test "the written places answer as the pairwise walk does (defect 479)"
-    shapes = ["0", "1", "10", "0.1", "0.2", "0.1.3", "0[]", "0[].1", "3[].0", "3[]", "3", "12", "1.2", "4.1[]"]
-
-    for one in shapes
-        for other in shapes
-            for third in shapes
-                written = [other, third]
-                pairwise = overlaps(one: one, other: other) || overlaps(one: one, other: third)
-                assert rewritten(writes_of(written), key: one) == pairwise
+# An unshare gives back the reference the slot held, so a slot that holds none
+# is never one: a parameter handed by value or lent, the return slot, and a
+# slot the lowering invented.
+test "only a slot holding its own reference has its array unshared (defect 3356)"
+    assert owns(containers.Slot(name: "xs", ty: 0, kind: .local_slot(mutable: false)))
+    assert owns(containers.Slot(name: "xs", ty: 0, kind: .param_slot(mutable: true, read_only: false)))
+    assert !owns(containers.Slot(name: "xs", ty: 0, kind: .param_slot(mutable: false, read_only: false)))
+    assert !owns(containers.Slot(name: "xs", ty: 0, kind: .param_slot(mutable: true, read_only: true)))
+    assert !owns(containers.Slot(name: "$ret0", ty: 0, kind: .return_slot))
+    assert !owns(containers.Slot(name: "$i0", ty: 0, kind: .synthetic_slot))
