@@ -1,0 +1,6 @@
+extern "fixedbugs-3340-sized.h"
+    function fixedbugs_3340_sized() -> i32
+
+# The size through this module's unit, which holds its own overload.
+function sized() -> i32
+    return fixedbugs_3340_sized() + 1

@@ -6,6 +6,22 @@
 # seam between reading clang's dump and telling the program what it found;
 # `defined_twice` asks it of a header list, and `cli/dump_meaning.hero` reads
 # its rows with `top_of` and `child`.
+#
+# **A function clang marks `overloadable` is a function of its own**, never
+# a declaration of its name's plain symbol (defect 3340). clang mangles its
+# symbol, `_ZL4readiPvU17pass_object_size0m` for a `static` `read` taking
+# its buffer's size (`nm`); it refuses an `overloadable` redeclaration of an
+# unmarked declaration, *must not have the 'overloadable' attribute*; and
+# the unmarked redeclaration of a marked one carries the attribute in the
+# dump, `Implicit` (this Mac's clang 21, 2026-12-21). Alpine's clang at
+# `-O2` reads `fortify-headers`, whose `static` `overloadable` definitions
+# of `read`, `memcpy` and 30 more of the C library's names follow the
+# library's own declarations of them; read under the name, they were the
+# program's external definitions, and the 25 cases of `fixedbugs-2522-*`
+# were refused there, 665 lines of `ffi_defined_twice`. So such a function
+# is read under the declaration it redeclares or its name and type, and an
+# external definition of one is told apart, a symbol no library defines and
+# two units can still both hold.
 
 use bytes
 use emit/ffi_lookup
@@ -14,11 +30,15 @@ use emit/ffi_lookup
 # its type, and whether a line under it is its body or GNU's inline mark.
 record Top
     kind: str
+    address: str
+    prev: str
     name: str
+    type: str
     flags: [str]
     body: bool
     gnu: bool
     implicit: bool
+    overloadable: bool
 
 function external_definitions(dumped: str) -> {str: bool}
     return merged(tops_of(dumped), comdat_inline: false).external
@@ -44,6 +64,9 @@ function tops_of(dumped: str) -> [Top]
 
                 if found_at(text: row, needle: "-GNUInlineAttr ") == 3
                     tops[last].gnu @ true
+
+                if found_at(text: row, needle: "-OverloadableAttr ") == 3
+                    tops[last].overloadable @ true
             start @ at + 1
         at @ at + 1
 
@@ -53,7 +76,8 @@ function tops_of(dumped: str) -> [Top]
 function child(row: str) -> bool
     return bytes.bytes_at(text: row, at: 0, needle: "| |-") || bytes.bytes_at(text: row, at: 0, needle: "| `-") || bytes.bytes_at(text: row, at: 0, needle: "  |-") || bytes.bytes_at(text: row, at: 0, needle: "  `-")
 
-# A top-level line: `|-FunctionDecl 0x… <range> loc [used] name 'type'[:'type'] flags`.
+# A top-level line: `|-FunctionDecl 0x… <range> loc [used] name 'type'[:'type'] flags`,
+# its type the first quoted one.
 function top_of(row: str) -> Top
     kind_end: i64 @= 2
 
@@ -65,13 +89,25 @@ function top_of(row: str) -> Top
     none: [str] = []
 
     if quote < 0
-        return Top(kind: kind, name: "", flags: none, body: false, gnu: false, implicit: false)
+        return Top(
+            kind: kind,
+            address: "",
+            prev: "",
+            name: "",
+            type: "",
+            flags: none,
+            body: false,
+            gnu: false,
+            implicit: false,
+            overloadable: false
+        )
     name_start: i64 @= quote
 
     while name_start > 0 && row[name_start - 1] != 32
         name_start @ name_start - 1
 
     after: i64 @= closing(row, from: quote + 2)
+    typed = row.slice(from: quote + 2, to: after - 1)
 
     if after + 1 < row.len() && row[after] == 58 && row[after + 1] == 39
         after @ closing(row, from: after + 2)
@@ -82,12 +118,38 @@ function top_of(row: str) -> Top
 
     return Top(
         kind: kind,
+        address: word_at(row, from: kind_end + 1),
+        prev: prev_of(row),
         name: row.slice(from: name_start, to: quote),
+        type: typed,
         flags: flags,
         body: false,
         gnu: false,
-        implicit: marked_implicit(row, before: name_start)
+        implicit: marked_implicit(row, before: name_start),
+        overloadable: false
     )
+
+# The word of `row` that opens at `from`, up to the next space; `""` where
+# none opens there.
+function word_at(row: str, from: i64) -> str
+    end: i64 @= from
+
+    while end < row.len() && row[end] != 32
+        end @ end + 1
+
+    if from >= row.len()
+        return ""
+    return row.slice(from: from, to: end)
+
+# The address after a declaration's `prev`, the one clang says it
+# redeclares: the word after its own address; `""` where there is none.
+function prev_of(row: str) -> str
+    at = found_at(text: row, needle: " prev 0x")
+    opened = found_at(text: row, needle: " <")
+
+    if at < 0 || opened >= 0 && at > opened
+        return ""
+    return word_at(row, from: at + 6)
 
 # Whether clang's words between a declaration's location and its name, the
 # marks `implicit`, `used`, `referenced` and `invalid`, hold `implicit`.
@@ -126,10 +188,14 @@ function closing(row: str, from: i64) -> i64
 # not `extern` or has an initialiser; and `internal`, a name whose first
 # declaration is `static` and that has such a definition (defect 3205, a
 # `static` definition of a hook a library offers), each true for a function.
+# A function clang marks `overloadable` is none of these (defect 3340): its
+# declarations are read together under `entity`'s key, its name and its
+# type, and where they give an external definition the key is `overloaded`.
 record Merged
     external: {str: bool}
     inline_only: {str: bool}
     internal: {str: bool}
+    overloaded: {str: bool}
 
 function merged(tops: [Top], comdat_inline: bool) -> Merged
     first_static: {str: bool} @= {}
@@ -140,41 +206,56 @@ function merged(tops: [Top], comdat_inline: bool) -> Merged
     gnu: {str: bool} @= {}
     object_defined: {str: bool} @= {}
     functions: {str: bool} @= {}
+    marked: {str: bool} @= {}
+    chains: {str: str} @= {}
 
     for top in tops
         if top.name.len() == 0 || top.implicit || top.kind != "FunctionDecl" && top.kind != "VarDecl"
             continue
+        key = entity(top, chains: chains)
 
-        if seen[top.name].is_err()
-            seen[top.name] @ true
+        if top.address != ""
+            chains[top.address] @ key
+
+        if top.kind == "FunctionDecl" && top.overloadable
+            marked[key] @ true
+
+        if seen[key].is_err()
+            seen[key] @ true
 
             if holds(top.flags, word: "static")
-                first_static[top.name] @ true
+                first_static[key] @ true
 
         if top.kind == "FunctionDecl"
-            functions[top.name] @ true
+            functions[key] @ true
 
             if top.body
-                function_body[top.name] @ true
+                function_body[key] @ true
 
             if top.gnu
-                gnu[top.name] @ true
+                gnu[key] @ true
 
             if !holds(top.flags, word: "inline") || holds(top.flags, word: "extern")
-                not_inline[top.name] @ true
+                not_inline[key] @ true
 
             if holds(top.flags, word: "inline")
-                any_inline[top.name] @ true
+                any_inline[key] @ true
         else if !holds(top.flags, word: "extern") || holds(top.flags, word: "cinit") || holds(top.flags, word: "callinit")
-            object_defined[top.name] @ true
+            object_defined[key] @ true
 
     out: {str: bool} @= {}
     inline: {str: bool} @= {}
     internal: {str: bool} @= {}
+    overloaded: {str: bool} @= {}
 
-    # ORDER: none — three sets are built, keyed by name.
+    # ORDER: none, four sets are built, keyed by name.
     for name in keys(seen)
-        if !first_static[name].is_err()
+        if !marked[name].is_err()
+            # Mangled, so no plain symbol: only two units' external
+            # definitions of one key can meet (defect 3340).
+            if first_static[name].is_err() && !function_body[name].is_err() && gnu[name].is_err() && !not_inline[name].is_err() && !(comdat_inline && !any_inline[name].is_err())
+                overloaded[name] @ true
+        else if !first_static[name].is_err()
             if !functions[name].is_err() && !function_body[name].is_err()
                 internal[name] @ true
             else if functions[name].is_err() && !object_defined[name].is_err()
@@ -189,7 +270,43 @@ function merged(tops: [Top], comdat_inline: bool) -> Merged
             else if !object_defined[name].is_err()
                 out[name] @ false
 
-    return Merged(external: out, inline_only: inline, internal: internal)
+    return Merged(external: out, inline_only: inline, internal: internal, overloaded: overloaded)
+
+# The key `merged` reads a declaration's together under: its name, and for
+# a function clang marks `overloadable` the key of the declaration clang
+# says it redeclares (`chains`, by address), else its name and its type,
+# `read 'ssize_t (int, void *const, size_t)'`, a C name holding no space,
+# so two units reading one header give one key and a redeclaration spelling
+# a parameter `const` is still the same function.
+function entity(top: Top, chains: {str: str}) -> str
+    if top.kind != "FunctionDecl" || !top.overloadable
+        return top.name
+
+    if top.prev != "" && !chains[top.prev].is_err()
+        return chains[top.prev].must()
+    return top.name + " '" + top.type + "'"
+
+# Every key `merged` read an external definition under, and whether it is
+# a function's: the plain names, and the keys of `overloadable` functions,
+# whose mangled symbols two units can each define (defect 3340), so
+# `cli/defined_twice.hero` compares one function's across units, never two
+# overloads of one name, and tells each by `entity_name`.
+function defining(read: Merged) -> {str: bool}
+    out: {str: bool} @= read.external
+
+    # ORDER: none, a set is built.
+    for key in keys(read.overloaded)
+        out[key] @ true
+
+    return out
+
+# The name an `entity` key declares: the key up to its first space.
+function entity_name(key: str) -> str
+    at = found_at(text: key, needle: " ")
+
+    if at < 0
+        return key
+    return key.slice(from: 0, to: at)
 
 function holds(words: [str], word: str) -> bool
     for one in words
@@ -332,3 +449,43 @@ test "a dump's static definitions are read beside its external ones, a static pr
     assert sort(keys(got.internal)) == ["__asan_default_options", "obj"]
     assert got.internal["__asan_default_options"].must() && !got.internal["obj"].must()
     assert keys(got.external) == ["plain"]
+
+# The rows this Mac's clang 21 wrote for the shape `fortify-headers` gives
+# Alpine's clang at `-O2`, the C library's declaration of a name and a
+# `static` `overloadable` definition after it, and for an `overloadable`
+# function declared, then defined with its parameter `const`, beside an
+# overload of another type (2026-12-21).
+test "a function clang marks overloadable is no definition of its name's plain symbol (defect 3340)"
+    rows: [str] = [
+        "TranslationUnitDecl 0x1 <<invalid sloc>> <invalid sloc>"
+        "|-FunctionDecl 0x782f19b080 <./rows.h:2:1, col:47> col:10 rd 'ssize_t2 (int, void *, unsigned long)'"
+        "|-FunctionDecl 0x782f19b468 <line:3:1, col:175> col:81 rd 'ssize_t2 (int, void *const, unsigned long)' static inline"
+        "| |-CompoundStmt 0x782f19b5f0 <col:163, col:175>"
+        "| |-AlwaysInlineAttr 0x782f19b528 <col:34> always_inline"
+        "| `-OverloadableAttr 0x782f19b580 <col:53>"
+        "|-FunctionDecl 0x782f19b6f8 <line:4:1, col:44> col:39 h 'int (int)'"
+        "| `-OverloadableAttr 0x782f19b7a8 <col:16>"
+        "|-FunctionDecl 0x782f19b8e8 prev 0x782f19b6f8 <line:5:1, col:66> col:39 h 'int (int)'"
+        "| |-CompoundStmt 0x782f19ba38 <col:54, col:66>"
+        "| `-OverloadableAttr 0x782f19b998 <col:16>"
+        "`-FunctionDecl 0x782f19bb38 <line:6:1, col:63> col:39 h 'int (double)'"
+        "  |-CompoundStmt 0x782f19bc70 <col:51, col:63>"
+        "  `-OverloadableAttr 0x782f19bbe8 <col:16>"
+    ]
+    tops = tops_of(rows.join("\n") + "\n")
+    assert !tops[0].overloadable && tops[1].overloadable && tops[1].body
+    assert tops[3].prev == "0x782f19b6f8" && tops[3].address == "0x782f19b8e8" && tops[2].prev == ""
+    assert tops[1].type == "ssize_t2 (int, void *const, unsigned long)"
+    got = merged(tops, comdat_inline: false)
+
+    # The `static` overload is nobody's external definition, nor a
+    # `static` one of `rd`'s plain symbol.
+    assert got.external.len() == 0 && got.internal.len() == 0 && got.inline_only.len() == 0
+    assert sort(keys(got.overloaded)) == ["h 'int (double)'", "h 'int (int)'"]
+    assert entity_name("h 'int (int)'") == "h" && entity_name("plain") == "plain"
+
+    # Its redeclaration is read with the declaration it names, not as a
+    # function of its own.
+    alone = merged(tops.slice(from: 3, to: 4), comdat_inline: false)
+    assert keys(alone.overloaded) == ["h 'int (int)'"]
+    assert prev_of("|-FunctionDecl 0x2 <line:1:1> col:5 prev_named 'int'") == ""

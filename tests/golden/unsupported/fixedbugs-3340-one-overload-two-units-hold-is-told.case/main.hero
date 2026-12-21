@@ -1,0 +1,15 @@
+# fixedbugs, defect 3340, lane dt-musl, 2026-12-21: the line the repair
+# draws, held from the other side.
+#
+# Since defect 3340 a function clang marks `overloadable` is read as its
+# own, never as a definition of its name's plain symbol, which clang does
+# not give it. Its mangled symbol is still one symbol: a header defining an
+# external overload, bound by two modules, puts two definitions of it into
+# the program, and that is told before the link, as defect 556's are.
+use side
+
+extern "fixedbugs-3340-shared.h"  #~ ffi_defined_twice
+    function fixedbugs_3340_door() -> i32
+
+function main()
+    print(fixedbugs_3340_door() + side.door())
