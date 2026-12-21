@@ -1,12 +1,27 @@
-# A version's listing and its `sum`, written as the compiler writes them
-# (spec § 1; `compiler/module/fingerprint.hero`, Go's `h1` in hexadecimal):
-# one line per file under the version's root, its SHA-256 in lowercase
+# A version's listing and its `sum`, in panel 274's two-hash form (R2,
+# provisional, decision 3342): one line per file under the version's root,
+# its SHA-384 in lowercase hexadecimal, one space, its SHA3-384 in lowercase
 # hexadecimal, two spaces, its name with `/` between its parts and a line
-# end, the lines in the order of the names' bytes; the `sum` is `sha256-` and
-# the SHA-256 of that text. The client holds the listing it fetches to the
-# catalogue's `sum` before it asks for any file, and each file to its line as
-# it lands (`compiler/fetch/index_source.hero`), so this text is the one
-# thing every byte the index serves is checked against.
+# end, the lines in the order of the names' bytes, so a name opens at byte
+# 195 (`NAME_AT`); the `sum` is `sha384-` and the SHA-384 of that text, a
+# space, `sha3-384-` and the SHA3-384 of the SAME text, 209 characters
+# (`SUM_LENGTH`), spec § 1's `sum` in the sitting's shape A. Each half covers
+# both columns of every line, so a file changed under one hash alone
+# changes the listing, and the other half. The client holds the listing it
+# fetches to the catalogue's `sum` before it asks for any file, and each file
+# to its line as it lands (`compiler/fetch/index_source.hero`, its half
+# written in another lane), so this text is the one thing every byte the
+# index serves is checked against. Until panel 274 the listing was each
+# file's SHA-256 and two spaces, and the `sum` `sha256-` and its SHA-256
+# (panel 235's R7), which the index never served at its default address
+# (R11).
+#
+# **Both digests are Rebel's** (`crypto.sha384` and `crypto.sha3_384`,
+# FIPS 180-4 and FIPS 202): this is a program of Rebel's, and
+# `.claude/rules/rebel.md`'s refusal binds `compiler/` alone, which writes its
+# own (R1). Held to the sitting's independent reference,
+# `py/ref_fingerprint.py` (build-log's, `hashlib`), by the pinned texts of the
+# tests below.
 #
 # **The names are judged as the client judges a listing's**
 # (`compiler/fetch/tree_names.hero` and `listing_read.hero`), so a version
@@ -26,7 +41,6 @@ use <rebel>/crypto
 use <rebel>/fs
 use <rebel>/path
 use <rebel>/strings
-use <tablekit>/tablekit
 
 # The name a placed part keeps its version's listing under, at its root
 # (`compiler/module/fingerprint.hero`'s `LISTING`), which no file of a
@@ -34,12 +48,24 @@ use <tablekit>/tablekit
 constant LISTING: str
     "heroes.list"
 
-# One line of a listing: a file's name and its SHA-256.
+# Where a listing's line puts the file's name: 96 digits, a space, 96
+# digits and two spaces before it.
+constant NAME_AT: i64
+    195
+
+# How many characters a `sum` holds: `sha384-`, 96 digits, ` sha3-384-` and
+# 96 digits.
+constant SUM_LENGTH: i64
+    209
+
+# One line of a listing: a file's name and its two digests.
 record Line
     # Its name below the version's root, `/` between its parts.
     name: str
-    # Its SHA-256, 64 lowercase hexadecimal digits.
-    sha256: str
+    # Its SHA-384, 96 lowercase hexadecimal digits.
+    sha384: str
+    # Its SHA3-384, 96 lowercase hexadecimal digits.
+    sha3_384: str
 
 # A version's listing.
 record Listed
@@ -47,7 +73,8 @@ record Listed
     lines: [Line]
     # The listing's text, every line ended.
     text: str
-    # `sha256-` and the SHA-256 of `text`: what a catalogue's entry holds.
+    # `sha384-` and the SHA-384 of `text`, a space, `sha3-384-` and the
+    # SHA3-384 of `text`: what a catalogue's entry holds.
     sum: str
 
 # The listing of the files under `root`, each read and digested.
@@ -62,9 +89,28 @@ function listed(root: str) -> Listed?
     lines: [Line] @= []
 
     for name in names
-        lines @ lines.push(Line(name: name, sha256: tablekit.sha256_hex(fs.read_bytes(root + "/" + name)?)))
+        lines @ lines.push(line_of(name: name, data: fs.read_bytes(root + "/" + name)?))
 
     return ok(listed_of(lines))
+
+# The line of a listing that names the file `name` whose bytes are `data`.
+#
+# - `name`: the file's name below the version's root.
+# - `data`: its bytes.
+function line_of(name: str, data: [u8]) -> Line
+    return Line(
+        name: name,
+        sha384: bytes.format_hex(crypto.sha384(data)),
+        sha3_384: bytes.format_hex(crypto.sha3_384(data))
+    )
+
+# Whether `data` are the bytes the line `one` names: both its digests.
+#
+# - `data`: the bytes asked.
+# - `one`: the listing's line.
+function holds(data: [u8], one: Line) -> bool
+    made = line_of(name: one.name, data: data)
+    return made.sha384 == one.sha384 && made.sha3_384 == one.sha3_384
 
 # The listing whose lines are `lines`, already in the order of their names'
 # bytes.
@@ -74,7 +120,7 @@ function listed_of(lines: [Line]) -> Listed
     written: [str] @= []
 
     for one in lines
-        written @ written.push(one.sha256 + "  " + one.name + "\n")
+        written @ written.push(one.sha384 + " " + one.sha3_384 + "  " + one.name + "\n")
 
     text = written.join("")
     return Listed(lines: lines, text: text, sum: sum_of(text))
@@ -83,7 +129,7 @@ function listed_of(lines: [Line]) -> Listed
 #
 # - `text`: the listing.
 function sum_of(text: str) -> str
-    return "sha256-" + bytes.format_hex(crypto.sha256_text(text))
+    return "sha384-" + bytes.format_hex(crypto.sha384_text(text)) + " sha3-384-" + bytes.format_hex(crypto.sha3_384_text(text))
 
 # The names of the files under `root`, `/` between their parts, in the order
 # of their bytes, each judged as the client judges a listing's.
@@ -210,21 +256,36 @@ function collision(names: [str]) -> str
 constant SCRATCH: str
     "build/package_index/selftest-listing"
 
-test "listed: the compiler's listing, each file's SHA-256, two spaces and its name, in the order of the names' bytes, and the sum of that text"
+test "listed: each file's SHA-384, a space, its SHA3-384, two spaces and its name, in the order of the names' bytes, and the sum of both digests of that text, as py/ref_fingerprint.py writes them"
     _ = fs.remove_all(SCRATCH).is_err()
     fs.make_dir_all(SCRATCH + "/sub").must()
     write_file(path: SCRATCH + "/b.hero", text: "one\n").must()
     write_file(path: SCRATCH + "/a.txt", text: "").must()
     write_file(path: SCRATCH + "/sub/c.hero", text: "two\n").must()
     got = listed(SCRATCH).must()
-    empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    one = "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
-    two = "27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+
+    # Each digest and the sum below are `hashlib`'s, written by the
+    # sitting's reference over the same three files (`listing_two` and
+    # `sum_two`, run under `python3 -I` on 2026-12-21).
+    empty = "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
+    one = "26ef118f2f89eef186c8fe55afa74b6e103e487be838239e6b3ab41c4f914a0bbb19566b92bb3d64e0ae0f894dbc3789 28c458153ce2b77bc336a63f4c8813201ae915fda4917b9cdff63e5bbd0b923bd9bc13618fc3333c0321b5fa169b138f"
+    two = "ecb4963e6992538d78509eb8fce31ab813301c1aa970f5741264c32cc8c4bec064befb298973688caf5504b6fe31bd16 192ae6e151961a7afe23d4b4d1decf671371add70ceaefaaf45df9c046471969d2129475686a9dd469c7c4f85a2a7259"
     assert got.text == f"{empty}  a.txt\n{one}  b.hero\n{two}  sub/c.hero\n"
-    assert got.lines.len() == 3 && got.lines[2].name == "sub/c.hero" && got.lines[2].sha256 == two
-    assert got.sum == "sha256-" + bytes.format_hex(crypto.sha256_text(got.text))
-    assert got.sum.len() == 71
+    assert got.lines.len() == 3 && got.lines[2].name == "sub/c.hero" && got.lines[2].sha384 + " " + got.lines[2].sha3_384 == two
+    assert got.sum == "sha384-0cf18e5208dacf7bc76449c3fd4f46a8581a944ee74211026fc9a5693f3ec84ced6d7d1129a87110243a3ffaf06c55aa sha3-384-e31b56d13103f3cf754bd4da19e63a288d213ac88f504c276fe98e24a010fe0be52713ed493083612484ebc0f9294a8c"
+    assert got.sum.len() == SUM_LENGTH && got.text.slice(from: NAME_AT, to: NAME_AT + 5) == "a.txt"
     fs.remove_all(SCRATCH).must()
+
+test "sum_of: the empty listing's sum is both digests of nothing, the sitting's own vector"
+    assert sum_of("") == "sha384-38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b sha3-384-0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
+
+test "holds: a file's bytes against its line, each digest asked, one changed under either refused"
+    data: [u8] = [111, 110, 101, 10]
+    one = line_of(name: "b.hero", data: data)
+    assert holds(data, one)
+    assert !holds([111, 110, 101], one)
+    assert !holds(data, Line(name: "b.hero", sha384: one.sha384, sha3_384: "0".repeat(96.to_u64().must())))
+    assert !holds(data, Line(name: "b.hero", sha384: "0".repeat(96.to_u64().must()), sha3_384: one.sha3_384))
 
 test "listed: a version holding no file, or a link, is refused before any file is read"
     _ = fs.remove_all(SCRATCH).is_err()
