@@ -1,0 +1,293 @@
+# Which released compilers check a version of an index package (feature
+# 3225; panel 270's R5, its compiler half): the record an index keeps beside
+# each version's `list` and `files/`, `<index>/<name>/<version>/compilers`,
+# its shape fixed by lane dt-index on 2026-12-21 (`724119be5`, the
+# generator's `rebel/generators/package_index/compilers.hero`): a line for
+# each release asked, `<release> checks` or `<release> refuses`, the release
+# three numbers as `heroes --version` prints them, oldest first, none twice
+# and nothing else, every line ended; empty where no release was asked. A
+# verdict is that release's compiler documenting every public module of the
+# version. The record stands outside the version's `sum`, so TLS alone
+# vouches for it, as for `versions`: a hostile record can make `heroes add`
+# take another version the index lists, and never place other bytes than
+# that version's sum names.
+#
+# **What `heroes add <name>` takes** where no version is written after `@`:
+# the newest version whose record says this compiler's release checks it,
+# the records asked newest first. Where the newest version has no record the
+# index keeps none, since its generator writes one beside every version, and
+# the newest is taken as before, with nothing said. Where no record says this
+# release checks a version, the newest is taken and that is said on stderr,
+# never refused: a compiler built between releases prints the last release's
+# number and may check what that release refused (lane dt-index's reading on
+# issue 3225), and a form the compiler does not read is told when the
+# program is built. Where an older version is taken, the newest is named with
+# the command that adds it as written. A record in another shape is refused,
+# exit 1, as a `versions` file is (R3: an index's lines are read strictly).
+
+use cli/io
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/index_source
+use fetch/made_index
+use fetch/made_repo
+use fetch/reach
+use fetch/transport
+use fetch/versions as version_order
+use module/program_verbs
+use module/reading
+use module/sums
+
+# One line of a record: a release, and whether its compiler checks the
+# version.
+record Verdict
+    release: str
+    checks: bool
+
+# A version's record as the index serves it: whether it serves one, and its
+# lines.
+record Record
+    served: bool
+    verdicts: [Verdict]
+
+# The version `heroes add` takes, and what the choice says on stderr, ""
+# for nothing.
+record Choice
+    pick: index_source.Listed
+    said: str
+
+# The version of `name` `heroes add` takes from `listed`, what the choice
+# says written on stderr.
+#
+# - `index`: the index.
+# - `name`: the package.
+# - `listed`: the versions the index lists, at least one.
+# - `release`: this compiler's release, as `heroes --version` prints it.
+# - `scratch`: the run's folder, where each record is written as it is read.
+# - `route`: how the index's host is reached.
+# - `program`: the program's folder, which a command the note gives names.
+function taken(index: address.Address, name: str, listed: [index_source.Listed], release: str, scratch: str, route: reach.Reach, program: str) -> index_source.Listed?
+    c = chosen(index: index, name: name, listed: listed, release: release, scratch: scratch, route: route, program: program)?
+
+    if c.said.len() > 0
+        io.eprint(text: "note: " + c.said)
+    return ok(c.pick)
+
+# `taken`'s choice and its words, nothing written; its arguments are
+# `taken`'s.
+function chosen(index: address.Address, name: str, listed: [index_source.Listed], release: str, scratch: str, route: reach.Reach, program: str) -> Choice?
+    order = newest_first(listed)
+    newest = order[0]
+
+    for at in range(from: 0, to: order.len())
+        one = order[at]
+        r = record_of(index: index, name: name, version: one.version, scratch: scratch, route: route)?
+
+        if !r.served && at == 0
+            return ok(Choice(pick: newest, said: ""))
+
+        if at == 0 && checked(r, release: release)
+            return ok(Choice(pick: newest, said: ""))
+
+        if checked(r, release: release)
+            return ok(
+                Choice(
+                    pick: one,
+                    said: "the record of `" + name + "` " + newest.version + ", the newest version the index lists, does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + newest.version], folder: program) + " adds " + newest.version + " as written"
+                )
+            )
+
+    return ok(
+        Choice(
+            pick: newest,
+            said: "no version of `" + name + "` the index lists has a record saying heroes " + release + " checks it, so the newest, " + newest.version + ", is added: a form in it this compiler does not read is told when the program is built"
+        )
+    )
+
+# Whether `r` says the release `release` checks its version.
+function checked(r: Record, release: str) -> bool
+    for v in r.verdicts
+        if v.release == release
+            return v.checks
+
+    return false
+
+# `listed`, the newest version first, two of one version kept in their
+# order.
+function newest_first(listed: [index_source.Listed]) -> [index_source.Listed]
+    out: [index_source.Listed] @= []
+
+    for one in listed
+        at: i64 @= 0
+
+        while at < out.len() && !version_order.newer(a: one.version, than: out[at].version).default(false)
+            at @ at + 1
+
+        grown: [index_source.Listed] @= out.slice(from: 0, to: at)
+        grown @ grown.push(one)
+
+        for later in out.slice(from: at, to: out.len())
+            grown @ grown.push(later)
+
+        out @ grown
+
+    return out
+
+# The record of `name` at `version` at the index `index`: not served where
+# the index answers it holds none, else its lines, read strictly.
+function record_of(index: address.Address, name: str, version: str, scratch: str, route: reach.Reach) -> Record?
+    into = scratch + "/compilers.txt"
+    at = name + "/" + version + "/compilers"
+    asked = transport.got(at: address.under(index, inside: at), into: into, cap: index_source.TEXT_CAP, route: route)
+
+    if asked.is_err()
+        if code_of(asked) == "absent"
+            return ok(Record(served: false, verdicts: []))
+        return fail(code: code_of(asked), msg: why(asked))
+
+    match reading.text_of(into)
+        .err _   => return fail(code: "index_refused", msg: "the index's `" + at + "` is not text")
+        .ok text => return ok(Record(served: true, verdicts: verdicts(text: text, what: at)?))
+
+# The lines of the record `text`, the index's `what`: each `<release>
+# checks` or `<release> refuses`, oldest release first, none twice, every
+# one ended.
+function verdicts(text: str, what: str) -> [Verdict]?
+    if text.len() > 0 && text[text.len() - 1] != '\n'
+        return fail(
+            code: "index_refused",
+            msg: "the index's `" + what + "` ends inside a line, and every line of it ends with a line end"
+        )
+    out: [Verdict] @= []
+    start: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] == '\n'
+            out @ out.push(
+                verdict(line: text.slice(from: start, to: at), number: out.len() + 1, what: what, before: out)?
+            )
+            start @ at + 1
+
+    return ok(out)
+
+# Line `number` of a record, held to its shape and to the lines `before` it.
+function verdict(line: str, number: i64, what: str, before: [Verdict]) -> Verdict?
+    space: i64 @= 0
+
+    while space < line.len() && line[space] != ' '
+        space @ space + 1
+
+    release = line.slice(from: 0, to: space)
+    word: str @= ""
+
+    if space < line.len()
+        word @ line.slice(from: space + 1, to: line.len())
+
+    if !sums.version_shape(release) || word != "checks" && word != "refuses"
+        return fail(
+            code: "index_refused",
+            msg: "line " + number.to_str() + " of the index's `" + what + "` is not `<release> checks` or `<release> refuses`: `" + line + "`"
+        )
+
+    if before.len() > 0 && !version_order.newer(a: release, than: before[before.len() - 1].release).default(false)
+        return fail(
+            code: "index_refused",
+            msg: "line " + number.to_str() + " of the index's `" + what + "` names " + release + " after " + before[before.len() - 1].release + ", and its releases stand oldest first, each once"
+        )
+    return ok(Verdict(release: release, checks: word == "checks"))
+
+function code_of(failed: ()?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.code
+
+function why(failed: ()?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
+
+## Tests
+
+# The scratch these cases share: a repository standing for the program's
+# own, `app/` its folder, and `idx/` a static index beside it.
+constant SCRATCH: str
+    "build/selftest-fetch-checked-by"
+
+# An index beside a program's folder publishing `json` 1.0.0, 1.1.0 and
+# 2.0.0, none with a record; and its address.
+function index_made() -> address.Address
+    _ = process.remove_tree(SCRATCH).is_err()
+    made_repo.made(SCRATCH).must()
+    process.mkdir_all(SCRATCH + "/app").must()
+
+    for version in ["1.0.0", "2.0.0", "1.1.0"]
+        _ = made_index.published(
+            idx: SCRATCH + "/idx",
+            name: "json",
+            version: version,
+            files: ["parse.hero", "function x() -> i64\n    return 1\n"],
+            raw: []
+        ).must()
+
+    root = transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
+    return address.judged("file://../idx", root: root).must()
+
+# The versions `index` lists of `json`.
+function listed_of(index: address.Address) -> [index_source.Listed]
+    return index_source.versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct()).must()
+
+# What `chosen` takes for `release`, and what it says.
+function choice(index: address.Address, release: str) -> [str]
+    c = chosen(
+        index: index,
+        name: "json",
+        listed: listed_of(index),
+        release: release,
+        scratch: SCRATCH,
+        route: reach.direct(),
+        program: ""
+    )
+
+    match c
+        .ok one => return [one.pick.version, one.said]
+        .err e  => return [e.code, e.msg]
+
+test "verdicts: each line a release and its verdict, oldest first and once, every line ended, and nothing else"
+    assert verdicts(text: "", what: "j").must().len() == 0
+    read = verdicts(text: "0.6.0 refuses\n0.7.0 checks\n10.0.0 checks\n", what: "j").must()
+    assert read.len() == 3 && read[0].release == "0.6.0" && !read[0].checks && read[2].release == "10.0.0" && read[2].checks
+    head = "line 1 of the index's `j` is not `<release> checks` or `<release> refuses`: "
+
+    for bad in ["0.7.0 check\n", "0.7.0  checks\n", "v0.7.0 checks\n", "0.7 checks\n", "0.7.0\n", "0.7.0 checks \n", "0.7.0 checks\r\n", "\n"]
+        match verdicts(text: bad, what: "j")
+            .ok _  => assert false
+            .err e => assert e.code == "index_refused" && e.msg == head + "`" + bad.slice(from: 0, to: bad.len() - 1) + "`"
+
+    match verdicts(text: "0.7.0 checks", what: "j")
+        .ok _  => assert false
+        .err e => assert e.msg == "the index's `j` ends inside a line, and every line of it ends with a line end"
+
+    for bad in ["0.7.0 checks\n0.6.0 checks\n", "0.7.0 checks\n0.7.0 refuses\n"]
+        match verdicts(text: bad, what: "j")
+            .ok _  => assert false
+            .err e => assert strings.holds(text: e.msg, needle: "and its releases stand oldest first, each once")
+
+test "chosen: the newest version whose record says this release checks it, the newest said where none does, and an index with no records read as before"
+    index = index_made()
+    assert choice(index, release: "9.9.9") == ["2.0.0", ""]
+    write_file(path: SCRATCH + "/idx/json/2.0.0/compilers", text: "0.6.0 checks\n9.9.9 refuses\n").must()
+    write_file(path: SCRATCH + "/idx/json/1.1.0/compilers", text: "9.9.9 checks\n").must()
+    write_file(path: SCRATCH + "/idx/json/1.0.0/compilers", text: "").must()
+    assert choice(index, release: "0.6.0") == ["2.0.0", ""]
+    older = choice(index, release: "9.9.9")
+    assert older[0] == "1.1.0"
+    assert older[1] == "the record of `json` 2.0.0, the newest version the index lists, does not say heroes 9.9.9 checks it, so 1.1.0 is added, the newest whose record says so; `heroes add json@2.0.0` adds 2.0.0 as written"
+    none = choice(index, release: "9.9.8")
+    assert none == ["2.0.0", "no version of `json` the index lists has a record saying heroes 9.9.8 checks it, so the newest, 2.0.0, is added: a form in it this compiler does not read is told when the program is built"]
+    write_file(path: SCRATCH + "/idx/json/1.1.0/compilers", text: "9.9.9 checks").must()
+    refused = choice(index, release: "9.9.9")
+    assert refused[0] == "index_refused" && strings.holds(text: refused[1], needle: "`json/1.1.0/compilers` ends inside a line")
+    _ = process.remove_file(SCRATCH + "/idx/json/2.0.0/compilers").is_err()
+    assert choice(index, release: "9.9.9") == ["2.0.0", ""]
+    assert !process.remove_tree(SCRATCH).is_err()

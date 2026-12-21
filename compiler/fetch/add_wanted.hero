@@ -13,6 +13,7 @@ use cli/given_path
 use cli/process
 use cli/stands
 use fetch/address
+use fetch/checked_by
 use fetch/closure
 use fetch/git_source
 use fetch/index_source
@@ -31,8 +32,9 @@ use module_text
 # The entry `inv` asks for, placed where it is fetched and written into the
 # run's `ledger`, whose folder the index's answers are written into. Every
 # command a refusal here names names `program`, the program's folder, with
-# `-C` where it is not the current one (defect 3118).
-function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transport.Tools, program: str, root: address.Root, c: catalogue.Catalogue) -> catalogue.Entry?
+# `-C` where it is not the current one (defect 3118). `release` is this
+# compiler's, which an index's records are asked of (`fetch/checked_by.hero`).
+function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transport.Tools, program: str, root: address.Root, c: catalogue.Catalogue, release: str) -> catalogue.Entry?
     folder = argv.value_of(inv, spelling: "--path")
 
     if !folder.is_err()
@@ -47,7 +49,7 @@ function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpor
 
     if looks_addressed(asked)
         return git_entry(@ledger, inv, tools: tools, address_text: asked, program: program, root: root, c: c)
-    return index_entry(@ledger, inv, asked: asked, program: program, root: root, c: c)
+    return index_entry(@ledger, inv, asked: asked, program: program, root: root, c: c, release: release)
 
 # The refusal of `name`, given with `--as`, as an entry's name (defect 3081):
 # the name is named as that flag's, and another is asked of it. Until then the
@@ -245,9 +247,10 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     _ = staging.placed(@ledger, @s, key: placed.key(e, index: c.index), sum: e.sum, what: "the tree of `" + name + "`")?
     return ok(e)
 
-# A name from the index, at the version written or the highest it lists, its
-# sum the index's.
-function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, program: str, root: address.Root, c: catalogue.Catalogue) -> catalogue.Entry?
+# A name from the index, at the version written or, with none written, the
+# newest whose record says the compiler of `release` checks it
+# (`fetch/checked_by.hero`, feature 3225), its sum the index's.
+function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, program: str, root: address.Root, c: catalogue.Catalogue, release: str) -> catalogue.Entry?
     if argv.has(inv, spelling: "--tag") || argv.has(inv, spelling: "--as")
         return fail(
             code: "bad_usage",
@@ -286,7 +289,10 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
     index = address.judged(index_source.written_index(c.index), root: root)?
     how = transport.reach_of(@ledger, index: index)?
     listed = index_source.versions(index: index, name: name, scratch: ledger.folder, route: how)?
-    pick = verb_place.version_picked(listed, asked: asked, at: at_sign, index: index.written)?
+    pick: index_source.Listed @= verb_place.version_picked(listed, asked: asked, at: at_sign, index: index.written)?
+
+    if at_sign == asked.len()
+        pick @ checked_by.taken(index: index, name: name, listed: listed, release: release, scratch: ledger.folder, route: how, program: program)?
     e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)
     _ = index_source.fetched(@ledger, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?
     return ok(e)
