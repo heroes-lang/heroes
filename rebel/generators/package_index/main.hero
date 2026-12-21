@@ -7,11 +7,17 @@
 #     <index>/<name>/versions                one `<version> <sum>` a line
 #     <index>/<name>/<version>/list          the listing `sum` is the SHA-256 of
 #     <index>/<name>/<version>/files/<path>  each file at its own address
+#     <index>/<name>/<version>/compilers     which releases of heroes check it
 #
 # The packages and their versions are the tree's (`packages.hero`: Rebel,
 # each version folder of `rebel/library/`); a version's listing and sum are
 # the compiler's own form (`listing.hero`), and the folder is written one
-# version at a time and never rewritten (`served.hero`). The host serves
+# version at a time and never rewritten (`served.hero`). Beside each
+# version, the record no released compiler asks for (panel 270's R5,
+# feature 3225): one `<release> checks` or `<release> refuses` a line, each
+# release's compiler built from its tag's seed and asked (`compilers.hero`,
+# `releases.hero`), which `heroes add` reads to take the newest version its
+# own release checks. The host serves
 # the folder as it stands; which host, and the upload, are the publishing
 # step's, never this program's (the author's answer of 2026-12-20 on 3224:
 # a Cloudflare R2 bucket behind `https://index.heroes-lang.org`).
@@ -33,11 +39,15 @@
 # host is given, and holds every version the folder publishes already to the
 # tree byte for byte; it refuses a version whose folder in the tree git does
 # not see as committed, untracked and ignored files included, so what is
-# published is what the repository holds. `check` writes the index of the
+# published is what the repository holds; and it writes each version's
+# record, every release tag of this repository asked that the record does
+# not name yet, its compiler built under `build/` by git, tar and clang.
+# `check` writes the index of the
 # tree into a folder of its own under `build/` and runs the client's own
 # reading of it, `<compiler>`'s `heroes add` from a program in this
 # repository, every version placed whole and one face as a part, each placed
-# file held to the tree's (`client.hero`). Each exits 0 where it did what it
+# file held to the tree's (`client.hero`); it writes no record, which no
+# compiler reads yet, so it needs no release built. Each exits 0 where it did what it
 # was asked, 1 where the folder publishes other bytes than the tree's (for
 # `write`) or the client's reading does not give back the tree's files (for
 # `check`), and 2 where its words are not these or a file cannot be read or
@@ -48,8 +58,10 @@ use <rebel>/process
 use <tablekit>/tablekit
 
 use client
+use compilers
 use listing
 use packages
+use releases
 use served
 
 # Does what `command` asks.
@@ -60,13 +72,13 @@ use served
 # Fails as reading the tree, writing the folder or running the client fails.
 function run(command: str, operand: str) -> i64?
     if command == "write"
-        return written(index: operand, guarded: true)
+        return written(index: operand, guarded: true, asked: releases.every_release()?)
     scratch = client.SCRATCH
 
     if fs.exists(scratch)?
         fs.remove_all(scratch)?
     index = scratch + "/" + client.INDEX
-    code = written(index: index, guarded: false)?
+    code = written(index: index, guarded: false, asked: [])?
 
     if code != tablekit.DONE
         return ok(code)
@@ -77,11 +89,14 @@ function run(command: str, operand: str) -> i64?
 #
 # - `index`: the index's folder.
 # - `guarded`: whether a version folder git does not see as committed is
-#   refused, as it is for the copy a host is given.
+#   refused, and each version's record written, as for the copy a host is
+#   given.
+# - `asked`: the releases each version's record asks, oldest first.
 #
-# Fails as `served.settled` fails but for `differs`, which is answered as
-# `tablekit.DIFFERS` with its message printed.
-function written(index: str, guarded: bool) -> i64?
+# Fails as `served.settled` and `compilers.recorded` fail but for
+# `differs`, which is answered as `tablekit.DIFFERS` with its message
+# printed.
+function written(index: str, guarded: bool, asked: [releases.Release]) -> i64?
     for p in packages.published()
         lines: [served.Line] @= served.lines_of(index: index, name: p.name)?
         tree = packages.versions_of(p)?
@@ -102,11 +117,14 @@ function written(index: str, guarded: bool) -> i64?
                         .held => print(
                             f"{p.name} {version} is published in {index} already, its files the tree's byte for byte"
                         )
-                .err e =>
-                    if e.code != "differs"
-                        return fail(code: e.code, msg: e.msg)
-                    print(e.msg)
-                    return ok(tablekit.DIFFERS)
+                .err e => return differs(code: e.code, msg: e.msg)
+
+            if guarded
+                folder = served.package_folder(index: index, name: p.name) + "/" + version
+
+                match compilers.recorded(folder: folder, name: p.name, version: version, l: l, asked: asked)
+                    .ok _  => _ = 0
+                    .err e => return differs(code: e.code, msg: e.msg)
 
         for one in lines
             if !held_by(tree, version: one.version)
@@ -118,6 +136,17 @@ function written(index: str, guarded: bool) -> i64?
         write_file(path: served.package_folder(index: index, name: p.name) + "/versions", text: served.lines_text(lines))?
 
     return ok(tablekit.DONE)
+
+# A failure answered: `differs` as `tablekit.DIFFERS` with its message
+# printed, any other code handed on.
+#
+# - `code`: the failure's code.
+# - `msg`: its message.
+function differs(code: str, msg: str) -> i64?
+    if code != "differs"
+        return fail(code: code, msg: msg)
+    print(msg)
+    return ok(tablekit.DIFFERS)
 
 # Whether `versions` holds `version`.
 #

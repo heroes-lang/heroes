@@ -1,0 +1,309 @@
+# The record the index keeps beside each version, of which releases of
+# `heroes` check it (panel 270's R5, feature 3225's generator half): the
+# file `compilers`, which no released compiler asks for, so adding it moves
+# nothing a compiler up to `v0.7.0` reads (a third field on a `versions`
+# line would make `v0.7.0` refuse the whole package: R3, measured by V1b).
+#
+#     <index>/<name>/<version>/compilers     one `<release> <verdict>` a line
+#
+# **Its shape, fixed before the release that first reads it** (R3: the
+# index's lines are read strictly):
+#
+# - each line is a release's number, three numbers apart by dots with no
+#   leading zero, as `heroes --version` prints it after `heroes ` and its
+#   tag writes it after `v` (the client's `module/sums.hero` `version_shape`
+#   reads it); one space; and `checks` or `refuses`; then a line end;
+# - the lines are in the order of the releases, oldest first
+#   (`fetch/versions.hero`'s `newer`), no release twice, nothing else in
+#   the file, every line ended, and none where no release was asked;
+# - `checks` is every module of the version a program may name documented
+#   by that release's compiler, built from its tag's seed, and `refuses` is
+#   one refused (`releases.hero` says how each is asked); the oldest release
+#   that checks a version, R5's number, is its first `checks` line;
+# - a release with no line was not asked, or documents no package at all;
+#   `v0.7.0` is the first release with `heroes doc`, so the first one asked.
+#
+# **It grows and never changes**: a line once written stands, since a
+# release's answer on bytes that never change is fixed; a release tagged
+# after a version was published gains its line at the next `write`, which
+# asks only the releases the record lacks, and a line the record holds that
+# a release now answers otherwise is refused, never rewritten. The file is
+# not under the version's `sum`, so the client trusts it as it trusts
+# `versions` for which versions exist: a hostile record can make `heroes add`
+# choose another version, never place other bytes than its sum names.
+
+use <rebel>/fs
+use <rebel>/strings
+
+use listing
+use packages
+use releases
+
+# The record's file name, beside a version's `list` and `files/`.
+constant RECORD: str
+    "compilers"
+
+# The verdict of a release that checks the version.
+constant CHECKS: str
+    "checks"
+
+# The verdict of a release that refuses it.
+constant REFUSES: str
+    "refuses"
+
+# One line of the record.
+record Line
+    # The release's number.
+    release: str
+    # Whether it checks the version.
+    checks: bool
+
+# The record of the version folder `folder`, none where it holds none yet.
+#
+# - `folder`: the version's folder in the index.
+#
+# Fails `invalid` where it is not of the record's shape, and as reading it
+# fails.
+function record_of(folder: str) -> [Line]?
+    at = folder + "/" + RECORD
+
+    if !fs.exists(at)?
+        return ok([])
+    return lines_read(text: read_file(at)?, where: at)
+
+# The lines of a record's text, read as strictly as its shape says.
+#
+# - `text`: the file's text.
+# - `where`: the file, which a refusal names.
+#
+# Fails `invalid` naming the first line that is not so.
+function lines_read(text: str, where: str) -> [Line]?
+    out: [Line] @= []
+
+    if text.len() > 0 && !strings.has_suffix(s: text, suffix: "\n")
+        return fail(code: "invalid", msg: f"{where} does not end with a line end")
+    number @= 0
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        number @ number + 1
+        halves = strings.split(s: line, sep: " ")
+
+        if halves.len() != 2 || !packages.version_shape(halves[0]) || halves[1] != CHECKS && halves[1] != REFUSES
+            return fail(
+                code: "invalid",
+                msg: f"line {number} of {where} is not `<release> checks` or `<release> refuses`: `{line}`"
+            )
+
+        if out.len() > 0 && !packages.newer(a: halves[0], than: out[out.len() - 1].release)
+            return fail(
+                code: "invalid",
+                msg: f"line {number} of {where} names {halves[0]} after {out[out.len() - 1].release}, where the releases stand oldest first, each once"
+            )
+        out @ out.push(Line(release: halves[0], checks: halves[1] == CHECKS))
+
+    return ok(out)
+
+# The record's text holding `lines`, oldest release first.
+#
+# - `lines`: the lines, no release twice.
+function lines_text(lines: [Line]) -> str
+    numbers: [str] @= []
+
+    for one in lines
+        numbers @ numbers.push(one.release)
+
+    out: [str] @= []
+
+    for r in packages.oldest_first(numbers)
+        for one in lines
+            if one.release == r
+                out @ out.push(one.release + " " + verdict_word(one.checks) + "\n")
+
+    return out.join("")
+
+# The word a verdict is written with.
+#
+# - `checks`: whether the release checks the version.
+function verdict_word(checks: bool) -> str
+    if checks
+        return CHECKS
+    return REFUSES
+
+# The lines of `held` with each of `asked` added: a release `held` already
+# names must have answered the same.
+#
+# - `held`: what the record holds.
+# - `asked`: what the releases asked this time answered.
+# - `what`: the package and version, which a refusal names.
+#
+# Fails `differs` where a release answered otherwise than its line says.
+function merged(held: [Line], asked: [Line], what: str) -> [Line]?
+    out: [Line] @= held
+
+    for one in asked
+        found @= false
+
+        for line in held
+            if line.release == one.release
+                found @ true
+
+                if line.checks != one.checks
+                    return fail(
+                        code: "differs",
+                        msg: f"the record of {what} says heroes {one.release} {verdict_word(line.checks)} it, and it {verdict_word(one.checks)} it now: a release's answer on bytes that never change cannot move, so the record is left as it is"
+                    )
+
+        if !found
+            out @ out.push(one)
+
+    return ok(out)
+
+# Whether the record `lines` names `release`.
+#
+# - `lines`: the record's lines.
+# - `release`: the release asked.
+function names(lines: [Line], release: str) -> bool
+    for one in lines
+        if one.release == release
+            return true
+
+    return false
+
+# The record of the version folder `folder` written: every release of
+# `asked` the record does not name yet asked of the version's files there,
+# its answer added, and the lines it holds kept.
+#
+# - `folder`: the version's folder in the index, its `files/` written.
+# - `name`: the package.
+# - `version`: the version.
+# - `l`: the version's listing.
+# - `asked`: the releases, oldest first, their compilers built.
+#
+# Fails `differs` as `merged` does, and as asking a release, reading the
+# record or writing it fails.
+function recorded(folder: str, name: str, version: str, l: listing.Listed, asked: [releases.Release]) -> ()?
+    lines = record_of(folder)?
+    added: [Line] @= []
+    listed: [str] @= []
+
+    for one in l.lines
+        listed @ listed.push(one.name)
+
+    faces = releases.faces_of(listed)
+
+    for r in asked
+        if !names(lines, release: r.number)
+            match releases.asked(r, name: name, files: folder + "/" + packages.FILES, faces: faces)?
+                .checks =>
+                    added @ added.push(Line(release: r.number, checks: true))
+                    print(f"heroes {r.number} checks {name} {version}: every one of its {faces.len()} faces documented")
+                .refuses x =>
+                    added @ added.push(Line(release: r.number, checks: false))
+                    print(f"heroes {r.number} refuses {name} {version}, at <{name}>/{x.face}:\n{first_lines(x.said)}")
+                .unasked u => print(
+                    f"heroes {r.number} documents no package, the control's `heroes doc` refused, so it is not asked of {name} {version}:\n{first_lines(u.said)}"
+                )
+
+    whole = merged(held: lines, asked: added, what: f"{name} {version}")?
+    write_file(path: folder + "/" + RECORD, text: lines_text(whole))?
+    return ok()
+
+# The first lines of what a compiler said, as many as tell a refusal.
+#
+# - `said`: its output and its error.
+function first_lines(said: str) -> str
+    lines = strings.split(s: said, sep: "\n")
+
+    if lines.len() <= 8
+        return said
+    return lines.slice(from: 0, to: 8).join("\n") + "\n..."
+
+## Tests
+
+test "lines_read: the record's one shape, `<release> checks` or `<release> refuses`, oldest first, and every other refused by its line"
+    got = lines_read(text: "0.7.0 refuses\n0.8.0 checks\n", where: "r").must()
+    assert got.len() == 2 && got[0].release == "0.7.0" && !got[0].checks && got[1].checks
+    assert lines_read(text: "", where: "r").must().len() == 0
+    assert lines_read(text: "0.7.0 checks", where: "r").is_err()
+    assert lines_read(text: "v0.7.0 checks\n", where: "r").is_err()
+    assert lines_read(text: "0.7.0 checks extra\n", where: "r").is_err()
+    assert lines_read(text: "0.7.0 yes\n", where: "r").is_err()
+    assert lines_read(text: "0.7.0  checks\n", where: "r").is_err()
+    assert lines_read(text: "0.8.0 checks\n0.7.0 refuses\n", where: "r").is_err()
+    assert lines_read(text: "0.8.0 checks\n0.8.0 checks\n", where: "r").is_err()
+
+    match lines_read(text: "0.7.0 refuses\nlatest\n", where: "r")
+        .ok _  => assert false
+        .err e => assert e.msg == "line 2 of r is not `<release> checks` or `<release> refuses`: `latest`"
+
+test "lines_text: oldest release first, each line ended, and read back as written"
+    lines = [Line(release: "0.10.0", checks: true), Line(release: "0.7.0", checks: false)]
+    text = lines_text(lines)
+    assert text == "0.7.0 refuses\n0.10.0 checks\n"
+    assert lines_read(text: text, where: "r").must().len() == 2
+    assert lines_text([]) == ""
+
+test "merged: a release the record names keeps its line, a new one is added, and one that answers otherwise is refused"
+    held = [Line(release: "0.7.0", checks: false)]
+    got = merged(held: held, asked: [Line(release: "0.8.0", checks: true)], what: "kit 1.0.0").must()
+    assert lines_text(got) == "0.7.0 refuses\n0.8.0 checks\n"
+    assert merged(held: held, asked: [Line(release: "0.7.0", checks: false)], what: "kit 1.0.0").must().len() == 1
+    assert merged(held: held, asked: [Line(release: "0.7.0", checks: true)], what: "kit 1.0.0").is_err()
+    assert names(got, release: "0.8.0") && !names(got, release: "0.9.0")
+
+# The compiler the test below stands in for a release with: the one every
+# gate builds at the repository's root, where `heroes test` of this program
+# runs. It is no release, so its answers are never written into an index;
+# the test asks only that the asking and the record behave.
+constant TEST_COMPILER: str
+    "./heroes"
+
+# The scratch of the test below.
+constant TEST_SCRATCH: str
+    "build/package_index/selftest-compilers"
+
+# A version folder of the test's own under `TEST_SCRATCH`, its one face
+# returning `body`; its listing.
+function version_made(folder: str, body: str) -> listing.Listed
+    fs.make_dir_all(folder + "/" + packages.FILES).must()
+    write_file(
+        path: folder + "/" + packages.FILES + "/kit.hero",
+        text: f"# The test's face.\n\n# The number one.\nfunction one() -> i64\n    return {body}\n"
+    ).must()
+    return listing.listed(folder + "/" + packages.FILES).must()
+
+test "recorded: a release that checks a version writes `checks`, one that refuses it `refuses`, a release the record names is not asked again, and an answer that moved is refused"
+    if !fs.is_file(TEST_COMPILER).default(false)
+        skip_test(reason: f"no compiler at {TEST_COMPILER}, which the repository's root holds once it is built")
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    r = releases.Release(number: releases.said_number(TEST_COMPILER).must(), compiler: TEST_COMPILER)
+    good = TEST_SCRATCH + "/good"
+    recorded(folder: good, name: "kit", version: "1.0.0", l: version_made(folder: good, body: "1"), asked: [r]).must()
+    assert read_file(good + "/" + RECORD).must() == r.number + " checks\n"
+
+    # Named already: not asked again, the line left as it stands.
+    recorded(folder: good, name: "kit", version: "1.0.0", l: version_made(folder: good, body: "1"), asked: [r]).must()
+    assert read_file(good + "/" + RECORD).must() == r.number + " checks\n"
+
+    bad = TEST_SCRATCH + "/bad"
+    recorded(
+        folder: bad,
+        name: "kit",
+        version: "1.0.1",
+        l: version_made(folder: bad, body: "\"one\""),
+        asked: [r]
+    ).must()
+    assert read_file(bad + "/" + RECORD).must() == r.number + " refuses\n"
+
+    # A record that says otherwise than the release answers, asked anew
+    # once its line is gone and an older one stands: kept, and refused.
+    write_file(path: good + "/" + RECORD, text: "0.0.1 refuses\n").must()
+    recorded(folder: good, name: "kit", version: "1.0.0", l: version_made(folder: good, body: "1"), asked: [r]).must()
+    assert read_file(good + "/" + RECORD).must() == "0.0.1 refuses\n" + r.number + " checks\n"
+    write_file(path: good + "/" + RECORD, text: r.number + " refuses\n").must()
+    assert merged(
+        held: record_of(good).must(),
+        asked: [Line(release: r.number, checks: true)],
+        what: "kit 1.0.0"
+    ).is_err()
+    fs.remove_all(TEST_SCRATCH).must()
