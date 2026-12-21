@@ -84,3 +84,31 @@ carried it past +320 being `hero_rebind_ranges_seen`'s since defect 3259's
 repair. What a callback costs on each platform is a promise of the runtime
 beside the language, so taking those 26 back, every stack 3259 learned to tell
 dead from live kept, is this row's.
+
+**2026-12-21: features 3332, 3333 and 3334 and task 3335 come to this row**, by
+the author's answer of that night, meant as: *carry all four forward*, to the
+four candidates a reading of github.com/anthropics/rattle against Heroes left;
+their question, meant as: *which ideas does it have that are better than ours,
+and are they ones we can take or ones we already judged and refused*. The
+fourth candidate is task 3336, at M-compared-languages.
+
+- **feature 3332**: no copy of a handle outlives the call that ends its life.
+  The affine handle, refused on cost at panels 147 and 177 and owed a priced
+  count by design.md Part 8, read again under CLAUDE.md § Precedence as
+  amended on 2026-11-22. A change to what the checker refuses, so a sitting,
+  the first of the four to open; it may earn a row of its own;
+- **feature 3333**: what a function asks of its caller is told before the
+  program runs, and a record can say what every value of it holds, the door
+  design.md §4.18 left open. Its measurement comes before its sitting;
+- **feature 3334**: for one program, `heroes` lists every C declaration whose
+  truth rests on a word no header carries. The command's surface, so a
+  sitting rules its shape;
+- **task 3335**: one page says what a Heroes program is guaranteed, what it
+  takes on somebody's word, and the limits known today. A text, and no
+  sitting.
+
+Features 3332 and 3333 would refuse programs that compile today, so each lands
+while `0.x` stands (CLAUDE.md § 2), as this page says of its first two. *Nine*
+above is the count of 2026-12-03: `heroes run tests/harness/issues.hero -- open
+--milestone M-promised-surface` printed fourteen on 2026-12-21, these four
+among them.
