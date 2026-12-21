@@ -1031,7 +1031,14 @@ address of the index the verbs read, and nothing else; a program that reaches no
 entries the `use` lines name; its purpose is kept as the admission's falsifier: **deleting or
 mistyping an entry never changes which module compiles, only whether the program builds**, which
 holds only where a `use` without brackets never reaches fetched code and every source is checked
-against its fingerprint, a `path` entry being the one exemption and told at every build. Every
+against its fingerprint, a `path` entry being the one exemption and told at every build. **What a
+fetched build of that entry's package refuses of what its headers read is told beside it**, a note
+naming the refusal's code, at no change of exit (panel 244's R4, feature 2460), so the package's
+author meets in their own build what a consumer would: measured on 2026-12-21 over the golden cases
+holding a fetched package, built again through a `path` entry, a header reading outside the
+package's folder (`package_reads_outside`) and one the package does not ship
+(`ffi_missing_header`), the other refusals R4 named being made by both builds or noted already
+(defect 2446). `check` asks clang nothing, so it is told by `build`, `run` and `test`. Every
 other per-project file stays examined and unplaced, its three conditions kept on
 M-package-manager's page (panel 056's: one key, not two, a `prefix <dir>` from which `-I` and `-L`
 are both derived; no string in the file also in a `.hero` file; one named binding that `pkgconfig
