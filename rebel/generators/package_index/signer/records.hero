@@ -1,0 +1,189 @@
+# The log's records (feature 3223, panel 274's R5): what one leaf of the log
+# holds. The synthesis leaves the leaf's bytes open (§ What is open and
+# unrun, *"the log's leaf record"*), so they are chosen here, and a client
+# and this signer agree on them byte for byte: each record is one line of
+# text, its words apart by one space, ending with one line end, so a client
+# writes the record it expects from what it was about to trust and hashes
+# it, never parsing a stranger's bytes first:
+#
+#     name <name> <publisher>\n            a name's first publisher
+#     version <name> <version> <sum>\n     a published version and its sum
+#     withdrawn <name> <version>\n         a version withdrawn, a mark
+#
+# **A name** is an entry's name as a catalogue writes it, lowercase letters,
+# digits and `_`, opening with a letter (`compiler/module/entry_name.hero`'s
+# `shaped`); **a version** the client's three numbers
+# (`packages.version_shape`); **a sum** R2's shape A, 209 characters with one
+# space of its own, which is why it is the last word of its record
+# (`served.sum_shape`); **a publisher** 1 to 128 bytes of printable ASCII but
+# the space. Who a publisher IS, the credential a package's author holds, is
+# feature 3349's question, open: this index publishes from this tree alone,
+# and its one publisher is `PUBLISHER`.
+#
+# A record is at most `MOST_BYTES`, so it fits the 16-bit length C2SP's
+# entry bundle gives each entry (`tiles.hero`). Read strictly: a record that
+# does not read back to the same bytes it was read from is refused, so one
+# record has one spelling.
+
+use <package_index>/packages
+use <package_index>/served
+use <rebel>/bytes
+use <rebel>/strings
+
+# The publisher of every name this index publishes until feature 3349 says
+# how a package's author is named: the project whose repository holds the
+# packages, its GitHub organisation.
+constant PUBLISHER: str
+    "heroes-lang"
+
+# The most bytes a record holds: what a 16-bit length counts.
+constant MOST_BYTES: i64
+    65535
+
+# The most bytes a publisher's word holds.
+constant MOST_PUBLISHER: i64
+    128
+
+# One record of the log.
+variant Entry
+    # A name, and who published it first.
+    named
+        name: str
+        publisher: str
+    # A version published, and the sum of its listing.
+    published
+        name: str
+        version: str
+        sum: str
+    # A version withdrawn: still served, skipped by `heroes add`.
+    withdrawn
+        name: str
+        version: str
+
+# The text of `e`, its line end included.
+#
+# - `e`: the record.
+function text_of(e: Entry) -> str
+    return match e
+        .named n     => f"name {n.name} {n.publisher}\n"
+        .published p => f"version {p.name} {p.version} {p.sum}\n"
+        .withdrawn w => f"withdrawn {w.name} {w.version}\n"
+
+# The bytes of `e`, which the log's leaf hashes.
+#
+# - `e`: the record.
+function bytes_of(e: Entry) -> [u8]
+    return bytes.from_text(text_of(e))
+
+# The record `data` holds, read strictly.
+#
+# - `data`: one entry of a bundle.
+#
+# Fails `invalid` naming what is wrong: not text, no single line end at its
+# end, a kind this log does not write, a word of the wrong shape, or a
+# spelling that is not the one `text_of` writes.
+function read(data: [u8]) -> Entry?
+    if data.len() > MOST_BYTES
+        return fail(code: "invalid", msg: f"a record of {data.len()} bytes, past the {MOST_BYTES} a record holds")
+    text = bytes.to_text(data).default("\n\n")
+
+    if !strings.has_suffix(s: text, suffix: "\n") || strings.contains(s: text.slice(from: 0, to: text.len() - 1), substr: "\n")
+        return fail(code: "invalid", msg: "a record is one line of text ending with one line end")
+    line = text.slice(from: 0, to: text.len() - 1)
+    words = strings.split(s: line, sep: " ")
+    e = entry_of(words, line: line)?
+
+    if text_of(e) != text
+        return fail(code: "invalid", msg: f"the record `{line}` is not spelt as the log writes it")
+    return ok(e)
+
+# The record whose words are `words`.
+#
+# - `words`: the line's words, split at each space.
+# - `line`: the line, which a refusal names.
+function entry_of(words: [str], line: str) -> Entry?
+    if words.len() == 3 && words[0] == "name" && name_shape(words[1]) && publisher_shape(words[2])
+        return ok(.named(name: words[1], publisher: words[2]))
+
+    if words.len() == 5 && words[0] == "version" && name_shape(words[1]) && packages.version_shape(words[2])
+        sum = words[3] + " " + words[4]
+
+        if served.sum_shape(sum)
+            return ok(.published(name: words[1], version: words[2], sum: sum))
+
+    if words.len() == 3 && words[0] == "withdrawn" && name_shape(words[1]) && packages.version_shape(words[2])
+        return ok(.withdrawn(name: words[1], version: words[2]))
+    return fail(
+        code: "invalid",
+        msg: f"`{line}` is no record this log writes: `name`, `version` or `withdrawn` with its words"
+    )
+
+# Whether `name` is an entry's name: lowercase letters, digits and `_`,
+# opening with a letter.
+#
+# - `name`: the text asked.
+function name_shape(name: str) -> bool
+    if name.len() == 0 || !(name[0] >= 'a' && name[0] <= 'z')
+        return false
+
+    for at in range(from: 1, to: name.len())
+        b = name[at]
+
+        if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '_')
+            return false
+
+    return true
+
+# Whether `publisher` is a publisher's word: 1 to `MOST_PUBLISHER` bytes of
+# printable ASCII but the space.
+#
+# - `publisher`: the text asked.
+function publisher_shape(publisher: str) -> bool
+    if publisher.len() == 0 || publisher.len() > MOST_PUBLISHER
+        return false
+
+    for at in range(from: 0, to: publisher.len())
+        if publisher[at] <= ' ' || publisher[at] > '~'
+            return false
+
+    return true
+
+## Tests
+
+test "text_of: each kind as one line, its words apart by one space, the sum its last two"
+    s = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must())
+    assert text_of(.named(name: "rebel", publisher: PUBLISHER)) == "name rebel heroes-lang\n"
+    assert text_of(.published(name: "rebel", version: "0.1.0", sum: s)) == f"version rebel 0.1.0 {s}\n"
+    assert text_of(.withdrawn(name: "rebel", version: "0.1.0")) == "withdrawn rebel 0.1.0\n"
+
+test "read: every record text_of writes reads back to itself, and every other spelling is refused"
+    s = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must())
+    each: [Entry] = [
+        .named(name: "json_2", publisher: "x")
+        .published(name: "rebel", version: "10.0.1", sum: s)
+        .withdrawn(name: "zw", version: "1.0.0")
+    ]
+
+    for e in each
+        assert text_of(read(bytes_of(e)).must()) == text_of(e)
+
+    bad: [str] = [
+        "name rebel heroes-lang"
+        "name rebel heroes-lang\n\n"
+        "name Rebel heroes-lang\n"
+        "name rebel  heroes-lang\n"
+        "name rebel heroes lang\n"
+        "name 2rebel x\n"
+        f"version rebel 0.1 {s}\n"
+        "version rebel 0.1.0 sha256-abc\n"
+        f"version rebel 01.1.0 {s}\n"
+        f"version rebel 0.1.0 {s} \n"
+        "withdrawn rebel 0.1.0 extra\n"
+        "yanked rebel 0.1.0\n"
+        ""
+    ]
+
+    for one in bad
+        assert read(bytes.from_text(one)).is_err()
+
+    assert read([110, 97, 109, 101, 32, 255, 10]).is_err()
