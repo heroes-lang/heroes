@@ -1,0 +1,76 @@
+Route (b), the scan: a PROTOTYPE, never for landing (panel 273, compiler-engineer, 2026-12-20).
+Applies on top of compiler-engineer-route.patch (route (c)). HERO_ROUTE_B 1: the word is a return address
+into a Heroes function; 2: also preceded by a call and the frame chain above it climbs to the top.
+Lines before the first 'diff' are a note and git apply ignores them.
+
+diff --git a/runtime/parts/stack.c b/runtime/parts/stack.c
+--- a/runtime/parts/stack.c
++++ b/runtime/parts/stack.c
+@@ -1795,6 +1795,59 @@
+      * last, since it names the pc's symbol. */
+     int probed = in_guard && !sp_low && !probing && addr < sp && hero_stack_pc_is_probe(pc);
+     return in_guard && (sp_low || probing || probed);
++}
++
++/* ROUTE (b)'S PROTOTYPE, panel 273's compiler-engineer, never for landing: the
++ * first word above the fault, inside the stack, that is a return address into
++ * a Heroes function. At level 2 it also asks the two proofs the brief names:
++ * the instruction before the word is a call, and a frame record chains from
++ * the word's slot strictly up the stack to the root's zero. */
++#ifndef HERO_ROUTE_B
++#define HERO_ROUTE_B 2
++#endif
++static int hero_stack_scan_called(uintptr_t w) {
++#if defined(__x86_64__)
++    const unsigned char *b = (const unsigned char *)w;
++    if (b[-5] == 0xE8) return 1;
++    if (b[-2] == 0xFF && ((b[-1] >> 3) & 7) == 2) return 1;
++    if (b[-3] == 0xFF && ((b[-2] >> 3) & 7) == 2) return 1;
++    if (b[-6] == 0xFF && ((b[-5] >> 3) & 7) == 2) return 1;
++    if (b[-7] == 0xFF && ((b[-6] >> 3) & 7) == 2) return 1;
++    return 0;
++#elif defined(__aarch64__)
++    uint32_t insn = *(const uint32_t *)(w - 4);
++    if ((insn & 0xFC000000u) == 0x94000000u) return 1;
++    if ((insn & 0xFFFFFC1Fu) == 0xD63F0000u) return 1;
++    if ((insn & 0xFFFFF800u) == 0xD63F0800u) return 1;
++    return 0;
++#else
++    (void)w;
++    return 1;
++#endif
++}
++static int hero_stack_scan_chains(uintptr_t fp, uintptr_t lo, uintptr_t hi) {
++    for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i++) {
++        if (fp < lo || fp + 16 > hi || (fp & 7) != 0) return 0;
++        uintptr_t next = hero_stack_word(fp);
++        if (next == 0) return i > 0;
++        if (next <= fp) return 0;
++        fp = next;
++    }
++    return 0;
++}
++static const char *hero_stack_scan(uintptr_t sp, uintptr_t lo, uintptr_t hi) {
++    HeroStackAsked asked = {{0}, {0}};
++    uintptr_t at = (sp + 7) & ~(uintptr_t)7;
++    if (at < lo) at = lo;
++    for (; at + 8 <= hi; at += 8) {
++        uintptr_t w = hero_stack_unsigned(hero_stack_word(at));
++        if (w < 8) continue;
++        const char *name = hero_stack_symbol_asked(&asked, w - 1);
++        if (!hero_stack_is_heroes(name)) continue;
++        if (HERO_ROUTE_B >= 2 && (!hero_stack_scan_called(w) || !hero_stack_scan_chains(at - 8, lo, hi))) continue;
++        return name;
++    }
++    return NULL;
+ }
+ 
+ /* `panic: stack exhausted in <function>`, the walk bounded by the stack that
+@@ -1804,6 +1857,7 @@
+                                                 uintptr_t hi) {
+     hero_stack_tell_first();
+     const char *who = hero_stack_blame_in(pc, fp, sp, lr, lo, hi);
++    if (who == NULL) who = hero_stack_scan(sp, lo, hi);
+     hero_stack_say("panic: stack exhausted");
+     if (who != NULL) {
+         hero_stack_say(" in ");

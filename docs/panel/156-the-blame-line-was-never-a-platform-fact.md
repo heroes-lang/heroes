@@ -130,6 +130,11 @@ that names only the foreign frame by design — Go switches goroutines
 *specifically* to blame its own caller of the cgo call and gives the foreign side
 as hex, and C symbols there need an explicit `SetCgoTraceback`.
 
+**Narrowed 2026-12-21 by panel 273's R3**, ratified by the author's reading that day
+(`docs/panel/273-a-stack-run-out-in-c-that-no-walk-climbs-names-no-function-and-the-walk-answers-a-heroes-function-or-nothing.md`,
+decision 3331): *best effort names only a function of the program; where no walk
+establishes one, the report names none.* R1 stands for WHICH frame is named.
+
 **R2. The walk is repaired, and it is a two-platform repair.** `+7 net lines` in
 `runtime/parts/stack.c`: `hero_stack_regs` gains an `lr` out-parameter
 (`__ss.__lr` on Darwin arm64, `regs[30]` on Linux arm64, 0 elsewhere) and
