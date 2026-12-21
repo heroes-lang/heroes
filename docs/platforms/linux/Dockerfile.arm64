@@ -61,29 +61,26 @@ FROM --platform=linux/arm64 silkeh/clang:22
 # Linux legs build the same release from its source, Ubuntu 24.04 carrying no
 # SDL3 package (`.github/workflows/ci.yml`, the Linux install step).
 #
-# `curl` is the seventh since 2026-12-01, in its own layer below, the program
-# beside the library the fifth installs, which the bare image lacks: the
-# compiler's own tests read a package index through it (`compiler/fetch/`), and
-# at push 6's gate 14 of them failed here for want of it (12 told `no_curl`, two
-# the listing they could not read), the same 14 lane sig-family-3's gate met on
-# 2026-11-28, while this Mac's run of the same tests on the same commit read
-# 2412 and 0. The author's word of that day, meant as: *fix curl before the
-# push, so we have no errors*.
+# `curl`, the program beside the library the fifth installs, was the seventh
+# from 2026-12-01 to 2026-12-21, in a layer of its own: the compiler's own tests
+# read a package index through it (`compiler/fetch/`), and at push 6's gate 14
+# of them failed here for want of it (12 told `no_curl`, two the listing they
+# could not read), the author's word of that day meant as *fix curl before the
+# push, so we have no errors*. Since feature 3227 `heroes add` and `heroes
+# fetch` read an index over the runtime's own TLS and a `file://` folder
+# in-house, start no curl, and `heroes doctor` asks for none (task 3231's part
+# B), so the layer left both files.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git lldb-22 pkg-config libsqlite3-dev libcurl4-openssl-dev libsdl3-dev \
  && ([ -e /usr/bin/lldb ] || ln -s /usr/bin/lldb-22 /usr/bin/lldb) \
  && rm -rf /var/lib/apt/lists/*
 
-# `curl`'s own layer, after the one above and never inside it: that layer is
-# about 1 GB (`docker history`, 2026-12-01), and a package added to its line
-# rebuilds it whole, downloading again every package it holds; one more line
-# downloads the package lists and `curl` alone.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends curl \
- && rm -rf /var/lib/apt/lists/*
-
 # `libcups2-dev` since 2026-12-04 (panel 266's R1, defect 2865), in a layer
-# of its own for `curl`'s reason above: the net's `runtime` suite holds the
+# of its own, after the one above and never inside it: that layer is about
+# 1 GB (`docker history`, 2026-12-01), and a package added to its line
+# rebuilds it whole, downloading again every package it holds, where one more
+# line downloads the package lists and its package alone (the reason `curl`'s
+# layer gave until 2026-12-21). The net's `runtime` suite holds the
 # printing member's copies of CUPS's records and functions to CUPS's header
 # (`tests/runtime/hero_printing_cups.c`) and is red where the header is
 # missing, as on the CI's Linux legs, which install the same package.

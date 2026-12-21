@@ -32,8 +32,8 @@ record Check
     ok: bool
     detail: str
 
-# clang, the linker's home, the architecture, the runtime, git and curl,
-# and a writable cache. The linker check is named after WHAT IT IS FOR and
+# clang, the linker's home, the architecture, the runtime, git, and a
+# writable cache. The linker check is named after WHAT IT IS FOR and
 # asked in the platform's own words (`linker_home` below): it used to ask
 # xcode-select everywhere, which made doctor exit 1 on Linux — found the
 # day CI first ran on two platforms, which is the whole reason that CI
@@ -94,7 +94,7 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
     if !tool.is_err()
         out @ out.push(tool.must())
 
-    # The two programs `add` and `fetch` start (defect 3164).
+    # The one program `add` and `fetch` start (defect 3164; task 3231).
     for one in doctor_fetch.rows(scratch: scratch)
         out @ out.push(Check(name: one.program, ok: one.ok, detail: one.detail))
 
@@ -343,7 +343,8 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     # since feature 2295, the archiver's row after the runtime's; on macOS
     # the swiftc row after the linker's (defect 2626), present and found on
     # every Mac these tests build on, whose toolchain carries it; and nine
-    # since defect 3164, git's and curl's after the archiver's.
+    # since defect 3164, git's and curl's after the archiver's; eight since
+    # task 3231's part B, curl's gone.
     swift: i64 @= 0
 
     if process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
@@ -351,7 +352,7 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
         assert got[3].name == "swiftc"
         assert got[3].ok
         assert strings.holds(text: got[3].detail, needle: "Swift")
-    assert got.len() == 9 + swift
+    assert got.len() == 8 + swift
     assert got[1].name == "clang floor"
     assert got[0].name == "clang"
     assert got[0].ok
@@ -368,9 +369,8 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     assert got[5 + swift].name == "archiver"
     assert got[5 + swift].ok
     assert got[6 + swift].name == "git"
-    assert got[7 + swift].name == "curl"
-    assert got[8 + swift].ok
-    assert got[8 + swift].detail == "build/ writable"
+    assert got[7 + swift].ok
+    assert got[7 + swift].detail == "build/ writable"
 
     # The Zen: twenty laws, pinned byte for byte.
     expected = "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. Code written by a model should be easy for us to read.\n 3. Any page can be the first. Make it stand on its own.\n 4. A short spec leaves room in the prompt for the program.\n 5. The spelling is new. The ideas should feel familiar.\n 6. Turn and face the strange. Every odd choice needs a reason.\n 7. Each idea deserves one clear way to write it down.\n 8. It may take a second look, unless you're the Starman.\n 9. Sound and vision. What you see on the page is what runs.\n10. If a call changes its argument, the call should say so.\n11. A repeated name is cheaper than two swapped arguments.\n12. Make every plausible model mistake a compile error.\n13. Write ??? for the part you haven't worked out yet.\n14. Let the compiler find the bug before your users do.\n15. An error message should tell you what to change.\n16. Ashes to ashes. Crashes and memory leaks are bugs.\n17. Never crashing in the same car. Assume C may keep a pointer.\n18. When pretty code and safe code disagree, safe code wins.\n19. Rebel is the standard library you can leave on the shelf.\n20. We can be heroes, just for one day.\n"

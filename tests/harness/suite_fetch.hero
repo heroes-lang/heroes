@@ -3,8 +3,10 @@
 # 2026-11-07; task 2312): what each verb prints and exits with, the catalogue
 # each writes byte for byte, its error codes and texts, the placement folder,
 # and the sum of a fixed tree holding a file that is not text. The second
-# version, written with Rebel (M-rebel-packages-manager), replaces the transport alone and passes
-# these unchanged.
+# version is the compiler's own transport, an HTTPS client over the
+# runtime's TLS and a `file://` folder read in-house (panel 270's R1, feature
+# 3227), which passed these unchanged; it was to be written with Rebel until
+# the author withdrew that on 2026-12-08 (`.claude/rules/rebel.md`).
 #
 # **One folder, a case a folder**: `tests/golden/fetch/<name>.case/`, as
 # pm-use's step 6 made a `check` case a folder (`cases.hero`). A case holds:
@@ -27,8 +29,10 @@
 #     environment    `NAME=VALUE` a line, given to each of the case's
 #                    commands at the spawn and never to this process,
 #                    `<work>` and `<root>` in a value written whole (task
-#                    2312): a machine with no `git` or `curl`, or a git
-#                    told of another repository, each the verbs' refusal
+#                    2312): a machine with no `git`, or one with neither
+#                    `git` nor `curl`, which reads a `file://` or an
+#                    `https://` index all the same, or a git told of
+#                    another repository, each the verbs' answer
 #     expected       the transcript, byte for byte
 #
 # **No link is ever made in the tree**: a case's links are made in its
@@ -45,16 +49,18 @@
 #
 # **A case's variables are given at the spawn** (`shell.attempted_in`, the
 # runtime's `hero_run_env`; panel 242's R6), beside the identity, so the
-# verbs' refusals of the machine they run on, `no_curl`, `no_git` and
-# `git_environment`, are held by a transcript like every other refusal and
-# never by the compiler's own tests alone, which the second version rewrites.
+# verbs' refusals of the machine they run on, `no_git` and
+# `git_environment` (and `no_curl` until feature 3227, which starts no
+# curl), are held by a transcript like every other refusal and never by the
+# compiler's own tests alone.
 # Only the names `SETTABLE` gives are admitted, each for a fact about it. **A
 # case that sets `PATH` is skipped by name on Windows**: a program started
 # with no variable of its own is found there by `CreateProcessW`'s documented
 # search, the system's folders before `PATH` (`runtime/parts/run.c`, its
 # comment on the NULL application name), so a folder named in `PATH` hides
 # from `heroes` no program Windows keeps in its own folders, where Windows 10
-# and later keep a `curl`; an inference, unrun on the box.
+# and later keep a `curl`, which the verbs no longer start (feature 3227); an
+# inference, unrun on the box.
 #
 # **No case reaches the network**: an index is a folder of this repository,
 # read over `file://`, and a git source a repository made on the fly; the

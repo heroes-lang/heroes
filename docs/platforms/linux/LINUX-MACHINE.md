@@ -135,6 +135,16 @@ it kept as `heroes-linux-arm64:pre-curl`): 10.2 MB of package lists and
 The file built from nothing, on the newer base, is unrun; the x86-64 file
 carries the layer unbuilt.
 
+**`curl` left both files on 2026-12-21** (task 3231's part B, panel 270's
+R1): since feature 3227 `heroes add` and `heroes fetch` read an index over
+the runtime's own TLS and a `file://` folder in-house, and start no curl, and
+`heroes doctor` asks for `git` alone, so neither the compiler's own tests nor
+the `fetch` suite need the program here. The library, `libcurl4-openssl-dev`,
+stays, for `examples/curl/`. The image on this Mac still holds the layer:
+neither file has been rebuilt without it, and the compiler's own tests and
+`fetch` in a container without curl are unrun, the containers' lock being
+another lane's that day.
+
 Each file's first line is a parser directive that
 switches off one lint, `FromPlatformFlagConstDisallowed`: Docker warns that
 the `FROM` names a constant platform, and it does, in both files and for the

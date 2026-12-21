@@ -627,8 +627,10 @@ in-house, trusting the system's store of roots or `SSL_CERT_FILE`'s file alone a
 supersedes panel 235's R10 for `curl`** (*`git` and `curl` run as programs ... never a library bound
 into `heroes`*), and panel 242's R5 keeps its refusal of libcurl, its reason *nothing else installed*
 retired by the runtime's TLS member, which entered on 2026-11-17; both sittings are records and are
-not rewritten. R2 landed on 2026-12-15 (feature 3222); until R1 lands (feature 3227), `heroes add`
-and `heroes fetch` launch `curl` as panel 235's R10 had them (`compiler/fetch/transport.hero`).
+not rewritten. R2 landed on 2026-12-15 (feature 3222) and R1 on 2026-12-21 (feature 3227): since
+then neither verb starts `curl`, and `heroes doctor` asks for `git` alone (task 3231); until then
+`heroes add` and `heroes fetch` launched `curl` as panel 235's R10 had them
+(`compiler/fetch/transport.hero`).
 
 **The consequence for design priorities: FFI ergonomics rank alongside comprehension, not below it.**
 Every package that reaches the platform reaches it through the FFI: Rebel 0.1.0 declares 433 C

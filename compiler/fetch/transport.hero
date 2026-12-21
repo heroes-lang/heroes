@@ -47,16 +47,15 @@ use fetch/staging
 use fetch/tls_conn
 use fetch/told
 
-# The programs this file runs, by name: `git` as the PATH finds it, or a
-# test's own name where it asks what a missing one is told. `curl` is named
-# for `heroes doctor`'s row alone (`cli/doctor_fetch.hero`), which task
-# 3231's part B retires: no verb starts it since feature 3227.
+# The program this file runs, by name: `git` as the PATH finds it, or a
+# test's own name where it asks what a missing one is told. `curl` was named
+# beside it until task 3231's part B, for `heroes doctor`'s row alone: no
+# verb starts it since feature 3227.
 record Tools
     git: str
-    curl: str
 
 function path_tools() -> Tools
-    return Tools(git: "git", curl: "curl")
+    return Tools(git: "git")
 
 # The bytes `at` names written into the file `into`, read on a session of
 # their own; a file past `cap` bytes is refused.
@@ -356,7 +355,7 @@ test "a tag's commit is asked of a local source through git, an annotated tag pe
 test "a git that cannot be started is told by name, the exit the tool's, and a local index's file is read with none"
     root = stage_made()
     source = address.judged("file://../src", root: root).must()
-    missing = Tools(git: "heroes-no-such-git", curl: "heroes-no-such-curl")
+    missing = Tools(git: "heroes-no-such-git")
 
     match tag_commit(missing, source: source, tag: "v1", scratch: SCRATCH)
         .ok _ => assert false
