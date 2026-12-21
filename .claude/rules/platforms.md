@@ -217,6 +217,17 @@ otherwise:
   getcontext was not found, and the program called it* (`fixedbugs-2916-*`,
   five of five, at `-O0`); 358 files of `tests/golden/run/` name one of the
   four (`git grep -l`), 168 of its 1,380 top-level `.hero` cases among them;
+  **the stop stays, and libucontext cannot stand in for them yet** (measured
+  2026-12-21 on the round's judge, `sources 7a38b63e073e5f11`): Alpine's
+  `libucontext` 1.5.2 defines the four on musl's own `ucontext_t`, and
+  preloaded the runtime finds them and its calibration takes them
+  (`hero_signal_jump_route` 3, without it 1); `fixedbugs-2916-*` then read 4
+  passed, 1 failed, shape 2's load not stopped since libucontext's assembly
+  carries no symbol size (defect 3352), and of 43 more cases sampled across 19
+  families, 33 passed, 5 jumps beside a `makecontext` stack judged wrongly
+  (defect 3353) and 5 did not build on their headers' own `dlvsym` (defect
+  3354), 208 unrun; the `alpine` job is unchanged until a repair makes the
+  runtime use the library, which would add `libucontext` to its `apk add`;
 - Alpine's clang defines `_FORTIFY_SOURCE=2` at `-O2` and reads
   `/usr/include/fortify` (`fortify-headers` 3.0.2, which its `clang23` package
   requires), whose `static` overloadable definitions of `memcpy`, `read` and
@@ -224,7 +235,17 @@ otherwise:
   lane's first build (`sources 733c33130cca4dd4`) the 25 cases of
   `fixedbugs-2522-*` were refused at `-O2`, 665 lines of errors, and with that
   folder set aside in the container they read 25 passed, 0 failed, at `-O0`,
-  `-O2` and `--sanitize`;
+  `-O2` and `--sanitize`; **repaired by defect 3340** (lane dt-musl,
+  29d308f93), a declaration clang marks overloadable read as its own function:
+  with the folder in place, stage 3 built at `-O2` by stage 2 (`sources
+  020e1e2a7c8df023`), `fixedbugs-2522-*` read 25 passed, 0 failed, and
+  `fixedbugs-every-name-*` 1 and 0;
+- the leg's own step of `ci.yml`, run verbatim in a fresh container
+  (`docker run --rm`) over the lane's merge of round r-dt (9b31f6d5d, `sources
+  7a38b63e073e5f11`), on 2026-12-21: the judge built by stage 2 at its default
+  level, `-O2` since feature 1080, and the `runtime` suite 22 passed, 1
+  failed, its `runtime/threads` refusing `hero_stack_rescue_base`, a text this
+  Mac's run refuses too (defect 3351); the script's exit 1 after 1,010 s;
 - on x86-64, `alpine:3.25.0` under Rosetta on this Mac: the leg's script
   exited 0 in 3,725 s (arm64 natively, 814 s), the `runtime` suite 22 passed,
   0 failed; `fixedbugs-every-name-*` held at `-O0` and `-O2` and its

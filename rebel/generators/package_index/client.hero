@@ -184,10 +184,10 @@ function part_held(at: str, tree: listing.Listed, face: str, what: str) -> i64?
     if read_file(at + "/" + listing.LISTING)? != tree.text
         print(f"{what}: {at}/{listing.LISTING} is not the version's listing")
         return ok(-1)
-    sums: {str: str} @= {}
+    lines: {str: listing.Line} @= {}
 
     for one in tree.lines
-        sums[one.name] @ one.sha256
+        lines[one.name] @ one
 
     count @= 0
     face_seen @= false
@@ -198,9 +198,9 @@ function part_held(at: str, tree: listing.Listed, face: str, what: str) -> i64?
         match e.kind
             .file =>
                 if name != listing.LISTING
-                    wanted = sums[name]
+                    wanted = lines[name]
 
-                    if wanted.is_err() || tablekit.sha256_hex(fs.read_bytes(at + "/" + name)?) != wanted.must()
+                    if wanted.is_err() || !listing.holds(fs.read_bytes(at + "/" + name)?, wanted.must())
                         print(f"{what}: {at}/{name} is no file of the version, or not its bytes")
                         return ok(-1)
                     count @ count + 1
@@ -287,18 +287,18 @@ test "added: the entry written from the index beside the program, by `file://`"
     assert added(app: "build/x/whole", name: "rebel", version: "0.1.0") == ["add", "rebel@0.1.0", "--index", "file://../index", "-C", "build/x/whole"]
 
 test "first_face: the first module at the root that is no floor, in the order of the names' bytes"
-    s = "0".repeat(64.to_u64().must())
+    s = "0".repeat(96.to_u64().must())
     l = listing.listed_of(
         [
-            listing.Line(name: "README.md", sha256: s)
-            listing.Line(name: "a/deep.hero", sha256: s)
-            listing.Line(name: "hero_floor.hero", sha256: s)
-            listing.Line(name: "strings.hero", sha256: s)
-            listing.Line(name: "zip.hero", sha256: s)
+            listing.Line(name: "README.md", sha384: s, sha3_384: s)
+            listing.Line(name: "a/deep.hero", sha384: s, sha3_384: s)
+            listing.Line(name: "hero_floor.hero", sha384: s, sha3_384: s)
+            listing.Line(name: "strings.hero", sha384: s, sha3_384: s)
+            listing.Line(name: "zip.hero", sha384: s, sha3_384: s)
         ]
     )
     assert first_face(l).must() == "strings"
-    assert first_face(listing.listed_of([listing.Line(name: "a/b.hero", sha256: s)])).is_err()
+    assert first_face(listing.listed_of([listing.Line(name: "a/b.hero", sha384: s, sha3_384: s)])).is_err()
 
 # The compiler a test reads its index with: the one every gate builds at the
 # repository's root, where `heroes test` of this program runs.
