@@ -1,0 +1,340 @@
+# The log's Merkle tree (panel 274's R5, provisional, decision 3342): RFC
+# 9162's (§ 2.1) with its hash taken to be the pair, `HASH(x) = SHA-384(x) ||
+# SHA3-384(x)`, 96 bytes, SHA-384's half first. A leaf is `HASH(0x00 ||
+# record)`, a node `HASH(0x01 || left || right)`, the empty tree `HASH()`, and
+# the root, the inclusion proof and the consistency proof are RFC 9162's
+# (§ 2.1.1, § 2.1.3, § 2.1.4) unchanged with 96-byte nodes, so no 48-byte value
+# is ever a node. An RFC 6962 root does not commit to its size: a reader takes
+# a tree's size only from a signed head (R5's second sentence, build-log's
+# condition 1).
+#
+# Written from build-log's prototype (`tree.hero`, panel 274's
+# `p274-ref/log/`), its algorithms kept and its bytes `[u8]` with Rebel's two
+# digests in place of its own; the proofs it MAKES are RFC 9162's recursive
+# definitions (`PATH` and `SUBPROOF`), the proofs it VERIFIES the iterative
+# algorithms of § 2.1.3.2 and § 2.1.4.2, so the two are held to each other by
+# the tests below, and both to the sitting's reference `py/ref_tree.py`.
+#
+# Every length is asked before a byte is read, so a malformed proof is
+# `false`, never an abort.
+
+use <rebel>/bytes
+use <rebel>/crypto
+
+# How many bytes one hash of the tree holds: SHA-384's 48, then SHA3-384's.
+constant HASH_BYTES: i64
+    96
+
+# The most nodes a proof may hold: a tree of 2^62 leaves needs 62 in an
+# inclusion proof and 124 in a consistency proof.
+constant MOST_NODES: i64
+    128
+
+# The tree's hash of `data`: its SHA-384, then its SHA3-384.
+#
+# - `data`: the bytes hashed.
+function pair(data: [u8]) -> [u8]
+    return bytes.concat([crypto.sha384(data), crypto.sha3_384(data)])
+
+# The hash of the leaf whose record is `entry` (RFC 9162 § 2.1.1).
+#
+# - `entry`: the leaf's bytes, as the log's entry bundle holds them.
+function leaf_hash(entry: [u8]) -> [u8]
+    return pair(bytes.concat([[0], entry]))
+
+# The hash of the node whose children are `left` and `right`.
+#
+# - `left`: the left child's hash.
+# - `right`: the right child's hash.
+function node_hash(left: [u8], right: [u8]) -> [u8]
+    return pair(bytes.concat([[1], left, right]))
+
+# The root of the tree whose leaves have the hashes `leaves`, in order (RFC
+# 9162 § 2.1.1's MTH): the hash of nothing for no leaf. Built a level at a
+# time, a level's odd last node carried up whole, which is the tree MTH's
+# split at the largest power of two below the size describes.
+#
+# - `leaves`: the leaves' hashes.
+function root_of(leaves: [[u8]]) -> [u8]
+    if leaves.len() == 0
+        return pair([])
+    level: [[u8]] @= leaves
+
+    while level.len() > 1
+        next: [[u8]] @= []
+        at @= 0
+
+        while at + 1 < level.len()
+            next @ next.push(node_hash(left: level[at], right: level[at + 1]))
+            at @ at + 2
+
+        if at < level.len()
+            next @ next.push(level[at])
+        level @ next
+
+    return level[0]
+
+# The root of the leaves from `from` to `to`, `to` left out: MTH(D[from:to]).
+#
+# - `leaves`: the leaves' hashes.
+# - `from`: the first leaf.
+# - `to`: the leaf after the last.
+function range_root(leaves: [[u8]], from: i64, to: i64) -> [u8]
+    return root_of(leaves.slice(from: from, to: to))
+
+# The largest power of two below `n`, for `n` of 2 or more (RFC 9162's `k`).
+#
+# - `n`: a count of 2 or more.
+function split_of(n: i64) -> i64
+    k @= 1
+
+    while k * 2 < n
+        k @ k * 2
+
+    return k
+
+# The inclusion proof of the leaf at `index` in the tree of the first `size`
+# leaves (RFC 9162 § 2.1.3.1's `PATH`).
+#
+# - `leaves`: the leaves' hashes, at least `size` of them.
+# - `index`: the leaf proved, below `size`.
+# - `size`: the tree's size.
+function inclusion_proof(leaves: [[u8]], index: i64, size: i64) -> [[u8]]
+    return path_of(leaves, m: index, from: 0, to: size)
+
+# RFC 9162's `PATH(m, D[from:to])`.
+#
+# - `leaves`: the leaves' hashes.
+# - `m`: the leaf's place inside the range.
+# - `from`: the range's first leaf.
+# - `to`: the leaf after its last.
+function path_of(leaves: [[u8]], m: i64, from: i64, to: i64) -> [[u8]]
+    n = to - from
+
+    if n <= 1
+        return []
+    k = split_of(n)
+
+    if m < k
+        return path_of(leaves, m: m, from: from, to: from + k).push(range_root(leaves, from: from + k, to: to))
+    return path_of(leaves, m: m - k, from: from + k, to: to).push(range_root(leaves, from: from, to: from + k))
+
+# The consistency proof between the tree of the first `first` leaves and that
+# of the first `second` (RFC 9162 § 2.1.4.1's `PROOF`): none where `first` is
+# 0 or `second`.
+#
+# - `leaves`: the leaves' hashes, at least `second` of them.
+# - `first`: the older tree's size.
+# - `second`: the newer tree's size, no smaller.
+function consistency_proof(leaves: [[u8]], first: i64, second: i64) -> [[u8]]
+    if first == 0 || first == second
+        return []
+    return subproof_of(leaves, m: first, from: 0, to: second, whole: true)
+
+# RFC 9162's `SUBPROOF(m, D[from:to], b)`.
+#
+# - `leaves`: the leaves' hashes.
+# - `m`: the older tree's size inside the range.
+# - `from`: the range's first leaf.
+# - `to`: the leaf after its last.
+# - `whole`: RFC 9162's `b`, whether the range is the older tree itself.
+function subproof_of(leaves: [[u8]], m: i64, from: i64, to: i64, whole: bool) -> [[u8]]
+    n = to - from
+
+    if m == n
+        if whole
+            return []
+        return [range_root(leaves, from: from, to: to)]
+    k = split_of(n)
+
+    if m <= k
+        return subproof_of(leaves, m: m, from: from, to: from + k, whole: whole).push(
+            range_root(leaves, from: from + k, to: to)
+        )
+    return subproof_of(leaves, m: m - k, from: from + k, to: to, whole: false).push(
+        range_root(leaves, from: from, to: from + k)
+    )
+
+# Whether `path` proves that the leaf hashed `leaf` stands at `index` in the
+# tree of `size` leaves whose root is `root` (RFC 9162 § 2.1.3.2).
+#
+# - `index`: the leaf's place.
+# - `size`: the tree's size, from a signed head.
+# - `leaf`: the leaf's hash.
+# - `path`: the proof's nodes.
+# - `root`: the tree's root, from the same head.
+function verify_inclusion(index: i64, size: i64, leaf: [u8], path: [[u8]], root: [u8]) -> bool
+    if index < 0 || index >= size || !well_formed(path) || leaf.len() != HASH_BYTES
+        return false
+    fnode @= index
+    snode @= size - 1
+    r: [u8] @= leaf
+
+    for p in path
+        if snode == 0
+            return false
+
+        if fnode % 2 == 1 || fnode == snode
+            r @ node_hash(left: p, right: r)
+
+            if fnode % 2 == 0
+                while fnode % 2 == 0 && fnode != 0
+                    fnode @ fnode / 2
+                    snode @ snode / 2
+        else
+            r @ node_hash(left: r, right: p)
+        fnode @ fnode / 2
+        snode @ snode / 2
+
+    return snode == 0 && r == root
+
+# Whether `path` proves that the tree of `first` leaves whose root is `old`
+# is the beginning of the tree of `second` leaves whose root is `new` (RFC
+# 9162 § 2.1.4.2). Two sizes RFC 9162 leaves out are given a meaning, so the
+# function answers every pair: equal sizes are consistent where the path is
+# empty and the roots are one, and the empty tree begins every tree, with an
+# empty path.
+#
+# - `first`: the older tree's size.
+# - `second`: the newer tree's size.
+# - `old`: the older tree's root.
+# - `new`: the newer tree's root.
+# - `path`: the proof's nodes.
+function verify_consistency(first: i64, second: i64, old: [u8], new: [u8], path: [[u8]]) -> bool
+    if first < 0 || first > second || !well_formed(path)
+        return false
+
+    if old.len() != HASH_BYTES || new.len() != HASH_BYTES
+        return false
+
+    if first == second
+        return path.len() == 0 && old == new
+
+    if first == 0
+        return path.len() == 0
+
+    if path.len() == 0
+        return false
+    nodes: [[u8]] @= []
+
+    if first & first - 1 == 0
+        nodes @ nodes.push(old)
+
+    for p in path
+        nodes @ nodes.push(p)
+
+    fnode @= first - 1
+    snode @= second - 1
+
+    while fnode % 2 == 1
+        fnode @ fnode / 2
+        snode @ snode / 2
+
+    fr: [u8] @= nodes[0]
+    sr: [u8] @= nodes[0]
+
+    for at in range(from: 1, to: nodes.len())
+        c = nodes[at]
+
+        if snode == 0
+            return false
+
+        if fnode % 2 == 1 || fnode == snode
+            fr @ node_hash(left: c, right: fr)
+            sr @ node_hash(left: c, right: sr)
+
+            if fnode % 2 == 0
+                while fnode % 2 == 0 && fnode != 0
+                    fnode @ fnode / 2
+                    snode @ snode / 2
+        else
+            sr @ node_hash(left: sr, right: c)
+        fnode @ fnode / 2
+        snode @ snode / 2
+
+    return snode == 0 && fr == old && sr == new
+
+# Whether every node of `path` is one whole hash of the pair and the path is
+# no longer than any tree needs.
+#
+# - `path`: the proof's nodes.
+function well_formed(path: [[u8]]) -> bool
+    if path.len() > MOST_NODES
+        return false
+
+    for p in path
+        if p.len() != HASH_BYTES
+            return false
+
+    return true
+
+## Tests
+
+# The leaves of the tests' trees: record `i` is the text `leaf i`.
+function made_leaves(count: i64) -> [[u8]]
+    out: [[u8]] @= []
+
+    for i in range(from: 0, to: count)
+        out @ out.push(leaf_hash(bytes.from_text(f"leaf {i}")))
+
+    return out
+
+test "pair, leaf_hash and node_hash: hashlib's bytes, SHA-384's half first"
+    # `hashlib.sha384(b"").hexdigest()` and `hashlib.sha3_384(b"")`, then the
+    # leaf of the empty record and the node of two of them, by the
+    # sitting's `py/ref_tree.py` (`pair`, `leaf_hash`, `node_hash`).
+    assert bytes.format_hex(pair([])) == "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
+    assert leaf_hash([]).len() == HASH_BYTES && leaf_hash([]) == pair([0])
+    assert node_hash(left: leaf_hash([]), right: leaf_hash([])) == pair(bytes.concat([[1], leaf_hash([]), leaf_hash([])]))
+
+test "root_of: no leaf is the hash of nothing, one leaf is itself, and an odd last node is carried up"
+    assert root_of([]) == pair([])
+    l = made_leaves(3)
+    assert root_of([l[0]]) == l[0]
+    assert root_of(l) == node_hash(left: node_hash(left: l[0], right: l[1]), right: l[2])
+
+test "proofs made by RFC 9162's definitions verify by its algorithms, at every place and every pair of sizes up to 33"
+    l = made_leaves(33)
+
+    for size in range(from: 1, to: 34)
+        root = range_root(l, from: 0, to: size)
+
+        for index in range(from: 0, to: size)
+            assert verify_inclusion(
+                index: index,
+                size: size,
+                leaf: l[index],
+                path: inclusion_proof(l, index: index, size: size),
+                root: root
+            )
+
+        for first in range(from: 0, to: size + 1)
+            old = range_root(l, from: 0, to: first)
+            assert verify_consistency(
+                first: first,
+                second: size,
+                old: old,
+                new: root,
+                path: consistency_proof(l, first: first, second: size)
+            )
+
+test "a proof of a smaller size, a node of half the pair, and a proof one node short are refused, not read, and one size up is not, the head's size being what decides"
+    l = made_leaves(9)
+    root = range_root(l, from: 0, to: 9)
+    p = inclusion_proof(l, index: 4, size: 9)
+    assert verify_inclusion(index: 4, size: 9, leaf: l[4], path: p, root: root)
+
+    # The same proof at a size one up verifies against the same root: an
+    # RFC 6962 root does not commit to its size, which is why a reader takes
+    # the size from the signed head alone (R5, build-log's 751 mutants).
+    assert verify_inclusion(index: 4, size: 10, leaf: l[4], path: p, root: root)
+    assert !verify_inclusion(index: 4, size: 8, leaf: l[4], path: p, root: root)
+    assert !verify_inclusion(index: 4, size: 9, leaf: l[4], path: p.slice(from: 0, to: p.len() - 1), root: root)
+    assert !verify_inclusion(index: 4, size: 9, leaf: l[4], path: [p[0].slice(from: 0, to: 48)].push(p[1]).push(p[2]).push(p[3]), root: root)
+    assert !verify_inclusion(index: 9, size: 9, leaf: l[4], path: p, root: root)
+    c = consistency_proof(l, first: 5, second: 9)
+    old = range_root(l, from: 0, to: 5)
+    assert verify_consistency(first: 5, second: 9, old: old, new: root, path: c)
+    assert !verify_consistency(first: 4, second: 9, old: old, new: root, path: c)
+    assert !verify_consistency(first: 5, second: 9, old: old, new: root, path: [])
+    assert !verify_consistency(first: 9, second: 5, old: root, new: old, path: c)

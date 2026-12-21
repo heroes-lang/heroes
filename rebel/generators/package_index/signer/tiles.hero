@@ -1,0 +1,386 @@
+# How the log is served as static files: C2SP's `tlog-tiles`
+# (https://c2sp.org/tlog-tiles, its editor's copy read 2026-12-21 by
+# build-log), the precedent panel 274 cites, with one change: a hash is the
+# tree's pair, 96 bytes (`tree.HASH_BYTES`), where C2SP's is SHA-256's 32, so
+# a full tile is 256 hashes of 24,576 bytes, not 8,192. The synthesis leaves
+# how a client obtains its proofs open (§ What is open and unrun); this is the
+# choice, and its paths are C2SP's, under the log's folder:
+#
+#     <log>/checkpoint                       the signed head, a C2SP checkpoint
+#     <log>/tile/<L>/<N>[.p/<W>]             the hashes of level L, tile N
+#     <log>/tile/entries/<N>[.p/<W>]         the records of tile N
+#     <log>/leaf/<hex of a leaf's hash>      where that leaf stands, in decimal
+#
+# The tile at level `L` and place `N` holds, for `i` from 0 to 255, the root
+# of the leaves from `(N * 256 + i) * 256^L` to the next, so level 0 holds the
+# leaves' hashes and each level above the roots of the full tiles below; a
+# tile of fewer than 256 is partial, named `.p/<W>` by its width, never hashed
+# into the level above, and written for each size the log was brought to, a
+# full tile replacing none of them. `N` is written in groups of three digits,
+# every group but the last after an `x`: 1234067 is `x001/x234/067`. An
+# entry bundle holds its tile's records, each after its length in two bytes,
+# the higher first.
+#
+# **The `leaf/` files are this log's own**, beside C2SP's: a client about to
+# trust a version writes the record it expects (`records.hero`), hashes it,
+# and reads `leaf/<that hash>` for the leaf's place, which it needs to ask
+# the tiles for an inclusion proof. The file is a pointer and no more: a
+# wrong place gives a proof that fails, so a client trusts nothing it says.
+# Every file but the checkpoint is written once and never changes.
+#
+# Published beside the index's files as `<index>/_log`, a name no package
+# can take (an entry's name opens with a letter), so the default address's
+# log prefix is `https://index.heroes-lang.org/_log` and its origin, C2SP's
+# *"URL prefix with the scheme removed"*, `index.heroes-lang.org/_log`.
+
+use <rebel>/bytes
+
+use tree
+
+# How many hashes, or records, a full tile holds.
+constant WIDTH: i64
+    256
+
+# The folder of the log's tiles under the log's folder.
+constant TILE: str
+    "tile"
+
+# The folder of the pointers from a leaf's hash to its place.
+constant LEAF: str
+    "leaf"
+
+# The signed head's file.
+constant CHECKPOINT: str
+    "checkpoint"
+
+# The most levels a tile may stand at (C2SP: 0 to 63).
+constant MOST_LEVELS: i64
+    63
+
+# One file the log serves: its path under the log's folder and its bytes.
+record Served
+    # The path, `/` between its parts.
+    path: str
+    # Its bytes.
+    data: [u8]
+
+# A tile's place written as C2SP writes it: groups of three digits, all but
+# the last after an `x`.
+#
+# - `n`: the tile's place at its level, 0 or more.
+function place_of(n: i64) -> str
+    out @= three(n % 1000)
+    rest @= n / 1000
+
+    while rest > 0
+        out @ f"x{three(rest % 1000)}/{out}"
+        rest @ rest / 1000
+
+    return out
+
+# `n`, from 0 to 999, in three digits.
+#
+# - `n`: the number.
+function three(n: i64) -> str
+    if n < 10
+        return f"00{n}"
+
+    if n < 100
+        return f"0{n}"
+    return n.to_str()
+
+# The path of a tile under the log's folder.
+#
+# - `level`: its level, or -1 for the entry bundle.
+# - `n`: its place at that level.
+# - `width`: how many it holds, `WIDTH` for a full one.
+function tile_path(level: i64, n: i64, width: i64) -> str
+    kind = if level < 0
+        "entries"
+    else
+        level.to_str()
+
+    if width == WIDTH
+        return f"{TILE}/{kind}/{place_of(n)}"
+    return f"{TILE}/{kind}/{place_of(n)}.p/{width}"
+
+# The hashes of each level of the tree of `leaves`: level 0 the leaves', and
+# each level above the roots of the full groups of 256 below it.
+#
+# - `leaves`: the leaves' hashes, in order.
+function levels_of(leaves: [[u8]]) -> [[[u8]]]
+    out: [[[u8]]] @= []
+    level: [[u8]] @= leaves
+
+    while level.len() > 0 && out.len() <= MOST_LEVELS
+        out @ out.push(level)
+        above: [[u8]] @= []
+
+        for n in range(from: 0, to: level.len() / WIDTH)
+            above @ above.push(tree.root_of(level.slice(from: n * WIDTH, to: (n + 1) * WIDTH)))
+
+        level @ above
+
+    return out
+
+# Every file the log serves for its first `size` records, but its
+# checkpoint and its `leaf/` pointers: each level's tiles and the entry
+# bundles, the partial ones of this size included.
+#
+# - `entries`: the records, in the log's order, at least `size` of them.
+# - `size`: the tree's size.
+function served_files(entries: [[u8]], size: i64) -> [Served]
+    leaves: [[u8]] @= []
+
+    for at in range(from: 0, to: size)
+        leaves @ leaves.push(tree.leaf_hash(entries[at]))
+
+    out: [Served] @= []
+    levels = levels_of(leaves)
+
+    for level in range(from: 0, to: levels.len())
+        hashes = levels[level]
+
+        for n in range(from: 0, to: (hashes.len() + WIDTH - 1) / WIDTH)
+            last = (n + 1) * WIDTH
+
+            to = if last < hashes.len()
+                last
+            else
+                hashes.len()
+
+            out @ out.push(
+                Served(
+                    path: tile_path(level: level, n: n, width: to - n * WIDTH),
+                    data: bytes.concat(hashes.slice(from: n * WIDTH, to: to))
+                )
+            )
+
+    for n in range(from: 0, to: (size + WIDTH - 1) / WIDTH)
+        last = (n + 1) * WIDTH
+
+        to = if last < size
+            last
+        else
+            size
+
+        out @ out.push(
+            Served(
+                path: tile_path(level: -1, n: n, width: to - n * WIDTH),
+                data: bundle_of(entries.slice(from: n * WIDTH, to: to))
+            )
+        )
+
+    return out
+
+# The `leaf/` pointer of the record at `at`.
+#
+# - `entry`: the record.
+# - `at`: its place in the log.
+function pointer_of(entry: [u8], at: i64) -> Served
+    return Served(path: f"{LEAF}/{bytes.format_hex(tree.leaf_hash(entry))}", data: bytes.from_text(f"{at}\n"))
+
+# An entry bundle of `entries`: each after its length, the higher byte first.
+#
+# - `entries`: the records, each at most 65,535 bytes.
+function bundle_of(entries: [[u8]]) -> [u8]
+    parts: [[u8]] @= []
+
+    for e in entries
+        parts @ parts.push(bytes.encode_u16_be(e.len().to_u16().must())).push(e)
+
+    return bytes.concat(parts)
+
+# The records of an entry bundle, read strictly: exactly `width` of them and
+# nothing after the last.
+#
+# - `data`: the bundle's bytes.
+# - `width`: how many it must hold.
+#
+# Fails `invalid` where a length runs past the end, the count is another, or
+# bytes follow the last record.
+function entries_of(data: [u8], width: i64) -> [[u8]]?
+    out: [[u8]] @= []
+    at @= 0
+
+    while at < data.len()
+        if at + 2 > data.len()
+            return fail(code: "invalid", msg: "an entry bundle ends inside a record's length")
+        length = bytes.decode_u16_be(data, at: at)?.to_i64().must()
+
+        if at + 2 + length > data.len()
+            return fail(code: "invalid", msg: "an entry bundle's record runs past its end")
+        out @ out.push(data.slice(from: at + 2, to: at + 2 + length))
+        at @ at + 2 + length
+
+    if out.len() != width
+        return fail(code: "invalid", msg: f"an entry bundle holds {out.len()} records where its name says {width}")
+    return ok(out)
+
+# The hash a tile file of the tree of `size` leaves holds at `index` of
+# `level`, read by `read`, which is given the tile's path and answers its
+# bytes: the full tile where the level holds 256 from its start, else the
+# partial one of this size.
+#
+# - `read`: the reader of a served file.
+# - `level`: the level.
+# - `index`: the hash's place at that level.
+# - `size`: the tree's size, from a signed head.
+#
+# Fails `invalid` where the tile is not of its width, or the hash is past
+# what this size holds, and as `read` fails.
+function stored_hash(read: (function(path: str) -> [u8]?), level: i64, index: i64, size: i64) -> [u8]?
+    count @= size
+
+    for _ in range(from: 0, to: level)
+        count @ count / WIDTH
+
+    if index < 0 || index >= count
+        return fail(code: "invalid", msg: f"no hash {index} at level {level} in a tree of {size}")
+    n = index / WIDTH
+
+    width = if (n + 1) * WIDTH <= count
+        WIDTH
+    else
+        count - n * WIDTH
+    data = read(tile_path(level: level, n: n, width: width))?
+
+    if data.len() != width * tree.HASH_BYTES
+        return fail(
+            code: "invalid",
+            msg: f"the tile {tile_path(level: level, n: n, width: width)} holds {data.len()} bytes, where {width} hashes are {width * tree.HASH_BYTES}"
+        )
+    from = index % WIDTH * tree.HASH_BYTES
+    return ok(data.slice(from: from, to: from + tree.HASH_BYTES))
+
+# The root of the leaves from `from` to `to` of the tree of `size`, made from
+# its tiles alone: a range of a power of two that starts at a multiple of it
+# is a node, read from the level of its height divided by 8 and hashed up the
+# rest; any other range is split as RFC 9162 splits it.
+#
+# - `read`: the reader of a served file.
+# - `from`: the first leaf.
+# - `to`: the leaf after the last, at most `size`.
+# - `size`: the tree's size.
+function range_from_tiles(read: (function(path: str) -> [u8]?), from: i64, to: i64, size: i64) -> [u8]?
+    n = to - from
+
+    if n == 0
+        return ok(tree.pair([]))
+    height @= 0
+
+    while 1 << height + 1 <= n
+        height @ height + 1
+
+    if 1 << height == n && from % n == 0
+        level = height / 8
+        below = height % 8
+        first = from >> height << below
+        hashes: [[u8]] @= []
+
+        for i in range(from: 0, to: 1 << below)
+            hashes @ hashes.push(stored_hash(read, level: level, index: first + i, size: size)?)
+
+        return ok(tree.root_of(hashes))
+    k = tree.split_of(n)
+    return ok(
+        tree.node_hash(
+            left: range_from_tiles(read, from: from, to: from + k, size: size)?,
+            right: range_from_tiles(read, from: from + k, to: to, size: size)?
+        )
+    )
+
+# The inclusion proof of the leaf at `index` in the tree of `size`, made from
+# its tiles alone (RFC 9162 § 2.1.3.1, each node read by `range_from_tiles`).
+#
+# - `read`: the reader of a served file.
+# - `index`: the leaf.
+# - `size`: the tree's size, from a signed head.
+function inclusion_from_tiles(read: (function(path: str) -> [u8]?), index: i64, size: i64) -> [[u8]]?
+    return path_from_tiles(read, m: index, from: 0, to: size, size: size)
+
+# RFC 9162's `PATH`, each node read from the tiles.
+#
+# - `read`: the reader of a served file.
+# - `m`: the leaf's place inside the range.
+# - `from`: the range's first leaf.
+# - `to`: the leaf after its last.
+# - `size`: the tree's size.
+function path_from_tiles(read: (function(path: str) -> [u8]?), m: i64, from: i64, to: i64, size: i64) -> [[u8]]?
+    n = to - from
+
+    if n <= 1
+        return ok([])
+    k = tree.split_of(n)
+
+    if m < k
+        return ok(
+            path_from_tiles(read, m: m, from: from, to: from + k, size: size)?.push(
+                range_from_tiles(read, from: from + k, to: to, size: size)?
+            )
+        )
+    return ok(
+        path_from_tiles(read, m: m - k, from: from + k, to: to, size: size)?.push(
+            range_from_tiles(read, from: from, to: from + k, size: size)?
+        )
+    )
+
+# The consistency proof between the trees of `first` and `second` leaves,
+# made from the tiles of the tree of `second` alone (RFC 9162 § 2.1.4.1).
+#
+# - `read`: the reader of a served file.
+# - `first`: the older size.
+# - `second`: the newer size, from a signed head.
+function consistency_from_tiles(read: (function(path: str) -> [u8]?), first: i64, second: i64) -> [[u8]]?
+    if first == 0 || first == second
+        return ok([])
+    return subproof_from_tiles(read, m: first, from: 0, to: second, whole: true, size: second)
+
+# RFC 9162's `SUBPROOF`, each node read from the tiles.
+#
+# - `read`: the reader of a served file.
+# - `m`: the older size inside the range.
+# - `from`: the range's first leaf.
+# - `to`: the leaf after its last.
+# - `whole`: whether the range is the older tree itself.
+# - `size`: the tree's size.
+function subproof_from_tiles(read: (function(path: str) -> [u8]?), m: i64, from: i64, to: i64, whole: bool, size: i64) -> [[u8]]?
+    n = to - from
+
+    if m == n
+        if whole
+            return ok([])
+        return ok([range_from_tiles(read, from: from, to: to, size: size)?])
+    k = tree.split_of(n)
+
+    if m <= k
+        return ok(
+            subproof_from_tiles(read, m: m, from: from, to: from + k, whole: whole, size: size)?.push(
+                range_from_tiles(read, from: from + k, to: to, size: size)?
+            )
+        )
+    return ok(
+        subproof_from_tiles(read, m: m - k, from: from + k, to: to, whole: false, size: size)?.push(
+            range_from_tiles(read, from: from, to: from + k, size: size)?
+        )
+    )
+
+## Tests
+
+test "place_of: C2SP's own example, and the edges of a group"
+    assert place_of(1234067) == "x001/x234/067"
+    assert place_of(0) == "000" && place_of(5) == "005" && place_of(999) == "999" && place_of(1000) == "x001/000"
+
+test "tile_path: a full tile, a partial one and an entry bundle"
+    assert tile_path(level: 0, n: 0, width: WIDTH) == "tile/0/000"
+    assert tile_path(level: 1, n: 1234067, width: 17) == "tile/1/x001/x234/067.p/17"
+    assert tile_path(level: -1, n: 2, width: 3) == "tile/entries/002.p/3"
+
+test "bundle_of and entries_of: records read back, and a bundle of another count, a cut length or a trailing byte refused"
+    entries: [[u8]] = [[], [7], bytes.from_text("version x\n")]
+    data = bundle_of(entries)
+    assert data.slice(from: 0, to: 4) == [0, 0, 0, 1]
+    assert entries_of(data, width: 3).must() == entries
+    assert entries_of(data, width: 2).is_err()
+    assert entries_of(data.slice(from: 0, to: data.len() - 1), width: 3).is_err()
+    assert entries_of(data.push(0), width: 3).is_err()

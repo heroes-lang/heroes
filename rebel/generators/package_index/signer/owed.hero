@@ -1,0 +1,253 @@
+# What the log owes the index (feature 3223, panel 274's R5): the records a
+# run appends so the log holds every version the index publishes, read from
+# the index's own files and never from the tree, since what is logged is
+# what is served.
+#
+# **The index is read as the client reads it**: each folder at its root
+# whose name is an entry's name is a package, its `versions` read by
+# `served.lines_of`, as strictly as the client reads it; a folder with no
+# `versions` publishes nothing yet, as `served.hero` writes `versions` last.
+# The log's own folder, `LOG`, is the one other name the root may hold;
+# anything else there is refused, so nothing the host serves beside the
+# packages goes unlogged without a word.
+#
+# **The records owed** are, name by name in the order of the names' bytes, a
+# `name` record before a name's first version where the log holds none for
+# it, then a `version` record for each version the index publishes and the
+# log does not hold, oldest first. A version the log holds is held to the
+# index: the same sum, or the run is refused, since a published version's
+# bytes never change; and a version the log holds that the index no longer
+# publishes is refused too, since the index deletes nothing. A `withdrawn`
+# record is never owed: the index writes no withdrawal mark yet, so this
+# signer has no source to read one from.
+
+use <package_index>/packages
+use <package_index>/served
+use <rebel>/fs
+
+use records
+
+# The folder of the log in the index's folder: no package's name, since a
+# name opens with a letter.
+constant LOG: str
+    "_log"
+
+# The log's records read: who published each name, and each version's sum.
+record Logged
+    # The names, each with its first publisher.
+    names: {str: str}
+    # Each version logged, `<name> <version>`, with its sum.
+    sums: {str: str}
+    # Each version logged, in the log's order, `<name> <version>`.
+    order: [str]
+
+# What `entries` record, each held to the log's own order.
+#
+# - `entries`: the log's records, in order.
+#
+# Fails `invalid` where a name is recorded twice, a version is recorded
+# before its name or twice, or withdrawn before it is published.
+function logged(entries: [records.Entry]) -> Logged?
+    names: {str: str} @= {}
+    sums: {str: str} @= {}
+    order: [str] @= []
+    withdrawn: {str: bool} @= {}
+
+    for at in range(from: 0, to: entries.len())
+        match entries[at]
+            .named n =>
+                if !names[n.name].is_err()
+                    return fail(code: "invalid", msg: f"record {at} of the log names `{n.name}` a second time")
+                names[n.name] @ n.publisher
+            .published p =>
+                key = f"{p.name} {p.version}"
+
+                if names[p.name].is_err() || !sums[key].is_err()
+                    return fail(
+                        code: "invalid",
+                        msg: f"record {at} of the log publishes {key} before its name's record, or a second time"
+                    )
+                sums[key] @ p.sum
+                order @ order.push(key)
+            .withdrawn w =>
+                key = f"{w.name} {w.version}"
+
+                if sums[key].is_err() || !withdrawn[key].is_err()
+                    return fail(
+                        code: "invalid",
+                        msg: f"record {at} of the log withdraws {key}, which it does not publish before, or a second time"
+                    )
+                withdrawn[key] @ true
+
+    return ok(Logged(names: names, sums: sums, order: order))
+
+# The names of the packages the index at `index` holds, in the order of
+# their bytes.
+#
+# - `index`: the index's folder.
+#
+# Fails `invalid` where its root holds anything but packages' folders and
+# the log's, and as reading fails.
+function names_in(index: str) -> [str]?
+    out: [str] @= []
+
+    for e in fs.read_dir(index)?
+        if e.name == LOG && e.kind == .directory
+            continue
+
+        if e.kind != .directory || !records.name_shape(e.name)
+            return fail(
+                code: "invalid",
+                msg: f"{index}/{e.name} is neither a package's folder nor the log's `{LOG}`, and the signer logs only what it reads"
+            )
+        out @ out.push(e.name)
+
+    return ok(sort(out))
+
+# The records the log of `entries` owes the index at `index`, in the order
+# they are appended.
+#
+# - `index`: the index's folder.
+# - `entries`: the log's records, in order.
+#
+# Fails `differs` where a version the log holds has another sum in the
+# index or is no longer in it, and `invalid` as `logged`, `names_in` and
+# `served.lines_of` fail.
+function owed(index: str, entries: [records.Entry]) -> [records.Entry]?
+    had = logged(entries)?
+    out: [records.Entry] @= []
+    seen: {str: bool} @= {}
+
+    for name in names_in(index)?
+        lines = served.lines_of(index: index, name: name)?
+        versions: [str] @= []
+
+        for one in lines
+            versions @ versions.push(one.version)
+
+        for version in packages.oldest_first(versions)
+            sum = sum_of(lines, version: version)
+            key = f"{name} {version}"
+            seen[key] @ true
+
+            match had.sums[key]
+                .ok logged_sum =>
+                    if logged_sum != sum
+                        return fail(
+                            code: "differs",
+                            msg: f"the log holds {key} with the sum {logged_sum}, and the index publishes it with {sum}; a published version's bytes never change"
+                        )
+                .err _ =>
+                    if had.names[name].is_err() && !named_in(out, name: name)
+                        out @ out.push(.named(name: name, publisher: records.PUBLISHER))
+                    out @ out.push(.published(name: name, version: version, sum: sum))
+
+    for key in had.order
+        if seen[key].is_err()
+            return fail(
+                code: "differs",
+                msg: f"the log holds {key}, which the index no longer publishes; the index deletes nothing"
+            )
+
+    return ok(out)
+
+# The sum `lines` give `version`, which they hold.
+#
+# - `lines`: one package's lines.
+# - `version`: the version asked.
+function sum_of(lines: [served.Line], version: str) -> str
+    for one in lines
+        if one.version == version
+            return one.sum
+
+    return ""
+
+# Whether `out` names `name` already.
+#
+# - `out`: the records owed so far.
+# - `name`: the name asked.
+function named_in(out: [records.Entry], name: str) -> bool
+    for e in out
+        match e
+            .named n =>
+                if n.name == name
+                    return true
+            .published _ => _ = 0
+            .withdrawn _ => _ = 0
+
+    return false
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-owed"
+
+# A sum of R2's shape whose digits are all `digit`.
+function sum_made(digit: str) -> str
+    return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
+
+# Writes `name`'s `versions` under `SCRATCH`, each version with its sum.
+function published_made(name: str, lines: [served.Line])
+    fs.make_dir_all(f"{SCRATCH}/{name}").must()
+    write_file(path: f"{SCRATCH}/{name}/versions", text: served.lines_text(lines)).must()
+
+test "owed: a name's record before its first version, versions oldest first, names in the order of their bytes, and nothing owed twice"
+    _ = fs.remove_all(SCRATCH).is_err()
+    published_made(
+        name: "rebel",
+        lines: [served.Line(version: "0.10.0", sum: sum_made("b")), served.Line(version: "0.2.0", sum: sum_made("a"))]
+    )
+    published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
+    fs.make_dir_all(f"{SCRATCH}/half").must()
+    fs.make_dir_all(f"{SCRATCH}/{LOG}").must()
+    first = owed(index: SCRATCH, entries: []).must()
+    texts: [str] = first.map(records.text_of)
+    assert texts == ["name kit heroes-lang\n", f"version kit 1.0.0 {sum_made("c")}\n", "name rebel heroes-lang\n", f"version rebel 0.2.0 {sum_made("a")}\n", f"version rebel 0.10.0 {sum_made("b")}\n"]
+    assert owed(index: SCRATCH, entries: first).must().len() == 0
+    published_made(
+        name: "rebel",
+        lines: [
+            served.Line(version: "0.10.0", sum: sum_made("b"))
+            served.Line(version: "0.2.0", sum: sum_made("a"))
+            served.Line(version: "0.11.0", sum: sum_made("d"))
+        ]
+    )
+    second = owed(index: SCRATCH, entries: first).must()
+    assert second.map(records.text_of) == [f"version rebel 0.11.0 {sum_made("d")}\n"]
+    fs.remove_all(SCRATCH).must()
+
+test "owed: a logged version with another sum, or gone from the index, refuses the run, and so does a stray at the index's root"
+    _ = fs.remove_all(SCRATCH).is_err()
+    published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
+    first = owed(index: SCRATCH, entries: []).must()
+    published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("e"))])
+
+    match owed(index: SCRATCH, entries: first)
+        .ok _  => assert false
+        .err e => assert e.code == "differs"
+
+    published_made(name: "kit", lines: [])
+
+    match owed(index: SCRATCH, entries: first)
+        .ok _  => assert false
+        .err e => assert e.code == "differs"
+
+    published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
+    write_file(path: f"{SCRATCH}/robots.txt", text: "").must()
+    assert owed(index: SCRATCH, entries: first).is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "logged: a version before its name, a name twice or a withdrawal of nothing is refused"
+    s = sum_made("a")
+    assert logged([.published(name: "kit", version: "1.0.0", sum: s)]).is_err()
+    assert logged([.named(name: "kit", publisher: "x"), .named(name: "kit", publisher: "x")]).is_err()
+    assert logged([.named(name: "kit", publisher: "x"), .withdrawn(name: "kit", version: "1.0.0")]).is_err()
+    good = logged(
+        [
+            .named(name: "kit", publisher: "x")
+            .published(name: "kit", version: "1.0.0", sum: s)
+            .withdrawn(name: "kit", version: "1.0.0")
+        ]
+    ).must()
+    assert good.order == ["kit 1.0.0"] && good.names["kit"].must() == "x"
