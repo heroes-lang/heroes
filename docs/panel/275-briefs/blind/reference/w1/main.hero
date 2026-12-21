@@ -1,0 +1,21 @@
+extern "counter.h"
+    record Counter tag counter
+    function counter_open(start: i64) -> Counter acquires counter_close
+    function counter_close(c: Counter consumes)
+    function counter_next(c: Counter) -> i64
+
+function total(cs: [Counter]) -> i64
+    sum: i64 @= 0
+
+    for c in cs
+        sum @ sum + counter_next(c: c)
+
+    return sum
+
+function main()
+    counters = [counter_open(start: 10), counter_open(start: 20), counter_open(start: 30)]
+    print(total(cs: counters))
+    counter_close(c: counters[0])
+    print(total(cs: counters))
+    counter_close(c: counters[1])
+    counter_close(c: counters[2])
