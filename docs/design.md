@@ -884,8 +884,17 @@ Part 2 rules out as a justification.
   emitted C **never mentions the output path**, so it is the same bytes on stdout and in `-o a.c`.
 - **`f64` literals emitted round-trip-exact** (`%a`).
 - **Where the runtime comes from**, since an installed compiler has no repository above it:
-  `$HEROES_RUNTIME`, then `runtime/` under the working directory, then `runtime/` under an ancestor
-  of the executable. The header defines `HERO_RUNTIME_ABI` and every generated translation unit
+  `$HEROES_RUNTIME`, then `runtime/` under the working directory, then, for each ancestor of the
+  executable nearest first, its `runtime/` and then its `share/heroes/runtime`, where a Homebrew
+  formula or a Linux package lays a program's files out (panel 270's R4, ratified 2026-12-10;
+  feature 3226; until 2026-12-21 an ancestor's `runtime/` alone, and the walk went on past an
+  installed runtime to a checkout's above it). **The walk reaches `/`, and that is kept**, the
+  question panel 270 queued, answered on this Mac on 2026-12-21 with a compiler installed under a
+  home folder at `.local/bin/heroes`: its runtime in `.local/share/heroes/runtime` is found before
+  a checkout's `runtime/` standing in the home folder itself; with none installed that checkout's
+  is taken, and one of another release is refused by its stamp, saying which. The walk asks the
+  executable's own ancestors alone, so past the working directory's `runtime/` a checkout's is
+  reached only where its folder holds the executable. The header defines `HERO_RUNTIME_ABI` and every generated translation unit
   `_Static_assert`s it, because a directory named `runtime/` is the commonest thing in the world:
   measured, a decoy replaced the contract with **zero warnings under `-Weverything`** and printed
   `0x1e` where `30` was expected (panel 020). The cached `runtime.o` is keyed on the contents of
