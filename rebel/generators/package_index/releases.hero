@@ -216,22 +216,10 @@ function faces_of(names: [str]) -> [str]
     out: [str] @= []
 
     for name in names
-        if strings.has_suffix(s: name, suffix: ".hero") && !private(name)
+        if strings.has_suffix(s: name, suffix: ".hero") && !packages.private(name)
             out @ out.push(strings.trim_suffix(s: name, suffix: ".hero"))
 
     return out
-
-# Whether `name` holds a part `internal` after its first.
-#
-# - `name`: a file's name, `/` between its parts.
-function private(name: str) -> bool
-    parts = strings.split(s: name, sep: "/")
-
-    for at in range(from: 1, to: parts.len())
-        if parts[at] == "internal"
-            return true
-
-    return false
 
 # How one `heroes doc` ended: its code, and what it wrote.
 record Ended

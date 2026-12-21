@@ -1163,6 +1163,53 @@ jobs:
           ./heroes-from-gcc build compiler/main.hero --emit-c -o /tmp/stage-1-gcc.c
           cmp /tmp/stage-1-clang.c /tmp/stage-1-gcc.c
 
+      # PANEL 274'S R10: A VERSION IS BUILT ON EVERY LEG BEFORE IT IS PUBLISHED,
+      # AND EACH LEG'S OUTCOME RECORDED WITH ITS CLASS (feature 974). Every
+      # version the index publishes whose files hold an `extern` group a face
+      # reaches is added from the index the tree writes into `build/`, through
+      # a `file://` address as a program's `heroes add` reads the served one,
+      # and built by the judge inside its consumer program, one function of
+      # every face touching a group named and none called, nothing run
+      # (`rebel/generators/package_index/leg.hero` and `consumer.hero`). The
+      # outcome is this leg's line of the version's record, `built`,
+      # `header-absent ffi_missing_header` or `binding-refused <code>`
+      # (`builds.hero`), written to `build/package_index/builds/` and handed
+      # back below as `builds-<leg>`: the generator's `write` reads every
+      # leg's artifact and refuses a version none of them built. A build that
+      # gives no verdict (a refusal that is no binding's, an end at 2, a
+      # signal, past its time) writes no line and turns this step red. The leg
+      # holds no key and runs nothing it builds. What a leg answers is what
+      # its image holds: this job installs no SQLite on Windows, and on the
+      # Windows box, which holds none either, Rebel 0.1.0's consumer was
+      # refused `ffi_missing_header` for `sqlite3.h` in each of the 39 units
+      # that hold a group (2026-12-21, from an index of the form before
+      # panel 274's R2, the client of this tree reading no other yet), so
+      # Rebel reads `header-absent` on this leg until SQLite is installed
+      # where a fetched package's unit looks for a header. Its minutes on a
+      # runner are unrun; Rebel 0.1.0's consumer read `user 454` s on this
+      # project's Mac under a load of 60 to 126 (feature 974's lane).
+      - name: The index's versions built as fetched packages, nothing run (panel 274's R10)
+        id: r10
+        shell: bash
+        run: |
+          leg=$(printf '%s' "${{ matrix.name }}" | tr 'A-Z ' 'a-z-')
+          echo "leg=$leg" >> "$GITHUB_OUTPUT"
+          ./heroes${{ matrix.exe }} run rebel/generators/package_index/main.hero -- build ./heroes${{ matrix.exe }} "$leg"
+
+      # The leg's record, for the publisher to download beside the other
+      # legs' (`gh run download <run> --pattern 'builds-*'`), kept the longest
+      # a public repository keeps an artifact, since a version is published
+      # after its run is read.
+      - name: Hand back this leg's record of the index's builds
+        if: always() && steps.r10.outputs.leg != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: builds-${{ steps.r10.outputs.leg }}
+          path: build/package_index/builds
+          if-no-files-found: ignore
+          retention-days: 90
+          overwrite: true
+
   # THE WINDOWS NET, IN PARTS (task 2400, 2026-11-13). On batch 33's push, run
   # 43181785764, the matrix's Windows leg ran 08:22:59 to 14:23:12 UTC and was
   # cancelled at the six hours GitHub gives a hosted job, in the net's own
@@ -2063,6 +2110,36 @@ jobs:
             ./heroes-next build compiler/main.hero -o heroes
             ./heroes --version
             ./heroes-from-seed run tests/harness/main.hero -- ./heroes runtime'
+
+      # Panel 274's R10 on musl (feature 974), as the `test` job's step of
+      # that name says, with the judge the step above left in the checkout,
+      # in the same image: its own install, SQLite's headers among them,
+      # since `rebel/library/0.1.0/files/sql/sqlite/hero_sqlite3.hero` binds
+      # `sqlite3.h` and links `sqlite3`, and this leg tells what musl makes of
+      # a binding, never what an image lacks. And git, the checkout trusted:
+      # the container's root does not own the runner's checkout, and the
+      # client hands the question of a `file://` index's repository to git
+      # where the owner is not certainly the user (`compiler/fetch/repo_root.hero`).
+      - name: In Alpine, the index's versions built as fetched packages, nothing run (panel 274's R10)
+        id: r10
+        shell: bash
+        run: |
+          leg="alpine-$(printf '%s' "${{ matrix.leg.name }}" | sed 's/^Linux //' | tr 'A-Z' 'a-z')"
+          echo "leg=$leg" >> "$GITHUB_OUTPUT"
+          docker run --rm -e LEG="$leg" -v "$PWD":/w -w /w alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc sh -euc '
+            apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base sqlite-dev git
+            git config --global --add safe.directory /w
+            ./heroes run rebel/generators/package_index/main.hero -- build ./heroes "$LEG"'
+
+      - name: Hand back this leg's record of the index's builds
+        if: always() && steps.r10.outputs.leg != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: builds-${{ steps.r10.outputs.leg }}
+          path: build/package_index/builds
+          if-no-files-found: ignore
+          retention-days: 90
+          overwrite: true
 
       # The step every leg that runs the harness carries (decision 1a, defect
       # 2925; `suite_emission.hero`'s test holds one upload to each net), the
