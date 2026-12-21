@@ -2,9 +2,11 @@
  * and that yields by a switch the runtime never sees.
  * uh_run(mode, cb): a coroutine on an array of the runner's live frame (the
  *   thread's own stack), entered by the program's `swapcontext`, saves a
- *   buffer and yields, saving into the context it was switched to: on glibc
+ *   buffer and yields, saving into the context it was switched to: on Linux
  *   by the C library's own `swapcontext`, found by walking its dynamic symbol
- *   table by hand, which the runtime never sees; on Darwin, where no door to
+ *   table by hand, which the runtime never sees (where the C library defines
+ *   none, as musl does, the first other image that does, Alpine's
+ *   `libucontext`, defect 3353); on Darwin, where no door to
  *   the C library's own stands outside the runtime's answers, by the
  *   program's own `swapcontext`, which it sees. A handler then jumps into the
  *   coroutine through the buffer, and the coroutine calls the program: MUST
@@ -62,19 +64,32 @@ static void uh_handler(int sig) {
 #if !defined(__APPLE__)
 /* The C library's own `swapcontext`: its image found by the address of
  * `printf`, its dynamic section walked, the symbols read up to the string
- * table that follows them (glibc's own layout). */
+ * table that follows them (glibc's own layout, and libucontext's: `.dynsym`
+ * then `.dynstr`). Where that image defines none (musl, which defines no
+ * context function), every other image is walked the same way, in the
+ * dynamic linker's order, and the first `swapcontext` that is not the one a
+ * call of the name reaches, the runtime's in the executable, is taken: the
+ * library standing in for the C library's, as `RTLD_NEXT` would find it
+ * from the executable (Alpine's `libucontext`, defect 3353). */
 static void *uh_found;
+typedef struct {
+    uintptr_t want;
+    int any;
+} uh_ask;
 static int uh_image(struct dl_phdr_info *info, size_t size, void *data) {
     (void)size;
-    uintptr_t want = (uintptr_t)data, base = (uintptr_t)info->dlpi_addr;
+    const uh_ask *ask = (const uh_ask *)data;
+    uintptr_t base = (uintptr_t)info->dlpi_addr;
     const ElfW(Dyn) *dyn = NULL;
     int inside = 0;
     for (int i = 0; i < info->dlpi_phnum; i += 1) {
         const ElfW(Phdr) *ph = &info->dlpi_phdr[i];
         if (ph->p_type == PT_DYNAMIC) dyn = (const ElfW(Dyn) *)(base + ph->p_vaddr);
-        if (ph->p_type == PT_LOAD && want >= base + ph->p_vaddr && want < base + ph->p_vaddr + ph->p_memsz) inside = 1;
+        if (ph->p_type == PT_LOAD && ask->want >= base + ph->p_vaddr && ask->want < base + ph->p_vaddr + ph->p_memsz) {
+            inside = 1;
+        }
     }
-    if (!inside || dyn == NULL) return 0;
+    if ((!inside && !ask->any) || dyn == NULL) return 0;
     uintptr_t symtab = 0, strtab = 0;
     for (; dyn->d_tag != DT_NULL; dyn += 1) {
         if (dyn->d_tag == DT_SYMTAB) symtab = dyn->d_un.d_ptr;
@@ -82,17 +97,19 @@ static int uh_image(struct dl_phdr_info *info, size_t size, void *data) {
     }
     if (symtab < base) symtab += base;
     if (strtab < base) strtab += base;
-    if (symtab == 0 || strtab <= symtab) return 1;
+    int stop = inside && !ask->any;
+    if (symtab == 0 || strtab <= symtab) return stop;
     const ElfW(Sym) *sym = (const ElfW(Sym) *)symtab;
     size_t n = (strtab - symtab) / sizeof *sym;
     for (size_t k = 0; k < n; k += 1) {
-        if (sym[k].st_value != 0 && ELF64_ST_TYPE(sym[k].st_info) == STT_FUNC &&
-            strcmp((const char *)strtab + sym[k].st_name, "swapcontext") == 0) {
+        if (sym[k].st_value != 0 && sym[k].st_shndx != SHN_UNDEF && ELF64_ST_TYPE(sym[k].st_info) == STT_FUNC &&
+            strcmp((const char *)strtab + sym[k].st_name, "swapcontext") == 0 &&
+            (void *)(base + sym[k].st_value) != (void *)&swapcontext) {
             uh_found = (void *)(base + sym[k].st_value);
             return 1;
         }
     }
-    return 1;
+    return stop;
 }
 
 #endif
@@ -102,7 +119,12 @@ __attribute__((noinline)) static int64_t uh_run(int32_t heap, uh_cb cb) {
 #if defined(__APPLE__)
     uh_swap = swapcontext;
 #else
-    dl_iterate_phdr(uh_image, (void *)(uintptr_t)&printf);
+    uh_ask ask = {(uintptr_t)&printf, 0};
+    dl_iterate_phdr(uh_image, &ask);
+    if (uh_found == NULL) {
+        ask.any = 1;
+        dl_iterate_phdr(uh_image, &ask);
+    }
     uh_swap = (uh_swap_fn)uh_found;
 #endif
     if (uh_swap == NULL) return -9;

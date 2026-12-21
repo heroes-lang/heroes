@@ -1368,6 +1368,107 @@ __attribute__((unused)) static _Noreturn void hero_signal_jumped_across(void) {
     hero_signal_stop(said, 1);
 }
 
+#if !defined(__APPLE__) && !defined(__GLIBC__)
+#include <fcntl.h>
+#include <sys/resource.h>
+
+/* THE STACK OF THE THREAD THE KERNEL STARTED, WHERE THE C LIBRARY IS NOT
+ * glibc (defect 3353). musl's `pthread_getattr_np` answers for that thread
+ * the stack as it is mapped when asked, the kernel's `[stack]` line of
+ * `/proc/self/maps` and no more: 132 KiB in Alpine 3.25 arm64 (musl 1.2.6),
+ * the soft `RLIMIT_STACK` being 8 MiB (measured 2026-12-21). The kernel grows
+ * that mapping down as the thread's frames reach it, so every frame further
+ * down, a handler's among them, lay on no stack this runtime knew; rule 4
+ * (`sigentries.c`) compares no two addresses on two stacks, so a jump from a
+ * handler 300 KiB down back to a save point on the thread's own stack left
+ * no entry, and correct programs were stopped (`run/fixedbugs-2706-*`, gdb in
+ * Alpine arm64: the entry 196 KiB below the low end musl gave). glibc
+ * answers the same question with the soft limit below the top of the
+ * mapping, 8 MiB where 132 KiB was mapped (glibc 2.41, Debian arm64, the same
+ * day). So here: the mapping holding `hi - 1` is read from
+ * `/proc/self/maps`, and where the kernel names it `[stack]`, the mapping
+ * that grows with the process's stack, its low end is taken down to its top
+ * less the soft limit, a page boundary, never below the end of the mapping
+ * beneath it and never above what musl answered. Any other thread's stack is
+ * one musl allocated and answers whole, which no line names `[stack]`; a file
+ * that cannot be read, or a limit that cannot be asked, leaves musl's answer,
+ * the side that refuses. Read once, as the thread is claimed, never inside a
+ * signal. */
+static bool hero_signal_maps_hex(const char **p, char end, uintptr_t *out) {
+    uintptr_t v = 0;
+    const char *s = *p;
+    if (*s == end) return false;
+    for (; *s != end; s += 1) {
+        int d = *s >= '0' && *s <= '9' ? *s - '0' : *s >= 'a' && *s <= 'f' ? *s - 'a' + 10 : -1;
+        if (d < 0 || v > (UINTPTR_MAX >> 4)) return false;
+        v = (v << 4) | (uintptr_t)d;
+    }
+    *out = v;
+    *p = s + 1;
+    return true;
+}
+
+/* One line of `/proc/self/maps`, `n` bytes, `whole` where none was cut: its
+ * range, and whether its last field is `[stack]`. */
+static bool hero_signal_maps_line(const char *line, size_t n, bool whole, uintptr_t *from, uintptr_t *to,
+                                  bool *stack) {
+    const char *p = line;
+    if (!hero_signal_maps_hex(&p, '-', from) || !hero_signal_maps_hex(&p, ' ', to) || *to <= *from) return false;
+    while (n > 0 && line[n - 1] == ' ') n -= 1;
+    *stack = whole && n >= 7 && memcmp(line + n - 7, "[stack]", 7) == 0;
+    return true;
+}
+
+static uintptr_t hero_signal_grown_low(uintptr_t lo, uintptr_t hi) {
+    struct rlimit rl;
+    if (hi <= lo || getrlimit(RLIMIT_STACK, &rl) != 0) return lo;
+    int fd = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return lo;
+    char buf[4096], line[256];
+    size_t n = 0;
+    bool whole = true, done = false, stack = false;
+    uintptr_t below = 0, top = 0;
+    while (!done) {
+        ssize_t got = read(fd, buf, sizeof buf);
+        if (got < 0 && errno == EINTR) continue;
+        if (got <= 0) break;
+        for (ssize_t i = 0; i < got && !done; i += 1) {
+            if (buf[i] != '\n') {
+                if (n < sizeof line - 1) {
+                    line[n++] = buf[i];
+                } else {
+                    whole = false;
+                }
+                continue;
+            }
+            line[n] = '\0';
+            uintptr_t from = 0, to = 0;
+            bool named = false;
+            if (hero_signal_maps_line(line, n, whole, &from, &to, &named)) {
+                if (from <= hi - 1 && hi - 1 < to) {
+                    done = true;
+                    stack = named;
+                    top = to;
+                } else if (to <= hi - 1) {
+                    below = to;
+                }
+            }
+            n = 0;
+            whole = true;
+        }
+    }
+    close(fd);
+    if (!stack || top < hi) return lo;
+    uintptr_t page = (uintptr_t)hero_page_size();
+    uintptr_t low = below;
+    if (rl.rlim_cur != RLIM_INFINITY && (uintptr_t)rl.rlim_cur < top) {
+        low = (top - (uintptr_t)rl.rlim_cur + page - 1) & ~(page - 1);
+        if (low < below) low = below;
+    }
+    return low < lo ? low : lo;
+}
+#endif
+
 static void hero_signal_measure(void) {
 #if defined(__APPLE__)
     pthread_t self = pthread_self();
@@ -1384,6 +1485,9 @@ static void hero_signal_measure(void) {
     }
     hero_signal_stack.lo = (uintptr_t)addr;
     hero_signal_stack.hi = (uintptr_t)addr + size;
+#if !defined(__GLIBC__)
+    hero_signal_stack.lo = hero_signal_grown_low(hero_signal_stack.lo, hero_signal_stack.hi);
+#endif
 #endif
     int expect = 0;
     if (atomic_compare_exchange_strong(&hero_signal_keyed, &expect, 1)) {
