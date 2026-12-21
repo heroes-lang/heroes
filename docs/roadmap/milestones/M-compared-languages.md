@@ -90,3 +90,13 @@ built answers every refusal with the compiler's own words (`feedback` in
 `tests/harness/thesis_run.hero`), so none of its arms gives the code and line
 alone, or nothing. The run goes through the Batch API, a paid run, and is
 unmade.
+
+**2026-12-21: task 3336 comes to this row**, by the author's answer of that
+night, meant as: *carry all four forward*, to the four candidates a reading of
+github.com/anthropics/rattle against Heroes left (the other three are
+M-promised-surface's, its page of that day). A skill for models that write
+Heroes, kept only if the thesis instrument reads a better first try with it
+than with the frozen prompt alone: two arms over the same tasks, the
+prediction registered before the first run, each paid run asked for with its
+estimate. A better arm is first a finding about the specification, what it
+leaves out that a model needs. Unmade.
