@@ -1,0 +1,177 @@
+# The ML-DSA-87 half of every head (panel 274's R6 and R12), through
+# CryptoKit's door, `door.swift`, built by `native.hero`. Two backends, the
+# signer's `keys` parameter: `software`, the key's 32-byte seed in a file of
+# its folder, made 0o700 before the seed is written, which the tests use and which is never a production key's
+# custody; and `enclave`, the Secure Enclave's wrapped handle in that file,
+# a key only this Mac's enclave can use (build-publish measured it end to
+# end). Every signature is FIPS 204's pure ML-DSA with an empty context;
+# panel 274 leaves the context open (§ What is open and unrun), and an empty
+# one is what `heroes`' verifier and any standard verifier read with no
+# argument, while the note's own text names the log it signs for.
+#
+# A key ML-DSA signs with holds no state: a signature spends nothing, so a
+# crash costs nothing here. Every signature is verified against the public
+# key kept, and the key's public half is asked of the blob again, so a
+# public key file swapped beside it is refused.
+
+use <rebel>/fs
+
+extern "door.h" link "heroes_signer_door"
+    function hero_signer_mldsa87_make(enclave: i64, @blob: [u8] counted_by blob_cap lent, blob_cap: i64, @pk: [u8] counted_by pk_cap lent, pk_cap: i64) -> i64
+    function hero_signer_mldsa87_public(enclave: i64, @blob: [u8] counted_by blob_count lent, blob_count: i64, @pk: [u8] counted_by pk_cap lent, pk_cap: i64) -> i64
+    function hero_signer_mldsa87_sign(enclave: i64, @blob: [u8] counted_by blob_count lent, blob_count: i64, @msg: [u8] counted_by msg_count lent, msg_count: i64, @sig: [u8] counted_by sig_cap lent, sig_cap: i64) -> i64
+    function hero_signer_mldsa87_verify(@pk: [u8] counted_by pk_count lent, pk_count: i64, @msg: [u8] counted_by msg_count lent, msg_count: i64, @sig: [u8] counted_by sig_count lent, sig_count: i64) -> i64
+
+# FIPS 204's ML-DSA-87 public key, in bytes.
+constant PUBLIC_BYTES: i64
+    2592
+
+# FIPS 204's ML-DSA-87 signature, in bytes.
+constant SIGNATURE_BYTES: i64
+    4627
+
+# The most bytes a key's blob holds: an enclave's handle is about 2,817.
+constant MOST_BLOB: i64
+    8192
+
+# The backends a key is kept by.
+constant BACKENDS: [str]
+    ["software", "enclave"]
+
+# The door's word for `backend`: 1 for the enclave, 0 for software.
+#
+# - `backend`: `software` or `enclave`.
+function door_of(backend: str) -> i64?
+    if backend == "software"
+        return ok(0)
+
+    if backend == "enclave"
+        return ok(1)
+    return fail(code: "invalid", msg: f"an ML-DSA-87 key kept by `{backend}`: a key is kept by `software` or `enclave`")
+
+# A key made in `folder`, its blob `private` and its public key `public`:
+# the public key.
+#
+# - `folder`: the key's folder, made here, never there before.
+# - `backend`: `software` or `enclave`.
+#
+# Fails `exists` where the folder is there, `invalid` for a backend,
+# `unavailable` where the enclave is asked and this Mac has none, and
+# `failed` where CryptoKit makes no key.
+function made(folder: str, backend: str) -> [u8]?
+    door = door_of(backend)?
+
+    if fs.exists(folder)?
+        return fail(code: "exists", msg: f"{folder} is there already, and a key is made once")
+    blob: [u8] @= []
+    public: [u8] @= []
+    length = hero_signer_mldsa87_make(
+        enclave: door,
+        blob: @blob,
+        blob_cap: MOST_BLOB,
+        pk: @public,
+        pk_cap: PUBLIC_BYTES
+    )
+
+    if length == 0
+        return fail(code: "unavailable", msg: "this Mac has no Secure Enclave to keep an ML-DSA-87 key")
+
+    if length < 0
+        return fail(code: "failed", msg: f"CryptoKit made no ML-DSA-87 key kept by `{backend}`")
+    fs.make_dir_all(folder)?
+    fs.set_permission(folder, permission: 0o700)?
+    fs.write_atomic_bytes(path: f"{folder}/private", data: blob.slice(from: 0, to: length))?
+    fs.write_atomic_bytes(path: f"{folder}/public", data: public)?
+    return ok(public)
+
+# The public key of the key in `folder`, held to its blob.
+#
+# - `folder`: the key's folder.
+# - `backend`: what keeps it.
+function public_of(folder: str, backend: str) -> [u8]?
+    door = door_of(backend)?
+    blob @= fs.read_bytes(f"{folder}/private")?
+    kept = fs.read_bytes(f"{folder}/public")?
+    asked: [u8] @= []
+    length = hero_signer_mldsa87_public(
+        enclave: door,
+        blob: @blob,
+        blob_count: blob.len(),
+        pk: @asked,
+        pk_cap: PUBLIC_BYTES
+    )
+
+    if length != PUBLIC_BYTES || asked != kept
+        return fail(code: "invalid", msg: f"{folder}/public is not the public half of the key kept beside it")
+    return ok(kept)
+
+# FIPS 204's signature of `message` by the key in `folder`, verified against
+# its public key before it is handed on.
+#
+# - `folder`: the key's folder.
+# - `backend`: what keeps it.
+# - `message`: the bytes signed.
+#
+# Fails `failed` where CryptoKit makes no signature, and `invalid` where it
+# does not verify.
+function signed(folder: str, backend: str, message: [u8]) -> [u8]?
+    door = door_of(backend)?
+    public = public_of(folder: folder, backend: backend)?
+    blob @= fs.read_bytes(f"{folder}/private")?
+    text @= message
+    signature: [u8] @= []
+    length = hero_signer_mldsa87_sign(
+        enclave: door,
+        blob: @blob,
+        blob_count: blob.len(),
+        msg: @text,
+        msg_count: text.len(),
+        sig: @signature,
+        sig_cap: SIGNATURE_BYTES
+    )
+
+    if length != SIGNATURE_BYTES
+        return fail(code: "failed", msg: f"CryptoKit made no ML-DSA-87 signature with the key in {folder}")
+
+    if !verifies(public: public, message: message, signature: signature)
+        return fail(code: "invalid", msg: f"the ML-DSA-87 signature made by {folder} does not verify")
+    return ok(signature)
+
+# Whether `signature` is FIPS 204's ML-DSA-87 signature of `message`, empty
+# context, by `public`, by CryptoKit's verifier.
+#
+# - `public`: the raw public key.
+# - `message`: the bytes signed.
+# - `signature`: the signature.
+function verifies(public: [u8], message: [u8], signature: [u8]) -> bool
+    key @= public
+    text @= message
+    sig @= signature
+    return hero_signer_mldsa87_verify(pk: @key, pk_count: key.len(), msg: @text, msg_count: text.len(), sig: @sig, sig_count: sig.len()) == 1
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-mldsa"
+
+test "made and signed: a software key signs, its signature verifies against its public key and against nothing else"
+    _ = fs.remove_all(SCRATCH).is_err()
+    public = made(folder: f"{SCRATCH}/k", backend: "software").must()
+    assert public.len() == PUBLIC_BYTES && fs.read_bytes(f"{SCRATCH}/k/private").must().len() == 32
+    assert fs.info(f"{SCRATCH}/k").must().permission == 0o700
+    signature = signed(folder: f"{SCRATCH}/k", backend: "software", message: [1, 2, 3]).must()
+    assert signature.len() == SIGNATURE_BYTES
+    assert verifies(public: public, message: [1, 2, 3], signature: signature)
+    assert !verifies(public: public, message: [1, 2, 4], signature: signature)
+    assert made(folder: f"{SCRATCH}/k", backend: "software").is_err() && made(folder: f"{SCRATCH}/x", backend: "hardware").is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "public_of: a public key swapped beside a blob is refused, and the key signs nothing"
+    _ = fs.remove_all(SCRATCH).is_err()
+    _ = made(folder: f"{SCRATCH}/a", backend: "software").must()
+    _ = made(folder: f"{SCRATCH}/b", backend: "software").must()
+    fs.write_bytes(path: f"{SCRATCH}/a/public", data: fs.read_bytes(f"{SCRATCH}/b/public").must()).must()
+    assert public_of(folder: f"{SCRATCH}/a", backend: "software").is_err()
+    assert signed(folder: f"{SCRATCH}/a", backend: "software", message: [1]).is_err()
+    fs.remove_all(SCRATCH).must()

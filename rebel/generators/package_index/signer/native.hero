@@ -1,0 +1,125 @@
+# The signer's two native libraries built (panel 274's R12): hash-sigs, the
+# LMS half, from the copy vendored in `hash-sigs/` (its `VENDORED.md` says
+# what, from where and why), and the ML-DSA-87 door, `door.swift`, through
+# CryptoKit. Run from the repository's root, before the signer:
+#
+#     heroes run rebel/generators/package_index/signer/native.hero -- <out>
+#
+# It writes into `<out>`, a folder under `build/`:
+#
+#     libheroes_signer_hss.a     hash-sigs' 25 units, clang -O2, archived
+#     libheroes_signer_door.a    door.swift, swiftc -O, a static library
+#     door_generated.h           the header swiftc writes for the door
+#
+# and holds `door.h`, the header the signer's `extern` group is checked
+# against, to `door_generated.h`: clang compiles the two together and refuses
+# a declaration that disagrees, so the hand header says what the Swift
+# exports. The signer is then built and run with
+#
+#     --include rebel/generators/package_index/signer
+#     --include rebel/generators/package_index/signer/hash-sigs
+#     --library <out>
+#
+# **A program of its own, not a word of the signer's**: the signer's own
+# `extern` groups name these libraries, so it cannot be compiled before they
+# are built. It needs clang, ar and swiftc, the Xcode command line tools,
+# and CryptoKit's ML-DSA-87, macOS 26 or newer: the signer runs on a Mac, as
+# build-publish ran it, and a Linux host would need another ML-DSA-87
+# backend and hash-sigs' `param_set_t` read at 64 bits.
+#
+# Exits 0 where both libraries are built and the header held, 1 where a step
+# refuses, saying which and what it printed, and 2 where its words are not
+# these.
+
+use <rebel>/fs
+use <rebel>/process
+
+# The signer's folder, from the repository's root.
+constant HOME: str
+    "rebel/generators/package_index/signer"
+
+# hash-sigs' units the library is made of: every `.c` of the vendored copy.
+constant UNITS: [str]
+    [
+        "endian"
+        "fips202"
+        "hash"
+        "hss"
+        "hss_alloc"
+        "hss_aux"
+        "hss_common"
+        "hss_compute"
+        "hss_derive"
+        "hss_generate"
+        "hss_keygen"
+        "hss_param"
+        "hss_reserve"
+        "hss_sign"
+        "hss_sign_inc"
+        "hss_thread_pthread"
+        "hss_verify"
+        "hss_verify_inc"
+        "hss_zeroize"
+        "lm_common"
+        "lm_ots_common"
+        "lm_ots_sign"
+        "lm_ots_verify"
+        "lm_verify"
+        "sha256"
+    ]
+
+# The macOS the door is built for: the first whose CryptoKit has ML-DSA-87.
+constant TARGET: str
+    "arm64-apple-macos26.0"
+
+# One program run, its output and error kept for a refusal.
+#
+# - `program`: the program.
+# - `arguments`: its words.
+function ran(program: str, arguments: [str]) -> ()?
+    _ = process.capture(process.with_error(process.command(program: program, arguments: arguments), to: .pipe))?
+    return ok()
+
+# Both libraries built into `out` and the door's header held.
+#
+# - `out`: the folder written.
+function built(out: str) -> ()?
+    fs.make_dir_all(f"{out}/hss")?
+    objects: [str] @= []
+
+    for unit in UNITS
+        object = f"{out}/hss/{unit}.o"
+        ran(program: "clang", arguments: ["-O2", "-std=c99", "-c", f"{HOME}/hash-sigs/{unit}.c", "-o", object])?
+        objects @ objects.push(object)
+
+    archive = f"{out}/libheroes_signer_hss.a"
+
+    if fs.exists(archive)?
+        fs.remove_all(archive)?
+    words: [str] @= ["rcs", archive]
+
+    for o in objects
+        words @ words.push(o)
+
+    ran(program: "ar", arguments: words)?
+    ran(program: "swiftc", arguments: ["-O", "-parse-as-library", "-target", TARGET, "-emit-library", "-static", "-module-name", "heroes_signer_door", f"{HOME}/door.swift", "-o", f"{out}/libheroes_signer_door.a", "-emit-objc-header-path", f"{out}/door_generated.h"])?
+    write_file(path: f"{out}/hold.c", text: "#include \"door.h\"\n#include \"door_generated.h\"\n")?
+    ran(program: "clang", arguments: ["-fsyntax-only", "-I", HOME, "-I", out, f"{out}/hold.c"])?
+    return ok()
+
+function main()
+    words = args()
+
+    if words.len() != 1
+        print("usage: heroes run rebel/generators/package_index/signer/native.hero -- <out>")
+        exit(code: 2)
+
+    match built(words[0])
+        .ok _ =>
+            print(
+                f"built {words[0]}/libheroes_signer_hss.a and {words[0]}/libheroes_signer_door.a; door.h held to swiftc's header"
+            )
+            exit(code: 0)
+        .err e =>
+            print(f"refused: {e.code}: {e.msg}")
+            exit(code: 1)

@@ -1,0 +1,347 @@
+# The keys' folder (panel 274's R9 and R12): which keys sign the log's heads,
+# and which retired keys signed up to which size.
+#
+#     <vault>/keyring          origin <origin>\n, then one line a key
+#     <vault>/verifiers        what a release compiles in, one line a key
+#     <vault>/lock             held while a word of the signer runs
+#     <vault>/<family>-<n>/    one key: private, public (and aux for LMS)
+#
+# A key's line is `key <family> <n> <backend> current` or `key <family> <n>
+# <backend> until <size>`, its family `lms` or `ml-dsa-87`, its backend what
+# keeps it (`software`, or `enclave` for ML-DSA-87). **Both families sign
+# every head** (R9, *both required*): exactly one current key of each.
+# **A retired key signs nothing past its `until` size**: it signs the bridge
+# head at `until`, beside the key that replaces it and the other family's,
+# and nothing after; so a head of size `s` is signed by each family's current
+# key and by every retired key whose `until` is `s`, and a log holding fewer
+# records than a retired key's `until` is refused, since a head that key
+# signed is longer than the log.
+#
+# A verifier line is `current <verifier key>` or `until <size> <verifier key>`
+# (`note.verifier_key`): R9's keyring, each retired key with the size of the
+# last head it signed, which the client's release compiles in.
+
+use <rebel>/fs
+use <rebel>/numbers
+use <rebel>/strings
+
+use lms
+use mldsa
+use note
+
+# The keyring's file in the keys' folder.
+constant RING: str
+    "keyring"
+
+# The verifier keys' file in the keys' folder.
+constant VERIFIERS: str
+    "verifiers"
+
+# The lock's file in the keys' folder.
+constant LOCK: str
+    "lock"
+
+# One key of the ring.
+record Key
+    # Its family.
+    family: note.Family
+    # Its number among its family's, from 1.
+    n: i64
+    # What keeps it: `software`, or `enclave` for ML-DSA-87.
+    backend: str
+    # The size of the last head it signed once retired; -1 while current.
+    until: i64
+
+# The keys' folder read.
+record Keyring
+    # The log's origin, every key's name.
+    origin: str
+    # Its keys, in the order they were made.
+    keys: [Key]
+
+# The word a keyring writes for `family`.
+#
+# - `family`: the family.
+function family_word(family: note.Family) -> str
+    return match family
+        .lms       => "lms"
+        .ml_dsa_87 => "ml-dsa-87"
+
+# The family `word` names.
+#
+# - `word`: `lms` or `ml-dsa-87`.
+function family_of(word: str) -> note.Family?
+    if word == "lms"
+        return ok(.lms)
+
+    if word == "ml-dsa-87"
+        return ok(.ml_dsa_87)
+    return fail(code: "invalid", msg: f"`{word}` is no family: `lms` or `ml-dsa-87`")
+
+# The folder of `k` in the keys' folder `keys`.
+#
+# - `vault`: the keys' folder.
+# - `k`: the key.
+function folder_of(vault: str, k: Key) -> str
+    return f"{vault}/{family_word(k.family)}-{k.n}"
+
+# The keyring's text.
+#
+# - `ring`: the keyring.
+function text_of(ring: Keyring) -> str
+    out @= f"origin {ring.origin}\n"
+
+    for k in ring.keys
+        state = if k.until < 0
+            "current"
+        else
+            f"until {k.until}"
+        out @ out + f"key {family_word(k.family)} {k.n} {k.backend} {state}\n"
+
+    return out
+
+# The keyring of the keys' folder `keys`, read strictly.
+#
+# - `vault`: the keys' folder.
+#
+# Fails `invalid` where a line is not as `text_of` writes it, a key stands
+# twice, or a family has not exactly one current key.
+function read(vault: str) -> Keyring?
+    text = read_file(f"{vault}/{RING}")?
+    lines = strings.split(s: text, sep: "\n")
+
+    if lines.len() < 2 || !strings.has_prefix(s: lines[0], prefix: "origin ") || lines[lines.len() - 1] != ""
+        return fail(
+            code: "invalid",
+            msg: f"{vault}/{RING} does not open with its origin, or does not end with a line end"
+        )
+    origin = lines[0].slice(from: 7, to: lines[0].len())
+    found: [Key] @= []
+
+    for at in range(from: 1, to: lines.len() - 1)
+        found @ found.push(key_of(line: lines[at], where: f"{vault}/{RING}")?)
+
+    ring = Keyring(origin: origin, keys: found)
+
+    if text_of(ring) != text || origin.len() == 0 || strings.contains(s: origin, substr: " ") || strings.contains(s: origin, substr: "+")
+        return fail(code: "invalid", msg: f"{vault}/{RING} is not spelt as the signer writes it")
+
+    for i in range(from: 0, to: found.len())
+        for j in range(from: i + 1, to: found.len())
+            if found[i].family == found[j].family && found[i].n == found[j].n
+                return fail(
+                    code: "invalid",
+                    msg: f"{vault}/{RING} names {family_word(found[i].family)} {found[i].n} twice"
+                )
+
+    _ = current_of(ring, family: .lms)?
+    _ = current_of(ring, family: .ml_dsa_87)?
+    return ok(ring)
+
+# The key one line of a keyring names.
+#
+# - `line`: the line.
+# - `where`: the file, which a refusal names.
+function key_of(line: str, where: str) -> Key?
+    words = strings.split(s: line, sep: " ")
+    shaped = words.len() == 5 && words[4] == "current" || words.len() == 6 && words[4] == "until"
+
+    if !shaped || words[0] != "key"
+        return fail(code: "invalid", msg: f"`{line}` in {where} is no key's line")
+    family = family_of(words[1])?
+    n = numbers.parse_int(words[2]).default(0)
+
+    until = if words.len() == 6
+        numbers.parse_int(words[5]).default(-1)
+    else
+        -1
+
+    if n < 1 || words.len() == 6 && until < 0
+        return fail(code: "invalid", msg: f"`{line}` in {where} names no key's number, or no size")
+
+    if family == .lms && words[3] != "software" || family == .ml_dsa_87 && mldsa.door_of(words[3]).is_err()
+        return fail(code: "invalid", msg: f"`{line}` in {where} names a backend its family has not")
+    return ok(Key(family: family, n: n, backend: words[3], until: until))
+
+# The one current key of `family`.
+#
+# - `ring`: the keyring.
+# - `family`: the family.
+function current_of(ring: Keyring, family: note.Family) -> Key?
+    out: [Key] @= []
+
+    for k in ring.keys
+        if k.family == family && k.until < 0
+            out @ out.push(k)
+
+    if out.len() != 1
+        return fail(
+            code: "invalid",
+            msg: f"the keyring has {out.len()} current {family_word(family)} keys, where it has one"
+        )
+    return ok(out[0])
+
+# The keys that sign a head of `size`: each family's current key, and every
+# retired key whose `until` is `size`.
+#
+# - `ring`: the keyring.
+# - `size`: the head's size.
+#
+# Fails `invalid` where a retired key's `until` is past `size`.
+function signers(ring: Keyring, size: i64) -> [Key]?
+    out: [Key] @= [current_of(ring, family: .lms)?, current_of(ring, family: .ml_dsa_87)?]
+
+    for k in ring.keys
+        if k.until > size
+            return fail(
+                code: "invalid",
+                msg: f"{family_word(k.family)} {k.n} signed a head of {k.until} records, and the log holds {size}"
+            )
+
+        if k.until == size
+            out @ out.push(k)
+
+    return ok(out)
+
+# The public key of `k`, as a head's line names it.
+#
+# - `vault`: the keys' folder.
+# - `k`: the key.
+function public_of(vault: str, k: Key) -> [u8]?
+    return match k.family
+        .lms       => lms.public_of(folder_of(vault, k: k))
+        .ml_dsa_87 => mldsa.public_of(folder: folder_of(vault, k: k), backend: k.backend)
+
+# The line `k` signs `text` with, a head of `size`.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+# - `k`: the key.
+# - `text`: the checkpoint's text.
+# - `size`: the head's size.
+#
+# Fails `retired` where `k` is retired before `size`, and as signing fails.
+function line_of(vault: str, ring: Keyring, k: Key, text: str, size: i64) -> note.Line?
+    if k.until >= 0 && size > k.until
+        return fail(
+            code: "retired",
+            msg: f"{family_word(k.family)} {k.n} is retired at {k.until} records, and signs nothing past them: a head of {size} asked it"
+        )
+    public = public_of(vault, k: k)?
+    message = bytes_text(text)
+
+    signature = match k.family
+        .lms       => lms.signed(folder_of(vault, k: k), message: message)?
+        .ml_dsa_87 => mldsa.signed(folder: folder_of(vault, k: k), backend: k.backend, message: message)?
+
+    return ok(
+        note.Line(
+            name: ring.origin,
+            id: note.key_id(ring.origin, family: k.family, public: public),
+            signature: signature
+        )
+    )
+
+# Whether `line` is a line of a key of `ring`, and which.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+# - `line`: a head's line.
+function key_of_line(vault: str, ring: Keyring, line: note.Line) -> Key?
+    for k in ring.keys
+        public = public_of(vault, k: k)?
+
+        if line.name == ring.origin && line.id == note.key_id(ring.origin, family: k.family, public: public)
+            return ok(k)
+
+    return fail(code: "unknown", msg: f"no key of the keyring signs as `{line.name}` with that ID")
+
+# Whether `line`, a line of `k`, verifies over `text`.
+#
+# - `vault`: the keys' folder.
+# - `k`: the key.
+# - `line`: the line.
+# - `text`: the checkpoint's text.
+function verifies(vault: str, k: Key, line: note.Line, text: str) -> bool?
+    public = public_of(vault, k: k)?
+
+    good = match k.family
+        .lms       => lms.verifies(public: public, message: bytes_text(text), signature: line.signature)
+        .ml_dsa_87 => mldsa.verifies(public: public, message: bytes_text(text), signature: line.signature)
+
+    return ok(good)
+
+# The verifier keys of `ring`, what a release compiles in.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+function verifiers_text(vault: str, ring: Keyring) -> str?
+    out @= ""
+
+    for k in ring.keys
+        vkey = note.verifier_key(ring.origin, family: k.family, public: public_of(vault, k: k)?)
+
+        state = if k.until < 0
+            "current"
+        else
+            f"until {k.until}"
+        out @ out + f"{state} {vkey}\n"
+
+    return ok(out)
+
+# The keyring and its verifier keys written into the keys' folder.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+function written(vault: str, ring: Keyring) -> ()?
+    verifiers = verifiers_text(vault, ring: ring)?
+    fs.write_atomic_text(path: f"{vault}/{VERIFIERS}", text: verifiers)?
+    fs.write_atomic_text(path: f"{vault}/{RING}", text: text_of(ring))?
+    return ok()
+
+# The bytes of `text`.
+#
+# - `text`: the text.
+function bytes_text(text: str) -> [u8]
+    out: [u8] @= []
+
+    for i in range(from: 0, to: text.len())
+        out @ out.push(text[i])
+
+    return out
+
+## Tests
+
+test "text_of and key_of: a keyring reads back to itself, and a line of another shape is refused"
+    ring = Keyring(
+        origin: "example.org/log",
+        keys: [
+            Key(family: .lms, n: 1, backend: "software", until: 3)
+            Key(family: .ml_dsa_87, n: 1, backend: "enclave", until: -1)
+            Key(family: .lms, n: 2, backend: "software", until: -1)
+        ]
+    )
+    assert text_of(ring) == "origin example.org/log\nkey lms 1 software until 3\nkey ml-dsa-87 1 enclave current\nkey lms 2 software current\n"
+    assert key_of(line: "key lms 2 software current", where: "x").must() == ring.keys[2]
+    assert key_of(line: "key lms 2 enclave current", where: "x").is_err() && key_of(line: "key lms 0 software current", where: "x").is_err()
+    assert key_of(line: "key rsa 1 software current", where: "x").is_err() && key_of(line: "key lms 1 software until", where: "x").is_err()
+
+test "signers: each family's current key, and a retired key at its until size alone; a log shorter than an until is refused"
+    ring = Keyring(
+        origin: "example.org/log",
+        keys: [
+            Key(family: .lms, n: 1, backend: "software", until: 3)
+            Key(family: .ml_dsa_87, n: 1, backend: "software", until: -1)
+            Key(family: .lms, n: 2, backend: "software", until: -1)
+        ]
+    )
+    at_bridge = signers(ring, size: 3).must()
+    assert at_bridge.len() == 3 && at_bridge[2] == ring.keys[0]
+    after = signers(ring, size: 4).must()
+    assert after.len() == 2 && after[0] == ring.keys[2] && after[1] == ring.keys[1]
+    assert signers(ring, size: 2).is_err()
+    two_current = Keyring(
+        origin: "example.org/log",
+        keys: [ring.keys[1], ring.keys[2], Key(family: .lms, n: 3, backend: "software", until: -1)]
+    )
+    assert signers(two_current, size: 4).is_err()

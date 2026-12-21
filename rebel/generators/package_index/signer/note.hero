@@ -1,0 +1,284 @@
+# The log's head as the signer writes it and reads it back (panel 274's R6):
+# a C2SP tlog-checkpoint, exactly three lines, in a C2SP signed note, every
+# signature over the same text, independently, so their order is nothing.
+#
+#     <origin>\n<size in decimal>\n<base64 of the 96-byte root>\n
+#     \n
+#     <U+2014> <key name> <base64 of key ID || signature>\n   one a key
+#
+# **The type identifiers** are R6's, chosen byte for byte since signed-note
+# assigns neither algorithm a byte: `0xff` and the ASCII bytes of
+# `lms-sha256-192` or `ml-dsa-87`; a key's ID the first four bytes of
+# `SHA-256(key name || 0x0A || type || public key)`. **The public keys** are
+# RFC 8554's LMS public key (48 bytes: the LMS type, the LM-OTS type, `I` and
+# the root) and FIPS 204's ML-DSA-87 raw public key (2,592 bytes); **the
+# signatures** RFC 8554's LMS signature, a single tree with no HSS prefix,
+# and FIPS 204's ML-DSA-87 signature with an empty context (4,627 bytes).
+#
+# **A verifier key**, the text a client's release compiles in, is
+# signed-note's `<name>+<hex key ID>+<base64 of type || public key>`, the type
+# its `0xff` and its identifier.
+#
+# Read as strictly as the client reads it (R6, and build-log's `note.hero`,
+# from which the reading is taken): at most `MOST_BYTES` and `MOST_LINES`,
+# no control byte, the em dash checked as its three bytes, canonical base64
+# alone, two lines sharing a key name and a key ID refused; a checkpoint with
+# an extension line, a size with a leading zero or over 18 digits, or a root
+# of another length refused. This file holds no em dash: it is built from its
+# bytes.
+
+use <rebel>/bytes
+use <rebel>/crypto
+use <rebel>/strings
+
+use tree
+
+# The type identifier of LMS SHA-256/192 after its `0xff`.
+constant LMS_TYPE: str
+    "lms-sha256-192"
+
+# The type identifier of ML-DSA-87 after its `0xff`.
+constant ML_DSA_TYPE: str
+    "ml-dsa-87"
+
+# The most bytes a note holds: 16 signatures of ML-DSA-87's size, which
+# signed-note asks a verifier to accept, take about 99 KiB in base64.
+constant MOST_BYTES: i64
+    262144
+
+# The most signature lines a note holds.
+constant MOST_LINES: i64
+    32
+
+# The most digits a size holds, so it fits an `i64`.
+constant MOST_DIGITS: i64
+    18
+
+# The two families of signature, both required on every fresh head.
+variant Family
+    # LMS SHA-256/192, RFC 8554 with SP 800-208's 24-byte hashes.
+    lms
+    # ML-DSA-87, FIPS 204.
+    ml_dsa_87
+
+# One signature line.
+record Line
+    # The key's name.
+    name: str
+    # The key's ID, 4 bytes.
+    id: [u8]
+    # The signature.
+    signature: [u8]
+
+# A note read: the text its signatures sign, its line end included, and its
+# lines in order.
+record Note
+    text: str
+    lines: [Line]
+
+# A checkpoint's three lines.
+record Checkpoint
+    # The log's origin.
+    origin: str
+    # The tree's size.
+    size: i64
+    # The tree's root, 96 bytes.
+    root: [u8]
+
+# The type bytes of `family`: `0xff` and its identifier.
+#
+# - `family`: the family.
+function type_of(family: Family) -> [u8]
+    name = match family
+        .lms       => LMS_TYPE
+        .ml_dsa_87 => ML_DSA_TYPE
+
+    return bytes.concat([[255], bytes.from_text(name)])
+
+# The ID of the key `public` of `family` named `name`.
+#
+# - `name`: the key's name, the log's origin.
+# - `family`: its family.
+# - `public`: its public key.
+function key_id(name: str, family: Family, public: [u8]) -> [u8]
+    return crypto.sha256(bytes.concat([bytes.from_text(name), [10], type_of(family), public])).slice(from: 0, to: 4)
+
+# The verifier key a release compiles in for the key `public`.
+#
+# - `name`: the key's name.
+# - `family`: its family.
+# - `public`: its public key.
+function verifier_key(name: str, family: Family, public: [u8]) -> str
+    id = bytes.format_hex(key_id(name, family: family, public: public))
+    return f"{name}+{id}+{bytes.format_base64(bytes.concat([type_of(family), public]))}"
+
+# The text of `c`, its last line end included.
+#
+# - `c`: the checkpoint.
+function checkpoint_text(c: Checkpoint) -> str
+    return f"{c.origin}\n{c.size}\n{bytes.format_base64(c.root)}\n"
+
+# The em dash, U+2014, from its three bytes.
+function dash() -> str
+    return bytes.to_text([226, 128, 148]).must()
+
+# The text of one signature line, its line end included.
+#
+# - `l`: the line.
+function line_text(l: Line) -> str
+    return f"{dash()} {l.name} {bytes.format_base64(bytes.concat([l.id, l.signature]))}\n"
+
+# The note of `text` signed by `lines`.
+#
+# - `text`: the checkpoint's text.
+# - `lines`: the signature lines, in order.
+function note_text(text: str, lines: [Line]) -> str
+    out @= text + "\n"
+
+    for l in lines
+        out @ out + line_text(l)
+
+    return out
+
+# The note `written` holds, read strictly.
+#
+# - `written`: the note's text.
+#
+# Fails `invalid` naming what is wrong.
+function parse(written: str) -> Note?
+    if written.len() > MOST_BYTES
+        return fail(code: "invalid", msg: f"the head is {written.len()} bytes, past the {MOST_BYTES} a head may hold")
+
+    for i in range(from: 0, to: written.len())
+        if written[i] < ' ' && written[i] != '\n'
+            return fail(code: "invalid", msg: f"the head holds the control byte {written[i]} at byte {i}")
+
+    if written.len() < 2 || written[written.len() - 1] != '\n'
+        return fail(code: "invalid", msg: "the head does not end with a line end")
+    blank = strings.index_of_last(s: written.slice(from: 0, to: written.len() - 1), substr: "\n\n").default(-1)
+
+    if blank < 0
+        return fail(code: "invalid", msg: "the head has no blank line before its signatures")
+    block = written.slice(from: blank + 2, to: written.len() - 1)
+    rows = strings.split(s: block, sep: "\n")
+
+    if block.len() == 0 || rows.len() > MOST_LINES
+        return fail(code: "invalid", msg: f"the head carries no signature, or more than {MOST_LINES} lines of them")
+    lines: [Line] @= []
+
+    for row in rows
+        one = line_of(row)?
+
+        for other in lines
+            if other.name == one.name && other.id == one.id
+                return fail(code: "invalid", msg: f"two signature lines of the key `{one.name}` with one ID")
+
+        lines @ lines.push(one)
+
+    return ok(Note(text: written.slice(from: 0, to: blank + 1), lines: lines))
+
+# One signature line read: the em dash and a space, the key name, a space,
+# the base64.
+#
+# - `row`: the line, its line end left out.
+function line_of(row: str) -> Line?
+    d = dash()
+
+    if !strings.has_prefix(s: row, prefix: d + " ")
+        return fail(code: "invalid", msg: "a signature line does not open with an em dash and a space")
+    rest = row.slice(from: d.len() + 1, to: row.len())
+    space = strings.index_of(s: rest, substr: " ").default(-1)
+
+    if space < 1
+        return fail(code: "invalid", msg: "a signature line names no key")
+    name = rest.slice(from: 0, to: space)
+
+    for i in range(from: 0, to: name.len())
+        if name[i] <= ' ' || name[i] > '~' || name[i] == '+'
+            return fail(code: "invalid", msg: "a signature line's key name holds a byte a key name may not")
+
+    raw = bytes.parse_base64(rest.slice(from: space + 1, to: rest.len())).default([])
+
+    if raw.len() < 5
+        return fail(
+            code: "invalid",
+            msg: f"the signature of `{name}` is not canonical base64 of a key ID and a signature"
+        )
+    return ok(Line(name: name, id: raw.slice(from: 0, to: 4), signature: raw.slice(from: 4, to: raw.len())))
+
+# The checkpoint `text` is: three non-empty lines, the origin, the size in
+# decimal with no leading zero, the root in base64; nothing after them.
+#
+# - `text`: a note's text, its line end included.
+function checkpoint_of(text: str) -> Checkpoint?
+    parts = strings.split(s: text.slice(from: 0, to: text.len() - 1), sep: "\n")
+
+    if !strings.has_suffix(s: text, suffix: "\n") || parts.len() != 3
+        return fail(
+            code: "invalid",
+            msg: f"the head's text has {parts.len()} lines, where a checkpoint has three and no extension line"
+        )
+    size = decimal(parts[1])?
+    root = bytes.parse_base64(parts[2]).default([])
+
+    if parts[0].len() == 0 || root.len() != tree.HASH_BYTES
+        return fail(
+            code: "invalid",
+            msg: f"the head names no origin, or its root is not {tree.HASH_BYTES} bytes in base64"
+        )
+    return ok(Checkpoint(origin: parts[0], size: size, root: root))
+
+# A tree's size as a checkpoint writes one: decimal digits, `0` alone or no
+# leading zero, at most `MOST_DIGITS` of them.
+#
+# - `s`: the line.
+function decimal(s: str) -> i64?
+    good @= s.len() > 0 && s.len() <= MOST_DIGITS && !(s.len() > 1 && s[0] == '0')
+    out @= 0
+
+    for i in range(from: 0, to: s.len())
+        if s[i] < '0' || s[i] > '9'
+            good @ false
+        else if good
+            out @ out * 10 + (s[i] - '0').to_i64().must()
+
+    if !good
+        return fail(code: "invalid", msg: f"the head's size `{s}` is not a decimal number as a checkpoint writes one")
+    return ok(out)
+
+## Tests
+
+test "type_of, key_id and verifier_key: R6's bytes, the ID held to SHA-256 of the name, a line end, the type and the key"
+    assert type_of(.lms) == bytes.concat([[255], bytes.from_text("lms-sha256-192")]) && type_of(.ml_dsa_87).len() == 10
+    public: [u8] = [1, 2, 3]
+    input = bytes.concat([bytes.from_text("example.org/log"), [10, 255], bytes.from_text("ml-dsa-87"), public])
+    assert key_id("example.org/log", family: .ml_dsa_87, public: public) == crypto.sha256(input).slice(from: 0, to: 4)
+    vkey = verifier_key("example.org/log", family: .ml_dsa_87, public: public)
+    assert strings.has_prefix(s: vkey, prefix: "example.org/log+") && vkey.len() == "example.org/log".len() + 1 + 8 + 1 + 20
+
+test "note_text and parse: a note read back to its text and lines, in either order"
+    c = Checkpoint(origin: "example.org/log", size: 12, root: tree.pair([]))
+    text = checkpoint_text(c)
+    a = Line(name: "example.org/log", id: [1, 2, 3, 4], signature: [9, 9, 9])
+    b = Line(name: "example.org/log", id: [5, 6, 7, 8], signature: bytes.from_text("ml"))
+    back = parse(note_text(text, lines: [a, b])).must()
+    assert back.text == text && back.lines.len() == 2 && back.lines[0] == a && back.lines[1] == b
+    assert checkpoint_of(back.text).must() == c
+    assert parse(note_text(text, lines: [b, a])).must().lines[0] == b
+
+test "parse and checkpoint_of: a note or a checkpoint of another shape is refused"
+    c = Checkpoint(origin: "example.org/log", size: 12, root: tree.pair([]))
+    text = checkpoint_text(c)
+    a = Line(name: "example.org/log", id: [1, 2, 3, 4], signature: [9, 9, 9])
+    good = note_text(text, lines: [a])
+    assert parse(text + "\n").is_err() && parse(text + line_text(a)).is_err()
+    assert parse(note_text(text, lines: [a, a])).is_err()
+    assert parse(good.slice(from: 0, to: good.len() - 1)).is_err()
+    assert strings.contains(s: good, substr: "==\n") && parse(strings.replace_all(s: good, old: "==\n", new: "=\n")).is_err()
+    assert parse(strings.replace_all(s: good, old: dash(), new: "-")).is_err()
+    assert parse(strings.replace_all(s: good, old: "example.org/log AQ", new: "example.org+log AQ")).is_err()
+    assert checkpoint_of(text + "an extension\n").is_err()
+    assert checkpoint_of(strings.replace_all(s: text, old: "\n12\n", new: "\n012\n")).is_err()
+    assert checkpoint_of(f"example.org/log\n12\n{bytes.format_base64(crypto.sha384([]))}\n").is_err()
+    assert checkpoint_of("example.org/log\n1234567890123456789\n" + bytes.format_base64(tree.pair([])) + "\n").is_err()
+    assert checkpoint_of("\n12\n" + bytes.format_base64(tree.pair([])) + "\n").is_err()
