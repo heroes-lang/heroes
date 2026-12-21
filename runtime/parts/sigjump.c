@@ -12,11 +12,12 @@
  * a handler jumped within (route J, panel 249's R3; panel 251's R1; panel
  * 255's R1 and R3, defects 2679 and 2702; defect 2522; design.md §1.12). On
  * Linux and every POSIX system but Darwin, whose route is `parts/rebind.c`.
- * The route is split by concern over seven files, included in this order by
+ * The route is split by concern over eight files, included in this order by
  * `runtime.c`, after `sigentries.c` (the handlers a thread is inside and the
  * rules that drop one) and `siginstall.c`:
  *
  *   sigjump.c         the C library's own functions, the accessor's state
+ *   sigjump_bounds.c  the bounds of the C library's own load of a context
  *   sigjump_probe.c   the assembly the calibration saves through
  *   sigjump_decode.c  the key, verified before `main`; the stack pointer a
  *                     jump will install
@@ -203,41 +204,10 @@ static void hero_jmp_lacks(const void *real, const char *name) {
     _exit(134);
 }
 
-#if !defined(__GLIBC__)
-/* `parts/siglookup.c`, below: the entry of `name` in an image's dynamic
- * symbol table, and the executable's dynamic section. */
-static const ElfW(Sym) *hero_dl_entry(const struct link_map *map, const char *name);
-extern ElfW(Dyn) _DYNAMIC[];
-#endif
-
-/* The bounds of the C library's own `setcontext` (`k` 0) and `swapcontext`
- * (1), its symbol's size, where the switch's last steps load the target
- * (defect 2916, `sigguard.c`'s `hero_signal_loading`); none where the
- * dynamic linker gives no size. glibc's `dladdr1` gives the symbol's entry;
- * where the C library is not glibc and has none (task 3158), the entry is
- * read from the dynamic symbol table of the image in the dynamic linker's
- * list whose definition of the name `dladdr` gives lies at `fn`. */
-static void hero_jmp_load_bounds(int k, void *fn) {
-    Dl_info info;
-    const ElfW(Sym) *sym = NULL;
-#if defined(__GLIBC__)
-    if (fn == NULL || dladdr1(fn, &info, (void **)&sym, RTLD_DL_SYMENT) == 0 || sym == NULL) return;
-#else
-    if (fn == NULL || dladdr(fn, &info) == 0 || info.dli_sname == NULL) return;
-    const struct r_debug *debug = NULL;
-    for (const ElfW(Dyn) *d = _DYNAMIC; d->d_tag != DT_NULL; d += 1) {
-        if (d->d_tag == DT_DEBUG) debug = (const struct r_debug *)d->d_un.d_ptr;
-    }
-    for (const struct link_map *map = debug != NULL ? debug->r_map : NULL; map != NULL && sym == NULL;
-         map = map->l_next) {
-        const ElfW(Sym) *entry = hero_dl_entry(map, info.dli_sname);
-        if (entry != NULL && (void *)(map->l_addr + entry->st_value) == fn) sym = entry;
-    }
-    if (sym == NULL) return;
-#endif
-    if (sym->st_size == 0 || info.dli_saddr != fn) return;
-    hero_signal_load_is(k, (uintptr_t)fn, (uintptr_t)fn + (uintptr_t)sym->st_size);
-}
+/* `parts/sigjump_bounds.c`, right after this file: the bounds of the C
+ * library's own load of a context, for `setcontext` (`k` 0) and
+ * `swapcontext` (1), found from the function at `fn`. */
+static void hero_jmp_load_bounds(int k, void *fn);
 
 /* `hero_jmp_found` is published last, with a release, so one read there
  * means every pointer above is written, found or NULL. */
