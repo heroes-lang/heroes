@@ -7,10 +7,10 @@
 # answer, never the source's**: built at `-O2` in the `heroes-linux-gtk`
 # image (Debian arm64, clang 19.1.7, glibc), defect 3178's `putchar` case
 # printed `1` and `2` on two lines, the runtime's line ends never reaching
-# the program's `putchar`, where the default level printed `12`. glibc's
+# the program's `putchar`, where `-O0` printed `12`. glibc's
 # `<bits/stdio.h>` defines `putchar` `extern __inline` once `__OPTIMIZE__`
 # is set, so the runtime's object built at `-O2` refers to `putc` and holds
-# no `putchar` (`nm`: `U putc`, where the default level's reads `U
+# no `putchar` (`nm`: `U putc`, where `-O0`'s reads `U
 # putchar`). So the object the round compiled is asked, by the lister
 # `archiver.symbols_listed` names, `nm` or, on an MSVC target, LLVM's
 # `llvm-nm`: a name it lists as undefined, `U`, is one the link resolves

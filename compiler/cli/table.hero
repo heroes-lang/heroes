@@ -130,8 +130,8 @@ function commands() -> [Command]
         search_path(spelling: "--include", what: "search this directory for an `extern` group's header; may repeat")
         search_path(spelling: "--library", what: "search this directory for a `link` library; may repeat")
         plain(spelling: "--sanitize", what: "compile with -fsanitize=address,undefined -fno-sanitize=function")
-        plain(spelling: "-O0", what: "compile at -O0 (the default here)")
-        plain(spelling: "-O2", what: "compile at -O2")
+        plain(spelling: "-O0", what: "compile at -O0, the build whose debug information describes the variables")
+        plain(spelling: "-O2", what: "compile at -O2 (the default here)")
     ]
     run_flags: [Flag] = [
         plain(
@@ -293,7 +293,7 @@ function commands() -> [Command]
             name: "build",
             operand: .file_operand,
             flags: build_flags,
-            summary: "compile to a native binary"
+            summary: "compile to a native binary (-O2)"
         )
         Command(
             tag: .run_cmd,

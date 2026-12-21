@@ -208,7 +208,7 @@ function deep(words: [str]) -> i64
         built = shell.run_bounded(
             scratch: dir,
             program: compiler,
-            words: [compiler, "build", source, "-o", binary],
+            words: [compiler, "build", source, "-O0", "-o", binary],
             seconds: 600,
             bytes: 0,
             stdin_path: ""

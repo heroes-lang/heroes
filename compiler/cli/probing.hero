@@ -190,7 +190,14 @@ function probings_of(t: toolchain.Toolchain, under: compiling.Compiling, p: cont
 # probes above and the record layouts' agreement ask this one function
 # (`cli/agreed_layout.plan_words`, panel 239), so the two cannot drift.
 function plan_under(under: compiling.Compiling, s: source.Source, decls: [ast.Decl], plan: unit_plan.Plan, pkgconfig_words: {str: [str]}, by_header: {str: [str]}) -> compiling.Compiling
-    base = compiling.Compiling(
+    base = plan_base(under, plan: plan, pkgconfig_words: pkgconfig_words, by_header: by_header)
+    return package_units.unit_under(base, s, decls, plan: plan)
+
+# The build's words with the packages of the groups naming `plan`'s headers,
+# before its package's search is added to them (`plan_under`, and
+# `cli/fetched_would.hero`, which adds a fetched package's).
+function plan_base(under: compiling.Compiling, plan: unit_plan.Plan, pkgconfig_words: {str: [str]}, by_header: {str: [str]}) -> compiling.Compiling
+    return compiling.Compiling(
         level: under.level,
         sanitize: under.sanitize,
         search_include: under.search_include,
@@ -202,7 +209,6 @@ function plan_under(under: compiling.Compiling, s: source.Source, decls: [ast.De
         frozen: under.frozen,
         source_dir: under.source_dir
     )
-    return package_units.unit_under(base, s, decls, plan: plan)
 
 # Whether a group's units have a question for a probe: an extern the pointee
 # check asks about, or a group record with fields the layout check lays out.

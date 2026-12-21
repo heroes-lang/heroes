@@ -1,0 +1,5 @@
+# The package of feature 2460's fixture: `pk`, the folder `vendor/pk/`
+# beside this file, developed by its author through a `path` entry.
+
+[dependencies.pk]
+path = "vendor/pk"

@@ -2679,6 +2679,55 @@ test "fixedbugs: on Windows HEROES_RUNTIME above ASCII, and a compiler installed
     assert hello.out == "hello\n"
     assert !remove_tree(scratch).is_err()
 
+# Feature 3226 (panel 270's R4): a compiler installed as Homebrew installs a
+# formula, its files under `<prefix>/Cellar/heroes/<version>/`, its runtime
+# in `share/heroes/runtime` there and `<prefix>/bin/heroes` a link to it,
+# finds that runtime from a folder unrelated to both, and builds and runs a
+# program with it. Before the feature the walk passed over that runtime to the
+# `runtime/` of the checkout this scratch folder stands in (the sitting's K1),
+# so the test tells the two apart. Not on Windows, where winget ships a built
+# binary and the channel's step lays it out.
+test "an installed compiler finds its runtime in share/heroes/runtime under its prefix, and builds from an unrelated folder (feature 3226)"
+    if exe_suffix() == ".exe"
+        return
+    scratch = own_scratch()
+    compiler = some_compiler().must()
+    cellar = scratch + "/prefix/Cellar/heroes/0.7.0"
+    elsewhere = scratch + "/elsewhere"
+
+    for dir in [cellar + "/bin", cellar + "/share/heroes", scratch + "/prefix/bin", elsewhere]
+        assert !mkdir_all(dir).is_err()
+
+    assert run(scratch: scratch, program: "cp", words: ["cp", compiler, cellar + "/bin/heroes"]).must().code == 0
+    assert run(scratch: scratch, program: "cp", words: ["cp", "-R", runtime_folder().must(), cellar + "/share/heroes/runtime"]).must().code == 0
+    assert run(scratch: scratch, program: "ln", words: ["ln", "-s", "../Cellar/heroes/0.7.0/bin/heroes", scratch + "/prefix/bin/heroes"]).must().code == 0
+    assert !write_file(path: elsewhere + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
+    linked = whole_path(scratch + "/prefix/bin/heroes")
+    unset = [Variable(name: "HEROES_RUNTIME", value: "")]
+    doctor = run_in(
+        scratch: scratch,
+        program: linked,
+        words: [linked, "doctor"],
+        given: unset,
+        folder: elsewhere
+    ).must()
+    assert strings.contains(s: doctor.out, substr: "/prefix/Cellar/heroes/0.7.0/share/heroes/runtime\n")
+    built = run_in(
+        scratch: scratch,
+        program: linked,
+        words: [linked, "build", "hello.hero", "-o", "hello"],
+        given: unset,
+        folder: elsewhere
+    ).must()
+    assert built.code == 0
+    hello = run(
+        scratch: scratch,
+        program: whole_path(elsewhere + "/hello"),
+        words: [whole_path(elsewhere + "/hello")]
+    ).must()
+    assert hello.out == "hello\n"
+    assert !remove_tree(scratch).is_err()
+
 test "fixedbugs: on Windows a program named above ASCII builds and runs, by relative names and by absolute ones (defect 238, W10, W11)"
     if exe_suffix() != ".exe"
         return
