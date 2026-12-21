@@ -1,0 +1,6 @@
+extern "fixedbugs-3341-half.h"
+    function fixedbugs_3341_half() -> i32
+
+# The overload of this module's header, through its own unit.
+function half() -> i32
+    return fixedbugs_3341_half()

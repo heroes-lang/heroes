@@ -111,6 +111,8 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
         each @ each.push(two_ways_ask.answers(t, one.probe.must(), names: asked))
         at @ at + 1
 
+    disagree: [str] @= []
+
     for name in shared
         types: [str] @= []
         index: i64 @= 0
@@ -124,15 +126,34 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
 
         # Where every external declaration agrees, nothing is told, and the
         # sides are only found for a name that is.
-        if agreeing(types)
-            continue
+        if !agreeing(types)
+            disagree @ disagree.push(name)
+
+    # A name a list overloads with clang's `overloadable` attribute is a
+    # function of its own there, whose symbol clang mangles by its type, so
+    # that list's declaration is no side (defect 3341); asked of the
+    # disagreeing names alone.
+    marks: [{str: bool}] @= []
+    at @ 0
+
+    for one in lists
+        asked: [str] @= []
+
+        for name in disagree
+            if !each[at][name].is_err() && each[at][name].must().external
+                asked @ asked.push(name)
+
+        marks @ marks.push(two_ways_ask.overloaded(t, one.probe.must(), names: asked))
+        at @ at + 1
+
+    for name in disagree
         sides: [Side] @= []
-        index @ 0
+        index: i64 @= 0
 
         for one in lists
             given = each[index][name]
 
-            if !given.is_err() && given.must().external
+            if !given.is_err() && given.must().external && marks[index][name].is_err()
                 sides @ sides.push(side_of(one, name: name, answer: given.must(), s: s, decls: decls))
             index @ index + 1
 
