@@ -86,7 +86,7 @@ __attribute__((visibility("hidden"), noreturn, noinline, no_stack_protector, use
     uintptr_t lr = (uintptr_t)__builtin_return_address(0);
     const char *who = hi == 0 ? NULL : hero_stack_blame_in(0, fp, 0, lr, lo + HERO_STACK_WINDOW, hi);
     hero_stack_say("panic: C's stack protector found a C function's stack overwritten");
-    if (who != NULL && hero_stack_is_heroes(who)) {
+    if (who != NULL) {
         hero_stack_say(", under ");
         hero_stack_say_heroes_name(who);
     }

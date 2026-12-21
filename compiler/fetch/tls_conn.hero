@@ -1,0 +1,288 @@
+# One TLS connection the package verbs read an index over, made and checked
+# by the platform layer's `hero_tls` (feature 3227; panel 270's R1, route
+# (d)): the peer's certificate checked against the system's own store, or
+# against the roots `SSL_CERT_FILE` names (the author's 3a on decision
+# 3218), and its bytes read into a buffer this record keeps, so an answer's
+# head and body are taken from it piece by piece (`fetch/http_head.hero`,
+# `fetch/http_body.hero`).
+#
+# **curl's bounds, kept** (R1's first condition; `fetch/transport.hero` said
+# what curl was told): the connection and its handshake within 30 seconds,
+# its `--connect-timeout 30`; and a stall is fewer than 60 bytes in 60
+# seconds, its `--speed-limit 1 --speed-time 60`, so a source that stops
+# answering, or trickles a byte now and then, ends the fetch instead of
+# holding it. The window is the stream's own deadline, armed at each request
+# and again each time it passes with the bytes it asks for read, so no clock
+# is read: a read the deadline ends loses nothing (`runtime/hero_tls.h`,
+# `hero_tls_set_deadline`), and the bytes counted since the window opened
+# say whether the source is too slow. curl averages over a sliding window;
+# these windows follow one another, each judged whole.
+#
+# **Through a proxy** (feature 3228; R1's third condition) the connection
+# is made to the proxy, its `CONNECT` written and its answer read by the
+# layer before TLS begins over the same connection with the host
+# (`hero_tls_connect_via`), so the certificate is checked against the host,
+# never the proxy, and nothing goes around it. **What a failure to connect
+# says** is `fetch/tls_said.hero`'s.
+
+use fetch/byte_stream
+use fetch/proxy_value
+use fetch/tls_said
+
+extern "hero_tls.h" layer
+    constant HERO_TLS_CHECK_ALL: i64
+    function hero_stream_close(s: byte_stream.Stream consumes) -> i64
+    function hero_tls_connect(host: cstr lent, port: i64, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64) -> byte_stream.Stream acquires hero_stream_close
+    function hero_tls_connect_via(via: cstr lent, via_port: i64, host: cstr lent, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64, @steps: [u8] counted_by steps_count lent, steps_count: u64) -> byte_stream.Stream acquires hero_stream_close
+    function hero_tls_set_deadline(s: byte_stream.Stream, ms: i64) -> i64
+    function hero_tls_last_error() -> i64
+    function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
+
+# The bounds a connection keeps: how long it may take to be made, and the
+# window a source must send `least` bytes in.
+record Bounds
+    connect_ms: i64
+    window_ms: i64
+    least: i64
+
+# curl's bounds, the ones `heroes add` and `heroes fetch` keep: 30 seconds to
+# connect, and at least one byte a second over each 60 seconds.
+function curls() -> Bounds
+    return Bounds(connect_ms: 30000, window_ms: 60000, least: 60)
+
+# A connection: its host and port, the bytes read of it and not yet taken
+# (`pending` from `at`), the bytes read since its window opened and since
+# its request was written, and how many answers it has served whole.
+record Conn
+    handle: byte_stream.Stream
+    host: str
+    port: i64
+    pending: [u8]
+    at: i64
+    window: i64
+    answered: i64
+    served: i64
+    bounds: Bounds
+
+# A connection to `host` at `port`, its peer checked against `roots` (PEM)
+# where they hold any, else against the system's own authorities; through
+# the proxy `via` where it names one, by a tunnel.
+#
+# - `host`: the name or address dialled, sent to the peer and checked
+#   against its certificate.
+# - `port`: the port.
+# - `roots`: the only authorities trusted, or none for the system's store.
+# - `via`: the proxy, `proxy_value.none()` for none.
+# - `bounds`: the connection's bounds.
+function dialled(host: str, port: i64, roots: [u8], via: proxy_value.Proxy, bounds: Bounds) -> Conn?
+    given: [u8] @= roots
+    steps: [u8] @= proxy_value.steps(via, host: host, port: port)
+    handle: byte_stream.Stream @= nullptr
+
+    if via.named.len() == 0
+        handle @ hero_tls_connect(
+            host: host.cstr(),
+            port: port,
+            ms: bounds.connect_ms,
+            roots: @given,
+            roots_count: roots.len().to_u64().must(),
+            protocols: "".cstr(),
+            checks: HERO_TLS_CHECK_ALL
+        )
+    else
+        handle @ hero_tls_connect_via(
+            via: via.host.cstr(),
+            via_port: via.port,
+            host: host.cstr(),
+            ms: bounds.connect_ms,
+            roots: @given,
+            roots_count: roots.len().to_u64().must(),
+            protocols: "".cstr(),
+            checks: HERO_TLS_CHECK_ALL,
+            steps: @steps,
+            steps_count: steps.len().to_u64().must()
+        )
+
+    if handle == nullptr
+        return fail(
+            code: "unreachable",
+            msg: tls_said.said(
+                host: host,
+                port: port,
+                kind: hero_tls_last_error(),
+                words: tls_words(),
+                rooted: roots.len() > 0,
+                connect_ms: bounds.connect_ms,
+                via: via
+            )
+        )
+    c = Conn(
+        handle: handle,
+        host: host,
+        port: port,
+        pending: [],
+        at: 0,
+        window: 0,
+        answered: 0,
+        served: 0,
+        bounds: bounds
+    )
+    return ok(c)
+
+# The layer's own words for its last failure on this thread.
+function tls_words() -> str
+    buffer: [u8] @= []
+    n = hero_tls_last_message(buffer: @buffer, count: 1024)
+
+    if n <= 0 || n > 1024
+        return "the platform's TLS gave no words for it"
+    return printable(buffer.slice(from: 0, to: n))
+
+# Bytes as text for a message: a control byte written `?`, and every byte
+# outside 32 to 126 as well where the bytes are no UTF-8, so a system's
+# words keep their letters and quotes and never hand a terminal a byte it
+# would act on.
+#
+# - `bytes`: the bytes.
+function printable(bytes: [u8]) -> str
+    clean: [u8] @= []
+    plain: [u8] @= []
+
+    for b in bytes
+        if b < 32 || b == 127
+            clean @ clean.push('?')
+            plain @ plain.push('?')
+        else
+            clean @ clean.push(b)
+
+            if b > 126
+                plain @ plain.push('?')
+            else
+                plain @ plain.push(b)
+
+    match clean.validated_bytes()
+        .ok text => return text
+        .err _   => return plain.validated_bytes().must()
+
+# `c` made ready for a request: its window opened and the bytes of its
+# answer counted from now. Every request opens a window, so a connection kept
+# idle between requests starts each with the whole of one.
+#
+# - `c`: the connection.
+function asking(@c: Conn)
+    c.answered @ 0
+    windowed(@c)
+
+# A new window opened on `c`: the bytes it asks counted from now, and the
+# stream's deadline set to its end.
+#
+# - `c`: the connection.
+function windowed(@c: Conn)
+    c.window @ 0
+    _ = hero_tls_set_deadline(c.handle, ms: c.bounds.window_ms)
+
+# The code of a failure on `c` before any byte of its answer: `stale` where
+# `c` was kept from an earlier answer, so a host that closed it while it was
+# idle is dialled again (RFC 9112 section 9.3.1), and `unreachable` else.
+#
+# - `c`: the connection.
+function stale_or_not(c: Conn lent) -> str
+    if c.served > 0 && c.answered == 0
+        return "stale"
+    return "unreachable"
+
+# Every byte of `data` written to the connection; a write that fails is
+# `stale` where `c` was kept from an earlier answer (`stale_or_not`).
+#
+# - `c`: the connection.
+# - `data`: the bytes.
+function sent(c: Conn lent, data: [u8]) -> ()?
+    left: [u8] @= data
+
+    while left.len() > 0
+        n = byte_stream.write_some(c.handle, data: @left)
+
+        if n <= 0
+            return fail(code: stale_or_not(c), msg: "writing to `" + c.host + "` failed: " + byte_stream.said())
+        left @ left.slice(from: n, to: left.len())
+
+    return ok()
+
+# More bytes read into `c`'s buffer: how many, 0 where the peer closed. A
+# window that passes with fewer than `least` bytes read ends the read.
+#
+# - `c`: the connection.
+function filled(@c: Conn) -> i64?
+    if c.at > 0
+        c.pending @ c.pending.slice(from: c.at, to: c.pending.len())
+        c.at @ 0
+
+    while true
+        buffer: [u8] @= []
+        n = byte_stream.read_some(c.handle, into: @buffer)
+
+        if n > 0
+            c.window @ c.window + n
+            c.answered @ c.answered + n
+            kept(@c, more: buffer)
+            return ok(n)
+
+        if n == 0
+            return ok(0)
+
+        if !byte_stream.timed_out()
+            return fail(code: stale_or_not(c), msg: "reading from `" + c.host + "` failed: " + byte_stream.said())
+
+        if c.window < c.bounds.least
+            return fail(code: "unreachable", msg: stalled(c))
+        windowed(@c)
+
+# What a window too slow says.
+#
+# - `c`: the connection whose window passed.
+function stalled(c: Conn lent) -> str
+    seconds = (c.bounds.window_ms / 1000).to_str()
+
+    if c.window == 0
+        return "`" + c.host + "` sent nothing for " + seconds + " seconds"
+    return "`" + c.host + "` sent " + c.window.to_str() + " bytes in " + seconds + " seconds, under the one a second a fetch needs"
+
+# `more` put after the bytes `c` holds. The bytes grow in a name of their
+# own: a push through the field would copy the whole buffer at every byte
+# (spec § 10).
+#
+# - `c`: the connection.
+# - `more`: the bytes read.
+function kept(@c: Conn, more: [u8])
+    if c.pending.len() == 0
+        c.pending @ more
+        return
+    grown: [u8] @= c.pending
+
+    for b in more
+        grown @ grown.push(b)
+
+    c.pending @ grown
+
+# How many bytes `c` holds read and not taken.
+#
+# - `c`: the connection.
+function held(c: Conn lent) -> i64
+    return c.pending.len() - c.at
+
+# The connection closed, a failure to close being no news: a connection
+# is closed after its last answer, or because it can serve no more.
+#
+# - `c`: the connection, closed once.
+function shut(@c: Conn)
+    if c.handle != nullptr
+        _ = hero_stream_close(c.handle)
+        c.handle @ nullptr
+
+## Tests
+
+test "printable: a control byte is written as a question mark, and so is every byte past 126 where the bytes are no UTF-8"
+    assert printable([104, 105, 10, 27, 127]) == "hi???"
+    quoted: [u8] = [226, 128, 156, 104, 226, 128, 157]
+    assert printable(quoted) == quoted.validated_bytes().must()
+    assert printable([104, 105, 200]) == "hi?"

@@ -1,0 +1,201 @@
+# Where an `https://` address leads a request (RFC 3986; feature 3227,
+# panel 270's R1): its host as dialled, its port, the request's target and
+# the `Host` it names; and where a redirect's `Location` leads from the place
+# that answered it (`fetch/https_get.hero` follows it). An address a
+# catalogue or a verb gave was judged before it got here
+# (`fetch/address.hero`); a redirect's is judged here as far as asking it
+# needs, its host as `fetch/url_bytes.hero` judges one and its target ASCII
+# with no space, and any scheme but `https` refused, as curl's
+# `--proto-redir =https` refused it.
+
+use fetch/http_head
+use fetch/url_bytes
+
+# A place an `https://` address names: its host as dialled, its port, the
+# request's target and the `Host` it names.
+record Place
+    host: str
+    port: i64
+    path: str
+    authority: str
+
+# Where a redirect's `Location` leads from `from` (RFC 3986 section 5): an
+# `https://` address, one with no scheme (`//host/path`), a path on the same
+# host, or one relative to the path asked; any other scheme is refused, as
+# curl's `--proto-redir =https` refused it.
+#
+# - `from`: the place that answered.
+# - `location`: its `Location`.
+# - `who`: the address that answered, for messages.
+function followed(from: Place, location: str, who: str) -> str?
+    if location.len() == 0
+        return fail(code: "unreachable", msg: "`" + who + "` answered a redirect that names no place")
+
+    if starts(text: location, prefix: "https://")
+        return ok(location)
+
+    if starts(text: location, prefix: "//")
+        return ok("https:" + location)
+
+    if location[0] != '/' && schemed(location)
+        return fail(
+            code: "unreachable",
+            msg: "`" + who + "` redirects to `" + location + "`, and an index is read over `https://` alone"
+        )
+    path: str @= location
+
+    if location[0] != '/'
+        path @ directory_of(from.path) + location
+    return ok("https://" + from.authority + without_dots(path))
+
+# Whether `text` opens with a scheme, letters before a `:` that comes before
+# any `/`, `?` or `#`.
+#
+# - `text`: a reference.
+function schemed(text: str) -> bool
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+
+        if b == ':'
+            return at > 0
+
+        if b == '/' || b == '?' || b == '#'
+            return false
+
+    return false
+
+# The part of a request's target up to and with its last `/` before any
+# query.
+#
+# - `path`: the target.
+function directory_of(path: str) -> str
+    end: i64 @= path.len()
+
+    for at in range(from: 0, to: path.len())
+        if path[at] == '?'
+            end @ at
+            break
+
+    while end > 0 && path[end - 1] != '/'
+        end @ end - 1
+
+    if end == 0
+        return "/"
+    return path.slice(from: 0, to: end)
+
+# A path with its `.` and `..` segments taken out (RFC 3986 section 5.2.4),
+# its query kept as it stands.
+#
+# - `path`: a path opening with `/`.
+function without_dots(path: str) -> str
+    query: i64 @= path.len()
+
+    for at in range(from: 0, to: path.len())
+        if path[at] == '?'
+            query @ at
+            break
+
+    kept: [str] @= []
+    from: i64 @= 1
+
+    for at in range(from: 1, to: query + 1)
+        if at == query || path[at] == '/'
+            segment = path.slice(from: from, to: at)
+
+            if segment == ".."
+                if kept.len() > 0
+                    kept @ kept.slice(from: 0, to: kept.len() - 1)
+            else if segment != "."
+                kept @ kept.push(segment)
+
+            if at == query && (segment == "." || segment == "..")
+                kept @ kept.push("")
+            from @ at + 1
+
+    return "/" + join(kept, "/") + path.slice(from: query, to: path.len())
+
+# The host, port and target of an `https://` address. An address a catalogue
+# or a verb gave was judged before it got here (`fetch/address.hero`); a
+# redirect's is judged here as far as asking it needs, its host as
+# `fetch/url_bytes.hero` judges one and its target ASCII with no space.
+#
+# - `url`: the address.
+function placed(url: str) -> Place?
+    if !starts(text: url, prefix: "https://")
+        return fail(code: "unreachable", msg: "`" + url + "` is not an `https://` address")
+    rest = url.slice(from: 8, to: url.len())
+    slash: i64 @= 0
+
+    while slash < rest.len() && rest[slash] != '/' && rest[slash] != '?' && rest[slash] != '#'
+        slash @ slash + 1
+
+    authority = rest.slice(from: 0, to: slash)
+    wrong = url_bytes.host_said(authority)
+
+    if wrong.len() > 0
+        return fail(code: "unreachable", msg: "`" + url + "` " + wrong)
+    path: str @= "/" + rest.slice(from: slash, to: rest.len())
+
+    if slash < rest.len() && rest[slash] == '/'
+        path @ rest.slice(from: slash, to: rest.len())
+
+    for at in range(from: 0, to: path.len())
+        if path[at] == '#'
+            path @ path.slice(from: 0, to: at)
+            break
+
+        if path[at] <= 32 || path[at] >= 127
+            return fail(code: "unreachable", msg: "`" + url + "` names a path holding a byte a request cannot carry")
+
+    host: str @= authority
+    port: i64 @= 443
+    colon: i64 @= authority.len() - 1
+
+    while colon >= 0 && authority[colon] != ':' && authority[colon] != ']'
+        colon @ colon - 1
+
+    if colon >= 0 && authority[colon] == ':'
+        host @ authority.slice(from: 0, to: colon)
+        port @ http_head.digits(authority.slice(from: colon + 1, to: authority.len()))
+
+    if host.len() > 1 && host[0] == '['
+        host @ host.slice(from: 1, to: host.len() - 1)
+    return ok(Place(host: host, port: port, path: path, authority: authority))
+
+# Whether `text` opens with `prefix`.
+#
+# - `text`: the text.
+# - `prefix`: its opening asked.
+function starts(text: str, prefix: str) -> bool
+    return text.len() >= prefix.len() && text.slice(from: 0, to: prefix.len()) == prefix
+
+## Tests
+
+test "placed: an https address is read into its host, port and target, an IPv6 host unbracketed and a fragment dropped"
+    a = placed("https://index.example.org/json/versions").must()
+    assert a.host == "index.example.org" && a.port == 443 && a.path == "/json/versions"
+    b = placed("https://127.0.0.1:8443/x?y=1#z").must()
+    assert b.host == "127.0.0.1" && b.port == 8443 && b.authority == "127.0.0.1:8443" && b.path == "/x?y=1"
+    c = placed("https://[::1]:9/y").must()
+    assert c.host == "::1" && c.port == 9 && c.authority == "[::1]:9"
+    assert placed("https://h").must().path == "/"
+    assert placed("http://a/b").is_err()
+    assert placed("https://a b/c").is_err()
+    assert placed("https://h/a b").is_err()
+    assert placed("https://h:0/").is_err()
+
+test "followed: a redirect leads to https, a place with no scheme, a path on the same host or one relative to it, never elsewhere"
+    p = placed("https://a.example:8443/docs/packages/list").must()
+    assert followed(from: p, location: "/docs/x/", who: "u").must() == "https://a.example:8443/docs/x/"
+    assert followed(from: p, location: "https://b.example/z", who: "u").must() == "https://b.example/z"
+    assert followed(from: p, location: "//b.example/z", who: "u").must() == "https://b.example/z"
+    assert followed(from: p, location: "other", who: "u").must() == "https://a.example:8443/docs/packages/other"
+    assert followed(from: p, location: "../up/./x", who: "u").must() == "https://a.example:8443/docs/up/x"
+    assert followed(from: p, location: "/a/../../b?q=../c", who: "u").must() == "https://a.example:8443/b?q=../c"
+
+    match followed(from: p, location: "http://b.example/z", who: "u")
+        .ok _  => assert false
+        .err e => assert e.msg == "`u` redirects to `http://b.example/z`, and an index is read over `https://` alone"
+
+    assert followed(from: p, location: "file:///etc/passwd", who: "u").is_err()
+    assert followed(from: p, location: "", who: "u").is_err()

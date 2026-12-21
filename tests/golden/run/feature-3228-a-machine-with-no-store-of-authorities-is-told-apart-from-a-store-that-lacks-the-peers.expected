@@ -1,0 +1,9 @@
+the store is told as the system's, or on Linux as OpenSSL's files or none: true
+OpenSSL's file and folder pointed where nothing is, Linux tells no store and the others their system's: true
+the store's words name the file asked and the variable that named it: true
+given no roots and no store, Linux refuses it as no store, the others as an untrusted authority: true
+given its authority, it connects whatever the store: true
+given another authority, it is refused as an untrusted one, never as no store: true
+OpenSSL's file pointed at one holding the authority, Linux tells a store of files: true
+given no roots, Linux trusts the file the variable names and the others their system alone: true
+given another authority, those alone are trusted, the variable's file left out: true

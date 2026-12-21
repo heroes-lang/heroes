@@ -480,7 +480,9 @@
  * `platform/hero_crypto_openssl.h`, `platform/hero_crypto_pbkdf2_openssl.h`,
  * `platform/hero_keyring_libsecret.h` and `platform/hero_odbc_sql.h` (tasks
  * 2593 and 3246, named here 2026-12-11, since a header the list leaves out is
- * neither keyed nor copied); the header every web view's
+ * neither keyed nor copied), and the TLS member's, `platform/hero_tls_openssl.h`
+ * (task 2593's second half, named here 2026-12-21 after lane dt-tls added it
+ * unnamed and feature 2295's test found it); the header every web view's
  * arm and `hero_ui.c` share,
  * `platform/hero_ui_web.h`, and the one `hero_ui.c` shares with its two C
  * arms, `platform/hero_ui_arm.h`, the Win32 arm's table of the events its
@@ -576,6 +578,7 @@
 #include "platform/hero_time.c"
 #include "hero_tls.h"
 #include "platform/hero_tls.c"
+#include "platform/hero_tls_openssl.h"
 #include "hero_ui.h"
 #include "platform/hero_ui.c"
 #include "platform/hero_ui_arm.h"

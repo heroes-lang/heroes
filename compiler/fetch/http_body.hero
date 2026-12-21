@@ -1,0 +1,290 @@
+# The body of an HTTP/1.1 answer read off a connection into a file, by the
+# one framing its head says (RFC 9112 sections 6 and 7; feature 3227, panel
+# 270's R1): `Content-Length` bytes, `chunked` pieces with their extensions
+# read past and their trailer fields read and dropped, or every byte to the
+# connection's close; and through the inflate where the head says `gzip`
+# (`fetch/inflate.hero`; R3 as the author's 4c amended it, decision 3218).
+#
+# **The cap is held twice for a coded body**: the bytes on the wire and the
+# bytes they inflate to, each at most the caller's cap, so a host can neither
+# send nor make a file past it; a plain body's length is refused before a
+# byte of it is read where the head says it (curl's `--max-filesize`, its
+# exit 63). A body that ends before its framing does, a chunk that does not
+# end where its size says, and a coded body that does not inflate whole are
+# refused as the host's: what lands is held to the listing's sum all the same
+# (`fetch/index_files.hero`), so a body cut where its framing cannot tell,
+# at a close, is still caught there.
+
+use fetch/byte_stream
+use fetch/http_head
+use fetch/inflate
+use fetch/tls_conn
+
+# Where a body goes: the file written, the inflate a coded body passes
+# through, and the bytes read off the wire.
+record Out
+    k: byte_stream.Sink
+    g: inflate.Gunzip
+    gzip: bool
+    wire: i64
+    cap: i64
+    who: str
+
+# The most bytes of an answer that is not the file's, read past so the
+# connection serves the next one; a longer one closes the connection.
+constant PAST_MOST: i64
+    65536
+
+# The body `h` frames written into the file `into`, at most `cap` bytes of
+# it and, where it is coded, at most `cap` bytes on the wire.
+#
+# - `c`: the connection, left after the body.
+# - `h`: the answer's head.
+# - `into`: the file written.
+# - `cap`: the most bytes the file may hold.
+# - `who`: what a message names, the address asked.
+function written(@c: tls_conn.Conn, h: http_head.Head, into: str, cap: i64, who: str) -> ()?
+    if h.length > cap
+        return fail(code: "too_large", msg: past(who: who, cap: cap) + ": it says " + h.length.to_str())
+    sink = byte_stream.opened(into)?
+    o @= Out(k: sink, g: inflate.gunzip(cap), gzip: h.gzip, wire: 0, cap: cap, who: who)
+    done = poured(@c, h: h, o: @o)
+    closed = byte_stream.shut(@o.k)
+
+    if done.is_err()
+        return done
+    return closed
+
+# The body read into `o` by its framing, its inflate ended where it is coded.
+#
+# - `c`: the connection.
+# - `h`: the answer's head.
+# - `o`: where it goes.
+function poured(@c: tls_conn.Conn, h: http_head.Head, @o: Out) -> ()?
+    if http_head.bodied(h)
+        if h.chunked
+            chunks(@c, o: @o)?
+        else
+            copied(@c, o: @o, count: h.length)?
+
+    if !o.gzip
+        return ok()
+    drained(@o)?
+
+    match inflate.ended(@o.g)
+        .ok _  => return ok()
+        .err e => return inflated_said(o, code: e.code, msg: e.msg)
+
+# A `chunked` body read into `o`: each chunk's size, its extensions read
+# past, its bytes and the line that ends them, then the trailer fields after
+# the last, read and dropped.
+#
+# - `c`: the connection.
+# - `o`: where it goes.
+function chunks(@c: tls_conn.Conn, @o: Out) -> ()?
+    while true
+        size_line = inside(http_head.line(@c, most: http_head.LINE_MOST, who: o.who), host: c.host)?
+        end: i64 @= 0
+
+        while end < size_line.len() && size_line[end] != ';'
+            end @ end + 1
+
+        size = hex(http_head.trimmed(size_line.slice(from: 0, to: end)))
+
+        if size < 0
+            return fail(
+                code: "unreachable",
+                msg: "`" + o.who + "` answered a chunk size that is no number: `" + size_line + "`"
+            )
+
+        if size == 0
+            return trailers(@c, who: o.who)
+        copied(@c, o: @o, count: size)?
+        ending = inside(http_head.line(@c, most: 2, who: o.who), host: c.host)?
+
+        if ending.len() != 0
+            return fail(
+                code: "unreachable",
+                msg: "`" + o.who + "` answered a chunk that does not end where its size says"
+            )
+
+# The trailer fields after a body's last chunk, read to their empty line
+# and dropped: none of them is one a fetch acts on.
+#
+# - `c`: the connection.
+# - `who`: what a message names.
+function trailers(@c: tls_conn.Conn, who: str) -> ()?
+    total: i64 @= 0
+
+    while true
+        field = inside(http_head.line(@c, most: http_head.LINE_MOST, who: who), host: c.host)?
+        total @ total + field.len() + 2
+
+        if total > http_head.HEAD_MOST
+            return fail(
+                code: "unreachable",
+                msg: "`" + who + "` answered trailer fields past " + http_head.HEAD_MOST.to_str() + " bytes"
+            )
+
+        if field.len() == 0
+            return ok()
+
+# `count` bytes of the connection into `o`, or every byte to the peer's
+# close where `count` is -1.
+#
+# - `c`: the connection.
+# - `o`: where they go.
+# - `count`: how many, or -1.
+function copied(@c: tls_conn.Conn, @o: Out, count: i64) -> ()?
+    left: i64 @= count
+
+    while left != 0
+        if tls_conn.held(c) == 0
+            n = tls_conn.filled(@c)?
+
+            if n == 0
+                if count < 0
+                    return ok()
+                return fail(
+                    code: "unreachable",
+                    msg: "`" + c.host + "` closed the connection " + left.to_str() + " bytes before the end of the body of `" + o.who + "`"
+                )
+        take: i64 @= tls_conn.held(c)
+
+        if left >= 0 && take > left
+            take @ left
+        put(@o, data: c.pending, from: c.at, to: c.at + take)?
+        c.at @ c.at + take
+
+        if left > 0
+            left @ left - take
+
+    return ok()
+
+# The bytes of `data` from `from` to `to`, read off the wire, written into
+# `o`'s file, inflated first where the body is coded.
+#
+# - `o`: where they go.
+# - `data`: the bytes.
+# - `from`: the first.
+# - `to`: where they end, excluded.
+function put(@o: Out, data: [u8] lent, from: i64, to: i64) -> ()?
+    o.wire @ o.wire + to - from
+
+    if o.wire > o.cap
+        return fail(code: "too_large", msg: past(who: o.who, cap: o.cap))
+
+    if !o.gzip
+        return byte_stream.wrote(@o.k, data: data, from: from, to: to)
+    inflate.fed(@o.g, data: data.slice(from: from, to: to))
+    return drained(@o)
+
+# Every byte the inflate of `o` can give from what it was fed, written.
+#
+# - `o`: where they go.
+function drained(@o: Out) -> ()?
+    while true
+        match inflate.out(@o.g, most: byte_stream.CHUNK)
+            .err e => return inflated_said(o, code: e.code, msg: e.msg)
+            .ok piece =>
+                if piece.len() == 0
+                    return ok()
+                byte_stream.wrote(@o.k, data: piece, from: 0, to: piece.len())?
+
+# A coded body that did not inflate, told as the host's: past the cap where
+# the inflate's limit was met, else bytes that are no `gzip`.
+#
+# - `o`: where the body went.
+# - `code`: the inflate's code.
+# - `msg`: its words.
+function inflated_said(o: Out lent, code: str, msg: str) -> ()?
+    if code == inflate.LIMIT
+        return fail(
+            code: "too_large",
+            msg: "`" + o.who + "` inflates past the " + o.cap.to_str() + " bytes a file read here may be"
+        )
+    return fail(code: "unreachable", msg: "`" + o.who + "` answered a `gzip` body that does not inflate: " + msg)
+
+# The words of a file past its cap.
+#
+# - `who`: the address asked.
+# - `cap`: the cap.
+function past(who: str, cap: i64) -> str
+    return "`" + who + "` is past the " + cap.to_str() + " bytes a file read here may be"
+
+# A line of a body's framing, a close before it told as a body cut short:
+# `closed` is a kept connection's word for a host that closed it while idle,
+# and a body is never that.
+#
+# - `read`: the line read.
+# - `host`: the host, for the message.
+function inside(read: str?, host: str) -> str?
+    match read
+        .ok text => return ok(text)
+        .err e =>
+            if e.code == "closed"
+                return fail(code: "unreachable", msg: "`" + host + "` closed the connection inside a body")
+            return fail(code: e.code, msg: e.msg)
+
+# The body of an answer that is not the file's read past, where its head
+# gives a length under `PAST_MOST`: answers whether the connection may serve
+# another answer.
+#
+# - `c`: the connection.
+# - `h`: the answer's head.
+function skipped(@c: tls_conn.Conn, h: http_head.Head) -> bool?
+    if !http_head.bodied(h)
+        return ok(!h.closing)
+
+    if h.chunked || h.length < 0 || h.length > PAST_MOST
+        return ok(false)
+    left: i64 @= h.length
+
+    while left > 0
+        if tls_conn.held(c) == 0
+            n = tls_conn.filled(@c)?
+
+            if n == 0
+                return ok(false)
+        take: i64 @= tls_conn.held(c)
+
+        if take > left
+            take @ left
+        c.at @ c.at + take
+        left @ left - take
+
+    return ok(!h.closing)
+
+# A run of hexadecimal digits as a number, -1 where it is none or past
+# fifteen digits.
+#
+# - `text`: the digits.
+function hex(text: str) -> i64
+    if text.len() == 0 || text.len() > 15
+        return -1
+    value: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+        d: i64 @= -1
+
+        if b >= '0' && b <= '9'
+            d @ (b - '0').to_i64().must()
+        else if b >= 'a' && b <= 'f'
+            d @ (b - 'a').to_i64().must() + 10
+        else if b >= 'A' && b <= 'F'
+            d @ (b - 'A').to_i64().must() + 10
+
+        if d < 0
+            return -1
+        value @ value * 16 + d
+
+    return value
+
+## Tests
+
+test "hex: a chunk's size, its capitals, and what is no number or too long"
+    assert hex("1a") == 26 && hex("FF") == 255 && hex("0") == 0
+    assert hex("") == -1 && hex("g") == -1 && hex("-1") == -1
+    assert hex("fffffffffffffff") == 1152921504606846975
+    assert hex("1000000000000000") == -1

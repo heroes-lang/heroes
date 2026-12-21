@@ -25,12 +25,16 @@
  * is Secure Transport's alone there, deprecated, so it answers
  * `HERO_TLS_UNSUPPORTED`.
  *
- * THE LIBRARIES ARE LINKED BY THE MEMBER ITSELF, as `hero_net.c` links
- * `ws2_32`: on Windows by `#pragma comment(lib)`, on macOS by a
- * `.linker_option` the object carries (measured 2026-11-16: ld64 reads it
- * from an archive member it takes, and only then), and on Linux by nothing,
- * since OpenSSL is opened with `dlopen` at the first call that needs it.
- * So a program that never calls this member links none of them.
+ * THE LIBRARIES ARE THE MEMBER'S OWN BUSINESS, as `hero_net.c` links
+ * `ws2_32`: on Windows linked by `#pragma comment(lib)`; on macOS and on
+ * Linux linked by nothing and opened with `dlopen` at the first call that
+ * needs them, Network, Security and CoreFoundation there (task 3230, panel
+ * 270's R1, condition 8), OpenSSL here. So a program that never calls this
+ * member links none of them, and on macOS and Linux a program that calls it
+ * pays for none of them at launch: until 2026-12-20 the macOS arm named its
+ * three frameworks by a `.linker_option` the object carried, and the loader
+ * mapped them before `main` in every program that took the member, 1.0 ms
+ * of `heroes --version`'s 3.3 (panel 270's `timed.md` § B).
  *
  * MEMORY. A connection's state is taken from the layer's own blocks
  * (`hero_layer_alloc.h`, given by `parts/alloc.c`, the single allocation
@@ -83,26 +87,32 @@
 #include <Security/Security.h>
 #include <arpa/inet.h>
 #include <dispatch/dispatch.h>
+#include <dlfcn.h>
 #include <dns_sd.h>
 #include <errno.h>
 #include <netdb.h>
+#include <os/availability.h>
 #include <pthread.h>
 #include <sys/socket.h>
-/* The frameworks the arm calls, named in the object, so that the linker
- * links them into a program that takes this member and into no other. */
-__asm__(".linker_option \"-framework\", \"Network\"");
-__asm__(".linker_option \"-framework\", \"Security\"");
-__asm__(".linker_option \"-framework\", \"CoreFoundation\"");
+/* The three frameworks' headers give their declarations and nothing else:
+ * no `.linker_option` names them, so no program's link carries them and
+ * the loader maps none of them at launch. The arm opens them at its first
+ * call (THE FRAMEWORKS, OPENED AT THE FIRST CALL, below). */
 #else
 #include <arpa/inet.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <sys/stat.h>
 #endif
 
 /* -- THE LAST FAILURE, PER THREAD ------------------------------------------ */
 
 /* The words kept of a failure, with their zero byte. */
 #define HERO_TLS_WORDS_MOST 640
+/* The words of the store, with their zero byte: two paths of a system's
+ * longest and the sentence around them (feature 3228). */
+#define HERO_TLS_STORE_WORDS_MOST 9216
 
 static _Thread_local int64_t hero_tls_kind;
 static _Thread_local int64_t hero_tls_os;
@@ -1296,6 +1306,20 @@ static size_t hero_tls_step_length(const unsigned char *at) {
 /* The `count` bytes of `steps` checked against their form and bounds and
  * copied into `*out`, NULL where there are none; false said
  * `HERO_TLS_INVALID` or `HERO_TLS_LIMIT`. */
+/* Whether `length` bytes are a status's beginning a head step takes: 1 to
+ * 3 digits (feature 3228). */
+static bool hero_tls_status_given(const unsigned char *bytes, size_t length) {
+    if (length == 0 || length > 3) {
+        return false;
+    }
+    for (size_t i = 0; i < length; i += 1) {
+        if (bytes[i] < '0' || bytes[i] > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool hero_tls_script_of(const void *steps, uint64_t count, hero_tls_script **out) {
     const unsigned char *bytes = steps;
     size_t at = 0;
@@ -1323,7 +1347,7 @@ static bool hero_tls_script_of(const void *steps, uint64_t count, hero_tls_scrip
             hero_tls_said(HERO_TLS_INVALID, 0, "there are more than 64 steps");
             return false;
         }
-        if (kind != HERO_TLS_STEP_SEND && kind != HERO_TLS_STEP_EXPECT && kind != HERO_TLS_STEP_EXPECT_LINE) {
+        if (kind != HERO_TLS_STEP_SEND && kind != HERO_TLS_STEP_EXPECT && kind != HERO_TLS_STEP_EXPECT_LINE && kind != HERO_TLS_STEP_EXPECT_HEAD) {
             (void)snprintf(words, sizeof words, "step %zu is of no kind the layer knows (%d)", number, kind);
             hero_tls_said(HERO_TLS_INVALID, 0, words);
             return false;
@@ -1335,6 +1359,11 @@ static bool hero_tls_script_of(const void *steps, uint64_t count, hero_tls_scrip
         }
         if (length > count - at - 5) {
             (void)snprintf(words, sizeof words, "step %zu runs past the end of the steps", number);
+            hero_tls_said(HERO_TLS_INVALID, 0, words);
+            return false;
+        }
+        if (kind == HERO_TLS_STEP_EXPECT_HEAD && !hero_tls_status_given(bytes + at + 5, length)) {
+            (void)snprintf(words, sizeof words, "step %zu expects an HTTP status beginning with other bytes than 1 to 3 digits", number);
             hero_tls_said(HERO_TLS_INVALID, 0, words);
             return false;
         }
@@ -1416,6 +1445,8 @@ typedef struct hero_tls_exchange {
     size_t matched;
     /* Every byte this step has read, every line of it. */
     size_t step_read;
+    /* Of a head, the lines ended so far, its status line the first. */
+    size_t lines;
     unsigned char heard[HERO_TLS_HEARD_MOST];
     size_t heard_count;
     bool heard_more;
@@ -1427,6 +1458,7 @@ typedef struct hero_tls_exchange {
 static void hero_tls_exchange_load(hero_tls_exchange *e) {
     e->matched = 0;
     e->step_read = 0;
+    e->lines = 0;
     e->heard_count = 0;
     e->heard_more = false;
     if (e->script == NULL || e->next >= e->script->count) {
@@ -1506,7 +1538,32 @@ static int hero_tls_exchange_byte(hero_tls_exchange *e, unsigned char b) {
         return e->state;
     }
     e->matched += 1;
-    if (b == '\n') {
+    if (e->kind == HERO_TLS_STEP_EXPECT_HEAD && b == '\n') {
+        /* An HTTP/1 answer's head (feature 3228, a proxy's answer to
+         * `CONNECT`): its status line, `HTTP/1.0 ` or `HTTP/1.1 ` and a
+         * status beginning with the step's bytes, then lines read past up to
+         * the empty one, which ends it. */
+        if (e->lines == 0) {
+            bool version = e->heard_count >= 9 && (memcmp(e->heard, "HTTP/1.0 ", 9) == 0 || memcmp(e->heard, "HTTP/1.1 ", 9) == 0);
+
+            if (!version || e->heard_count < 9 + e->length || memcmp(e->heard + 9, e->bytes, e->length) != 0) {
+                hero_tls_shown(e->bytes, e->length, false, expected);
+                hero_tls_shown(e->heard, e->heard_count, e->heard_more, heard);
+                (void)snprintf(words, sizeof words, "step %zu: expected an HTTP/1 answer whose status begins with %s, heard %s", e->number, expected, heard);
+                hero_tls_exchange_fail(e, HERO_TLS_PREAMBLE, words);
+                return e->state;
+            }
+        } else if (e->matched == 1 || (e->matched == 2 && e->heard[0] == '\r')) {
+            hero_tls_exchange_load(e);
+            return e->state;
+        }
+        e->lines += 1;
+        e->matched = 0;
+        e->heard_count = 0;
+        e->heard_more = false;
+        return e->state;
+    }
+    if (e->kind == HERO_TLS_STEP_EXPECT_LINE && b == '\n') {
         if (e->heard_count < e->length || memcmp(e->heard, e->bytes, e->length) != 0) {
             hero_tls_shown(e->bytes, e->length, false, expected);
             hero_tls_shown(e->heard, e->heard_count, e->heard_more, heard);
@@ -1712,6 +1769,25 @@ int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, con
     (void)count;
     hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member loads no library on Windows, whose TLS is SChannel, the system's own");
     return -1;
+}
+
+/* The store is the system's own on every Windows: the certificate stores
+ * CryptoAPI's chain engine reads, which the system keeps (feature 3228). */
+#define HERO_TLS_STORE_SYSTEM_WORDS "the system's certificate stores, which CryptoAPI's chain engine reads and Windows keeps"
+
+int64_t hero_tls_store(void) {
+    hero_tls_fine();
+    return HERO_TLS_STORE_SYSTEM;
+}
+
+int64_t hero_tls_store_words(void *buffer, uint64_t count) {
+    size_t length = strlen(HERO_TLS_STORE_SYSTEM_WORDS);
+
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, HERO_TLS_STORE_SYSTEM_WORDS, length);
+    }
+    return (int64_t)length;
 }
 
 /* Windows' words for `code`, after `what`, as UTF-8. */
@@ -2760,7 +2836,8 @@ static size_t hero_tls_engine_protocol(hero_tls_engine *e, char *buffer, size_t 
  * `<openssl/ssl.h>` would stop every build on a machine without OpenSSL's
  * headers, and one linked `-lssl` every program on one without the library.
  * So the member names no OpenSSL header and no library: it declares the
- * functions it calls below, with OpenSSL 3's own signatures (its ABI is
+ * functions it calls in `hero_tls_openssl.h`, with OpenSSL 3's own
+ * signatures held to OpenSSL's headers on every Linux leg (its ABI is
  * kept across 3.x under the one `libssl.so.3`), and the first call that
  * needs TLS opens `libssl.so.3` and `libcrypto.so.3` once, `RTLD_LOCAL` so
  * nothing of theirs takes another library's name, and finds every function
@@ -2785,89 +2862,22 @@ static size_t hero_tls_engine_protocol(hero_tls_engine *e, char *buffer, size_t 
  * ========================================================================== */
 #if !defined(_WIN32) && !defined(__APPLE__)
 
-/* OpenSSL's numbers this engine reads, as its manual pages name them. */
-#define HERO_SSL_ERROR_NONE 0
-#define HERO_SSL_ERROR_SSL 1
-#define HERO_SSL_ERROR_WANT_READ 2
-#define HERO_SSL_ERROR_WANT_WRITE 3
-#define HERO_SSL_ERROR_SYSCALL 5
-#define HERO_SSL_ERROR_ZERO_RETURN 6
-#define HERO_SSL_VERIFY_NONE 0
-#define HERO_SSL_VERIFY_PEER 1
-#define HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME 55
-#define HERO_SSL_CTRL_CHAIN_CERT 89
-#define HERO_SSL_CTRL_SET_MIN_PROTO_VERSION 123
-#define HERO_TLSEXT_NAMETYPE_HOST_NAME 0
-#define HERO_TLS1_2_VERSION 0x0303
-#define HERO_TLS1_3_VERSION 0x0304
-#define HERO_SSL_TLSEXT_ERR_OK 0
-#define HERO_SSL_TLSEXT_ERR_NOACK 3
-#define HERO_BIO_CTRL_PENDING 10
-#define HERO_BIO_C_SET_BUF_MEM_EOF_RETURN 130
-#define HERO_X509_V_OK 0
-#define HERO_X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT 2
-#define HERO_X509_V_ERR_CERT_SIGNATURE_FAILURE 7
-#define HERO_X509_V_ERR_CERT_NOT_YET_VALID 9
-#define HERO_X509_V_ERR_CERT_HAS_EXPIRED 10
-#define HERO_X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT 18
-#define HERO_X509_V_ERR_SELF_SIGNED_CERT_IN_CHAIN 19
-#define HERO_X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY 20
-#define HERO_X509_V_ERR_UNABLE_TO_VERIFY_LEAF_SIGNATURE 21
-#define HERO_X509_V_ERR_CERT_REVOKED 23
-#define HERO_X509_V_ERR_CERT_UNTRUSTED 27
-#define HERO_X509_V_ERR_HOSTNAME_MISMATCH 62
-#define HERO_X509_V_ERR_IP_ADDRESS_MISMATCH 64
-
-typedef int (*hero_tls_alpn_pick_fn)(void *ssl, const unsigned char **out, unsigned char *out_count, const unsigned char *in, unsigned int in_count, void *arg);
-
-/* The functions this engine calls, found once. */
-typedef struct hero_tls_openssl {
-    const void *(*TLS_client_method)(void);
-    const void *(*TLS_server_method)(void);
-    void *(*SSL_CTX_new)(const void *method);
-    void (*SSL_CTX_free)(void *ctx);
-    long (*SSL_CTX_ctrl)(void *ctx, int cmd, long larg, void *parg);
-    int (*SSL_CTX_set_default_verify_paths)(void *ctx);
-    void (*SSL_CTX_set_verify)(void *ctx, int mode, void *callback);
-    void *(*SSL_CTX_get_cert_store)(const void *ctx);
-    int (*SSL_CTX_set_alpn_protos)(void *ctx, const unsigned char *protos, unsigned int count);
-    void (*SSL_CTX_set_alpn_select_cb)(void *ctx, hero_tls_alpn_pick_fn callback, void *arg);
-    int (*SSL_CTX_use_certificate)(void *ctx, void *x509);
-    int (*SSL_CTX_use_PrivateKey)(void *ctx, void *pkey);
-    int (*SSL_CTX_check_private_key)(const void *ctx);
-    void *(*SSL_new)(void *ctx);
-    void (*SSL_free)(void *ssl);
-    void (*SSL_set_connect_state)(void *ssl);
-    void (*SSL_set_accept_state)(void *ssl);
-    void (*SSL_set_bio)(void *ssl, void *rbio, void *wbio);
-    int (*SSL_do_handshake)(void *ssl);
-    int (*SSL_read)(void *ssl, void *buffer, int count);
-    int (*SSL_write)(void *ssl, const void *data, int count);
-    int (*SSL_shutdown)(void *ssl);
-    int (*SSL_get_error)(const void *ssl, int answer);
-    int (*SSL_set1_host)(void *ssl, const char *host);
-    long (*SSL_ctrl)(void *ssl, int cmd, long larg, void *parg);
-    long (*SSL_get_verify_result)(const void *ssl);
-    int (*SSL_version)(const void *ssl);
-    void (*SSL_get0_alpn_selected)(const void *ssl, const unsigned char **data, unsigned int *count);
-    void *(*SSL_get0_param)(void *ssl);
-    int (*X509_VERIFY_PARAM_set1_ip_asc)(void *param, const char *ip);
-    const void *(*BIO_s_mem)(void);
-    void *(*BIO_new)(const void *method);
-    int (*BIO_read)(void *bio, void *buffer, int count);
-    int (*BIO_write)(void *bio, const void *data, int count);
-    long (*BIO_ctrl)(void *bio, int cmd, long larg, void *parg);
-    int (*BIO_free)(void *bio);
-    void *(*d2i_X509)(void **out, const unsigned char **in, long count);
-    void (*X509_free)(void *x509);
-    void *(*d2i_AutoPrivateKey)(void **out, const unsigned char **in, long count);
-    void (*EVP_PKEY_free)(void *pkey);
-    int (*X509_STORE_add_cert)(void *store, void *x509);
-    unsigned long (*ERR_get_error)(void);
-    void (*ERR_error_string_n)(unsigned long error, char *buffer, size_t count);
-    void (*ERR_clear_error)(void);
-    const char *(*X509_verify_cert_error_string)(long error);
-} hero_tls_openssl;
+/* The functions this engine calls, found once, and the numbers it passes
+ * and reads: `hero_tls_openssl.h`'s lists, OpenSSL's types spelled as the
+ * pointers this engine never reads through, both held to OpenSSL's own
+ * headers by `tests/runtime/hero_tls_openssl.c` (tasks 2593 and 3229). */
+#define HERO_OSSL_SSL_METHOD void
+#define HERO_OSSL_SSL_CTX void
+#define HERO_OSSL_SSL void
+#define HERO_OSSL_X509 void
+#define HERO_OSSL_X509_STORE void
+#define HERO_OSSL_X509_STORE_CTX void
+#define HERO_OSSL_X509_VERIFY_PARAM void
+#define HERO_OSSL_BIO_METHOD void
+#define HERO_OSSL_BIO void
+#define HERO_OSSL_PKEY void
+#define HERO_OSSL_CONST_SINCE_4
+#include "hero_tls_openssl.h"
 
 /* The functions, found once by `hero_tls_load` under `hero_tls_once`, and
  * read only after it: whether they were all found, and where they were not,
@@ -2891,53 +2901,9 @@ typedef struct hero_tls_function {
 
 #define HERO_TLS_FUNCTION(name) {#name, offsetof(hero_tls_openssl, name), sizeof((hero_tls_openssl *)NULL)->name}
 
-static const hero_tls_function hero_tls_functions[] = {
-    HERO_TLS_FUNCTION(TLS_client_method),
-    HERO_TLS_FUNCTION(TLS_server_method),
-    HERO_TLS_FUNCTION(SSL_CTX_new),
-    HERO_TLS_FUNCTION(SSL_CTX_free),
-    HERO_TLS_FUNCTION(SSL_CTX_ctrl),
-    HERO_TLS_FUNCTION(SSL_CTX_set_default_verify_paths),
-    HERO_TLS_FUNCTION(SSL_CTX_set_verify),
-    HERO_TLS_FUNCTION(SSL_CTX_get_cert_store),
-    HERO_TLS_FUNCTION(SSL_CTX_set_alpn_protos),
-    HERO_TLS_FUNCTION(SSL_CTX_set_alpn_select_cb),
-    HERO_TLS_FUNCTION(SSL_CTX_use_certificate),
-    HERO_TLS_FUNCTION(SSL_CTX_use_PrivateKey),
-    HERO_TLS_FUNCTION(SSL_CTX_check_private_key),
-    HERO_TLS_FUNCTION(SSL_new),
-    HERO_TLS_FUNCTION(SSL_free),
-    HERO_TLS_FUNCTION(SSL_set_connect_state),
-    HERO_TLS_FUNCTION(SSL_set_accept_state),
-    HERO_TLS_FUNCTION(SSL_set_bio),
-    HERO_TLS_FUNCTION(SSL_do_handshake),
-    HERO_TLS_FUNCTION(SSL_read),
-    HERO_TLS_FUNCTION(SSL_write),
-    HERO_TLS_FUNCTION(SSL_shutdown),
-    HERO_TLS_FUNCTION(SSL_get_error),
-    HERO_TLS_FUNCTION(SSL_set1_host),
-    HERO_TLS_FUNCTION(SSL_ctrl),
-    HERO_TLS_FUNCTION(SSL_get_verify_result),
-    HERO_TLS_FUNCTION(SSL_version),
-    HERO_TLS_FUNCTION(SSL_get0_alpn_selected),
-    HERO_TLS_FUNCTION(SSL_get0_param),
-    HERO_TLS_FUNCTION(X509_VERIFY_PARAM_set1_ip_asc),
-    HERO_TLS_FUNCTION(BIO_s_mem),
-    HERO_TLS_FUNCTION(BIO_new),
-    HERO_TLS_FUNCTION(BIO_read),
-    HERO_TLS_FUNCTION(BIO_write),
-    HERO_TLS_FUNCTION(BIO_ctrl),
-    HERO_TLS_FUNCTION(BIO_free),
-    HERO_TLS_FUNCTION(d2i_X509),
-    HERO_TLS_FUNCTION(X509_free),
-    HERO_TLS_FUNCTION(d2i_AutoPrivateKey),
-    HERO_TLS_FUNCTION(EVP_PKEY_free),
-    HERO_TLS_FUNCTION(X509_STORE_add_cert),
-    HERO_TLS_FUNCTION(ERR_get_error),
-    HERO_TLS_FUNCTION(ERR_error_string_n),
-    HERO_TLS_FUNCTION(ERR_clear_error),
-    HERO_TLS_FUNCTION(X509_verify_cert_error_string),
-};
+#define HERO_TLS_FUNCTION_ENTRY(function, returns, parameters) HERO_TLS_FUNCTION(function),
+
+static const hero_tls_function hero_tls_functions[] = {HERO_TLS_OPENSSL_FUNCTIONS(HERO_TLS_FUNCTION_ENTRY)};
 #define HERO_TLS_FUNCTIONS (sizeof hero_tls_functions / sizeof hero_tls_functions[0])
 
 /* What the loader met at one pair: whether each file opened, the system's
@@ -3156,6 +3122,124 @@ int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, con
     return (int64_t)length;
 }
 
+/* THE STORE, ASKED AS OPENSSL READS IT (feature 3228; panel 270's R1,
+ * condition 5, the ffi-pragmatist's F3). `SSL_CTX_set_default_verify_paths`
+ * trusts the file its environment variable names, `SSL_CERT_FILE`, else
+ * OpenSSL's own default file, and the folders `SSL_CERT_DIR` names, `:`
+ * between them, else OpenSSL's own default folder, whose entries it reads by
+ * their hashed names, eight hexadecimal digits, a dot and a number. The
+ * names of the variables and the defaults are asked of the library itself,
+ * never written here, since every build of OpenSSL places them where its
+ * distribution chose. A store is there where the file is present and holds
+ * a byte, or where a folder holds one entry of that shape. */
+static bool hero_tls_hashed_name(const char *name) {
+    size_t at = 0;
+
+    while (at < 8) {
+        char c = name[at];
+
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+            return false;
+        }
+        at += 1;
+    }
+    if (name[at] != '.' || name[at + 1] == '\0') {
+        return false;
+    }
+    for (at += 1; name[at] != '\0'; at += 1) {
+        if (name[at] < '0' || name[at] > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* How many entries of a hashed name `folder` holds, `length` bytes of a
+ * path; 0 where it is no folder or cannot be read. */
+static size_t hero_tls_folder_entries(const char *folder, size_t length) {
+    char path[4096];
+    DIR *dir;
+    struct dirent *entry;
+    size_t entries = 0;
+
+    if (length == 0 || length >= sizeof path) {
+        return 0;
+    }
+    memcpy(path, folder, length);
+    path[length] = '\0';
+    dir = opendir(path);
+    if (dir == NULL) {
+        return 0;
+    }
+    while ((entry = readdir(dir)) != NULL) {
+        if (hero_tls_hashed_name(entry->d_name)) {
+            entries += 1;
+        }
+    }
+    (void)closedir(dir);
+    return entries;
+}
+
+/* The store's kind, and its words into `words` (`most` bytes with the
+ * zero): which file and folders were asked, and from where their names
+ * came. The library must be loaded. */
+static int64_t hero_tls_store_probe(char *words, size_t most) {
+    const char *file_env = hero_tls_ssl.X509_get_default_cert_file_env();
+    const char *dir_env = hero_tls_ssl.X509_get_default_cert_dir_env();
+    const char *file_set = file_env != NULL ? getenv(file_env) : NULL;
+    const char *dir_set = dir_env != NULL ? getenv(dir_env) : NULL;
+    const char *file = file_set != NULL ? file_set : hero_tls_ssl.X509_get_default_cert_file();
+    const char *dirs = dir_set != NULL ? dir_set : hero_tls_ssl.X509_get_default_cert_dir();
+    struct stat seen;
+    bool file_there = file != NULL && file[0] != '\0' && stat(file, &seen) == 0 && S_ISREG(seen.st_mode) && seen.st_size > 0;
+    size_t entries = 0;
+    const char *from = dirs != NULL ? dirs : "";
+
+    while (*from != '\0') {
+        const char *end = strchr(from, ':');
+        size_t length = end != NULL ? (size_t)(end - from) : strlen(from);
+
+        entries += hero_tls_folder_entries(from, length);
+        from += length;
+        if (*from == ':') {
+            from += 1;
+        }
+    }
+    (void)snprintf(words, most, "OpenSSL's file of authorities %s (%s %s) is %s, and its folder %s (%s %s) holds %zu %s of a hashed name",
+                   file != NULL ? file : "(none)", file_env != NULL ? file_env : "its variable", file_set != NULL ? "set" : "unset, OpenSSL's default",
+                   file_there ? "present" : "absent or empty", dirs != NULL ? dirs : "(none)", dir_env != NULL ? dir_env : "its variable",
+                   dir_set != NULL ? "set" : "unset, OpenSSL's default", entries, entries == 1 ? "entry" : "entries");
+    return file_there || entries > 0 ? HERO_TLS_STORE_FILES : HERO_TLS_STORE_NONE;
+}
+
+int64_t hero_tls_store(void) {
+    char words[HERO_TLS_STORE_WORDS_MOST];
+
+    if (!hero_tls_arm_ready()) {
+        hero_tls_arm_unready_said();
+        return -1;
+    }
+    hero_tls_fine();
+    return hero_tls_store_probe(words, sizeof words);
+}
+
+int64_t hero_tls_store_words(void *buffer, uint64_t count) {
+    char words[HERO_TLS_STORE_WORDS_MOST];
+    size_t length;
+
+    if (!hero_tls_arm_ready()) {
+        hero_tls_arm_unready_said();
+        return -1;
+    }
+    (void)hero_tls_store_probe(words, sizeof words);
+    length = strlen(words);
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, words, length);
+    }
+    return (int64_t)length;
+}
+
 /* OpenSSL's newest reason for the failure on this thread, as words, the
  * queue emptied. */
 static void hero_tls_ssl_said(int64_t kind, const char *what) {
@@ -3181,6 +3265,9 @@ struct hero_tls_config {
     void *ctx;
     bool server;
     int64_t checks;
+    /* A client trusting the system's store, given no roots: the one whose
+     * untrusted authority may be the store's absence (feature 3228). */
+    bool system_store;
     /* A server's ALPN list, as the protocol carries it. */
     unsigned char alpn[HERO_TLS_PROTOCOLS_MOST + 2];
     size_t alpn_count;
@@ -3260,6 +3347,7 @@ static hero_tls_config *hero_tls_config_client(const hero_tls_certs *roots, cons
     if (checks == HERO_TLS_CHECK_ALL) {
         hero_tls_ssl.SSL_CTX_set_verify(c->ctx, HERO_SSL_VERIFY_PEER, NULL);
         if (roots->count == 0) {
+            c->system_store = true;
             if (hero_tls_ssl.SSL_CTX_set_default_verify_paths(c->ctx) != 1) {
                 hero_tls_ssl_said(HERO_TLS_OTHER, "OpenSSL could not read the system's authorities");
                 hero_tls_config_drop(c);
@@ -3396,7 +3484,7 @@ static hero_tls_engine *hero_tls_engine_new(hero_tls_config *c, const char *host
 
         hero_tls_ssl.SSL_set_connect_state(e->ssl);
         /* SNI names a host, never an address (RFC 6066 § 3). */
-        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_HOST_NAME, (void *)(uintptr_t)host) != 1) {
+        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_host_name, (void *)(uintptr_t)host) != 1) {
             hero_tls_ssl_said(HERO_TLS_INVALID, "OpenSSL refused the host name");
             hero_tls_ssl.SSL_free(e->ssl);
             hero_layer_free(e);
@@ -3460,9 +3548,23 @@ static int hero_tls_engine_handshake(hero_tls_engine *e) {
         if (result != HERO_X509_V_OK) {
             char words[HERO_TLS_WORDS_MOST];
 
+            int64_t kind = hero_tls_verify_kind(result);
+
             (void)snprintf(words, sizeof words, "the peer's certificate was refused: %s", hero_tls_ssl.X509_verify_cert_error_string(result));
             hero_tls_ssl.ERR_clear_error();
-            hero_tls_said(hero_tls_verify_kind(result), (int64_t)result, words);
+            if (kind == HERO_TLS_CERT_UNTRUSTED && e->config->system_store) {
+                char store[HERO_TLS_STORE_WORDS_MOST];
+
+                if (hero_tls_store_probe(store, sizeof store) == HERO_TLS_STORE_NONE) {
+                    /* No authority could be trusted, since this machine holds
+                     * none: the cause is the store's absence, told apart from
+                     * a store that lacks the peer's authority (F3). */
+                    (void)snprintf(words, sizeof words, "this machine has no store of authorities, so none could be trusted: %s; the peer's certificate was refused: %s", store,
+                                   hero_tls_ssl.X509_verify_cert_error_string(result));
+                    kind = HERO_TLS_NO_STORE;
+                }
+            }
+            hero_tls_said(kind, (int64_t)result, words);
             return HERO_TLS_STEP_FAILED;
         }
     }
@@ -4200,7 +4302,7 @@ static int64_t hero_tls_left(int64_t ms, int64_t start) {
 
 /* A client's connection by name, the steps of `script` (NULL for none) run
  * on it before TLS: `hero_tls_connect` and `hero_tls_connect_after`. */
-static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
+static hero_stream *hero_tls_connect_with(const char *dial, const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     int64_t start = hero_time_monotonic_ns();
     hero_tls_config *c;
     hero_tls_engine *e;
@@ -4208,7 +4310,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
     hero_stream *inner;
     int64_t left;
 
-    if (!hero_tls_host_given(host) || !hero_tls_port_given(port, false)) {
+    if (!hero_tls_host_given(dial) || !hero_tls_host_given(host) || !hero_tls_port_given(port, false)) {
         return NULL;
     }
     if (!hero_tls_time_given(ms)) {
@@ -4223,7 +4325,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
     if (e == NULL) {
         return NULL;
     }
-    socket = hero_net_connect_within(host, port, ms);
+    socket = hero_net_connect_within(dial, port, ms);
     if (socket == NULL) {
         int64_t kind = hero_tls_from_net(hero_net_last_error());
         int64_t os = hero_net_last_os_error();
@@ -4263,7 +4365,7 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
 }
 
 hero_stream *hero_tls_connect(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {
-    return hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, NULL);
+    return hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, NULL);
 }
 
 hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
@@ -4273,7 +4375,19 @@ hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, 
     if (!hero_tls_script_of(steps, steps_count, &script)) {
         return NULL;
     }
-    stream = hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, script);
+    stream = hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, script);
+    hero_tls_script_drop(script);
+    return stream;
+}
+
+hero_stream *hero_tls_connect_via(const char *via, int64_t via_port, const char *host, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
+    hero_tls_script *script;
+    hero_stream *stream;
+
+    if (!hero_tls_script_of(steps, steps_count, &script)) {
+        return NULL;
+    }
+    stream = hero_tls_connect_with(via, host, via_port, ms, roots, roots_count, protocols, checks, script);
     hero_tls_script_drop(script);
     return stream;
 }
@@ -4494,6 +4608,285 @@ hero_stream *hero_tls_accept(hero_tls_listener *l, int64_t ms) {
 /* The slice a wait sleeps between two looks at the stop, 50 ms. */
 #define HERO_TLS_SLICE_NS INT64_C(50000000)
 
+/* ============================================================================
+ * THE FRAMEWORKS, OPENED AT THE FIRST CALL (task 3230; panel 270's R1,
+ * condition 8).
+ *
+ * WHY. A framework a program links is mapped by the loader before `main`,
+ * whether the program ever connects or not: measured on a still machine
+ * (panel 270's `timed.md` § B), Network, Security and CoreFoundation cost
+ * every launch 1.0 ms, `heroes --version` from 2.3 to 3.3 ms, 0.9 ms of it
+ * in an empty C `main`, the loader's work alone. So the arm links none of
+ * them and opens all three with `dlopen` at its first call, as the Linux
+ * engine opens OpenSSL, under one `pthread_once`; every function and
+ * constant it uses of them is read from `hero_tls_fw`, filled there, and
+ * the arm names no symbol of theirs, so a program that never calls it pays
+ * nothing, and one that does pays at its first call.
+ *
+ * TYPED BY THE DECLARATIONS, SO AVAILABILITY STAYS A COMPILE ERROR (the
+ * critic's § 9b of that sitting). Each slot is `__typeof__(&name)` of the
+ * SDK's own declaration, never a type written here, so a call through it
+ * is checked as the call itself was: arguments, result and all. And clang's
+ * availability check follows the type: a slot of a function newer than the
+ * build's oldest macOS is refused unless the slot is marked `API_AVAILABLE`
+ * no older than the function, and a slot so marked is refused at every use
+ * no `__builtin_available` guards, measured on clang 21 at
+ * `-mmacosx-version-min=11.0` with `-Werror=unguarded-availability-new`.
+ * The net's `runtime` suite compiles this member so (the `availability`
+ * checks of `tests/harness/layer_compiles.hero`), and a table of `void *`
+ * cast at each call would have passed it in silence.
+ *
+ * ONE LIST. `HERO_TLS_SYMBOLS` names each symbol the arm needs, with its
+ * framework, once: the slots and the table the loader walks are both made
+ * from it, so no slot can exist that the loader does not fill. The two
+ * slots asked of the system the program runs on, each where it has it, are
+ * written by hand after it (`hero_tls_apple_protocol`).
+ *
+ * WHAT IS NOT IN IT, AND WHY IT NEED NOT BE: libdispatch, the blocks'
+ * runtime, `dns_sd` and the sockets' calls are `libSystem`'s, which every
+ * program loads; and no `CFSTR` stands in the arm, whose constant string
+ * would name CoreFoundation's `__CFConstantStringClassReference`. A header
+ * macro that names a framework's data, `NW_CONNECTION_DEFAULT_MESSAGE_CONTEXT`
+ * among them, is spelled here as its slot read; one used as written would
+ * name a symbol no link carries, and every program taking this member would
+ * fail to link on macOS.
+ * ========================================================================== */
+
+/* The frameworks, by their index in `hero_tls_frameworks`. */
+#define HERO_TLS_CORE_FOUNDATION ((size_t)0)
+#define HERO_TLS_SECURITY ((size_t)1)
+#define HERO_TLS_NETWORK ((size_t)2)
+#define HERO_TLS_FRAMEWORK_COUNT ((size_t)3)
+
+typedef struct hero_tls_framework {
+    const char *name;
+    const char *path;
+} hero_tls_framework;
+
+/* Each opened by the path the system's own loader knows it by, which the
+ * dyld shared cache answers on every macOS this layer runs on. */
+static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = {
+    {"CoreFoundation", "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"},
+    {"Security", "/System/Library/Frameworks/Security.framework/Security"},
+    {"Network", "/System/Library/Frameworks/Network.framework/Network"},
+};
+
+/* Every symbol the arm needs of the three, with its framework, in the order
+ * the loader looks for them: 74 functions and 12 constants, measured as the
+ * 86 framework names `nm -u` read of this member's object before the table
+ * stood (the critic's § 9b read the same 86 of the prototype's binary, with
+ * the one newer function asked by hand here). */
+#define HERO_TLS_SYMBOLS(X)                                                    \
+    X(HERO_TLS_CORE_FOUNDATION, CFArrayAppendValue)                            \
+    X(HERO_TLS_CORE_FOUNDATION, CFArrayCreateMutable)                          \
+    X(HERO_TLS_CORE_FOUNDATION, CFArrayGetValueAtIndex)                        \
+    X(HERO_TLS_CORE_FOUNDATION, CFDataCreate)                                  \
+    X(HERO_TLS_CORE_FOUNDATION, CFDictionaryCreateMutable)                     \
+    X(HERO_TLS_CORE_FOUNDATION, CFDictionarySetValue)                          \
+    X(HERO_TLS_CORE_FOUNDATION, CFErrorCopyDescription)                        \
+    X(HERO_TLS_CORE_FOUNDATION, CFErrorGetCode)                                \
+    X(HERO_TLS_CORE_FOUNDATION, CFRelease)                                     \
+    X(HERO_TLS_CORE_FOUNDATION, CFStringCreateWithCString)                     \
+    X(HERO_TLS_CORE_FOUNDATION, CFStringGetCString)                            \
+    X(HERO_TLS_CORE_FOUNDATION, kCFTypeArrayCallBacks)                         \
+    X(HERO_TLS_CORE_FOUNDATION, kCFTypeDictionaryKeyCallBacks)                 \
+    X(HERO_TLS_CORE_FOUNDATION, kCFTypeDictionaryValueCallBacks)               \
+    X(HERO_TLS_SECURITY, SecCertificateCreateWithData)                         \
+    X(HERO_TLS_SECURITY, SecCopyErrorMessageString)                            \
+    X(HERO_TLS_SECURITY, SecIdentityCreate)                                    \
+    X(HERO_TLS_SECURITY, SecKeyCreateWithData)                                 \
+    X(HERO_TLS_SECURITY, SecPolicyCreateSSL)                                   \
+    X(HERO_TLS_SECURITY, SecTrustEvaluateWithError)                            \
+    X(HERO_TLS_SECURITY, SecTrustSetAnchorCertificates)                        \
+    X(HERO_TLS_SECURITY, SecTrustSetAnchorCertificatesOnly)                    \
+    X(HERO_TLS_SECURITY, SecTrustSetPolicies)                                  \
+    X(HERO_TLS_SECURITY, kSecAttrKeyClass)                                     \
+    X(HERO_TLS_SECURITY, kSecAttrKeyClassPrivate)                              \
+    X(HERO_TLS_SECURITY, kSecAttrKeyType)                                      \
+    X(HERO_TLS_SECURITY, kSecAttrKeyTypeECSECPrimeRandom)                      \
+    X(HERO_TLS_SECURITY, kSecAttrKeyTypeRSA)                                   \
+    X(HERO_TLS_SECURITY, sec_identity_create_with_certificates)                \
+    X(HERO_TLS_SECURITY, sec_protocol_metadata_get_negotiated_tls_protocol_version) \
+    X(HERO_TLS_SECURITY, sec_protocol_options_add_tls_application_protocol)   \
+    X(HERO_TLS_SECURITY, sec_protocol_options_set_local_identity)              \
+    X(HERO_TLS_SECURITY, sec_protocol_options_set_min_tls_protocol_version)    \
+    X(HERO_TLS_SECURITY, sec_protocol_options_set_tls_server_name)             \
+    X(HERO_TLS_SECURITY, sec_protocol_options_set_verify_block)                \
+    X(HERO_TLS_SECURITY, sec_release)                                          \
+    X(HERO_TLS_SECURITY, sec_trust_copy_ref)                                   \
+    X(HERO_TLS_NETWORK, _nw_content_context_default_message)                   \
+    X(HERO_TLS_NETWORK, _nw_content_context_final_send)                        \
+    X(HERO_TLS_NETWORK, _nw_parameters_configure_protocol_default_configuration) \
+    X(HERO_TLS_NETWORK, _nw_parameters_configure_protocol_disable)             \
+    X(HERO_TLS_NETWORK, nw_connection_cancel)                                  \
+    X(HERO_TLS_NETWORK, nw_connection_copy_current_path)                       \
+    X(HERO_TLS_NETWORK, nw_connection_copy_protocol_metadata)                  \
+    X(HERO_TLS_NETWORK, nw_connection_create)                                  \
+    X(HERO_TLS_NETWORK, nw_connection_receive)                                 \
+    X(HERO_TLS_NETWORK, nw_connection_send)                                    \
+    X(HERO_TLS_NETWORK, nw_connection_set_queue)                               \
+    X(HERO_TLS_NETWORK, nw_connection_set_state_changed_handler)               \
+    X(HERO_TLS_NETWORK, nw_connection_start)                                   \
+    X(HERO_TLS_NETWORK, nw_endpoint_create_host)                               \
+    X(HERO_TLS_NETWORK, nw_endpoint_get_address)                               \
+    X(HERO_TLS_NETWORK, nw_endpoint_get_type)                                  \
+    X(HERO_TLS_NETWORK, nw_error_get_error_code)                               \
+    X(HERO_TLS_NETWORK, nw_error_get_error_domain)                             \
+    X(HERO_TLS_NETWORK, nw_framer_create_definition)                           \
+    X(HERO_TLS_NETWORK, nw_framer_create_options)                              \
+    X(HERO_TLS_NETWORK, nw_framer_mark_failed_with_error)                      \
+    X(HERO_TLS_NETWORK, nw_framer_mark_ready)                                  \
+    X(HERO_TLS_NETWORK, nw_framer_parse_input)                                 \
+    X(HERO_TLS_NETWORK, nw_framer_pass_through_input)                          \
+    X(HERO_TLS_NETWORK, nw_framer_pass_through_output)                         \
+    X(HERO_TLS_NETWORK, nw_framer_set_cleanup_handler)                         \
+    X(HERO_TLS_NETWORK, nw_framer_set_input_handler)                           \
+    X(HERO_TLS_NETWORK, nw_framer_set_output_handler)                          \
+    X(HERO_TLS_NETWORK, nw_framer_write_output)                                \
+    X(HERO_TLS_NETWORK, nw_listener_cancel)                                    \
+    X(HERO_TLS_NETWORK, nw_listener_create)                                    \
+    X(HERO_TLS_NETWORK, nw_listener_create_with_port)                          \
+    X(HERO_TLS_NETWORK, nw_listener_get_port)                                  \
+    X(HERO_TLS_NETWORK, nw_listener_set_new_connection_handler)                \
+    X(HERO_TLS_NETWORK, nw_listener_set_queue)                                 \
+    X(HERO_TLS_NETWORK, nw_listener_set_state_changed_handler)                 \
+    X(HERO_TLS_NETWORK, nw_listener_start)                                     \
+    X(HERO_TLS_NETWORK, nw_parameters_copy_default_protocol_stack)             \
+    X(HERO_TLS_NETWORK, nw_parameters_create_secure_tcp)                       \
+    X(HERO_TLS_NETWORK, nw_parameters_set_local_endpoint)                      \
+    X(HERO_TLS_NETWORK, nw_path_copy_effective_local_endpoint)                 \
+    X(HERO_TLS_NETWORK, nw_path_copy_effective_remote_endpoint)                \
+    X(HERO_TLS_NETWORK, nw_protocol_copy_tls_definition)                       \
+    X(HERO_TLS_NETWORK, nw_protocol_stack_prepend_application_protocol)        \
+    X(HERO_TLS_NETWORK, nw_release)                                            \
+    X(HERO_TLS_NETWORK, nw_retain)                                             \
+    X(HERO_TLS_NETWORK, nw_tls_copy_sec_protocol_metadata)                     \
+    X(HERO_TLS_NETWORK, nw_tls_copy_sec_protocol_options)                      \
+    X(HERO_TLS_NETWORK, nw_tls_create_options)
+
+/* The slots, each the address of its symbol: a function's to call, a
+ * constant's to read through, `*hero_tls_fw.kSecAttrKeyType`. */
+typedef struct hero_tls_apple_frameworks {
+#define HERO_TLS_SLOT(framework, name) __typeof__(&name) name;
+    HERO_TLS_SYMBOLS(HERO_TLS_SLOT)
+#undef HERO_TLS_SLOT
+    /* macOS 15.5's, NULL on a system without it, read only where
+     * `__builtin_available` says the system has it. */
+    __typeof__(&sec_protocol_metadata_copy_negotiated_protocol) sec_protocol_metadata_copy_negotiated_protocol API_AVAILABLE(macos(15.5));
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
+    /* The call it replaced, deprecated by 15.5, for the systems before it;
+     * NULL on one that has dropped it. */
+    __typeof__(&sec_protocol_metadata_get_negotiated_protocol) sec_protocol_metadata_get_negotiated_protocol;
+#endif
+} hero_tls_apple_frameworks;
+
+/* One symbol of `HERO_TLS_SYMBOLS`: its name, its framework, and its slot
+ * in `hero_tls_apple_frameworks`. */
+typedef struct hero_tls_symbol {
+    const char *name;
+    size_t framework;
+    size_t offset;
+    size_t size;
+} hero_tls_symbol;
+
+#define HERO_TLS_ENTRY(framework, name) {#name, framework, offsetof(hero_tls_apple_frameworks, name), sizeof((hero_tls_apple_frameworks *)NULL)->name},
+static const hero_tls_symbol hero_tls_symbols[] = {HERO_TLS_SYMBOLS(HERO_TLS_ENTRY)};
+#undef HERO_TLS_ENTRY
+#define HERO_TLS_SYMBOL_COUNT (sizeof hero_tls_symbols / sizeof hero_tls_symbols[0])
+
+/* The slots, filled once by `hero_tls_load` under `hero_tls_once`, and read
+ * only after it: whether every needed one was found, and where one was not,
+ * the words every call says. A block a connection runs on its queue reads
+ * them too, and only after the call that made the connection, which passed
+ * the once. */
+static hero_tls_apple_frameworks hero_tls_fw;
+static bool hero_tls_fw_found;
+static char hero_tls_unready[HERO_TLS_WORDS_MOST];
+static pthread_once_t hero_tls_once = PTHREAD_ONCE_INIT;
+
+/* One symbol by name from `handle` into `*slot`; false where the framework
+ * has none. C11 has no conversion between an object pointer and a function
+ * pointer, so the address is copied by its bytes, which POSIX makes the
+ * same for both (`dlsym`'s own page), as the Linux engine copies OpenSSL's. */
+static bool hero_tls_find_symbol(void *handle, const char *name, void *slot, size_t slot_size) {
+    void *found = dlsym(handle, name);
+
+    if (found == NULL || slot_size != sizeof found) {
+        return false;
+    }
+    memcpy(slot, &found, sizeof found);
+    return true;
+}
+
+/* One of the slots written by hand, by its own name. */
+#define HERO_TLS_FIND_OWN(opened, framework, into, name) hero_tls_find_symbol((opened)[framework], #name, &(into)->name, sizeof (into)->name)
+
+/* The three frameworks opened, every symbol of `HERO_TLS_SYMBOLS` found in
+ * its own, and the two asked of the system looked for where it has them.
+ * Where a framework does not open or lacks a symbol, `hero_tls_unready`
+ * says which, and the first symbol missing with how many are. A framework
+ * opened stays open for the process's life, as OpenSSL does on Linux. */
+static void hero_tls_load(void) {
+    void *opened[HERO_TLS_FRAMEWORK_COUNT];
+    hero_tls_apple_frameworks found;
+    const hero_tls_symbol *missing = NULL;
+    size_t missing_count = 0;
+    char said[HERO_TLS_WORDS_MOST * 2];
+
+    memset(&found, 0, sizeof found);
+    for (size_t i = 0; i < HERO_TLS_FRAMEWORK_COUNT; i += 1) {
+        opened[i] = dlopen(hero_tls_frameworks[i].path, RTLD_NOW | RTLD_LOCAL);
+        if (opened[i] == NULL) {
+            const char *refused = dlerror();
+
+            (void)snprintf(said, sizeof said, "this macOS has no %s.framework this layer can open: %s", hero_tls_frameworks[i].name, refused == NULL ? "the loader gave no reason" : refused);
+            (void)hero_tls_copy_text(hero_tls_unready, sizeof hero_tls_unready, said);
+            return;
+        }
+    }
+    for (size_t i = 0; i < HERO_TLS_SYMBOL_COUNT; i += 1) {
+        const hero_tls_symbol *s = &hero_tls_symbols[i];
+
+        if (!hero_tls_find_symbol(opened[s->framework], s->name, (char *)&found + s->offset, s->size)) {
+            if (missing == NULL) {
+                missing = s;
+            }
+            missing_count += 1;
+        }
+    }
+    if (missing != NULL) {
+        (void)snprintf(said, sizeof said, "this macOS's %s.framework has no %s (%zu of the %zu functions and constants this layer reads of Network, Security and CoreFoundation %s)", hero_tls_frameworks[missing->framework].name, missing->name, missing_count, HERO_TLS_SYMBOL_COUNT, missing_count == 1 ? "is missing" : "are missing");
+        (void)hero_tls_copy_text(hero_tls_unready, sizeof hero_tls_unready, said);
+        return;
+    }
+    if (__builtin_available(macOS 15.5, *)) {
+        (void)HERO_TLS_FIND_OWN(opened, HERO_TLS_SECURITY, &found, sec_protocol_metadata_copy_negotiated_protocol);
+    }
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
+    (void)HERO_TLS_FIND_OWN(opened, HERO_TLS_SECURITY, &found, sec_protocol_metadata_get_negotiated_protocol);
+#endif
+    hero_tls_fw = found;
+    hero_tls_fw_found = true;
+}
+
+static bool hero_tls_arm_ready(void) {
+    (void)pthread_once(&hero_tls_once, hero_tls_load);
+    return hero_tls_fw_found;
+}
+
+/* Whether the frameworks are open, the words of what the loader met said
+ * where they are not: the first thing every call that makes a framework's
+ * object asks, `hero_tls_connect_with` and `hero_tls_listen_made`, after
+ * the arguments it can refuse alone, as the Linux engine asks. Every other
+ * call of the arm takes a connection or a listener one of them made. */
+static bool hero_tls_ready_or_said(void) {
+    if (!hero_tls_arm_ready()) {
+        hero_tls_said(HERO_TLS_UNSUPPORTED, 0, hero_tls_unready);
+        return false;
+    }
+    return true;
+}
+
 typedef struct hero_tls_apple {
     nw_connection_t connection;
     dispatch_queue_t queue;
@@ -4584,13 +4977,13 @@ static void hero_tls_apple_drop(hero_tls_apple *a) {
     }
     hero_layer_free(a->held);
     if (a->connection != NULL) {
-        nw_release(a->connection);
+        hero_tls_fw.nw_release(a->connection);
     }
     if (a->host != NULL) {
-        CFRelease(a->host);
+        hero_tls_fw.CFRelease(a->host);
     }
     if (a->roots != NULL) {
-        CFRelease(a->roots);
+        hero_tls_fw.CFRelease(a->roots);
     }
     hero_tls_script_drop(a->script);
     dispatch_release(a->queue);
@@ -4601,7 +4994,7 @@ static void hero_tls_apple_drop(hero_tls_apple *a) {
 
 /* A CFString as UTF-8 words into `into`, or `fallback` where it cannot be. */
 static void hero_tls_cf_words(CFStringRef text, char *into, size_t most, const char *fallback) {
-    if (text == NULL || !CFStringGetCString(text, into, (CFIndex)most, kCFStringEncodingUTF8)) {
+    if (text == NULL || !hero_tls_fw.CFStringGetCString(text, into, (CFIndex)most, kCFStringEncodingUTF8)) {
         (void)hero_tls_copy_text(into, most, fallback);
     }
 }
@@ -4609,11 +5002,11 @@ static void hero_tls_cf_words(CFStringRef text, char *into, size_t most, const c
 /* A CFError's own description, with `what` before it. */
 static void hero_tls_cf_error_words(CFErrorRef error, const char *what, char *into, size_t most) {
     char described[HERO_TLS_WORDS_MOST];
-    CFStringRef text = error == NULL ? NULL : CFErrorCopyDescription(error);
+    CFStringRef text = error == NULL ? NULL : hero_tls_fw.CFErrorCopyDescription(error);
 
     hero_tls_cf_words(text, described, sizeof described, "no reason was given");
     if (text != NULL) {
-        CFRelease(text);
+        hero_tls_fw.CFRelease(text);
     }
     (void)snprintf(into, most, "%s: %s", what, described);
 }
@@ -4639,8 +5032,8 @@ static int64_t hero_tls_trust_kind(CFIndex code) {
 /* The connection's own failure as this layer's kind, with words. Under the
  * state's lock. */
 static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t stage) {
-    nw_error_domain_t domain = error == NULL ? nw_error_domain_invalid : nw_error_get_error_domain(error);
-    int code = error == NULL ? 0 : nw_error_get_error_code(error);
+    nw_error_domain_t domain = error == NULL ? nw_error_domain_invalid : hero_tls_fw.nw_error_get_error_domain(error);
+    int code = error == NULL ? 0 : hero_tls_fw.nw_error_get_error_code(error);
     char words[HERO_TLS_WORDS_MOST];
 
     a->os = code;
@@ -4738,13 +5131,13 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
             words[hero_reason_words(row, code, words, sizeof words - 1)] = '\0';
         }
     } else if (domain == nw_error_domain_tls) {
-        CFStringRef text = SecCopyErrorMessageString((OSStatus)code, NULL);
+        CFStringRef text = hero_tls_fw.SecCopyErrorMessageString((OSStatus)code, NULL);
         char said[HERO_TLS_WORDS_MOST];
 
         a->kind = HERO_TLS_HANDSHAKE;
         hero_tls_cf_words(text, said, sizeof said, "no reason was given");
         if (text != NULL) {
-            CFRelease(text);
+            hero_tls_fw.CFRelease(text);
         }
         (void)snprintf(words, sizeof words, "the TLS handshake failed: %s (%d)", said, code);
     } else {
@@ -4761,31 +5154,35 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
  * macOS 15.5 brought the call that copies it, the caller's to free, and
  * deprecated the one that lends it, the metadata's to keep
  * (`SecProtocolMetadata.h`). A program built for an older macOS, which
- * `MACOSX_DEPLOYMENT_TARGET` reaches clang to ask, imports the newer call
- * weakly, NULL on a system without it, and until then called it on every
- * handshake unguarded. So the system is asked first, and below 15.5 the
- * lending call answers; it is compiled only where the build's oldest macOS
- * is below 15.5, so no build at or past it reads its deprecation, and there
- * it is imported weakly too, so a later macOS that drops the deprecated call
- * still loads the program, which asks it only below 15.5. The net's `runtime`
- * suite compiles this member at macOS 11.0 with such a call unguarded an
- * error (the `availability` checks of `tests/harness/layer_compiles.hero`). */
-#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
-extern const char *_Nullable sec_protocol_metadata_get_negotiated_protocol(sec_protocol_metadata_t metadata) __attribute__((weak_import));
-#endif
+ * `MACOSX_DEPLOYMENT_TARGET` reaches clang to ask, may run where the newer
+ * call does not exist, and until defect 3219 called it on every handshake
+ * unguarded. So the system is asked first, and below 15.5 the lending call
+ * answers; it is compiled only where the build's oldest macOS is below
+ * 15.5, so no build at or past it reads its deprecation. Both are found by
+ * name at the first call since task 3230 (THE FRAMEWORKS, OPENED AT THE
+ * FIRST CALL), each NULL where the system lacks it, so neither is imported
+ * and a later macOS that drops the deprecated call still runs the program;
+ * each is called only where found, so a system that answers 15.5 and lacks
+ * the newer call (none is known) falls to the older one rather than to
+ * NULL. The net's `runtime` suite compiles this member at macOS 11.0 with
+ * such a call unguarded an error (the `availability` checks of
+ * `tests/harness/layer_compiles.hero`), and the slot's `API_AVAILABLE`
+ * makes the call through it one. */
 static void hero_tls_apple_protocol(sec_protocol_metadata_t sec, char *protocol, size_t size) {
     const char *chosen;
 
     if (__builtin_available(macOS 15.5, *)) {
-        chosen = sec_protocol_metadata_copy_negotiated_protocol(sec);
-        if (chosen != NULL) {
-            (void)hero_tls_copy_text(protocol, size, chosen);
-            hero_layer_free((void *)(uintptr_t)chosen);
+        if (hero_tls_fw.sec_protocol_metadata_copy_negotiated_protocol != NULL) {
+            chosen = hero_tls_fw.sec_protocol_metadata_copy_negotiated_protocol(sec);
+            if (chosen != NULL) {
+                (void)hero_tls_copy_text(protocol, size, chosen);
+                hero_layer_free((void *)(uintptr_t)chosen);
+            }
+            return;
         }
-        return;
     }
 #if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 150500
-    chosen = sec_protocol_metadata_get_negotiated_protocol != NULL ? sec_protocol_metadata_get_negotiated_protocol(sec) : NULL;
+    chosen = hero_tls_fw.sec_protocol_metadata_get_negotiated_protocol != NULL ? hero_tls_fw.sec_protocol_metadata_get_negotiated_protocol(sec) : NULL;
     if (chosen != NULL) {
         (void)hero_tls_copy_text(protocol, size, chosen);
     }
@@ -4794,24 +5191,24 @@ static void hero_tls_apple_protocol(sec_protocol_metadata_t sec, char *protocol,
 
 /* Reads what the handshake chose. On the connection's queue, once ready. */
 static void hero_tls_apple_chosen(hero_tls_apple *a) {
-    nw_protocol_definition_t definition = nw_protocol_copy_tls_definition();
-    nw_protocol_metadata_t metadata = nw_connection_copy_protocol_metadata(a->connection, definition);
+    nw_protocol_definition_t definition = hero_tls_fw.nw_protocol_copy_tls_definition();
+    nw_protocol_metadata_t metadata = hero_tls_fw.nw_connection_copy_protocol_metadata(a->connection, definition);
 
     a->version = -1;
     a->protocol[0] = '\0';
     if (metadata != NULL) {
-        sec_protocol_metadata_t sec = nw_tls_copy_sec_protocol_metadata(metadata);
+        sec_protocol_metadata_t sec = hero_tls_fw.nw_tls_copy_sec_protocol_metadata(metadata);
 
         if (sec != NULL) {
-            tls_protocol_version_t version = sec_protocol_metadata_get_negotiated_tls_protocol_version(sec);
+            tls_protocol_version_t version = hero_tls_fw.sec_protocol_metadata_get_negotiated_tls_protocol_version(sec);
 
             a->version = version == tls_protocol_version_TLSv13 ? 13 : version == tls_protocol_version_TLSv12 ? 12 : -1;
             hero_tls_apple_protocol(sec, a->protocol, sizeof a->protocol);
-            sec_release(sec);
+            hero_tls_fw.sec_release(sec);
         }
-        nw_release(metadata);
+        hero_tls_fw.nw_release(metadata);
     }
-    nw_release(definition);
+    hero_tls_fw.nw_release(definition);
 }
 
 /* The text and the port of `endpoint`, an address endpoint, into `text`
@@ -4825,10 +5222,10 @@ static bool hero_tls_apple_endpoint_text(nw_endpoint_t endpoint, char *text, int
     char written[HERO_TLS_ADDRESS_MOST];
     int64_t at;
 
-    if (endpoint == NULL || nw_endpoint_get_type(endpoint) != nw_endpoint_type_address) {
+    if (endpoint == NULL || hero_tls_fw.nw_endpoint_get_type(endpoint) != nw_endpoint_type_address) {
         return false;
     }
-    where = nw_endpoint_get_address(endpoint);
+    where = hero_tls_fw.nw_endpoint_get_address(endpoint);
     if (where == NULL) {
         return false;
     }
@@ -4858,7 +5255,7 @@ static bool hero_tls_apple_endpoint_text(nw_endpoint_t endpoint, char *text, int
 /* Reads the two ends' addresses of the path the connection took. On the
  * connection's queue, once ready, under the state's lock. */
 static void hero_tls_apple_ends(hero_tls_apple *a) {
-    nw_path_t path = nw_connection_copy_current_path(a->connection);
+    nw_path_t path = hero_tls_fw.nw_connection_copy_current_path(a->connection);
     nw_endpoint_t local;
     nw_endpoint_t remote;
 
@@ -4867,25 +5264,25 @@ static void hero_tls_apple_ends(hero_tls_apple *a) {
     if (path == NULL) {
         return;
     }
-    local = nw_path_copy_effective_local_endpoint(path);
-    remote = nw_path_copy_effective_remote_endpoint(path);
+    local = hero_tls_fw.nw_path_copy_effective_local_endpoint(path);
+    remote = hero_tls_fw.nw_path_copy_effective_remote_endpoint(path);
     a->local_known = hero_tls_apple_endpoint_text(local, a->local_text, &a->local_port);
     a->remote_known = hero_tls_apple_endpoint_text(remote, a->remote_text, &a->remote_port);
     if (local != NULL) {
-        nw_release(local);
+        hero_tls_fw.nw_release(local);
     }
     if (remote != NULL) {
-        nw_release(remote);
+        hero_tls_fw.nw_release(remote);
     }
-    nw_release(path);
+    hero_tls_fw.nw_release(path);
 }
 
 /* The handler of every state the connection reaches, holding a count of
  * the state until it is cancelled. */
 static void hero_tls_apple_watch(hero_tls_apple *a) {
     (void)__atomic_add_fetch(&a->refs, 1, __ATOMIC_ACQ_REL);
-    nw_connection_set_queue(a->connection, a->queue);
-    nw_connection_set_state_changed_handler(a->connection, ^(nw_connection_state_t state, nw_error_t error) {
+    hero_tls_fw.nw_connection_set_queue(a->connection, a->queue);
+    hero_tls_fw.nw_connection_set_state_changed_handler(a->connection, ^(nw_connection_state_t state, nw_error_t error) {
         bool cancelled = false;
 
         (void)pthread_mutex_lock(&a->lock);
@@ -4917,7 +5314,7 @@ static void hero_tls_apple_watch(hero_tls_apple *a) {
         (void)pthread_mutex_unlock(&a->lock);
         dispatch_semaphore_signal(a->changed);
         if (cancelled) {
-            nw_connection_set_state_changed_handler(a->connection, NULL);
+            hero_tls_fw.nw_connection_set_state_changed_handler(a->connection, NULL);
             hero_tls_apple_drop(a);
         }
     });
@@ -4972,7 +5369,7 @@ static int hero_tls_apple_settle(hero_tls_apple *a, int64_t until_ns) {
  * framework with the SSL policy for `a->host`, against `a->roots` alone
  * where given, its refusal kept with its own code. */
 static void hero_tls_apple_verify(hero_tls_apple *a, sec_protocol_options_t sec) {
-    sec_protocol_options_set_verify_block(sec, ^(sec_protocol_metadata_t metadata, sec_trust_t trust_ref, sec_protocol_verify_complete_t complete) {
+    hero_tls_fw.sec_protocol_options_set_verify_block(sec, ^(sec_protocol_metadata_t metadata, sec_trust_t trust_ref, sec_protocol_verify_complete_t complete) {
         SecTrustRef trust;
         SecPolicyRef policy;
         CFErrorRef error = NULL;
@@ -4983,17 +5380,17 @@ static void hero_tls_apple_verify(hero_tls_apple *a, sec_protocol_options_t sec)
             complete(true);
             return;
         }
-        trust = sec_trust_copy_ref(trust_ref);
-        policy = SecPolicyCreateSSL(true, a->host);
-        good = trust != NULL && policy != NULL && SecTrustSetPolicies(trust, policy) == errSecSuccess;
+        trust = hero_tls_fw.sec_trust_copy_ref(trust_ref);
+        policy = hero_tls_fw.SecPolicyCreateSSL(true, a->host);
+        good = trust != NULL && policy != NULL && hero_tls_fw.SecTrustSetPolicies(trust, policy) == errSecSuccess;
         if (good && a->roots != NULL) {
-            good = SecTrustSetAnchorCertificates(trust, a->roots) == errSecSuccess && SecTrustSetAnchorCertificatesOnly(trust, true) == errSecSuccess;
+            good = hero_tls_fw.SecTrustSetAnchorCertificates(trust, a->roots) == errSecSuccess && hero_tls_fw.SecTrustSetAnchorCertificatesOnly(trust, true) == errSecSuccess;
         }
         if (good) {
-            good = SecTrustEvaluateWithError(trust, &error);
+            good = hero_tls_fw.SecTrustEvaluateWithError(trust, &error);
         }
         if (!good) {
-            CFIndex code = error == NULL ? 0 : CFErrorGetCode(error);
+            CFIndex code = error == NULL ? 0 : hero_tls_fw.CFErrorGetCode(error);
 
             (void)pthread_mutex_lock(&a->lock);
             a->cert_kind = error == NULL ? HERO_TLS_CERT_INVALID : hero_tls_trust_kind(code);
@@ -5002,13 +5399,13 @@ static void hero_tls_apple_verify(hero_tls_apple *a, sec_protocol_options_t sec)
             (void)pthread_mutex_unlock(&a->lock);
         }
         if (error != NULL) {
-            CFRelease(error);
+            hero_tls_fw.CFRelease(error);
         }
         if (policy != NULL) {
-            CFRelease(policy);
+            hero_tls_fw.CFRelease(policy);
         }
         if (trust != NULL) {
-            CFRelease(trust);
+            hero_tls_fw.CFRelease(trust);
         }
         complete(good);
     }, a->queue);
@@ -5027,7 +5424,7 @@ static void hero_tls_apple_protocols(sec_protocol_options_t sec, const char *pro
             if (run > 0 && run < sizeof name) {
                 memcpy(name, protocols + start, run);
                 name[run] = '\0';
-                sec_protocol_options_add_tls_application_protocol(sec, name);
+                hero_tls_fw.sec_protocol_options_add_tls_application_protocol(sec, name);
             }
             start = at + 1;
         }
@@ -5040,7 +5437,7 @@ static void hero_tls_apple_framer_send(nw_framer_t framer, hero_tls_exchange *e)
     size_t length;
 
     while (hero_tls_exchange_sending(e, &bytes, &length)) {
-        nw_framer_write_output(framer, bytes, length);
+        hero_tls_fw.nw_framer_write_output(framer, bytes, length);
     }
 }
 
@@ -5053,7 +5450,7 @@ static void hero_tls_apple_framer_failed(nw_framer_t framer, hero_tls_exchange *
         (void)hero_tls_copy_text(a->step_words, sizeof a->step_words, e->words);
         (void)pthread_mutex_unlock(&a->lock);
     }
-    nw_framer_mark_failed_with_error(framer, e->failed_kind == HERO_TLS_CLOSED_PEER ? ECONNRESET : EPROTO);
+    hero_tls_fw.nw_framer_mark_failed_with_error(framer, e->failed_kind == HERO_TLS_CLOSED_PEER ? ECONNRESET : EPROTO);
 }
 
 /* What the peer sent, fed to the machine while a step expects it, never a
@@ -5068,14 +5465,14 @@ static size_t hero_tls_apple_framer_input(nw_framer_t framer, hero_tls_exchange 
         if (e->state != HERO_TLS_EXCHANGE_MORE) {
             return 0;
         }
-        parsed = nw_framer_parse_input(framer, 1, HERO_TLS_LINE_MOST, NULL, ^size_t(uint8_t *buffer, size_t length, bool is_complete) {
+        parsed = hero_tls_fw.nw_framer_parse_input(framer, 1, HERO_TLS_LINE_MOST, NULL, ^size_t(uint8_t *buffer, size_t length, bool is_complete) {
             size_t used = 0;
 
             if (buffer == NULL || length == 0) {
                 ended = is_complete;
                 return 0;
             }
-            while (used < length && e->state == HERO_TLS_EXCHANGE_MORE && (e->kind == HERO_TLS_STEP_EXPECT || e->kind == HERO_TLS_STEP_EXPECT_LINE)) {
+            while (used < length && e->state == HERO_TLS_EXCHANGE_MORE && (e->kind == HERO_TLS_STEP_EXPECT || e->kind == HERO_TLS_STEP_EXPECT_LINE || e->kind == HERO_TLS_STEP_EXPECT_HEAD)) {
                 (void)hero_tls_exchange_byte(e, buffer[used]);
                 used += 1;
             }
@@ -5090,9 +5487,9 @@ static size_t hero_tls_apple_framer_input(nw_framer_t framer, hero_tls_exchange 
             return 0;
         }
         if (e->state == HERO_TLS_EXCHANGE_DONE) {
-            nw_framer_pass_through_input(framer);
-            nw_framer_pass_through_output(framer);
-            nw_framer_mark_ready(framer);
+            hero_tls_fw.nw_framer_pass_through_input(framer);
+            hero_tls_fw.nw_framer_pass_through_output(framer);
+            hero_tls_fw.nw_framer_mark_ready(framer);
             return 0;
         }
         if (!parsed) {
@@ -5110,34 +5507,34 @@ static nw_protocol_options_t hero_tls_apple_framer(hero_tls_script *script, hero
     nw_protocol_definition_t definition;
     nw_protocol_options_t options;
 
-    definition = nw_framer_create_definition("org.heroes-lang.tls.before", NW_FRAMER_CREATE_FLAGS_DEFAULT, ^nw_framer_start_result_t(nw_framer_t framer) {
+    definition = hero_tls_fw.nw_framer_create_definition("org.heroes-lang.tls.before", NW_FRAMER_CREATE_FLAGS_DEFAULT, ^nw_framer_start_result_t(nw_framer_t framer) {
         hero_tls_exchange *e = hero_layer_alloc_zero(1, sizeof *e);
 
         if (e == NULL) {
-            nw_framer_mark_failed_with_error(framer, ENOMEM);
+            hero_tls_fw.nw_framer_mark_failed_with_error(framer, ENOMEM);
             return nw_framer_start_result_will_mark_ready;
         }
         hero_tls_exchange_begin(e, script);
-        nw_framer_set_cleanup_handler(framer, ^(nw_framer_t ended) {
+        hero_tls_fw.nw_framer_set_cleanup_handler(framer, ^(nw_framer_t ended) {
             (void)ended;
             hero_layer_free(e);
         });
-        nw_framer_set_output_handler(framer, ^(nw_framer_t f, nw_framer_message_t message, size_t message_length, bool is_complete) {
+        hero_tls_fw.nw_framer_set_output_handler(framer, ^(nw_framer_t f, nw_framer_message_t message, size_t message_length, bool is_complete) {
             /* Reached only before every step is met, since the framer then
              * passes output through: TLS above writing before that would
              * send TLS ahead of the exchange, so the connection fails. */
             (void)message;
             (void)message_length;
             (void)is_complete;
-            nw_framer_mark_failed_with_error(f, EPROTO);
+            hero_tls_fw.nw_framer_mark_failed_with_error(f, EPROTO);
         });
-        nw_framer_set_input_handler(framer, ^size_t(nw_framer_t f) {
+        hero_tls_fw.nw_framer_set_input_handler(framer, ^size_t(nw_framer_t f) {
             return hero_tls_apple_framer_input(f, e, a);
         });
         hero_tls_apple_framer_send(framer, e);
         if (e->state == HERO_TLS_EXCHANGE_DONE) {
-            nw_framer_pass_through_input(framer);
-            nw_framer_pass_through_output(framer);
+            hero_tls_fw.nw_framer_pass_through_input(framer);
+            hero_tls_fw.nw_framer_pass_through_output(framer);
             return nw_framer_start_result_ready;
         }
         return nw_framer_start_result_will_mark_ready;
@@ -5145,8 +5542,8 @@ static nw_protocol_options_t hero_tls_apple_framer(hero_tls_script *script, hero
     if (definition == NULL) {
         return NULL;
     }
-    options = nw_framer_create_options(definition);
-    nw_release(definition);
+    options = hero_tls_fw.nw_framer_create_options(definition);
+    hero_tls_fw.nw_release(definition);
     return options;
 }
 
@@ -5155,7 +5552,7 @@ static nw_protocol_options_t hero_tls_apple_framer(hero_tls_script *script, hero
  * are made here and put on top of TCP, so no block of this call outlives
  * it: only the verify block does, which holds `a`, counted. */
 static nw_parameters_t hero_tls_apple_parameters(hero_tls_apple *a, const char *protocols, sec_identity_t identity, bool client, bool address, nw_protocol_options_t below) {
-    nw_parameters_t parameters = nw_parameters_create_secure_tcp(NW_PARAMETERS_DISABLE_PROTOCOL, NW_PARAMETERS_DEFAULT_CONFIGURATION);
+    nw_parameters_t parameters = hero_tls_fw.nw_parameters_create_secure_tcp(*hero_tls_fw._nw_parameters_configure_protocol_disable, *hero_tls_fw._nw_parameters_configure_protocol_default_configuration);
     nw_protocol_stack_t stack;
     nw_protocol_options_t tls;
     sec_protocol_options_t sec;
@@ -5163,20 +5560,20 @@ static nw_parameters_t hero_tls_apple_parameters(hero_tls_apple *a, const char *
     if (parameters == NULL) {
         return NULL;
     }
-    stack = nw_parameters_copy_default_protocol_stack(parameters);
-    tls = nw_tls_create_options();
-    sec = tls == NULL ? NULL : nw_tls_copy_sec_protocol_options(tls);
+    stack = hero_tls_fw.nw_parameters_copy_default_protocol_stack(parameters);
+    tls = hero_tls_fw.nw_tls_create_options();
+    sec = tls == NULL ? NULL : hero_tls_fw.nw_tls_copy_sec_protocol_options(tls);
     if (stack == NULL || tls == NULL || sec == NULL) {
         if (stack != NULL) {
-            nw_release(stack);
+            hero_tls_fw.nw_release(stack);
         }
         if (tls != NULL) {
-            nw_release(tls);
+            hero_tls_fw.nw_release(tls);
         }
-        nw_release(parameters);
+        hero_tls_fw.nw_release(parameters);
         return NULL;
     }
-    sec_protocol_options_set_min_tls_protocol_version(sec, tls_protocol_version_TLSv12);
+    hero_tls_fw.sec_protocol_options_set_min_tls_protocol_version(sec, tls_protocol_version_TLSv12);
     hero_tls_apple_protocols(sec, protocols);
     if (client) {
         char name[HERO_TLS_HOST_MOST + 1];
@@ -5184,26 +5581,26 @@ static nw_parameters_t hero_tls_apple_parameters(hero_tls_apple *a, const char *
         /* SNI names a host, never an address (RFC 6066 § 3). */
         hero_tls_cf_words(a->host, name, sizeof name, "");
         if (!address && name[0] != '\0') {
-            sec_protocol_options_set_tls_server_name(sec, name);
+            hero_tls_fw.sec_protocol_options_set_tls_server_name(sec, name);
         }
         hero_tls_apple_verify(a, sec);
     } else if (identity != NULL) {
-        sec_protocol_options_set_local_identity(sec, identity);
+        hero_tls_fw.sec_protocol_options_set_local_identity(sec, identity);
     }
     /* The framer first, then TLS put above it: TCP, the framer, TLS. */
     if (below != NULL) {
-        nw_protocol_stack_prepend_application_protocol(stack, below);
+        hero_tls_fw.nw_protocol_stack_prepend_application_protocol(stack, below);
     }
-    nw_protocol_stack_prepend_application_protocol(stack, tls);
-    sec_release(sec);
-    nw_release(tls);
-    nw_release(stack);
+    hero_tls_fw.nw_protocol_stack_prepend_application_protocol(stack, tls);
+    hero_tls_fw.sec_release(sec);
+    hero_tls_fw.nw_release(tls);
+    hero_tls_fw.nw_release(stack);
     return parameters;
 }
 
 /* A CFArray of the certificates, NULL said where one is not. */
 static CFArrayRef hero_tls_apple_certificates(const hero_tls_certs *certs, const char *what) {
-    CFMutableArrayRef array = CFArrayCreateMutable(NULL, (CFIndex)certs->count, &kCFTypeArrayCallBacks);
+    CFMutableArrayRef array = hero_tls_fw.CFArrayCreateMutable(NULL, (CFIndex)certs->count, hero_tls_fw.kCFTypeArrayCallBacks);
     char words[160];
 
     if (array == NULL) {
@@ -5211,20 +5608,20 @@ static CFArrayRef hero_tls_apple_certificates(const hero_tls_certs *certs, const
         return NULL;
     }
     for (size_t i = 0; i < certs->count; i += 1) {
-        CFDataRef data = CFDataCreate(NULL, certs->each[i].bytes, (CFIndex)certs->each[i].count);
-        SecCertificateRef cert = data == NULL ? NULL : SecCertificateCreateWithData(NULL, data);
+        CFDataRef data = hero_tls_fw.CFDataCreate(NULL, certs->each[i].bytes, (CFIndex)certs->each[i].count);
+        SecCertificateRef cert = data == NULL ? NULL : hero_tls_fw.SecCertificateCreateWithData(NULL, data);
 
         if (data != NULL) {
-            CFRelease(data);
+            hero_tls_fw.CFRelease(data);
         }
         if (cert == NULL) {
-            CFRelease(array);
+            hero_tls_fw.CFRelease(array);
             (void)snprintf(words, sizeof words, "%s: block %zu is no certificate the Security framework reads", what, i + 1);
             hero_tls_said(HERO_TLS_INVALID, 0, words);
             return NULL;
         }
-        CFArrayAppendValue(array, cert);
-        CFRelease(cert);
+        hero_tls_fw.CFArrayAppendValue(array, cert);
+        hero_tls_fw.CFRelease(cert);
     }
     return array;
 }
@@ -5240,7 +5637,7 @@ static hero_stream *hero_tls_apple_give_up(hero_tls_apple *a, int settled) {
         hero_tls_said_why(a->kind == HERO_TLS_OK ? HERO_TLS_OTHER : a->kind, a->os, a->words, a->why, a->net_why);
         (void)pthread_mutex_unlock(&a->lock);
     }
-    nw_connection_cancel(a->connection);
+    hero_tls_fw.nw_connection_cancel(a->connection);
     hero_tls_apple_drop(a);
     return NULL;
 }
@@ -5263,7 +5660,7 @@ static hero_stream *hero_tls_apple_settled(hero_tls_apple *a, int settled) {
     }
     stream = hero_stream_make(a, &hero_tls_apple_ops, HERO_STREAM_KIND_SOCKET);
     if (stream == NULL) {
-        nw_connection_cancel(a->connection);
+        hero_tls_fw.nw_connection_cancel(a->connection);
         hero_tls_apple_drop(a);
         hero_tls_said(HERO_TLS_LIMIT, 0, "the layer holds as many streams as it can");
         return NULL;
@@ -5312,10 +5709,12 @@ static int64_t hero_tls_until(int64_t ms) {
  * made because the one before it failed EINVAL (`hero_tls_connect_with`). */
 #define HERO_TLS_SELF_TRIES 3
 
-/* A client's session for `host` at `port`, checked by the caller, its
- * connection made and started, the steps of `script` (NULL for none) run by
+/* A client's session for `host`, dialled at `dial` and `port` (the same
+ * name but through a proxy's tunnel, feature 3228, where `dial` is the
+ * proxy's and `host` the name SNI sends and the trust checks), checked by
+ * the caller, its connection made and started, the steps of `script` (NULL for none) run by
  * a framer below TLS; NULL said where none could be made. */
-static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
+static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, int64_t port, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     nw_protocol_options_t below = NULL;
     hero_tls_apple *a;
     char port_text[8];
@@ -5327,7 +5726,7 @@ static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const
         return NULL;
     }
     a->checks = checks;
-    a->host = CFStringCreateWithCString(NULL, host, kCFStringEncodingUTF8);
+    a->host = hero_tls_fw.CFStringCreateWithCString(NULL, host, kCFStringEncodingUTF8);
     if (a->host == NULL) {
         hero_tls_apple_drop(a);
         hero_tls_said(HERO_TLS_INVALID, 0, "the host name is not UTF-8");
@@ -5353,14 +5752,14 @@ static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const
         }
     }
     (void)snprintf(port_text, sizeof port_text, "%d", (int)port);
-    endpoint = nw_endpoint_create_host(host, port_text);
+    endpoint = hero_tls_fw.nw_endpoint_create_host(dial, port_text);
     if (script != NULL) {
         hero_tls_script_keep(script);
         a->script = script;
         below = hero_tls_apple_framer(script, a);
         if (below == NULL) {
             if (endpoint != NULL) {
-                nw_release(endpoint);
+                hero_tls_fw.nw_release(endpoint);
             }
             hero_tls_apple_drop(a);
             hero_tls_said(HERO_TLS_LIMIT, 0, "Network.framework made no framer for the steps");
@@ -5369,29 +5768,29 @@ static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const
     }
     parameters = hero_tls_apple_parameters(a, protocols, NULL, true, hero_tls_is_address(host), below);
     if (below != NULL) {
-        nw_release(below);
+        hero_tls_fw.nw_release(below);
     }
     if (endpoint == NULL || parameters == NULL) {
         if (endpoint != NULL) {
-            nw_release(endpoint);
+            hero_tls_fw.nw_release(endpoint);
         }
         if (parameters != NULL) {
-            nw_release(parameters);
+            hero_tls_fw.nw_release(parameters);
         }
         hero_tls_apple_drop(a);
         hero_tls_said(HERO_TLS_INVALID, 0, "Network.framework took neither the host nor the parameters");
         return NULL;
     }
-    a->connection = nw_connection_create(endpoint, parameters);
-    nw_release(endpoint);
-    nw_release(parameters);
+    a->connection = hero_tls_fw.nw_connection_create(endpoint, parameters);
+    hero_tls_fw.nw_release(endpoint);
+    hero_tls_fw.nw_release(parameters);
     if (a->connection == NULL) {
         hero_tls_apple_drop(a);
         hero_tls_said(HERO_TLS_LIMIT, 0, "Network.framework made no connection");
         return NULL;
     }
     hero_tls_apple_watch(a);
-    nw_connection_start(a->connection);
+    hero_tls_fw.nw_connection_start(a->connection);
     return a;
 }
 
@@ -5409,18 +5808,18 @@ static hero_tls_apple *hero_tls_apple_dial(const char *host, int64_t port, const
  * TLS connect to a listener's port just closed was `failed`, "the system
  * failed (Invalid argument)", in 3 rounds of 80,000, eight programs at once
  * on a Mac, and one steered onto its own port in 495 of 500 (defect 2623). */
-static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
+static hero_stream *hero_tls_connect_with(const char *dial, const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     int64_t until;
 
-    if (!hero_tls_host_given(host) || !hero_tls_port_given(port, false) || !hero_tls_bytes_given(roots, roots_count, "the roots") || !hero_tls_protocols_given(protocols) || !hero_tls_checks_given(checks)) {
+    if (!hero_tls_host_given(dial) || !hero_tls_host_given(host) || !hero_tls_port_given(port, false) || !hero_tls_bytes_given(roots, roots_count, "the roots") || !hero_tls_protocols_given(protocols) || !hero_tls_checks_given(checks)) {
         return NULL;
     }
-    if (!hero_tls_time_given(ms)) {
+    if (!hero_tls_time_given(ms) || !hero_tls_ready_or_said()) {
         return NULL;
     }
     until = hero_tls_until(ms);
     for (int tries = 1;; tries += 1) {
-        hero_tls_apple *a = hero_tls_apple_dial(host, port, roots, roots_count, protocols, checks, script);
+        hero_tls_apple *a = hero_tls_apple_dial(dial, host, port, roots, roots_count, protocols, checks, script);
         int settled;
         bool invalid;
 
@@ -5434,13 +5833,13 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
         if (!invalid || tries == HERO_TLS_SELF_TRIES) {
             return hero_tls_apple_settled(a, settled);
         }
-        nw_connection_cancel(a->connection);
+        hero_tls_fw.nw_connection_cancel(a->connection);
         hero_tls_apple_drop(a);
     }
 }
 
 hero_stream *hero_tls_connect(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {
-    return hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, NULL);
+    return hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, NULL);
 }
 
 hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
@@ -5450,7 +5849,19 @@ hero_stream *hero_tls_connect_after(const char *host, int64_t port, int64_t ms, 
     if (!hero_tls_script_of(steps, steps_count, &script)) {
         return NULL;
     }
-    stream = hero_tls_connect_with(host, port, ms, roots, roots_count, protocols, checks, script);
+    stream = hero_tls_connect_with(host, host, port, ms, roots, roots_count, protocols, checks, script);
+    hero_tls_script_drop(script);
+    return stream;
+}
+
+hero_stream *hero_tls_connect_via(const char *via, int64_t via_port, const char *host, int64_t ms, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, const void *steps, uint64_t steps_count) {
+    hero_tls_script *script;
+    hero_stream *stream;
+
+    if (!hero_tls_script_of(steps, steps_count, &script)) {
+        return NULL;
+    }
+    stream = hero_tls_connect_with(via, host, via_port, ms, roots, roots_count, protocols, checks, script);
     hero_tls_script_drop(script);
     return stream;
 }
@@ -5494,8 +5905,8 @@ static void hero_tls_apple_request_drop(hero_tls_apple_request *r) {
 
 /* A connection's failure in a read or a write, as the stream's kind. */
 static void hero_tls_apple_request_failed(hero_tls_apple_request *r, nw_error_t error) {
-    nw_error_domain_t domain = nw_error_get_error_domain(error);
-    int code = nw_error_get_error_code(error);
+    nw_error_domain_t domain = hero_tls_fw.nw_error_get_error_domain(error);
+    int code = hero_tls_fw.nw_error_get_error_code(error);
 
     r->os = code;
     if (domain == nw_error_domain_posix && (code == ECONNRESET || code == EPIPE || code == ENOTCONN || code == ECONNABORTED)) {
@@ -5527,7 +5938,7 @@ static int hero_tls_apple_await(hero_tls_apple *a, hero_tls_apple_request *r) {
         (void)pthread_mutex_unlock(&a->lock);
         slept = hero_tls_apple_sleep(r->done, until);
         if (slept == HERO_TLS_WAIT_STOPPED) {
-            nw_connection_cancel(a->connection);
+            hero_tls_fw.nw_connection_cancel(a->connection);
             return slept;
         }
         if (slept == HERO_TLS_WAIT_TIMED_OUT) {
@@ -5634,7 +6045,7 @@ static int64_t hero_tls_apple_read(void *payload, void *buffer, uint64_t count) 
 /* Asks the connection for up to `r->most` bytes, which the block writes
  * into `r`, holding its own count of it. */
 static void hero_tls_apple_receive(hero_tls_apple *a, hero_tls_apple_request *r) {
-    nw_connection_receive(a->connection, 1, (uint32_t)r->most, ^(dispatch_data_t content, nw_content_context_t context, bool is_complete, nw_error_t error) {
+    hero_tls_fw.nw_connection_receive(a->connection, 1, (uint32_t)r->most, ^(dispatch_data_t content, nw_content_context_t context, bool is_complete, nw_error_t error) {
         (void)context;
         if (content != NULL) {
             (void)dispatch_data_apply(content, ^bool(dispatch_data_t region, size_t offset, const void *bytes, size_t size) {
@@ -5691,7 +6102,7 @@ static int64_t hero_tls_apple_write(void *payload, const void *data, uint64_t co
         hero_stream_set_error(HERO_STREAM_LIMIT, 0);
         return -1;
     }
-    nw_connection_send(a->connection, content, NW_CONNECTION_DEFAULT_MESSAGE_CONTEXT, false, ^(nw_error_t error) {
+    hero_tls_fw.nw_connection_send(a->connection, content, *hero_tls_fw._nw_content_context_default_message, false, ^(nw_error_t error) {
         if (error != NULL) {
             hero_tls_apple_request_failed(r, error);
         }
@@ -5732,7 +6143,7 @@ static int64_t hero_tls_apple_close(void *payload) {
     if (r != NULL) {
         int64_t until = hero_time_monotonic_ns() + INT64_C(1000000000);
 
-        nw_connection_send(a->connection, NULL, NW_CONNECTION_FINAL_MESSAGE_CONTEXT, true, ^(nw_error_t error) {
+        hero_tls_fw.nw_connection_send(a->connection, NULL, *hero_tls_fw._nw_content_context_final_send, true, ^(nw_error_t error) {
             (void)error;
             __atomic_store_n(&r->finished, true, __ATOMIC_RELEASE);
             dispatch_semaphore_signal(r->done);
@@ -5742,7 +6153,7 @@ static int64_t hero_tls_apple_close(void *payload) {
         }
         hero_tls_apple_request_drop(r);
     }
-    nw_connection_cancel(a->connection);
+    hero_tls_fw.nw_connection_cancel(a->connection);
     hero_tls_apple_drop(a);
     return 0;
 }
@@ -5854,12 +6265,15 @@ int64_t hero_tls_remote(hero_stream *s, void *address, uint64_t address_count, i
     return hero_tls_end(s, address, address_count, port, true);
 }
 
+/* 1 where the three frameworks opened and held every symbol the arm needs,
+ * which opens them where nothing had: the first call, like any other. */
 int64_t hero_tls_available(void) {
-    return 1;
+    return hero_tls_arm_ready() ? 1 : 0;
 }
 
-/* No library is loaded here: Network.framework is the system's own
- * (defect 3217). */
+/* No pair of OpenSSL's files is tried here: macOS's TLS is
+ * Network.framework, opened at the first call by its own path (defect
+ * 3217; task 3230). */
 int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, const char *ssl_second, const char *crypto_second, void *buffer, uint64_t count) {
     (void)ssl_first;
     (void)crypto_first;
@@ -5867,8 +6281,28 @@ int64_t hero_tls_load_words(const char *ssl_first, const char *crypto_first, con
     (void)crypto_second;
     (void)buffer;
     (void)count;
-    hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member loads no library on macOS, whose TLS is Network.framework, the system's own");
+    hero_tls_said(HERO_TLS_UNSUPPORTED, 0, "this member tries no pair of OpenSSL's files on macOS, whose TLS is Network.framework, the system's own, opened at the first call");
     return -1;
+}
+
+/* The store is the system's own on every macOS: the keychains the Security
+ * framework's trust evaluation reads, which the system keeps (feature
+ * 3228). Nothing is opened to say so. */
+#define HERO_TLS_STORE_SYSTEM_WORDS "the system's keychains, which the Security framework's trust evaluation reads and macOS keeps"
+
+int64_t hero_tls_store(void) {
+    hero_tls_fine();
+    return HERO_TLS_STORE_SYSTEM;
+}
+
+int64_t hero_tls_store_words(void *buffer, uint64_t count) {
+    size_t length = strlen(HERO_TLS_STORE_SYSTEM_WORDS);
+
+    hero_tls_fine();
+    if (buffer != NULL && length <= count) {
+        memcpy(buffer, HERO_TLS_STORE_SYSTEM_WORDS, length);
+    }
+    return (int64_t)length;
 }
 
 hero_stream *hero_tls_client(hero_stream *inner, const char *host, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks) {
@@ -5930,10 +6364,10 @@ static void hero_tls_spot_drop(hero_tls_spot *spot) {
         return;
     }
     if (spot->listener != NULL) {
-        nw_release(spot->listener);
+        hero_tls_fw.nw_release(spot->listener);
     }
     if (spot->identity != NULL) {
-        sec_release(spot->identity);
+        hero_tls_fw.sec_release(spot->identity);
     }
     hero_tls_script_drop(spot->script);
     dispatch_release(spot->queue);
@@ -5951,7 +6385,7 @@ static void hero_tls_spot_cancel(hero_tls_spot *spot) {
     spot->cancel_asked = true;
     (void)pthread_mutex_unlock(&spot->lock);
     if (first && spot->listener != NULL) {
-        nw_listener_cancel(spot->listener);
+        hero_tls_fw.nw_listener_cancel(spot->listener);
     }
 }
 
@@ -5993,9 +6427,9 @@ static void hero_tls_spot_free(hero_tls_spot *spot) {
 
         spot->head = (spot->head + 1) % HERO_TLS_WAITING_MOST;
         spot->count -= 1;
-        nw_connection_set_queue(c, spot->queue);
-        nw_connection_cancel(c);
-        nw_release(c);
+        hero_tls_fw.nw_connection_set_queue(c, spot->queue);
+        hero_tls_fw.nw_connection_cancel(c);
+        hero_tls_fw.nw_release(c);
     }
     (void)pthread_mutex_unlock(&spot->lock);
     hero_tls_spot_cancel(spot);
@@ -6015,45 +6449,45 @@ static sec_identity_t hero_tls_apple_identity(const hero_tls_certs *chain, const
     if (certificates == NULL) {
         return NULL;
     }
-    data = CFDataCreate(NULL, key->own.bytes, (CFIndex)key->own.count);
-    attributes = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    data = hero_tls_fw.CFDataCreate(NULL, key->own.bytes, (CFIndex)key->own.count);
+    attributes = hero_tls_fw.CFDictionaryCreateMutable(NULL, 0, hero_tls_fw.kCFTypeDictionaryKeyCallBacks, hero_tls_fw.kCFTypeDictionaryValueCallBacks);
     if (data == NULL || attributes == NULL) {
         if (data != NULL) {
-            CFRelease(data);
+            hero_tls_fw.CFRelease(data);
         }
         if (attributes != NULL) {
-            CFRelease(attributes);
+            hero_tls_fw.CFRelease(attributes);
         }
-        CFRelease(certificates);
+        hero_tls_fw.CFRelease(certificates);
         hero_tls_said(HERO_TLS_LIMIT, 0, "no memory left for TLS");
         return NULL;
     }
-    CFDictionarySetValue(attributes, kSecAttrKeyType, key->kind == HERO_TLS_KEY_RSA ? kSecAttrKeyTypeRSA : kSecAttrKeyTypeECSECPrimeRandom);
-    CFDictionarySetValue(attributes, kSecAttrKeyClass, kSecAttrKeyClassPrivate);
-    private_key = SecKeyCreateWithData(data, attributes, &error);
-    CFRelease(data);
-    CFRelease(attributes);
+    hero_tls_fw.CFDictionarySetValue(attributes, *hero_tls_fw.kSecAttrKeyType, key->kind == HERO_TLS_KEY_RSA ? *hero_tls_fw.kSecAttrKeyTypeRSA : *hero_tls_fw.kSecAttrKeyTypeECSECPrimeRandom);
+    hero_tls_fw.CFDictionarySetValue(attributes, *hero_tls_fw.kSecAttrKeyClass, *hero_tls_fw.kSecAttrKeyClassPrivate);
+    private_key = hero_tls_fw.SecKeyCreateWithData(data, attributes, &error);
+    hero_tls_fw.CFRelease(data);
+    hero_tls_fw.CFRelease(attributes);
     if (private_key == NULL) {
         char words[HERO_TLS_WORDS_MOST];
 
         hero_tls_cf_error_words(error, "the Security framework could not read the key", words, sizeof words);
-        hero_tls_said(HERO_TLS_INVALID, error == NULL ? 0 : (int64_t)CFErrorGetCode(error), words);
+        hero_tls_said(HERO_TLS_INVALID, error == NULL ? 0 : (int64_t)hero_tls_fw.CFErrorGetCode(error), words);
         if (error != NULL) {
-            CFRelease(error);
+            hero_tls_fw.CFRelease(error);
         }
-        CFRelease(certificates);
+        hero_tls_fw.CFRelease(certificates);
         return NULL;
     }
-    identity = SecIdentityCreate(NULL, (SecCertificateRef)CFArrayGetValueAtIndex(certificates, 0), private_key);
-    CFRelease(private_key);
+    identity = hero_tls_fw.SecIdentityCreate(NULL, (SecCertificateRef)hero_tls_fw.CFArrayGetValueAtIndex(certificates, 0), private_key);
+    hero_tls_fw.CFRelease(private_key);
     if (identity == NULL) {
-        CFRelease(certificates);
+        hero_tls_fw.CFRelease(certificates);
         hero_tls_said(HERO_TLS_INVALID, 0, "the key is not the certificate's");
         return NULL;
     }
-    answer = sec_identity_create_with_certificates(identity, certificates);
-    CFRelease(identity);
-    CFRelease(certificates);
+    answer = hero_tls_fw.sec_identity_create_with_certificates(identity, certificates);
+    hero_tls_fw.CFRelease(identity);
+    hero_tls_fw.CFRelease(certificates);
     if (answer == NULL) {
         hero_tls_said(HERO_TLS_INVALID, 0, "the Security framework made no identity of the chain and the key");
     }
@@ -6078,7 +6512,7 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
         hero_tls_said(HERO_TLS_INVALID, 0, "no address was given");
         return NULL;
     }
-    if (!hero_tls_port_given(port, true) || !hero_tls_bytes_given(chain, chain_count, "the chain") || !hero_tls_bytes_given(key, key_count, "the key") || !hero_tls_protocols_given(protocols)) {
+    if (!hero_tls_port_given(port, true) || !hero_tls_bytes_given(chain, chain_count, "the chain") || !hero_tls_bytes_given(key, key_count, "the key") || !hero_tls_protocols_given(protocols) || !hero_tls_ready_or_said()) {
         return NULL;
     }
     certs = hero_layer_alloc_zero(1, sizeof *certs);
@@ -6122,22 +6556,22 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
     memset(&helper, 0, sizeof helper);
     parameters = script != NULL && below == NULL ? NULL : hero_tls_apple_parameters(&helper, protocols, spot->identity, false, false, below);
     if (below != NULL) {
-        nw_release(below);
+        hero_tls_fw.nw_release(below);
     }
     (void)snprintf(port_text, sizeof port_text, "%d", (int)port);
     if (parameters != NULL && address[0] != '\0') {
-        nw_endpoint_t local = nw_endpoint_create_host(address, port_text);
+        nw_endpoint_t local = hero_tls_fw.nw_endpoint_create_host(address, port_text);
 
         if (local != NULL) {
-            nw_parameters_set_local_endpoint(parameters, local);
-            nw_release(local);
+            hero_tls_fw.nw_parameters_set_local_endpoint(parameters, local);
+            hero_tls_fw.nw_release(local);
         }
-        spot->listener = nw_listener_create(parameters);
+        spot->listener = hero_tls_fw.nw_listener_create(parameters);
     } else if (parameters != NULL) {
-        spot->listener = nw_listener_create_with_port(port_text, parameters);
+        spot->listener = hero_tls_fw.nw_listener_create_with_port(port_text, parameters);
     }
     if (parameters != NULL) {
-        nw_release(parameters);
+        hero_tls_fw.nw_release(parameters);
     }
     if (spot->listener == NULL || spot->queue == NULL || spot->changed == NULL) {
         spot->refs = 1;
@@ -6145,25 +6579,25 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
         hero_tls_said(HERO_TLS_INVALID, 0, "Network.framework made no listener on that address and port");
         return NULL;
     }
-    nw_listener_set_queue(spot->listener, spot->queue);
-    nw_listener_set_new_connection_handler(spot->listener, ^(nw_connection_t connection) {
+    hero_tls_fw.nw_listener_set_queue(spot->listener, spot->queue);
+    hero_tls_fw.nw_listener_set_new_connection_handler(spot->listener, ^(nw_connection_t connection) {
         bool kept = false;
 
         (void)pthread_mutex_lock(&spot->lock);
         if (!spot->closed && spot->count < HERO_TLS_WAITING_MOST) {
-            nw_retain(connection);
+            hero_tls_fw.nw_retain(connection);
             spot->waiting[(spot->head + spot->count) % HERO_TLS_WAITING_MOST] = connection;
             spot->count += 1;
             kept = true;
         }
         (void)pthread_mutex_unlock(&spot->lock);
         if (!kept) {
-            nw_connection_set_queue(connection, spot->queue);
-            nw_connection_cancel(connection);
+            hero_tls_fw.nw_connection_set_queue(connection, spot->queue);
+            hero_tls_fw.nw_connection_cancel(connection);
         }
         dispatch_semaphore_signal(spot->changed);
     });
-    nw_listener_set_state_changed_handler(spot->listener, ^(nw_listener_state_t state, nw_error_t error) {
+    hero_tls_fw.nw_listener_set_state_changed_handler(spot->listener, ^(nw_listener_state_t state, nw_error_t error) {
         bool cancelled = false;
 
         (void)pthread_mutex_lock(&spot->lock);
@@ -6187,12 +6621,12 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
         (void)pthread_mutex_unlock(&spot->lock);
         dispatch_semaphore_signal(spot->changed);
         if (cancelled) {
-            nw_listener_set_state_changed_handler(spot->listener, NULL);
-            nw_listener_set_new_connection_handler(spot->listener, NULL);
+            hero_tls_fw.nw_listener_set_state_changed_handler(spot->listener, NULL);
+            hero_tls_fw.nw_listener_set_new_connection_handler(spot->listener, NULL);
             hero_tls_spot_drop(spot);
         }
     });
-    nw_listener_start(spot->listener);
+    hero_tls_fw.nw_listener_start(spot->listener);
     for (;;) {
         (void)pthread_mutex_lock(&spot->lock);
         settled = spot->state;
@@ -6259,7 +6693,7 @@ int64_t hero_tls_port(hero_tls_listener *l) {
     if (spot == NULL) {
         return -1;
     }
-    port = (int64_t)nw_listener_get_port(spot->listener);
+    port = (int64_t)hero_tls_fw.nw_listener_get_port(spot->listener);
     hero_tls_leave(slot);
     hero_tls_fine();
     return port;
@@ -6337,9 +6771,9 @@ hero_stream *hero_tls_accept(hero_tls_listener *l, int64_t ms) {
     if (a == NULL) {
         /* Turned away on the listener's queue, while the slot still holds
          * the listener. */
-        nw_connection_set_queue(connection, spot->queue);
-        nw_connection_cancel(connection);
-        nw_release(connection);
+        hero_tls_fw.nw_connection_set_queue(connection, spot->queue);
+        hero_tls_fw.nw_connection_cancel(connection);
+        hero_tls_fw.nw_release(connection);
         hero_tls_leave(slot);
         return NULL;
     }
@@ -6350,7 +6784,7 @@ hero_stream *hero_tls_accept(hero_tls_listener *l, int64_t ms) {
     hero_tls_leave(slot);
     a->connection = connection;
     hero_tls_apple_watch(a);
-    nw_connection_start(a->connection);
+    hero_tls_fw.nw_connection_start(a->connection);
     return hero_tls_apple_stream(a, hero_tls_until(ms));
 }
 

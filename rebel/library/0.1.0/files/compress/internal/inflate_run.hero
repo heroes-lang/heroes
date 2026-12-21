@@ -243,8 +243,41 @@ test "whole: the streams made by hand, refused where Python refuses them"
     assert refusal(samples.of(samples.RAW_REPEAT_FIRST), wrap: wrapping.RAW) == bad + "9: a repeat of the length before the first length"
     assert refusal(samples.of(samples.RAW_NO_END), wrap: wrapping.RAW) == bad + "13: a block with no code for its end"
     assert refusal(samples.of(samples.RAW_HLIT287), wrap: wrapping.RAW) == bad + "2: a block that sends 287 literal and length codes, past the 286 there are"
+    assert refusal(samples.of(samples.GZIP_MEMBER_TOO_FAR), wrap: wrapping.GZIP) == bad + "32: a repeat at distance 1, before the start of its gzip member, which has made 0 bytes"
     assert whole(samples.of(samples.RAW_FIXED_OK), wrap: wrapping.RAW, limit: 10, whole_input: true).must().data == [0x61, 0x61, 0x61, 0x61]
     assert whole(samples.of(samples.RAW_DYN_OK), wrap: wrapping.RAW, limit: 10, whole_input: true).must().data == [0x61]
+
+# A gzip stream fed one byte at a time, every member read, its output taken
+# seven bytes at a time, as `compress.reader` reads one.
+function streamed(stream: [u8] lent, limit: i64) -> [u8]?
+    st @= inflater.start(wrap: wrapping.GZIP, limit: limit, multi: true)
+    out: [u8] @= []
+
+    for b in stream
+        inflater.feed(@st, more: [b])
+        _ = run(@st, want: 7)?
+
+        while inflater.pending(st) > 0
+            inflater.append(data: @out, more: inflater.take(@st, most: 7))
+
+    inflater.end_input(@st)
+    _ = run(@st, want: inflater.EVERYTHING)?
+    inflater.append(data: @out, more: inflater.take(@st, most: inflater.EVERYTHING))
+    return ok(out)
+
+# Each gzip member is a stream of its own (RFC 1952 section 2.2), so a
+# repeat in a later member reaches back as far as that member's first byte
+# and no further, whole or streamed.
+test "whole and run: a later gzip member's repeat reaches back to its own first byte and no further, as Python reads both"
+    five: [u8] = [0x61, 0x61, 0x61, 0x61, 0x61]
+    at_start = samples.of(samples.GZIP_MEMBER_AT_START)
+    assert whole(at_start, wrap: wrapping.GZIP, limit: 10, whole_input: true).must().data == five
+    assert streamed(at_start, limit: 10).must() == five
+    assert streamed(samples.of(samples.GZIP_MEMBERS), limit: 10000).must() == samples.text()
+
+    match streamed(samples.of(samples.GZIP_MEMBER_TOO_FAR), limit: 10)
+        .ok _  => assert false
+        .err e => assert e.msg == "not a valid compressed stream at byte 32: a repeat at distance 1, before the start of its gzip member, which has made 0 bytes"
 
 test "whole: a stream cut at every byte is refused, and never read past"
     for hex in [samples.ZLIB_6, samples.GZIP_NAMED]

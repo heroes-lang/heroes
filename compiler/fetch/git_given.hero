@@ -2,14 +2,14 @@
 # R9 and R10, panel 242's R6): its settings before its own words, and the
 # environment that keeps it from asking a person anything. Out of
 # `transport.hero` since 2026-12-03, when defect 2881's formatter took that
-# file past §11's 300 lines; `transport.git_ran` is its one caller, and
-# curl's words stay where `transport.got` writes them.
+# file past §11's 300 lines; `transport.git_ran` is its one caller, and an
+# index is read by `fetch/https_get.hero`, with no program, since feature 3227.
 #
 # The settings: `protocol.allow=never` with `https` and `file` allowed, so
 # git itself refuses every other protocol, a redirect's included;
 # `http.sslVerify=true`, whatever a user's configuration says;
-# `http.lowSpeedLimit=1` with `http.lowSpeedTime=60`, curl's stall bound in
-# git's words; `transfer.fsckObjects=true`, so an object git would refuse to
+# `http.lowSpeedLimit=1` with `http.lowSpeedTime=60`, the stall bound an
+# index's reads are held to (`fetch/tls_conn.hero`), in git's words; `transfer.fsckObjects=true`, so an object git would refuse to
 # hold, a tree naming `..` or `.git` among them, is refused as it arrives.
 # The environment: `GIT_TERMINAL_PROMPT=0` with `GCM_INTERACTIVE=never` given
 # to git at its start (panel 242's R6), so a source asking for a password

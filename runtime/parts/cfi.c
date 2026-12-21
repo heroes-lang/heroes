@@ -77,7 +77,9 @@
  * the loader does not name (the vDSO) or whose `dlopen` does not answer the
  * object found; a function no frame description covers, as a
  * routine of assembly written without `.cfi_*` directives may be, whose
- * report still names the function of C (defect 3324); an image with no
+ * report names no function where its frame records name none either (since
+ * 2026-12-21, defect 3324, `stack.c`'s `hero_stack_blame_in`; until then it
+ * named the function of C itself); an image with no
  * `.eh_frame_hdr`, or whose index is not in the encoding both GNU ld and lld
  * write (`DW_EH_PE_datarel | DW_EH_PE_sdata4`); a row whose canonical frame
  * address is a DWARF expression or a register other than those two; an

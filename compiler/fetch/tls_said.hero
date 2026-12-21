@@ -1,0 +1,201 @@
+# What a connection the package verbs dialled and did not get says (feature
+# 3227, and feature 3228 for a proxy's): the platform layer's kind of failure
+# in these words, which say what was checked and what to change, and the
+# layer's own words after them where they name more than the kind does: a
+# certificate refused, a handshake that failed, a machine with no TLS
+# library, a name with no address (defects 3217 and 3221 made those words
+# true on every platform). `ca-certificates` is named only where the layer
+# says the machine holds no store of authorities at all, `HERO_TLS_NO_STORE`,
+# never for a store that lacks the peer's (panel 270's R1, its fifth
+# condition).
+#
+# **Through a proxy** the head names the proxy and the variable that named
+# it, and a kind of the connection itself, nothing listening, no route, no
+# address, is the proxy's, since the connection is made to it
+# (`runtime/hero_tls.h`, `hero_tls_connect_via`); the host's certificate is
+# still the host's. A proxy that answers its `CONNECT` with anything but a
+# success is `HERO_TLS_PREAMBLE`, its status line in the layer's words, and
+# a `407` says how a proxy is given credentials. Split from
+# `fetch/tls_conn.hero` on 2026-12-21, when the proxy's words made that file
+# pass its ceiling.
+
+use cli/strings
+use fetch/proxy_value
+
+extern "hero_tls.h" layer
+    constant HERO_TLS_NOT_FOUND: i64
+    constant HERO_TLS_UNSUPPORTED: i64
+    constant HERO_TLS_TIMED_OUT: i64
+    constant HERO_TLS_REFUSED: i64
+    constant HERO_TLS_UNREACHABLE: i64
+    constant HERO_TLS_CLOSED_PEER: i64
+    constant HERO_TLS_CERT_EXPIRED: i64
+    constant HERO_TLS_CERT_HOST: i64
+    constant HERO_TLS_CERT_UNTRUSTED: i64
+    constant HERO_TLS_CERT_REVOKED: i64
+    constant HERO_TLS_CERT_INVALID: i64
+    constant HERO_TLS_HANDSHAKE: i64
+    constant HERO_TLS_NO_STORE: i64
+    constant HERO_TLS_PREAMBLE: i64
+
+# Why `host` at `port` gave no connection. The words are the system's
+# sentence, which may begin by naming the kind again; a kind is never told
+# by them alone, so a system that gives none still says what failed.
+#
+# - `host`: the host dialled.
+# - `port`: its port.
+# - `kind`: the layer's kind of failure.
+# - `words`: the layer's words for it.
+# - `rooted`: whether the peer was checked against roots given, rather than
+#   the system's own store.
+# - `connect_ms`: how long the connection had to be made.
+# - `via`: the proxy it was dialled through, `proxy_value.none()` for none.
+function said(host: str, port: i64, kind: i64, words: str, rooted: bool, connect_ms: i64, via: proxy_value.Proxy) -> str
+    head = headed(host: host, port: port, via: via)
+    system = "; the system says: " + words
+
+    if via.named.len() > 0
+        through = proxied(kind: kind, words: words, via: via)
+
+        if through.len() > 0
+            return head + through
+
+    if kind == HERO_TLS_REFUSED
+        return head + "nothing listens there"
+
+    if kind == HERO_TLS_TIMED_OUT
+        return head + "it was not made within " + (connect_ms / 1000).to_str() + " seconds"
+
+    if kind == HERO_TLS_UNREACHABLE
+        return head + "no route reaches it"
+
+    if kind == HERO_TLS_NOT_FOUND
+        return head + "the name `" + host + "` has no address" + system
+
+    if kind == HERO_TLS_CLOSED_PEER
+        return head + "it closed the connection before the TLS handshake ended" + system
+
+    if kind == HERO_TLS_NO_STORE
+        return head + "this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`" + system
+
+    if kind == HERO_TLS_CERT_EXPIRED
+        return head + "its certificate, or one of its chain, is past its last day or before its first" + system
+
+    if kind == HERO_TLS_CERT_HOST
+        return head + "its certificate names other hosts than `" + host + "`" + system
+
+    if kind == HERO_TLS_CERT_UNTRUSTED && rooted
+        return head + "its certificate is signed by no authority of the file `SSL_CERT_FILE` names, the only ones trusted while it names one" + system
+
+    if kind == HERO_TLS_CERT_UNTRUSTED && via.named.len() > 0
+        return head + "its certificate is signed by no authority this machine trusts; a proxy that reads TLS signs for the host with an authority of its own, and `SSL_CERT_FILE` names a file holding that one where it is to be trusted" + system
+
+    if kind == HERO_TLS_CERT_UNTRUSTED
+        return head + "its certificate is signed by no authority this machine trusts" + system
+
+    if kind == HERO_TLS_CERT_REVOKED
+        return head + "its certificate was revoked by the authority that signed it" + system
+
+    if kind == HERO_TLS_CERT_INVALID
+        return head + "its certificate was refused" + system
+
+    if kind == HERO_TLS_HANDSHAKE
+        return head + "the TLS handshake failed" + system
+
+    if kind == HERO_TLS_UNSUPPORTED
+        return head + "this machine has no TLS library `heroes` can use" + system
+    return head + words + " (kind " + kind.to_str() + ")"
+
+# The head of the words: the host and its port, and the proxy and the
+# variable that named it where it was dialled through one.
+function headed(host: str, port: i64, via: proxy_value.Proxy) -> str
+    at = "no TLS connection to `" + proxy_value.bracketed(host) + ":" + port.to_str() + "`"
+
+    if via.named.len() == 0
+        return at + ": "
+    return at + " through the proxy `" + proxy_value.shown(via) + "`, which `" + via.named + "` names: "
+
+# What a kind says where the connection was made to the proxy `via`, "" for
+# a kind that is the host's, its certificate's or its handshake's.
+function proxied(kind: i64, words: str, via: proxy_value.Proxy) -> str
+    system = "; the system says: " + words
+
+    if kind == HERO_TLS_REFUSED
+        return "nothing listens at the proxy"
+
+    if kind == HERO_TLS_UNREACHABLE
+        return "no route reaches the proxy"
+
+    if kind == HERO_TLS_NOT_FOUND
+        return "the proxy's name `" + via.host + "` has no address" + system
+
+    if kind == HERO_TLS_CLOSED_PEER
+        return "the proxy, or the host behind it, closed the connection before the TLS handshake ended" + system
+
+    if kind != HERO_TLS_PREAMBLE
+        return ""
+    refused = "the proxy opened no tunnel to it" + system
+
+    if !strings.holds(text: words, needle: "HTTP/1.1 407") && !strings.holds(text: words, needle: "HTTP/1.0 407")
+        return refused
+
+    if via.auth.len() > 0
+        return refused + "; it asks who you are, and refused the user and password `" + via.named + "` gives it"
+    return refused + "; it asks who you are: name the proxy with them, `http://<user>:<password>@" + proxy_value.shown(via) + "`, in `" + via.named + "`"
+
+## Tests
+
+test "said: each kind of failure in this file's words, the layer's words after them where they say more"
+    none = proxy_value.none()
+    assert said(host: "127.0.0.1", port: 1, kind: HERO_TLS_REFUSED, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `127.0.0.1:1`: nothing listens there"
+    assert said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: it was not made within 30 seconds"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_EXPIRED, words: "past its last day", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate, or one of its chain, is past its last day or before its first; the system says: past its last day"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate names other hosts than `h`; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate is signed by no authority this machine trusts; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: true, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate is signed by no authority of the file `SSL_CERT_FILE` names, the only ones trusted while it names one; the system says: w"
+    store = said(host: "h", port: 443, kind: HERO_TLS_NO_STORE, words: "w", rooted: false, connect_ms: 30000, via: none)
+    assert store == "no TLS connection to `h:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: w"
+    assert said(host: "h", port: 443, kind: 99, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: w (kind 99)"
+    assert said(host: "::1", port: 443, kind: HERO_TLS_REFUSED, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `[::1]:443`: nothing listens there"
+
+test "said: through a proxy, a connection's kind is the proxy's, a refused tunnel says its status, and a 407 how to give credentials, never what they are"
+    p = proxy_value.parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
+    head = "no TLS connection to `h:443` through the proxy `proxy.example:3128`, which `HTTPS_PROXY` names: "
+    assert said(host: "h", port: 443, kind: HERO_TLS_REFUSED, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "nothing listens at the proxy"
+    assert said(host: "h", port: 443, kind: HERO_TLS_UNREACHABLE, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "no route reaches the proxy"
+    assert said(host: "h", port: 443, kind: HERO_TLS_NOT_FOUND, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "the proxy's name `proxy.example` has no address; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "it was not made within 30 seconds"
+    bad = "step 2: expected an HTTP/1 answer whose status begins with \"2\", heard \"HTTP/1.1 502 Bad Gateway\\r\\n\""
+    assert said(host: "h", port: 443, kind: HERO_TLS_PREAMBLE, words: bad, rooted: false, connect_ms: 30000, via: p) == head + "the proxy opened no tunnel to it; the system says: " + bad
+    who = "step 2: expected an HTTP/1 answer whose status begins with \"2\", heard \"HTTP/1.1 407 Proxy Authentication Required\\r\\n\""
+    asked = said(host: "h", port: 443, kind: HERO_TLS_PREAMBLE, words: who, rooted: false, connect_ms: 30000, via: p)
+    assert asked == head + "the proxy opened no tunnel to it; the system says: " + who + "; it asks who you are: name the proxy with them, `http://<user>:<password>@proxy.example:3128`, in `HTTPS_PROXY`"
+    named = proxy_value.parsed(
+        named: "https_proxy",
+        value: "http://ana:secret@proxy.example:3128"
+    ).must()
+    refused = said(
+        host: "h",
+        port: 443,
+        kind: HERO_TLS_PREAMBLE,
+        words: who,
+        rooted: false,
+        connect_ms: 30000,
+        via: named
+    )
+    assert strings.ends_with(
+        text: refused,
+        suffix: "; it asks who you are, and refused the user and password `https_proxy` gives it"
+    )
+    assert !strings.holds(text: refused, needle: "secret") && !strings.holds(text: refused, needle: "ana")
+    inspected = said(
+        host: "h",
+        port: 443,
+        kind: HERO_TLS_CERT_UNTRUSTED,
+        words: "w",
+        rooted: false,
+        connect_ms: 30000,
+        via: p
+    )
+    assert inspected == head + "its certificate is signed by no authority this machine trusts; a proxy that reads TLS signs for the host with an authority of its own, and `SSL_CERT_FILE` names a file holding that one where it is to be trusted; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "its certificate names other hosts than `h`; the system says: w"

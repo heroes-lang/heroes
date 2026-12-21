@@ -1,0 +1,26 @@
+# DEFECT 3319 (2026-12-15, the CI's watch of a99310e6b; read again on
+# 2026-12-19 at 4ff91abde, run 50470416629): defect 3252's case built -O0 on
+# the CI's Windows runner ended 0xC0000005 with nothing on stderr, where the
+# box said `panic: stack exhausted` 200 runs of 200. The vectored handler
+# told the stop on the stack that ran out, and its way to the written line,
+# through the writer thread, took 2,015 bytes of what Windows leaves below
+# the last guard page of a fibre C made, where the box left it 7,871 to
+# 7,999 after the system's record; and a handler made to need more than its
+# room ended 0xC0000005 with nothing said on the box too, the runner's death,
+# the system unable to push the second fault's record. The handler now
+# sends the thread on to a stack the runtime mapped at start and tells the
+# stop there (`runtime/parts/stack.c`, `hero_stack_rescue_to`), so it needs
+# only its first frame of the stack that ran out. The header leaves it a
+# kibibyte of it on any machine (its comment says how); POSIX runs defect
+# 3252's shape, the handler there on the alternate stack.
+
+extern "fixedbugs-3319-the-room-left.h"
+    function fr_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function fr_down(n: i64) -> i64
+
+function down(n: i64) -> i64
+    return fr_down(n)
+
+function main()
+    print("before")
+    print("depth reached: ", fr_run(cb: down, n: 1000000))

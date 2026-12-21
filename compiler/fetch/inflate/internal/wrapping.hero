@@ -1,0 +1,68 @@
+# What wraps DEFLATE data, written: zlib's header and preset dictionary id
+# (RFC 1950) and gzip's header (RFC 1952), the codes of the three wrappings,
+# gzip's flags, and the record of what a gzip header says. Their checksums
+# are written by `deflater`; `wrap_read` reads all of it back.
+#
+# Copied from Rebel 0.1.0 (`rebel/library/0.1.0/files/compress/internal/wrapping.hero`)
+# for feature 3227, `heroes add` and `heroes fetch` inflating an index's gzip
+# body: what `wrap_read` reads came, the codes, the flags and the record, and
+# the writers of the headers (`zlib_header`, `gzip_header`) stayed behind with
+# the compressor.
+
+# DEFLATE with nothing around it.
+constant RAW: i64
+    0
+
+# zlib's wrapping.
+constant ZLIB: i64
+    1
+
+# gzip's wrapping.
+constant GZIP: i64
+    2
+
+# The longest name or comment a gzip header read here may hold, in bytes:
+# the bound of the extra field's own length. RFC 1952 sets none; Go refuses
+# 512 bytes or more, Python none.
+constant FIELD_MOST: i64
+    65535
+
+# gzip's flag: the data is probably text.
+constant FLAG_TEXT: i64
+    1
+
+# gzip's flag: a CRC of the header follows it.
+constant FLAG_HEADER_CRC: i64
+    2
+
+# gzip's flag: an extra field follows the fixed part.
+constant FLAG_EXTRA: i64
+    4
+
+# gzip's flag: a name follows.
+constant FLAG_NAME: i64
+    8
+
+# gzip's flag: a comment follows.
+constant FLAG_COMMENT: i64
+    16
+
+# What a gzip header says, as the face's `Header` says it.
+record Gzip
+    # The file's name, "" for none.
+    name: str
+    # The comment, "" for none.
+    comment: str
+    # Seconds since 1970-01-01 UTC, 0 for none.
+    modified: u32
+    # The extra field, empty for none.
+    extra: [u8]
+    # The system it was made on.
+    os: u8
+    # Whether the data is probably text.
+    is_text: bool
+
+# A gzip header that says nothing: no name, no comment, no time, the system
+# unknown (255).
+function empty_gzip() -> Gzip
+    return Gzip(name: "", comment: "", modified: 0, extra: [], os: 255, is_text: false)

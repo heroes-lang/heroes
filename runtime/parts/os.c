@@ -595,12 +595,13 @@ static void hero_lease_crash(int signum, siginfo_t *si, void *ctx) {
         int64_t held = hero_live_held;
         uintptr_t pc, fp, sp, lr;
         hero_stack_regs(ctx, &pc, &fp, &sp, &lr);
+        /* Only a HEROES frame is named, and the walk answers NULL where it
+         * finds none (defect 3324, 2026-12-21). Until then it handed back the
+         * symbol the signal arrived in, which this report dropped by a check
+         * of its own, since it would here present `kill` as if the program
+         * had a function by that name, measured on Linux x86-64 at panel
+         * 175's landing. */
         const char *who = hero_stack_blame(pc, fp, sp, lr);
-        /* Only a HEROES frame is named. When the walk finds none it hands back
-         * the symbol the signal arrived in, which serves stack.c's own report
-         * and would here present `kill` as if the program had a function by that
-         * name — measured on Linux x86-64 at panel 175's landing. */
-        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
         if (held > 0) {
             hero_stack_say("panic: the process died with ");
             hero_lease_say_count((long long)held);

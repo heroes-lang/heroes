@@ -9,38 +9,62 @@
 # Moved out of `fetch/index_source.hero` with R6, along the seam between
 # asking an index for a version and writing its files, so that module keeps
 # room under the ceiling `.claude/rules/module-shape.md` sets.
+#
+# **The files are asked several at a time** (feature 3227; panel 270's R1):
+# a network index's over `fetch/fetch_pool.hero`'s threads, each keeping its
+# connection; a local index's on this thread, a copy being no wait on a
+# host. A part is walked in waves: every module the walk has taken and not
+# yet read is fetched together, in the order of their names, and only then
+# read for the modules they use, so the files asked, and the failure told,
+# are the same on every run.
 
-use cli/process
 use fetch/address
 use fetch/closure
+use fetch/fetch_pool
 use fetch/listing_read
+use fetch/reach
 use fetch/staging
-use fetch/transport
+use fetch/tls_conn
 use module/fingerprint
 use module/reading
-
-extern "hero_compiler.h"
-    function hero_file_sha256(path: cstr lent, @status: i64) -> str
-
-extern "hero_os.h"
-    constant HERO_OS_OK: i64
 
 # The most bytes one file of a package may hold: Go's bound on a module's
 # whole zip, 500 MiB, rounded up to a power of two.
 constant FILE_CAP: i64
     536870912
 
+# What every file of one version is fetched with.
+record Version
+    index: address.Address
+    base: str
+    s: staging.Staging
+
+    # The version as a mismatch names it, `json 1.4.2`, and as the walk's
+    # refusal does, "`json` 1.4.2".
+    what: str
+    quoted: str
+
 # The files `files` of `name` at `version`, from the listing `listing` at the
 # index's `base`, written into `s`'s tree: all of them where `packages` is
-# empty, else the part it places with the listing kept.
-function written(tools: transport.Tools, index: address.Address, base: str, s: staging.Staging, listing: str, files: [listing_read.Line], packages: [str], name: str, version: str) -> ()?
-    what = name + " " + version
+# empty, else the part it places with the listing kept; the index's host
+# reached as `route` says.
+function written(index: address.Address, base: str, s: staging.Staging, listing: str, files: [listing_read.Line], packages: [str], name: str, version: str, route: reach.Reach) -> ()?
+    workers: i64 @= 0
 
+    if index.local.len() == 0
+        workers @ fetch_pool.WORKERS
+    p: fetch_pool.Pool @= fetch_pool.opened(route, bounds: tls_conn.curls(), workers: workers)
+    v = Version(index: index, base: base, s: s, what: name + " " + version, quoted: "`" + name + "` " + version)
+    done = placed(p, v: v, listing: listing, files: files, packages: packages)
+    _ = fetch_pool.closed(@p)
+    return done
+
+# The files of `v` placed through the pool `p`: `files` whole in one wave
+# where `packages` is empty, else the walk from the paths it lists, wave by
+# wave, and the listing written beside them.
+function placed(p: fetch_pool.Pool lent, v: Version, listing: str, files: [listing_read.Line], packages: [str]) -> ()?
     if packages.len() == 0
-        for one in files
-            landed(tools, index: index, base: base, s: s, one: one, what: what)?
-
-        return ok()
+        return fetch_pool.ran(p, jobs: jobs_of(v, files: files))
     lines: {str: listing_read.Line} @= {}
     held: {str: bool} @= {}
 
@@ -48,65 +72,53 @@ function written(tools: transport.Tools, index: address.Address, base: str, s: s
         lines[one.path] @ one
         held[one.path] @ true
 
-    w: closure.Walk @= closure.begun(held, listed: packages, what: "`" + name + "` " + version)?
-    file: str @= closure.next(@w)
+    w: closure.Walk @= closure.begun(held, listed: packages, what: v.quoted)?
+    wave: [str] @= taken(@w)
 
-    while file.len() > 0
-        landed(tools, index: index, base: base, s: s, one: lines[file].must(), what: what)?
-        closure.read(@w, file: file, text: reading.text_of(s.tree + "/" + file).default(""))
-        file @ closure.next(@w)
+    while wave.len() > 0
+        asked: [listing_read.Line] @= []
 
-    return made(write_file(path: s.tree + "/" + fingerprint.LISTING, text: listing))
+        for file in wave
+            asked @ asked.push(lines[file].must())
 
-# One file of the version fetched into `s`'s tree and held to its line of the
-# listing as it lands.
-function landed(tools: transport.Tools, index: address.Address, base: str, s: staging.Staging, one: listing_read.Line, what: str) -> ()?
-    path = s.tree + "/" + one.path
-    made(process.mkdir_all(folder_of(path)))?
-    transport.got(tools, at: address.under(index, inside: base + "/files/" + one.path), into: path, cap: FILE_CAP, scratch: s.folder)?
-    status: i64 @= 0
-    sum = hero_file_sha256(path: path.cstr(), status: @status)
+        fetch_pool.ran(p, jobs: jobs_of(v, files: asked))?
 
-    if status != HERO_OS_OK || sum != one.sum
-        return fail(
-            code: "sum_mismatch",
-            msg: "`" + one.path + "` of " + what + " does not match its line of the listing, " + one.sum + ", and nothing was placed"
-        )
-    return ok()
+        for file in wave
+            closure.read(@w, file: file, text: reading.text_of(v.s.tree + "/" + file).default(""))
 
-# The folder `path` stands in, Go's `path.Dir` for a path with no trailing
-# `/`: the part before its last `/`, `/` where that slash is its first byte,
-# and `.` where it holds none. Every byte is asked, the first included: until
-# defect 2406 the loop stopped at index 0, so `a` answered a slash there as
-# `/a` does, and `""` sliced to -1 and aborted.
-function folder_of(path: str) -> str
-    at: i64 @= path.len() - 1
+        wave @ taken(@w)
 
-    while at >= 0 && path[at] != '/'
-        at @ at - 1
-
-    if at < 0
-        return "."
-
-    if at == 0
-        return "/"
-    return path.slice(from: 0, to: at)
-
-# A folder that could not be made under the staging folder, told as the
-# machine's.
-function made(done: ()?) -> ()?
-    match done
+    match write_file(path: v.s.tree + "/" + fingerprint.LISTING, text: listing)
         .ok _  => return ok()
         .err e => return fail(code: "cannot_place", msg: e.msg)
 
-## Tests
+# Every file the walk `w` has taken and not yet read, in the order of their
+# names: the next wave.
+function taken(@w: closure.Walk) -> [str]
+    out: [str] @= []
+    file: str @= closure.next(@w)
 
-test "a path's folder is asked of every byte, the first included (defect 2406)"
-    assert folder_of("") == "."
-    assert folder_of("a") == "."
-    assert folder_of("/") == "/"
-    assert folder_of("/a") == "/"
-    assert folder_of(".bashrc") == "."
-    assert folder_of("..") == "."
-    assert folder_of("file.tar.gz") == "."
-    assert folder_of("staging/tree/file.tar.gz") == "staging/tree"
+    while file.len() > 0
+        out @ out.push(file)
+        file @ closure.next(@w)
+
+    return out.sort()
+
+# A job for each of `files`, in their order: fetched into `v`'s tree and held
+# to its line of the listing.
+function jobs_of(v: Version, files: [listing_read.Line]) -> [fetch_pool.Job]
+    out: [fetch_pool.Job] @= []
+
+    for one in files
+        out @ out.push(
+            fetch_pool.Job(
+                index: out.len(),
+                at: address.under(v.index, inside: v.base + "/files/" + one.path),
+                into: v.s.tree + "/" + one.path,
+                cap: FILE_CAP,
+                sum: one.sum,
+                mismatch: "`" + one.path + "` of " + v.what + " does not match its line of the listing, " + one.sum + ", and nothing was placed"
+            )
+        )
+
+    return out

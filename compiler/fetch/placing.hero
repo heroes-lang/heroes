@@ -16,6 +16,16 @@
 # line places (`fetch/closure.hero`). A tree at its sum that holds another
 # part, placed for another line or whole before the line was written, is
 # placed anew, every file of it being the version's (`fetch/staging.hero`).
+#
+# **A tree this run placed is not summed again** (defect 3320): `heroes add`
+# places the package it adds and then walks the build list, which asks every
+# entry's tree, that one among them. The run's ledger names each tree it
+# moved into place with the sum it was held to as it was staged, a moment
+# before, so where the ledger names this tree at the entry's `sum` only its
+# part is asked (`closure.holds_exactly`); a tree another run placed, or one
+# this run found standing, is summed from the disk as before. Until then
+# every file of an added package was hashed three times, the third over the
+# tree the second had just checked.
 
 use cli/given_path
 use cli/process
@@ -46,7 +56,7 @@ function placed_tree(@ledger: staging.Ledger, tools: transport.Tools, e: catalog
         return ok(Placed(folder: given_path.read_from(folder: program, path: e.path), fetched: false))
     at = program + "heroes.packages/" + placed.key(e, index: index)
 
-    if process.is_directory(at) && fingerprint.of(at).default("") == e.sum && closure.holds_exactly(at, listed: listed)
+    if process.is_directory(at) && summed(ledger, at: at, sum: e.sum) && closure.holds_exactly(at, listed: listed)
         return ok(Placed(folder: at, fetched: false))
 
     if e.git.len() > 0
@@ -58,10 +68,24 @@ function placed_tree(@ledger: staging.Ledger, tools: transport.Tools, e: catalog
         )
     return ok(
         Placed(
-            folder: index_source.fetched(@ledger, tools, e: e, program: program, root: root, index: index, listed: listed)?,
+            folder: index_source.fetched(@ledger, e: e, program: program, root: root, index: index, listed: listed)?,
             fetched: true
         )
     )
+
+# Whether the tree at `at` sums to `sum`: the run `ledger` moved it there
+# itself at that sum, having summed it as it was staged, or it sums so now,
+# read from the disk.
+#
+# - `ledger`: the run.
+# - `at`: the tree's folder.
+# - `sum`: the entry's sum.
+function summed(ledger: staging.Ledger lent, at: str, sum: str) -> bool
+    for one in ledger.landed
+        if one.at == at && one.sum == sum
+            return true
+
+    return fingerprint.of(at).default("") == sum
 
 # The catalogue a placed tree holds, `catalogue.read`'s empty one where it
 # holds none; refused where it does not read, its place named in the
@@ -87,3 +111,28 @@ function at_said(e: catalogue.Entry) -> str
     if e.tag.len() > 0
         return e.tag
     return e.path
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-placing"
+
+test "a tree the run placed at its entry's sum is not summed again, and one it did not place is (defect 3320)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    program = SCRATCH + "/app/"
+    assert !process.mkdir_all(program).is_err()
+    ledger: staging.Ledger @= staging.begun(program).must()
+    at = program + "heroes.packages/json@1.0.0-0123456789abcdef"
+    assert !process.mkdir_all(at).is_err()
+    write_file(path: at + "/json.hero", text: "function x() -> i64\n    return 1\n").must()
+    sum = fingerprint.of(at).must()
+    other = "sha256-" + "0".repeat(64.to_u64().must())
+    assert summed(ledger, at: at, sum: sum) && !summed(ledger, at: at, sum: other)
+
+    # The ledger's word is taken for the run's own tree: the disk would say
+    # `other` is not its sum, so a true answer read nothing.
+    ledger.landed @ ledger.landed.push(staging.Landed(at: at, sum: other, aside: ""))
+    assert summed(ledger, at: at, sum: other)
+    assert !summed(ledger, at: at + "x", sum: other)
+    staging.ended(@ledger)
+    assert !process.remove_tree(SCRATCH).is_err()

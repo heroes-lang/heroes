@@ -1,0 +1,375 @@
+# The head of an HTTP/1.1 answer read off a connection (RFC 9112 sections 2
+# to 6; feature 3227, panel 270's R1): its status line, past any interim
+# `1xx` head, and the fields the package verbs act on: how the body is framed
+# (`Content-Length`, `Transfer-Encoding: chunked`, or the connection's
+# close), how it is coded (`Content-Encoding: gzip`, asked for, R3 as the
+# author's 4c amended it), whether the connection carries another answer,
+# and where a redirect points. Every other field is read past.
+#
+# **An answer that cannot be framed one way is refused, never guessed at**
+# (RFC 9112 section 6.3): a length beside `chunked`, two lengths that differ,
+# a length or a coding this does not read, a field folded over two lines, a
+# line or a head past its bound. A body read two ways is the request
+# smuggling class, and a client that guesses can write a file the host never
+# sent; the sum would catch the file, and the message would blame the wrong
+# party.
+
+use cli/strings
+use fetch/tls_conn
+
+# What the head of an answer says.
+record Head
+    status: i64
+    # The status line, for messages.
+    line: str
+    # The body's length, -1 where the head gives none.
+    length: i64
+    chunked: bool
+    # Whether the body is coded `gzip`, which the client asked for.
+    gzip: bool
+    # Whether the connection carries nothing after this answer.
+    closing: bool
+    location: str
+
+# The most bytes of one line of a head, its end included.
+constant LINE_MOST: i64
+    8192
+
+# The most bytes of a whole head, every line counted.
+constant HEAD_MOST: i64
+    65536
+
+# The most interim heads (`100 Continue`, `103 Early Hints`) read past before
+# the answer's own.
+constant INTERIM_MOST: i64
+    8
+
+# The next line of `c`, its `\r\n` or `\n` taken off: `closed` where the peer
+# closed before the line's first byte, `unreachable` where it closed inside
+# it, and a line past `most` bytes or holding a control byte refused.
+#
+# - `c`: the connection.
+# - `most`: the most bytes the line may hold.
+# - `who`: what a message names, the address asked.
+function line(@c: tls_conn.Conn, most: i64, who: str) -> str?
+    seen: i64 @= c.at
+
+    while true
+        while seen < c.pending.len() && c.pending[seen] != '\n'
+            seen @ seen + 1
+
+        if seen < c.pending.len()
+            end: i64 @= seen
+
+            if end > c.at && c.pending[end - 1] == '\r'
+                end @ end - 1
+            bytes = c.pending.slice(from: c.at, to: end)
+            c.at @ seen + 1
+            return text_of(bytes, who: who)
+
+        if seen - c.at > most
+            return fail(code: "unreachable", msg: "`" + who + "` answered a line past " + most.to_str() + " bytes")
+        before = c.at
+        n = tls_conn.filled(@c)?
+
+        if n == 0
+            if seen == before
+                return fail(
+                    code: "closed",
+                    msg: "`" + c.host + "` closed the connection before it answered `" + who + "`"
+                )
+            return fail(
+                code: "unreachable",
+                msg: "`" + c.host + "` closed the connection inside a line of its answer to `" + who + "`"
+            )
+        seen @ seen - before
+
+# A line's bytes as text: UTF-8 with no control byte but a tab.
+#
+# - `bytes`: the line, its end taken off.
+# - `who`: what a message names.
+function text_of(bytes: [u8], who: str) -> str?
+    for b in bytes
+        if b < 32 && b != '\t' || b == 127
+            return fail(
+                code: "unreachable",
+                msg: "`" + who + "` answered a line holding the control byte " + b.to_str()
+            )
+
+    match bytes.validated_bytes()
+        .ok t  => return ok(t)
+        .err _ => return fail(code: "unreachable", msg: "`" + who + "` answered a line that is not UTF-8")
+
+# The head of the next answer on `c`, interim `1xx` heads read past.
+#
+# - `c`: the connection.
+# - `who`: what a message names, the address asked.
+function head(@c: tls_conn.Conn, who: str) -> Head?
+    for _ in range(from: 0, to: INTERIM_MOST + 1)
+        status_line = line(@c, most: LINE_MOST, who: who)?
+        h = status_of(status_line: status_line, who: who)?
+        read = fields(@c, h: h, who: who)?
+
+        if h.status >= 200
+            return ok(read)
+
+        if h.status == 101
+            return fail(
+                code: "unreachable",
+                msg: "`" + who + "` answered `" + status_line + "`, and a fetch asked to switch to no protocol"
+            )
+
+    return fail(
+        code: "unreachable",
+        msg: "`" + who + "` answered more than " + INTERIM_MOST.to_str() + " interim heads before its answer"
+    )
+
+# The head a status line opens, its fields not yet read: an HTTP/1.0 answer
+# closes its connection, since a fetch asks for HTTP/1.1 and keeps a
+# connection only where the host says it will.
+#
+# - `status_line`: the line.
+# - `who`: what a message names.
+function status_of(status_line: str, who: str) -> Head?
+    eleven = strings.starts_with(text: status_line, prefix: "HTTP/1.1 ")
+    ten = strings.starts_with(text: status_line, prefix: "HTTP/1.0 ")
+    shaped = (eleven || ten) && status_line.len() >= 12 && (status_line.len() == 12 || status_line[12] == ' ')
+
+    if !shaped
+        return fail(code: "unreachable", msg: "`" + who + "` answered no HTTP/1.1 status line: `" + status_line + "`")
+    status = digits(status_line.slice(from: 9, to: 12))
+
+    if status < 100 || status > 599
+        return fail(code: "unreachable", msg: "`" + who + "` answered no status: `" + status_line + "`")
+    return ok(
+        Head(status: status, line: status_line, length: -1, chunked: false, gzip: false, closing: ten, location: "")
+    )
+
+# `h`'s fields read to the head's empty line; for an interim head, read past.
+#
+# - `c`: the connection.
+# - `h`: the head its status line opened.
+# - `who`: what a message names.
+function fields(@c: tls_conn.Conn, h: Head, who: str) -> Head?
+    out: Head @= h
+    total: i64 @= h.line.len()
+
+    while true
+        field = line(@c, most: LINE_MOST, who: who)?
+        total @ total + field.len() + 2
+
+        if total > HEAD_MOST
+            return fail(code: "unreachable", msg: "`" + who + "` answered a head past " + HEAD_MOST.to_str() + " bytes")
+
+        if field.len() == 0
+            return framed(out, who: who)
+
+        if h.status < 200
+            continue
+        out @ taken(out, field: field, who: who)?
+
+# `h` with the field `field` taken into it.
+#
+# - `h`: the head so far.
+# - `field`: one line of the head, `name: value`.
+# - `who`: what a message names.
+function taken(h: Head, field: str, who: str) -> Head?
+    if field[0] == ' ' || field[0] == '\t'
+        return fail(
+            code: "unreachable",
+            msg: "`" + who + "` answered a field folded over two lines, which RFC 9112 refuses"
+        )
+    colon = byte_at(text: field, byte: ':')
+
+    if colon <= 0
+        return fail(
+            code: "unreachable",
+            msg: "`" + who + "` answered a field with no name before a `:`: `" + field + "`"
+        )
+    name = lower(field.slice(from: 0, to: colon))
+    value = trimmed(field.slice(from: colon + 1, to: field.len()))
+    out: Head @= h
+
+    if name == "content-length"
+        n = digits(value)
+
+        if n < 0 || h.length >= 0 && h.length != n
+            return fail(
+                code: "unreachable",
+                msg: "`" + who + "` answered a `Content-Length` this cannot read as one length: `" + value + "`"
+            )
+        out.length @ n
+    else if name == "transfer-encoding"
+        if lower(value) != "chunked" || h.chunked
+            return fail(
+                code: "unreachable",
+                msg: "`" + who + "` answered a body framed `" + value + "`, and only `chunked`, once, is read here"
+            )
+        out.chunked @ true
+    else if name == "content-encoding"
+        coding = lower(value)
+
+        if coding == "gzip" || coding == "x-gzip"
+            if h.gzip
+                return fail(code: "unreachable", msg: "`" + who + "` answered a body coded `gzip` twice")
+            out.gzip @ true
+        else if coding != "identity"
+            return fail(
+                code: "unreachable",
+                msg: "`" + who + "` answered a body coded `" + value + "`, and only `gzip`, which it was asked for, is read here"
+            )
+    else if name == "connection"
+        if holds_token(text: lower(value), token: "close")
+            out.closing @ true
+    else if name == "location"
+        out.location @ value
+    return ok(out)
+
+# `h` once its fields are read, judged as one framing: a length beside
+# `chunked` refused, and a body with neither ending at the connection's
+# close.
+#
+# - `h`: the head.
+# - `who`: what a message names.
+function framed(h: Head, who: str) -> Head?
+    if h.chunked && h.length >= 0
+        return fail(
+            code: "unreachable",
+            msg: "`" + who + "` answered both a `Content-Length` and `chunked`, which RFC 9112 refuses to read"
+        )
+    out: Head @= h
+
+    if !h.chunked && h.length < 0 && bodied(h)
+        out.closing @ true
+    return ok(out)
+
+# Whether an answer of `h`'s status carries a body (RFC 9110 section 6.4.1).
+#
+# - `h`: the head.
+function bodied(h: Head) -> bool
+    return h.status >= 200 && h.status != 204 && h.status != 304
+
+# Whether the comma-separated list `text` holds `token`.
+#
+# - `text`: the list, lowercase.
+# - `token`: the token asked.
+function holds_token(text: str, token: str) -> bool
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len() + 1)
+        if at == text.len() || text[at] == ','
+            if trimmed(text.slice(from: from, to: at)) == token
+                return true
+            from @ at + 1
+
+    return false
+
+# Where the first `byte` of `text` stands, or -1.
+#
+# - `text`: the text.
+# - `byte`: the byte asked.
+function byte_at(text: str, byte: u8) -> i64
+    for at in range(from: 0, to: text.len())
+        if text[at] == byte
+            return at
+
+    return -1
+
+# A run of decimal digits as a number, -1 where it is none or past eighteen
+# digits.
+#
+# - `text`: the digits.
+function digits(text: str) -> i64
+    if text.len() == 0 || text.len() > 18
+        return -1
+    value: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] < '0' || text[at] > '9'
+            return -1
+        value @ value * 10 + (text[at] - '0').to_i64().must()
+
+    return value
+
+# `text` with its ASCII capitals made small.
+#
+# - `text`: the text.
+function lower(text: str) -> str
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+
+        if b >= 'A' && b <= 'Z'
+            out @ out.push(b + 32)
+        else
+            out @ out.push(b)
+
+    return out.validated_bytes().must()
+
+# `text` with its spaces and tabs taken off both ends.
+#
+# - `text`: the text.
+function trimmed(text: str) -> str
+    from: i64 @= 0
+    to: i64 @= text.len()
+
+    while from < to && (text[from] == ' ' || text[from] == '\t')
+        from @ from + 1
+
+    while to > from && (text[to - 1] == ' ' || text[to - 1] == '\t')
+        to @ to - 1
+
+    return text.slice(from: from, to: to)
+
+## Tests
+
+test "status_of: an HTTP/1.1 and an HTTP/1.0 status line, and lines that are neither"
+    a = status_of(status_line: "HTTP/1.1 200 OK", who: "u").must()
+    assert a.status == 200 && !a.closing
+    assert status_of(status_line: "HTTP/1.0 404 Not Found", who: "u").must().closing
+    assert status_of(status_line: "HTTP/1.1 204", who: "u").must().status == 204
+    assert status_of(status_line: "HTTP/2 200 OK", who: "u").is_err()
+    assert status_of(status_line: "HTTP/1.1 2000 OK", who: "u").is_err()
+    assert status_of(status_line: "HTTP/1.1 abc OK", who: "u").is_err()
+    assert status_of(status_line: "HTTP/1.1 099 Low", who: "u").is_err()
+
+test "taken: the framing, the coding, the connection and the place, each read once and refused read two ways"
+    h = status_of(status_line: "HTTP/1.1 200 OK", who: "u").must()
+    assert taken(h, field: "Content-Length: 12", who: "u").must().length == 12
+    twice = taken(h, field: "content-length:12", who: "u").must()
+    assert taken(twice, field: "Content-Length: 12", who: "u").must().length == 12
+    assert taken(twice, field: "Content-Length: 13", who: "u").is_err()
+    assert taken(h, field: "Content-Length: -1", who: "u").is_err()
+    assert taken(h, field: "Transfer-Encoding: Chunked", who: "u").must().chunked
+    assert taken(h, field: "Transfer-Encoding: gzip, chunked", who: "u").is_err()
+    assert taken(h, field: "Content-Encoding: gzip", who: "u").must().gzip
+    assert !taken(h, field: "Content-Encoding: identity", who: "u").must().gzip
+
+    match taken(h, field: "Content-Encoding: br", who: "u")
+        .ok _  => assert false
+        .err e => assert e.msg == "`u` answered a body coded `br`, and only `gzip`, which it was asked for, is read here"
+
+    assert taken(h, field: "Connection: keep-alive, Close", who: "u").must().closing
+    assert taken(h, field: "Location: /x", who: "u").must().location == "/x"
+    assert taken(h, field: " folded", who: "u").is_err()
+    assert taken(h, field: ": no name", who: "u").is_err()
+    assert taken(h, field: "X-Other: anything", who: "u").must() == h
+
+test "framed: a length beside chunked is refused, and a body framed by neither ends at the close"
+    h = status_of(status_line: "HTTP/1.1 200 OK", who: "u").must()
+    both = taken(
+        taken(h, field: "Content-Length: 3", who: "u").must(),
+        field: "Transfer-Encoding: chunked",
+        who: "u"
+    ).must()
+    assert framed(both, who: "u").is_err()
+    assert framed(h, who: "u").must().closing
+    none = status_of(status_line: "HTTP/1.1 304 Not Modified", who: "u").must()
+    assert !framed(none, who: "u").must().closing
+
+test "text_of: a control byte or bytes that are no UTF-8 are refused, a tab kept"
+    assert text_of([97, 9, 98], who: "u").must() == "a\tb"
+    assert text_of([97, 0, 98], who: "u").is_err()
+    assert text_of([97, 13, 98], who: "u").is_err()
+    assert text_of([255], who: "u").is_err()

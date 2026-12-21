@@ -1,0 +1,15 @@
+# Feature 3227: an index read over `https://` by `heroes` itself, served on
+# the loopback (`<https>`), no `curl` started: a whole version, its `.hero`
+# file chunked and its other file framed by its length, and the part a
+# `packages` line places, walked in waves, each over the fetch's kept
+# connections, every file held to its line of the listing.
+index = "<https>/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha256-c5e937500d7206bbee6d9fae216773d604f937abe1bc776b704a6fa48fceb463"
+
+[dependencies.kit]
+version = "1.0.0"
+sum = "sha256-51d5b73f1508cff9c6da0b1c060f911b41f6dceb50acedecd3095432f564f687"
+packages = ["csv"]

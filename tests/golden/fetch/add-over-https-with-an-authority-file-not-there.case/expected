@@ -1,0 +1,9 @@
+$ heroes add json --index <https>/idx -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `SSL_CERT_FILE` names `<work>/nowhere.pem`, the file of the only authorities an `https://` host is checked against, and it could not be read: no file at <work>/nowhere.pem
+heroes.toml:
+(none)
+heroes.packages:
+(none)

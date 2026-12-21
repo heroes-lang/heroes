@@ -1,0 +1,11 @@
+$ heroes add json --index https://127.0.0.1:2/idx -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `ALL_PROXY` names a proxy of the scheme `socks5`, and `heroes` reaches an `https://` index through an HTTP proxy alone, `http://<host>:<port>`, by a `CONNECT` tunnel: name one, or unset `ALL_PROXY`
+heroes.toml:
+# Feature 3228: `ALL_PROXY` names a SOCKS proxy, which `heroes` does not
+# speak, so `heroes add` is refused naming the variable, exit 2, before any
+# connection: never one around the proxy.
+heroes.packages:
+(none)
