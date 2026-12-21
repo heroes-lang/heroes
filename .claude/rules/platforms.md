@@ -217,6 +217,17 @@ otherwise:
   getcontext was not found, and the program called it* (`fixedbugs-2916-*`,
   five of five, at `-O0`); 358 files of `tests/golden/run/` name one of the
   four (`git grep -l`), 168 of its 1,380 top-level `.hero` cases among them;
+  **the stop stays, and libucontext cannot stand in for them yet** (measured
+  2026-12-21 on the round's judge, `sources 7a38b63e073e5f11`): Alpine's
+  `libucontext` 1.5.2 defines the four on musl's own `ucontext_t`, and
+  preloaded the runtime finds them and its calibration takes them
+  (`hero_signal_jump_route` 3, without it 1); `fixedbugs-2916-*` then read 4
+  passed, 1 failed, shape 2's load not stopped since libucontext's assembly
+  carries no symbol size (defect 3352), and of 43 more cases sampled across 19
+  families, 33 passed, 5 jumps beside a `makecontext` stack judged wrongly
+  (defect 3353) and 5 did not build on their headers' own `dlvsym` (defect
+  3354), 208 unrun; the `alpine` job is unchanged until a repair makes the
+  runtime use the library, which would add `libucontext` to its `apk add`;
 - Alpine's clang defines `_FORTIFY_SOURCE=2` at `-O2` and reads
   `/usr/include/fortify` (`fortify-headers` 3.0.2, which its `clang23` package
   requires), whose `static` overloadable definitions of `memcpy`, `read` and
