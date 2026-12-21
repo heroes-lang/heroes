@@ -185,7 +185,7 @@ test "gunzip: two members as Python wrote them, zeros after, and one member twic
 # Each member is a stream of its own (RFC 1952 section 2.2): the second
 # member here, made by hand, opens on a repeat of distance 1 into the
 # first's `a`, which Python's `gzip.decompress` refuses, *invalid distance
-# too far back*, and which Rebel's inflate read as `aaaa` until this copy.
+# too far back*, and which Rebel's inflate read as `aaaa` until defect 3338.
 test "out: a repeat that reaches back into the member before its own is refused"
     body = samples.of("1f8b08000000000000ff4b040043beb7e8010000001f8b08000000000000ff0302002d7307f003000000")
 
@@ -194,6 +194,14 @@ test "out: a repeat that reaches back into the member before its own is refused"
         .err e =>
             assert e.code == "invalid"
             assert e.msg == "not a valid compressed stream at byte 32: a repeat at distance 1, before the start of its gzip member, which has made 0 bytes"
+
+# The edge beside it: the second member's repeat reaches back to that
+# member's own first byte and no further, which Python reads as `aaaaa`.
+test "out: a repeat that reaches back to its own member's first byte is read, fed whole or a byte at a time"
+    body = samples.of("1f8b08000000000000ff4b040043beb7e8010000001f8b08000000000000ff4b04020045e598ad04000000")
+    five: [u8] = [0x61, 0x61, 0x61, 0x61, 0x61]
+    assert inflated(body, limit: 10000, step: body.len(), most: 4096).must() == five
+    assert inflated(body, limit: 10000, step: 1, most: 2).must() == five
 
 test "ended: a stream of two members cut short at every byte is refused, the end of its first member aside"
     named = samples.of(samples.GZIP_NAMED)

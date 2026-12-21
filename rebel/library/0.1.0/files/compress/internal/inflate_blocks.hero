@@ -182,7 +182,7 @@ function end_block(@st: inflater.State)
 # ready, the block ends, or the input runs out.
 function coded(@st: inflater.State, want: i64) -> bool?
     before = st.out.len()
-    status = symbols(out: @st.out, @st.cur, input: st.input, literals: st.literals, distances: st.distances, room: st.limit - st.produced, limit: st.limit, base: st.base, until: st.taken + want)?
+    status = symbols(out: @st.out, @st.cur, input: st.input, literals: st.literals, distances: st.distances, room: st.limit - st.produced, limit: st.limit, base: st.base, until: st.taken + want, floor: floor_of(st))?
     made = st.out.len() - before
     st.produced @ st.produced + made
     st.member_size @ st.member_size + made
@@ -204,13 +204,27 @@ constant NONE_READ: i64
 constant BLOCK_ENDED: i64
     2
 
+# The index in `st.out` before which no repeat of the block in progress may
+# reach: a gzip member's first byte, since each member is a stream of its own
+# (RFC 1952 section 2.2) and a repeat into the member before it would read
+# another stream's bytes, which Python's `gzip` refuses, *invalid distance
+# too far back* (read here until defect 3338, which feature 3227's copy of
+# this file in the compiler found); 0 for raw DEFLATE and zlib, whose window
+# may hold a preset dictionary, and for a member whose own bytes fill all
+# `st.out` holds.
+function floor_of(st: inflater.State lent) -> i64
+    if st.wrap == wrapping.GZIP && st.member_size < st.out.len()
+        return st.out.len() - st.member_size
+    return 0
+
 # Reads symbols with the codes `literals` and `distances` from `input` at
 # `c` into `out`, until `out` holds `until` bytes, the block ends or the
 # input runs out inside a symbol, which is then put back. At most `room`
 # bytes more may be written, `limit` the caller's limit and `base` where
-# `input` begins, for messages. The loop that carries the most data: every
-# pass reads one symbol, at least one bit.
-function symbols(@out: [u8], @c: cursor.Cursor, input: [u8] lent, literals: huffman.Table lent, distances: huffman.Table lent, room: i64, limit: i64, base: i64, until: i64) -> i64?
+# `input` begins, for messages; no repeat reaches before `out`'s index
+# `floor`. The loop that carries the most data: every pass reads one
+# symbol, at least one bit.
+function symbols(@out: [u8], @c: cursor.Cursor, input: [u8] lent, literals: huffman.Table lent, distances: huffman.Table lent, room: i64, limit: i64, base: i64, until: i64, floor: i64) -> i64?
     began = out.len()
     read: i64 @= 0
 
@@ -267,6 +281,12 @@ function symbols(@out: [u8], @c: cursor.Cursor, input: [u8] lent, literals: huff
                 return codes.invalid_at(
                     at: base + cursor.last_byte(c),
                     why: f"a repeat at distance {distance}, before the start of the output, which holds {out.len()} bytes"
+                )
+
+            if distance > out.len() - floor
+                return codes.invalid_at(
+                    at: base + cursor.last_byte(c),
+                    why: f"a repeat at distance {distance}, before the start of its gzip member, which has made {out.len() - floor} bytes"
                 )
 
             if out.len() - began + length > room
@@ -330,7 +350,7 @@ test "stored: what is there is copied, and a block past the limit fails `limit`"
 test "symbols: it stops once `until` bytes are held, and the block's end is read last"
     st @= fed(samples.RAW_FIXED_OK, limit: 10)
     assert block_header(@st).must()
-    assert symbols(out: @st.out, c: @st.cur, input: st.input, literals: st.literals, distances: st.distances, room: 10, limit: 10, base: 0, until: 1).must() == MOVED
+    assert symbols(out: @st.out, c: @st.cur, input: st.input, literals: st.literals, distances: st.distances, room: 10, limit: 10, base: 0, until: 1, floor: 0).must() == MOVED
     assert st.out == [0x61]
-    assert symbols(out: @st.out, c: @st.cur, input: st.input, literals: st.literals, distances: st.distances, room: 10, limit: 10, base: 0, until: 100).must() == BLOCK_ENDED
+    assert symbols(out: @st.out, c: @st.cur, input: st.input, literals: st.literals, distances: st.distances, room: 10, limit: 10, base: 0, until: 100, floor: 0).must() == BLOCK_ENDED
     assert st.out == [0x61, 0x61, 0x61, 0x61]

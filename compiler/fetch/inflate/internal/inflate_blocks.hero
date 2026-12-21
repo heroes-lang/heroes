@@ -211,10 +211,11 @@ constant BLOCK_ENDED: i64
 # The index in `st.out` before which no repeat of the block in progress may
 # reach: a gzip member's first byte, since each member is a stream of its own
 # (RFC 1952 section 2.2) and a repeat into the member before it would read
-# another stream's bytes (Rebel's inflate reads one, which Python's `gzip`
-# refuses, *invalid distance too far back*; found by feature 3227's port,
-# 2026-12-21); 0 for raw DEFLATE and zlib, whose window may hold a preset
-# dictionary, and for a member whose own bytes fill all `st.out` holds.
+# another stream's bytes, which Python's `gzip` refuses, *invalid distance
+# too far back* (found by feature 3227's port, 2026-12-21, and Rebel's
+# inflate read one until defect 3338); 0 for raw DEFLATE and zlib, whose
+# window may hold a preset dictionary, and for a member whose own bytes fill
+# all `st.out` holds.
 function floor_of(st: inflater.State lent) -> i64
     if st.wrap == wrapping.GZIP && st.member_size < st.out.len()
         return st.out.len() - st.member_size
