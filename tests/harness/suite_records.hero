@@ -29,6 +29,7 @@ use strings
 use superseded
 use text_scope
 use tree_copy
+use vendored_trees
 
 # Dated records: a panel, a journal, a measurement, a defect report, a
 # story beat, a golden fixture, the design log. They KEEP the identifiers
@@ -1193,6 +1194,15 @@ function run_all(scratch: str, only: str) -> report.Report?
 
             if !strings.has_prefix(s: question, prefix: "- [ ] ")
                 closed[path] @ true
+
+    # **A vendored tree's files are upstream's** (2026-12-22,
+    # `vendored_trees.hero`): a file its folder's `VENDORED.md` lists, its
+    # bytes the blob the list names, is read by no check of this project's
+    # words, as a closed issue is not. Cisco's hash-sigs, which the index's
+    # signer carries, is the first; a `.c` beside it the list does not name is
+    # still a stray, and a listed file edited here is read again.
+    for path in vendored_trees.check(@r, scratch: scratch, present: walked)
+        closed[path] @ true
 
     living: [str] @= []
 
@@ -3079,6 +3089,19 @@ function marked_at(text: str, at: i64, needle: str) -> bool
 # its `test` blocks left out, holds the path whole as a string literal
 # (`net_named`). A stray `probe.c` beside it is still reported, and so is the
 # file itself on the day no suite names it.
+#
+# **And a vendored tree's file is upstream's where its provenance file lists
+# it** (2026-12-22). Panel 274's R12 carried Cisco's hash-sigs into
+# `rebel/generators/package_index/signer/hash-sigs/`, 25 `.c` and 22 `.h` files
+# no `extern` names, since the signer's `native.hero` compiles them into a
+# library, and whose bytes are upstream's, so no line of them may move to be
+# claimed. Listing the folder in `owns` is the directory wider than the fact
+# again; listing its files in `RECORD`, as Monocypher's five are, is a second
+# copy of what the folder's `VENDORED.md` already says. So the folder's own
+# provenance file says it, each file with the blob git names its bytes by, and
+# `run_all` leaves a file so listed, its bytes those, out of `living`
+# (`vendored_trees.hero`). A stray `probe.c` dropped into that folder is still
+# reported, and so is the C of a vendored tree that carries no such list.
 function c_files(@r: report.Report, living: [str])
     # No leading `./`: `git ls-files` spells a path from the repository root,
     # where `find .` spelled it from the current directory.
@@ -3105,7 +3128,7 @@ function c_files(@r: report.Report, living: [str])
         report.keep_failure(
             @r,
             label: "records/c",
-            detail: "  a C file outside the directories that own C, and no program beside it names it in an `extern`:\n" + strays.join("\n")
+            detail: "  a C file outside the directories that own C, and no program beside it names it in an `extern`:\n" + strays.join("\n") + "\n  The net claims one by naming its path whole in its code, and a vendored tree by listing it\n  with its blob in the folder's VENDORED.md (tests/harness/vendored_trees.hero)."
         )
     else
         report.keep_pass(@r)
@@ -3209,6 +3232,52 @@ test "a path the net's code names whole is a claim, and a comment's, a test's or
     ]
     text = rows.join("\n")
     assert code_literals(text) == ["tests/runtime/named.c", "tests/runtime/quoted.c:31:10: fatal error"]
+
+# The shapes beside the signer's hash-sigs (2026-12-22): the files its folder's
+# provenance file lists with their bytes leave the walk, and `records/c` still
+# reports a stray dropped among them, a listed file edited here, and the C of a
+# vendored tree that carries no provenance file.
+test "a vendored tree's listed files leave the walk, and a stray among them, an edited one and a tree with no provenance file are reported"
+    a = "acd2d363eb38a18c7c22e91f0fa0fb5f5474bd63"
+    h = "bf4b13281150eff520cb87b2948c4fd60f7cd7c2"
+    edited = "831420c09f7517c203e2f7e293d0b1eed23f5641"
+    text = "# up, vendored\n\n## The files\n\n    " + a + " a.c\n    " + h + " a.h\n    " + h + " b.h\n"
+    manifest = vendored_trees.listed_in(provenance: "lib/up/VENDORED.md", text: text)
+    present = [
+        "lib/up/VENDORED.md"
+        "lib/up/a.c"
+        "lib/up/a.h"
+        "lib/up/b.h"
+        "lib/up/probe.c"
+        "lib/bare/LICENSE"
+        "lib/bare/c.c"
+    ]
+    held: {str: bool} @= {}
+
+    for path in present
+        held[path] @ true
+
+    got = vendored_trees.carried(
+        listed: manifest.files,
+        blobs: {"lib/up/a.c": a, "lib/up/a.h": h, "lib/up/b.h": edited},
+        present: held
+    )
+    assert got.files == ["lib/up/a.c", "lib/up/a.h"]
+    living: [str] @= []
+
+    for path in present
+        if !is_among(path, seen: got.files)
+            living @ living.push(path)
+
+    r: report.Report @= report.empty()
+    c_files(@r, living: living)
+    assert r.failed == 1
+    told = r.failures[0]
+    assert strings.contains(s: told, substr: "    lib/up/probe.c\n")
+    assert strings.contains(s: told, substr: "    lib/up/b.h\n")
+    assert strings.contains(s: told, substr: "    lib/bare/c.c\n")
+    assert !strings.contains(s: told, substr: "lib/up/a.c")
+    assert !strings.contains(s: told, substr: "lib/up/a.h")
 
 # Directories this repository HAS HAD, beside the ones it has. **Panel 086's
 # measured hole, closed rather than recorded**: anchoring a claim on directories
