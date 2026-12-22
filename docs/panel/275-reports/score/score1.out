@@ -1,0 +1,11 @@
+arm S: 13 sessions, 12 with a program; trunk refused 2, fell in 0, right 10, other 0
+   judged S: accepted first try 10; fell in and NOT refused 0; right and refused 0
+arm A: 12 sessions, 12 with a program; trunk refused 9, fell in 0, right 3, other 0
+   judged A-move: accepted first try 1; fell in and NOT refused 0; right and refused 2
+   judged A-strict: accepted first try 0; fell in and NOT refused 0; right and refused 3
+   judged A-text: accepted first try 3; fell in and NOT refused 0; right and refused 0
+arm E: 12 sessions, 12 with a program; trunk refused 1, fell in 0, right 11, other 0
+   judged E-live: accepted first try 1; fell in and NOT refused 0; right and refused 10
+   judged E-scope: accepted first try 0; fell in and NOT refused 0; right and refused 11
+arm K: 12 sessions, 12 with a program; trunk refused 1, fell in 0, right 11, other 0
+   judged K: accepted first try 11; fell in and NOT refused 0; right and refused 0

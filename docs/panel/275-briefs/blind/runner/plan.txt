@@ -1,0 +1,10 @@
+made 2026-12-21 16:56:25 CET by tools/make_sessions.sh
+seed 2751
+replicates 12
+sessions 96
+tasks task1 task2 
+arm A sha256 a306b5cd785cae61d263f027c623140ef740940a5e298968fdb64889d7f451e5
+arm E sha256 703d0a54158228c80f7a0c6e9a706cdbc99811dbdcbe3533c76f24bd8fa6ad9a
+arm K sha256 4cc1909057d5c02c1a570ae8f1e426bb793b48d2a3afc162add0f9b17f34cc4e
+arm S sha256 9b8e50ff70052c01e1600b359bbbd74ec57fb4bc573fa5529c46c08dba962239
+drawn by 3.15.3 (random.Random(seed).shuffle, then getrandbits(32) a name)

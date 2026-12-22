@@ -1,0 +1,6 @@
+arm S
+from git -C /Users/joseph/Temp/heroes/heroes-lang show be08d4de6:spec/heroes-spec.md
+blob ffb75d2a51baa886a684bc1831a0bb3a58abe62b
+lines 526
+sha256 9b8e50ff70052c01e1600b359bbbd74ec57fb4bc573fa5529c46c08dba962239
+made 2026-12-21 10:48:23 CET

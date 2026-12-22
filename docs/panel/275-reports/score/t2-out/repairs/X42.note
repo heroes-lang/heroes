@@ -1,0 +1,1 @@
+assembled: only main() was shown; the extern block of the original was kept above it.

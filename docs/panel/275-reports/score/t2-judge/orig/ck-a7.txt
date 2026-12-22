@@ -1,0 +1,1 @@
+main.hero:9:12: error[handle_copied]: this binds it to a new name, which moves `a`, and `a` is read again at line 10: a handle, or a value holding one, is never copied (spec § 3)

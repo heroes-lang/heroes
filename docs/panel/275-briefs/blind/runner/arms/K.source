@@ -1,0 +1,6 @@
+arm K
+from arms/S.spec.md (sha256 9b8e50ff70052c01e1600b359bbbd74ec57fb4bc573fa5529c46c08dba962239) with /Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/panel-275/docs/panel/275-reports/spec-warden-K.diff applied (sha256 e81379b2095a8195e1a198651109dc1456e05d2c855e380bfd4949915518e6a1), copied to arms/K.diff
+applies: preimage blob ffb75d2a5 is arm S's; git apply and tools/apply_exact.py agree byte for byte; +2 -2
+lines 526
+sha256 4cc1909057d5c02c1a570ae8f1e426bb793b48d2a3afc162add0f9b17f34cc4e
+made 2026-12-21 16:56:02 CET

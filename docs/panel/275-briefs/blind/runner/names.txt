@@ -1,0 +1,51 @@
+Giuseppe
+Arici
+codermine
+BIG BANG
+heroes-lang
+index.heroes-lang.org
+heroes-index
+heroes-spec
+Cloudflare
+Rebel
+design.md
+ROADMAP
+.claude/rules
+.claude/worktrees
+case-law
+spec-warden
+llm-ergonomist
+compiler-engineer
+ffi-pragmatist
+completeness critic
+build-affine
+00-shared
+blind reading
+panel 275
+Panel 275
+panel 274
+panel 271
+panel 253
+panel 232
+panel 231
+panel 226
+panel 215
+Panel 215
+panel 177
+Panel 177
+panel 147
+Panel 147
+panel 145
+Panel 145
+M-promised-surface
+M-delivered-toolchain
+feature 3332
+route A
+route E
+route K
+route W
+E-live
+E-scope
+A-move
+A-strict
+HERO_DEAD_WINDOW

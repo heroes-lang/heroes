@@ -1,0 +1,2 @@
+task1 brief.md=blind/brief.md task.md=blind/task1/task.md counter.h=blind/task1/counter.h
+task2 brief.md=blind/brief.md task.md=blind/task2/task.md cell.h=blind/task2/cell.h main.hero=blind/task2/main.hero

@@ -1,0 +1,1 @@
+main.hero:9:12: error[handle_copy_move]: route A census, binding: this copies a value that reaches a handle; `a` is read again after it on some path, refused under A-move too

@@ -1,0 +1,22 @@
+diff --git a/spec/heroes-spec.md b/spec/heroes-spec.md
+index ffb75d2a5..8de6b89a3 100644
+--- a/spec/heroes-spec.md
++++ b/spec/heroes-spec.md
+@@ -114,7 +114,7 @@ packages = ["csv", "json"]
+ - Every value behaves as an independent copy: after `b = a`, mutating `b`
+   never changes `a`. No aliasing exists among the values this language owns
+   but a mailbox's queue.
+-  A `ptr`, a `cstr` or a `(mailbox T)` is a copied ADDRESS, wherever it sits: two copies reach
++  A `ptr`, a `cstr`, a handle (section 13) or a `(mailbox T)` is a copied ADDRESS, wherever it sits: two copies reach
+   one foreign thing, or one queue, so a function taking one without `@` may still change, or
+   free, what it reaches.
+ - A record or variant holds its fields **by value**, so it may contain itself only
+@@ -494,7 +494,7 @@ or `@` out-parameter reaching a handle says the call begins that handle's life a
+ the one that ends it, which the program owes it. It may name several,
+ `acquires sqlite3_close | sqlite3_close_v2`, and any one of them ends the life;
+ giving the handle to a `consumes` call the mark did not name aborts before C
+-runs. Giving one back ends it, and so does handing it to a function's `@` parameter marked `consumes`, `function close(@s: Slot consumes)`, which a function of the program or of a `path` package writes exactly where it ends that parameter on every path: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
++runs. Giving one back ends it, and so does handing it to a function's `@` parameter marked `consumes`, `function close(@s: Slot consumes)`, which a function of the program or of a `path` package writes exactly where it ends that parameter on every path: reading it where every path has ended it is a compile error, and so is the call that ends it, a thread's `wait` aside, where the function reads after that call, on any path but a `for` loop's advance, a copy it made before: another name bound to that handle, a value built holding it, or what a function of the program handed it gave back; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
+ back one it keeps, and where any `extern` consumes a handle type every call handing
+ one back says which it is. `transfers fclose` after a parameter hands the life into
+ another value of the call that outlives it, a handle parameter the call keeps or

@@ -1,0 +1,24 @@
+# Binds counter.h: a counter C allocates, reads and frees.
+extern "counter.h"
+    record Counter tag counter
+    function counter_open(start: i64) -> Counter acquires counter_close
+    function counter_close(c: Counter consumes)
+    function counter_next(c: Counter) -> i64
+
+# Adds up the next value of each counter, advancing each by one.
+#
+# - `cs`: the counters to read.
+function total(cs: [Counter] lent) -> i64
+    sum @= 0
+    for c in cs
+        sum @ sum + counter_next(c)
+    return sum
+
+function main()
+    counters = [counter_open(10), counter_open(20), counter_open(30)]
+    print(total(counters))
+    rest = counters.slice(from: 1, to: counters.len())
+    counter_close(counters[0])
+    print(total(rest))
+    for c in rest
+        counter_close(c)

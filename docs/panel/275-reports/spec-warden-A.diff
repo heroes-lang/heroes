@@ -1,0 +1,45 @@
+diff --git a/spec/heroes-spec.md b/spec/heroes-spec.md
+index ffb75d2a5..0a23530d3 100644
+--- a/spec/heroes-spec.md
++++ b/spec/heroes-spec.md
+@@ -117,6 +117,13 @@ packages = ["csv", "json"]
+   A `ptr`, a `cstr` or a `(mailbox T)` is a copied ADDRESS, wherever it sits: two copies reach
+   one foreign thing, or one queue, so a function taking one without `@` may still change, or
+   free, what it reaches.
++- A handle a group declares (section 13), or a record, an array, a map or a `T?` holding one, is
++  never copied. What would copy it MOVES it instead (binding it, storing it or building it into a
++  value, returning it, a `for` loop's variable, a built-in that hands an element on), and reading
++  the place it left afterwards, on any path, is a compile error. An argument to a parameter with
++  neither mark (section 9) is LENT for the call instead, a value built as one lending what it
++  holds; what a function was lent, and what it binds or builds from it, is lent too: handed on,
++  never returned, kept past the call or ended.
+ - A record or variant holds its fields **by value**, so it may contain itself only
+   through `[T]` or `{K: V}`: `children: [Node]` is a tree, `child: Node` has no size.
+ 
+@@ -314,7 +321,7 @@ Loops: `while cond` and `for x in xs`, over an array or a `range` (section 11).
+   anonymous functions.
+ - Mutable parameters are marked `@` in the signature and at the call site:
+   `function advance(@l: Lex)` … `advance(@l)`; a read-only one is marked
+-  `lent`, in the signature alone, where one with neither mark would be a copy:
++  `lent`, in the signature alone, where one with neither mark would be a copy, or a lend of what is never copied (section 3):
+   `function peek(l: Lex lent)` … `peek(l)`. Either way the callee works on the
+   caller's place itself, which no other `@` argument of the call may reach,
+   nor, for `lent`, one nested in another argument.
+@@ -458,7 +465,7 @@ key are compile errors, for it and for any value holding it. One
+ with a `tag` and no fields is a **handle**, C's
+ pointer to that type: `record Db tag sqlite3` is `sqlite3 *`, and `tag void` is
+ `void *`: a `void *` C hands out for the program to give back is declared as one.
+-`nullptr` is its null and `==` compares the address; a map key is an error. A
++`nullptr` is its null and `==` compares the address; it is never copied (section 3); a map key is an error. A
+ parameter declared with it takes no other handle, and two records may not name
+ one tag but `void`.
+ A group's `constant` has no body: the header holds the value.
+@@ -494,7 +501,7 @@ or `@` out-parameter reaching a handle says the call begins that handle's life a
+ the one that ends it, which the program owes it. It may name several,
+ `acquires sqlite3_close | sqlite3_close_v2`, and any one of them ends the life;
+ giving the handle to a `consumes` call the mark did not name aborts before C
+-runs. Giving one back ends it, and so does handing it to a function's `@` parameter marked `consumes`, `function close(@s: Slot consumes)`, which a function of the program or of a `path` package writes exactly where it ends that parameter on every path: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts, and so does handing C a copy made before, unless C has since handed its address out again or a million other lives have ended. `borrows` says the call hands
++runs. Giving one back ends it, and so does handing it to a function's `@` parameter marked `consumes`, `function close(@s: Slot consumes)`, which a function of the program or of a `path` package writes exactly where it ends that parameter on every path: reading it where every path has ended it is a compile error; elsewhere handing it to C again or `==` on it aborts. `borrows` says the call hands
+ back one it keeps, and where any `extern` consumes a handle type every call handing
+ one back says which it is. `transfers fclose` after a parameter hands the life into
+ another value of the call that outlives it, a handle parameter the call keeps or

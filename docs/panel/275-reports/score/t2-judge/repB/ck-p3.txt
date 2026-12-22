@@ -1,0 +1,1 @@
+main.hero:10:5: error[copy_bound_at_end]: `cell_close` ends the life of `kept` here, and `a` still holds a copy of it, one bound from the other at line 9 [bound]
