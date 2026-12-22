@@ -1,0 +1,103 @@
+# The two test keys the compiler ships, held to it, and the heads they sign
+# (panel 274's R5, R6 and R9; features 3223 and 3237): what a trial index's
+# log (`trial.hero`) and the fetch suite's fixtures (`fixtures.hero`) are
+# signed with, so a compiler built from this tree reads them as it reads
+# any index.
+#
+# The keys are drawn from two phrases anybody can read (`test_lms.hero`,
+# `test_mldsa.hero`), and each is held to the verifier key the compiler
+# compiles in (`compiler/fetch/index_keys.hero`) before anything is signed
+# with it, so a key that drifted from the compiler's is told, never signed
+# with. A head signed here names `TEST_ORIGIN`, a name no release's log can
+# carry, and carries both families' lines, as every head must (R6).
+
+use <rebel>/bytes
+
+use note
+use test_lms
+use test_mldsa
+use tree
+
+# The name of the test keys and the origin of the heads they sign
+# (`compiler/fetch/index_keys.hero`'s `TEST_ORIGIN`).
+constant TEST_ORIGIN: str
+    "heroes-index-test-keys.invalid/_log"
+
+# The phrases the test keys are drawn from.
+constant LMS_PHRASE: str
+    "heroes-index-test-keys lms"
+
+constant ML_DSA_PHRASE: str
+    "heroes-index-test-keys ml-dsa-87"
+
+# The verifier key the compiler compiles in for the LMS test key.
+constant LMS_VERIFIER: str
+    "heroes-index-test-keys.invalid/_log+048e074a+/2xtcy1zaGEyNTYtMTkyAAAACgAAAAhWNzDO0Y0dr6cYikSQJXqN6vYVW8MXXWPNF3fIaSakYfy4J3N11u5k"
+
+# The ID the compiler's verifier key gives the ML-DSA-87 test key, its first
+# part after the name; the key itself is 3,476 characters of base64.
+constant ML_DSA_ID: str
+    "6c1a4db7"
+
+# The two test keys.
+record Keys
+    lms: test_lms.Key
+    ml_dsa: test_mldsa.Key
+
+# The two test keys, each held to the compiler's.
+#
+# Fails `drifted` where a key made here is not the compiler's.
+function held() -> Keys?
+    lms_key = test_lms.key_of(LMS_PHRASE)
+    ml_key = test_mldsa.key_of(ML_DSA_PHRASE)
+    held_to(made: note.verifier_key(TEST_ORIGIN, family: .lms, public: lms_key.public), wanted: LMS_VERIFIER)?
+    ml_id = bytes.format_hex(note.key_id(TEST_ORIGIN, family: .ml_dsa_87, public: ml_key.public))
+    held_to(made: ml_id, wanted: ML_DSA_ID)?
+    return ok(Keys(lms: lms_key, ml_dsa: ml_key))
+
+# Refuses `made` where it is not `wanted`, the compiler's.
+#
+# - `made`: what a key made here gives.
+# - `wanted`: what the compiler compiles in.
+function held_to(made: str, wanted: str) -> ()?
+    if made != wanted
+        return fail(
+            code: "drifted",
+            msg: f"a test key made here gives `{made}`, and the compiler compiles in `{wanted}`: nothing is signed with a key the compiler would refuse"
+        )
+    return ok()
+
+# The signed note of the head of the first `size` of `leaves`, one line by
+# each test key, the LMS line at the leaf `size` modulo its leaves.
+#
+# - `signers`: the test keys, as `held` answers them.
+# - `leaves`: the leaves' hashes, in the log's order, at least `size`.
+# - `size`: the head's size.
+function head(signers: Keys, leaves: [[u8]], size: i64) -> str
+    text = note.checkpoint_text(
+        note.Checkpoint(origin: TEST_ORIGIN, size: size, root: tree.range_root(leaves, from: 0, to: size))
+    )
+    message = bytes.from_text(text)
+    lines = [
+        note.Line(
+            name: TEST_ORIGIN,
+            id: note.key_id(TEST_ORIGIN, family: .lms, public: signers.lms.public),
+            signature: test_lms.sign(signers.lms, message: message, q: size)
+        )
+        note.Line(
+            name: TEST_ORIGIN,
+            id: note.key_id(TEST_ORIGIN, family: .ml_dsa_87, public: signers.ml_dsa.public),
+            signature: test_mldsa.sign(signers.ml_dsa, message: message)
+        )
+    ]
+    return note.note_text(text, lines: lines)
+
+## Tests
+
+test "the test keys are the compiler's, and a head they sign reads back with both families' lines"
+    signers = held().must()
+    leaves = [tree.leaf_hash(bytes.from_text("version kit 1.0.0 x\n"))]
+    signed = note.parse(head(signers, leaves: leaves, size: 1)).must()
+    assert signed.lines.len() == 2 && signed.lines[0].name == TEST_ORIGIN && signed.lines[1].name == TEST_ORIGIN
+    assert note.checkpoint_of(signed.text).must().size == 1
+    assert held_to(made: "a", wanted: "b").is_err()
