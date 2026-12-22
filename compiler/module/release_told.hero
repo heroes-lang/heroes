@@ -54,72 +54,85 @@ function noted(said: [diag.Diagnostic], s: source.Source) -> [diag.Diagnostic]
 
     for d in said
         one: diag.Diagnostic @= d
-        tree = tree_of(d, s)
+        place = place_of(d, s)
 
-        if tree.len() > 0
-            if notes[tree].is_err()
-                notes[tree] @ note_of(s, tree: tree, release: release)
-            note = notes[tree].default("")
+        if notes[place].is_err()
+            notes[place] @ note_at(s, place: place, release: release)
+        note = notes[place].default("")
 
-            if note.len() > 0
-                one.notes @ one.notes.push(note)
+        if note.len() > 0
+            one.notes @ one.notes.push(note)
         out @ out.push(one)
 
     return out
 
-# The placed tree `d` is about, its folder with no `/` after it: the one its
-# file stands in, or the one whose own catalogue does not read; "" for none.
-function tree_of(d: diag.Diagnostic, s: source.Source) -> str
+# The folder `d` is about, ended by its `/`: its file's, or the package's whose
+# own catalogue does not read; "" for the one the command runs in.
+function place_of(d: diag.Diagnostic, s: source.Source) -> str
     if d.code == "package_unread"
         for p in s.reached.packages
             if strings.starts_with(text: p.problem, prefix: reached.OWN_UNREAD) && strings.ends_with(text: d.message, suffix: p.problem)
-                return tree_in(p.root)
+                return p.root
 
-    return tree_in(source.file_at(s, d.span.start).name)
+    name = source.file_at(s, d.span.start).name
+    return name.slice(from: 0, to: name.len() - given_path.last_part(name).len())
 
-# `path` up to the end of `heroes.packages/<key>`, the last of its folders so
-# placed; "" where it stands in none. A `\` parts a path on Windows alone
+# The note for a file in the folder `place`, "" where it stands in no placed
+# package's tree. **The outermost tree a catalogue places is the package's**: a
+# folder `heroes.packages/` inside a tree was published with it, so a file
+# there is a file of the package whose tree it is, and no verb writes there.
+function note_at(s: source.Source, place: str, release: str) -> str
+    for tree in trees_in(place)
+        match note_of(s, tree: tree, release: release)
+            .ok note => return note
+            .err _   => _ = 0
+
+    return ""
+
+# Each `heroes.packages/<key>` the folders of `path` stand in, the outermost
+# first and with no `/` after it. A `\` parts a path on Windows alone
 # (`cli/placed_files.hero`).
-function tree_in(path: str) -> str
+function trees_in(path: str) -> [str]
     windows = process.exe_suffix() == ".exe"
     from: i64 @= 0
     under: bool @= false
-    out: str @= ""
+    out: [str] @= []
 
     for at in range(from: 0, to: path.len())
         if path[at] == '/' || windows && path[at] == '\\'
             part = path.slice(from: from, to: at)
 
             if under && part.len() > 0
-                out @ path.slice(from: 0, to: at)
+                out @ out.push(path.slice(from: 0, to: at))
             under @ part == placed_use.FOLDER
             from @ at + 1
 
     return out
 
-# The note for the tree at `tree`: "" where no entry of the catalogue beside
-# its `heroes.packages` is placed there, or the tree is not that entry's.
-function note_of(s: source.Source, tree: str, release: str) -> str
+# The note for the tree at `tree`: "" where it is not its entry's, edited
+# since, and a failure where no entry of the catalogue beside its
+# `heroes.packages` is placed there.
+function note_of(s: source.Source, tree: str, release: str) -> str?
     key = given_path.last_part(tree)
     program = tree.slice(from: 0, to: tree.len() - key.len() - 1 - placed_use.FOLDER.len())
     c = catalogue.read(opened: program, named: program)
 
-    if c.problem.len() > 0
-        return ""
+    if c.problem.len() == 0
+        for e in c.entries
+            if e.path.len() == 0 && placed.key(e, index: c.index) == key
+                if !held(s, tree: tree) && fingerprint.of(tree).default("") != e.sum
+                    return ok("")
+                return ok(
+                    words(
+                        e,
+                        beside: compilers_beside.read(tree),
+                        at: compilers_beside.path_of(tree),
+                        release: release,
+                        program: program
+                    )
+                )
 
-    for e in c.entries
-        if e.path.len() == 0 && placed.key(e, index: c.index) == key
-            if !held(s, tree: tree) && fingerprint.of(tree).default("") != e.sum
-                return ""
-            return words(
-                e,
-                beside: compilers_beside.read(tree),
-                at: compilers_beside.path_of(tree),
-                release: release,
-                program: program
-            )
-
-    return ""
+    return fail(code: "none", msg: "no entry is placed at `" + tree + "`")
 
 # Whether discovery read the package at `tree`, which it reads only where the
 # tree sums to its entry's `sum` (`module/packages.hero`).
@@ -260,12 +273,40 @@ test "where no record can be read the note says so and names what places it, and
     )
     assert words(from_git, beside: .none, at: at, release: "0.7.0", program: "") == "this is heroes 0.7.0, and `json` v1.4.2 is from git, which keeps no record of the releases that check it: its author says which one it needs, and `heroes add https://h/a/json --tag <the one meant>` places another tag"
 
-test "a file's placed tree is the last `heroes.packages/<key>` its folders name, and a name that only holds the word is none"
-    assert tree_in("app/heroes.packages/json@1.0.0-k/sub/parse.hero") == "app/heroes.packages/json@1.0.0-k"
-    assert tree_in("heroes.packages/json@1.0.0-k/parse.hero") == "heroes.packages/json@1.0.0-k"
-    assert tree_in("heroes.packages/a/heroes.packages/b/c.hero") == "heroes.packages/a/heroes.packages/b"
-    assert tree_in("heroes.packages/parse.hero") == "" && tree_in("my.heroes.packages/json/parse.hero") == ""
-    assert tree_in("../local/parse.hero") == "" && tree_in("") == ""
+test "the placed trees a file stands in, the outermost first, and a name that only holds the word is none"
+    assert trees_in("app/heroes.packages/json@1.0.0-k/sub/parse.hero") == ["app/heroes.packages/json@1.0.0-k"]
+    assert trees_in("heroes.packages/json@1.0.0-k/parse.hero") == ["heroes.packages/json@1.0.0-k"]
+    assert trees_in("heroes.packages/a/heroes.packages/b/c.hero") == ["heroes.packages/a", "heroes.packages/a/heroes.packages/b"]
+    assert trees_in("heroes.packages/parse.hero").len() == 0 && trees_in("my.heroes.packages/json/parse.hero").len() == 0
+    assert trees_in("../local/parse.hero").len() == 0 && trees_in("").len() == 0
+
+test "a file under a `heroes.packages/` a package was published with is told as that package's, and no command names a folder in a tree (feature 3225)"
+    home = "build/selftest-module-release-nested/"
+    _ = process.remove_tree(home).is_err()
+    built = home + "built/"
+    text = "function word() -> str\n    return 1\n"
+    process.mkdir_all(built + "heroes.packages/inner@1.0.0-k").must()
+    write_file(path: built + "heroes.packages/inner@1.0.0-k/word.hero", text: text).must()
+    sum = fingerprint.of(home + "built").must()
+    e = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    app = home + "app/"
+    process.mkdir_all(app + "heroes.packages").must()
+    write_file(
+        path: app + "heroes.toml",
+        text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"" + sum + "\"\n"
+    ).must()
+    tree = app + "heroes.packages/" + placed.key(e, index: "")
+    process.rename_over(from: home + "built", to: tree).must()
+    s = source.new_source(name: "main.hero", text: "")
+    inner = tree + "/heroes.packages/inner@1.0.0-k/"
+    outer = note_at(s, place: tree + "/", release: "0.7.0")
+    assert outer == "this is heroes 0.7.0, and no record of the releases that check `json` 1.4.2 stands beside its tree, so the one it needs is not known here: `heroes fetch -C build/selftest-module-release-nested/app` places that record where the index keeps one, and `heroes add json -C build/selftest-module-release-nested/app` asks for the newest version the index says heroes 0.7.0 checks"
+    assert note_at(s, place: inner, release: "0.7.0") == outer
+
+    # Edited since it was placed, it is no longer what its record is of.
+    write_file(path: inner + "word.hero", text: text + "# mine\n").must()
+    assert note_at(s, place: inner, release: "0.7.0") == ""
+    assert !process.remove_tree(home).is_err()
 
 test "`heroes add` says what the record it just asked for says, and tells nothing of a tree it takes back"
     home = "build/selftest-module-release-told/"

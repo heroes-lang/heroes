@@ -16,9 +16,10 @@
 # **Never a refusal.** A record decides no byte of a package and no
 # program's verdict, so nothing about it stops a verb: an index that keeps
 # none is nothing to say; one that does not answer, or whose record is in
-# another shape, is a note on stderr and the verb goes on, its exit
-# unchanged. After an index that did not answer, no other record is asked in
-# that run, so a machine with no network waits once and not once a package.
+# another shape or does not read, is a note on stderr and the verb goes on,
+# its exit unchanged. After an index that did not answer, no other record is
+# asked in that run, so a machine with no network waits once and not once a
+# package.
 #
 # **A record changed since it was placed is never written over**, as a tree is
 # not (panel 246's R2), and is said with its way on; no build reads it.
@@ -38,6 +39,7 @@ use fetch/address
 use fetch/checked_by
 use fetch/index_source
 use fetch/made_repo
+use fetch/reach
 use fetch/staging
 use fetch/transport
 use fetch/verdicts
@@ -77,20 +79,36 @@ function settling(@ledger: staging.Ledger, e: catalogue.Entry, at: str, root: ad
 
     if files.entry(ledger.folder + "/" + UNANSWERED) != .absent || already(folder: ledger.folder, what: given_path.last_part(at))
         return ""
-    served = asked(@ledger, e: e, root: root, index: index)
+    source = index_at(@ledger, root: root, index: index)
+
+    if source.is_err()
+        marked(folder: ledger.folder, name: UNANSWERED)
+        return unplaced(e, reason: why(source), program: ledger.program)
+    asked = source.must()
+    served = checked_by.record_of(
+        index: asked.where,
+        name: e.name,
+        version: e.version,
+        scratch: ledger.folder,
+        route: asked.route
+    )
 
     match served
         .err failed =>
-            # An index whose record is in another shape answered: the next
-            # package's record may read. Any other failure is the index not
-            # being reached, which the next would meet too.
-            if failed.code != "index_refused"
+            # A host that does not answer would not answer for the next
+            # package either; any other failure is this record's alone, one in
+            # another shape or a file that does not read, and the next may.
+            if failed.code == "unreachable"
                 marked(folder: ledger.folder, name: UNANSWERED)
-            return "the record of the releases that check `" + e.name + "` " + e.version + " is not placed beside its tree: " + failed.msg + "; the package itself is as its `sum` names it, and " + program_verbs.fetch(folder: ledger.program) + " asks for the record again"
+            return unplaced(e, reason: failed.msg, program: ledger.program)
         .ok r =>
             if !r.served
                 return ""
             return written(@ledger, at: at, before: before, served: r.text)
+
+# What is said of a record the index was asked for and did not give.
+function unplaced(e: catalogue.Entry, reason: str, program: str) -> str
+    return "the record of the releases that check `" + e.name + "` " + e.version + " is not placed beside its tree: " + reason + "; the package itself is as its `sum` names it, and " + program_verbs.fetch(folder: program) + " asks for the record again"
 
 # The name in a run's folder that says an index did not answer it.
 constant UNANSWERED: str
@@ -118,10 +136,28 @@ function any_checks(lines: [verdicts.Verdict]) -> bool
 
     return false
 
-function asked(@ledger: staging.Ledger, e: catalogue.Entry, root: address.Root, index: str) -> checked_by.Record?
+# Where the index's records are asked for, and how its host is reached.
+record Source
+    where: address.Address
+    route: reach.Reach
+
+# The index the catalogue's line `index` names, or why no record can be asked
+# of it: an address refused, a folder that is not there, a proxy or a store of
+# roots that cannot be used.
+function index_at(@ledger: staging.Ledger, root: address.Root, index: str) -> Source?
     where = address.judged(index_source.written_index(index), root: root)?
+    nowhere = index_source.folder_said(where)
+
+    if nowhere.len() > 0
+        transport.too_long(where)?
+        return fail(code: "absent", msg: nowhere)
     route = transport.reach_of(@ledger, index: where)?
-    return checked_by.record_of(index: where, name: e.name, version: e.version, scratch: ledger.folder, route: route)
+    return ok(Source(where: where, route: route))
+
+function why(failed: Source?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
 
 # The lines `served` written beside the tree at `at` and into the ledger:
 # into the run's folder first and then renamed, so no reader meets half a
@@ -274,9 +310,30 @@ test "a record that cannot be placed is said and refuses nothing: one in another
     assert said == ["the record of the releases that check `json` 1.0.0 is not placed beside its tree: line 1 of the index's `json/1.0.0/compilers` is not `<release> checks` or `<release> refuses`: `0.8.0 maybe`; the package itself is as its `sum` names it, and `heroes fetch -C " + SCRATCH + "/app` asks for the record again", "", ""]
     assert beside("json") == "" && beside("yaml") == placed_as(name: "yaml", served: "0.8.0 checks\n")
 
+    # A record that is there and does not read is its package's alone, so each
+    # is said (feature 3223's shape, a folder where the file goes).
+    _ = process.remove_file(compilers_beside.path_of(tree_of("yaml"))).is_err()
+
+    for name in ["json", "yaml"]
+        _ = process.remove_file(SCRATCH + "/idx/" + name + "/1.0.0/compilers").is_err()
+        process.mkdir_all(SCRATCH + "/idx/" + name + "/1.0.0/compilers").must()
+
+    for one in run_over(["json", "yaml"], root: root, index: idx, refused: false)
+        assert strings.holds(
+            text: one,
+            needle: "/1.0.0/compilers` is a folder, where a file was asked for; the package itself is as its `sum` names it"
+        )
+
+    _ = process.remove_tree(SCRATCH + "/idx/json/1.0.0/compilers").is_err()
+
+    # An index whose folder is not there is said once, and is no absence of a
+    # record.
+    lost = run_over(["json", "yaml"], root: root, index: "file://../lost", refused: false)
+    assert strings.holds(text: lost[0], needle: "the index `file://../lost` names no folder on this machine")
+    assert lost[1] == ""
+
     # An index outside the program's repository is none this run can ask, for
     # the first package or the next.
-    _ = process.remove_file(compilers_beside.path_of(tree_of("yaml"))).is_err()
     away = run_over(["json", "yaml"], root: root, index: "file://../../../../idx", refused: false)
     assert strings.starts_with(
         text: away[0],

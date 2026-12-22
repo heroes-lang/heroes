@@ -477,6 +477,10 @@ test "neither placeholder is one the emitter's literals or line names could writ
         assert slot[0] != '\\' && slot[1] == '\\'
         assert !(slot[2] == '"' || slot[2] == '\\' || slot[2] == '?' || slot[2] == 'n' || slot[2] == 't' || slot[2] == 'r' || slot[2] >= '0' && slot[2] <= '7')
 
+test "an expectation that is no emission names the running release by its slot, each time, and one that names none stands as written (feature 3225)"
+    assert released(expected: "this is heroes " + VERSION_SLOT + ", and heroes " + VERSION_SLOT + " checks it\n", version: "0.8.0") == "this is heroes 0.8.0, and heroes 0.8.0 checks it\n"
+    assert released(expected: "heroes 0.7.0\n", version: "0.8.0") == "heroes 0.7.0\n"
+
 test "the release is read from the first line of `--version`, and a compiler that says no release is refused"
     if !shell.can_run_scripts()
         return
