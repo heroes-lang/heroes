@@ -10,6 +10,10 @@
 #     heroes run F .../signer/main.hero -- keys <keys> <origin> <height> <backend>
 #     heroes run F .../signer/main.hero -- sign <index> <log> <keys>
 #     heroes run F .../signer/main.hero -- rotate <keys> <log> <family> <choice>
+#     heroes run F .../signer/main.hero -- spare <keys> <place> <family> <choice>
+#     heroes run F .../signer/main.hero -- take <keys> <log> <spare>
+#     heroes run F .../signer/main.hero -- restore <keys> <verifiers>
+#     heroes run F .../signer/main.hero -- forget <keys> <family>
 #     heroes run F .../signer/main.hero -- check <compiler> <out>
 #
 # `keys` makes the first LMS key, of `<height>` (5, 10, 15, 20 or 25), and
@@ -33,15 +37,23 @@
 # a new one, of the height or kept by the backend `<choice>` names, and signs
 # the bridge head (R9).
 #
+# `spare` makes a spare key of `<family>` in a folder of its own under
+# `<place>`, which stands on another disk; `take` makes the spare in the
+# folder `<spare>` its family's current key and retires the one it stands
+# for; `restore` makes a keys' folder on another Mac from a file of the keys
+# a release holds; `forget` takes a lost or stolen spare out of the ring
+# (`spares.hero`).
+#
 # `check` is the second-process test R12 asks before any real key is made:
 # it builds this program with `<compiler>` and the libraries in `<out>`,
 # then, each its own process, makes keys, signs, signs again after a version
 # is published (the LMS key loaded from its state by a second process), signs
 # with nothing new, rotates the LMS key and signs after the bridge, rotates
-# the ML-DSA-87 key and signs after that bridge, and holds every head in this
-# process: its root to the log's records, each line to its
-# key, the LMS state's count to the heads signed, and no line of the retired
-# key past its `until`. It leaves what it made under
+# the ML-DSA-87 key and signs after that bridge, then makes a spare of each
+# family, takes each and signs by both, and holds every head in this process:
+# its root to the log's records, each line to its key, the LMS state's count
+# to the heads signed, and no line of the retired key past its `until`. It
+# leaves what it made under
 # `build/package_index/signer-check/`, for an independent verifier to read.
 #
 # A trial index, the one the generator's `check` and each CI leg's `build`
@@ -63,6 +75,7 @@ use lms
 use log
 use note
 use signing
+use spares
 use tiles
 use tree
 
@@ -96,21 +109,63 @@ function run(words: [str]) -> str?
 
         if done.lines == 0
             return ok(f"nothing new: the head of {done.size} records stands, no leaf spent")
-        return ok(f"head {done.size} signed by {done.lines} keys, {done.added} records appended")
+        return ok(f"head {done.size} signed by {done.lines} keys, {done.added} records appended{kept_said(done)}")
 
     if words.len() == 5 && words[0] == "rotate"
         family = keyring.family_of(words[3])?
         done = signing.rotated(vault: words[1], folder: words[2], family: family, choice: words[4])?
         return ok(
-            f"bridge head {done.size} signed by {done.lines} keys; the old {words[3]} key retired at {done.size} records"
+            f"bridge head {done.size} signed by {done.lines} keys; the old {words[3]} key retired at {done.size} records{kept_said(done)}"
         )
+
+    if words.len() == 5 && words[0] == "spare"
+        family = keyring.family_of(words[3])?
+        k = spares.made(vault: words[1], place: words[2], family: family, choice: words[4])?
+        return ok(
+            f"spare {words[3]} key made in {keyring.folder_of(words[2], k: k)}; the verifier keys a release compiles in:\n{read_file(f"{words[1]}/{keyring.VERIFIERS}")?}"
+        )
+
+    if words.len() == 4 && words[0] == "take"
+        return ok(taken_said(spares.taken(vault: words[1], folder: words[2], home: words[3])?, home: words[3]))
+
+    if words.len() == 3 && words[0] == "restore"
+        ring = spares.restored(vault: words[1], verifiers: read_file(words[2])?)?
+        return ok(
+            f"keys' folder {words[1]} restored for {ring.origin}: {ring.keys.len() + ring.spares.len()} keys, their public halves alone; take each spare into it"
+        )
+
+    if words.len() == 3 && words[0] == "forget"
+        k = spares.forgotten(words[1], family: keyring.family_of(words[2])?)?
+        return ok(f"{words[2]} {k.n} is no spare any more; make another")
 
     if words.len() == 3 && words[0] == "check"
         return checked(compiler: words[1], out: words[2])
     return fail(
         code: "usage",
-        msg: "usage: main.hero -- keys <keys> <origin> <height> <backend> | sign <index> <log> <keys> | rotate <keys> <log> <family> <choice> | check <compiler> <out>"
+        msg: "usage: main.hero -- keys <keys> <origin> <height> <backend> | sign <index> <log> <keys> | rotate <keys> <log> <family> <choice> | spare <keys> <place> <family> <choice> | take <keys> <log> <spare> | restore <keys> <verifiers> | forget <keys> <family> | check <compiler> <out>"
     )
+
+# What a head kept of the one before it, nothing where it kept nothing.
+#
+# - `done`: what the word did.
+function kept_said(done: signing.Done) -> str
+    if done.kept == 0
+        return ""
+    return f"; lost keys' signatures kept from the head before, over the same records: {done.kept}"
+
+# What `take` did, in a line.
+#
+# - `t`: what it did.
+# - `home`: the spare's own folder.
+function taken_said(t: spares.Taken, home: str) -> str
+    word = keyring.family_word(t.now.family)
+
+    if t.now.n == t.before.n
+        return f"{word} {t.now.n} was the current key already, and its private half has left {home}"
+
+    if t.until < 0
+        return f"{word} {t.now.n} signs from the next head; {word} {t.before.n} had signed none and left the ring"
+    return f"{word} {t.now.n} signs from the next head; {word} {t.before.n} is retired at {t.until} records and signs nothing more"
 
 # One process of `check`: the built signer run with `words`, what it printed.
 #
@@ -243,7 +298,24 @@ function checked(compiler: str, out: str) -> str?
     _ = step(["sign", index, folder, vault])?
     held(size: 7, lines: 2, name: "7-after-ml-dsa-87-bridge")?
     counted(first: 3, second: 4)?
-    return ok(f"check: eight processes, seven heads held, the LMS state counted at each; left in {CHECK}")
+    _ = step(["spare", vault, f"{CHECK}/lms-disk", "lms", "5"])?
+    _ = step(["spare", vault, f"{CHECK}/ml-dsa-87-disk", "ml-dsa-87", "software"])?
+    _ = step(["take", vault, folder, f"{CHECK}/lms-disk/lms-3"])?
+    _ = step(["sign", index, folder, vault])?
+
+    # The key it stands for signed this same head: its line stays.
+    held(size: 7, lines: 3, name: "8-lms-spare")?
+    _ = step(["take", vault, folder, f"{CHECK}/ml-dsa-87-disk/ml-dsa-87-3"])?
+    published(name: "zip", text: f"0.1.0 {sum_made("d")}\n0.2.0 {sum_made("e")}\n0.3.0 {sum_made("f")}\n")?
+    _ = step(["sign", index, folder, vault])?
+    held(size: 8, lines: 2, name: "9-both-spares")?
+
+    if spent(3)? != 2 || spent(2)? != 4 || fs.exists(f"{CHECK}/lms-disk/lms-3/private")?
+        return fail(
+            code: "differs",
+            msg: "the LMS spare did not count its two heads alone, or its private half did not leave its disk"
+        )
+    return ok(f"check: fourteen processes, nine heads held, the LMS state counted at each; left in {CHECK}")
 
 function main()
     match run(args())
