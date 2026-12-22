@@ -1,0 +1,191 @@
+# The log's head as the uploader judges it (feature 3223): which log it
+# names, how many records and which root, and by which keys it is signed. Two
+# questions are asked of two heads, this index's and the one the host serves:
+# whether each is a head of the records this index's log holds, and whether
+# this one may take the host's place.
+#
+# **Extending is judged from the records, not from a proof.** This index's log
+# is held whole here, so the host's head is of the same log exactly where its
+# root is the root of our first so many records, as RFC 6962 defines the
+# tree's root of a prefix. A consistency proof, which a client asks since it
+# holds no records, would say the same with less.
+#
+# **What it refuses** (panel 274's R8 refuses each at a client, too late: the
+# host would already have served it): a head of another log; one longer than
+# ours, so this index is an old copy or another machine's; one of our size or
+# shorter whose root is not our records', a log that forked; and, at our
+# size, one signed by a key ours is not, a head from before a rotation put
+# back over the one after it, which is the bridge a client crosses to the new
+# keys by.
+#
+# **A signature is not verified here**: that takes the signer's native half
+# and the release's keys, and the client named to the uploader verifies this
+# index's head with the keys it was built with before anything is sent
+# (`trial_read.hero`).
+
+use <rebel>/bytes
+use <signer>/note
+use <signer>/tree
+
+# A head read.
+record Head
+    # The log it is a head of.
+    origin: str
+    # How many records it covers.
+    size: i64
+    # The root of the tree of them.
+    root: [u8]
+    # The keys it is signed by, each `<name>+<key ID in hexadecimal>`.
+    signers: [str]
+
+# The head `data` holds, read as strictly as a client reads it.
+#
+# - `data`: the checkpoint's bytes.
+# - `where`: the place it was read from, which a refusal names.
+#
+# Fails `invalid` where it is no signed checkpoint.
+function read(data: [u8], where: str) -> Head?
+    match parsed(data)
+        .ok head => return ok(head)
+        .err e   => return fail(code: "invalid", msg: f"{where}: {e.msg}")
+
+# The head `data` holds.
+#
+# - `data`: the checkpoint's bytes.
+function parsed(data: [u8]) -> Head?
+    signed = note.parse(bytes.to_text(data)?)?
+    c = note.checkpoint_of(signed.text)?
+    signers: [str] @= []
+
+    for line in signed.lines
+        signers @ signers.push(line.name + "+" + bytes.format_hex(line.id))
+
+    return ok(Head(origin: c.origin, size: c.size, root: c.root, signers: signers))
+
+# Refuses `ours`, this index's head, where it is not the head of all of the
+# records its log holds.
+#
+# - `ours`: the head.
+# - `leaves`: the hash of each record, in the log's order.
+# - `where`: the checkpoint, which a refusal names.
+#
+# Fails `differs` naming what is wrong: a log grown since the head was
+# signed, or a head of other records.
+function covers(ours: Head, leaves: [[u8]], where: str) -> ()?
+    if ours.size != leaves.len()
+        return fail(
+            code: "differs",
+            msg: f"{where} is signed over {ours.size} records and the log holds {leaves.len()}: run the signer's `sign` first"
+        )
+
+    if ours.root != tree.range_root(leaves, from: 0, to: leaves.len())
+        return fail(code: "differs", msg: f"{where} is signed over other records than the log beside it holds")
+    return ok()
+
+# Refuses to put `ours` over `theirs`, the head the host serves, where ours
+# does not extend it.
+#
+# - `ours`: this index's head, held by `covers`.
+# - `leaves`: the hash of each record of this index's log.
+# - `theirs`: the host's head.
+#
+# Fails `behind` where the host is ahead of this index, and `differs` where
+# the two are heads of two logs.
+function extends(ours: Head, leaves: [[u8]], theirs: Head) -> ()?
+    if ours.origin != theirs.origin
+        return fail(
+            code: "differs",
+            msg: f"the host serves the head of the log `{theirs.origin}`, and this index's log is `{ours.origin}`"
+        )
+
+    if theirs.size > leaves.len()
+        return fail(
+            code: "behind",
+            msg: f"the host serves a head of {theirs.size} records and this index's log holds {leaves.len()}: it is an old copy, or another machine published since; nothing was sent"
+        )
+
+    if theirs.root != tree.range_root(leaves, from: 0, to: theirs.size)
+        return fail(
+            code: "differs",
+            msg: f"the host's head of {theirs.size} records is not the root of this index's first {theirs.size}: the two logs forked, and no client that kept the host's head would take this one; nothing was sent"
+        )
+
+    if theirs.size < ours.size
+        return ok()
+
+    for key in theirs.signers
+        if !signed_by(ours, key: key)
+            return fail(
+                code: "behind",
+                msg: f"the host's head of {theirs.size} records is signed by the key {key}, and this index's head of the same size is not: this one is from before a rotation of the keys; nothing was sent"
+            )
+
+    return ok()
+
+# Whether `head` carries a line of `key`.
+#
+# - `head`: the head.
+# - `key`: the key, as `Head.signers` spells one.
+function signed_by(head: Head, key: str) -> bool
+    for k in head.signers
+        if k == key
+            return true
+
+    return false
+
+## Tests
+
+# The leaves of a log of the tests' own, `count` records of it, `salt` in
+# each.
+function leaves_made(count: i64, salt: str) -> [[u8]]
+    out: [[u8]] @= []
+
+    for at in range(from: 0, to: count)
+        out @ out.push(tree.leaf_hash(bytes.from_text(f"{salt} {at}\n")))
+
+    return out
+
+# A head of the first `size` of `leaves`, signed by `signers`.
+function head_made(leaves: [[u8]], size: i64, signers: [str]) -> Head
+    return Head(origin: "o", size: size, root: tree.range_root(leaves, from: 0, to: size), signers: signers)
+
+# The code `extends` refuses with, "" where it does not.
+function refused(ours: Head, leaves: [[u8]], theirs: Head) -> str
+    match extends(ours: ours, leaves: leaves, theirs: theirs)
+        .ok _  => return ""
+        .err e => return e.code
+
+test "extends: a longer head of the same log takes the host's place, an old copy, a fork, another log and a head before a rotation do not"
+    leaves = leaves_made(9, salt: "a")
+    ours = head_made(leaves, size: 9, signers: ["k+01", "k+02"])
+
+    for size in [1, 4, 5, 8, 9]
+        assert refused(ours: ours, leaves: leaves, theirs: head_made(leaves, size: size, signers: ["k+01"])) == ""
+
+    more = leaves.push(tree.leaf_hash([1]))
+    assert refused(ours: ours, leaves: leaves, theirs: head_made(more, size: 10, signers: ["k+01"])) == "behind"
+    fork = leaves_made(9, salt: "b")
+
+    for size in [1, 5, 9]
+        assert refused(ours: ours, leaves: leaves, theirs: head_made(fork, size: size, signers: ["k+01"])) == "differs"
+
+    other = Head(origin: "p", size: 9, root: ours.root, signers: ours.signers)
+    assert refused(ours: ours, leaves: leaves, theirs: other) == "differs"
+
+    # The host holds the bridge of a rotation at our size, and ours is the
+    # head before it; at a smaller size the retired key's line is not asked.
+    bridge = head_made(leaves, size: 9, signers: ["k+01", "k+02", "k+03"])
+    assert refused(ours: ours, leaves: leaves, theirs: bridge) == "behind"
+    assert refused(ours: bridge, leaves: leaves, theirs: ours) == ""
+    assert refused(ours: ours, leaves: leaves, theirs: head_made(leaves, size: 8, signers: ["k+09"])) == ""
+
+test "covers: a head of all the log's records, and one signed before it grew or over other records refused"
+    leaves = leaves_made(5, salt: "a")
+    assert !covers(head_made(leaves, size: 5, signers: []), leaves: leaves, where: "w").is_err()
+    assert covers(head_made(leaves, size: 4, signers: []), leaves: leaves, where: "w").is_err()
+    assert covers(head_made(leaves_made(5, salt: "b"), size: 5, signers: []), leaves: leaves, where: "w").is_err()
+
+test "read: what is no signed checkpoint is refused, naming where it stood"
+    match read(bytes.from_text("<html>Not found</html>\n"), where: "the host's checkpoint")
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && e.msg == "the host's checkpoint: the head has no blank line before its signatures"
