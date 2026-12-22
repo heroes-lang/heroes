@@ -2129,6 +2129,85 @@ function built_in(scratch: str, compiler: str, dir: str, program: str, folder: s
         folder: dir
     ).must()
 
+# DEFECT 3372: a `--library` folder, or an object of a library file of
+# objects, whose name holds a byte the readers of a linker's words cut at.
+# The linker writes each path raw, so a line end or a tab in the folder split
+# the readers' lines and the judge's fields (`nl<LF>x` built at exit 0 and
+# the program died by a memory fault; `ta<TAB>b` ended at exit 2 on the
+# judge's own marker), a `(` in it was read as the object's opening (`p(q`
+# built at exit 0), a `|` gave a false note, and an object named with a line
+# end gave the note `liba.a(pick` (measured on this Mac, 2026-12-22). Each is
+# refused in the plain folder's words, its own name standing for the
+# folder's or the object's, relative and absolute: a folder the link cannot
+# write back is asked through an alias (`cli/supplied_alias.hero`), and an
+# object's name is read against its file's members (`cli/supplied_members.hero`).
+# A carriage return is shown by its code, as every control character a
+# diagnostic holds is (defect 244). Windows is left out, its folders holding
+# none of these bytes but `(`, unrun there.
+test "a --library folder or an object named with a line end, a tab, a bar, a parenthesis or a percent is refused in the plain words in every order (defect 3372)"
+    if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/bytes3372")
+    folders = ["plain3372", "nl\nx", "ta\tb", "cr\rx", "b|r", "p(q", "p(q)", "x.a(y)", "p: q", "p%7Cq%"]
+    objects = ["pick\na", "pick\ta", "pick|a", "p(a)", "pick: a"]
+    a_only = Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n")
+    w_lib = [
+        Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n")
+        Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n")
+    ]
+    places: [str] @= folders
+
+    for k in range(from: 0, to: objects.len())
+        places @ places.push("object" + k.to_str())
+
+    for k in range(from: 0, to: places.len())
+        at = dir + "/" + places[k]
+        object: str @= "pick_a"
+
+        if k >= folders.len()
+            object @ objects[k - folders.len()]
+        assert !shell.mkdir_all(at).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: object + ".c", text: "int pick(void) { return 1; }\n"), a_only], shared: false).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "w", sources: w_lib, shared: false).is_err()
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "aux.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "aux", group: "picker", other: "aux")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "aux", group: "apick", other: "aux"))]).is_err()
+    headline = "error[ffi_defined_elsewhere]: `pick`, bound here from library `a`, is also defined by library `w`, which module `aux` links, and a program holds one `pick`: this call, or that library's own calls to it, would reach the other library's"
+
+    for program in ["sig_written", "sig_flip"]
+        module: str @= "picker"
+
+        if program == "sig_flip"
+            module @ "apick"
+        plain = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: folders[0])
+        assert plain.code == 1 && strings.contains(s: plain.err, substr: headline + "\n  at " + module + ".hero:2:5\n")
+        assert definitions_named(plain.err) == 2 && !strings.contains(s: plain.err, substr: "internal error")
+
+        for k in range(from: 1, to: places.len())
+            said: str @= renamed(
+                said: plain.err,
+                from: folders[0],
+                to: renamed(said: places[k], from: "\r", to: "<U+000D>")
+            )
+
+            if k >= folders.len()
+                said @ renamed(said: said, from: "pick_a.c.o", to: objects[k - folders.len()] + ".c.o")
+            odd = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: places[k])
+            assert odd.code == 1 && odd.err == said
+            assert !shell.exists(dir + "/" + program + ".out")
+
+        whole = built_in(
+            scratch: scratch,
+            compiler: compiler,
+            dir: dir,
+            program: program,
+            folder: dir + "/" + folders[1]
+        )
+        assert whole.code == 1 && whole.err == renamed(said: plain.err, from: folders[0], to: dir + "/" + folders[1])
+
+    assert !shell.remove_tree(scratch).is_err()
+
 test "a C name two libraries of objects define is refused in every order, a definition no order loads among them, each named once (defects 2363 and 2384)"
     if !shell.can_run_scripts()
         return

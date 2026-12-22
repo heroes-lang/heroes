@@ -1,0 +1,267 @@
+# The one name the words give a definition's file, and the files a marker or
+# a kept answer carries, written so that no byte of a path splits its field
+# (design.md §4.17, §4.19; defect 2384; defect 3372). Out of
+# `cli/supplied_names.hero` on 2026-12-22, when defect 3372's repair took it
+# past §11's 300 lines: that module reads a linker's words, this names what
+# they found.
+#
+# **A file's every byte is carried** (defect 3372): a marker is one line of
+# fields cut at a tab, its files a list cut at `|`, and a kept answer the same
+# (`cli/supplied_kept.hero`), so a library folder holding a tab broke a
+# marker into more than seven fields (exit 2, the judge's own words printed
+# as the compiler's fault), one holding `|` cut a file in two (a false note,
+# `.../b` and `r/liba.a(pick_a.o)` for the folder `b|r`), and one holding a
+# line end cut the marker's line. So each file is written escaped into its
+# field (`joined`), the five bytes `%`, tab, line end, carriage return and
+# `|` as `%25`, `%09`, `%0A`, `%0D` and `%7C`, and read back by `each_file`
+# or `parts_of`; a path holding none of them is written as it is.
+
+use bytes
+use cli/process
+use cli/supplied_names
+use module/reading as file_reading
+
+# The one name a note gives the definition in `file`, whichever answer named
+# it (defect 2384: Apple's linker writes a duplicate's file by its absolute
+# path and its map by the path the line gave, and a definition was told
+# twice): the library file as the program's own words reach it, a `-L`
+# folder of its line as written and the file's name, where that folder holds
+# this very file, the same bytes, or, the link naming a file by its name
+# alone as Windows' maps do, a file of that name; else the path as the link
+# gave it; the object after it, Apple's `[n]` taken off.
+function shown(file: str, dirs: [str]) -> str
+    plain = supplied_names.without_index(file)
+    archive = supplied_names.archive_of(plain)
+    member = plain.slice(from: archive.len(), to: plain.len())
+    base = supplied_names.base_of(archive)
+    key = file_reading.key_of(archive).default("")
+
+    for dir in dirs
+        candidate = dir + "/" + base
+
+        if candidate == archive
+            return plain
+
+        if archive == base && process.path_exists(candidate)
+            return candidate + member
+
+        if key != "" && file_reading.key_of(candidate).default("") == key
+            return candidate + member
+
+    return plain
+
+# What tells two names of one definition apart from two definitions: the
+# library file's bytes (its key) and the object in it, or the name where the
+# file cannot be read.
+function identity(name: str) -> str
+    archive = supplied_names.archive_of(name)
+    key = file_reading.key_of(archive)
+
+    if key.is_err()
+        return name
+    return key.must() + name.slice(from: archive.len(), to: name.len())
+
+# A note for each definition among `files`, one whichever answers named it
+# and however they spelled it, each by the one name `shown` gives, in the
+# order of those names (defect 2384). Each is a file, never a field: a
+# field's files are taken out by `each_file` first, since a `|` a folder
+# holds is a byte of its file (defect 3372).
+function with_files(notes: [str], files: [str], dirs: [str]) -> [str]
+    seen: [str] @= []
+    names: [str] @= []
+
+    for file in files
+        named = shown(file: file, dirs: dirs)
+        same = identity(named)
+
+        if !supplied_names.named_in(seen, name: same)
+            seen @ seen.push(same)
+            names @ names.push(named)
+
+    out: [str] @= notes
+
+    for named in sort(names)
+        out @ out.push("a definition is in `" + named + "`")
+
+    return out
+
+# The files of a field `joined` wrote, each as it was, an empty one left out.
+function each_file(field: str) -> [str]
+    out: [str] @= []
+
+    for one in parts_of(field)
+        if one.len() > 0
+            out @ out.push(one)
+
+    return out
+
+# Every part of a field `joined` wrote, each as it was, an empty one kept.
+function parts_of(field: str) -> [str]
+    out: [str] @= []
+
+    for one in supplied_names.split_on(field: field, separator: "|")
+        out @ out.push(unescaped(one))
+
+    return out
+
+# `parts`, each escaped, cut by `|`: one field of a marker or of a kept answer.
+function joined(parts: [str]) -> str
+    out: [str] @= []
+
+    for one in parts
+        out @ out.push(escaped(one))
+
+    return out.join("|")
+
+# `text` with each of the five bytes a field cannot hold written as its code.
+function escaped(text: str) -> str
+    out: [str] @= []
+    start: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        code = code_of(text[at])
+
+        if code != ""
+            out @ out.push(text.slice(from: start, to: at))
+            out @ out.push(code)
+            start @ at + 1
+
+    return out.push(text.slice(from: start, to: text.len())).join("")
+
+# `escaped`'s text as it was.
+function unescaped(text: str) -> str
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at + 3 <= text.len()
+        byte: str @= ""
+
+        # A code is three bytes of ASCII, so it is sliced only where its
+        # first is a `%` and its others are no character's continuation:
+        # a slice inside a character aborts (defect 296).
+        if text[at] == '%' && text[at + 1] < 128 && text[at + 2] < 128
+            byte @ byte_of(text.slice(from: at, to: at + 3))
+
+        if byte != ""
+            out @ out.push(text.slice(from: start, to: at))
+            out @ out.push(byte)
+            at @ at + 3
+            start @ at
+        else
+            at @ at + 1
+
+    return out.push(text.slice(from: start, to: text.len())).join("")
+
+# `text` with each of `from` written as the `to` of its place, the longest
+# standing at an offset taken first, each asked of the bytes (defect 296).
+function swapped(text: str, from: [str], to: [str]) -> str
+    if from.len() == 0
+        return text
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at < text.len()
+        best: i64 @= -1
+
+        for k in range(from: 0, to: from.len())
+            if from[k].len() > 0 && text[at] == from[k][0] && bytes.bytes_at(text: text, at: at, needle: from[k]) && (best < 0 || from[k].len() > from[best].len())
+                best @ k
+
+        if best < 0
+            at @ at + 1
+        else
+            out @ out.push(text.slice(from: start, to: at))
+            out @ out.push(to[best])
+            at @ at + from[best].len()
+            start @ at
+
+    return out.push(text.slice(from: start, to: text.len())).join("")
+
+# `count` tokens, `\u{1}d<k>\u{2}`, which no reader of a linker's words cuts
+# and `supplied_members.restored` leaves, its own holding no `d`.
+function tokens(count: i64) -> [str]
+    out: [str] @= []
+
+    for k in range(from: 0, to: count)
+        out @ out.push("\u{1}d" + k.to_str() + "\u{2}")
+
+    return out
+
+function code_of(byte: u8) -> str
+    if byte == '%'
+        return "%25"
+
+    if byte == 9
+        return "%09"
+
+    if byte == 10
+        return "%0A"
+
+    if byte == 13
+        return "%0D"
+
+    if byte == '|'
+        return "%7C"
+    return ""
+
+function byte_of(code: str) -> str
+    if code == "%25"
+        return "%"
+
+    if code == "%09"
+        return "\t"
+
+    if code == "%0A"
+        return "\n"
+
+    if code == "%0D"
+        return "\r"
+
+    if code == "%7C"
+        return "|"
+    return ""
+
+## Tests
+
+# Defect 2384's shapes, the files made under `build/`: a relative folder
+# holding the file, the absolute path Apple's duplicate writes for it, and a
+# Windows map's bare name; a file no folder of the line holds keeps its path.
+test "a definition's file is named by the folder the line gave, whichever answer named it (defect 2384)"
+    dir = "build/selftest-shown-2384"
+    assert !process.mkdir_all(dir + "/lib").is_err()
+    assert !write_file(path: dir + "/lib/liba.a", text: "!<arch>\n2384\n").is_err()
+    assert !write_file(path: dir + "/lib/a.lib", text: "2384 lib\n").is_err()
+    dirs = [dir + "/other", dir + "/lib"]
+    assert shown(file: dir + "/lib/liba.a(pick_a.o)", dirs: dirs) == dir + "/lib/liba.a(pick_a.o)"
+    assert shown(file: dir + "/./lib/liba.a[2](pick_a.o)", dirs: dirs) == dir + "/lib/liba.a(pick_a.o)"
+    assert shown(file: "a.lib(pick_a.obj)", dirs: dirs) == dir + "/lib/a.lib(pick_a.obj)"
+    assert shown(file: "/usr/lib/libz.a(deflate.o)", dirs: dirs) == "/usr/lib/libz.a(deflate.o)"
+    assert identity(dir + "/lib/liba.a(pick_a.o)") == identity(dir + "/./lib/liba.a(pick_a.o)")
+    assert identity(dir + "/lib/liba.a(pick_a.o)") != identity(dir + "/lib/liba.a(a_only.o)")
+    assert supplied_names.dirs_of(["clang", "-L", "lib", "-L/opt/lib", "x.o", "-la"]) == ["lib", "/opt/lib"]
+    assert !process.remove_tree(dir).is_err()
+
+test "a file's every byte is carried through a field, a tab, a line end, a bar and a percent among them (defect 3372)"
+    files = ["/w/ta\tb/liba.a(pick_a.o)", "/w/n\nl/libw.a", "/w/b|r/lib%25.a(x\r.o)", "", "/plain/liba.a"]
+    field = joined(files)
+    assert !supplied_names.holds_one(text: field, needles: ["\t", "\n", "\r"])
+    assert supplied_names.split_on(field: field, separator: "|").len() == 5
+    assert parts_of(field) == files
+    assert each_file(field) == ["/w/ta\tb/liba.a(pick_a.o)", "/w/n\nl/libw.a", "/w/b|r/lib%25.a(x\r.o)", "/plain/liba.a"]
+    assert escaped("/plain/liba.a(pick_a.o)") == "/plain/liba.a(pick_a.o)"
+    no_dirs: [str] = []
+    folders = ["F7/nl\nx", "F7/nl\nx/deeper\nstill"]
+    said = "/usr/bin/ld: F7/nl\nx/deeper\nstill/liba.a(p.o): definition of pick\n/usr/bin/ld: F7/nl\nx/libw.a(é.o): definition of pick\n"
+    lined = swapped(text: said, from: folders, to: tokens(2))
+    assert supplied_names.split_on(field: lined, separator: "\n").len() == 3
+    assert swapped(text: lined, from: tokens(2), to: folders) == said && swapped(text: said, from: no_dirs, to: no_dirs) == said
+    assert with_files(notes: no_dirs, files: each_file(field), dirs: no_dirs).len() == 4
+    assert unescaped("%2") == "%2" && unescaped("a%7") == "a%7" && unescaped("%41") == "%41"
+
+    # A text above ASCII: no offset of it is sliced inside a character, a
+    # `%` before one included (defect 296's shape, measured on this lane's
+    # first build, which aborted reading such a field).
+    wide = ["/w/é€/lib😀.a(p%é.o)", "%€", "é%"]
+    assert parts_of(joined(wide)) == wide && unescaped("é%€%7C😀") == "é%€|😀"

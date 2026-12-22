@@ -28,13 +28,14 @@
 # `heroes-supplied`, the kind (`bound`, `runtime`, `whole`, `own`,
 # `layer <member>`, or `declared <header>`, a name the platform layer's
 # header declares, `cli/supplied_declared.hero`'s, defect 3241),
-# the binding's declaration (-1 for none), the name, the
-# file or files (`|` between), the library the program names it for, and
-# the order asked.
+# the binding's declaration (-1 for none), the name, the file or files, each
+# escaped and `|` between (`supplied_shown.joined`, so no byte of a path
+# splits the line or a field, defect 3372), the library, and the order asked.
 
 use cli/strings
 use cli/supplied_names
 use cli/supplied_read
+use cli/supplied_shown
 
 constant MARK: str
     "heroes-supplied"
@@ -58,7 +59,10 @@ record Bound
     own: [str]
 
 function marker(kind: str, decl: i64, name: str, file: str, library: str, order: str) -> str
-    return MARK + "\t" + kind + "\t" + decl.to_str() + "\t" + name + "\t" + file + "\t" + library + "\t" + order
+    return listed(kind: kind, decl: decl, name: name, files: [file], library: library, order: order)
+
+function listed(kind: str, decl: i64, name: str, files: [str], library: str, order: str) -> str
+    return MARK + "\t" + kind + "\t" + decl.to_str() + "\t" + name + "\t" + supplied_shown.joined(files) + "\t" + library + "\t" + order
 
 # A marker's seven fields, or fewer where the line is no marker.
 function fields(line: str) -> [str]
@@ -125,7 +129,6 @@ function whole_found(bound: [Bound], needs: [str], named: [str], dups: [supplied
 
         if libraries.len() < 2
             continue
-        joined = d.files.join("|")
 
         for b in bound
             if b.name == d.name
@@ -134,12 +137,12 @@ function whole_found(bound: [Bound], needs: [str], named: [str], dups: [supplied
                 if supplied_names.shares(a: [other], b: b.own)
                     other @ libraries[1]
                 out @ out.push(
-                    marker(kind: "whole", decl: b.decl, name: d.name, file: joined, library: other, order: "whole")
+                    listed(kind: "whole", decl: b.decl, name: d.name, files: d.files, library: other, order: "whole")
                 )
 
         if supplied_names.named_in(needs, name: d.name) && !bound_there(bound, name: d.name, libraries: libraries)
             out @ out.push(
-                marker(kind: "runtime", decl: -1, name: d.name, file: joined, library: libraries[0], order: "whole")
+                listed(kind: "runtime", decl: -1, name: d.name, files: d.files, library: libraries[0], order: "whole")
             )
 
     return out
@@ -249,11 +252,11 @@ function layer_whole(bound: [Bound], needs: [LayerNeed], runtime: [str], named: 
         for need in needs
             if need.name == d.name
                 out @ out.push(
-                    marker(
+                    listed(
                         kind: LAYER + need.member,
                         decl: -1,
                         name: d.name,
-                        file: d.files.join("|"),
+                        files: d.files,
                         library: libraries[0],
                         order: "whole"
                     )
@@ -281,7 +284,9 @@ function own_lines(bound: [Bound], found: [str], supplied: {str: str}, order: st
 
         if from.is_err() || !flagged(found, decl: b.decl)
             continue
-        out @ out.push(marker(kind: "own", decl: b.decl, name: b.name, file: from.must(), library: "", order: order))
+        out @ out.push(
+            marker(kind: "own", decl: b.decl, name: b.name, file: from.must(), library: "", order: order)
+        )
 
     return out
 
@@ -369,9 +374,8 @@ function folders_of(message: str) -> [str]
         f = fields(line)
 
         if f.len() == 7 && f[1] == "dirs"
-            for dir in supplied_names.split_on(field: f[4], separator: "|")
-                if dir.len() > 0
-                    out @ out.push(dir)
+            for dir in supplied_shown.each_file(f[4])
+                out @ out.push(dir)
 
     return out
 
@@ -514,6 +518,6 @@ test "the needs of a platform layer member the link took are judged as the runti
 
     # Loaded whole, two of the program's libraries defining a taken need.
     dups = [supplied_read.Duplicate(name: "socket", files: [fake, "/w/lib/libother.a(o.o)"])]
-    assert layer_whole([], needs: taken, runtime: [], named: ["fake", "other"], dups: dups) == [marker(kind: LAYER + "hero_net", decl: -1, name: "socket", file: fake + "|/w/lib/libother.a(o.o)", library: "fake", order: "whole")]
+    assert layer_whole([], needs: taken, runtime: [], named: ["fake", "other"], dups: dups) == [listed(kind: LAYER + "hero_net", decl: -1, name: "socket", files: [fake, "/w/lib/libother.a(o.o)"], library: "fake", order: "whole")]
     assert layer_whole([], needs: taken, runtime: ["socket"], named: ["fake", "other"], dups: dups).len() == 0
     assert layer_whole([], needs: taken, runtime: [], named: ["fake"], dups: dups).len() == 0

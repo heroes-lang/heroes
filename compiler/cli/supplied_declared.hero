@@ -26,6 +26,7 @@ use cli/strings
 use cli/supplied_judged
 use cli/supplied_names
 use cli/supplied_read
+use cli/supplied_shown
 use diag
 use emit/ffi_lookup
 use source
@@ -84,11 +85,11 @@ function declared_whole(declared: {str: str}, dups: [supplied_read.Duplicate], a
 
         if outside != ""
             out @ out.push(
-                supplied_judged.marker(
+                supplied_judged.listed(
                     kind: DECLARED + header.must(),
                     decl: -1,
                     name: d.name,
-                    file: d.files.join("|"),
+                    files: d.files,
                     library: library_of(outside, named: named),
                     order: "whole"
                 )
@@ -164,7 +165,7 @@ function told(message: str, s: source.Source, decls: [ast.Decl], dirs: [str]) ->
         if !supplied_names.named_in(held, name: f[3])
             names[f[5]] @ held.push(f[3])
             headers[f[3]] @ f[1].slice(from: DECLARED.len(), to: f[1].len())
-        files[f[5]] @ files[f[5]].default(none).push(f[4])
+        files[f[5]] @ strings.with_all(list: files[f[5]].default(none), more: supplied_shown.each_file(f[4]))
 
     out: [diag.Diagnostic] @= []
 
@@ -215,7 +216,7 @@ function library_told(s: source.Source, decls: [ast.Decl], library: str, names: 
         message: whose + " defines " + shown.join(", ") + ", which the platform layer declares in " + held.join(", ") + ", and a name the layer declares is the layer's alone: " + calls + " would reach " + whose_short(library) + "'s",
         span: span.span
     )
-    d.notes @ supplied_names.with_files(notes: d.notes, files: files, dirs: dirs)
+    d.notes @ supplied_shown.with_files(notes: d.notes, files: files, dirs: dirs)
     kept: str @= "them kept to itself (`objcopy --localize-symbol=<name>`"
     one: str @= "each"
 

@@ -20,12 +20,28 @@ use cli/io
 use cli/process
 use cli/publish
 use cli/strings
+use cli/supplied_members
+use cli/supplied_names
+use cli/supplied_shown
 
 constant SAID_IN: str
     ": in function `"
 
 constant WARNING: str
     "): warning: "
+
+# What a link's trace asks, `names`, and the words that name its folders and
+# libraries, `words`: the program's link line as its words wrote it, before
+# a file carried them (`response_file.for_link`), since the line a link runs
+# names that file alone (defect 3372).
+record Trace
+    names: [str]
+    words: [str]
+
+# A link asked to trace nothing.
+function untraced() -> Trace
+    none: [str] = []
+    return Trace(names: none, words: none)
 
 # A link, run as `run_clang` runs a line: under `LC_ALL=C` where `env` is,
 # so GNU ld's words keep their shape, and what it said printed without a C
@@ -34,16 +50,15 @@ constant WARNING: str
 # On Windows the linker's stdout is read too where the link fails, since
 # MSVC's link.exe writes its refusals there (defect 644).
 function run_link(line: [str], what: str, err_path: str) -> ()?
-    none: [str] = []
     heard: str @= ""
-    return run_link_heard(line: line, what: what, err_path: err_path, traced: none, heard: @heard)
+    return run_link_heard(line: line, what: what, err_path: err_path, traced: untraced(), heard: @heard)
 
 # `run_link`, what the link wrote on both its streams handed back in `heard`
-# where it linked, and none of the lines its trace of `traced` wrote printed
+# where it linked, and none of the lines its trace of `traced.names` wrote printed
 # (`cli/supplied.hero`, panel 239): GNU ld writes them on stderr, lld on
 # stdout, and every linker its `-t` on stdout, which is never printed. A
 # refusal says what the link said on stderr, as it did before.
-function run_link_heard(line: [str], what: str, err_path: str, traced: [str], @heard: str) -> ()?
+function run_link_heard(line: [str], what: str, err_path: str, traced: Trace, @heard: str) -> ()?
     kept: str @= ""
     run_link_held(line: line, what: what, err_path: err_path, traced: traced, heard: @heard, kept: @kept)?
     told(kept)
@@ -52,7 +67,7 @@ function run_link_heard(line: [str], what: str, err_path: str, traced: [str], @h
 # `run_link_heard`, what it would print handed back in `kept` and printed
 # by nobody, so a link run again at a newer floor says its own words alone
 # (`cli/link_floor.hero`, decision 3337).
-function run_link_held(line: [str], what: str, err_path: str, traced: [str], @heard: str, @kept: str) -> ()?
+function run_link_held(line: [str], what: str, err_path: str, traced: Trace, @heard: str, @kept: str) -> ()?
     said: str @= ""
 
     if process.exe_suffix() == ".exe"
@@ -98,23 +113,67 @@ function told(kept: str)
     if strings.trimmed(kept).len() > 0
         io.eprint_raw(text: kept)
 
-# `said` without the lines a trace of `traced` wrote: `<file>: definition of
-# <name>`, `shared definition of`, `reference to`.
-function without_traces(said: str, traced: [str]) -> str
-    if traced.len() == 0
+# `said` without the lines a trace of `traced.names` wrote: `<file>: definition
+# of <name>`, `shared definition of`, `reference to`. **A folder of
+# `traced.words`, or an object of a library file of objects it names, whose
+# name holds a line
+# end is one word of the linker's line, never the end of one**: GNU ld writes
+# a file's path raw, so a trace of a file in the folder `nl<line end>x` was
+# two lines and its first, `/usr/bin/ld: F7/nl`, was printed above the
+# refusal, once for each file traced, and so was `/usr/bin/ld:
+# M2/liba.a(pick` for the object `pick<line end>a.o` (defect 3372, measured
+# with GNU ld 2.44 in the Linux arm64 image). Each object's name is read
+# against its file's members (`cli/supplied_members.hero`) and each such
+# folder written as a token while the lines are read, and back after. The
+# folders are read from the program's words and never from the line the link
+# ran, which names the file holding them: read from that, the repair saw no
+# folder and changed nothing (the lane's second Linux arm64 run).
+function without_traces(said: str, traced: Trace) -> str
+    if traced.names.len() == 0
         return said
     wanted: {str: bool} @= {}
 
-    for name in traced
+    for name in traced.names
         wanted[name] @ true
 
+    line = traced.words
+
+    named: [str] @= []
+
+    for at in supplied_names.library_places(line)
+        named @ named.push(line[at].slice(from: 2, to: line[at].len()))
+
+    h: supplied_members.Held @= supplied_members.empty()
+    held = supplied_members.held(
+        text: said,
+        archives: supplied_members.archives_of(line: line, named: named),
+        arch: "",
+        mapped: false,
+        h: @h
+    )
+    folders = broken(said: said, line: line)
+    tokens = supplied_shown.tokens(folders.len())
     kept: [str] @= []
 
-    for line in clang_told.lines_of(said)
-        if !trace_of(line, wanted: wanted)
-            kept @ kept.push(line + "\n")
+    for one in clang_told.lines_of(supplied_shown.swapped(text: held, from: folders, to: tokens))
+        if !trace_of(one, wanted: wanted)
+            kept @ kept.push(one + "\n")
 
-    return kept.join("")
+    return supplied_members.restored(supplied_shown.swapped(text: kept.join(""), from: tokens, to: folders), h: h)
+
+# The `-L` folders of `line` whose names hold a line end; none where `said`
+# holds the byte a token opens with, which would then be read as one.
+function broken(said: str, line: [str]) -> [str]
+    out: [str] @= []
+
+    if supplied_names.byte_at(text: said, byte: 1) >= 0
+        return out
+
+    for dir in supplied_names.dirs_of(line)
+        if supplied_names.byte_at(text: dir, byte: 10) >= 0 && !supplied_names.named_in(out, name: dir)
+            out @ out.push(dir)
+
+    return out
 
 function trace_of(line: str, wanted: {str: bool}) -> bool
     for marker in [": definition of ", ": reference to ", ": shared definition of "]
@@ -232,3 +291,15 @@ test "a file's line number before the section is the same shape"
 test "an undefined reference keeps its own context line"
     said = "/usr/bin/ld.bfd: /tmp/m.o: in function `main':\nm.c:(.text+0x10): undefined reference to `nothere'\n"
     assert without_section_warnings(said) == said
+
+# DEFECT 3372's shape on GNU ld: a traced file in a folder whose name holds a
+# line end is one line of the trace, dropped whole, and a line the linker
+# said beside it passes as it was said.
+test "a trace of a file in a folder holding a line end is dropped whole (defect 3372)"
+    words = ["clang", "x.o", "-L", "F7/nl\nx", "-la", "-o", "x"]
+    said = "/usr/bin/ld: F7/nl\nx/liba.a(pick_a.o): definition of pick\n/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"
+    assert without_traces(said, traced: Trace(names: ["pick"], words: words)) == "/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"
+
+    # The line the link runs names the file its words are in, and no folder.
+    ran = ["clang", "--rsp-quoting=posix", "@build/link-words.rsp", "-o", "x"]
+    assert without_traces(said, traced: Trace(names: ["pick"], words: ran)) == "/usr/bin/ld: F7/nl\n/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"

@@ -14,6 +14,7 @@
 use ast
 use cli/supplied_judged
 use cli/supplied_names
+use cli/supplied_shown
 use diag
 use emit/ffi_lookup
 use parse
@@ -36,7 +37,7 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
         if f.len() != 7 || f[1] != KIND
             continue
         at = ffi_lookup.number(f[2])
-        parts = supplied_names.split_on(field: f[6], separator: "|")
+        parts = supplied_shown.parts_of(f[6])
 
         if at.is_err() || at.must() < 0 || at.must() >= decls.len() || parts.len() != 5
             continue
@@ -48,7 +49,7 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
             told_of[key] @ Told(
                 at: at.must(),
                 names: [f[3]],
-                defined: f[4],
+                defined: supplied_shown.unescaped(f[4]),
                 library: f[5],
                 halves: Halves(
                     header_folder: parts[0],

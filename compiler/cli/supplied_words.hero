@@ -29,6 +29,7 @@ use cli/supplied_judged
 use cli/supplied_names
 use cli/supplied_paired_words
 use cli/supplied_read
+use cli/supplied_shown
 use diag
 use emit/ffi_lookup
 use parse
@@ -70,7 +71,10 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
 
             if !supplied_names.named_in(held, name: f[3])
                 runtime[key] @ held.push(f[3])
-                runtime_files[key] @ runtime_files[key].default(none).push(f[4])
+                runtime_files[key] @ strings.with_all(
+                    list: runtime_files[key].default(none),
+                    more: supplied_shown.each_file(f[4])
+                )
             continue
         decl = ffi_lookup.number(f[2])
 
@@ -84,9 +88,9 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
 
         # One definition is one file, however many answers named it and in
         # whichever spelling (defect 2384), so the words count definitions.
-        for file in supplied_names.each_file(f[4])
-            named = supplied_names.shown(file: file, dirs: dirs)
-            same = supplied_names.identity(named)
+        for file in supplied_shown.each_file(f[4])
+            named = supplied_shown.shown(file: file, dirs: dirs)
+            same = supplied_shown.identity(named)
 
             if !supplied_names.named_in(ids[at].default(none), name: same)
                 ids[at] @ ids[at].default(none).push(same)
@@ -196,7 +200,7 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
                 message: "`" + d.name + "`, bound here, is defined twice among the libraries this program links, and the program cannot be built with both",
                 span: bound.must().span
             )
-            d1.notes @ supplied_names.with_files(notes: d1.notes, files: d.files, dirs: dirs)
+            d1.notes @ supplied_shown.with_files(notes: d1.notes, files: d.files, dirs: dirs)
             d1.notes @ d1.notes.push(the_rule(d.name))
             out @ ffi_lookup.add_once(found: out, d: d1)
             continue
@@ -211,7 +215,7 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
                 message: "library `" + theirs[0] + "`, which " + library_groups.module_of(s, decls, at: at) + " links, defines `" + d.name + "`, a name of the program's own runtime, and a program holds one `" + d.name + "`",
                 span: decls[at].span
             )
-            d2.notes @ supplied_names.with_files(notes: d2.notes, files: d.files, dirs: dirs)
+            d2.notes @ supplied_shown.with_files(notes: d2.notes, files: d.files, dirs: dirs)
             d2.notes @ d2.notes.push(
                 "`" + d.name + "` is the runtime's own: rename it where library `" + theirs[0] + "` is built, or link a library that does not define it"
             )
@@ -224,7 +228,7 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
                 message: "`" + d.name + "` is defined by library `" + theirs[0] + "`, which " + library_groups.module_of(s, decls, at: at) + " links, and by library `" + theirs[1] + "`, which " + library_groups.module_of(s, decls, at: library_groups.group_of(s, decls, library: theirs[1])) + " links, and the program cannot be built with both",
                 span: decls[at].span
             )
-            d3.notes @ supplied_names.with_files(notes: d3.notes, files: d.files, dirs: dirs)
+            d3.notes @ supplied_shown.with_files(notes: d3.notes, files: d.files, dirs: dirs)
             d3.notes @ d3.notes.push(the_rule(d.name))
             out @ ffi_lookup.add_once(found: out, d: d3)
 
@@ -248,7 +252,7 @@ function unnamed_told(s: source.Source, decls: [ast.Decl], d: supplied_read.Dupl
         message: "library `" + library + "`, which " + library_groups.module_of(s, decls, at: at) + " links, defines `" + d.name + "`, which " + other + " defines too, and the program cannot be built with both",
         span: span.span
     )
-    said.notes @ supplied_names.with_files(notes: said.notes, files: d.files, dirs: dirs)
+    said.notes @ supplied_shown.with_files(notes: said.notes, files: d.files, dirs: dirs)
     said.notes @ said.notes.push(
         "a program holds one definition of `" + d.name + "`: where library `" + library + "` is built, keep its `" + d.name + "` to itself, or link a library that does not define it"
     )
@@ -305,7 +309,7 @@ function bound_told(s: source.Source, decls: [ast.Decl], at: i64, files: [str], 
         message: "`" + name + "`, bound here from " + own + ", " + said,
         span: decls[at].span
     )
-    d.notes @ supplied_names.with_files(notes: d.notes, files: files, dirs: dirs)
+    d.notes @ supplied_shown.with_files(notes: d.notes, files: files, dirs: dirs)
     d.notes @ d.notes.push(the_rule(name))
     return d
 
@@ -334,7 +338,7 @@ function runtime_told(s: source.Source, decls: [ast.Decl], key: str, names: [str
         message: "library `" + library + "`, which " + library_groups.module_of(s, decls, at: at) + " links, defines " + listed + calls + " would reach library `" + library + "`'s",
         span: span.span
     )
-    d.notes @ supplied_names.with_files(notes: d.notes, files: files, dirs: dirs)
+    d.notes @ supplied_shown.with_files(notes: d.notes, files: files, dirs: dirs)
     d.notes @ d.notes.push(
         "where that is meant, as an allocator replaces `malloc` on purpose, bind each of them in a group of library `" + library + "`, which says so; else link a library that does not define them"
     )
@@ -409,11 +413,11 @@ test "a library defining a name the platform layer declares is told once, the la
         library: "swap",
         order: "written"
     )
-    whole = supplied_judged.marker(
+    whole = supplied_judged.listed(
         kind: supplied_declared.DECLARED + "hero_printing.h",
         decl: -1,
         name: "hero_printing_last_error",
-        file: swap + "|" + layer,
+        files: [swap, layer],
         library: "swap",
         order: "whole"
     )

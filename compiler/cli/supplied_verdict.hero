@@ -15,6 +15,7 @@ use cli/publish
 use cli/stood
 use cli/strings
 use cli/supplied
+use cli/supplied_answer
 use cli/supplied_declared
 use cli/supplied_judged
 use cli/supplied_kept
@@ -32,10 +33,14 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
         return ok()
     listing = supplied_read.map_at(j.map_path)
     publish.discard(j.map_path)
-    apple = link_flags.apple(t.target)
     names = supplied.traced(j)
     msvc = link_flags.msvc(t.target)
-    first = supplied_read.taken(said: said, listing: listing, apple: apple, msvc: msvc, names: names)
+
+    # The link's own answer, its member names held and, where a folder of
+    # the line holds a byte its words cannot carry, asked again through the
+    # folders' aliases (defect 3372).
+    answer = supplied_answer.of_link(t, said: said, listing: listing, line: j.line, names: names, named: j.named)
+    first = answer.taken
 
     # A header and a library of two releases (panel 245's Q3, P1): judged
     # from the same answer, and told beside the rest.
@@ -50,7 +55,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
     if j.named.len() > 1 && msvc
         opened @ supplied_windows.resolved(line: j.line, named: j.named)
     else if j.named.len() > 1
-        opened @ supplied_read.opened(said: said, listing: listing, named: j.named)
+        opened @ answer.opened
     at = supplied_kept.path_of(t, line: j.line, names: names)
     probes: supplied_probe.Probes @= supplied_probe.none()
     fresh: bool @= false
