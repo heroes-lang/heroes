@@ -1,0 +1,127 @@
+# The lines GNU ld writes of itself in the middle of a duplicate's words, told
+# from the file they stand before (design.md §4.19, §1.12; defect 3379), for
+# `cli/supplied_sources.hero`'s `message`.
+#
+# **Where they stand.** GNU ld writes a duplicate in two prints, `<ld>: `, the
+# second definition's place and `multiple definition of`, then `; `, the first
+# definition's place and `first defined here` (`ld/ldmain.c`'s
+# `multiple_definition`), and for each place it asks BFD for the source's line
+# before it writes the file (`ld/ldmisc.c`'s `vfinfo`, its `%C` and `%D`).
+# What BFD cannot read there it says at once, on a line of its own: the
+# linker's name as it was run, `: `, its message, a line end
+# (`bfd/bfd.c`'s `_bfd_error_handler` and `error_handler_fprintf`, the name
+# handed over by `bfd_set_error_program_name`). So such a line stands in two
+# places and no other: before the second definition's file, where the file then
+# opens a line, and after `; `, before the first's:
+#
+#     <ld>: <ld>: DWARF error: mangled line number section (bad file number)
+#     <file>: in function `pick':
+#     <source>:1: multiple definition of `pick'; <ld>: DWARF error: mangled line number section (bad file number)
+#     <first>:<its source>:1: first defined here
+#
+# which is what GNU ld 2.44 writes of two objects clang 22 built with `-g`
+# (its DWARF 5 line table names one file, and BFD reads a second), and the
+# `<ld>` after `; ` was read as the first file, so the program was told
+# another shape's headline and lost a note (defect 3379). Read in the sources
+# of binutils 2.35.2, 2.38, 2.44 and 2.45, 2026-12-22.
+#
+# **What such a line is known by is the linker's name, never its message**:
+# BFD holds hundreds of messages, some thirty in `bfd/dwarf2.c` alone, and
+# none of them is written without that name before it. The name is read from
+# the message itself, where it always stands first. **A line that is neither
+# a known file's nor the linker's own is nobody's this module knows**, and
+# the duplicate is then read not one way, so its judge claims no shape of it.
+
+use bytes
+use cli/object_sources
+use cli/strings
+use cli/supplied_sources
+
+# The name GNU ld gives itself in the message whose second file opens at byte
+# `open` of `lines[at]`: what stands before that file, or, a line of its own
+# standing between the two, the name that opens a line above twice; "" for
+# none.
+function named(lines: [str], at: i64, open: i64) -> str
+    if open >= 2 && bytes.bytes_at(text: lines[at], at: open - 2, needle: ": ")
+        return lines[at].slice(from: 0, to: open - 2)
+
+    if open != 0
+        return ""
+
+    for back in range(from: 1, to: at + 1)
+        line = lines[at - back]
+        name = doubled(line)
+
+        if name != "" && all_open(lines: lines, from: at - back, to: at, name: name)
+            return name
+
+        if name != "" || strings.ends_with(text: line, suffix: supplied_sources.FIRST)
+            return ""
+
+    return ""
+
+# The name `line` opens with twice, `<name>: <name>: `, "" for none.
+function doubled(line: str) -> str
+    for at in range(from: 1, to: line.len())
+        if bytes.bytes_at(text: line, at: at, needle: ": ") && bytes.bytes_at(text: line, at: at + 2, needle: line.slice(from: 0, to: at) + ": ")
+            return line.slice(from: 0, to: at)
+
+    return ""
+
+# Whether every one of `lines[from]` up to `lines[to]`, that one left out, is
+# a line of the linker `name`.
+function all_open(lines: [str], from: i64, to: i64, name: str) -> bool
+    for i in range(from: from, to: to)
+        if !strings.starts_with(text: lines[i], prefix: name + ": ")
+            return false
+
+    return true
+
+# Where the first definition's file opens, the words after `; ` standing at
+# byte `from` of `lines[at]`: there, or at the start of the line after those
+# `linker` wrote of itself. Not `exact` where neither a known file nor
+# anything shaped as one opens there: at the known file a later line of the
+# same duplicate opens with, else where the words after `; ` stand.
+function first_opens(lines: [str], at: i64, from: i64, linker: str, known: [object_sources.Known]) -> supplied_sources.Place
+    line: i64 @= at
+    start: i64 @= from
+
+    while line < lines.len()
+        text = lines[line].slice(from: start, to: lines[line].len())
+
+        if supplied_sources.opening(text: text, known: known) >= 0
+            return supplied_sources.Place(line: line, at: start, exact: true)
+
+        if linker == "" || !strings.starts_with(text: text, prefix: linker + ": ")
+            break
+        line @ line + 1
+        start @ 0
+
+    if line == lines.len()
+        return supplied_sources.Place(line: at, at: from, exact: false)
+    later = known_after(lines: lines, at: line, known: known)
+
+    if later >= 0
+        return supplied_sources.Place(line: later, at: 0, exact: false)
+
+    if shaped(lines[line].slice(from: start, to: lines[line].len()))
+        return supplied_sources.Place(line: line, at: start, exact: true)
+    return supplied_sources.Place(line: at, at: from, exact: false)
+
+# The first line past `lines[at]` that opens with a known file, up to the
+# line that ends the duplicate; -1 for none.
+function known_after(lines: [str], at: i64, known: [object_sources.Known]) -> i64
+    for i in range(from: at, to: lines.len())
+        if i > at && supplied_sources.opening(text: lines[i], known: known) >= 0
+            return i
+
+        if strings.ends_with(text: lines[i], suffix: supplied_sources.FIRST)
+            return -1
+
+    return -1
+
+# Whether `text` opens as GNU ld writes a file and its source, `<file>:` with
+# no space after it: a message's own words have one there.
+function shaped(text: str) -> bool
+    colon = bytes.locate(text: text, needle: ":", from: 0).default(0)
+    return colon > 0 && !bytes.bytes_at(text: text, at: colon, needle: ": ")

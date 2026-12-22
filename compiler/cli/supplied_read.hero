@@ -483,6 +483,52 @@ test "a duplicate whose words read two ways is kept not one way, unless its name
     assert known.len() == 1 && known[0].one_way && known[0].name == "pick"
     assert known[0].files == ["T3/libw.a(pick_w.o)", "T3/liba.a(x.o)"]
 
+# DEFECT 3379: what GNU ld 2.44 wrote of the same duplicate, every object
+# built with `-g` by clang 22.1.8 in the folder `/w/raw` (the Linux arm64
+# image, 2026-12-22): a line of its own opens the message and another stands
+# after `; `, where the first definition's file is named. Held equal to the
+# 24 measured texts of defect 3377's twelve names byte for byte that day.
+function debugged(dir: str, source: str, a_first: bool) -> str
+    ld = "/usr/bin/ld.bfd: "
+    own = ld + "DWARF error: mangled line number section (bad file number)\n"
+    a = dir + "/liba.a(x.o)"
+    w = dir + "/libw.a(pick_w.g.o)"
+    end = "clang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+
+    if a_first
+        return ld + "m.g.o: reference to pick\n" + ld + a + ": definition of pick\n" + ld + own + w + ": in function `pick':\n/w/raw/pick_w.c:1: multiple definition of `pick'; " + own + a + ":/w/raw/" + dir + "/" + source + ":1: first defined here\n" + end
+    return ld + "m.g.o: reference to pick\n" + ld + w + ": definition of pick\n" + ld + own + a + ": in function `pick':\n/w/raw/" + dir + "/" + source + ":1: multiple definition of `pick'; " + own + w + ":/w/raw/pick_w.c:1: first defined here\n" + end
+
+test "a line GNU ld writes of itself in the middle of a duplicate is no file of it (defect 3379)"
+    none: [object_sources.Known] = []
+    shapes = [
+        "pick_a"
+        "p: q"
+        "p: in function `pick':"
+        "multiple definition of `pick'"
+        "p(.text+0x0)"
+        "undefined reference to `pick'"
+        "p\n: q"
+        "p\nin function `pick':"
+        "p\nmultiple definition of `pick'"
+        "p\n(.text+0x0)"
+        "p\nundefined reference to `pick'"
+        "p: q\nr"
+    ]
+
+    for n in range(from: 0, to: shapes.len())
+        dir = "R" + (n + 1).to_str() + "g"
+        a = dir + "/liba.a(x.o)"
+        w = dir + "/libw.a(pick_w.g.o)"
+        source = shapes[n] + ".c"
+        known = [object_sources.Known(file: a, sources: [source]), object_sources.Known(file: w, sources: ["pick_w.c"])]
+
+        for names in [known, none]
+            first = duplicates(debugged(dir: dir, source: source, a_first: true), known: names)
+            turned = duplicates(debugged(dir: dir, source: source, a_first: false), known: names)
+            assert first == [Duplicate(name: "pick", files: [a, w], one_way: true)]
+            assert turned == [Duplicate(name: "pick", files: [w, a], one_way: true)]
+
 # The landing's: what the probes' verdict is kept by. GNU ld's `-t` names an
 # archive it opened and took nothing from (`libb.a`, measured in the
 # container), ld64's lists every object of an archive it parsed, and its map
