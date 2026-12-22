@@ -80,18 +80,19 @@ function older_said(names: [str], again: [str], file: str, owned: bool) -> str
         return out + "it again: " + again[0]
     return out + "each again: " + again.join("; ")
 
-# `names` between backticks, `a`, `b` and `c`.
+# `names` between backticks, `a`, `b` and `c`, as `module/diagnostics.hero`
+# writes a list; that module reaches this one, so this one cannot use it.
 function listed(names: [str]) -> str
-    out: str @= ""
+    quoted: [str] @= []
 
-    for at in range(from: 0, to: names.len())
-        if at > 0 && at == names.len() - 1
-            out @ out + " and "
-        else if at > 0
-            out @ out + ", "
-        out @ out + "`" + names[at] + "`"
+    for name in names
+        quoted @ quoted.push("`" + name + "`")
 
-    return out
+    last = quoted.len() - 1
+
+    if last < 1
+        return quoted.join("")
+    return quoted.slice(from: 0, to: last).join(", ") + " and " + quoted[last]
 
 # The folder of the catalogue `file`, whose own name is `leaf`
 # (`catalogue.FILE`), as a prefix of its path, "" where it is the current

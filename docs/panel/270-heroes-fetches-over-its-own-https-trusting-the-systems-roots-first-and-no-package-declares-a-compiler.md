@@ -354,6 +354,15 @@ and says so in one line on stderr, option (a)'s reason being that *the binary ne
 cannot load on*. The macOS bullet above stands as the sitting wrote it; the code that applies the answer is lane
 dt-floor's.
 
+**Answered 2026-12-22, defect 3383** (https://github.com/heroes-lang/heroes/issues/3383), a second dated note beneath
+R6 (`date` read 19:26:10 as it was applied). The question, put by lane dt-floor-stated: what a program is told that
+calls a function newer than the stated floor, `strchrnul` of macOS 15.4 being its case, which ended in exit 2 and
+*internal error: compiling the generated C failed* wherever `MACOSX_DEPLOYMENT_TARGET` was set. The author's answer,
+meant as *yes to all your recommendations*: where the user set the variable, the program is refused in plain words
+naming the call, the macOS it needs and the variable, since the binary would promise a macOS it does not run on;
+where the variable is unset, that program's floor is raised to what its calls need and one line says so, as decision
+3337 does for a library. The stated floor lands after this repair, never before it.
+
 **R7. The texts**: the spec-warden's table (`spec-warden.md` § Question 7) and the
 critic's additions (`critic-reports.md` § 11): design.md 603-612 rewritten (the Rebel
 exception withdrawn); 900-901, 933-937 and Part 6's row at 3841 a dated word (the

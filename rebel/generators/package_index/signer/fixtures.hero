@@ -1,15 +1,16 @@
-# The signed logs beside the indexes of the fetch suite's cases (panel 274's
-# R5 and R8, panel 270's R3; features 3223 and 3237), written byte for byte
-# or checked against the tree, so they are never made again by hand or by a
-# script (CLAUDE.md § 10). From the repository's root:
+# The signed logs beside the indexes the suites serve (panel 274's R5 and R8,
+# panel 270's R3; features 3223 and 3237), written byte for byte or checked
+# against the tree, so they are never made again by hand or by a script
+# (CLAUDE.md § 10). From the repository's root:
 #
 #     heroes run rebel/generators/package_index/signer/fixtures.hero -- write
 #     heroes run rebel/generators/package_index/signer/fixtures.hero -- check
 #
-# **An index** is a folder of `tests/golden/fetch/` holding a package's
-# folder with a `versions` file, `<index>/<name>/versions`, a log's own
-# folder never walked; its log is `<index>/_log/`. Each crafted case's index
-# is its `idx/`, and its log and kept head are `fixture_logs.crafted`'s;
+# **An index** is a folder of `tests/golden/fetch/`, or of the `surface`
+# suite's `tests/golden/surface-fixtures/`, holding a package's folder with a
+# `versions` file, `<index>/<name>/versions`, a log's own folder never
+# walked; its log is `<index>/_log/`. Each crafted case's index is its `idx/`
+# in the first folder, and its log and kept head are `fixture_logs.crafted`'s;
 # every other index's log is `fixture_logs.records_of`'s records, signed by
 # the compiler's test keys (`test_keys.hero`), none where it has no record.
 #
@@ -31,6 +32,11 @@ use tiles
 constant FETCH: str
     "tests/golden/fetch"
 
+# The `surface` suite's fixtures, from the repository's root: the index its
+# check of the commands a message hands back serves (defects 3121 and 3122).
+constant SURFACE: str
+    "tests/golden/surface-fixtures"
+
 # Where a crafted case keeps its head, under its folder.
 constant KEPT: str
     "app/heroes.packages/_log-head"
@@ -45,23 +51,23 @@ record Log
     kept_at: str
     kept: [u8]
 
-# The indexes under `fetch`, in order: each folder that holds a package's
+# The indexes under `under`, in order: each folder that holds a package's
 # folder with a `versions` file.
 #
-# - `fetch`: the suite's folder.
+# - `under`: a suite's folder.
 #
 # Fails as walking fails.
-function indexes_of(fetch: str) -> [str]?
+function indexes_of(under: str) -> [str]?
     seen: {str: bool} @= {}
     out: [str] @= []
 
-    for e in fs.walk(fetch)?
+    for e in fs.walk(under)?
         name = strings.replace_all(s: e.name, old: "\\", new: "/")
         parts = strings.split(s: name, sep: "/")
 
         if e.kind != .file || parts.len() < 3 || parts[parts.len() - 1] != "versions" || strings.contains(s: f"/{name}/", substr: f"/{owed.LOG}/")
             continue
-        index = f"{fetch}/" + parts.slice(from: 0, to: parts.len() - 2).join("/")
+        index = f"{under}/" + parts.slice(from: 0, to: parts.len() - 2).join("/")
 
         if seen[index].is_err()
             seen[index] @ true
@@ -70,13 +76,14 @@ function indexes_of(fetch: str) -> [str]?
     return ok(sort(out))
 
 # Every index's log under `fetch`, the crafted cases' as `crafted` makes
-# them.
+# them, then every index's under `surface`.
 #
-# - `fetch`: the suite's folder.
+# - `fetch`: the fetch suite's folder.
+# - `surface`: the `surface` suite's fixtures.
 #
 # Fails `drifted` where a test key is not the compiler's, and as reading
 # fails.
-function logs_of(fetch: str) -> [Log]?
+function logs_of(fetch: str, surface: str) -> [Log]?
     signers = test_keys.held()?
     crafted: {str: fixture_logs.Crafted} @= {}
 
@@ -84,8 +91,12 @@ function logs_of(fetch: str) -> [Log]?
         crafted[f"{fetch}/{c.name}.case/idx"] @ c
 
     out: [Log] @= []
+    indexes: [str] @= indexes_of(fetch)?
 
-    for index in indexes_of(fetch)?
+    for index in indexes_of(surface)?
+        indexes @ indexes.push(index)
+
+    for index in indexes
         match crafted[index]
             .ok c =>
                 kept_at = if c.kept.len() == 0
@@ -180,7 +191,7 @@ function main()
         )
         exit(code: 2)
 
-    match logs_of(FETCH)
+    match logs_of(fetch: FETCH, surface: SURFACE)
         .ok logs =>
             if words[0] == "write"
                 match write(logs)
