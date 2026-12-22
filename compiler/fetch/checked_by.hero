@@ -25,16 +25,20 @@
 # the command that adds it as written. A record in another shape is refused,
 # exit 1, as a `versions` file is (R3: an index's lines are read strictly).
 
+use cli/files
 use cli/io
+use cli/path_room
 use cli/process
 use cli/strings
 use fetch/address
 use fetch/index_log
 use fetch/index_source
+use fetch/log_tiles
 use fetch/made_index
 use fetch/made_log
 use fetch/made_repo
 use fetch/reach
+use fetch/staging
 use fetch/transport
 use fetch/versions as version_order
 use module/program_verbs
@@ -407,10 +411,11 @@ test "a version the index's log marks withdrawn is skipped where none is written
 test "a withdrawal is read from the run's verified head alone: a pointer past the head is no mark, and one inside it its tiles do not prove is refused (panel 274's R5)"
     index = index_made()
     entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
-    pointer = SCRATCH + "/idx/_log/leaf/" + index_log.hex(tree.leaf_hash(index_log.bytes_of(entry)))
+    named = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
+    pointer = SCRATCH + "/idx/" + named
     assert mark_of(index) == "false"
 
-    for shape in [["3\n", "false"], ["1\n", "unlogged: the index `file://../idx`'s log does not prove the record `withdrawn json 2.0.0` a leaf of its head of 3 records: nothing was placed"], ["x\n", "unlogged: the index `file://../idx`'s pointer to the record `withdrawn json 2.0.0`, `_log/leaf/" + index_log.hex(tree.leaf_hash(index_log.bytes_of(entry))) + "`, is not a place in its log, decimal digits and a line end: nothing was placed"]]
+    for shape in [["3\n", "false"], ["1\n", "unlogged: the index `file://../idx`'s log does not prove the record `withdrawn json 2.0.0` a leaf of its head of 3 records: nothing was placed"], ["x\n", "unlogged: the index `file://../idx`'s pointer to the record `withdrawn json 2.0.0`, `" + named + "`, is not a place in its log, decimal digits and a line end: nothing was placed"]]
         write_file(path: pointer, text: shape[0]).must()
         _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
         assert mark_of(index) == shape[1]
@@ -421,8 +426,140 @@ test "a withdrawal is read from the run's verified head alone: a pointer past th
     assert mark_of(index) == "true"
     assert !process.remove_tree(SCRATCH).is_err()
 
+# An absence is what lets `chosen` go on, no mark and no record, so what is
+# there and is not read refuses the add. Until 2026-12-22 a pointer that was a
+# folder or a link added the withdrawn 2.0.0, and nothing was said.
+test "a withdrawal's pointer that is a folder, a link or empty refuses the add, and so does a record that is a folder (feature 3223)"
+    index = index_made()
+    process.mkdir_all(SCRATCH + "/idx/json/2.0.0/compilers").must()
+    assert choice(index, release: "9.9.9") == ["source_refused", "`file://../idx/json/2.0.0/compilers` is a folder, where a file was asked for"]
+    assert !process.remove_tree(SCRATCH + "/idx/json/2.0.0/compilers").is_err()
+    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
+    withdrawing(entry)
+    assert choice(index, release: "9.9.9")[0] == "1.1.0"
+    place = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
+    pointer = SCRATCH + "/idx/" + place
+    shown = "`file://../idx/" + place + "`"
+    write_file(path: SCRATCH + "/elsewhere", text: "3\n").must()
+    process.remove_file(pointer).must()
+
+    if !files.symbolic_link(target: "../../../elsewhere", name: pointer).is_err()
+        _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+        assert choice(index, release: "9.9.9") == ["source_refused", shown + " is a link, and an index's file is read through no link"]
+        assert strings.starts_with(text: offer(index, version: "2.0.0"), prefix: "source_refused: " + shown)
+        process.remove_file(pointer).must()
+    process.mkdir_all(pointer).must()
+    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+    assert choice(index, release: "9.9.9") == ["source_refused", shown + " is a folder, where a file was asked for"]
+    process.remove_tree(pointer).must()
+    write_file(path: pointer, text: "").must()
+    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+    assert choice(index, release: "9.9.9")[0] == "unlogged"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a withdrawal's pointer this user may not read refuses the add (feature 3223)"
+    index = index_made()
+    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
+    withdrawing(entry)
+    place = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
+    pointer = SCRATCH + "/idx/" + place
+    files.set_mode(path: pointer, mode: 0).must()
+
+    if !read_file(pointer).is_err()
+        assert !process.remove_tree(SCRATCH).is_err()
+        skip_test(reason: "this user reads a file of mode 000: root does, and Windows keeps no such mode")
+    refused = choice(index, release: "9.9.9")
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert refused[0] == "source_refused" && strings.starts_with(text: refused[1], prefix: "`file://../idx/" + place + "` could not be read: ")
+
 # What `index_log.withdrawn` answers of `json` 2.0.0 at `index`.
 function mark_of(index: address.Address) -> str
     match index_log.withdrawn(run: SCRATCH, program: "", index: index, route: reach.direct(), name: "json", version: "2.0.0")
         .ok yes => return yes.to_str()
         .err e  => return e.code + ": " + e.msg
+
+test "a run keeps the log's files under short names of its own, each path one file, read once (feature 3223)"
+    # The staging of one run is under the program's own folder, so what it adds to
+    # that folder's length is what a program may not stand deeper than: on
+    # Windows a log file kept under its path in the log refused every program
+    # past 24 characters (measured on the box, 2026-12-22). 11 is `kept-before`.
+    index = index_made()
+    withdrawing(index_log.withdrawal_of(name: "json", version: "2.0.0"))
+    assert mark_of(index) == "true"
+    kept = SCRATCH + "/" + index_log.KEPT
+    numbered: i64 @= 0
+
+    for one in files.own_files_under(kept)
+        name = one.slice(from: kept.len() + 1, to: one.len())
+        assert name.len() <= 11 && !strings.holds(text: name, needle: "/")
+
+        if name[0] >= '0' && name[0] <= '9'
+            numbered @ numbered + 1
+
+    listed = reading.text_of(kept + "/" + log_tiles.READ).must()
+    leaf = index_log.pointer_path(
+        tree.leaf_hash(index_log.bytes_of(index_log.withdrawal_of(name: "json", version: "2.0.0")))
+    )
+    assert strings.starts_with(text: listed, prefix: "checkpoint\n" + leaf + "\ntile/0/000.p/4\n")
+    lines: i64 @= 0
+
+    for b in index_log.bytes_of(listed)
+        if b == '\n'
+            lines @ lines + 1
+
+    assert numbered == lines && lines == 3
+
+    # Read once a run: with the index's log gone, the run still answers.
+    assert !process.remove_tree(SCRATCH + "/idx/_log").is_err()
+    assert mark_of(index) == "true"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# `absent` is what the index serves, and each of these readers makes a
+# judgement of it: no package of the name, a version it does not serve, no
+# record of a release, no head, a version it never published, a tile it does
+# not serve. A path this system will not open for its length says nothing of
+# the index.
+test "a `file://` index whose files stand past what this system opens is told so by every reader, and never judged (feature 3223)"
+    index = index_made()
+    deep = address.under(index, inside: "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x")
+    route = reach.direct()
+    process.mkdir_all(SCRATCH + "/" + index_log.KEPT).must()
+    log = log_tiles.Log(index: deep, route: route, kept: SCRATCH + "/" + index_log.KEPT, size: 4)
+    s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
+    said: [str] @= []
+
+    match index_source.versions(index: deep, name: "json", scratch: SCRATCH, route: route)
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    match index_source.written(index: deep, name: "json", version: "1.0.0", sum: "", s: s, packages: [], program: "", route: route)
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    match record_of(index: deep, name: "json", version: "1.0.0", scratch: SCRATCH, route: route)
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    match index_log.pointed(log, entry: "version json 1.0.0 x\n", said: "x")
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    match log_tiles.served(log, path: "tile/0/000.p/4", cap: 384)
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    match log_tiles.inclusion(log, index: 0)
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    match index_log.withdrawn(run: SCRATCH, program: "", index: deep, route: route, name: "json", version: "1.0.0")
+        .ok _  => assert false
+        .err e => said @ said.push(e.code + ": " + e.msg)
+
+    staging.dropped(@s)
+    assert said.len() == 7
+
+    for one in said
+        assert strings.starts_with(text: one, prefix: "source_refused: `file://../idx/n/") && strings.holds(text: one, needle: ", past the ")
+
+    assert !process.remove_tree(SCRATCH).is_err()

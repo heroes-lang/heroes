@@ -1,0 +1,336 @@
+# The files a link's words may name and the sources each was compiled from,
+# known before the words are read (design.md §4.19, §1.12; defect 3377), so
+# the readers of a duplicate (`cli/supplied_sources.hero`) step over a
+# source's name a linker writes raw rather than guess where it ends.
+#
+# **Why from the object**: GNU ld writes the name of a duplicate's source
+# raw between its `in function` line and the section after it, and lld after
+# its `>>> defined at`, so a name holding a line end and `: ` read as a
+# message of the linker's own (defect 3377). For an object built without
+# debugging information, the name both write is the object's `STT_FILE`
+# symbol's, byte for byte: measured on fourteen names, `: `, `in function`,
+# `multiple definition of`, `(.text+0x0)` and `undefined reference to` each
+# alone and after a line end among them (GNU ld 2.44 and LLD 22.1.8 in the
+# Linux arm64 image, Debian clang 22.1.8, 2026-12-22). For one built with
+# `-g` both write the path its DWARF line table holds instead, which no
+# symbol names: such a name is read by the linker's grammar alone.
+#
+# ELF with its least significant byte first, 32 or 64 bits: the objects of
+# the targets whose linkers write a source's name (ld64 writes none, and a
+# Windows linker names the object). Any other bytes answer no name.
+
+use cli/macho_bytes
+use cli/macho_minos
+use cli/process
+use cli/supplied_members
+
+# A file a link may name, `<library file>(<member>)` as its words write it,
+# and the names of the sources its object was compiled from.
+record Known
+    file: str
+    sources: [str]
+
+# The section type of a symbol table, and the symbol type of a source file.
+constant SHT_SYMTAB: i64
+    2
+
+constant STT_FILE: i64
+    4
+
+# The most bytes a source's name is read to: a path's limit on Linux.
+constant LONGEST: i64
+    4096
+
+# The members of `archives`, each read in the slice of `arch`, as the words a
+# link wrote write them: a member the readers would cut as the token `h`
+# holds for it (`supplied_members.held`), one `h` does not hold as it is.
+function known(archives: [str], arch: str, h: supplied_members.Held) -> [Known]
+    out: [Known] @= []
+
+    for archive in archives
+        opened = macho_bytes.reader(archive)
+
+        if opened.is_err()
+            continue
+        r @= opened.must()
+
+        for m in supplied_members.placed(path: archive, arch: arch)
+            if m.name != ""
+                out @ out.push(
+                    Known(
+                        file: archive + "(" + written(m.name, h: h) + ")",
+                        sources: sources_at(r, at: m.at, size: m.size)
+                    )
+                )
+
+        macho_bytes.done(@r)
+
+    return out
+
+# The members of the library files of objects `dirs` hold for the library
+# names `named`, as a refused link's own words write them, none held.
+function known_in(dirs: [str], named: [str]) -> [Known]
+    line: [str] @= []
+
+    for dir in dirs
+        line @ line.push("-L").push(dir)
+
+    return known(supplied_members.archives_of(line: line, named: named), arch: "", h: supplied_members.empty())
+
+# `name` as the held words write it: its token where `h` holds one.
+function written(name: str, h: supplied_members.Held) -> str
+    for at in range(from: 0, to: h.names.len())
+        if h.names[at] == name
+            return "\u{1}" + at.to_str() + "\u{2}"
+
+    return name
+
+# The `STT_FILE` names of the ELF object whose `size` bytes open at `at` in
+# `r`, in its symbol table's order; none where the bytes are no such object.
+# Every offset and count is held to the object's own bytes, so a header that
+# says more than it holds ends the reading with no name.
+function sources_at(r: macho_bytes.Reader, at: i64, size: i64) -> [str]
+    out: [str] @= []
+    head = macho_bytes.bytes_at(r, at: at, count: 64)
+
+    if head.len() < 52 || head[0] != 127 || head[1] != 'E' || head[2] != 'L' || head[3] != 'F' || head[5] != 1
+        return out
+    wide = head[4] == 2
+
+    if !wide && head[4] != 1
+        return out
+    shoff: i64 @= macho_bytes.le32(head, at: 32)
+    each: i64 @= 40
+    counted: i64 @= le16(head, at: 48)
+
+    if wide
+        shoff @ le64(head, at: 40)
+        each @ 64
+        counted @ le16(head, at: 60)
+
+    if shoff <= 0 || counted <= 0 || le16(head, at: counted_at(wide) - 2) != each || shoff + counted * each > size
+        return out
+    table = macho_bytes.bytes_at(r, at: at + shoff, count: counted * each)
+
+    for k in range(from: 0, to: counted)
+        s = section(table, at: k * each, wide: wide)
+
+        if s.kind != SHT_SYMTAB || s.link < 0 || s.link >= counted || s.each != symbol_size(wide) || s.start + s.count > size
+            continue
+        names = section(table, at: s.link * each, wide: wide)
+
+        if names.start + names.count > size
+            continue
+        symbols = macho_bytes.bytes_at(r, at: at + s.start, count: s.count)
+
+        for i in range(from: 0, to: symbols.len() / s.each)
+            entry = i * s.each
+
+            if info_of(symbols, at: entry, wide: wide) & 15 == STT_FILE
+                named = name_at(
+                    r,
+                    at: at + names.start,
+                    size: names.count,
+                    offset: macho_bytes.le32(symbols, at: entry)
+                )
+
+                if named != ""
+                    out @ out.push(named)
+
+    return out
+
+# Where a header holds its count of sections, two bytes past the size of
+# each.
+function counted_at(wide: bool) -> i64
+    if wide
+        return 60
+    return 48
+
+function symbol_size(wide: bool) -> i64
+    if wide
+        return 24
+    return 16
+
+function info_of(symbols: [u8], at: i64, wide: bool) -> i64
+    if wide
+        return macho_bytes.byte(symbols, at: at + 4)
+    return macho_bytes.byte(symbols, at: at + 12)
+
+# One section's header: its type, where its bytes open and how many, the
+# section it links to, and the size of each entry, -1 for a number past the
+# table.
+record Section
+    kind: i64
+    start: i64
+    count: i64
+    link: i64
+    each: i64
+
+function section(table: [u8], at: i64, wide: bool) -> Section
+    if wide
+        return Section(
+            kind: macho_bytes.le32(table, at: at + 4),
+            start: le64(table, at: at + 24),
+            count: le64(table, at: at + 32),
+            link: macho_bytes.le32(table, at: at + 40),
+            each: le64(table, at: at + 56)
+        )
+    return Section(
+        kind: macho_bytes.le32(table, at: at + 4),
+        start: macho_bytes.le32(table, at: at + 16),
+        count: macho_bytes.le32(table, at: at + 20),
+        link: macho_bytes.le32(table, at: at + 24),
+        each: macho_bytes.le32(table, at: at + 36)
+    )
+
+# The name at `offset` in the string table of `size` bytes at `at`, up to its
+# NUL; "" where it runs past the table or `LONGEST`, or is no text.
+function name_at(r: macho_bytes.Reader, at: i64, size: i64, offset: i64) -> str
+    if offset < 0 || offset >= size
+        return ""
+    count: i64 @= size - offset
+
+    if count > LONGEST
+        count @ LONGEST
+    raw = macho_bytes.bytes_at(r, at: at + offset, count: count)
+
+    for end in range(from: 0, to: raw.len())
+        if raw[end] == 0
+            return raw.slice(from: 0, to: end).validated_bytes().default("")
+
+    return ""
+
+# The two bytes at `at`, least significant first; -1 past the end.
+function le16(data: [u8], at: i64) -> i64
+    if at < 0 || at + 2 > data.len()
+        return -1
+    return macho_bytes.byte(data, at: at) | macho_bytes.byte(data, at: at + 1) << 8
+
+# The eight bytes at `at`, least significant first; -1 past the end or past
+# what an `i64` holds.
+function le64(data: [u8], at: i64) -> i64
+    low = macho_bytes.le32(data, at: at)
+    high = macho_bytes.le32(data, at: at + 4)
+
+    if low < 0 || high < 0 || high > 0x7fffffff
+        return -1
+    return high << 32 | low
+
+## Tests
+
+# An ELF64 object of one symbol table and its names, written byte by byte:
+# the null symbol, a source `p: q<LF>r.c`, and `pick`.
+function object64() -> [u8]
+    names: [u8] @= [0]
+
+    for text in ["p: q\nr.c", "pick"]
+        for b in macho_bytes.bytes_of(text)
+            names @ names.push(b)
+
+        names @ names.push(0)
+
+    out: [u8] @= []
+
+    for _ in range(from: 0, to: 64)
+        out @ out.push(0)
+
+    symbols: [u8] @= []
+
+    for _ in range(from: 0, to: 24)
+        symbols @ symbols.push(0)
+
+    symbols @ with_symbol(symbols, name: 1, info: 4)
+    symbols @ with_symbol(symbols, name: 10, info: 18)
+    at_symbols = out.len()
+
+    for b in symbols
+        out @ out.push(b)
+
+    at_names = out.len()
+
+    for b in names
+        out @ out.push(b)
+
+    shoff = out.len()
+
+    for _ in range(from: 0, to: 64)
+        out @ out.push(0)
+
+    out @ with_section(out, kind: 2, start: at_symbols, count: symbols.len(), link: 2, each: 24)
+    out @ with_section(out, kind: 3, start: at_names, count: names.len(), link: 0, each: 0)
+    out @ with_number(out, at: 0, value: 0x464c457f, wide: 4)
+    out @ with_number(out, at: 4, value: 0x0102, wide: 2)
+    out @ with_number(out, at: 40, value: shoff, wide: 8)
+    out @ with_number(out, at: 58, value: 64, wide: 2)
+    return with_number(out, at: 60, value: 3, wide: 2)
+
+function with_symbol(symbols: [u8], name: i64, info: i64) -> [u8]
+    out: [u8] @= symbols
+    at = out.len()
+
+    for _ in range(from: 0, to: 24)
+        out @ out.push(0)
+
+    out @ with_number(out, at: at, value: name, wide: 4)
+    return with_number(out, at: at + 4, value: info, wide: 1)
+
+function with_section(bytes: [u8], kind: i64, start: i64, count: i64, link: i64, each: i64) -> [u8]
+    out: [u8] @= bytes
+    at = out.len()
+
+    for _ in range(from: 0, to: 64)
+        out @ out.push(0)
+
+    out @ with_number(out, at: at + 4, value: kind, wide: 4)
+    out @ with_number(out, at: at + 24, value: start, wide: 8)
+    out @ with_number(out, at: at + 32, value: count, wide: 8)
+    out @ with_number(out, at: at + 40, value: link, wide: 4)
+    return with_number(out, at: at + 56, value: each, wide: 8)
+
+function with_number(bytes: [u8], at: i64, value: i64, wide: i64) -> [u8]
+    out: [u8] @= bytes
+
+    for k in range(from: 0, to: wide)
+        out[at + k] @ to_u8(value >> 8 * k & 255).must()
+
+    return out
+
+# An object's own file, and an archive holding it under a GNU short name
+# beside a member that is no object under a BSD long name the held words
+# write as a token: the object's source is read from its symbol table, and
+# a table said to run past the object's bytes answers none.
+test "an object's sources are read from its own symbol table, held to its bytes (defect 3377)"
+    dir = "build/selftest-object-sources-3377"
+    assert !process.mkdir_all(dir).is_err()
+    object = object64()
+    r @= macho_bytes.reader(macho_minos.placed(path: dir + "/x.o", data: object)).must()
+    assert sources_at(r, at: 0, size: object.len()) == ["p: q\nr.c"]
+    assert sources_at(r, at: 0, size: object.len() - 1).len() == 0
+    assert sources_at(r, at: 1, size: object.len() - 1).len() == 0
+    macho_bytes.done(@r)
+    archive = dir + "/liba.a"
+    data: [u8] @= macho_bytes.bytes_of(macho_minos.ARCHIVE)
+    odd = macho_bytes.bytes_of("p:q(r).o")
+    parts = [
+        macho_minos.member_header(name: "x.o/", size: object.len())
+        object
+        [10]
+        macho_minos.member_header(name: "#1/8", size: 10)
+        odd
+        [0, 0]
+    ]
+
+    for part in parts
+        for b in part
+            data @ data.push(b)
+
+    _ = macho_minos.placed(path: archive, data: data)
+    h: supplied_members.Held @= supplied_members.empty()
+    _ = supplied_members.token("p:q(r).o", h: @h)
+    got = known([archive], arch: "arm64", h: h)
+    assert got.len() == 2
+    assert got[0].file == archive + "(x.o)" && got[0].sources == ["p: q\nr.c"]
+    assert got[1].file == archive + "(\u{1}0\u{2})" && got[1].sources.len() == 0
+    assert known_in(dirs: [dir], named: ["a"])[0].sources == ["p: q\nr.c"]
+    assert known_in(dirs: [dir], named: ["b"]).len() == 0
+    assert !process.remove_tree(dir).is_err()

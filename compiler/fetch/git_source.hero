@@ -27,6 +27,7 @@ use fetch/closure
 use fetch/git_batch
 use fetch/git_words
 use fetch/made_repo
+use fetch/staged_room
 use fetch/staging
 use fetch/tag_absent
 use fetch/transport
@@ -110,7 +111,7 @@ function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root,
 
     for one in blobs(listed)?
         path = s.tree + "/" + one.path
-        made(process.mkdir_all(folder_of(path)))?
+        staged_room.made(folder_of(path))?
         oids @ oids.push(one.oid)
         paths @ paths.push(path)
 
@@ -221,13 +222,6 @@ function folder_of(path: str) -> str
     if at == 0
         return "/"
     return path.slice(from: 0, to: at)
-
-# A folder that could not be made under the staging folder, told as the
-# machine's.
-function made(done: ()?) -> ()?
-    match done
-        .ok _  => return ok()
-        .err e => return fail(code: "cannot_place", msg: e.msg)
 
 function code_of(failed: ()?) -> str
     match failed

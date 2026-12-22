@@ -212,13 +212,10 @@ function held(store: Store, bundles: [Bundle]) -> ()?
     leaf_root = f"{store.folder}/{tiles.LEAF}"
 
     if fs.exists(leaf_root)?
-        places: {str: i64} @= {}
-
-        for at in range(from: 0, to: store.leaves.len())
-            places[bytes.format_hex(store.leaves[at])] @ at
+        places = places_of(store.leaves)?
 
         for e in fs.read_dir(leaf_root)?
-            at = places[e.name]
+            at = places[f"{tiles.LEAF}/{e.name}"]
 
             if at.is_err() || e.kind != .file || fs.read_bytes(f"{leaf_root}/{e.name}")? != bytes.from_text(f"{at.must()}\n")
                 return fail(
@@ -227,6 +224,35 @@ function held(store: Store, bundles: [Bundle]) -> ()?
                 )
 
     return ok()
+
+# Where the leaf each pointer names stands, by the pointer's path.
+#
+# **A pointer names one place, so no two records may share one**: a second
+# record whose leaf opens with the same 256 bits (`tiles.pointer_path`), or
+# the same record twice, is refused here, before a byte of it is written.
+# Refused at its pointer, the last file written, it would leave a log whose
+# bundles hold a record its pointer does not lead to, which no later run
+# could read.
+#
+# - `leaves`: the leaves' hashes, in the log's order.
+#
+# Fails `differs` where two leaves have one pointer.
+function places_of(leaves: [[u8]]) -> {str: i64}?
+    out: {str: i64} @= {}
+
+    for at in range(from: 0, to: leaves.len())
+        path = tiles.pointer_path(leaves[at])
+
+        match out[path]
+            .ok first =>
+                return fail(
+                    code: "differs",
+                    msg: f"the records at {first} and {at} of the log have one pointer, {path}, and a pointer names one place"
+                )
+            .err _ =>
+                out[path] @ at
+
+    return ok(out)
 
 # One tile file held to the hashes the records give.
 #
@@ -262,8 +288,9 @@ function tile_held(store: Store, levels: [[[u8]]], name: str) -> ()?
 # - `store`: the log as read.
 # - `added`: the records to append, each `records.read`'s spelling.
 #
-# Fails `differs` where a file already there holds other bytes, and as
-# writing fails; what was written before a failure stays, whole.
+# Fails `differs` where two records have one pointer, nothing written, or a
+# file already there holds other bytes, and as writing fails; what was
+# written before a failure stays, whole.
 function appended(store: Store, added: [records.Entry]) -> Store?
     entries: [[u8]] @= store.entries
     leaves: [[u8]] @= store.leaves
@@ -273,6 +300,7 @@ function appended(store: Store, added: [records.Entry]) -> Store?
         entries @ entries.push(b)
         leaves @ leaves.push(tree.leaf_hash(b))
 
+    _ = places_of(leaves)?
     files = tiles.served_files(entries, size: entries.len())
     ordered: [tiles.Served] @= []
 
@@ -373,8 +401,7 @@ test "appended and read: a log grown in three runs reads back whole, its tiles g
         new: tree.range_root(back.leaves, from: 0, to: 300),
         path: c
     )
-    at = bytes.format_hex(back.leaves[299])
-    assert fs.read_bytes(f"{SCRATCH}/leaf/{at}").must() == bytes.from_text("299\n")
+    assert fs.read_bytes(f"{SCRATCH}/{tiles.pointer_path(back.leaves[299])}").must() == bytes.from_text("299\n")
     fs.remove_all(SCRATCH).must()
 
 test "read: a tile, an old partial bundle or a pointer changed refuses the log, and a run that appended nothing writes nothing"
@@ -395,4 +422,22 @@ test "read: a tile, an old partial bundle or a pointer changed refuses the log, 
     old = f"{SCRATCH}/tile/entries/000.p/7"
     fs.write_bytes(path: old, data: tiles.bundle_of([bytes.from_text("name kit heroes-lang\n")])).must()
     assert read(SCRATCH).is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "places_of: two leaves of one pointer are refused, and the log that would hold them is left as it stood"
+    leaf = tree.leaf_hash(bytes.from_text("version kit 1.0.0 x\n"))
+    near = leaf.slice(from: 0, to: tiles.POINTER_BYTES).push(0)
+    far = tree.leaf_hash(bytes.from_text("version kit 2.0.0 x\n"))
+    assert places_of([leaf, far]).must().len() == 2
+
+    match places_of([leaf, far, near])
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "differs"
+            assert e.msg == f"the records at 0 and 2 of the log have one pointer, {tiles.pointer_path(leaf)}, and a pointer names one place"
+
+    _ = fs.remove_all(SCRATCH).is_err()
+    store = appended(read(SCRATCH).must(), added: made(2)).must()
+    assert appended(store, added: made(1)).is_err()
+    assert read(SCRATCH).must().entries == store.entries
     fs.remove_all(SCRATCH).must()

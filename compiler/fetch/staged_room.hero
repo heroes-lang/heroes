@@ -1,0 +1,115 @@
+# Whether what a run stages and places fits the longest path the system takes
+# (design.md §1.12, §4.17; feature 3223, 2026-12-22): the staging folder under
+# the program's own, each file written into it, and the tree once it stands at
+# its key. Windows answers a path past its limit as one not found, so a run
+# told by the system's own words was told *the path names nothing* of a file
+# it was writing (measured on the box that day); the words here are
+# `cli/path_room.hero`'s, the whole path, its length and the limit. Every
+# refusal is the machine's, `cannot_place`.
+#
+# **What `heroes add` adds to the program's folder, counted**, each with the
+# separator before it, `<p>` a number of its process and `<n>` one of its
+# folders: the staging folder is `heroes.packages/.fetching-<p>-<n>`, the log
+# it reads stands in it under names of at most 11 bytes (`log/kept-before`,
+# `fetch/log_tiles.hero`), and a package's file at `tree/<file>`, then placed
+# at `heroes.packages/<name>@<version>-<16 digits>/<file>`: so what a
+# program's folder may take is set by the package's own longest file, and by
+# nothing an index chose besides.
+
+use cli/files
+use cli/path_room
+use cli/process
+
+# A failure of the machine's, a folder that cannot be made or removed, told as
+# what could not be placed.
+function written(done: ()?) -> ()?
+    match done
+        .ok _  => return ok()
+        .err e => return fail(code: "cannot_place", msg: e.msg)
+
+# The folder `path` made for a file staged in it, its length told where that
+# is what the system refused.
+function made(path: str) -> ()?
+    return written(path_room.made_folder(path))
+
+# A program's folder that leaves no room for the tree a run stages under
+# `home`, refused before anything is written; nothing where it fits. Asked
+# first, since past the limit nothing the staging asks has an answer: this Mac
+# told a program 1,000 bytes deep *1000 names were each held by another run or
+# stood already* (measured 2026-12-22).
+function no_room(home: str) -> ()?
+    long = path_room.past(path: home + "/.fetching-" + process.pid().to_str() + "-1/tree", folder: true)
+
+    if long.len() == 0
+        return ok()
+    return fail(
+        code: "cannot_place",
+        msg: "no staging folder can be made under `" + home + "`: " + long + ": a shorter folder for the program would fit"
+    )
+
+# The staged tree refused where its longest file would stand past the limit
+# once the tree is at `at`; `what` names the tree. A tree's key is longer
+# than the staging folder's name, and a folder moves with whatever it holds,
+# so a tree could be staged whole and placed where no build could open it.
+function openable(tree: str, at: str, what: str) -> ()?
+    windows = process.exe_suffix() == ".exe"
+    longest: str @= ""
+    most: i64 @= -1
+
+    for one in files.own_files_under(tree)
+        units = path_room.units_of(text: one, windows: windows)
+
+        if units > most
+            most @ units
+            longest @ one
+
+    if most < 0
+        return ok()
+    long = path_room.past(path: at + longest.slice(from: tree.len(), to: longest.len()), folder: false)
+
+    if long.len() == 0
+        return ok()
+    return fail(
+        code: "cannot_place",
+        msg: what + " cannot be placed, since a build could not open every file of it there: " + long + ": a shorter folder for the program would fit"
+    )
+
+## Tests
+
+# Whether `done` is refused as the machine's, by a length.
+function by_length(done: ()?) -> bool
+    match done
+        .ok _  => return false
+        .err e => return e.code == "cannot_place" && path_told(e.msg)
+
+function path_told(msg: str) -> bool
+    needle = ", past the "
+
+    for at in range(from: 0, to: msg.len() - needle.len())
+        if msg.slice(from: at, to: at + needle.len()) == needle
+            return true
+
+    return false
+
+test "a program's folder with no room for a staging folder is told by its length, never as names another run holds (feature 3223)"
+    assert by_length(no_room("n/".repeat(to_u64(path_room.limit(folder: true) / 2 - 10).must()) + "heroes.packages"))
+    assert !no_room("build/heroes.packages").is_err()
+    assert by_length(made("build/selftest-staged-room/" + "n".repeat(256)))
+
+test "a staged tree whose longest file no build could open at its key is told by its length (feature 3223)"
+    root = "build/selftest-staged-room"
+    assert !process.remove_tree(root).is_err()
+    assert !made(root + "/tree/sub").is_err()
+    assert !write_file(path: root + "/tree/a.hero", text: "").is_err()
+    assert !write_file(path: root + "/tree/sub/longest.hero", text: "").is_err()
+    assert !openable(tree: root + "/tree", at: root + "/placed", what: "`json` 1.0.0").is_err()
+    most = path_room.limit(folder: false)
+    above = "n/".repeat(to_u64(most / 2 - 60).must())
+    deep = above + "n".repeat(to_u64(most - 10 - above.len()).must())
+
+    # The longest file is the one asked: at this key `a.hero` would fit.
+    if process.exe_suffix() != ".exe"
+        assert path_room.past(path: deep + "/a.hero", folder: false) == ""
+    assert by_length(openable(tree: root + "/tree", at: deep, what: "`json` 1.0.0"))
+    assert !openable(tree: root + "/none", at: deep, what: "`json` 1.0.0").is_err()
+    assert !process.remove_tree(root).is_err()

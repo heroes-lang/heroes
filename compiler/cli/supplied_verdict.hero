@@ -19,6 +19,7 @@ use cli/supplied_answer
 use cli/supplied_declared
 use cli/supplied_judged
 use cli/supplied_kept
+use cli/supplied_names
 use cli/supplied_paired
 use cli/supplied_probe
 use cli/supplied_read
@@ -207,12 +208,18 @@ function probes_found(j: supplied.Judging, p: supplied_probe.Probes) -> [str]
             )
         )
     else if p.reversed
-        found @ supplied_judged.refused_lines(j.bound, dups: p.refused, order: "reversed-refused")
+        found @ supplied_judged.refused_lines(
+            j.bound,
+            dups: supplied_read.one_way(p.refused),
+            order: "reversed-refused"
+        )
+        found @ strings.with_all(list: found, more: unread_lines(j.bound, dups: p.refused, named: j.named))
 
     if p.whole && !p.whole_linked
+        dups = supplied_read.one_way(p.dups)
         found @ strings.with_all(
             list: found,
-            more: supplied_judged.whole_found(j.bound, needs: j.needs, named: j.named, dups: p.dups)
+            more: supplied_judged.whole_found(j.bound, needs: j.needs, named: j.named, dups: dups)
         )
         found @ strings.with_all(
             list: found,
@@ -221,17 +228,49 @@ function probes_found(j: supplied.Judging, p: supplied_probe.Probes) -> [str]
                 needs: supplied_judged.layer_taken(j.layer, archive: j.archive, supplied: p.taken),
                 runtime: j.needs,
                 named: j.named,
-                dups: p.dups
+                dups: dups
             )
         )
         found @ strings.with_all(
             list: found,
             more: supplied_declared.declared_whole(
                 j.layer_names,
-                dups: p.dups,
+                dups: dups,
                 archive: j.archive,
                 named: j.named,
                 found: found
             )
         )
+        found @ strings.with_all(list: found, more: unread_lines(j.bound, dups: p.dups, named: j.named))
     return found
+
+# A marker for each bound name a probe's duplicate names whose words read two
+# ways (defect 3377): the files a known name stood for, the other library
+# among them, and no shape of the two claimed (`supplied_words.bound_told`).
+function unread_lines(bound: [supplied_judged.Bound], dups: [supplied_read.Duplicate], named: [str]) -> [str]
+    out: [str] @= []
+
+    for d in dups
+        libraries = supplied_judged.libraries_of(d, named: named)
+
+        for b in bound
+            if d.one_way || b.name != d.name
+                continue
+            other: str @= ""
+
+            for library in libraries
+                if other == "" && !supplied_names.shares(a: [library], b: b.own)
+                    other @ library
+
+            out @ out.push(
+                supplied_judged.listed(
+                    kind: "unread",
+                    decl: b.decl,
+                    name: d.name,
+                    files: d.files,
+                    library: other,
+                    order: "unread"
+                )
+            )
+
+    return out
