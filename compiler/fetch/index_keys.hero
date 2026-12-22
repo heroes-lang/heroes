@@ -297,13 +297,29 @@ function told_of(got: head.Head?) -> str
             else
                 e.code
 
-test "the keys shipped read, two current test keys named TEST_ORIGIN, the fixture's lms-a and ml-dsa (panel 274's R9)"
+# Asked of whatever keys stand in `SHIPPED`, so the release that puts the
+# index's there moves nothing here: until 2026-12-22 this asked for the test
+# keys by name, and went red with the ones it waits for. While the test keys
+# stand they are the fixture's, whose heads every test below reads by a ring
+# of its own.
+test "the keys shipped read, one current key of each family at its standard's length, and test keys are the fixture's (panel 274's R9)"
     ring = shipped().must()
-    assert ring.origin == TEST_ORIGIN && ring.current.len() == 2 && ring.retired.len() == 0
-    assert ring.current[0].family == .lms && ring.current[1].family == .ml_dsa_87
-    assert SHIPPED == "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
-    assert ring.current[0].public.len() == 48 && ring.current[1].public.len() == 2592
-    assert code_of(fresh(note_of("head-9"), ring: ring)) == "accepted 9"
+    held: [head.Key] @= ring.current
+
+    for one in ring.retired
+        held @ held.push(one.key)
+
+    for key in held
+        width = match key.family
+            .lms       => 48
+            .ml_dsa_87 => 2592
+
+        assert key.public.len() == width && key.name == ring.origin
+
+    assert ring.current.len() == 2 && ring.current[0].family != ring.current[1].family
+
+    if ring.origin == TEST_ORIGIN
+        assert SHIPPED == "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
 
 test "a keyring written otherwise than the signer writes it is refused (panel 274's R9)"
     a = vkey("lms-a")
