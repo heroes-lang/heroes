@@ -343,6 +343,17 @@ cannot read (V1b).
   read at the platforms' step and not guessed here.
 - **glibc**: building from source, the machine's own (R4).
 
+**Answered 2026-12-22, decision 3337** (https://github.com/heroes-lang/heroes/issues/3337), a dated note beneath R6.
+The question, put by lane dt-cli on 2026-12-21 as it landed feature 1080: what floor a program's link takes when a
+library it links declares a newer `minos` than the stated floor, raylib and SDL2 under Homebrew reading `minos 27.0`
+on this Mac that day (`otool -l`) and ld warning at `MACOSX_DEPLOYMENT_TARGET=14.0`. The author's answer to the
+coordinator's `/decide` batch of 2026-12-22, at 05:55, in their words *1a 2a 3a 4a 5a*, of which *5a* answers
+this: the stated floor binds what Heroes itself compiles, the runtime, the layer's members and Swift members, and a
+link raises its floor to the newest `minos` among the dylibs it links, read from each one's `LC_BUILD_VERSION`,
+and says so in one line on stderr, option (a)'s reason being that *the binary never states a macOS its libraries
+cannot load on*. The macOS bullet above stands as the sitting wrote it; the code that applies the answer is lane
+dt-floor's.
+
 **R7. The texts**: the spec-warden's table (`spec-warden.md` § Question 7) and the
 critic's additions (`critic-reports.md` § 11): design.md 603-612 rewritten (the Rebel
 exception withdrawn); 900-901, 933-937 and Part 6's row at 3841 a dated word (the
