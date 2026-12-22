@@ -117,11 +117,15 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
             detail: "  " + item.source + ": the annotations and the strict build's diagnostics disagree\n    annotated: " + claimed.join(" ") + "\n    reported:  " + reported.join(" ")
         )
         return
+
+    # The binary judged at `-O0` below, its level spelled: `build`'s default
+    # is `-O2` since panel 270's R6 (feature 1080), and `heroes run` beside
+    # it judges `-O2`, so a build that took the default judged `-O2` twice.
     binary = binaries + "/" + item.name + shell.exe_suffix()
     built = shell.run(
         scratch: scratch,
         program: compiler,
-        words: [compiler, "build", item.source, "--permissive", "-o", binary]
+        words: [compiler, "build", item.source, "--permissive", "-O0", "-o", binary]
     )
 
     if built.is_err()

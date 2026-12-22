@@ -133,10 +133,17 @@ function check_words(compiler: str, arm: str, json: bool) -> [str]
 
 # The words `build` takes in `arm`: the control arm's binary performs the
 # meanings of the rules it drops, every other arm's is the strict build's.
+# **Every arm at `-O0`, spelled**: the level every verdict and every hand
+# mutant's pre-registered bucket was measured at, `build`'s default until
+# feature 1080 made it `-O2` (panel 270's R6, whose suites judging at `-O0`
+# say so themselves). At `-O2` clang deletes a loop it proves ends in a
+# checked sum's overflow, so an answer adding 1 until `i64` overflows ended
+# `abort` at once where it ended `timeout` (measured 2026-12-22, the round
+# of M-delivered-toolchain): a bucket moved by the default, not the answer.
 function build_words(compiler: str, arm: str, path: str, binary: str) -> [str]
     if arm == "control"
-        return [compiler, "build", path, "--permissive", "-o", binary]
-    return [compiler, "build", path, "-o", binary]
+        return [compiler, "build", path, "--permissive", "-O0", "-o", binary]
+    return [compiler, "build", path, "-O0", "-o", binary]
 
 # `answer` graded for `task` in `arm`, every child under `scratch`, the cases
 # under `seconds` and `bytes` each, the package tree at `tree` beside it, or
@@ -365,9 +372,9 @@ test "the extraction rule takes the last block holding `function main`, drops CR
     assert check_words(compiler: "h", arm: "control", json: true) == ["h", "check", "--permissive", "--json"]
     assert check_words(compiler: "h", arm: "brief", json: false) == ["h", "check", "--brief"]
     assert check_words(compiler: "h", arm: "brief", json: true) == ["h", "check", "--json"]
-    assert build_words(compiler: "h", arm: "control", path: "a.hero", binary: "b") == ["h", "build", "a.hero", "--permissive", "-o", "b"]
-    assert build_words(compiler: "h", arm: "strict", path: "a.hero", binary: "b") == ["h", "build", "a.hero", "-o", "b"]
-    assert build_words(compiler: "h", arm: "brief", path: "a.hero", binary: "b") == ["h", "build", "a.hero", "-o", "b"]
+    assert build_words(compiler: "h", arm: "control", path: "a.hero", binary: "b") == ["h", "build", "a.hero", "--permissive", "-O0", "-o", "b"]
+    assert build_words(compiler: "h", arm: "strict", path: "a.hero", binary: "b") == ["h", "build", "a.hero", "-O0", "-o", "b"]
+    assert build_words(compiler: "h", arm: "brief", path: "a.hero", binary: "b") == ["h", "build", "a.hero", "-O0", "-o", "b"]
 
 test "the codes of a check --json answer are read from stderr's first brace, sorted"
     err = "noise before\n{\"schema\": 2, \"kind\": \"diagnostics\", \"diagnostics\": [{\"code\": \"unused_binding\"}, {\"code\": \"non_exhaustive\"}]}\n"
@@ -747,7 +754,7 @@ test "fixedbugs: a program that says a stop's words and then faults grades crash
         built = shell.run(
             scratch: scratch,
             program: compiler,
-            words: [compiler, "build", dir + "/" + name + ".hero", "-o", binary]
+            words: build_words(compiler: compiler, arm: "strict", path: dir + "/" + name + ".hero", binary: binary)
         ).must()
         assert built.code == 0
         sandbox = thesis_sandbox.prepared(scratch: dir, binary: binary).must()
