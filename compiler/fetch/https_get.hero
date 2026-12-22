@@ -217,7 +217,7 @@ function held_to(@s: Session, p: https_place.Place) -> i64?
 
     if s.conns.len() >= HOSTS_MOST
         dropped(@s, at: 0)
-    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, via: reach.via(s.reach, host: p.host), bounds: s.bounds)?
+    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, roots_named: s.reach.roots_named, via: reach.via(s.reach, host: p.host), bounds: s.bounds)?
     s.dialled @ s.dialled + 1
     grown: [tls_conn.Conn] @= s.conns
     grown @ grown.push(c)
@@ -533,7 +533,7 @@ function proxied(value: str, around: str) -> reach.Reach
     p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: value).must()
     p.around @ around
     p.around_named @ "NO_PROXY"
-    return reach.Reach(roots: loopback.roots(), roots_file: "", proxy: p)
+    return reach.Reach(roots: loopback.roots(), roots_file: "", roots_named: reach.ROOTS, proxy: p)
 
 test "got: a file read through a proxy's tunnel, its credentials sent and its certificate checked against the host, and a host the proxy's list names reached around it"
     if !loopback.available()
