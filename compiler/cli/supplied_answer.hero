@@ -23,6 +23,7 @@ use cli/supplied_lld
 use cli/supplied_members
 use cli/supplied_probe
 use cli/supplied_read
+use cli/supplied_thin
 use cli/toolchain
 
 # Each traced name's supplier and the library files of `named` a link opened.
@@ -44,7 +45,7 @@ function of_link(t: toolchain.Toolchain, said: str, listing: str, line: [str], n
 # error where they cannot be made or that link does not link, the program's
 # own then read as it is.
 function written(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Answer?
-    a = supplied_alias.made(build: t.build, line: line, named: named)?
+    a = supplied_alias.made(build: t.build, line: line, named: named, apple: link_flags.apple(t.target))?
     heard = supplied_probe.probe(t, line: supplied_alias.line_of(line, a: a), names: names, tag: "written", trace: true)
 
     if !heard.linked
@@ -61,12 +62,19 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
     msvc = link_flags.msvc(t.target)
     archives = supplied_members.archives_of(line: supplied_alias.line_of(line, a: a), named: named)
     arch = supplied_members.arch_of(t.target)
+    thin = supplied_thin.read(archives, arch: arch)
     h: supplied_members.Held @= supplied_members.empty()
     held_said: str @= said
     held_listing: str @= listing
 
     if archives.len() > 0
-        held_said @ supplied_members.held(text: said, archives: archives, arch: arch, mapped: false, h: @h)
+        held_said @ supplied_members.held(
+            text: supplied_thin.written(said, t: thin),
+            archives: archives,
+            arch: arch,
+            mapped: false,
+            h: @h
+        )
         held_listing @ supplied_members.held(text: listing, archives: archives, arch: arch, mapped: apple, h: @h)
     first = supplied_read.taken(said: held_said, listing: held_listing, apple: apple, msvc: msvc, names: names)
     taken: {str: str} @= {}
@@ -74,7 +82,10 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
     # ORDER: none, each answer is written into a map, whose order nothing
     # reads.
     for name in keys(first)
-        taken[name] @ supplied_alias.real(supplied_members.restored(first[name].must(), h: h), a: a)
+        taken[name] @ supplied_alias.real(
+            supplied_thin.supplier(supplied_members.restored(first[name].must(), h: h), t: thin, turned: false),
+            a: a
+        )
 
     opened: [str] @= []
 
@@ -94,7 +105,9 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
 function aliased(t: toolchain.Toolchain, line: [str], named: [str]) -> supplied_alias.Aliases
     if !supplied_alias.needed(line, target: t.target)
         return supplied_alias.none()
-    return supplied_alias.made(build: t.build, line: line, named: named).default(supplied_alias.none())
+    return supplied_alias.made(build: t.build, line: line, named: named, apple: link_flags.apple(t.target)).default(
+        supplied_alias.none()
+    )
 
 # The duplicates a probe's words `said` name, read with the members of
 # `archives` and the sources each was compiled from known (defect 3377,
@@ -102,49 +115,83 @@ function aliased(t: toolchain.Toolchain, line: [str], named: [str]) -> supplied_
 function dups_of(said: str, archives: [str], arch: str, h: supplied_members.Held) -> [supplied_read.Duplicate]
     return supplied_read.duplicates(said, known: object_sources.known(archives, arch: arch, h: h))
 
+# The duplicates a refused link's own words `message` name, read one way, the
+# library files of `named` found in `dirs`: no token stands in them, the link
+# having been run on the program's own folders.
+function refused_dups(message: str, dirs: [str], named: [str]) -> [supplied_read.Duplicate]
+    archives = supplied_members.archives_in(dirs: dirs, named: named)
+    thin = supplied_thin.read(archives, arch: "")
+    dups = dups_of(
+        said: supplied_thin.written(message, t: thin),
+        archives: archives,
+        arch: "",
+        h: supplied_members.empty()
+    )
+    return supplied_read.one_way(restored_dups(dups, h: supplied_members.empty(), thin: thin))
+
 # What a probe said, each member name the readers would cut written as a
 # token (`supplied_members.held`, and `supplied_lld.held` where lld writes it
-# before its library file).
-function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: bool, @h: supplied_members.Held) -> supplied_probe.Probe
+# before its library file), a thin library file's object under its name first
+# (`supplied_thin.written`).
+function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: bool, thin: supplied_thin.Thin, @h: supplied_members.Held) -> supplied_probe.Probe
     if archives.len() == 0
         return p
     return supplied_probe.Probe(
         linked: p.linked,
         said: supplied_lld.held(
-            text: supplied_members.held(text: p.said, archives: archives, arch: arch, mapped: false, h: @h),
+            text: supplied_members.held(
+                text: supplied_thin.written(p.said, t: thin),
+                archives: archives,
+                arch: arch,
+                mapped: false,
+                h: @h
+            ),
             archives: archives,
             arch: arch,
             h: @h
         ),
-        printed: supplied_members.held(text: p.printed, archives: archives, arch: arch, mapped: false, h: @h),
+        printed: supplied_members.held(
+            text: supplied_thin.written(p.printed, t: thin),
+            archives: archives,
+            arch: arch,
+            mapped: false,
+            h: @h
+        ),
         listing: supplied_members.held(text: p.listing, archives: archives, arch: arch, mapped: apple, h: @h)
     )
 
-# The probes' every file with its tokens written back and its alias's
-# folder the program's own.
-function named_back(p: supplied_probe.Probes, h: supplied_members.Held, a: supplied_alias.Aliases) -> supplied_probe.Probes
+# The probes' every file with its tokens written back, a thin library file's
+# object named as an ordinary one's, and its alias's folder the program's own.
+# The suppliers are the link's in the other order.
+function named_back(p: supplied_probe.Probes, h: supplied_members.Held, thin: supplied_thin.Thin, a: supplied_alias.Aliases) -> supplied_probe.Probes
     out: supplied_probe.Probes @= p
     taken: {str: str} @= {}
 
     # ORDER: none, each answer is written into a map, whose order nothing
     # reads.
     for name in keys(p.taken)
-        taken[name] @ supplied_alias.real(supplied_members.restored(p.taken[name].must(), h: h), a: a)
+        taken[name] @ supplied_alias.real(
+            supplied_thin.supplier(supplied_members.restored(p.taken[name].must(), h: h), t: thin, turned: true),
+            a: a
+        )
 
     out.taken @ taken
-    out.files @ supplied_alias.real_files(supplied_members.restored_files(p.files, h: h), a: a)
-    out.refused @ supplied_alias.real_dups(restored_dups(p.refused, h: h), a: a)
-    out.dups @ supplied_alias.real_dups(restored_dups(p.dups, h: h), a: a)
+    out.files @ supplied_alias.real_files(
+        supplied_thin.kept_by(supplied_members.restored_files(p.files, h: h), t: thin),
+        a: a
+    )
+    out.refused @ supplied_alias.real_dups(restored_dups(p.refused, h: h, thin: thin), a: a)
+    out.dups @ supplied_alias.real_dups(restored_dups(p.dups, h: h, thin: thin), a: a)
     return out
 
-function restored_dups(dups: [supplied_read.Duplicate], h: supplied_members.Held) -> [supplied_read.Duplicate]
+function restored_dups(dups: [supplied_read.Duplicate], h: supplied_members.Held, thin: supplied_thin.Thin) -> [supplied_read.Duplicate]
     out: [supplied_read.Duplicate] @= []
 
     for d in dups
         out @ out.push(
             supplied_read.Duplicate(
                 name: d.name,
-                files: supplied_members.restored_files(d.files, h: h),
+                files: supplied_thin.named(supplied_members.restored_files(d.files, h: h), t: thin),
                 one_way: d.one_way
             )
         )

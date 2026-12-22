@@ -46,6 +46,7 @@ use cli/supplied_lines
 use cli/supplied_members
 use cli/supplied_names
 use cli/supplied_read
+use cli/supplied_thin
 use cli/supplied_windows
 use cli/toolchain
 use module/reading
@@ -95,9 +96,8 @@ function none() -> Probes
 # The probes of `line`, whose library names are `named`, tracing `names`.
 # **Every probe reads through the aliases of the line's folders where one
 # holds a byte the linker's words cannot carry, and every member name the
-# readers would cut is read against its file's members** (defect 3372,
-# `cli/supplied_alias.hero`, `cli/supplied_members.hero`): each file the
-# probes name is the program's own path once they answer (`named_back`).
+# readers would cut is read against its file's members** (defects 3372 and
+# 3387): each file named is the program's own path at last (`named_back`).
 function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Probes
     out: Probes @= none()
 
@@ -109,12 +109,14 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     seen_line = supplied_alias.line_of(line, a: a)
     archives = supplied_members.archives_of(line: seen_line, named: named)
     arch = supplied_members.arch_of(t.target)
+    thin = supplied_thin.read(archives, arch: arch)
     h: supplied_members.Held @= supplied_members.empty()
     second = supplied_answer.held_probe(
         probe(t, line: supplied_lines.reversed(seen_line), names: names, tag: "reversed", trace: true),
         archives: archives,
         arch: arch,
         apple: apple,
+        thin: thin,
         h: @h
     )
     out.reversed @ true
@@ -142,7 +144,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
 
     if !seen
         supplied_alias.done(a)
-        return supplied_answer.named_back(out, h: h, a: a)
+        return supplied_answer.named_back(out, h: h, thin: thin, a: a)
     none_traced: [str] = []
     whole = supplied_answer.held_probe(
         probe(
@@ -155,6 +157,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
         archives: archives,
         arch: arch,
         apple: apple,
+        thin: thin,
         h: @h
     )
     out.whole @ true
@@ -164,7 +167,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     if !whole.linked
         out.dups @ supplied_answer.dups_of(said: whole.said, archives: archives, arch: arch, h: h)
     supplied_alias.done(a)
-    return supplied_answer.named_back(out, h: h, a: a)
+    return supplied_answer.named_back(out, h: h, thin: thin, a: a)
 
 function with_new(list: [str], more: [str]) -> [str]
     out: [str] @= list

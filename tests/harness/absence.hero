@@ -2437,6 +2437,149 @@ test "two libraries' one C name is told in one note a definition where lld links
 
     assert !shell.remove_tree(scratch).is_err()
 
+# DEFECT 3387: a thin library file, `ar rcsT`, holds paths and no objects, and
+# GNU ld names such an object by its own path, `lib/o/w.o`, where it names an
+# ordinary one's `lib/libw.a(w.o)`. No library of the program's was read in
+# that path, so two libraries that define one C name built at exit 0 where
+# the other was thin, and `libbs`, whose `b_only` calls its own `pick`,
+# answered with library `a`'s: 10 for 20 (GNU ld 2.44 in the Linux arm64
+# image, 2026-12-22). Each program is built twice, in `ord` with ordinary
+# library files and in `thin` with thin ones, every name the same, and both
+# say the same bytes: the objects under the library file's folder, beside it
+# through `..`, by an absolute path, inside an ordinary library file a thin
+# one takes in (which lld refuses, so it is left out where it links), one
+# object in both libraries, and in folders an object's name is cut from or a
+# linker's line is. The last build asks again after an object no link loads
+# is another, the library file's own bytes the same.
+# Apple's `ar` writes no thin library file, and Windows' linkers read none.
+test "two thin libraries' one C name is refused in the words of two ordinary ones, wherever their objects stand (defect 3387)"
+    if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
+        return
+    scratch = shell.own_scratch()
+
+    if darwin(scratch)
+        assert !shell.remove_tree(scratch).is_err()
+        return
+    compiler = shell.whole_path(shell.some_compiler().must())
+    top = shell.whole_path(scratch + "/thin3387")
+    folders = ["lib", "lib2", "lib3", "lib4", "lib5", "p(q", "n\nl"]
+    objects = ["o", "../up", "/abs", "in", "both", "o", "../up"]
+    linked = [
+        ["w", "w_only", "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n"]
+        ["b2", "b_only", "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n"]
+        [
+            "bs"
+            "b_only"
+            "int pick(void) { return 2; }\n__attribute__((noinline)) int b_only(void) { return 10 * pick(); }\n"
+        ]
+        ["ok", "b_only", "int b_only(void) { return 40; }\n"]
+    ]
+
+    for kind in ["ord", "thin"]
+        dir = top + "/" + kind
+        assert !shell.mkdir_all(dir).is_err()
+        assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "a.c", text: "int pick(void) { return 1; }\n")]).is_err()
+
+        for one in linked
+            assert !wrote(dir: dir, files: [Written(name: one[0] + ".c", text: one[2]), Written(name: "x" + one[0] + ".hero", text: other_module(header: one[1].slice(from: 0, to: 1) + ".h", library: one[0], bound: one[1])), Written(name: one[0] + "_written.hero", text: both_used(first: "picker", second: "x" + one[0], group: "picker", other: "x" + one[0])), Written(name: one[0] + "_flip.hero", text: both_used(first: "apick", second: "x" + one[0], group: "apick", other: "x" + one[0]))]).is_err()
+
+        for k in range(from: 0, to: folders.len())
+            at = dir + "/" + folders[k]
+            stand: str @= objects[k]
+
+            if stand == "/abs"
+                stand @ dir + "/abs"
+                assert !shell.mkdir_all(stand).is_err()
+            else
+                assert !shell.mkdir_all(at + "/" + stand).is_err()
+
+            for library in ["a", "w", "b2", "bs", "ok"]
+                source: str @= library
+
+                # One object in both libraries, as two copies of it are.
+                if stand == "both" && library != "ok"
+                    source @ "bs"
+                object = stand + "/" + source + ".o"
+                assert ran_in(
+                    scratch: scratch,
+                    folder: at,
+                    words: ["clang", "-c", "-fPIC", "-O0", dir + "/" + source + ".c", "-o", object]
+                )
+
+                if kind == "ord"
+                    assert ran_in(scratch: scratch, folder: at, words: ["ar", "rcs", "lib" + library + ".a", object])
+                else if stand == "in"
+                    assert ran_in(
+                        scratch: scratch,
+                        folder: at,
+                        words: ["ar", "rcs", "in/libin" + library + ".a", object]
+                    )
+                    assert ran_in(
+                        scratch: scratch,
+                        folder: at,
+                        words: ["ar", "rcsT", "lib" + library + ".a", "in/libin" + library + ".a"]
+                    )
+                else
+                    assert ran_in(scratch: scratch, folder: at, words: ["ar", "rcsT", "lib" + library + ".a", object])
+
+    for folder in folders
+        for one in linked
+            # `both` holds `libbs`'s object under every other name, `w`'s own
+            # function not among them.
+            if folder == "lib5" && one[0] == "w"
+                continue
+
+            for order in ["_written", "_flip"]
+                ordinary = built_in(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: top + "/ord",
+                    program: one[0] + order,
+                    folder: folder
+                )
+                got = built_in(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: top + "/thin",
+                    program: one[0] + order,
+                    folder: folder
+                )
+                assert got.code == ordinary.code && got.err == ordinary.err
+
+                if one[0] == "ok" && folder != "lib5"
+                    assert got.code == 0
+                else
+                    assert got.code == 1 && definitions_named(got.err) >= 2
+
+    # The answer kept, then an object no link loads defining `pick` too: the
+    # library file's bytes are the same, and only the probe that loads it
+    # whole can say so.
+    lib = top + "/thin/lib"
+    assert !wrote(dir: top + "/thin", files: [Written(name: "spare.c", text: "int spare(void) { return 7; }\n")]).is_err()
+    assert ran_in(
+        scratch: scratch,
+        folder: lib,
+        words: ["clang", "-c", "-fPIC", "-O0", "../spare.c", "-o", "o/spare.o"]
+    )
+    assert ran_in(scratch: scratch, folder: lib, words: ["ar", "rcsT", "libok.a", "o/ok.o", "o/spare.o"])
+
+    for _ in range(from: 0, to: 2)
+        assert built_in(scratch: scratch, compiler: compiler, dir: top + "/thin", program: "ok_written", folder: "lib").code == 0
+
+    assert !wrote(dir: top + "/thin", files: [Written(name: "spare.c", text: "int pick(void) { return 2; }\nint spare(void) { return 7; }\n")]).is_err()
+    assert ran_in(
+        scratch: scratch,
+        folder: lib,
+        words: ["clang", "-c", "-fPIC", "-O0", "../spare.c", "-o", "o/spare.o"]
+    )
+    again = built_in(scratch: scratch, compiler: compiler, dir: top + "/thin", program: "ok_written", folder: "lib")
+    assert again.code == 1 && strings.contains(s: again.err, substr: "a definition is in `lib/libok.a(spare.o)`")
+    assert !shell.remove_tree(scratch).is_err()
+
+# Whether `words` ran in `folder` and ended at exit 0.
+function ran_in(scratch: str, folder: str, words: [str]) -> bool
+    return shell.run_in(scratch: scratch, program: words[0], words: words, given: [], folder: folder).must().code == 0
+
 test "a C name two libraries of objects define is refused in every order, a definition no order loads among them, each named once (defects 2363 and 2384)"
     if !shell.can_run_scripts()
         return
