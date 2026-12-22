@@ -1,0 +1,268 @@
+# The ring the ML-DSA-87 test signer computes in (FIPS 204 § 7;
+# `test_mldsa.hero`): polynomials of 256 coefficients modulo Q, their
+# number-theoretic transform and its inverse, the bits a key and a signature
+# pack them in, and the two values drawn from SHAKE, SampleInBall's
+# challenge and RejNTTPoly's entries of A. Written from the compiler's own
+# (`compiler/verify/mldsa_ring.hero`), SHAKE being Rebel's.
+#
+# Every coefficient stays in `[0, Q)`, and Q is below 2^23, so a product of
+# two is below 2^46 and fits an `i64` with no Montgomery form: nothing here
+# can overflow (spec § 7: an overflow aborts).
+#
+# **A value drawn from SHAKE is read from a stream that grows.** SampleInBall
+# and RejNTTPoly reject what they cannot use and read on, so how many bytes
+# they need is not bounded in advance; SHAKE's output of `n` bytes is the
+# first `n` of any longer output, so the stream is squeezed again twice as
+# long where it runs out and read on where it stopped.
+
+use <rebel>/crypto
+
+constant Q: i64
+    8380417
+
+# The bytes squeezed first for an entry of A, five blocks of SHAKE128, and
+# for the challenge, one block of SHAKE256.
+constant UNIFORM_BYTES: i64
+    840
+
+constant BALL_BYTES: i64
+    136
+
+# The first `length` bytes of SHAKE256 over `data`.
+#
+# - `data`: the bytes absorbed.
+# - `length`: how many bytes are squeezed, 0 or more.
+function shake256(data: [u8], length: i64) -> [u8]
+    return crypto.shake256(data, length: length).must()
+
+# The first `length` bytes of SHAKE128 over `data`.
+#
+# - `data`: the bytes absorbed.
+# - `length`: how many bytes are squeezed, 0 or more.
+function shake128(data: [u8], length: i64) -> [u8]
+    return crypto.shake128(data, length: length).must()
+
+# `bytes` as numbers, one each.
+#
+# - `bytes`: the bytes.
+function numbers(bytes: [u8]) -> [i64]
+    out: [i64] @= []
+
+    for b in bytes
+        out @ out.push(b.to_i64().must())
+
+    return out
+
+# 256 coefficients of `bits` bits from `bytes` at `at`, least significant
+# bit first (Algorithms 18 and 19).
+#
+# - `bytes`: the packed bytes.
+# - `at`: where the first coefficient starts.
+# - `bits`: the bits of each.
+function unpacked(bytes: [u8], at: i64, bits: i64) -> [i64]
+    out: [i64] @= []
+    acc @= 0
+    held @= 0
+    next @= at
+
+    while out.len() < 256
+        while held < bits
+            acc @ acc | bytes[next].to_i64().must() << held
+            next @ next + 1
+            held @ held + 8
+
+        out @ out.push(acc & (1 << bits) - 1)
+        acc @ acc >> bits
+        held @ held - bits
+
+    return out
+
+# The challenge polynomial of `seed`, `weight` coefficients 1 or Q - 1 and
+# the rest 0 (Algorithm 29, SampleInBall).
+#
+# - `seed`: `c~`.
+# - `weight`: tau.
+function ball(seed: [u8], weight: i64) -> [i64]
+    stream: [i64] @= numbers(shake256(seed, length: BALL_BYTES))
+    c: [i64] @= zero()
+    at @= 8
+    i @= 256 - weight
+
+    while i < 256
+        j @= drawn(@stream, seed: seed, at: at)
+        at @ at + 1
+
+        while j > i
+            j @ drawn(@stream, seed: seed, at: at)
+            at @ at + 1
+
+        c[i] @ c[j]
+        bit = i + weight - 256
+        c[j] @ 1 + (Q - 2) * (drawn(@stream, seed: seed, at: bit / 8) >> bit % 8 & 1)
+        i @ i + 1
+
+    return c
+
+# The byte at `at` of SHAKE256 over `seed`, `stream` holding its first
+# bytes and squeezed again, twice as long, until it holds that one.
+#
+# - `stream`: the bytes squeezed so far.
+# - `seed`: the bytes absorbed.
+# - `at`: the byte asked.
+function drawn(@stream: [i64], seed: [u8], at: i64) -> i64
+    while at >= stream.len()
+        stream @ numbers(shake256(seed, length: 2 * stream.len()))
+
+    return stream[at]
+
+# The entry of A at row `r` and column `s`, already in the transform's
+# domain (Algorithm 30, RejNTTPoly, seeded as ExpandA's Algorithm 32 seeds
+# it: rho, then s, then r).
+#
+# - `rho`: the matrix's seed.
+# - `s`, `r`: the column and the row.
+function uniform(rho: [u8], s: i64, r: i64) -> [i64]
+    seed: [u8] @= rho
+    seed @ seed.push(s.to_u8().must()).push(r.to_u8().must())
+    stream: [i64] @= numbers(shake128(seed, length: UNIFORM_BYTES))
+    out: [i64] @= []
+    at @= 0
+
+    while out.len() < 256
+        if at + 3 > stream.len()
+            stream @ numbers(shake128(seed, length: 2 * stream.len()))
+        v = (stream[at + 2] & 127) << 16 | stream[at + 1] << 8 | stream[at]
+        at @ at + 3
+
+        if v < Q
+            out @ out.push(v)
+
+    return out
+
+# The 256 powers of the root of unity 1753 in bit-reversed order, the zetas
+# of Algorithms 41 and 42 (FIPS 204 Appendix B).
+function zetas_of() -> [i64]
+    powers: [i64] @= [1]
+
+    while powers.len() < 256
+        powers @ powers.push(powers[powers.len() - 1] * 1753 % Q)
+
+    out: [i64] @= []
+
+    for m in range(from: 0, to: 256)
+        reversed @= 0
+
+        for bit in range(from: 0, to: 8)
+            reversed @ reversed | (m >> bit & 1) << 7 - bit
+
+        out @ out.push(powers[reversed])
+
+    return out
+
+# The number-theoretic transform of `w`, in place (Algorithm 41).
+#
+# - `w`: the polynomial.
+# - `zetas`: `zetas_of()`.
+function ntt(@w: [i64], zetas: [i64])
+    m @= 0
+    span @= 128
+
+    while span >= 1
+        start @= 0
+
+        while start < 256
+            m @ m + 1
+            z = zetas[m]
+            j @= start
+
+            while j < start + span
+                t = z * w[j + span] % Q
+                w[j + span] @ (w[j] - t + Q) % Q
+                w[j] @ (w[j] + t) % Q
+                j @ j + 1
+
+            start @ start + 2 * span
+
+        span @ span / 2
+
+# Its inverse, in place, scaled by 256^-1 modulo Q, 8,347,681 (Algorithm
+# 42).
+#
+# - `w`: the polynomial.
+# - `zetas`: `zetas_of()`.
+function inverse(@w: [i64], zetas: [i64])
+    m @= 256
+    span @= 1
+
+    while span < 256
+        start @= 0
+
+        while start < 256
+            m @ m - 1
+            z = Q - zetas[m]
+            j @= start
+
+            while j < start + span
+                t = w[j]
+                w[j] @ (t + w[j + span]) % Q
+                w[j + span] @ z * ((t - w[j + span] + Q) % Q) % Q
+                j @ j + 1
+
+            start @ start + 2 * span
+
+        span @ span * 2
+
+    for j in range(from: 0, to: 256)
+        w[j] @ w[j] * 8347681 % Q
+
+# The polynomial 0.
+function zero() -> [i64]
+    out: [i64] @= []
+
+    while out.len() < 256
+        out @ out.push(0)
+
+    return out
+
+## Tests
+
+test "the zetas are the powers of 1753 in bit-reversed order, and the transform and its inverse undo each other"
+    zetas = zetas_of()
+    assert zetas.len() == 256
+    assert zetas[1] == 4808194 && zetas[2] == 3765607 && zetas[3] == 3761513
+    assert zetas[4] == 5178923 && zetas[255] == 7648983
+    p: [i64] @= zero()
+
+    for j in range(from: 0, to: 256)
+        p[j] @ (j * 7919 + 13) % Q
+
+    w: [i64] @= p
+    ntt(w: @w, zetas: zetas)
+    assert w != p
+    inverse(w: @w, zetas: zetas)
+    assert w == p
+
+test "coefficients are unpacked least significant bit first, and the challenge has weight 60, each 1 or Q - 1"
+    one: [u8] @= [0, 1, 4]
+
+    for _ in range(from: 0, to: 640)
+        one @ one.push(0)
+
+    got = unpacked(one, at: 1, bits: 20)
+    assert got[0] == 1 + (4 << 8) && got[1] == 0 && got.len() == 256
+    rho: [u8] @= []
+
+    for i in range(from: 0, to: 64)
+        rho @ rho.push((i * 11 % 256).to_u8().must())
+
+    for v in uniform(rho.slice(from: 0, to: 32), s: 6, r: 7)
+        assert v >= 0 && v < Q
+
+    weight @= 0
+
+    for v in ball(rho, weight: 60)
+        if v != 0
+            assert v == 1 || v == Q - 1
+            weight @ weight + 1
+
+    assert weight == 60

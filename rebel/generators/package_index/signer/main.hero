@@ -42,6 +42,12 @@
 # key past its `until`. It leaves what it made under
 # `build/package_index/signer-check/`, for an independent verifier to read.
 #
+# A trial index, the one the generator's `check` and each CI leg's `build`
+# write into `build/`, is signed by another program of this folder,
+# `trial.hero`, with the test keys the compiler ships and no native half,
+# so it runs on every leg; never by this one, and never the copy a host is
+# given.
+#
 # Exits 0 where it did what it was asked, 1 where it refused, saying why,
 # and 2 where its words are not these.
 
