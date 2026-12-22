@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-refuses-a-package-whose-every-version-the-signed-log-marks-withdrawn.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[absent]: the index `file://../../../../../tests/golden/fetch/add-refuses-a-package-whose-every-version-the-signed-log-marks-withdrawn.case/idx`'s log marks every version of `json` it lists withdrawn, 1.4.2, and `heroes add` takes no withdrawn version
+heroes.toml:
+(none)
+heroes.packages:
+(none)

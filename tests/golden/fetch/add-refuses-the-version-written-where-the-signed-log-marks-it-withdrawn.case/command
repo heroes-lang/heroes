@@ -1,0 +1,1 @@
+add json@2.0.0 --index file://../../../../../tests/golden/fetch/add-refuses-the-version-written-where-the-signed-log-marks-it-withdrawn.case/idx -C <work>/app

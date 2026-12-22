@@ -29,8 +29,10 @@ use cli/io
 use cli/process
 use cli/strings
 use fetch/address
+use fetch/index_log
 use fetch/index_source
 use fetch/made_index
+use fetch/made_log
 use fetch/made_repo
 use fetch/reach
 use fetch/transport
@@ -38,6 +40,7 @@ use fetch/versions as version_order
 use module/program_verbs
 use module/reading
 use module/sums
+use verify/tree
 
 # One line of a record: a release, and whether its compiler checks the
 # version.
@@ -75,35 +78,111 @@ function taken(index: address.Address, name: str, listed: [index_source.Listed],
     return ok(c.pick)
 
 # `taken`'s choice and its words, nothing written; its arguments are
-# `taken`'s.
+# `taken`'s. **A version the index's log marks withdrawn is skipped**
+# (panel 270's R3, feature 3223; `index_log.withdrawn`), so the newest is
+# the newest not withdrawn, and the versions newer than it the log marks
+# withdrawn are said; where every version is withdrawn, the add is refused
+# `absent`, as a version the index does not list is.
 function chosen(index: address.Address, name: str, listed: [index_source.Listed], release: str, scratch: str, route: reach.Reach, program: str) -> Choice?
-    order = newest_first(listed)
-    newest = order[0]
+    skipped: [str] @= []
+    found: [index_source.Listed] @= []
 
-    for at in range(from: 0, to: order.len())
-        one = order[at]
+    for one in newest_first(listed)
+        if index_log.withdrawn(run: scratch, program: program, index: index, route: route, name: name, version: one.version)?
+            if found.len() == 0
+                skipped @ skipped.push(one.version)
+            continue
         r = record_of(index: index, name: name, version: one.version, scratch: scratch, route: route)?
 
-        if !r.served && at == 0
-            return ok(Choice(pick: newest, said: ""))
+        if found.len() == 0
+            found @ found.push(one)
 
-        if at == 0 && checked(r, release: release)
-            return ok(Choice(pick: newest, said: ""))
-
-        if checked(r, release: release)
-            return ok(
-                Choice(
-                    pick: one,
-                    said: "the record of `" + name + "` " + newest.version + ", the newest version the index lists, does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + newest.version], folder: program) + " adds " + newest.version + " as written"
+            if !r.served || checked(r, release: release)
+                return ok(Choice(pick: one, said: quietly(name: name, skipped: skipped, pick: one.version)))
+        else
+            if checked(r, release: release)
+                return ok(
+                    Choice(
+                        pick: one,
+                        said: then(
+                            first: withdrawn_said(name: name, skipped: skipped),
+                            second: "the record of `" + name + "` " + found[0].version + ", the newest version the index lists" + not_withdrawn(skipped) + ", does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + found[0].version], folder: program) + " adds " + found[0].version + " as written"
+                        )
+                    )
                 )
-            )
 
+    if found.len() == 0
+        return fail(
+            code: "absent",
+            msg: "the index `" + index.written + "`'s log marks every version of `" + name + "` it lists withdrawn, " + and_joined(skipped) + ", and `heroes add` takes no withdrawn version"
+        )
     return ok(
         Choice(
-            pick: newest,
-            said: "no version of `" + name + "` the index lists has a record saying heroes " + release + " checks it, so the newest, " + newest.version + ", is added: a form in it this compiler does not read is told when the program is built"
+            pick: found[0],
+            said: then(
+                first: withdrawn_said(name: name, skipped: skipped),
+                second: "no version of `" + name + "` the index lists" + not_withdrawn(skipped) + " has a record saying heroes " + release + " checks it, so the newest, " + found[0].version + ", is added: a form in it this compiler does not read is told when the program is built"
+            )
         )
     )
+
+# Refuses `version` of `name`, asked by `heroes add <name>@<version>`, where
+# the index's log marks it withdrawn (panel 270's R3, feature 3223): `absent`,
+# as a version the index does not list is, naming the newest version it lists
+# that is not, which `heroes add <name>` takes. An entry already naming a
+# withdrawn version is `heroes fetch`'s, which never asks the mark.
+#
+# - `listed`: the versions the index lists, `version` among them; the other
+#   arguments are `taken`'s.
+function offered(index: address.Address, name: str, version: str, listed: [index_source.Listed], scratch: str, route: reach.Reach, program: str) -> ()?
+    if !index_log.withdrawn(run: scratch, program: program, index: index, route: route, name: name, version: version)?
+        return ok()
+    head = "the index `" + index.written + "`'s log marks `" + name + "` " + version + " withdrawn, and `heroes add` takes no withdrawn version: "
+
+    for one in newest_first(listed)
+        if !index_log.withdrawn(run: scratch, program: program, index: index, route: route, name: name, version: one.version)?
+            return fail(
+                code: "absent",
+                msg: head + program_verbs.add([name], folder: program) + " writes the entry at the newest version it lists not withdrawn, " + one.version + ", and places it"
+            )
+
+    return fail(code: "absent", msg: head + "it lists no version of `" + name + "` that is not")
+
+# What `heroes add` says where it takes `pick`, the newest version not
+# withdrawn, past the versions `skipped`: "" where none was.
+function quietly(name: str, skipped: [str], pick: str) -> str
+    if skipped.len() == 0
+        return ""
+    return withdrawn_said(name: name, skipped: skipped) + ", so " + pick + ", the newest version it lists not withdrawn, is added"
+
+# What `heroes add` says of the versions `skipped`, newer than every version
+# not withdrawn and withdrawn in the index's log, "" where none is.
+function withdrawn_said(name: str, skipped: [str]) -> str
+    if skipped.len() == 0
+        return ""
+    return "the index's log marks `" + name + "` " + and_joined(skipped) + " withdrawn"
+
+# The words that narrow "the index lists" where withdrawn versions were
+# skipped.
+function not_withdrawn(skipped: [str]) -> str
+    if skipped.len() == 0
+        return ""
+    return " not withdrawn"
+
+# `first` and `second` as one note, either "" left out.
+function then(first: str, second: str) -> str
+    if first.len() == 0
+        return second
+
+    if second.len() == 0
+        return first
+    return first + "; " + second
+
+# `words` as a list in prose: `a`, `a and b`, `a, b and c`.
+function and_joined(words: [str]) -> str
+    if words.len() < 2
+        return words.join(", ")
+    return words.slice(from: 0, to: words.len() - 1).join(", ") + " and " + words[words.len() - 1]
 
 # Whether `r` says the release `release` checks its version.
 function checked(r: Record, release: str) -> bool
@@ -291,3 +370,59 @@ test "chosen: the newest version whose record says this release checks it, the n
     _ = process.remove_file(SCRATCH + "/idx/json/2.0.0/compilers").is_err()
     assert choice(index, release: "9.9.9") == ["2.0.0", ""]
     assert !process.remove_tree(SCRATCH).is_err()
+
+# The index of `index_made` with `entry` appended to its log, as a new run
+# reads it: the log the last run kept under the scratch removed.
+function withdrawing(entry: str)
+    made_log.appended(idx: SCRATCH + "/idx", entry: entry).must()
+    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+
+# What `offered` says of `json` at `version`: "" where it is offered.
+function offer(index: address.Address, version: str) -> str
+    match offered(index: index, name: "json", version: version, listed: listed_of(index), scratch: SCRATCH, route: reach.direct(), program: "")
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+test "a version the index's log marks withdrawn is skipped where none is written, refused where it is, and every version withdrawn refuses the add (panel 270's R3, feature 3223)"
+    index = index_made()
+    withdrawing(index_log.withdrawal_of(name: "json", version: "2.0.0"))
+    assert choice(index, release: "9.9.9") == ["1.1.0", "the index's log marks `json` 2.0.0 withdrawn, so 1.1.0, the newest version it lists not withdrawn, is added"]
+    write_file(path: SCRATCH + "/idx/json/1.1.0/compilers", text: "").must()
+    write_file(path: SCRATCH + "/idx/json/1.0.0/compilers", text: "9.9.9 checks\n").must()
+    assert choice(index, release: "9.9.9") == ["1.0.0", "the index's log marks `json` 2.0.0 withdrawn; the record of `json` 1.1.0, the newest version the index lists not withdrawn, does not say heroes 9.9.9 checks it, so 1.0.0 is added, the newest whose record says so; `heroes add json@1.1.0` adds 1.1.0 as written"]
+    assert choice(index, release: "9.9.8") == ["1.1.0", "the index's log marks `json` 2.0.0 withdrawn; no version of `json` the index lists not withdrawn has a record saying heroes 9.9.8 checks it, so the newest, 1.1.0, is added: a form in it this compiler does not read is told when the program is built"]
+    assert offer(index, version: "1.1.0") == ""
+    assert offer(index, version: "2.0.0") == "absent: the index `file://../idx`'s log marks `json` 2.0.0 withdrawn, and `heroes add` takes no withdrawn version: `heroes add json` writes the entry at the newest version it lists not withdrawn, 1.1.0, and places it"
+
+    # A withdrawn version older than the newest is skipped and never said.
+    withdrawing(index_log.withdrawal_of(name: "json", version: "1.0.0"))
+    assert choice(index, release: "9.9.9") == ["1.1.0", "the index's log marks `json` 2.0.0 withdrawn; no version of `json` the index lists not withdrawn has a record saying heroes 9.9.9 checks it, so the newest, 1.1.0, is added: a form in it this compiler does not read is told when the program is built"]
+    withdrawing(index_log.withdrawal_of(name: "json", version: "1.1.0"))
+    assert choice(index, release: "9.9.9") == ["absent", "the index `file://../idx`'s log marks every version of `json` it lists withdrawn, 2.0.0, 1.1.0 and 1.0.0, and `heroes add` takes no withdrawn version"]
+    assert offer(index, version: "1.0.0") == "absent: the index `file://../idx`'s log marks `json` 1.0.0 withdrawn, and `heroes add` takes no withdrawn version: it lists no version of `json` that is not"
+    assert and_joined(["a"]) == "a" && and_joined(["a", "b"]) == "a and b" && and_joined([]) == ""
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# Panel 274's R5: a mark is read from the verified head alone.
+test "a withdrawal is read from the run's verified head alone: a pointer past the head is no mark, and one inside it its tiles do not prove is refused (panel 274's R5)"
+    index = index_made()
+    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
+    pointer = SCRATCH + "/idx/_log/leaf/" + index_log.hex(tree.leaf_hash(index_log.bytes_of(entry)))
+    assert mark_of(index) == "false"
+
+    for shape in [["3\n", "false"], ["1\n", "unlogged: the index `file://../idx`'s log does not prove the record `withdrawn json 2.0.0` a leaf of its head of 3 records: nothing was placed"], ["x\n", "unlogged: the index `file://../idx`'s pointer to the record `withdrawn json 2.0.0`, `_log/leaf/" + index_log.hex(tree.leaf_hash(index_log.bytes_of(entry))) + "`, is not a place in its log, decimal digits and a line end: nothing was placed"]]
+        write_file(path: pointer, text: shape[0]).must()
+        _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+        assert mark_of(index) == shape[1]
+
+    # The record appended and signed: the head reaches it, and it is a mark.
+    _ = process.remove_file(pointer).is_err()
+    withdrawing(entry)
+    assert mark_of(index) == "true"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# What `index_log.withdrawn` answers of `json` 2.0.0 at `index`.
+function mark_of(index: address.Address) -> str
+    match index_log.withdrawn(run: SCRATCH, program: "", index: index, route: reach.direct(), name: "json", version: "2.0.0")
+        .ok yes => return yes.to_str()
+        .err e  => return e.code + ": " + e.msg
