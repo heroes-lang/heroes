@@ -1,0 +1,383 @@
+# The ML-DSA-87 test key the compiler ships (panel 274's R9, its
+# `compiler/fetch/index_keys.hero`), and its signer: FIPS 204, Algorithms 2
+# and 6 over 7, the deterministic variant with the empty context, beside
+# `test_lms.hero`, so a trial index's head carries both families' lines, as
+# every head must (R6). The ring's arithmetic is `test_ring.hero`'s.
+#
+# **A test key, and nothing else.** Its seed is the SHA-256 of a phrase
+# anybody can read. OpenSSL 4.1.1 makes the same key from the same seed
+# (`genpkey -pkeyopt hexseed:`) and the same signature of the same message
+# (`pkeyutl -sign -rawin -pkeyopt deterministic:1`), and so does the
+# compiler's own test signer (`compiler/fetch/made_mldsa.hero`, from which
+# this is written): the tests below hold this one to the bytes a head of
+# `tests/golden/surface-fixtures/vectors274/kept-heads.txt` carries. The
+# signer's real ML-DSA-87 keys are CryptoKit's (`mldsa.hero`), never this.
+
+use <rebel>/bytes
+use <rebel>/crypto
+
+use test_ring as ring
+
+# The parameters of ML-DSA-87 (FIPS 204 Table 1): the rows and columns of
+# A, the secret's bound, the bits Power2Round drops, the challenge's weight,
+# the most hints, the bound on `z`, its slack, gamma2, and the bytes of the
+# commitment hash `c~`.
+constant K: i64
+    8
+
+constant L: i64
+    7
+
+constant ETA: i64
+    2
+
+constant D: i64
+    13
+
+constant TAU: i64
+    60
+
+constant OMEGA: i64
+    75
+
+constant GAMMA1: i64
+    1 << 19
+
+constant BETA: i64
+    120
+
+constant GAMMA2: i64
+    (ring.Q - 1) / 32
+
+constant C_BYTES: i64
+    64
+
+# The bytes of a public key and of a signature (Algorithms 22 and 26).
+constant PUBLIC_BYTES: i64
+    2592
+
+constant SIGNATURE_BYTES: i64
+    4627
+
+# A key, its matrix and its secret vectors held in the transform's domain.
+record Key
+    secret: [u8]
+    tr: [u8]
+    a_hat: [[[i64]]]
+    s1_hat: [[i64]]
+    s2_hat: [[i64]]
+    t0_hat: [[i64]]
+    public: [u8]
+    zetas: [i64]
+
+# The key the SHA-256 of `phrase` seeds (Algorithm 6, ML-DSA.KeyGen_internal).
+#
+# - `phrase`: the phrase.
+function key_of(phrase: str) -> Key
+    seeded: [u8] @= crypto.sha256(bytes.from_text(phrase))
+    seeded @ seeded.push(K.to_u8().must()).push(L.to_u8().must())
+    drawn = ring.shake256(seeded, length: 128)
+    rho = drawn.slice(from: 0, to: 32)
+    rho_prime = drawn.slice(from: 32, to: 96)
+    zetas = ring.zetas_of()
+    a_hat: [[[i64]]] @= []
+
+    for r in range(from: 0, to: K)
+        row: [[i64]] @= []
+
+        for s in range(from: 0, to: L)
+            row @ row.push(ring.uniform(rho, s: s, r: r))
+
+        a_hat @ a_hat.push(row)
+
+    s1_hat: [[i64]] @= []
+
+    for r in range(from: 0, to: L)
+        s1_hat @ s1_hat.push(transformed(poly: bounded(rho_prime, r: r), zetas: zetas))
+
+    s2_hat: [[i64]] @= []
+    t0_hat: [[i64]] @= []
+    public: [u8] @= rho
+
+    for r in range(from: 0, to: K)
+        s2 = bounded(rho_prime, r: L + r)
+        s2_hat @ s2_hat.push(transformed(poly: s2, zetas: zetas))
+        t = product(row: a_hat[r], by: s1_hat, zetas: zetas)
+        t1: [i64] @= []
+        t0: [i64] @= []
+
+        for j in range(from: 0, to: 256)
+            plus = (t[j] + s2[j]) % ring.Q
+            low @= plus % (1 << D)
+
+            if low > 1 << D - 1
+                low @ low - (1 << D)
+            t1 @ t1.push(plus - low >> D)
+            t0 @ t0.push((low + ring.Q) % ring.Q)
+
+        public @ packed(public, values: t1, bits: 10)
+        t0_hat @ t0_hat.push(transformed(poly: t0, zetas: zetas))
+
+    return Key(
+        secret: drawn.slice(from: 96, to: 128),
+        tr: ring.shake256(public, length: 64),
+        a_hat: a_hat,
+        s1_hat: s1_hat,
+        s2_hat: s2_hat,
+        t0_hat: t0_hat,
+        public: public,
+        zetas: zetas
+    )
+
+# The signature of `message` by `key` under the empty context, the
+# deterministic variant (Algorithm 2 over 7, `rnd` 32 zero bytes).
+#
+# - `key`: the key.
+# - `message`: the bytes signed.
+function sign(key: Key, message: [u8]) -> [u8]
+    framed: [u8] @= key.tr
+    framed @ framed.push(0).push(0)
+
+    for b in message
+        framed @ framed.push(b)
+
+    mu = ring.shake256(framed, length: 64)
+    seeded: [u8] @= key.secret
+
+    for _ in range(from: 0, to: 32)
+        seeded @ seeded.push(0)
+
+    for b in mu
+        seeded @ seeded.push(b)
+
+    rho_mask = ring.shake256(seeded, length: 64)
+    kappa @= 0
+
+    while true
+        signed = attempt(key, mu: mu, rho_mask: rho_mask, kappa: kappa)
+
+        if signed.len() > 0
+            return signed
+        kappa @ kappa + L
+
+    return []
+
+# One pass of the rejection loop at `kappa`: the signature, or none where a
+# bound refuses it.
+#
+# - `key`: the key.
+# - `mu`: the message's representative.
+# - `rho_mask`: the mask's seed.
+# - `kappa`: the pass's counter.
+function attempt(key: Key, mu: [u8], rho_mask: [u8], kappa: i64) -> [u8]
+    y: [[i64]] @= []
+    y_hat: [[i64]] @= []
+
+    for r in range(from: 0, to: L)
+        seed: [u8] @= rho_mask
+        seed @ seed.push((kappa + r & 255).to_u8().must()).push((kappa + r >> 8).to_u8().must())
+        poly: [i64] @= []
+
+        for packed_value in ring.unpacked(ring.shake256(seed, length: 640), at: 0, bits: 20)
+            poly @ poly.push((GAMMA1 - packed_value + ring.Q) % ring.Q)
+
+        y @ y.push(poly)
+        y_hat @ y_hat.push(transformed(poly: poly, zetas: key.zetas))
+
+    w: [[i64]] @= []
+    input: [u8] @= mu
+
+    for r in range(from: 0, to: K)
+        row = product(row: key.a_hat[r], by: y_hat, zetas: key.zetas)
+        w @ w.push(row)
+        j @= 0
+
+        while j < 256
+            input @ input.push((high(row[j]) | high(row[j + 1]) << 4).to_u8().must())
+            j @ j + 2
+
+    c_tilde = ring.shake256(input, length: C_BYTES)
+    c_hat = transformed(poly: ring.ball(c_tilde, weight: TAU), zetas: key.zetas)
+    out: [u8] @= c_tilde
+
+    for s in range(from: 0, to: L)
+        cs1 = product(row: [c_hat], by: [key.s1_hat[s]], zetas: key.zetas)
+        z: [i64] @= []
+
+        for j in range(from: 0, to: 256)
+            v = centred((y[s][j] + cs1[j]) % ring.Q)
+
+            if v >= GAMMA1 - BETA || v <= BETA - GAMMA1
+                return []
+            z @ z.push(GAMMA1 - v)
+
+        out @ packed(out, values: z, bits: 20)
+
+    positions: [u8] @= []
+    ends: [u8] @= []
+
+    for r in range(from: 0, to: K)
+        cs2 = product(row: [c_hat], by: [key.s2_hat[r]], zetas: key.zetas)
+        ct0 = product(row: [c_hat], by: [key.t0_hat[r]], zetas: key.zetas)
+
+        for j in range(from: 0, to: 256)
+            less = (w[r][j] - cs2[j] + ring.Q) % ring.Q
+            low = low_of(less)
+
+            if low >= GAMMA2 - BETA || low <= BETA - GAMMA2
+                return []
+            t = centred(ct0[j])
+
+            if t >= GAMMA2 || t <= 0 - GAMMA2
+                return []
+
+            if high((less + ct0[j]) % ring.Q) != high(less)
+                if positions.len() >= OMEGA
+                    return []
+                positions @ positions.push(j.to_u8().must())
+
+        ends @ ends.push(positions.len().to_u8().must())
+
+    for b in positions
+        out @ out.push(b)
+
+    for _ in range(from: positions.len(), to: OMEGA)
+        out @ out.push(0)
+
+    for b in ends
+        out @ out.push(b)
+
+    return out
+
+# The secret polynomial of `seed` and `r` with coefficients in [-ETA, ETA]
+# (Algorithm 31, RejBoundedPoly, seeded as ExpandS seeds it), each held
+# modulo Q.
+#
+# - `seed`: rho'.
+# - `r`: the polynomial's place.
+function bounded(seed: [u8], r: i64) -> [i64]
+    input: [u8] @= seed
+    input @ input.push((r & 255).to_u8().must()).push((r >> 8).to_u8().must())
+    length @= 272
+    stream: [u8] @= ring.shake256(input, length: length)
+    out: [i64] @= []
+    at @= 0
+
+    while out.len() < 256
+        if at >= stream.len()
+            length @ 2 * length
+            stream @ ring.shake256(input, length: length)
+        b = stream[at].to_i64().must()
+        at @ at + 1
+
+        for half in [b & 15, b >> 4]
+            if half < 15 && out.len() < 256
+                out @ out.push((ETA - half % 5 + ring.Q) % ring.Q)
+
+    return out
+
+# `poly`'s transform, a copy.
+#
+# - `poly`: the polynomial.
+# - `zetas`: the transform's roots.
+function transformed(poly: [i64], zetas: [i64]) -> [i64]
+    out: [i64] @= poly
+    ring.ntt(w: @out, zetas: zetas)
+    return out
+
+# The inverse transform of the sum of `row[s]` times `by[s]`, both in the
+# transform's domain.
+#
+# - `row`, `by`: the two vectors.
+# - `zetas`: the transform's roots.
+function product(row: [[i64]], by: [[i64]], zetas: [i64]) -> [i64]
+    out: [i64] @= ring.zero()
+
+    for s in range(from: 0, to: row.len())
+        for j in range(from: 0, to: 256)
+            out[j] @ (out[j] + row[s][j] * by[s][j]) % ring.Q
+
+    ring.inverse(w: @out, zetas: zetas)
+    return out
+
+# `v`, held modulo Q, as the representative between -(Q - 1)/2 and
+# (Q - 1)/2.
+#
+# - `v`: the value.
+function centred(v: i64) -> i64
+    if v > (ring.Q - 1) / 2
+        return v - ring.Q
+    return v
+
+# Decompose's high half of `r` (Algorithm 37, HighBits), 0 to 15.
+#
+# - `r`: the value, held modulo Q.
+function high(r: i64) -> i64
+    low = centred_low(r)
+
+    if r - low == ring.Q - 1
+        return 0
+    return (r - low) / (2 * GAMMA2)
+
+# Decompose's low half of `r` (Algorithm 38, LowBits), centred.
+#
+# - `r`: the value, held modulo Q.
+function low_of(r: i64) -> i64
+    low = centred_low(r)
+
+    if r - low == ring.Q - 1
+        return low - 1
+    return low
+
+# `r` modulo 2 * GAMMA2, centred: from -GAMMA2 exclusive to GAMMA2
+# (Algorithm 36's first step).
+#
+# - `r`: the value, held modulo Q.
+function centred_low(r: i64) -> i64
+    low = r % (2 * GAMMA2)
+
+    if low > GAMMA2
+        return low - 2 * GAMMA2
+    return low
+
+# `into` with `values` put at its end, `bits` bits each, least significant
+# first (Algorithms 16 and 17).
+#
+# - `into`: the bytes so far.
+# - `values`: the values put.
+# - `bits`: the bits of each.
+function packed(into: [u8], values: [i64], bits: i64) -> [u8]
+    out: [u8] @= into
+    acc @= 0
+    held @= 0
+
+    for v in values
+        acc @ acc | v << held
+        held @ held + bits
+
+        while held >= 8
+            out @ out.push((acc & 255).to_u8().must())
+            acc @ acc >> 8
+            held @ held - 8
+
+    return out
+
+## Tests
+
+# Head 5 of `tests/golden/surface-fixtures/vectors274/kept-heads.txt`: the
+# checkpoint text its two lines sign, and the SHA-256 of its ML-DSA-87
+# line's signature, which OpenSSL 4.1.1 made (`pkeyutl -sign -rawin -pkeyopt
+# deterministic:1`).
+constant HEAD_5: str
+    "heroes-index-test-keys.invalid/_log\n5\ny4hATT//9Ho+UH7IkvL7i1pLcjPIAcb8JdTGeqJlvSmliVl90DxZIRmpheO9GbYUFJkdGhASDPP6GtWRR3gFtf4Cn/RDMl5PMsp7cMoHubo0Fen9rR6cRwSXKzgmwtOm\n"
+
+constant HEAD_5_SIGNATURE: str
+    "45c3fa5f2668a856b879b493fe9b8406d4482272af7257060d01f38cfaac9e3e"
+
+test "the test key's public half is the one the compiler ships, and its signature of head 5 is OpenSSL's byte for byte"
+    key = key_of("heroes-index-test-keys ml-dsa-87")
+    assert key.public.len() == PUBLIC_BYTES
+    assert bytes.format_hex(crypto.sha256(key.public)) == "9cf8a0ebc3fef4b10a31d68ed9d6c52f1daf16d66cb45d4910180fa96a8dcec4"
+    signature = sign(key, message: bytes.from_text(HEAD_5))
+    assert signature.len() == SIGNATURE_BYTES
+    assert bytes.format_hex(crypto.sha256(signature)) == HEAD_5_SIGNATURE

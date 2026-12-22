@@ -24,6 +24,10 @@
 #   document the face from what was placed, which compiles every module it
 #   reaches.
 #
+# Before either, the index is given its log, signed by the test keys the
+# compiler ships (`trial_signed`): since panel 274's R5 a version is placed
+# only where the index's signed log holds its record.
+#
 # The compiler holds each listing to the entry's `sum` and each file to its
 # line as it lands; a placed file this module finds different is therefore
 # a fault of the compiler's checks, and one the compiler refuses is a fault
@@ -57,6 +61,30 @@ constant PLACED: str
 # version of Rebel is about 2,100 files, each asked of the index alone.
 constant LIMIT_SECONDS: i64
     1800
+
+# The program that signs a trial index's log with the test keys the
+# compiler ships, from the repository's root (`signer/trial.hero`).
+constant TRIAL: str
+    "rebel/generators/package_index/signer/trial.hero"
+
+# The index under `scratch` given its log, signed by the test keys the
+# compiler ships, by `compiler` running `TRIAL` (panel 274's R5 and R9):
+# a compiler places a version only where the index's signed log holds its
+# record, and one built from this tree holds the test keys alone, so a
+# trial index with no log is one no version of is placed from. Whether it
+# signed, what it said printed where it did not.
+#
+# - `compiler`: the compiler that runs the trial signer.
+# - `scratch`: the folder holding the index.
+#
+# Fails as running the compiler fails.
+function trial_signed(compiler: str, scratch: str) -> bool?
+    return asked(
+        compiler: compiler,
+        words: ["run", TRIAL, "--", scratch + "/" + INDEX],
+        dir: "",
+        what: "the trial index's log, signed by the test keys"
+    )
 
 # Every version the index under `scratch` publishes read back by `compiler`
 # and held to the tree.
@@ -337,6 +365,7 @@ test "whole and part: the compiler's own `heroes add` reads back what the genera
         skip_test(reason: f"no compiler at {TEST_COMPILER}, which the repository's root holds once it is built")
     _ = fs.remove_all(TEST_SCRATCH).is_err()
     one = kit_published()
+    assert trial_signed(compiler: TEST_COMPILER, scratch: TEST_SCRATCH).must()
     tree = listing.listed(TEST_SCRATCH + "/tree").must()
     assert whole(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DONE
     assert part(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DONE

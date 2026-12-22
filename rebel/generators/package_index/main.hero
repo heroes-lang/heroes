@@ -76,6 +76,11 @@
 # index into `build/` and builds each version holding a group a face
 # reaches on `<leg>`, one of `builds.LEGS`, by `<compiler>`, writing its
 # line under `build/package_index/builds/`, the leg's artifact (`leg.hero`).
+# Both give that trial index a log signed by the test keys the compiler
+# ships (`signer/trial.hero`, run by `<compiler>`) before any `heroes add`,
+# since a compiler places a version only where an index's signed log holds
+# it (panel 274's R5); the copy `write` hands a host is signed by the
+# signer, by the index's own keys, never these.
 # Each exits 0 where it did what it
 # was asked, 1 where the folder publishes other bytes than the tree's or a
 # version no leg built (for `write`), the client's reading does not give back
@@ -127,6 +132,9 @@ function run(words: [str]) -> i64?
 
     if code != tablekit.DONE
         return ok(code)
+
+    if !client.trial_signed(compiler: words[1], scratch: scratch)?
+        return ok(tablekit.DIFFERS)
 
     if words[0] == "build"
         return leg.built_on(compiler: words[1], leg: words[2], scratch: scratch)

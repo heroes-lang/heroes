@@ -129,6 +129,17 @@ function names_in(index: str) -> [str]?
 # a face reaches and no leg's line says `built`, and `invalid` as `logged`,
 # `names_in`, `served.lines_of` and the record's reading fail.
 function owed(index: str, entries: [records.Entry]) -> [records.Entry]?
+    return owed_by(index: index, entries: entries, gated: true)
+
+# `owed`, R10's gate asked where `gated`: a trial index (`trial.hero`) is
+# the one the generator's `check` and each CI leg's `build` read, the legs'
+# lines not made yet, so no version of it can carry them; the index a host
+# is given is always gated.
+#
+# - `index`: the index's folder.
+# - `entries`: the log's records, in order.
+# - `gated`: whether a version owed must carry a leg's `built` line.
+function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.Entry]?
     had = logged(entries)?
     out: [records.Entry] @= []
     seen: {str: bool} @= {}
@@ -153,7 +164,8 @@ function owed(index: str, entries: [records.Entry]) -> [records.Entry]?
                             msg: f"the log holds {key} with the sum {logged_sum}, and the index publishes it with {sum}; a published version's bytes never change"
                         )
                 .err _ =>
-                    built_or_refused(index: index, name: name, version: version)?
+                    if gated
+                        built_or_refused(index: index, name: name, version: version)?
 
                     if had.names[name].is_err() && !named_in(out, name: name)
                         out @ out.push(.named(name: name, publisher: records.PUBLISHER))
@@ -308,6 +320,9 @@ test "owed: a version whose files hold a group a face reaches is logged only whe
         match owed(index: SCRATCH, entries: [])
             .ok _  => assert false
             .err e => assert e.code == "unbuilt" && strings.contains(s: e.msg, substr: "kit 1.0.0 holds an `extern` group")
+
+        # A trial index is not gated: its versions are the ones the legs build.
+        assert owed_by(index: SCRATCH, entries: [], gated: false).must().len() == 2
 
     # One leg built it: owed.
     write_file(

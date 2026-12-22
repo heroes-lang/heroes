@@ -1,0 +1,238 @@
+# The LMS SHA-256/192 test key the compiler ships (panel 274's R9, its
+# `compiler/fetch/index_keys.hero`), and its signer: RFC 8554 § 5.4.1,
+# Algorithm 5, at SP 800-208's n = m = 24, the tree `LMS_SHA256_M24_H5`
+# under `LMOTS_SHA256_N24_W8`. A trial index's log is signed by it
+# (`trial.hero`), so a compiler built from this tree reads that index as
+# it reads any (feature 3237's test keys, decision 3342's custody for the
+# real ones).
+#
+# **A test key, and nothing else.** Its `I` and `SEED` are the SHA-256 of
+# `I` and of `SEED` before a phrase anybody can read, its one-time keys RFC
+# 8554 Appendix A's from them, so anybody can sign with it, which is what a
+# test key is for; and a leaf may sign more than once, which no secret
+# makes unsafe here. The compiler's own test signer derives the same key
+# from the same phrase (`compiler/fetch/made_lms.hero`, from which this is
+# written, the compiler taking nothing of Rebel and Rebel's generator
+# reading nothing of the compiler's tree), and `trial.hero` holds the key
+# made here to the verifier key the compiler compiles in before it signs.
+# The signer's real LMS keys are hash-sigs' (`lms.hero`), never these.
+
+use <rebel>/bytes
+use <rebel>/crypto
+
+# The bytes of a hash and of a node, and of the key's identifier `I`.
+constant N: i64
+    24
+
+constant I_BYTES: i64
+    16
+
+# The tree's height, and its type code and the one-time set's (IANA's
+# registry).
+constant HEIGHT: i64
+    5
+
+constant TREE_TYPE: i64
+    0x0a
+
+constant OTS_TYPE: i64
+    0x08
+
+# The one-time set `LMOTS_SHA256_N24_W8` (RFC 8554 Appendix B at n = 24):
+# `W` bits a chain step, `P` chains, the checksum shifted left by none.
+constant W: i64
+    8
+
+constant P: i64
+    26
+
+# The domain separators of RFC 8554 § 7.1 and § 5.3, two bytes each.
+constant D_PBLC: i64
+    0x8080
+
+constant D_MESG: i64
+    0x8181
+
+constant D_LEAF: i64
+    0x8282
+
+constant D_INTR: i64
+    0x8383
+
+# A key: its identifier `I`, its `SEED`, every node of its tree (`T[r]` at
+# `r`, from 1; 0 unused) and its public key.
+record Key
+    id: [u8]
+    seed: [u8]
+    tree: [[u8]]
+    public: [u8]
+
+# The key `phrase` names.
+#
+# - `phrase`: the phrase its `I` and `SEED` are drawn from.
+function key_of(phrase: str) -> Key
+    id = crypto.sha256(bytes.from_text("I" + phrase)).slice(from: 0, to: I_BYTES)
+    seed = cut(crypto.sha256(bytes.from_text("SEED" + phrase)))
+    leaves = 1 << HEIGHT
+    tree: [[u8]] @= []
+
+    for _ in range(from: 0, to: 2 * leaves)
+        tree @ tree.push([])
+
+    for q in range(from: 0, to: leaves)
+        ends: [u8] @= id
+        put(out: @ends, x: q, size: 4)
+        put(out: @ends, x: D_PBLC, size: 2)
+
+        for i in range(from: 0, to: P)
+            add(out: @ends, part: chain(id: id, seed: seed, q: q, i: i, steps: (1 << W) - 1))
+
+        leaf: [u8] @= id
+        put(out: @leaf, x: leaves + q, size: 4)
+        put(out: @leaf, x: D_LEAF, size: 2)
+        add(out: @leaf, part: cut(crypto.sha256(ends)))
+        tree[leaves + q] @ cut(crypto.sha256(leaf))
+
+    r @= leaves - 1
+
+    while r >= 1
+        inner: [u8] @= id
+        put(out: @inner, x: r, size: 4)
+        put(out: @inner, x: D_INTR, size: 2)
+        add(out: @inner, part: tree[2 * r])
+        add(out: @inner, part: tree[2 * r + 1])
+        tree[r] @ cut(crypto.sha256(inner))
+        r @ r - 1
+
+    public: [u8] @= []
+    put(out: @public, x: TREE_TYPE, size: 4)
+    put(out: @public, x: OTS_TYPE, size: 4)
+    add(out: @public, part: id)
+    add(out: @public, part: tree[1])
+    return Key(id: id, seed: seed, tree: tree, public: public)
+
+# The signature of `message` by `key` at the leaf `q`, taken modulo the
+# leaves: `q`, the one-time signature over a `C` drawn from the seed, `q`
+# and the message, and the path from the leaf up.
+#
+# - `key`: the key.
+# - `message`: the bytes signed.
+# - `q`: the leaf.
+function sign(key: Key, message: [u8], q: i64) -> [u8]
+    leaf = q % (1 << HEIGHT)
+    drawn: [u8] @= bytes.from_text("C")
+    add(out: @drawn, part: key.seed)
+    put(out: @drawn, x: leaf, size: 4)
+    add(out: @drawn, part: message)
+    c = cut(crypto.sha256(drawn))
+    asked: [u8] @= key.id
+    put(out: @asked, x: leaf, size: 4)
+    put(out: @asked, x: D_MESG, size: 2)
+    add(out: @asked, part: c)
+    add(out: @asked, part: message)
+    digest_q = cut(crypto.sha256(asked))
+    steps: [u8] @= digest_q
+    put(out: @steps, x: checksum(digest_q), size: 2)
+    out: [u8] @= []
+    put(out: @out, x: leaf, size: 4)
+    put(out: @out, x: OTS_TYPE, size: 4)
+    add(out: @out, part: c)
+
+    for i in range(from: 0, to: P)
+        add(out: @out, part: chain(id: key.id, seed: key.seed, q: leaf, i: i, steps: steps[i].to_i64().must()))
+
+    put(out: @out, x: TREE_TYPE, size: 4)
+    node = (1 << HEIGHT) + leaf
+
+    for level in range(from: 0, to: HEIGHT)
+        add(out: @out, part: key.tree[node >> level ^ 1])
+
+    return out
+
+# The `i`th chain of the one-time key at `q`, from its secret `x` carried
+# `steps` steps (RFC 8554 Appendix A for `x`, § 4.5 for the steps).
+#
+# - `id`, `seed`: the key's `I` and `SEED`.
+# - `q`: the leaf.
+# - `i`: the chain.
+# - `steps`: how many steps it is carried.
+function chain(id: [u8], seed: [u8], q: i64, i: i64, steps: i64) -> [u8]
+    secret: [u8] @= id
+    put(out: @secret, x: q, size: 4)
+    put(out: @secret, x: i, size: 2)
+    secret @ secret.push(255)
+    add(out: @secret, part: seed)
+    input: [u8] @= id
+    put(out: @input, x: q, size: 4)
+    put(out: @input, x: i, size: 2)
+    input @ input.push(0)
+    add(out: @input, part: cut(crypto.sha256(secret)))
+
+    for j in range(from: 0, to: steps)
+        input[22] @ j.to_u8().must()
+        next = crypto.sha256(input)
+
+        for k in range(from: 0, to: N)
+            input[23 + k] @ next[k]
+
+    return input.slice(from: 23, to: 23 + N)
+
+# The checksum of a digest under `W` 8 (RFC 8554 § 4.4): the steps left on
+# every chain, one byte a chain.
+#
+# - `digest_q`: the digest.
+function checksum(digest_q: [u8]) -> i64
+    total @= 0
+
+    for b in digest_q
+        total @ total + 255 - b.to_i64().must()
+
+    return total
+
+# A SHA-256 digest cut to its first `N` bytes.
+#
+# - `digest`: the digest.
+function cut(digest: [u8]) -> [u8]
+    return digest.slice(from: 0, to: N)
+
+# `x` as `size` bytes, big-endian, put at the end of `out`.
+#
+# - `out`: the bytes grown.
+# - `x`: the number.
+# - `size`: how many bytes it takes.
+function put(@out: [u8], x: i64, size: i64)
+    shift @= 8 * (size - 1)
+
+    while shift >= 0
+        out @ out.push((x >> shift & 255).to_u8().must())
+        shift @ shift - 8
+
+# `part` put at the end of `out`.
+#
+# - `out`: the bytes grown.
+# - `part`: the bytes put.
+function add(@out: [u8], part: [u8])
+    for b in part
+        out @ out.push(b)
+
+## Tests
+
+# Head 5 of `tests/golden/surface-fixtures/vectors274/kept-heads.txt`: the
+# checkpoint text its two lines sign, and the SHA-256 of its LMS line's
+# signature, at the leaf 1, which the panel build log's reference signer
+# made (`py/ref_head.py`, moved to W8).
+constant HEAD_5: str
+    "heroes-index-test-keys.invalid/_log\n5\ny4hATT//9Ho+UH7IkvL7i1pLcjPIAcb8JdTGeqJlvSmliVl90DxZIRmpheO9GbYUFJkdGhASDPP6GtWRR3gFtf4Cn/RDMl5PMsp7cMoHubo0Fen9rR6cRwSXKzgmwtOm\n"
+
+constant HEAD_5_SIGNATURE: str
+    "92838f1ebe613e960b8350fa908ff7c720cc5a7169f324076490e3d8af6d55e5"
+
+test "the test key's public half is the one the compiler ships, and its signature of head 5 is the reference's byte for byte"
+    key = key_of("heroes-index-test-keys lms")
+    assert key.public.len() == 8 + I_BYTES + N
+    assert bytes.format_base64(key.public) == "AAAACgAAAAhWNzDO0Y0dr6cYikSQJXqN6vYVW8MXXWPNF3fIaSakYfy4J3N11u5k"
+    assert checksum([255, 255]) == 0 && checksum([0]) == 255
+    signature = sign(key, message: bytes.from_text(HEAD_5), q: 33)
+    assert signature.len() == 4 + 4 + N + P * N + 4 + HEIGHT * N
+    assert signature.slice(from: 0, to: 4) == [0, 0, 0, 1]
+    assert bytes.format_hex(crypto.sha256(signature)) == HEAD_5_SIGNATURE

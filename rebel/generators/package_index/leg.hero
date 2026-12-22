@@ -270,6 +270,7 @@ test "built: a version built, a header absent and a binding refused, each its cl
     good = package_published(name: "good", header: "stdlib.h", signature: "abs(x: i32) -> i32")
     absent = package_published(name: "absent", header: "nowhere_r10.h", signature: "abs(x: i32) -> i32")
     wrong = package_published(name: "wrong", header: "stdlib.h", signature: "abs(x: f64) -> i32")
+    assert client.trial_signed(compiler: TEST_COMPILER, scratch: TEST_SCRATCH).must()
     assert good.named.len() == 1 && good.named[0].face == "good" && good.named[0].function_name == "bound"
 
     match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "good", version: "1.0.0", plan: good, leg: "darwin-arm64").must()
