@@ -251,7 +251,9 @@ Then, on either:
    `build/signer/signer take ~/.heroes-index-keys build/index/_log /Volumes/HEROES-LMS/lms-2`
    prints `lms 2 signs from the next head; lms 1 is retired at 3 records and signs nothing more`. The LMS
    file has moved: the stick no longer holds it, and **it never goes back there**. For the other,
-   `/Volumes/HEROES-MLDSA/ml-dsa-87-2`, whose stick keeps its file.
+   `/Volumes/HEROES-MLDSA/ml-dsa-87-2`, whose stick keeps its file. Give the folder that is on the stick,
+   whatever its number: a restored folder counts its keys from 1 again, so what it prints may name
+   another, and it knows the key by its public half.
 
    | it prints | do |
    |---|---|
