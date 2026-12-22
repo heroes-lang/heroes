@@ -1,0 +1,328 @@
+# Whether a header of the program's own leaves the platform layer's members as
+# they are in the one file `--emit-c` writes (design.md §4.1, §4.19; panel
+# 270's condition 9; feature 3227).
+#
+# **In a build no header of the program's stands before a member**: each is
+# compiled alone. In the one file every one does (`cli/layer_carried.hero`), so
+# a macro of its (`#define close(x) 0`) would rewrite the member that calls the
+# name, and compile, and the program would leak what it closes; and a `static`
+# of its of a name a member gives its own would not compile, or would be the
+# member's.
+#
+# **So clang is asked, twice, of the headers and the members alone**, without
+# the program's own text, whose names the mangler keeps apart:
+#
+# - **do they compile together**, `-fsyntax-only`;
+# - **does each member read as it reads without them**, `-E`: the lines clang
+#   writes of every file under the runtime's `platform/` and `vendor/`, held
+#   to the same lines with the layer's headers alone before them.
+#
+# Asked only where the program names a header that is not the layer's; a
+# program of the layer's headers alone has none that could. A refusal is
+# `ffi_one_file`, at exit 1, on the group whose header alone does it, and no
+# file is written: `build`, `run` and `test` build the program as it is.
+#
+# **Where clang refuses the members with none of the program's headers
+# before them the program is not told**: the layer does not compile on this
+# machine, which is `build`'s to say (`cli/layer_refused.hero`), and the C is
+# right for one where it does.
+
+use ast
+use check/layer_header
+use cli/bound_said
+use cli/clang_first
+use cli/compiling
+use cli/layer_bound
+use cli/layer_carried
+use cli/order_trial
+use cli/package_units
+use cli/process
+use cli/runtime_key
+use cli/strings
+use cli/toolchain
+use diag
+use emit/clang_place
+use emit/ffi_lookup
+use parse
+use source
+use token
+
+# The refusal of the one file that reads `headers` and then `carried`, the
+# members' lines, or none where each member is what a build compiles.
+function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], carried: str) -> [diag.Diagnostic]
+    none: [diag.Diagnostic] = []
+    files = runtime_key.layer_files(t.runtime).default([])
+    asked = order_trial.theirs(headers)
+    layers: [str] @= []
+
+    for header in asked
+        if layer_header.names_layer(header, files: files)
+            layers @ layers.push(header)
+
+    if carried == "" || layers.len() == asked.len()
+        return none
+
+    # Under the words the one file is asked under (`cli/one_file.hero`),
+    # without the ones that make a warning an error: the line a reader
+    # compiles the file by has none of those.
+    a = Asking(t: t, words: compiling.probe_words(package_units.with_roots(under, s)), carried: carried)
+    whole = compiled(a, headers: asked)
+
+    if !whole.asked
+        return none
+
+    if !whole.compiles
+        if !compiled(a, headers: layers).compiles
+            return none
+        return [told(s, decls, header: refusing(a, headers: asked, layers: layers), said: uncompiled(whole))]
+    alone = read(a, headers: layers)
+    beside = read(a, headers: asked)
+
+    if alone.is_err() || beside.is_err()
+        return none
+    moved = differing(alone: alone.must(), beside: beside.must())
+
+    if moved.is_err()
+        return none
+    return [
+        told(
+            s,
+            decls,
+            header: rewriting(a, headers: asked, layers: layers, alone: alone.must()),
+            said: rewritten(moved.must())
+        )
+    ]
+
+# What every question of one refusal is asked with.
+record Asking
+    t: toolchain.Toolchain
+    words: [str]
+    carried: str
+
+function compiled(a: Asking, headers: [str]) -> order_trial.Ran
+    return order_trial.compiled_once(a.t, words: a.words, text: order_trial.opening(headers, question: "") + a.carried)
+
+# Each file of the layer's as clang reads it after `headers`, by its path in
+# the runtime's folder: its lines that hold more than blanks.
+function read(a: Asking, headers: [str]) -> {str: [str]}?
+    text = order_trial.output(a.t, words: a.words, text: order_trial.opening(headers, question: "") + a.carried, mode: ["-E"])?
+    return ok(by_file(text: text, runtime: a.t.runtime))
+
+function by_file(text: str, runtime: str) -> {str: [str]}
+    out: {str: [str]} @= {}
+    names: {str: str} @= {}
+    file: str @= ""
+    lines: [str] @= []
+
+    for row in ffi_lookup.lines(text: text)
+        line = clang_place.without_return(row)
+
+        if bound_said.marker(line)
+            path = bound_said.marker_file(line)
+
+            if names[path].is_err()
+                names[path] @ members_file(runtime: runtime, path: path)
+            next = names[path].must()
+
+            if next != file
+                if file != ""
+                    out[file] @ lines
+                file @ next
+                lines @ []
+
+                if file != "" && !out[file].is_err()
+                    lines @ out[file].must()
+        else if file != "" && ffi_lookup.trimmed(line) != ""
+            lines @ lines.push(line)
+
+    if file != ""
+        out[file] @ lines
+    return out
+
+# `path` in the runtime's folder where it is a member's text: a file under
+# `platform/`, or the C a member compiles inside itself, under `vendor/`; ""
+# for any other, the layer's own headers among them, which a build's unit
+# reads after the program's too.
+function members_file(runtime: str, path: str) -> str
+    inside = layer_bound.runtime_inside(runtime: runtime, path: path)
+
+    for folder in [runtime_key.LAYER, runtime_key.VENDOR]
+        if inside.len() > folder.len() && inside.slice(from: 0, to: folder.len()) == folder
+            return inside
+
+    return ""
+
+# The first line of a member that reads otherwise beside the program's
+# headers: the file, the line without them and with them, "" where one ends.
+record Moved
+    file: str
+    alone: str
+    beside: str
+
+function differing(alone: {str: [str]}, beside: {str: [str]}) -> Moved?
+    # ORDER: by the file's path, so two machines name one file.
+    for file in sort(keys(alone))
+        one = alone[file].must()
+        two = beside[file].default([])
+
+        for at in range(from: 0, to: one.len())
+            if at >= two.len()
+                return ok(Moved(file: file, alone: ffi_lookup.trimmed(one[at]), beside: ""))
+
+            if one[at] != two[at]
+                return ok(Moved(file: file, alone: ffi_lookup.trimmed(one[at]), beside: ffi_lookup.trimmed(two[at])))
+
+        if two.len() > one.len()
+            return ok(Moved(file: file, alone: "", beside: ffi_lookup.trimmed(two[one.len()])))
+
+    return fail(code: "none", msg: "every member reads as it does alone")
+
+# The first header of the program's own that does it with the layer's alone
+# before the members; "" where only several together do.
+function refusing(a: Asking, headers: [str], layers: [str]) -> str
+    for header in headers
+        if !layer_bound.has(layers, name: header) && !compiled(a, headers: with_one(headers: headers, layers: layers, one: header)).compiles
+            return header
+
+    return ""
+
+function rewriting(a: Asking, headers: [str], layers: [str], alone: {str: [str]}) -> str
+    for header in headers
+        if !layer_bound.has(layers, name: header)
+            beside = read(a, headers: with_one(headers: headers, layers: layers, one: header))
+
+            if !beside.is_err() && !differing(alone: alone, beside: beside.must()).is_err()
+                return header
+
+    return ""
+
+# The layer's headers and `one`, in the order the file reads them.
+function with_one(headers: [str], layers: [str], one: str) -> [str]
+    out: [str] @= []
+
+    for header in headers
+        if header == one || layer_bound.has(layers, name: header)
+            out @ out.push(header)
+
+    return out
+
+# What clang said, as the message ends.
+function uncompiled(ran: order_trial.Ran) -> str
+    first = clang_first.first_error(ffi_lookup.lines(text: ran.said))
+
+    if first.is_err()
+        return "clang refuses the member after it: " + ran.refusal
+    return "clang refuses `" + last_part(first.must().place.path) + "` line " + first.must().place.row.to_str() + " after it: " + first.must().message
+
+function rewritten(m: Moved) -> str
+    if m.beside == ""
+        return "`" + m.file + "` reads without its line `" + m.alone + "` after it"
+
+    if m.alone == ""
+        return "`" + m.file + "` reads with a line more after it, `" + m.beside + "`"
+    return "`" + m.file + "` reads `" + m.beside + "` after it, where alone it reads `" + m.alone + "`"
+
+function last_part(path: str) -> str
+    cut: i64 @= path.len()
+
+    while cut > 0 && path[cut - 1] != '/' && path[cut - 1] != '\\'
+        cut @ cut - 1
+
+    return path.slice(from: cut, to: path.len())
+
+# The refusal, on the group naming `header`, or on the program's first group
+# where no one header does it alone.
+function told(s: source.Source, decls: [ast.Decl], header: str, said: str) -> diag.Diagnostic
+    who: str @= "`" + header + "`, the header this group names,"
+    at: token.Span @= token.Span(start: 0, end: 0)
+    first: token.Span? @= fail(code: "none", msg: "no group")
+
+    for decl in decls
+        named = layer_header.head_of(decl).header
+
+        if !named.is_err() && first.is_err()
+            first @ named
+
+    if !first.is_err()
+        at @ first.must()
+
+    if header == ""
+        who @ "the program's own headers together,"
+    else
+        for decl in decls
+            named = layer_header.head_of(decl).header
+
+            if !named.is_err() && layer_header.bare(source.span_text(s, named.must())) == header
+                at @ named.must()
+                break
+
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_one_file",
+        message: "`--emit-c` writes this program as one file, and in it " + who + " stand" + verb(header) + " before the platform layer's C this program reaches: " + said,
+        span: at
+    )
+    d.notes @ d.notes.push(
+        "a build compiles each member of the platform layer alone, no header of the program's before it, so `build`, `run` and `test` build this program as it is written; the one file has one text for both, and is not written where it cannot mean that program"
+    )
+    d.notes @ d.notes.push(
+        "a name in the header that is no member's, or an `#undef` of the macro at the header's end, gives the one file what a build compiles"
+    )
+    return d
+
+function verb(header: str) -> str
+    if header == ""
+        return ""
+    return "s"
+
+## Tests
+
+# What `refused` answers for a program naming the clock's header and `own.h`,
+# holding `text`, beside it.
+function asked_beside(t: toolchain.Toolchain, text: str) -> [diag.Diagnostic]
+    assert !process.mkdir_all(t.build).is_err()
+    assert !write_file(path: t.build + "/own.h", text: text).is_err()
+    program = "extern \"hero_time.h\" layer\n    function hero_time_monotonic_ns() -> i64\n\nextern \"own.h\"\n    function own_one() -> i32\n"
+    none: [str] = []
+    s = source.new_source(name: "main.hero", text: program)
+    return refused(
+        t,
+        under: compiling.of_toolchain(
+            t,
+            level: "-O0",
+            sanitize: false,
+            search_include: [t.build],
+            pkgconfig_flags: none,
+            source_dir: ""
+        ),
+        s: s,
+        decls: parse.parse(program).decls,
+        headers: ["hero_time.h", "own.h"],
+        carried: layer_carried.text(layer_carried.of_named(t, named: ["hero_time.h"]).must())
+    )
+
+# Each header is the program's and builds with it, since a build compiles the
+# clock's member alone; the one file alone cannot hold both.
+test "a header of the program's that a member of the layer collides with or is rewritten by is refused for the one file, on its group, and any other is not (feature 3227)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layer-beside"
+    assert !process.remove_tree(t.build).is_err()
+    clean = "#include <stdint.h>\n#include <time.h>\nstatic inline int32_t own_one(void) { return 1; }\n"
+    assert asked_beside(t, text: clean).len() == 0
+
+    # Guarded so, a macro of the header's reaches no member.
+    assert asked_beside(t, text: clean + "#define seconds 7\n#undef seconds\n").len() == 0
+
+    # A name a member gives its own.
+    collides = asked_beside(t, text: clean + "static int64_t hero_time_fail(int64_t kind) { return kind; }\n")
+    assert collides.len() == 1 && collides[0].code == "ffi_one_file"
+    assert strings.holds(
+        text: collides[0].message,
+        needle: "`own.h`, the header this group names, stands before the platform layer's C this program reaches: clang refuses `hero_time.c` line "
+    )
+
+    # A macro that rewrites one, and compiles.
+    rewrites = asked_beside(t, text: clean + "#define seconds hours\n")
+    assert rewrites.len() == 1 && rewrites[0].code == "ffi_one_file"
+    assert strings.holds(text: rewrites[0].message, needle: "`platform/hero_time.c` reads `")
+    assert rewrites[0].span == collides[0].span
+    assert !process.remove_tree(t.build).is_err()

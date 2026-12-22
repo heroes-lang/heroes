@@ -93,29 +93,16 @@ record Walk
 # below a `path` package's header hung the build in its probes, after this
 # question's first form had passed (measured on this Mac).
 function stopped(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str], s: source.Source, decls: [ast.Decl], permissive: bool, folders: [str]) -> ()?
-    heads: {str: [str]} @= {}
-    places: {str: package_units.Place} @= {}
-    heads[""] @ []
-    places[""] @ package_units.Place(folder: "", alias: "", fetched: false)
-
-    for header in groups
-        group = group_file.group_of(s, decls, path: header)
-        place: package_units.Place @= package_units.Place(folder: "", alias: "", fetched: false)
-
-        if !group.is_err()
-            place @ package_units.place_of(s, component: source.component_at(s, group.must().span.start))
-        heads[place.folder] @ heads[place.folder].default([]).push(header)
-        places[place.folder] @ place
-
+    heads = folders_of(groups, s, decls)
     out: [diag.Diagnostic] @= []
     reaches: {i64: layer_bound.Reach} @= {}
 
     # ORDER: the program's own folder, "", first, then each package's, as
     # `sort` orders a `str`, so two machines tell one tree in one order.
     for folder in sort(keys(heads))
-        own = owned_under(under, place: places[folder].must())
+        own = owned_under(under, place: heads[folder].must().place)
 
-        for d in told(t, under: own, headers: heads[folder].must(), s, decls: decls, reaches: @reaches)?
+        for d in told(t, under: own, headers: heads[folder].must().headers, s, decls: decls, reaches: @reaches)?
             if !said_already(out, d: d)
                 out @ out.push(d)
 
@@ -143,6 +130,64 @@ function stopped(t: toolchain.Toolchain, under: compiling.Compiling, groups: [st
         return ok()
     _ = compile.leave(stop.must(), stage_name: "the headers the groups' headers read")?
     return ok()
+
+# The groups' headers whose units search one package's folder, with its place.
+record Head
+    place: package_units.Place
+    headers: [str]
+
+# `groups` by the folder of the package each header's group stands in, "" the
+# program's own, which is there with none.
+function folders_of(groups: [str], s: source.Source, decls: [ast.Decl]) -> {str: Head}
+    own = package_units.Place(folder: "", alias: "", fetched: false)
+    out: {str: Head} @= {}
+    out[""] @ Head(place: own, headers: [])
+
+    for header in groups
+        group = group_file.group_of(s, decls, path: header)
+        place: package_units.Place @= own
+
+        if !group.is_err()
+            place @ package_units.place_of(s, component: source.component_at(s, group.must().span.start))
+        listed: [str] @= []
+
+        if !out[place.folder].is_err()
+            listed @ out[place.folder].must().headers
+        out[place.folder] @ Head(place: place, headers: listed.push(header))
+
+    return out
+
+# Every file the walk of `groups`' headers finds, the headers themselves
+# first, each package's under its own words as `stopped` walks them: what the
+# one file `--emit-c` writes asks to know which of the platform layer a header
+# of the program's own reaches (`cli/layer_carried.hero`). Every conditional
+# is read as true but `#if 0`, so the answer is the headers' own and never
+# the platform's the build runs on.
+function files_reached(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str], s: source.Source, decls: [ast.Decl]) -> [str]
+    heads = folders_of(groups, s, decls)
+    out: [str] @= []
+
+    # ORDER: as `stopped` walks them, "" first.
+    for folder in sort(keys(heads))
+        head = heads[folder].must()
+
+        if head.headers.len() == 0
+            continue
+        w = walk_of(
+            opening: compiling.include_lines(head.headers),
+            groups: head.headers,
+            search: search_of(t, under: owned_under(under, place: head.place))
+        )
+
+        # ORDER: none is kept, since the caller asks the list for its members.
+        for name in sort(keys(w.roots))
+            out @ out.push(w.roots[name].must())
+
+        for includer in sort(keys(w.edges))
+            for path in w.edges[includer].must()
+                out @ out.push(path)
+
+    return out
 
 # What a unit of the package placed at `place` compiles under, as
 # `package_units.unit_under` says; the program's own words for "".

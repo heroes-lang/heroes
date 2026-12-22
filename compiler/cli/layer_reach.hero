@@ -69,7 +69,9 @@ use token
 # nowhere asks no member what it reaches, compiles none and links none. **And
 # none where the build `links` nothing** (`--emit-c`): the archive is a
 # word of the link line alone (`round_link.linked`), so a build that
-# writes C and links nothing asks the layer nothing. Measured on this Mac on
+# writes C and links nothing asks no member what it reaches and compiles
+# none; which members its text names is `cli/layer_carried.hero`'s, read from
+# the runtime's text. Measured on this Mac on
 # 2026-11-25 (load 8 to 9): asking the 43 members what they reach, one clang
 # each, cost every warm build 2.4 s, and every emission paid it for a link it
 # never makes.
@@ -143,16 +145,46 @@ function reached(t: toolchain.Toolchain, named: [str]) -> [str]?
 
     if members.len() == 0
         return ok(none)
-    files = runtime_key.made_of(frozen.read_from(overlay: t.frozen, runtime: t.runtime))?
+    reach = closed(t, named: named, arms: false)?
+    out: [str] @= []
+
+    for member in members
+        if has(reach, name: layer_swift.name_of(member) + ".h")
+            out @ out.push(member)
+
+    return ok(out)
+
+# The runtime's files the headers `named` reach, each by its last part, those
+# headers first: closed over the includes of every file reached, a C member
+# reached where its own header is (`opens_into`). **With `arms`, a member no
+# include names is reached too**: `hero_ui.c` calls `hero_ui_arm_*`, which
+# `hero_ui_gtk.c` or `hero_ui_win32.c` defines, through the private header
+# both include, `platform/hero_ui_arm.h`, and `hero_audio.c` its three arms the
+# same way. An arm's own header says so by including that header of
+# `platform/`, so an arm is reached where the header it includes there is. The
+# linker finds an arm in the archive by the names it defines, so a build never
+# asks for them; the one file `--emit-c` writes has no archive beside it
+# (`cli/layer_carried.hero`).
+function closed(t: toolchain.Toolchain, named: [str], arms: bool) -> [str]?
+    home = frozen.read_from(overlay: t.frozen, runtime: t.runtime)
+    files = runtime_key.made_of(home)?
     reach: [str] @= []
 
     for name in named
         reach @ once(reach, name: base_of(name))
 
     read: [bool] @= []
+    shared: [[str]] @= []
 
-    for _ in files
+    for file in files
         read @ read.push(false)
+        through: [str] @= []
+
+        if arms && !own_header(file, among: files).is_err()
+            for name in includes(reading.text_of(own_header(file, among: files).must())?)
+                if has_part(text: name, part: "platform/")
+                    through @ through.push(base_of(name))
+        shared @ shared.push(through)
 
     grew: bool @= true
 
@@ -161,21 +193,39 @@ function reached(t: toolchain.Toolchain, named: [str]) -> [str]?
         at: i64 @= 0
 
         for file in files
-            if !read[at] && opens_into(file: file, reach: reach)
+            if !read[at] && (opens_into(file: file, reach: reach) || any_of(names: shared[at], reach: reach))
                 read[at] @ true
                 grew @ true
 
                 for name in includes(reading.text_of(file)?)
                     reach @ once(reach, name: base_of(name))
+
+                # The member itself, whose own header it includes; an arm's
+                # is named here as any other's is.
+                reach @ once(reach, name: base_of(file))
             at @ at + 1
 
-    out: [str] @= []
+    return ok(reach)
 
-    for member in members
-        if has(reach, name: layer_swift.name_of(member) + ".h")
-            out @ out.push(member)
+# The header a C member of the layer is named after, among the runtime's
+# files: `hero_net.h` for `platform/hero_net.c`, beside the runtime's or
+# under `platform/`.
+function own_header(file: str, among: [str]) -> str?
+    base = base_of(file)
 
-    return ok(out)
+    if ends_with(text: base, suffix: ".c") && has_part(text: file, part: "/platform/")
+        for one in among
+            if base_of(one) == base.slice(from: 0, to: base.len() - 2) + ".h"
+                return ok(one)
+
+    return fail(code: "none", msg: "no member of the layer")
+
+function any_of(names: [str], reach: [str]) -> bool
+    for name in names
+        if has(reach, name: name)
+            return true
+
+    return false
 
 # Whether the runtime's `file` is reached: a header that is, or a C member of
 # the layer whose own header is.
@@ -473,9 +523,10 @@ test "a float's % is the runtime's own, the C library's fmod bit for bit over nu
 
     assert !process.remove_tree(dir).is_err()
 
-# **A build that links nothing asks the layer nothing** (`--emit-c`): no
+# **A build that links nothing asks the layer nothing here** (`--emit-c`): no
 # word for a link it never makes, and no member asked or compiled, so its
-# `build/` is never even made; a build that links is every other test's.
+# `build/` is never even made; a build that links is every other test's, and
+# the members the one file names are `cli/layer_carried.hero`'s.
 test "a build that links nothing asks the platform layer nothing"
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     t.build @ "build/selftest-layer-unlinked"

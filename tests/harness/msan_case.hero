@@ -29,8 +29,8 @@
 # or whose words it does not say (`platform_skips.hero`), one that asks its
 # runs a setting this leg's clang line does not take (`case_setting.hero`), one
 # `--emit-c` writes no one file for, one a library this machine lacks, and one
-# whose C and the runtime alone leave a name undefined, a library's or the
-# platform layer's, which the sanitizer would not see into. And a level of one
+# whose C and the runtime alone leave a name undefined, a library's, which the
+# sanitizer would not see into. And a level of one
 # case skipped by name (`msan_skips.hero`), where MemorySanitizer's own build of
 # C at that level breaks what the case asks: the other level is judged, and
 # `msan.hero` tells the skipped one.
@@ -196,8 +196,8 @@ function verdict_of(item: cases.Case, s: Setting) -> Verdict
     return Verdict(name: item.name, outcome: "passed", detail: "", told: told)
 
 # The C `c` built under the sanitizer at `level` into `binary`: failing `library`
-# where the link leaves a name undefined, which a library or the platform layer
-# would have given, and `clang` where clang refused it otherwise.
+# where the link leaves a name undefined, which a library would have given, and
+# `clang` where clang refused it otherwise.
 function build(s: Setting, level: str, dir: str, c: str, binary: str) -> ()?
     words = words_at(s: s, level: level)
     object: str @= s.object_o0
@@ -213,7 +213,7 @@ function build(s: Setting, level: str, dir: str, c: str, binary: str) -> ()?
     if names.len() > 0
         return fail(
             code: "library",
-            msg: "its C and the runtime alone leave " + shown_names(names) + " undefined: it links a library or the platform layer, which `--emit-c` writes no word of and MemorySanitizer would not see into"
+            msg: "its C and the runtime alone leave " + shown_names(names) + " undefined: it links a library, which `--emit-c` writes no word of and MemorySanitizer would not see into"
         )
     return fail(
         code: "clang",

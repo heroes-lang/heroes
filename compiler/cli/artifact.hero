@@ -61,6 +61,8 @@ use cli/author_file
 use cli/compile
 use cli/compiling
 use cli/io
+use cli/layer_beside
+use cli/layer_carried
 use cli/one_file
 use cli/pointee_ask
 use cli/probe_checks
@@ -145,6 +147,20 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
     if refusal.len() > 0
         _ = compile.stage(refusal, s, permissive: false).is_err()
         return fail(code: "diagnostics", msg: "the one file would not mean the program the units build")
+
+    # **And it carries the platform layer's members the program reaches**, so
+    # the one line builds it (panel 270's condition 9; `cli/layer_carried.hero`):
+    # nothing where it reaches none, and refused as above where a header of the
+    # program's own would change one (`cli/layer_beside.hero`).
+    carried = layer_carried.text(layer_carried.carried(t, under: under, s, art.decls, headers: headers)?)
+    changed = layer_beside.refused(t, under: under, s, art.decls, headers: headers, carried: carried)
+
+    if changed.len() > 0
+        _ = compile.stage(changed, s, permissive: false).is_err()
+        return fail(code: "diagnostics", msg: "the one file would not mean the program the units build")
+
+    if carried != ""
+        text @ text + carried
 
     if options.output.is_err()
         io.print_artifact(text: text)

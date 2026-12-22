@@ -232,15 +232,20 @@ function defined_by(t: toolchain.Toolchain, path: str) -> [Defined]
             member @ member_of(line)
             continue
         cut = name_at(line)
-        name: str @= line.slice(from: cut, to: line.len())
-
-        if link_flags.apple(t.target) && strings.starts_with(text: name, prefix: "_")
-            name @ name.slice(from: 1, to: name.len())
 
         if cut >= 2 && line[cut - 2] == 'T'
-            found @ found.push(Defined(member: member, name: name))
+            found @ found.push(Defined(member: member, name: bare_symbol(t, line: line, cut: cut)))
 
     return found
+
+# The symbol an `nm` line ends with from `cut`, without the `_` Darwin's open
+# with.
+function bare_symbol(t: toolchain.Toolchain, line: str, cut: i64) -> str
+    name = line.slice(from: cut, to: line.len())
+
+    if link_flags.apple(t.target) && strings.starts_with(text: name, prefix: "_")
+        return name.slice(from: 1, to: name.len())
+    return name
 
 # The member an `nm` line of an archive opens, `hero_time` for
 # `lib.a(hero_time.o):` and for `hero_time.o:`; "" for a symbol's line.
@@ -346,6 +351,7 @@ test "a link carrying the layer takes only the members a program calls (feature 
         assert ran.started && ran.code == 0
         names: [str] @= []
         globals: [i64] @= []
+        needs: [Defined] @= []
 
         # A global symbol defined: a type that is a capital letter but `U`,
         # a name the member needs from elsewhere.
@@ -358,6 +364,11 @@ test "a link carrying the layer takes only the members a program calls (feature 
 
                 if names.len() > 0 && cut >= 2 && line[cut - 2] >= 'A' && line[cut - 2] <= 'Z' && line[cut - 2] != 'U'
                     globals[globals.len() - 1] @ globals[globals.len() - 1] + 1
+
+                if names.len() > 0 && cut >= 2 && line[cut - 2] == 'U'
+                    needs @ needs.push(
+                        Defined(member: names[names.len() - 1], name: bare_symbol(t, line: line, cut: cut))
+                    )
 
         bare: i64 @= 0
 
@@ -372,6 +383,31 @@ test "a link carrying the layer takes only the members a program calls (feature 
 
         assert sort(names) == sort(layered)
         assert taken(members: members, by: defined_by(t, path: archived)).len() + bare == layered.len()
+
+        # **What the linker finds here by a name, the one file `--emit-c`
+        # writes finds by the runtime's text** (`layer_reach.closed`, read by
+        # `cli/layer_carried.hero`): a member calling another's function
+        # reaches that member from its own header, an arm no include names
+        # among them. One it does not reach is a name the one line leaves
+        # undefined.
+        definer: {str: str} @= {}
+
+        for one in members
+            definer[one.name] @ one.member
+
+        followed: i64 @= 0
+
+        for need in needs
+            from = definer[need.name].default(need.member)
+
+            if from != need.member
+                followed @ followed + 1
+                assert layer_reach.has(
+                    layer_reach.closed(t, named: [need.member + ".h"], arms: true).must(),
+                    name: from + ".c"
+                )
+
+        assert followed > 0
         assert taken(members: members, by: defined_by(t, path: none)).len() == 0
         assert taken(members: members, by: defined_by(t, path: clock)) == ["hero_time"]
         assert taken(members: members, by: defined_by(t, path: named)).len() == 0

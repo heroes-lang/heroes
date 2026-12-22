@@ -17,11 +17,26 @@
 # so a seed that defines it was emitted by a compiler that writes it; the
 # seed of a lane opened before the writer landed defines it nowhere, and
 # that lane's merge is the state this asks about, the side a merge takes
-# named in `.claude/rules/records.md` § Working in lanes. No compiler runs.
+# named in `.claude/rules/records.md` § Working in lanes. No compiler runs for
+# this question.
 #
 # AND WHEN NO MODULE BINDS IT the suite is red, not green: a question that
 # holds of nothing passes in silence, so a reader moved or renamed is told,
 # and a reader removed on purpose takes this question with it.
+#
+# **AND THE SEED'S LINE STAYS ONE LINE** (panel 270's condition 9, ratified;
+# feature 3227): `clang -I runtime <file>.c runtime/runtime.c` builds what
+# `heroes build --emit-c` writes, with no flag and no other file named,
+# wherever the compiler reaches the platform layer. Asked of a small program,
+# `line`: it names every header of the layer the compiler's own groups name,
+# read from `compiler/`, and calls what it can of them, so a header the
+# compiler takes tomorrow is asked tomorrow, on every platform, for one
+# emission and one clang. Until 2026-12-22 the one file named no member of the
+# layer, and this program's links left `hero_tls_available` undefined.
+# **The compiler's own emission whole** is the CI's, which writes it already
+# to hold the seed to it (`.github/workflows/ci.yml`, *The seed is what
+# today's source emits, or the judge is its own fixpoint*), and builds it
+# there by the same line; a second emission of 28 MB is no suite's to pay.
 
 use report
 use shell
@@ -40,10 +55,19 @@ constant DEFINITION: str
 constant BINDING: str
     "    function hero_program_sources("
 
-function run_all(scratch: str) -> report.Report?
+# The line that opens a group of the platform layer's: before the header's
+# name, and after it.
+constant GROUP_OPENS: str
+    "extern \""
+
+constant GROUP_SAYS: str
+    "\" layer"
+
+function run_all(scratch: str, compiler: str) -> report.Report?
     r: report.Report @= report.empty()
     nothing: [str] = []
     readers: [str] @= []
+    bound: [Bound] @= []
 
     for path in shell.list_tree(scratch: scratch, dir: COMPILER, skip: nothing)?
         if !strings.has_suffix(s: path, suffix: ".hero")
@@ -57,6 +81,9 @@ function run_all(scratch: str) -> report.Report?
         if strings.contains(s: text.must(), substr: BINDING)
             readers @ readers.push(path)
 
+        for one in bound_by(text.must())
+            bound @ bound.push(one)
+
     seed = read_file(SEED)
 
     if seed.is_err()
@@ -68,7 +95,112 @@ function run_all(scratch: str) -> report.Report?
         report.keep_pass(@r)
     else
         report.keep_failure(@r, label: "seed/writer", detail: said)
+    built = one_line(scratch: scratch, compiler: compiler, program: line_program(bound))
+
+    if built == ""
+        report.keep_pass(@r)
+    else
+        report.keep_failure(@r, label: "seed/line", detail: built)
     return ok(r)
+
+# A function a group of the layer's binds: the header, the line that binds it.
+record Bound
+    header: str
+    line: str
+
+# The functions `text`'s groups of the platform layer bind, but those whose
+# line names a type of the module's: a program of one file declares none.
+function bound_by(text: str) -> [Bound]
+    out: [Bound] @= []
+    header: str @= ""
+
+    for line in strings.lines(text)
+        if strings.has_prefix(s: line, prefix: GROUP_OPENS) && strings.has_suffix(s: line, suffix: GROUP_SAYS)
+            header @ line.slice(from: GROUP_OPENS.len(), to: line.len() - GROUP_SAYS.len())
+        else if !strings.has_prefix(s: line, prefix: "    ")
+            header @ ""
+        else if header != "" && strings.has_prefix(s: line, prefix: "    function ") && !strings.contains(s: line, substr: ".") && !names_a_type(line)
+            out @ out.push(Bound(header: header, line: line))
+
+    return out
+
+# Whether a function's line names a record or a union: a name that opens with
+# a capital, which no parameter does.
+function names_a_type(line: str) -> bool
+    for at in range(from: 0, to: line.len())
+        if line[at] >= 'A' && line[at] <= 'Z'
+            return true
+
+    return false
+
+# A program naming each header of `bound` once, with every function its groups
+# bind, and calling each that takes nothing.
+function line_program(bound: [Bound]) -> str
+    headers: [str] @= []
+    seen: {str: bool} @= {}
+    out: [str] @= []
+    calls: [str] @= []
+
+    for one in bound
+        if seen[one.header].is_err()
+            seen[one.header] @ true
+            headers @ headers.push(one.header)
+
+    for header in headers
+        out @ out.push(GROUP_OPENS + header + GROUP_SAYS)
+
+        for one in bound
+            if one.header == header && seen[one.line].is_err()
+                seen[one.line] @ true
+                out @ out.push(one.line)
+
+                if strings.has_suffix(s: one.line, suffix: "() -> i64")
+                    calls @ calls.push(
+                        "    print(" + strings.without_suffix(text: strings.without_prefix(text: one.line, prefix: "    function "), suffix: " -> i64") + " >= 0)"
+                    )
+
+        out @ out.push("")
+
+    out @ out.push("function main()")
+
+    for call in calls
+        out @ out.push(call)
+
+    out @ out.push("    print(\"" + LINKED + "\")")
+    return out.join("\n") + "\n"
+
+constant LINKED: str
+    "linked by the one line"
+
+# What the one line says of `program`: "" where clang builds its one file
+# with nothing told and the binary prints, else what to do.
+function one_line(scratch: str, compiler: str, program: str) -> str
+    if !strings.contains(s: program, substr: "() >= 0)")
+        return "  no group of " + COMPILER + "/ that says `layer` binds a function taking nothing, so the seed's line is asked of a program that calls no member: a group moved or respelled is this suite's `GROUP_OPENS` and `GROUP_SAYS` to correct"
+    source = scratch + "/seed-line.hero"
+    c = scratch + "/seed-line.c"
+    binary = shell.whole_path(scratch + "/seed-line" + shell.exe_suffix())
+    runtime = shell.runtime_folder().default("runtime")
+
+    if write_file(path: source, text: program).is_err()
+        return "  cannot write " + source
+    emitted = shell.run(scratch: scratch, program: compiler, words: [compiler, "build", source, "--emit-c", "-o", c])
+
+    if emitted.is_err() || emitted.must().code != 0
+        return "  `--emit-c` wrote no C for a program naming the layer's headers the compiler names: " + shell.ending(emitted) + "\n" + program
+    built = shell.run(
+        scratch: scratch,
+        program: "clang",
+        words: ["clang", "-I", runtime, c, runtime + "/runtime.c", "-o", binary]
+    )
+
+    if built.is_err() || built.must().code != 0 || built.must().err != ""
+        return "  `clang -I " + runtime + " " + c + " " + runtime + "/runtime.c` does not build, with nothing told, what `--emit-c` wrote for a program naming the layer's headers the compiler names, so neither would it build the next seed: " + shell.ending(built) + "\n" + program
+    ran = shell.run(scratch: scratch, program: binary, words: [binary])
+
+    if ran.is_err() || ran.must().code != 0 || !strings.has_suffix(s: strings.trimmed(ran.must().out), suffix: LINKED)
+        return "  the program the one line built does not end as it was written to: " + shell.ending(ran) + "\n" + program
+    return ""
 
 # The verdict on the modules that bind the function and the seed's text:
 # "" where it holds, else what to do.
@@ -111,3 +243,25 @@ test "the binding and the definition are spelt as the compiler's own source and 
         s: provenance,
         substr: "\"HeroStr \" + FUNCTION + \"(void) { return hero_str_from_bytes("
     )
+
+test "the program the one line builds names each header of the compiler's groups once, its functions once, and calls those that take nothing"
+    one = "extern \"hero_tls.h\" layer\n    record Listener tag hero_tls_listener\n    constant HERO_TLS_TIMED_OUT: i64\n    function hero_tls_available() -> i64\n    function hero_tls_port(l: Listener) -> i64\n\nfunction hero_x() -> i64\n    return 1\n"
+    two = "extern \"hero_os.h\"\n    function hero_os_pid() -> i64\n\nextern \"hero_tls.h\" layer\n    function hero_tls_available() -> i64\n    function hero_stream_close(s: byte_stream.Stream consumes) -> i64\n\nextern \"hero_sys.h\" layer\n    function hero_sys_environment(count: u64) -> i64\n"
+    bound: [Bound] @= bound_by(one)
+
+    for each in bound_by(two)
+        bound @ bound.push(each)
+
+    assert line_program(bound) == "extern \"hero_tls.h\" layer\n    function hero_tls_available() -> i64\n\nextern \"hero_sys.h\" layer\n    function hero_sys_environment(count: u64) -> i64\n\nfunction main()\n    print(hero_tls_available() >= 0)\n    print(\"linked by the one line\")\n"
+    none: [Bound] = []
+    assert strings.has_prefix(
+        s: one_line(scratch: "build/none", compiler: "none", program: line_program(none)),
+        prefix: "  no group of compiler/ that says `layer` binds a function taking nothing"
+    )
+
+# The groups the case is made of stand in `compiler/` as this reader spells
+# them; the headers are the three the compiler names since it fetches over the
+# layer's own TLS.
+test "the compiler's own groups of the platform layer are read as they are written"
+    said = line_program(bound_by(read_file("compiler/fetch/loopback.hero").must()))
+    assert strings.contains(s: said, substr: "    print(hero_tls_available() >= 0)\n")
