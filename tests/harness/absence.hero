@@ -2305,8 +2305,10 @@ test "an object compiled from a source named with a line end, a colon or a linke
 # build of the library is refused in the plain one's words, a source whose
 # own name opens like that line among them. Whether the line stands there is
 # the machine's own compiler's and linker's; Apple's linker writes none, so on
-# this Mac the case holds what held before the repair. Windows is left out as
-# defect 3377's is, its file names holding no `:`.
+# this Mac the case holds what held before the repair. The last build is of
+# assembled objects, which name no source, so GNU ld's message opens with the
+# section alone; it was read as no duplicate, with the same headlines wrong.
+# Windows is left out as defect 3377's is, its file names holding no `:`.
 test "a library of objects built with debugging information is refused in the plain words in every order (defect 3379)"
     if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
         return
@@ -2314,16 +2316,27 @@ test "a library of objects built with debugging information is refused in the pl
     compiler = shell.whole_path(shell.some_compiler().must())
     dir = shell.whole_path(scratch + "/debug3379")
     own = "ld: DWARF error: mangled line number section (bad file number)"
-    flags = ["-O0", "-g", "-gdwarf-4", "-gline-tables-only", "-g", "-O0", "-g"]
-    names = ["pick_a", "pick_a", "pick_a", "pick_a", own, own, "p\n" + own]
+    flags = ["-O0", "-g", "-gdwarf-4", "-gline-tables-only", "-g", "-O0", "-g", "-O0"]
+    names = ["pick_a.c", "pick_a.c", "pick_a.c", "pick_a.c", own + ".c", own + ".c", "p\n" + own + ".c", "pick_a.s"]
+    label: str @= ""
+
+    if darwin(scratch)
+        label @ "_"
 
     for k in range(from: 0, to: names.len())
         at = dir + "/built" + k.to_str()
+        first: str @= "int pick(void) { return 1; }\n"
+        second: str @= "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n"
+
+        # Every program over them is refused, so these bytes are never run.
+        if strings.has_suffix(s: names[k], suffix: ".s")
+            first @ ".globl " + label + "pick\n" + label + "pick:\n    .byte 0\n"
+            second @ first + ".globl " + label + "b_only\n" + label + "b_only:\n    .byte 0\n"
         assert !shell.mkdir_all(at + "/a").is_err() && !shell.mkdir_all(at + "/b").is_err()
-        assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n"), Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n"), Written(name: "a/" + names[k] + ".c", text: "int pick(void) { return 1; }\n"), Written(name: "b/" + names[k] + ".c", text: "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n")]).is_err()
+        assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n"), Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n"), Written(name: "a/" + names[k], text: first), Written(name: "b/" + names[k], text: second)]).is_err()
         made = [
-            ["clang", "-c", "-fPIC", flags[k], at + "/a/" + names[k] + ".c", "-o", at + "/x.o"]
-            ["clang", "-c", "-fPIC", flags[k], at + "/b/" + names[k] + ".c", "-o", at + "/y.o"]
+            ["clang", "-c", "-fPIC", flags[k], at + "/a/" + names[k], "-o", at + "/x.o"]
+            ["clang", "-c", "-fPIC", flags[k], at + "/b/" + names[k], "-o", at + "/y.o"]
             ["clang", "-c", "-fPIC", flags[k], at + "/a_only.c", "-o", at + "/a_only.o"]
             ["clang", "-c", "-fPIC", flags[k], at + "/pick_w.c", "-o", at + "/pick_w.o"]
             ["clang", "-c", "-fPIC", flags[k], at + "/w_only.c", "-o", at + "/w_only.o"]

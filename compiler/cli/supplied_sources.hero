@@ -166,8 +166,12 @@ function pieces_of(text: str) -> [str]
     return out.push(text.slice(from: start, to: text.len()))
 
 # The first section from `lines[at]` on, every line before it a piece of
-# the source's name.
+# the source's name; opening `lines[at]` with no `:` before it, at -1, for an
+# object that names no source, an assembled one's.
 function first_section(lines: [str], at: i64) -> Place
+    if at < lines.len() && strings.starts_with(text: lines[at], prefix: "(") && section_end(text: lines[at], at: -1) > 0
+        return Place(line: at, at: -1, exact: false)
+
     for i in range(from: at, to: lines.len())
         found = section_in(text: lines[i], from: 0)
 
@@ -223,7 +227,7 @@ function message(lines: [str], place: Place, second: str, linker: str, known: [o
     name = supplied_names.until(text: rest, stop: "'")
     files: [str] @= []
     next: i64 @= place.line + 1
-    one_way: bool @= true
+    one_way: bool @= false
 
     if strings.starts_with(text: rest, prefix: name + "'; ")
         opens = supplied_linker.first_opens(
@@ -254,8 +258,9 @@ function message(lines: [str], place: Place, second: str, linker: str, known: [o
 
         # A second section opening the same words past the one read, in a
         # name no known source accounted for: two readings of one message. And
-        # a first file no reading is sure of: none.
-        one_way @ opens.exact && (place.exact || ended.exact || next_duplicate(lines: lines, from: place.line, at: opened, to: ended.line).line < 0)
+        # a first file no reading is sure of, or none written at all, as where
+        # the first definition is an absolute symbol's: none.
+        one_way @ opens.exact && supplied_names.is_regular(second) && (place.exact || ended.exact || next_duplicate(lines: lines, from: place.line, at: opened, to: ended.line).line < 0)
         next @ ended.line + 1
 
     if second != ""
@@ -338,21 +343,6 @@ function opening(text: str, known: [object_sources.Known]) -> i64
             found @ k
 
     return found
-
-# Those of `files` a library file of the program's holds, each a known file.
-function known_files(files: [str], known: [object_sources.Known]) -> [str]
-    out: [str] @= []
-
-    for file in files
-        held: bool @= false
-
-        for one in known
-            held @ held || one.file == file
-
-        if held
-            out @ out.push(file)
-
-    return out
 
 # The longest of `known` standing whole in `text`, at its start or after a
 # `: `, with `after` following it; -1 for none.

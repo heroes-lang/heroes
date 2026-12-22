@@ -292,11 +292,7 @@ function duplicates(said: str, known: [object_sources.Known]) -> [Duplicate]
             out @ out.push(Duplicate(name: read.name, files: read.files, one_way: true))
         else if read.found
             out @ out.push(
-                Duplicate(
-                    name: read.name,
-                    files: supplied_sources.known_files(read.files, known: known),
-                    one_way: false
-                )
+                Duplicate(name: read.name, files: object_sources.those_known(read.files, among: known), one_way: false)
             )
         at @ read.next
 
@@ -610,6 +606,43 @@ test "a line in the middle of a duplicate that is not the linker's leaves its sh
     assert duplicates(program, known: known) == [Duplicate(name: "pick", files: ["build/unit.o", w], one_way: true)]
     datum = "/usr/bin/ld: g/libnw.a(ny.o):(.data+0x0): multiple definition of `shared_n'; /usr/bin/ld: DWARF error: invalid or unhandled FORM value: 0x25\ng/libna.a(nx.o):(.data+0x0): first defined here\n"
     assert duplicates(datum, known: none)[0].one_way && duplicates(datum, known: none)[0].files[0] == "g/libna.a(nx.o)"
+
+# The shapes beside it, captured from GNU ld 2.44 in the same image the same
+# day: an assembled object names no source, so its message opens with the
+# section alone, which was read as no duplicate at all and turned the headline
+# as the linker's own line did; an absolute symbol's section is `*ABS*`, and
+# one defined first is written with no first file. No shape is claimed of a
+# duplicate that names one file, nor of GNU ld 2.30's words, whose first file
+# is another message (Ubuntu 18.04's binary), nor of one whose second file is
+# not written, only its source's name.
+test "a duplicate of objects that name no source reads both files, and one that names a file alone claims no shape (defect 3379)"
+    none: [object_sources.Known] = []
+    known = [
+        object_sources.Known(file: "S/liba1.a(a1.o)", sources: [])
+        object_sources.Known(file: "S/liba2.a(a2.o)", sources: [])
+        object_sources.Known(file: "S/libb1.a(b1.o)", sources: [])
+        object_sources.Known(file: "S/libb2.a(b2.o)", sources: [])
+        object_sources.Known(file: "S/libc.a(c.o)", sources: ["c.c"])
+    ]
+    assembled = "/usr/bin/ld.bfd: S/liba2.a(a2.o): in function `pick':\n(.text+0x0): multiple definition of `pick'; S/liba1.a(a1.o):(.text+0x0): first defined here\n"
+    absolute = "/usr/bin/ld.bfd: S/libb1.a(b1.o): in function `pick':\n(*ABS*+0x1): multiple definition of `pick'; S/libc.a(c.o):c.c:(.text+0x0): first defined here\n"
+    own = "/usr/bin/ld.bfd: S/liba1.a(a1.o): in function `pick':\n(.text+0x0): multiple definition of `pick'; own.o:own.c:(.text+0x0): first defined here\n"
+
+    for names in [known, none]
+        assert duplicates(assembled, known: names) == [Duplicate(name: "pick", files: ["S/liba1.a(a1.o)", "S/liba2.a(a2.o)"], one_way: true)]
+        assert duplicates(absolute, known: names) == [Duplicate(name: "pick", files: ["S/libc.a(c.o)", "S/libb1.a(b1.o)"], one_way: true)]
+        assert duplicates(own, known: names) == [Duplicate(name: "pick", files: ["own.o", "S/liba1.a(a1.o)"], one_way: true)]
+
+    first = "/usr/bin/ld.bfd: S/libb2.a(b2.o): in function `pick':\n(*ABS*+0x2): multiple definition of `pick'\n"
+    assert duplicates(first, known: known) == [Duplicate(name: "pick", files: ["S/libb2.a(b2.o)"], one_way: false)]
+    old = "S/libc.a(c.o): In function `pick':\nc.c:(.text+0x0): multiple definition of `pick'\nS/liba1.a(a1.o):(.text+0x0): first defined here\n"
+    source = "/usr/bin/ld.bfd: c.c:(.text+0x0): multiple definition of `pick'; S/liba1.a(a1.o):(.text+0x0): first defined here\n"
+
+    for said in [old, source]
+        for d in duplicates(said, known: known)
+            assert d.name == "pick" && !d.one_way
+
+        assert duplicates(said, known: known).len() == 1
 
 # The landing's: what the probes' verdict is kept by. GNU ld's `-t` names an
 # archive it opened and took nothing from (`libb.a`, measured in the
