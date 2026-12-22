@@ -837,22 +837,24 @@ test "a case's link is two words, and a line of another shape is refused before 
     assert !shell.is_directory(dir + "/work")
     assert !shell.remove_tree(dir).is_err()
 
-# Task 2312: a case's variables follow the identity in the order the case
-# wrote them, `<work>` its scratch folder written from the repository's root,
-# and a name this form does not admit, or a line that names no variable, is
-# refused before any command runs.
+# Task 2312: a case's variables follow the identity and the six proxies
+# given empty (feature 3228), in the order the case wrote them, `<work>` its
+# scratch folder written from the repository's root, and a name this form
+# does not admit, or a line that names no variable, is refused before any
+# command runs, every name it admits named.
 test "a case gives its commands the variables it admits, and refuses any other (task 2312)"
     dir = "build/selftest-fetch-environment"
     assert !shell.remove_tree(dir).is_err()
     assert !shell.mkdir_all(dir).is_err()
     assert !sets_path(dir)
-    assert given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must().len() == IDENTITY.len()
+    own = IDENTITY.len() + PROXIES.len()
+    assert given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must().len() == own
     assert !write_file(path: dir + "/environment", text: "PATH=<work>/no-tools\n\nGIT_DIR=<root>/elsewhere\n").is_err()
     assert sets_path(dir)
     given = given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must()
-    assert given.len() == IDENTITY.len() + 2
-    assert given[IDENTITY.len()] == shell.Variable(name: "PATH", value: "/r/build/h-1/fetch/x/no-tools")
-    assert given[IDENTITY.len() + 1] == shell.Variable(name: "GIT_DIR", value: "/r/elsewhere")
+    assert given.len() == own + 2
+    assert given[own] == shell.Variable(name: "PATH", value: "/r/build/h-1/fetch/x/no-tools")
+    assert given[own + 1] == shell.Variable(name: "GIT_DIR", value: "/r/elsewhere")
     assert rooted("/w/fetch/x") == "/w/fetch/x"
 
     for line in ["HOME=/x\n", "PATH\n"]
@@ -860,7 +862,7 @@ test "a case gives its commands the variables it admits, and refuses any other (
 
         match given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r")
             .ok _  => assert false
-            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, as `NAME=VALUE`"
+            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
 
     assert !shell.remove_tree(dir).is_err()
 
