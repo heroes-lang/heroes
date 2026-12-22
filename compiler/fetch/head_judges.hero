@@ -1,0 +1,99 @@
+# Which keys judge a head of an index's log (panel 274's R9, whose § What is
+# open left it; the author's answer, 2026-12-22): the index's own, compiled in
+# (`index_keys.SHIPPED`), for every index, and the test keys
+# (`index_keys.TEST_KEYS`) for an index on this machine whose head names their
+# log. So the tests, the goldens and a trial index read a signed log with every
+# check run in a release as in any build, and a release holds no switch that
+# weakens a check: neither an option nor a variable says which keys judge.
+
+use cli/strings
+use fetch/address
+use fetch/index_keys
+use fetch/proxy_value
+use fetch/reach
+use verify/vectors
+
+# The keys that judge the head `written`, which the index at `index` served:
+# `own`, the index's, for every index, and the test keys for a head that
+# names their log and comes from an index on this machine (the author's
+# answer, 2026-12-22). Whoever writes there already writes what the program
+# compiles, a `path` entry among it, so a release that holds the index's own
+# keys reads a test's index as it reads any, every check run, and no index on
+# the network is judged by a key anybody can sign with, whatever its head
+# names.
+#
+# **On this machine is what the address says, not what a name answers**: a
+# folder of the program's own repository, which `file://` alone names, or the
+# host `127.0.0.1` and its port, reached with no proxy, since a proxy opens
+# that address on its own machine. `localhost` is a name a resolver answers,
+# and `[::1]` is asked by no test here, so neither is.
+#
+# - `index`: the index the head was read from.
+# - `route`: how its host is reached.
+# - `written`: the head as served.
+# - `own`: the index's keys, `shipped`'s.
+function judging(index: address.Address, route: reach.Reach, written: str, own: index_keys.Keyring) -> index_keys.Keyring?
+    server = strings.starts_with(text: index.url, prefix: "https://127.0.0.1:") && reach.via(route, host: "127.0.0.1").named.len() == 0
+    here = index.local.len() > 0 || server
+
+    if here && strings.starts_with(text: written, prefix: index_keys.TEST_ORIGIN + "\n")
+        return index_keys.ring_of(index_keys.TEST_KEYS)
+    return ok(own)
+
+## Tests
+
+function note_of(label: str) -> str
+    for row in vectors.rows("kept-heads.txt")
+        if row[0] == "head" && row[1] == label
+            return vectors.bytes(row[2]).validated_bytes().must()
+
+    assert false
+    return ""
+
+# The index's keys, as a release will hold them: the fixture's keys under the
+# index's name.
+function ring_released() -> index_keys.Keyring
+    none: [index_keys.Retired] = []
+    return index_keys.Keyring(
+        origin: "index.heroes-lang.org/_log",
+        current: index_keys.ring_of(index_keys.TEST_KEYS).must().current,
+        retired: none
+    )
+
+test "a release holding the index's keys judges by the test keys an index on this machine whose head names their log, and no other (panel 274's R9, the author's answer of 2026-12-22)"
+    own = ring_released()
+    root = address.Root(top: "/r", here: "/r/app", why: "")
+    test_head = note_of("head-9")
+
+    for one in ["file://../idx", "file:///r/idx", "https://127.0.0.1:8443/idx", "https://127.0.0.1:1"]
+        at = address.judged(one, root: root).must()
+        ring = judging(index: at, route: reach.direct(), written: test_head, own: own).must()
+        assert ring.origin == index_keys.TEST_ORIGIN && index_keys.fresh(test_head, ring: ring).must().size == 9
+        assert judging(index: at, route: reach.direct(), written: note_of("other-origin-9"), own: own).must() == own
+        assert judging(index: at, route: reach.direct(), written: index_keys.TEST_ORIGIN + "/\n9\n", own: own).must() == own
+        assert judging(index: at, route: reach.direct(), written: "", own: own).must() == own
+
+    # Every other index's head is held to the index's keys, whatever log it
+    # names: a remote one, a host that opens as 127.0.0.1 does, that address
+    # with no port or another spelling of it, a name, IPv6's own.
+    for one in ["https://index.heroes-lang.org", "https://h.example/idx", "https://h.example/127.0.0.1:8443/idx", "https://127.0.0.1.example.com/idx", "https://127.0.0.1.example.com:8443/idx", "https://127.0.0.10:8443/idx", "https://127.0.0.1/idx", "https://127.1:8443/idx", "https://localhost:8443/idx", "https://[::1]:8443/idx", "https://[::ffff:127.0.0.1]:8443/idx"]
+        at = address.judged(one, root: root).must()
+        assert judging(index: at, route: reach.direct(), written: test_head, own: own).must() == own
+
+    match index_keys.fresh(test_head, ring: own)
+        .ok _  => assert false
+        .err e => assert e.code == "wrong_origin"
+
+    # A `file://` address that names a host is no address (`fetch/address`),
+    # an account before a host neither.
+    for one in ["file://127.0.0.1/r/idx", "file://localhost/r/idx", "file://h.example/r/idx", "https://127.0.0.1:8443@h.example/idx"]
+        assert address.judged(one, root: root).is_err()
+
+test "an index at 127.0.0.1 a proxy carries is not on this machine, and one the proxy's list names is (panel 274's R9, feature 3228)"
+    own = ring_released()
+    at = address.judged("https://127.0.0.1:8443/idx", root: address.Root(top: "/r", here: "/r/app", why: "")).must()
+    route: reach.Reach @= reach.direct()
+    route.proxy @ proxy_value.parsed(named: "HTTPS_PROXY", value: "http://proxy.example:3128").must()
+    assert judging(index: at, route: route, written: note_of("head-9"), own: own).must() == own
+    route.proxy.around @ "h.example,127.0.0.1"
+    assert judging(index: at, route: route, written: note_of("head-9"), own: own).must().origin == index_keys.TEST_ORIGIN

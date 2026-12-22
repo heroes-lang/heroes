@@ -45,9 +45,18 @@ constant TEST_ORIGIN: str
 constant TEST_KEYS_BESIDE: str
     "0.7.0"
 
-# The keys this compiler holds, as the signer's `verifiers` file holds them.
-constant SHIPPED: str
+# The test keys, as the signer's `verifiers` file writes a ring: what every
+# index of a test and of a golden case is signed by, and a trial index
+# (`rebel/generators/package_index/signer/trial.hero`). Their private halves
+# are drawn from phrases anybody reads, so they vouch for nothing, and only
+# an index on this machine is ever judged by them (`fetch/head_judges.hero`).
+constant TEST_KEYS: str
     "current heroes-index-test-keys.invalid/_log+048e074a+/2xtcy1zaGEyNTYtMTkyAAAACgAAAAhWNzDO0Y0dr6cYikSQJXqN6vYVW8MXXWPNF3fIaSakYfy4J3N11u5k\ncurrent heroes-index-test-keys.invalid/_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\n"
+
+# The index's keys this compiler holds, as the signer's `verifiers` file
+# writes them: the test keys until the index's own are made.
+constant SHIPPED: str
+    TEST_KEYS
 
 # A key a release retired, and the size of the last head it signed.
 record Retired
@@ -351,8 +360,7 @@ test "the keys shipped read, one current key of each family at its standard's le
 
     assert ring.current.len() == 2 && ring.current[0].family != ring.current[1].family
 
-    if ring.origin == TEST_ORIGIN
-        assert SHIPPED == "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
+    assert TEST_KEYS == "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
 
 test "a keyring written otherwise than the signer writes it is refused (panel 274's R9)"
     a = vkey("lms-a")
