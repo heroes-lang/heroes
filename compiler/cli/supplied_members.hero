@@ -233,11 +233,28 @@ function restored_files(list: [str], h: Held) -> [str]
 
     return out
 
+# A member of a library file of objects: its name, and where its object's
+# bytes open in the file and how many they are, a BSD long name's left out
+# (defect 3377: `cli/object_sources.hero` reads them).
+record Member
+    name: str
+    at: i64
+    size: i64
+
 # The name of every member of the library file of objects at `path`, in the
 # slice of `arch`, in its place, a symbol table's or a table of names' empty;
 # none where it is no such file.
 function members_of(path: str, arch: str) -> [str]
     out: [str] @= []
+
+    for m in placed(path: path, arch: arch)
+        out @ out.push(m.name)
+
+    return out
+
+# Every member of that file, as `members_of` names it, in its place.
+function placed(path: str, arch: str) -> [Member]
+    out: [Member] @= []
     opened = macho_bytes.reader(path)
 
     if opened.is_err()
@@ -264,9 +281,10 @@ function members_of(path: str, arch: str) -> [str]
         data = next + macho_minos.MEMBER_HEADER
         raw = header.slice(from: 0, to: 16)
         name: str @= macho_bytes.text_of(raw)
+        skip: i64 @= 0
 
         if strings.starts_with(text: name, prefix: "#1/")
-            skip = macho_bytes.decimal(macho_bytes.bytes_of(name.slice(from: 3, to: name.len())))
+            skip @ macho_bytes.decimal(macho_bytes.bytes_of(name.slice(from: 3, to: name.len())))
 
             if skip < 0 || skip > size
                 break
@@ -288,7 +306,7 @@ function members_of(path: str, arch: str) -> [str]
         # so a name's place is Apple's `[<n>]` less one.
         if strings.starts_with(text: name, prefix: "__.SYMDEF")
             name @ ""
-        out @ out.push(name)
+        out @ out.push(Member(name: name, at: data + skip, size: size - skip))
         next @ data + size + size % 2
 
     macho_bytes.done(@r)
