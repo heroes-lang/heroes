@@ -107,7 +107,10 @@ function shut(@k: Sink) -> ()?
 
 # The file at `from` copied byte for byte into `into`, at most `cap` bytes:
 # a `file://` index's file read with no program started. A source that
-# cannot be read is `absent`, told as `shown`, never this machine's path.
+# cannot be read is `source_refused`, told as `shown`, never this machine's
+# path, and never `absent`: each caller found it there before it asked for its
+# bytes, and an index's file read as one not there is a judgement of the
+# index (`fetch/local_file.hero`).
 #
 # - `from`: the file read.
 # - `into`: the file written.
@@ -117,7 +120,7 @@ function copied(from: str, into: str, cap: i64, shown: str) -> ()?
     source = hero_stream_open(path: from.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
 
     if source == nullptr
-        return fail(code: "absent", msg: "`" + shown + "` could not be read: " + said())
+        return fail(code: "source_refused", msg: "`" + shown + "` could not be read: " + said())
 
     match opened(into)
         .err e =>
@@ -145,7 +148,7 @@ function poured(source: Stream, @k: Sink, cap: i64, shown: str) -> ()?
         n = hero_stream_read(source, buffer: @buffer, count: CHUNK.to_u64().must())
 
         if n < 0
-            return fail(code: "absent", msg: "`" + shown + "` could not be read: " + said())
+            return fail(code: "source_refused", msg: "`" + shown + "` could not be read: " + said())
 
         if n == 0
             return ok()
@@ -234,7 +237,7 @@ function said() -> str
 constant SCRATCH: str
     "build/selftest-fetch-byte-stream"
 
-test "copied: a file of any bytes is copied byte for byte, refused past its cap, and a source not there is absent"
+test "copied: a file of any bytes is copied byte for byte, refused past its cap, and a source it cannot read is never an absence"
     made = opened(SCRATCH + "-src.bin")
     assert !made.is_err()
     k @= made.must()
@@ -255,7 +258,7 @@ test "copied: a file of any bytes is copied byte for byte, refused past its cap,
     match copied(from: SCRATCH + "-none.bin", into: SCRATCH + "-dst.bin", cap: 5, shown: "none.bin")
         .ok _ => assert false
         .err e =>
-            assert e.code == "absent"
+            assert e.code == "source_refused"
             assert e.msg.slice(from: 0, to: 26) == "`none.bin` could not be re"
 
     assert !process.remove_file(SCRATCH + "-src.bin").is_err()
