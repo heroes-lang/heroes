@@ -1,0 +1,14 @@
+[dependencies.json]
+version = "1.4.2"
+sum = "sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124"
+
+[dependencies.yaml]
+git = "https://git.example.org/ana/yaml"
+tag = "v0.3.1"
+commit = "9fceb02d0ae598e95dc970b74767f19372d61af8"
+sum = "sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9"
+
+[dependencies.kit]
+version = "0.1.0"
+sum = "sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb"
+packages = ["csv", "json"]

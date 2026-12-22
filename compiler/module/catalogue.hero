@@ -37,6 +37,7 @@ use fetch/address_form
 use module/entry_held
 use module/listing
 use module/package_folder
+use module/program_verbs
 use module/reached
 use module/standing
 use module/table_head
@@ -158,10 +159,40 @@ function parsed(file: str, text: str) -> Catalogue
     for e in c.entries
         wrong = entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum)
 
+        if wrong == entry_held.OLDER
+            return refused(c, code: "catalogue_refused", at: file, said: older(c, file: file))
+
         if wrong.len() > 0
             return refused(c, code: "catalogue_refused", at: file, said: "the entry `" + e.name + "` " + wrong)
 
     return c
+
+# Every entry of `c`, read from `file`, whose `sum` an older `heroes` wrote,
+# told at once with the `heroes add` that writes each again (panel 274's
+# R11): an index entry at its version; a git entry at its tag, with the
+# commit the tag named when the entry was written, since `add` writes the
+# one it names now; and each package of its `packages` line after it.
+function older(c: Catalogue, file: str) -> str
+    folder = entry_held.folder_of(file: file, leaf: FILE)
+    names: [str] @= []
+    again: [str] @= []
+
+    for e in c.entries
+        if entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum) == entry_held.OLDER
+            said: str @= program_verbs.add([e.name + "@" + e.version], folder: folder)
+
+            if e.version.len() == 0
+                said @ program_verbs.add_git(git: e.git, tag: e.tag, name: e.name, folder: folder) + ", its tag having named `" + e.commit + "` when the entry was written"
+
+            for one in c.listings
+                if one.entry == e.name
+                    for p in one.packages
+                        said @ said + ", then " + program_verbs.add([e.name + "/" + p], folder: folder)
+
+            names @ names.push(e.name)
+            again @ again.push(said)
+
+    return entry_held.older_said(names: names, again: again, file: file, owned: !entry_held.fetched_at(file))
 
 # A catalogue that does not read: the problem, its code and place, and no
 # entry (R5).

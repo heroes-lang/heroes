@@ -156,7 +156,10 @@ function swept(program: str, run: str, c: catalogue.Catalogue, judged: [str]) ->
 # What is said of `name`, standing at `at`, which no entry names: removed
 # where it is the index package its name writes, placed and unchanged, the
 # `serial`th such line naming its place in the run's folder; else kept, with
-# why.
+# why. A tree an older `heroes` placed is among the causes said (panel 274's
+# R11): its key was taken over the SHA-256 `sum`, which this one no longer
+# computes (R3), so it cannot be told from a tree changed since, and the
+# upgrade's own way on, an entry written again by `heroes add`, meets it.
 function swept_one(at: str, run: str, c: catalogue.Catalogue, name: str, serial: i64) -> str
     stands = standing.at(at)
     kept = "kept " + at + ", which no entry names now: "
@@ -170,7 +173,7 @@ function swept_one(at: str, run: str, c: catalogue.Catalogue, name: str, serial:
         return kept + "its name holds no version of the catalogue's index, and the key of a tree placed from git hashes a commit no name holds, so nothing says it can be placed again" + keep
 
     if placed.key(e, index: c.index) != name
-        return kept + "its files do not sum to `" + e.name + "` " + e.version + " of the catalogue's index as its name says it was placed, so it was changed since or placed from another source, and nothing says it can be placed again" + keep
+        return kept + "its files do not sum to `" + e.name + "` " + e.version + " of the catalogue's index as its name says it was placed, so it was changed since, placed from another source, or placed by an older `heroes`, whose key was taken over another form of `sum`, and nothing says it can be placed again" + keep
     moved = process.rename_over(from: at, to: run + "/swept-" + serial.to_str())
 
     if moved.is_err()
@@ -336,7 +339,7 @@ test "a tree a hand edit left goes where its files sum to the key its name holds
     assert fingerprint.of(part).must() == sum_3
     keep = "; move it out of `heroes.packages/` to keep it, or remove it"
     changed = ", which no entry names now: its files do not sum to `kit` "
-    since = " of the catalogue's index as its name says it was placed, so it was changed since or placed from another source, and nothing says it can be placed again"
+    since = " of the catalogue's index as its name says it was placed, so it was changed since, placed from another source, or placed by an older `heroes`, whose key was taken over another form of `sum`, and nothing says it can be placed again"
     tagged = "kept " + git + ", which no entry names now: its name holds no version of the catalogue's index, and the key of a tree placed from git hashes a commit no name holds, so nothing says it can be placed again" + keep
     ledger: staging.Ledger @= staging.begun(program).must()
     said = swept(program: ledger.program, run: ledger.folder, c: c, judged: [judged_key])

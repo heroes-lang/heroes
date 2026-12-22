@@ -1,0 +1,26 @@
+$ heroes fetch -C <work>/app
+exit 1
+stdout:
+stderr:
+<work>/app/heroes.toml: error[catalogue_refused]: the entry `json` holds its `sum` in the form an older `heroes` wrote, `sha256-` then 64 hexadecimal digits, the SHA-256 alone, which this one does not read: a `sum` is `sha384-` and `sha3-384-` now, the two hashes of the tree's listing. Take `[dependencies.json]` out of `<work>/app/heroes.toml` by hand, then write it again: `heroes add json@1.4.2 -C <work>/app`
+$ heroes add json@1.4.2 -C <work>/app
+exit 1
+stdout:
+stderr:
+<work>/app/heroes.toml: error[catalogue_refused]: the entry `json` holds its `sum` in the form an older `heroes` wrote, `sha256-` then 64 hexadecimal digits, the SHA-256 alone, which this one does not read: a `sum` is `sha384-` and `sha3-384-` now, the two hashes of the tree's listing. Take `[dependencies.json]` out of `<work>/app/heroes.toml` by hand, then write it again: `heroes add json@1.4.2 -C <work>/app`
+heroes.toml:
+# Defect 3343 and panel 274's R11, 2026-12-21: an entry an older `heroes`
+# wrote, its `sum` SHA-256's alone, over the index of the issue, in the form
+# this `heroes` reads (byte for byte panel 274's build-publish's
+# `www/shapeA2/`). v0.7.0 and the tree until panel 274 said `sum_mismatch`,
+# *the package is not the one its entry was written for*, over the very files
+# the entry was written for: the listing's sum was taken before its form was
+# read. The entry is told the form it is in and the `heroes add` that writes
+# it again, by both verbs, before the index is asked.
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3343-an-entry-an-older-heroes-wrote-is-told-so-before-the-index-is-asked.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha256-c5e937500d7206bbee6d9fae216773d604f937abe1bc776b704a6fa48fceb463"
+heroes.packages:
+(none)

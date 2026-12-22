@@ -94,7 +94,7 @@ function versions(index: address.Address, name: str, scratch: str, route: reach.
         if space < 0 || !sums.version_shape(line.slice(from: 0, to: space)) || !sums.sum_shape(line.slice(from: space + 1, to: line.len()))
             return fail(
                 code: "index_refused",
-                msg: "line " + number.to_str() + " of the index's `" + name + "/versions` is not `<version> <sum>`: `" + line + "`"
+                msg: "line " + number.to_str() + " of the index's `" + name + "/versions` is not `<version> <sum>`: `" + line + "`" + older_line(line, space: space)
             )
 
         for one in out
@@ -230,6 +230,14 @@ function written(index: address.Address, name: str, version: str, sum: str, s: s
             msg: "the listing of " + name + " " + version + " is not text, so a name in it is not UTF-8, which no file of a package's may be"
         )
     listing = text.must()
+
+    # Its form first (defect 3343): a listing in a form this `heroes` does
+    # not read is told as that, where its sum, taken over other bytes than
+    # the ones the entry's was, would call it another package.
+    form = listing_read.form_said(listing)
+
+    if form.len() > 0
+        return fail(code: "index_refused", msg: form)
     got = fingerprint.sum_of(listing)
 
     if got != sum
@@ -264,6 +272,13 @@ function lines_of(text: str) -> [str]
     if from < text.len()
         out @ out.push(text.slice(from: from, to: text.len()))
     return out
+
+# What a `versions` line whose `sum` is of the form an index wrote for an
+# older `heroes` is told after its words (panel 274's R11), "" for any other.
+function older_line(line: str, space: i64) -> str
+    if space < 0 || !sums.older_shape(line.slice(from: space + 1, to: line.len()))
+        return ""
+    return ", its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
 
 function space_in(line: str) -> i64
     for at in range(from: 0, to: line.len())
@@ -493,5 +508,21 @@ test "a versions file holding a line that is not a version and its sum is refuse
         .err e =>
             assert e.code == "index_refused"
             assert e.msg == "line 2 of the index's `json/versions` is not `<version> <sum>`: `latest`"
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# Panel 274's R11: a `versions` line whose `sum` is in the form an index
+# wrote for an older `heroes` is told that form, never read as a sum.
+test "a versions line in the form an index wrote for an older heroes is told as that"
+    m = index_made()
+    index = address.judged("file://../idx", root: m.root).must()
+    old = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    assert !write_file(path: SCRATCH + "/idx/json/versions", text: "1.4.2 " + old + "\n").is_err()
+
+    match versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct())
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "index_refused"
+            assert e.msg == "line 1 of the index's `json/versions` is not `<version> <sum>`: `1.4.2 " + old + "`, its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
 
     assert !process.remove_tree(SCRATCH).is_err()

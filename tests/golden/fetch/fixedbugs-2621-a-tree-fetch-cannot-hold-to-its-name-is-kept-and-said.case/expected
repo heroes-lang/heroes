@@ -3,7 +3,7 @@ exit 0
 stdout:
 placed kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-b5e7f95eac74bb64
 placed yml v0.3.2 <work>/app/heroes.packages/yaml@v0.3.2-18c804579b3bac0e
-kept <work>/app/heroes.packages/kit@1.0.0-8f25c65c91c100a8, which no entry names now: its files do not sum to `kit` 1.0.0 of the catalogue's index as its name says it was placed, so it was changed since or placed from another source, and nothing says it can be placed again; move it out of `heroes.packages/` to keep it, or remove it
+kept <work>/app/heroes.packages/kit@1.0.0-8f25c65c91c100a8, which no entry names now: its files do not sum to `kit` 1.0.0 of the catalogue's index as its name says it was placed, so it was changed since, placed from another source, or placed by an older `heroes`, whose key was taken over another form of `sum`, and nothing says it can be placed again; move it out of `heroes.packages/` to keep it, or remove it
 kept <work>/app/heroes.packages/yaml@v0.3.1-cf181c3422f1a9a6, which no entry names now: its name holds no version of the catalogue's index, and the key of a tree placed from git hashes a commit no name holds, so nothing says it can be placed again; move it out of `heroes.packages/` to keep it, or remove it
 stderr:
 $ heroes run <work>/app/main.hero
