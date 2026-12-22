@@ -1,9 +1,11 @@
-# The hashes the index's verifiers draw on (panel 274's R6 and R7; design.md
-# §1.11, §4.20): SHAKE128 and SHAKE256 (FIPS 202 § 6.2), from the runtime's
-# one Keccak, and SHA-256 (FIPS 180-4), from its one SHA-256, behind three
-# doors (`runtime/parts/sha3.c`, `parts/sha256.c` and `parts/digests.c`,
-# declared in `hero_compiler.h`). Bytes are `[u8]` here, as a buffer C
-# fills is, and the verifiers read them as numbers where they compute.
+# The hashes the index's verifiers draw on (panel 274's R5 to R7;
+# design.md §1.11, §4.20): SHAKE128 and SHAKE256 (FIPS 202 § 6.2), from the
+# runtime's one Keccak; SHA-256 (FIPS 180-4), from its one SHA-256; and the
+# pair the log is hashed with, SHA-384 then SHA3-384, from the two halves
+# of a package's sum. Four doors (`runtime/parts/sha3.c`, `parts/sha256.c`,
+# `parts/sha384.c` and `parts/digests.c`, declared in `hero_compiler.h`).
+# Bytes are `[u8]` here, as a buffer C fills is, and the verifiers read them
+# as numbers where they compute.
 #
 # **One Keccak, not two.** The prototype carried a Keccak in Heroes beside
 # the runtime's (`docs/panel/274-reports/build-mldsa.md`). Measured against
@@ -24,6 +26,7 @@ extern "hero_compiler.h"
     function hero_bytes_shake128(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
     function hero_bytes_shake256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
     function hero_bytes_sha256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by 32 lent)
+    function hero_bytes_sha384_sha3_384(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by 96 lent)
 
 # The first `n` bytes of SHAKE128 over `data`.
 #
@@ -50,6 +53,14 @@ function sha256(data: [u8] lent) -> [u8]
     held: [u8] @= data
     out: [u8] @= []
     hero_bytes_sha256(data: @held, size: count(held.len()), out: @out)
+    return out
+
+# The pair the log is hashed with (R5), `SHA-384(data) || SHA3-384(data)`,
+# its 96 bytes.
+function pair(data: [u8] lent) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+    hero_bytes_sha384_sha3_384(data: @held, size: count(held.len()), out: @out)
     return out
 
 # A count C reads. A negative one is a caller's mistake and aborts here,
@@ -136,3 +147,35 @@ test "SHA-256 about the block's edge takes its second block as the standard does
             data @ data.push(((i * 7 + 3) % 256).to_u8().must())
 
         assert vectors.hex(sha256(data)) == want[1]
+
+# The pair over FIPS 180-4's and FIPS 202's own examples, the empty message
+# and `abc`, the two halves each the standard's; and lengths about SHA3-384's
+# 104-byte rate and SHA-384's 128-byte block, whose padding takes a second
+# block from 112 bytes, computed by Python's `hashlib` on 2026-12-22 and
+# compared on the last eight bytes of each half.
+
+test "the pair of FIPS 180-4's and FIPS 202's examples is SHA-384's then SHA3-384's (panel 274's R5)"
+    assert vectors.hex(pair([])) == "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
+    assert vectors.hex(pair([97, 98, 99])) == "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7ec01498288516fc926459f58e2c6ad8df9b473cb0fc08c2596da7cf0e49be4b298d88cea927ac7f539f1edf228376d25"
+
+test "the pair about a rate and a block takes their next one as the standards do (panel 274's R5)"
+    wants = [
+        ["103", "d4ef9154f52b0540", "3e08452c74aa3d76"]
+        ["104", "a60a3871b38203df", "e8061f733a8ffe4a"]
+        ["111", "071638a4a26dbc31", "9cbb3e1bc97f0498"]
+        ["112", "c576e6f1cd8af22a", "814318aa274f4e63"]
+        ["127", "03caa932487044ca", "e5d1dcf58f055acb"]
+        ["128", "d7d716919fb8f9bf", "cbb7ab3da5406001"]
+        ["208", "a3e179f05e12eb9e", "21f4de87e467a77a"]
+    ]
+
+    for want in wants
+        data: [u8] @= []
+
+        for i in range(from: 0, to: vectors.number(want[0]))
+            data @ data.push(((i * 7 + 3) % 256).to_u8().must())
+
+        got = pair(data)
+        assert got.len() == 96
+        assert vectors.hex(got.slice(from: 40, to: 48)) == want[1]
+        assert vectors.hex(got.slice(from: 88, to: 96)) == want[2]

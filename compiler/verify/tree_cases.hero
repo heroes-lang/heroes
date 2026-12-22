@@ -1,0 +1,203 @@
+# The cases the log's tree is held to (panel 274's R5), read from
+# `tree-pair-rfc9162.txt` under `vectors.FIXTURES`: 27 roots of one log,
+# from its first 0 entries to its first 129, and 2,448 proofs with the
+# verdict the reference gave each. Reached by `verify/tree.hero`'s tests alone.
+#
+# **The reference is another method.** The panel build log's `ref_tree.py`
+# made every proof by RFC 9162's recursive definitions (MTH § 2.1.1, PATH
+# § 2.1.3.1, SUBPROOF § 2.1.4.1) and judged it by recursions over the same
+# definitions, where `tree.hero` runs the RFC's iterative algorithms. The
+# file spells each node as the part of the log it is the hash of, so it
+# stays small and each node is rebuilt here, by `mth`, the definition again,
+# from the entries: `a:b` is MTH(D[a:b]), `t<m>` the root of the first `m`
+# entries, `r<k>` the leaf of entry `k`, `x<hex>` the leaf of those bytes,
+# `h<hex>` the bytes themselves, and a node may end `~<bit>`, that bit
+# flipped, or `/48`, its first 48 bytes kept. The file's header says how it
+# was written.
+#
+# The log's entries are made, never read: entry `i` is `i % 5` bytes, byte
+# `j` being `(7i + j) mod 256`, so every fifth entry is empty and every tree
+# of the cases is a prefix of one log.
+
+use verify/hashes
+use verify/vectors
+
+constant NAME: str
+    "tree-pair-rfc9162.txt"
+
+# The longest log the cases name, their largest tree's.
+constant MOST_RECORDS: i64
+    129
+
+# One proof of the cases and the reference's verdict on it.
+#
+# - `form`: `inclusion` or `consistency`.
+# - `first`, `second`: the leaf's index and the tree's size, or the two
+#   sizes.
+# - `one`, `two`: the leaf's hash and the root, or the two roots.
+# - `accepted`: the reference's verdict.
+# - `kind`: `good`, or the mutation that made it.
+record Case
+    form: str
+    first: i64
+    second: i64
+    one: [u8]
+    two: [u8]
+    accepted: bool
+    kind: str
+    path: [[u8]]
+
+# The log's entry `i`.
+function entry(i: i64) -> [u8]
+    out: [u8] @= []
+
+    for j in range(from: 0, to: i % 5)
+        out @ out.push(((7 * i + j) % 256).to_u8().must())
+
+    return out
+
+# The leaves of the log's first `n` entries, `HASH(0x00 || entry)`.
+function leaves_of(n: i64) -> [[u8]]
+    out: [[u8]] @= []
+
+    for i in range(from: 0, to: n)
+        input: [u8] @= [0]
+
+        for b in entry(i)
+            input @ input.push(b)
+
+        out @ out.push(hashes.pair(input))
+
+    return out
+
+# MTH(D[from:to]) over `leaves` (RFC 9162 § 2.1.1): `HASH()` for none, the
+# leaf for one, else the node over the largest power of two below the count
+# and the rest.
+function mth(leaves: [[u8]] lent, from: i64, to: i64) -> [u8]
+    if to - from == 0
+        none: [u8] = []
+        return hashes.pair(none)
+
+    if to - from == 1
+        return leaves[from]
+    k: i64 @= 1
+
+    while k * 2 < to - from
+        k @ k * 2
+
+    input: [u8] @= [1]
+
+    for b in mth(leaves, from: from, to: from + k)
+        input @ input.push(b)
+
+    for b in mth(leaves, from: from + k, to: to)
+        input @ input.push(b)
+
+    return hashes.pair(input)
+
+# The file's rows, each its fields.
+function rows() -> [[str]]
+    return vectors.rows(NAME)
+
+# Every proof of the file, its nodes rebuilt from `leaves`.
+function cases(leaves: [[u8]] lent) -> [Case]
+    out: [Case] @= []
+
+    for row in rows()
+        if row[0] != "root"
+            path: [[u8]] @= []
+
+            if row[7] != "-"
+                for one in vectors.split(row[7], at: ',')
+                    path @ path.push(spelt(one, leaves: leaves))
+
+            out @ out.push(
+                Case(
+                    form: row[0],
+                    first: signed(row[1]),
+                    second: signed(row[2]),
+                    one: spelt(row[3], leaves: leaves),
+                    two: spelt(row[4], leaves: leaves),
+                    accepted: row[5] == "1",
+                    kind: row[6],
+                    path: path
+                )
+            )
+
+    return out
+
+# The bytes a node's spelling names.
+function spelt(text: str, leaves: [[u8]] lent) -> [u8]
+    end: i64 @= text.len()
+
+    for i in range(from: 0, to: text.len())
+        if end == text.len() && (text[i] == '~' || text[i] == '/')
+            end @ i
+
+    value: [u8] @= named(text.slice(from: 0, to: end), leaves: leaves)
+
+    if end == text.len()
+        return value
+    n = vectors.number(text.slice(from: end + 1, to: text.len()))
+
+    if text[end] == '/'
+        return value.slice(from: 0, to: n)
+    value[n / 8] @ (value[n / 8].to_i64().must() ^ 1 << n % 8).to_u8().must()
+    return value
+
+function named(head: str, leaves: [[u8]] lent) -> [u8]
+    rest = head.slice(from: 1, to: head.len())
+
+    if head[0] == 't'
+        return mth(leaves, from: 0, to: vectors.number(rest))
+
+    if head[0] == 'r'
+        return leaves[vectors.number(rest)]
+
+    if head[0] == 'h'
+        return vectors.bytes(rest)
+
+    if head[0] == 'x'
+        input: [u8] @= [0]
+
+        for b in vectors.bytes(rest)
+            input @ input.push(b)
+
+        return hashes.pair(input)
+    ends = vectors.split(head, at: ':')
+    return mth(leaves, from: vectors.number(ends[0]), to: vectors.number(ends[1]))
+
+# A decimal number of the file, a `-` before it for a negative index.
+function signed(text: str) -> i64
+    if text[0] == '-'
+        return -vectors.number(text.slice(from: 1, to: text.len()))
+    return vectors.number(text)
+
+test "a node's spelling names the part of the log, flipped or cut as it says (panel 274's R5)"
+    leaves = leaves_of(5)
+    assert spelt("2:4", leaves: leaves) == mth(leaves, from: 2, to: 4)
+    assert spelt("t5", leaves: leaves) == mth(leaves, from: 0, to: 5)
+    assert spelt("r3", leaves: leaves) == leaves[3]
+    assert spelt("h00ff", leaves: leaves) == [0, 255]
+    assert spelt("x", leaves: leaves) == leaves[0]
+    assert spelt("r3/48", leaves: leaves) == leaves[3].slice(from: 0, to: 48)
+    flipped = spelt("r3~9", leaves: leaves)
+    assert flipped[1] == (leaves[3][1].to_i64().must() ^ 2).to_u8().must()
+    assert flipped.slice(from: 2, to: 96) == leaves[3].slice(from: 2, to: 96)
+    assert entry(0).len() == 0 && entry(5).len() == 0 && entry(7) == [49, 50]
+    assert signed("-1") == -1 && signed("129") == 129
+
+test "the file holds 27 roots and 2,448 proofs, each of a form and a verdict (panel 274's R5)"
+    roots: i64 @= 0
+    proofs: i64 @= 0
+
+    for row in rows()
+        if row[0] == "root"
+            assert row.len() == 3
+            roots @ roots + 1
+        else
+            assert row.len() == 8 && (row[0] == "inclusion" || row[0] == "consistency")
+            assert row[5] == "0" || row[5] == "1"
+            proofs @ proofs + 1
+
+    assert roots == 27 && proofs == 2448

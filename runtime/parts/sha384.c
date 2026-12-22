@@ -9,7 +9,8 @@
 
 /* parts/sha384.c: the SHA-384 of bytes in hand, one half of a package's sum
  * (panel 274's R1 and R2; `parts/sums.c` holds the doors that call it, and
- * `parts/sha3.c` the other half).
+ * `parts/sha3.c` the other half), and one half of the pair the index's log
+ * is hashed with (R5; `parts/digests.c` holds its door).
  *
  * THE ALGORITHM IS FIPS 180-4's, section 6.5, written out: SHA-512's
  * compression (section 6.4), eight 64-bit words of state and 128-byte
@@ -94,9 +95,9 @@ static void hero_sha512_block(uint64_t h[8], const unsigned char *p) {
     h[7] += k;
 }
 
-/* The SHA-384 of `n` bytes at `p`, written as 96 lower-case hexadecimal
- * digits into `out`. */
-static void hero_sha384_bytes(const unsigned char *p, uint64_t n, char out[96]) {
+/* The SHA-384 of `n` bytes at `p`, its 48 bytes written into `digest`:
+ * the first six words of the state, each big-endian (section 6.5.2). */
+static void hero_sha384_digest(const unsigned char *p, uint64_t n, unsigned char digest[48]) {
     uint64_t h[8] = {
         0xcbbb9d5dc1059ed8u, 0x629a292a367cd507u, 0x9159015a3070dd17u, 0x152fecd8f70e5939u,
         0x67332667ffc00b31u, 0x8eb44a8768581511u, 0xdb0c2e0d64f98fa7u, 0x47b5481dbefa4fa4u
@@ -117,8 +118,19 @@ static void hero_sha384_bytes(const unsigned char *p, uint64_t n, char out[96]) 
     }
     hero_sha512_block(h, tail);
     if (room == 256u) hero_sha512_block(h, tail + 128);
-    static const char digits[] = "0123456789abcdef";
     for (int i = 0; i < 6; i++) {
-        for (int j = 0; j < 16; j++) out[16 * i + j] = digits[(h[i] >> (60 - 4 * j)) & 0xFu];
+        for (int j = 0; j < 8; j++) digest[8 * i + j] = (unsigned char)(h[i] >> (56 - 8 * j));
+    }
+}
+
+/* The SHA-384 of `n` bytes at `p`, written as 96 lower-case hexadecimal
+ * digits into `out`. */
+static void hero_sha384_bytes(const unsigned char *p, uint64_t n, char out[96]) {
+    unsigned char digest[48];
+    hero_sha384_digest(p, n, digest);
+    static const char digits[] = "0123456789abcdef";
+    for (int i = 0; i < 48; i++) {
+        out[2 * i] = digits[digest[i] >> 4];
+        out[2 * i + 1] = digits[digest[i] & 0xFu];
     }
 }
