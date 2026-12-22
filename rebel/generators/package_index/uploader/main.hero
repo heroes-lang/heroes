@@ -1,0 +1,101 @@
+# The uploader of the Heroes package index (feature 3223; panel 274's R12: the
+# steps after the generator's `write` are programs of their own): it puts a
+# written and signed index on the host clients read it from, a bucket reached
+# by the S3 API, Cloudflare R2's `heroes-index` by the author's decision. It
+# runs on the author's machine, after the signer, and is never a word of
+# `heroes`.
+#
+# From the repository's root:
+#
+#     heroes run rebel/generators/package_index/uploader/main.hero -- upload <index> <endpoint> <bucket> <compiler> [<address>]
+#
+# - `<index>` is the folder `write` and the signer wrote, inside this
+#   repository (`trial_read.hero` says why).
+# - `<endpoint>` is `https://<account>.r2.cloudflarestorage.com`.
+# - `<compiler>` is the release the index is for, whose own reading of the
+#   folder is asked before anything is sent.
+# - `<address>` is where a client reads the bucket, `https://` and no `/` at
+#   its end. Where it is given, everything put is read back there, as a
+#   client reads it, before anything after it is put; without it, from the
+#   bucket.
+#
+# In order: the folder held whole (`plan.hero`), read by a client
+# (`trial_read.hero`), the key taken from the keychain (`credentials.hero`),
+# the host asked for every object and compared (`survey.hero`), and what it
+# lacks put stage by stage (`upload.hero`, which argues the order). Nothing
+# is written before the last of them, nothing published is ever replaced by
+# other bytes, and nothing is deleted. Stopped at any point, the same command
+# goes on.
+#
+# Exits 0 where the host serves the index, 1 where the index or the host is
+# not what an upload may go on from, which the same command would refuse
+# again, and 2 where its words are not these, the keychain gave no key or the
+# host did not answer.
+#
+# Its cases need no network: `cases.hero` and `cases_faults.hero` upload to
+# a server of their own on this machine (`s3_double.hero`), each run by the
+# line at its head.
+
+use credentials
+use host
+use plan
+use trial_read
+use upload
+
+# The codes of a refusal the same command would meet again.
+constant REFUSALS: [str]
+    ["behind", "differs", "invalid", "taken", "unbuilt", "unserved", "unsigned"]
+
+# Does what `words` ask: whether a client read the folder and the host
+# serves it.
+#
+# - `words`: `upload <index> <endpoint> <bucket> <compiler>`, and the
+#   address where there is one.
+#
+# Fails as each step fails.
+function run(words: [str]) -> bool?
+    address = if words.len() == 6
+        words[5]
+    else
+        ""
+    p = plan.planned(words[1])?
+
+    for one in p.left
+        print("not sent: ", one)
+
+    if !trial_read.read(compiler: words[4], p: p)?
+        return ok(false)
+
+    if address == ""
+        print(
+            "no address was given: what is put is read back from the bucket, and what a client is answered, a 404 for what is not there above all, is not read"
+        )
+    h = host.made(endpoint: words[2], bucket: words[3], address: address, credentials: credentials.kept(credentials.SERVICE)?)?
+    done = upload.uploaded(h, p: p)?
+    print(
+        f"the host serves {p.index}, a head of {p.head.size} records: {done.put} objects put, {done.held} there already"
+    )
+    return ok(true)
+
+function main()
+    words = args()
+
+    if words.len() < 5 || words.len() > 6 || words[0] != "upload"
+        print(
+            "usage, from the repository's root: heroes run rebel/generators/package_index/uploader/main.hero -- upload <index> <endpoint> <bucket> <compiler> [<address>]"
+        )
+        exit(code: 2)
+
+    match run(words)
+        .ok whole =>
+            if whole
+                exit(code: 0)
+            exit(code: 1)
+        .err e =>
+            for code in REFUSALS
+                if code == e.code
+                    print(f"refused: {e.code}: {e.msg}")
+                    exit(code: 1)
+
+            print(f"error: {e.code}: {e.msg}")
+            exit(code: 2)
