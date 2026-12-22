@@ -1,35 +1,44 @@
 # The keys that sign the Heroes index, on the author's Mac
 
-For the author, by hand, one command at a time. It says how the two keys are made, how they sign, how
-they are replaced, and what to do the day they are lost.
+For the author, by hand, one command at a time. It says how the keys are made, two that sign and a spare
+of each, how they sign, how they are replaced, and what to do the day one is lost.
 
 **No real key had been made when this was written, 2026-12-22.** Every step below was run that day on
-throwaway keys of height 5 in a folder of this repository, the Secure Enclave's included, unless it says
-*unrun*. The decision it rests on is the author's of that day (panel 274, decision 3342): no hardware
-module is bought, the first LMS key is a file on this Mac, and the ML-DSA-87 key is made in its Secure
-Enclave.
+throwaway keys of height 5 in a folder of this repository, unless it says *unrun*. It rests on three
+answers of the author's of that day: no hardware module is bought, the first LMS key is a file on this
+Mac and the ML-DSA-87 key is made in its Secure Enclave (panel 274, decision 3342); **a spare key of
+each family is compiled in from the first real release**; and **each signature of the Enclave asks for
+Touch ID or the Mac's password**. Neither of the last two can be added later to a release or a key that
+lacks it.
 
 ## What the keys are
 
 The index serves, beside its packages, a log of every version it ever published. The log's **head** is
 one small file, `_log/checkpoint`: the log's name, how many records it holds, one hash of them all, and
-two signatures. `heroes add` and `heroes fetch` refuse a head that either signature is missing from. So
-whoever holds both keys says what the index holds, and whoever has lost one publishes nothing more.
+two signatures, one of each kind of key. `heroes add` and `heroes fetch` refuse a head that either
+signature is missing from. So whoever holds a key of each kind says what the index holds, and whoever has
+none left of one kind publishes nothing more.
 
-| key | its secret | what a copy of its file is worth |
-|---|---|---|
-| LMS, `LMS_SHA256_M24_H20` under `LMOTS_SHA256_N24_W8` | the file `lms-1/private` | the key itself |
-| ML-DSA-87 | inside the Enclave, which never lets it out; `ml-dsa-87-1/private` is a handle to it | nothing on another Mac |
+| key | its secret | where it stands | what a copy of its file is worth |
+|---|---|---|---|
+| LMS, `LMS_SHA256_M24_H20` under `LMOTS_SHA256_N24_W8` | the file `lms-1/private` | this Mac | the key itself |
+| ML-DSA-87 | inside the Enclave, which never lets it out; `ml-dsa-87-1/private` is a handle to it | this Mac | nothing on another Mac |
+| the LMS spare | the file `lms-2/private` | an encrypted USB stick, away from this Mac | the key itself |
+| the ML-DSA-87 spare | the file `ml-dsa-87-2/private`, 32 bytes | another encrypted stick, in another place | the key itself |
 
-**The LMS file is never copied, not even for safety.** The key is 1,048,576 keys used once each, its
-*leaves*, and the file counts how many are spent. Two different heads signed with one leaf can
-give a stranger enough to sign a head of their own with it. A backup is a file whose count has stopped:
-put it back, and the next head signs with a leaf already spent. So the file stays out of every backup,
-every synchronised folder and every repository, and **a restored file is a lost key**, § 7.
+A **spare** signs nothing until the key it stands for is lost. A release cannot learn a key it was not
+built with, so each one carries the spares from the start: the day one is needed, the spare signs the
+next head and every `heroes` already installed reads it, with no update.
 
-The signer refuses the two mistakes it can see: a keys' folder inside a git work tree, and a count no
-higher than the leaf that signed the head in place. It cannot see a copy used on another Mac, nor a file
-put back together with an older copy of the log.
+**An LMS file is never copied, not even for safety, the spare's included.** The key is 1,048,576 keys
+used once each, its *leaves*, and the file counts how many are spent. Two different heads signed with one
+leaf can give a stranger enough to sign a head of their own with it. A backup is a file whose count has
+stopped: put it back, and the next head signs with a leaf already spent. So the file stays out of every
+backup, every synchronised folder and every repository, and **a restored file is a lost key**, § 7.
+
+The signer refuses what it can see: a keys' folder inside a git work tree, a count no higher than the
+leaf that signed the head in place, a log that is not the one these keys last signed, and a spare that
+stands on the keys' own disk. It cannot see a copy used on another Mac.
 
 ## 1. Make ready
 
@@ -49,15 +58,22 @@ From the root of this repository, on a clean `main`, with `./heroes` built.
    --library build/signer`
    (one line) prints `wrote build/signer/signer`.
 5. `build/signer/signer check ./heroes build/signer`
-   makes throwaway keys under `build/`, signs seven heads with them, each in a process of its own, and
-   ends `check: eight processes, seven heads held, the LMS state counted at each; left in
+   makes throwaway keys and spares under `build/`, signs nine heads with them, each in a process of its
+   own, and ends `check: fourteen processes, nine heads held, the LMS state counted at each; left in
    build/package_index/signer-check`. If it ends `refused:`, make no key: the signer is broken, and that
    is a defect to file.
+6. `build/signer/signer keys build/touch-keys example.org/touch 5 enclave`, then `build/signer/signer sign
+   build/package_index/signer-check/index build/touch-log build/touch-keys`
+   (two lines). The first makes two throwaway keys and asks nothing. The second must **stop and ask for
+   Touch ID or this Mac's password**, and once you answer print `head 8 signed by 2 keys, 8 records
+   appended`. *Unrun: the sheet needs a person.* What was run: a key made this way signs nothing when
+   nobody may be asked. If the head is signed and nobody asked, make no key: that is a defect to file.
+   Then `rm -r build/touch-keys build/touch-log`.
 
 ## 2. Make the folder
 
 1. `mkdir -m 700 ~/.heroes-index-keys`
-   prints nothing. `File exists` means a key may be in it: stop, and read it with § 4 first.
+   prints nothing. `File exists` means a key may be in it: stop, and look: `cat ~/.heroes-index-keys/keyring`.
 2. `tmutil addexclusion ~/.heroes-index-keys`
    prints nothing. It marks the folder itself, so the mark follows it if it is moved.
 3. `tmutil isexcluded ~/.heroes-index-keys`
@@ -85,8 +101,8 @@ From the root of this repository, on a clean `main`, with `./heroes` built.
    | `refused: unavailable: this Mac has no Secure Enclave` | nothing was made. The keys are made on another Mac |
    | `refused: invalid:` and `is inside the git work tree` | nothing was made. Your home folder, or one above the keys, is a repository: choose a folder outside it, and use it in every line below |
    | `refused: exists: ... holds a keyring already` | the keys are made. Go to step 2 |
-   | `refused: exists: ... is there already, and a key is made once` | an earlier making was stopped halfway, § 6 |
-   | any other `refused:` | no keyring was written, so no key was made that counts: § 6, `keys` |
+   | `refused: exists: ... is there already, and a key is made once` | an earlier making was stopped halfway, § 8 |
+   | any other `refused:` | no keyring was written, so no key was made that counts: § 8, `keys` |
 
 2. `stat -f '%Sp %N' ~/.heroes-index-keys ~/.heroes-index-keys/*/private`
    prints `drwx------` for the folder and `-rw-------` for the two files. Anything wider: `chmod 700`
@@ -94,25 +110,78 @@ From the root of this repository, on a clean `main`, with `./heroes` built.
 3. `cat ~/.heroes-index-keys/keyring`
    prints three lines: `origin index.heroes-lang.org/_log`, `key lms 1 software current`, `key ml-dsa-87
    1 enclave current`.
-4. `cat ~/.heroes-index-keys/verifiers`
-   prints the two public keys again, one a line. They go into the release: `SHIPPED`, in
-   `compiler/fetch/index_keys.hero`, is these two lines and nothing else, each ended by `\n`, in place of
-   the test keys.
-5. `./heroes test compiler/main.hero --only "a release ships the index's keys"`
-   after `VERSION` has moved, prints the test `ok`. It fails while the test keys stand, and where the
-   keys are named for another log than the index's.
 
-## 4. Sign a head
+## 4. Make the two spares, once, before the first release that carries the keys
+
+A spare on this Mac is no spare: one theft, one fire or one dead disk would take it with its key. So each
+stands on a USB stick of its own, encrypted, in a place of its own. **Which goes where**:
+
+- the LMS stick in one place, the ML-DSA-87 stick in another, neither of them where this Mac lives or
+  travels: a relative's house, an office, a bank's box. Not two drawers of one room;
+- each stick with its own password, both written in a third place that is neither, and not kept on this
+  Mac alone: its loss would lock both spares.
+
+Then whoever finds one stick, or steals the Mac, cannot sign a head, and no single loss takes both keys of
+one kind.
+
+1. In Disk Utility, *View*, *Show All Devices*, choose the stick itself, *Erase*: name `HEROES-LMS`, format
+   *APFS (Encrypted)*, scheme *GUID Partition Map*. It erases the stick. The same for the second one,
+   named `HEROES-MLDSA`. When macOS offers to remember a password, leave it off. *Unrun: no stick was
+   here, and an encrypted disk image stood for each.*
+2. `tmutil isexcluded /Volumes/HEROES-LMS /Volumes/HEROES-MLDSA`
+   prints `[Excluded]` for both. If not, `tmutil addexclusion` and the same names, then again.
+3. `caffeinate -i build/signer/signer spare ~/.heroes-index-keys /Volumes/HEROES-LMS lms 20`
+   takes as long as § 3 step 1, then prints `spare lms key made in /Volumes/HEROES-LMS/lms-2` and the
+   keys so far, the new one as `spare`. A later spare takes the next number, `lms-3`: use the one printed
+   in the lines below.
+4. `build/signer/signer spare ~/.heroes-index-keys /Volumes/HEROES-MLDSA ml-dsa-87 software`
+   prints the same for the other, at once. It is a software key because an Enclave's dies with its Mac.
+
+   | it prints | do |
+   |---|---|
+   | `refused: invalid: ... stand on one volume` | the stick is not where the line says: `ls /Volumes` |
+   | `refused: exists: ... is the spare already` | it is made. Go on |
+   | `refused: exists: ... is there already, and a key is made once` | an earlier making was stopped halfway, § 8 |
+
+5. `cat ~/.heroes-index-keys/keyring`
+   prints five lines, the last two `key lms 2 absent spare` and `key ml-dsa-87 2 absent spare`. *Absent*
+   is right: this folder holds a spare's public half alone.
+6. `shasum -a 256 /Volumes/HEROES-LMS/lms-2/private > ~/.heroes-index-keys/lms-2/spare.sum`, and the
+   same for `/Volumes/HEROES-MLDSA/ml-dsa-87-2/private` and `ml-dsa-87-2/spare.sum`
+   print nothing. They let you ask, years later, whether a stick still holds what it held.
+7. `diskutil eject /Volumes/HEROES-LMS`, the same for the other, and take each to its place.
+8. `awk '{printf "%s\\n", $0}' ~/.heroes-index-keys/verifiers`
+   prints the four public keys on one long line, two `current` and two `spare`. That line, whole, goes
+   between the quotes of `SHIPPED` in `compiler/fetch/index_keys.hero`, in place of `TEST_KEYS`.
+9. `./heroes test compiler/main.hero --only "a release ships the index's keys"`
+   after `VERSION` has moved, prints the test `ok`. It fails while the test keys stand, where the keys are
+   named for another log than the index's, and where a spare of either kind is missing.
+
+**A second copy** may be made of the ML-DSA-87 stick, on a third stick in a third place, since that key
+counts nothing: `cp -R /Volumes/HEROES-MLDSA/ml-dsa-87-2 /Volumes/<the third>`. **Never of the LMS one**:
+two copies are two counts. If that stick dies, only a spare is lost: § 7, *A spare lost*.
+
+**Once a year**, each stick: plug it in, `shasum -a 256 -c ~/.heroes-index-keys/lms-2/spare.sum` (or
+`ml-dsa-87-2`), which prints `/Volumes/HEROES-LMS/lms-2/private: OK`, and eject it. Anything else, for the
+LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A spare lost*.
+
+## 5. Sign a head
 
 `build/index` below is the folder the generator's `write` fills, the copy the host is given.
 
 1. `build/signer/signer sign build/index build/index/_log ~/.heroes-index-keys`
-   prints `head 3 signed by 2 keys, 2 records appended`, with your numbers, or `nothing new: the head of
-   3 records stands, no leaf spent`.
+   asks once for Touch ID or this Mac's password, then prints `head 3 signed by 2 keys, 2 records
+   appended`, with your numbers; or, asking nothing, `nothing new: the head of 3 records stands, no leaf
+   spent`. **Answer only a sheet you caused**: one that appears when you typed no such line is a program
+   asking for your signature. Say no.
 
    | it prints | do |
    |---|---|
    | `refused: busy:` | another signer is running. Wait for it |
+   | `refused: declined:` | the sheet was told no, or left alone. Nothing was signed and no leaf spent: run it again |
+   | `refused: unattended:` | this run has no screen to ask on: a remote login, or a job. Nothing was signed: type the line in a terminal on the Mac itself |
+   | `refused: absent:` | a private half is not in the folder, § 7 |
+   | `refused: differs: ... is not the log these keys last signed` | `build/index/_log` is an older copy. Download the one the host serves, and write the index over it again |
    | `refused: differs: ... counts 3 leaves spent, and the head in place was signed with leaf 3` | the LMS file is an older copy. The key is lost, § 7 |
    | `refused: invalid:` and `is inside the git work tree` | the folder became part of a repository. If `git log --all -- <folder>` shows it was ever committed, both keys are given away, § 7. If not, take the repository away from around it |
    | any other `refused:` | the index and its log disagree, and nothing was signed. Upload nothing, and read what it names |
@@ -121,157 +190,160 @@ From the root of this repository, on a clean `main`, with `./heroes` built.
    counts is refused by whoever reads it in between.
 
 **How many leaves are spent**: `echo $((0x$(xxd -l 8 -p ~/.heroes-index-keys/lms-1/private)))` prints one
-number, of 1,048,576. The folder is the one whose line in `keyring` says `lms` and `current`, so after a
-rotation it is `lms-2`. Each head spends one, whatever it adds: at a head a minute, day and night,
-the key lasts two years. Start § 5 at 900,000, since a key with no leaf left cannot sign the head that
-hands over to the next.
+number, of 1,048,576. The folder is the one whose line in `keyring` says `lms` and `current`: once the
+spare has taken over, `lms-2`. Each head spends one, whatever it adds: at a head a minute, day and night,
+the key lasts two years. Start § 6 at 900,000.
 
-## 5. Replace one key, the Mac and both keys still good
+## 6. Replace a key that is still good
 
-For a key running out of leaves, or for one moved into a hardware module one day. **Publish no version
-between step 2 and step 5.**
+For an LMS key running out of leaves, or for any key you want to stop using.
 
-1. Sign and upload, § 4, until it prints `nothing new`.
-2. `caffeinate -i build/signer/signer rotate ~/.heroes-index-keys build/index/_log lms 20`
-   for the LMS key, or the same line ending `ml-dsa-87 enclave` for the other. It prints `bridge head 3
-   signed by 3 keys; the old lms key retired at 3 records`. An LMS key takes as long to make as the
-   first did. To replace both, run both lines, one after the other: the second prints `4 keys`.
-3. Upload `_log/checkpoint`. This head carries the old signature and the new one, so every `heroes`
-   reads it, the ones already released and the next.
-4. `cat ~/.heroes-index-keys/verifiers`
-   prints the old key as `until 3` and the new one as `current`. All its lines go into `SHIPPED`, § 3
-   steps 4 and 5, and the release is published.
-5. Sign the next head when you are ready to leave the older releases behind. From that head on, a
-   `heroes` released before step 4 cannot add a package. It exits 1, and says:
+1. Sign and upload, § 5, until it prints `nothing new`.
+2. Do § 7 from step 4 for that key. The spare takes its place, the old key signs nothing more, and no
+   `heroes` that carries the spare notices.
+3. `rm ~/.heroes-index-keys/lms-1/private`
+   for a retired LMS key, its other files kept: the folder still needs its public half.
 
-   ```
-   error[head_refused]: the index `https://index.heroes-lang.org`'s head of its log does not verify by the keys this `heroes` holds (the head carries no LMS SHA-256/192 signature by a key this client holds, and both are required): nothing was placed
-   ```
+**Back into the Enclave.** Once the ML-DSA-87 spare has taken over, both keys are files on this Mac and
+nothing asks for a finger. `build/signer/signer rotate ~/.heroes-index-keys build/index/_log ml-dsa-87
+enclave` makes a new key in the Enclave and prints `bridge head 3 signed by 3 keys; the old ml-dsa-87 key
+retired at 3 records`. Upload that head, which every `heroes` reads, publish a release that carries the new
+`SHIPPED`, § 4 steps 8 and 9, and only then sign the next head. **From that head on, no `heroes` released
+before that one can add a package**, since no release carried this key as a spare. It exits 1, and says:
 
-   What it placed before still builds, with no network. The way on is to update `heroes`, which that
-   message does not say: say it in the release's notes.
-6. `rm ~/.heroes-index-keys/lms-1/private`
-   once step 5's head is out, for a retired LMS key alone, its other files kept. Leave a retired
-   ML-DSA-87 key whole: the signer asks the Enclave for its public half at every run, and refuses to
-   sign without it.
+```
+error[head_refused]: the index `https://index.heroes-lang.org`'s head of its log does not verify by the keys this `heroes` holds (the head carries no ML-DSA-87 signature by a key this client holds, and both are required): nothing was placed
+```
 
-## 6. Something stopped halfway
+What it placed before still builds, with no network. The way on is to update `heroes`, which that message
+does not say: say it in the release's notes. So do this at a release where you are ready to leave the
+older ones behind, and not the day after a loss.
+
+## 7. A key is lost: its spare signs
+
+| what happened | the spares to take |
+|---|---|
+| `lms-1/private` deleted, damaged, or put back from any copy | the LMS one |
+| `ml-dsa-87-1` deleted, or the Enclave no longer opens it | the ML-DSA-87 one |
+| the Mac lost, stolen, erased, repaired with another board, or replaced; its disk restored from a backup or brought over by Migration Assistant | both |
+
+**Nothing breaks while you do this.** The host goes on serving the last head you signed. What stops is
+publishing, until step 6.
+
+If this Mac still has `~/.heroes-index-keys` and is the one the keys were made on, go to step 4.
+Otherwise, on the Mac that will sign:
+
+1. §§ 1 and 2, first `rm -r ~/.heroes-index-keys` if a restored or migrated folder stands there: it is of
+   no use, and its LMS file is an older copy.
+2. `printf '%b' "$(git show v0.8.0:compiler/fetch/index_keys.hero | sed -n '/^constant SHIPPED/{n;s/^ *"//;s/"$//;p;}')" > build/release-keys`
+   with the newest release's tag for `v0.8.0`. `cut -c1-60 build/release-keys` prints four lines or more,
+   two of them `current` and two `spare`.
+3. `build/signer/signer restore ~/.heroes-index-keys build/release-keys`
+   prints `keys' folder ... restored for index.heroes-lang.org/_log: 4 keys, their public halves alone;
+   take each spare into it`.
+
+Then, on either:
+
+4. **Download the whole index the host serves** into `build/index`, `_log` with it. The size of the head
+   in it is what retires the lost key, so an older copy of it is not good enough, and on a new Mac the
+   signer cannot tell.
+5. Bring the stick, plug it in, and
+   `build/signer/signer take ~/.heroes-index-keys build/index/_log /Volumes/HEROES-LMS/lms-2`
+   prints `lms 2 signs from the next head; lms 1 is retired at 3 records and signs nothing more`. The LMS
+   file has moved: the stick no longer holds it, and **it never goes back there**. For the other,
+   `/Volumes/HEROES-MLDSA/ml-dsa-87-2`, whose stick keeps its file.
+
+   | it prints | do |
+   |---|---|
+   | `refused: differs: ... counts 2 leaves spent, and a spare has signed nothing` | somebody signed with it, so it is as good as stolen: *A spare lost*, below, and then § 9 |
+   | `refused: differs: ... carries a line of lms 2, the spare: it has signed` | this file is an older copy of a key in use. Delete it, and find the Mac that holds the key |
+   | `refused: differs: ... is the current key already: a private half still in ...` | the same: an older copy. Delete it |
+   | `refused: differs: ... is not a head lms 1 signed` | `build/index/_log` is not the log the host serves: step 4 |
+   | `refused: unknown:` | the stick's key is not in this ring: another stick, or a spare a later release dropped |
+
+6. Sign and upload, § 5. Every `heroes` that carries the spare reads this head, with no update. Where
+   nothing new is published it adds `lost keys' signatures kept from the head before, over the same
+   records: 1`: the old signature still stands on them.
+7. **Make a new spare soon, § 4, and publish a release with it.** The releases already out carry this
+   spare and no other, so until the new release is the one people use, a second loss of the same kind is
+   § 9.
+
+**If the key may be in somebody's hands** and not only lost, do the same the same day, and change the
+host's credentials first. The releases already out still take the old key's signature, so the new release
+is what ends it. A thief needs one key of each kind and the host to show anybody a false index.
+
+**A spare lost, stolen, or on a stick that failed**: `build/signer/signer forget ~/.heroes-index-keys lms`
+(or `ml-dsa-87`) prints `lms 2 is no spare any more; make another`. Then § 4 for that one, and a release. If
+it was stolen, the releases already out take its signature until they are updated, as above.
+
+**What stands against an LMS spare put back from an older copy**: there is one file in one place, and
+`take` moves it instead of copying it; `take` refuses a file that counts any leaf, a spare whose signature
+is already on the head in place, and a second file of the key in use; and from its first head on, each
+`sign` refuses a count no higher than the leaf that signed the head before. What none of it sees is a copy
+made before the spare was taken, used on a second Mac over a log downloaded before its first head. So the
+stick is never copied, never backed up, and step 4 is never skipped.
+
+## 8. Something stopped halfway
 
 A crash, a flat battery, Control-C. Ask what the last command printed: if it printed its line, it
 finished.
 
 - **`sign`**: run the same line again. The count reaches the disk before a signature exists, and the
   head is written whole or not at all, so the worst case is one leaf spent on a head nobody saw.
-- **`keys`**: `ls ~/.heroes-index-keys` shows no `keyring`. Those keys signed nothing, so `rm -r
-  ~/.heroes-index-keys` and begin again from § 2. **Never where a `keyring` is there.**
+- **`keys`** and **`restore`**: `ls ~/.heroes-index-keys` shows no `keyring`. Those keys signed nothing, so
+  `rm -r ~/.heroes-index-keys`, make the folder again, § 2, and run the line again. **Never where a
+  `keyring` is there.**
+- **`spare`**: `cat ~/.heroes-index-keys/keyring` shows no `spare` line for it. That key is in no release and
+  signed nothing: `rm -r` its folder on the stick, `/Volumes/HEROES-LMS/lms-2`, and run the line again.
+- **`take`**: run the same line again. It finishes what was left, or says `is the current key already, and
+  nothing is left to take`.
+- **`forget`**: run the same line again. `the keyring has no spare lms key` means it had finished.
 - **`rotate`**: `cat ~/.heroes-index-keys/keyring` shows no `until` for the key you were replacing. The
   old key is still the current one. Do not upload the head, and run the same line again: the new key
   takes the next number, and the folder of the unfinished one stays, unused.
 
-## 7. New keys without the old ones
+## 9. A key and its spare both lost
 
-For a Mac lost, stolen, erased, repaired with another board, or replaced by a new one; for an LMS file
-deleted or put back from a copy; for a disk restored from a backup or brought over by Migration
-Assistant; for keys somebody else may have read. The Enclave's key does not leave its Mac, so a new Mac
-always means two new keys.
+The last resort, when one kind of key has nothing left. **What goes on working**: everything but
+publishing, since the host serves the last head you signed. **What stops**: from the first new version
+on, no `heroes` released before today can add a package, as in § 6. *These steps in this order are unrun;
+the signer's own cases run each of them.*
 
-**What goes on working**: everything but publishing. The host serves the last head you signed, and every
-`heroes` reads it. **What stops**: no version is published and none withdrawn until a release of `heroes`
-carries the new keys. The old keys need sign nothing: their last head is public, and its two signatures
-are all this uses.
+1. § 7 steps 1 to 4: a folder that knows the old public keys, and the whole index from the host.
+2. § 7 step 5 for the other kind of key, where its key is lost and its spare is not.
+3. `build/signer/signer forget ~/.heroes-index-keys lms`
+   then § 4 for a new one, and take it at once, § 7 step 5: `lms 3 signs from the next head; lms 1 is
+   retired at 3 records and signs nothing more`. The same with `ml-dsa-87` if that kind is gone too.
+4. `build/signer/signer sign build/index build/index/_log ~/.heroes-index-keys`
+   prints `head 3 signed by 2 keys, 0 records appended; lost keys' signatures kept from the head before,
+   over the same records: 1`. The lost key's signature is on the last head it signed, which is public;
+   this head says the same, so it keeps it. If it appended any record, the index in `build/index` was
+   newer than its log: begin again from the host's.
+5. Only where the ML-DSA-87 key is now a file: put it back into the Enclave, § 6's `rotate` line. This is
+   the release for it, since the older ones are being left behind already.
+6. Upload `_log/checkpoint`. Every `heroes` reads this head, the released ones and the next.
+7. Make the new spares, § 4, publish the release with its `SHIPPED`, and only then sign the next head. The
+   `until` lines matter in it: each program keeps the last head it saw, and without the key that signed
+   it `heroes` tells its user that the kept head *was changed on disk, or signed by a key this `heroes`
+   no longer holds*.
 
-1. If the old keys are good and only the Mac changes, publish what is waiting from the old Mac, § 4.
-   Otherwise sign nothing more with them.
-2. `rm -r ~/.heroes-index-keys`
-   on the Mac that will sign, if an old folder stands there: a restored or migrated copy is of no use.
-3. §§ 1 to 3 on that Mac, stopping after § 3 step 3: two new keys, in no release yet.
-4. Download the whole index from the host into `build/index`, `_log` with it.
-5. `cp build/index/_log/checkpoint build/old-head`
-6. `sed -n 2p build/old-head`
-   prints how many records the old keys signed for, `3` below.
-7. `build/signer/signer sign build/index build/index/_log ~/.heroes-index-keys`
-   prints `head 3 signed by 2 keys, 0 records appended`. If it appended any, the index was newer than
-   its log: begin again from step 4.
-8. `tail -n 2 build/old-head >> build/index/_log/checkpoint`
-   puts the old keys' two signatures under the new ones, all four over the same text. An old head that
-   was a bridge, § 5, has 3 or 4: use that number.
-9. Run step 7's line again. It prints `nothing new: the head of 3 records stands, no leaf spent`: the
-   file reads, and the new signatures hold.
-10. Upload `_log/checkpoint`. Every `heroes` reads this head, the released ones and the next.
-11. Put the keys into `SHIPPED`: every line the last release had, each `current` changed to `until 3`,
-    then the two lines `cat ~/.heroes-index-keys/verifiers` prints. The old lines matter: each program
-    keeps the last head it saw, and without the key that signed it `heroes` tells its user that the kept
-    head *was changed on disk, or signed by a key this `heroes` no longer holds*.
-12. § 3 step 5, then publish the release.
-13. Sign the next head, § 4. From then on the older releases answer as in § 5 step 5.
-14. On the old Mac, if you still have it: step 2's line.
+**If the keys may be in somebody's hands**, do not wait between the release and the next head, and change
+the host's credentials first.
 
-**If the keys may be in somebody's hands**, do not wait between 12 and 13, and change the host's
-credentials first. A thief with both keys and the host can show a false index to every `heroes` not yet
-updated; the release is what ends it, since an `until` key vouches for no new head.
+## 10. Who holds what
 
-## 8. Who holds what
-
-One person, one account, one Mac. Any program that runs as you can read the folder and ask the Enclave
-to sign, a coding assistant's session included, so **no assistant is asked to read, list or run anything
-on `~/.heroes-index-keys`**: you type these lines.
+One person, one account, one Mac, two sticks. Any program that runs as you can read the LMS file, a coding
+assistant's session included, so **no assistant is asked to read, list or run anything on
+`~/.heroes-index-keys` or on a stick**: you type these lines. The Enclave's half waits for your finger or
+your password at each signature, which is what keeps such a program from signing a head.
 
 | file | mode | may it be public |
 |---|---|---|
 | the folder, and each key's | 700 | |
-| `lms-<n>/private` | 600 | never: it is the key |
-| `ml-dsa-87-<n>/private` | 600 | never: any program running as you on this Mac signs with it |
+| `lms-<n>/private`, here or on a stick | 600 | never: it is the key |
+| `ml-dsa-87-<n>/private`, the Enclave's | 600 | no reason to: a handle this Mac alone can use, and only after you answer |
+| `ml-dsa-87-<n>/private`, a spare's | 600 | never: it is the key |
 | `lms-<n>/public`, `ml-dsa-87-<n>/public`, `verifiers` | 644 | yes: every release carries them |
-| `keyring`, `lms-<n>/aux`, `lock` | 644, 644, 600 | no secret, and no reason to |
+| `keyring`, `last-head`, `lms-<n>/aux`, `spare.sum`, `lock` | 644, and 600 for `lock` | no secret, and no reason to |
 
 `_log` is public, all of it.
-
-## Two questions for the author, both before the first real key
-
-Neither can be added later to a key or a release that lacks it.
-
-### A spare key of each family, compiled in from the first release
-
-**The question**: at § 3, make two more keys that sign nothing, keep them away from this Mac, and let
-every release from the first accept a head signed by the current key *or* the spare.
-
-**What it buys.** Without spares, §§ 5 and 7 both end at the same place: from the first head a new key
-signs, no `heroes` released before it can add a package, and after a loss nothing is published until a
-release is out. With them, the spare signs the next head the same day, every release that carries it
-goes on reading the index, and the next release carries a new spare. The web's key pinning refused a
-site that pinned no such key (RFC 7469 § 4.3: *"UAs MUST require that hosts set a Backup Pin"*), and
-DNSSEC calls them stand-by keys (RFC 6781 § 4.2.4). Both read 2026-12-22.
-
-**On what terms.** The spare has to outlive this Mac, so neither half can live in its Enclave.
-
-- *The LMS spare* is made like the first and never used here. It is the one LMS file that may exist
-  twice, because its count is 0, and only until the day it signs: that day every other copy is destroyed
-  first, then it is used.
-- *The ML-DSA-87 spare* is a software key, 32 bytes, or a key in a second Mac's Enclave.
-- They live on two encrypted USB sticks in two places, one family's key on each, so that whoever finds
-  one stick cannot sign. A second copy of each stick, in two other places, covers one that fails.
-- A stolen spare is as good as a stolen key, and only a release ends it.
-
-**What it costs.** Once: a word for the spare in the ring and in the signer, a check in the client, and
-about 3.6 KB in every `heroes`; panel 274's R9 says *one current key per family*, so it is amended, not
-only extended. At the making: a second key as long as the first. After: two objects to keep safe for as
-long as the releases that name them are used.
-
-**Recommendation: yes**, before the first release that carries real keys. A release cannot learn a key
-it was not built with, so the first release without a spare is a release the first loss cuts off, and one
-Mac is one theft or one coffee away from that. The conservative answer is no spare: nothing more to
-guard, and every key change, planned or not, ends `heroes add` for whoever has not updated.
-
-### A finger on the sensor for every signature
-
-**The question**: make the Enclave's key so that each use asks for Touch ID or the Mac's password.
-
-Today's signer makes it with CryptoKit's default, read from the SDK's own interface: usable by any
-program of this account once the Mac has been unlocked since it started, nobody asked. With it, a program
-that copies the LMS file still cannot sign a head, because the second signature waits for a person. It
-is a word given when the key is made, `userPresence`, and never afterwards. It costs one touch for each
-signature the Enclave makes, and rules out a signer that runs by itself.
-
-**Recommendation: yes.** The LMS half is a file, so the Enclave's half is the one a thief inside the
-account cannot copy, and today it can simply be asked. Unrun: whether the sheet appears for a program
-run from the terminal, which one throwaway key settles.
