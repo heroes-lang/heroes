@@ -80,6 +80,9 @@ constant KINDS: [str]
 # index having left `examples/` for the repository's root (panel 238's R10).
 # `lex` joined on 2026-12-02, the lexical layer moved into `compiler/lex/` at
 # M-compiler-layout step 2; its GitHub label is the author's to create.
+# `verify` joined on 2026-12-22, the signatures of the package index's heads
+# verified in `compiler/verify/` (panel 274's R6 and R7); its GitHub label is
+# the author's to create.
 constant AREAS: [str]
     [
         "check"
@@ -95,6 +98,7 @@ constant AREAS: [str]
         "print"
         "probe"
         "resolve"
+        "verify"
         "compiler"
         "runtime"
         "seed"

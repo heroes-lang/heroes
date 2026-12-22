@@ -121,7 +121,7 @@ function told(kept: str)
 # a file's path raw, so a trace of a file in the folder `nl<line end>x` was
 # two lines and its first, `/usr/bin/ld: F7/nl`, was printed above the
 # refusal, once for each file traced, and so was `/usr/bin/ld:
-# M2/liba.a(pick` for the object `pick<line end>a.o` (defect 3372, measured
+# <dir>/liba.a(pick` for the object `pick<line end>a.o` (defect 3372, measured
 # with GNU ld 2.44 in the Linux arm64 image). Each object's name is read
 # against its file's members (`cli/supplied_members.hero`) and each such
 # folder written as a token while the lines are read, and back after. The
