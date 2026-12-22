@@ -306,10 +306,26 @@ test "a folder holding a byte a link cannot write back is given an alias, and it
 # The aliases made on disk: an archive a second name of the file (its bytes,
 # its key), a shared library a link to its real path, a file the folder does
 # not hold no alias, and all of it removed with the files it names kept.
+#
+# The folder's name holds a line end, the shape an alias is for. Windows takes
+# none in a name, and no line there needs an alias (`needed`), so there the
+# same is asked of a plain folder, on a machine that lets this user make a
+# symbolic link, which Windows keeps for an administrator or developer mode.
 test "an alias folder holds the files the line's words can take there, and goes leaving them (defect 3372)"
     dir = "build/selftest-alias-3372"
-    folder = dir + "/n\nl"
+    windows = process.exe_suffix() == ".exe"
+
+    folder = if windows
+        dir + "/n l"
+    else
+        dir + "/n\nl"
     assert !process.mkdir_all(folder).is_err()
+
+    if windows && places.symbolic_link(target: "n l", name: dir + "/asked").is_err()
+        assert !process.remove_tree(dir).is_err()
+        skip_test(
+            reason: "Windows lets this user make no symbolic link, which takes an administrator or developer mode"
+        )
     assert !write_file(path: folder + "/liba.a", text: "!<arch>\n3372\n").is_err()
     assert !write_file(path: folder + "/libw.dylib", text: "3372 dylib\n").is_err()
     made_ = made(build: dir, line: ["clang", "-L", folder, "-la", "-lw", "-lq"], named: ["a", "w", "q"])

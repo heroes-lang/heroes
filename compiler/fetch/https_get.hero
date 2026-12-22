@@ -522,17 +522,18 @@ test "got: a file of 4.5 MB arrives whole, and its connection serves the next"
     assert s.dialled == 1 && served.accepted == 1
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "got: a certificate no root given signs is refused, and so is a port nothing listens on"
+# No request may reach a refused server. SChannel's handshake ends before the
+# client judges the chain, so there the server counts the connection and reads
+# its close, no byte; its act is there to record a request, were one to come.
+test "got: a certificate no root given signs is refused before any request"
     if !loopback.available()
         return
-    r = loopback.started(loopback.Script(conns: [[]])).must()
+    act = loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("x\n"), then: loopback.CLOSE)
+    r = loopback.started(loopback.Script(conns: [[act]])).must()
     s @= begun(reach.direct(), bounds: loopback.quick())
     unsigned = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/x"), into: SCRATCH + "/x", cap: 100))
     ended(@s)
     served = loopback.ended(r)
-    s @ begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
-    closed = failed(got(@s, url: "https://127.0.0.1:1/x", into: SCRATCH + "/x", cap: 100))
-    ended(@s)
 
     # The system's words, and on a Linux machine with no store of
     # authorities the kind itself, are the platform's, so the words are held
@@ -541,8 +542,7 @@ test "got: a certificate no root given signs is refused, and so is a port nothin
     head = "`" + on(r, host: "127.0.0.1", path: "/x") + "` could not be asked: no TLS connection to `127.0.0.1:" + r.port.to_str() + "`: "
     assert unsigned[0] == "unreachable"
     assert strings.starts_with(text: unsigned[1], prefix: head + "its certificate is signed by no authority this machine trusts; the system says: ") || strings.starts_with(text: unsigned[1], prefix: head + "this machine holds no store of certificate authorities")
-    assert closed == ["unreachable", "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: nothing listens there"]
-    assert served.accepted == 0
+    assert served.requests == []
 
 # `fetch/reach.hero` hands the layer every file that holds a certificate and
 # leaves it to judge each, which rests on this: the layer refuses a list whole
@@ -643,3 +643,11 @@ test "got: a proxy nothing listens at is refused naming it and its variable, nev
         text: refused[1],
         suffix: "; it asks who you are: name the proxy with them, `http://<user>:<password>@" + at + "`, in `HTTPS_PROXY`"
     )
+
+test "got: a port nothing listens on is refused, named with the address asked"
+    if !loopback.available()
+        return
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
+    closed = failed(got(@s, url: "https://127.0.0.1:1/x", into: SCRATCH + "/x", cap: 100))
+    ended(@s)
+    assert closed == ["unreachable", "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: nothing listens there"]
