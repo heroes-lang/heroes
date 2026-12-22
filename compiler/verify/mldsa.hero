@@ -1,0 +1,357 @@
+# ML-DSA-87 verification (FIPS 204), the second of the two signatures every
+# head of the package index carries (panel 274's R6 and R7; design.md §1.11,
+# §1.12): whether a signature is a key's over a message, Algorithm 3, the
+# pure interface, over Algorithm 8. The ring's arithmetic is
+# `verify/mldsa_ring.hero`'s and the hashes are the runtime's SHAKE
+# (`verify/hashes.hero`). Written from FIPS 204, nothing taken from Rebel
+# (`.claude/rules/rebel.md`); the prototype is build-mldsa's
+# (`docs/panel/274-reports/build-mldsa.md`).
+#
+# **The compiler calls `verify` alone** (R7). `verify_internal`, Algorithm 8
+# over M', and `verify_mu`, Algorithm 8 from its line 7 given `mu`, are its
+# two steps, and nothing outside this module may call them: under an
+# external `mu` ML-DSA-87 binds `tr`, and so the key, only through `mu`, and
+# a key with one bit of `t1` flipped verifies there (NIST's case 154, bit 0
+# of key byte 32; OpenSSL 4.1.1 agrees, build-mldsa's run). Heroes has no
+# visibility inside a program (R7: spec § 1's `internal` path binds a
+# package's consumers, not a module's), so the test *nothing outside the
+# verifier calls its two inner steps* holds their callers, failing on the
+# file that names either, and counts their calls here, one each. They stay
+# apart rather than folded into `verify` so that NIST's 45 vectors for those
+# interfaces run, and so does the case that shows why they stay inside.
+#
+# Every length is asked before a byte is read, so a key, a signature or a
+# context of the wrong length is `false`, never an abort; with the lengths
+# right every byte decodes in range (`t1` below 2^10, `z` any 20 bits, the
+# hints held to Algorithm 21's checks), so no input reaches an abort.
+
+use cli/files
+use cli/strings
+use module/reading
+use verify/hashes
+use verify/mldsa_cases
+use verify/mldsa_ring as ring
+use verify/vectors
+
+# The parameters of ML-DSA-87 (FIPS 204 Table 1): the challenge's weight,
+# the most hints, the rows and columns of A, the bound on `z`.
+constant TAU: i64
+    60
+
+constant OMEGA: i64
+    75
+
+constant K: i64
+    8
+
+constant L: i64
+    7
+
+constant GAMMA1: i64
+    1 << 19
+
+constant BETA: i64
+    120
+
+# The bytes of a public key and of a signature, of the signature's
+# commitment hash `c~`, and where its hints start (Algorithms 22 and 26).
+constant KEY_BYTES: i64
+    2592
+
+constant SIGNATURE_BYTES: i64
+    4627
+
+constant C_BYTES: i64
+    64
+
+constant HINTS_AT: i64
+    C_BYTES + L * 640
+
+# The longest context string the pure interface takes.
+constant MOST_CONTEXT: i64
+    255
+
+# Whether `signature` is `key`'s over `message` under the context string
+# `context` (Algorithm 3): the message framed as M' = 0, |ctx|, ctx, M.
+#
+# - `key`: the public key, 2,592 bytes.
+# - `message`: the bytes signed.
+# - `signature`: the signature, 4,627 bytes.
+# - `context`: the context string, at most 255 bytes, empty for none.
+function verify(key: [u8] lent, message: [u8] lent, signature: [u8] lent, context: [u8] lent) -> bool
+    if context.len() > MOST_CONTEXT
+        return false
+    framed: [u8] @= [0, context.len().to_u8().must()]
+
+    for b in context
+        framed @ framed.push(b)
+
+    for b in message
+        framed @ framed.push(b)
+
+    return verify_internal(key: key, framed: framed, signature: signature)
+
+# Algorithm 8 over the message already framed, M': `tr`, the key's hash, and
+# `mu`, the representative of M' under it, computed from the key in hand.
+# Reached by `verify` and this module's tests alone.
+function verify_internal(key: [u8] lent, framed: [u8] lent, signature: [u8] lent) -> bool
+    if key.len() != KEY_BYTES
+        return false
+    input: [u8] @= hashes.shake256(key, n: 64)
+
+    for b in framed
+        input @ input.push(b)
+
+    return verify_mu(key: key, mu: hashes.shake256(input, n: 64), signature: signature)
+
+# Algorithm 8 from its line 7, given the representative `mu`: `z` in range,
+# the hints well formed, and `c~` the hash of `mu` and the high bits the
+# hints correct of A z - c t1 2^d. Reached by `verify_internal` and this
+# module's tests alone.
+function verify_mu(key: [u8] lent, mu: [u8] lent, signature: [u8] lent) -> bool
+    if key.len() != KEY_BYTES || signature.len() != SIGNATURE_BYTES || mu.len() != 64
+        return false
+
+    h = match hints_of(signature)
+        .ok rows => rows
+        .err _   => return false
+
+    zetas = ring.zetas_of()
+    z_hat: [[i64]] @= []
+
+    for i in range(from: 0, to: L)
+        poly: [i64] @= []
+
+        for packed in ring.unpacked(signature, at: C_BYTES + 640 * i, bits: 20)
+            z = GAMMA1 - packed
+
+            if z >= GAMMA1 - BETA || z <= BETA - GAMMA1
+                return false
+            poly @ poly.push((z + ring.Q) % ring.Q)
+
+        ring.ntt(w: @poly, zetas: zetas)
+        z_hat @ z_hat.push(poly)
+
+    c_tilde = signature.slice(from: 0, to: C_BYTES)
+    c_hat: [i64] @= ring.ball(c_tilde, weight: TAU)
+    ring.ntt(w: @c_hat, zetas: zetas)
+    rho = key.slice(from: 0, to: 32)
+    input: [u8] @= mu
+
+    for r in range(from: 0, to: K)
+        w: [i64] @= ring.zero()
+
+        for s in range(from: 0, to: L)
+            a = ring.uniform(rho, s: s, r: r)
+            zs = z_hat[s]
+
+            for j in range(from: 0, to: 256)
+                w[j] @ (w[j] + a[j] * zs[j]) % ring.Q
+
+        t: [i64] @= []
+
+        for t1 in ring.unpacked(key, at: 32 + 320 * r, bits: 10)
+            t @ t.push(t1 << 13)
+
+        ring.ntt(w: @t, zetas: zetas)
+
+        for j in range(from: 0, to: 256)
+            w[j] @ (w[j] - c_hat[j] * t[j] % ring.Q + ring.Q) % ring.Q
+
+        ring.inverse(w: @w, zetas: zetas)
+        hr = h[r]
+        j: i64 @= 0
+
+        while j < 256
+            low = ring.use_hint(hint: hr[j], r: w[j])
+            high = ring.use_hint(hint: hr[j + 1], r: w[j + 1])
+            input @ input.push((low | high << 4).to_u8().must())
+            j @ j + 2
+
+    return hashes.shake256(input, n: C_BYTES) == c_tilde
+
+# The hint vector of the signature, one row of 256 zeros and ones a row of
+# A, or a failure where its encoding is not the one Algorithm 21 accepts: a
+# count past OMEGA or below the row before, positions not strictly rising
+# within a row, or a padding byte that is not zero.
+function hints_of(signature: [u8] lent) -> [[i64]]?
+    h: [[i64]] @= []
+    index: i64 @= 0
+
+    for i in range(from: 0, to: K)
+        row: [i64] @= ring.zero()
+        end = ring.byte(signature, at: HINTS_AT + OMEGA + i)
+
+        if end < index || end > OMEGA
+            return fail(code: "malformed", msg: "a hint count out of order")
+        first = index
+
+        while index < end
+            at = ring.byte(signature, at: HINTS_AT + index)
+
+            if index > first && ring.byte(signature, at: HINTS_AT + index - 1) >= at
+                return fail(code: "malformed", msg: "hint positions out of order")
+            row[at] @ 1
+            index @ index + 1
+
+        h @ h.push(row)
+
+    while index < OMEGA
+        if signature[HINTS_AT + index] != 0
+            return fail(code: "malformed", msg: "a hint's padding byte is not zero")
+        index @ index + 1
+
+    return ok(h)
+
+# The tests below run NIST's vectors (`verify/mldsa_cases.hero` reads them,
+# the fixture's header says where they came from), build-mldsa's mutants,
+# and the lengths no signature has. Here alone are the inner steps called
+# from outside this module's three functions, and the last test says so.
+
+test "NIST's 60 ML-DSA-87 cases are judged as NIST judges them (panel 274's R7)"
+    judged: [i64] @= [0, 0]
+    wrong: [str] @= []
+
+    for c in mldsa_cases.cases()
+        if c.kind != "reframed"
+            got = match c.kind
+                "pure" => verify(key: c.key, message: c.input, signature: c.signature, context: c.context)
+                "mu"   => verify_mu(key: c.key, mu: c.input, signature: c.signature)
+                _      => verify_internal(key: c.key, framed: c.input, signature: c.signature)
+
+            if got != c.passed
+                wrong @ wrong.push(c.id + " " + c.kind)
+
+            if got
+                judged[0] @ judged[0] + 1
+            else
+                judged[1] @ judged[1] + 1
+
+    assert wrong.join(", ") == ""
+    assert judged == [12, 48]
+
+test "every mutant build-mldsa ran is refused, but one through the step given mu (panel 274's R7)"
+    every = mldsa_cases.cases()
+    tried: i64 @= 0
+    taken: [str] @= []
+
+    for c in every
+        if c.passed
+            for m in mldsa_cases.mutants(c, every: every)
+                tried @ tried + 1
+
+                got = match m.kind
+                    "pure" => verify(key: m.key, message: m.input, signature: m.signature, context: m.context)
+                    "mu"   => verify_mu(key: m.key, mu: m.input, signature: m.signature)
+                    _      => verify_internal(key: m.key, framed: m.input, signature: m.signature)
+
+                if got
+                    taken @ taken.push(m.id + " " + m.kind + " " + m.label)
+
+    assert tried == 216
+    assert taken.join(", ") == "154 mu key-32"
+
+test "case 154's key with bit 0 of byte 32 flipped is refused where the key is hashed (panel 274's R7)"
+    every = mldsa_cases.cases()
+    found: i64 @= 0
+
+    for c in every
+        if c.id == "154"
+            found @ found + 1
+            key = vectors.flipped(c.key, at: 32)
+            assert c.passed && verify_mu(key: c.key, mu: c.input, signature: c.signature)
+            assert verify_mu(key: key, mu: c.input, signature: c.signature)
+            assert !verify(key: key, message: [], signature: c.signature, context: [])
+            assert !verify(key: key, message: c.input, signature: c.signature, context: [])
+            assert !verify_internal(key: key, framed: c.input, signature: c.signature)
+
+    assert found == 1
+    refused: i64 @= 0
+
+    for c in every
+        if c.passed && c.kind != "mu"
+            key = vectors.flipped(c.key, at: 32)
+
+            if c.kind == "pure"
+                assert verify(key: c.key, message: c.input, signature: c.signature, context: c.context)
+                assert !verify(key: key, message: c.input, signature: c.signature, context: c.context)
+            else
+                assert verify_internal(key: c.key, framed: c.input, signature: c.signature)
+                assert !verify_internal(key: key, framed: c.input, signature: c.signature)
+            refused @ refused + 1
+
+    assert refused == 9
+
+test "a key, a signature or a context of the wrong length is refused, never an abort (panel 274's R7)"
+    long: [u8] @= []
+
+    for _ in range(from: 0, to: 256)
+        long @ long.push(0)
+
+    for c in mldsa_cases.cases()
+        if c.passed && c.kind == "pure"
+            key = c.key
+            sig = c.signature
+            m = c.input
+            assert !verify(key: key.slice(from: 0, to: 2591), message: m, signature: sig, context: c.context)
+            assert !verify(key: key.push(0), message: m, signature: sig, context: c.context)
+            assert !verify(key: [], message: m, signature: sig, context: c.context)
+            assert !verify(key: key, message: m, signature: sig.slice(from: 0, to: 4626), context: c.context)
+            assert !verify(key: key, message: m, signature: sig.push(0), context: c.context)
+            assert !verify(key: key, message: m, signature: [], context: c.context)
+            assert !verify(key: key, message: m, signature: sig, context: long)
+            assert !verify(key: key, message: m, signature: sig, context: long.slice(from: 0, to: 255))
+            assert !verify_mu(key: key, mu: long.slice(from: 0, to: 63), signature: sig)
+
+test "a hint count past OMEGA or below the one before, or a padding byte set, is refused (panel 274's R7)"
+    for c in mldsa_cases.cases()
+        if c.passed && c.kind == "pure"
+            sig = c.signature
+            assert !hints_of(sig).is_err()
+            past: [u8] @= sig
+            past[HINTS_AT + OMEGA + K - 1] @ (OMEGA + 1).to_u8().must()
+            assert hints_of(past).is_err()
+            assert !verify(key: c.key, message: c.input, signature: past, context: c.context)
+            first = sig[HINTS_AT + OMEGA]
+
+            if first > 0
+                backwards: [u8] @= sig
+                backwards[HINTS_AT + OMEGA + 1] @ first - 1
+                assert hints_of(backwards).is_err()
+
+            if sig[HINTS_AT + OMEGA + K - 1].to_i64().must() < OMEGA
+                padded: [u8] @= sig
+                padded[HINTS_AT + OMEGA - 1] @ 1
+                assert hints_of(padded).is_err()
+                assert !verify(key: c.key, message: c.input, signature: padded, context: c.context)
+
+# The holding of the inner steps' callers (R7): every module of the
+# compiler but this one is read whole, tests included, and a line that is
+# not a comment and names either step is a caller, a qualified call, an
+# alias's or a function value alike; here, outside the tests, each is named
+# twice, by its definition and by its one call.
+test "nothing outside the verifier calls its two inner steps (panel 274's R7)"
+    inner = ["verify_mu", "verify_internal"]
+    named: [str] @= []
+
+    for path in sort(files.own_files_under("compiler"))
+        if path != "compiler/verify/mldsa.hero" && strings.ends_with(text: path, suffix: ".hero")
+            for line in vectors.split(reading.text_of(path).must(), at: '\n')
+                for word in inner
+                    if !vectors.comment(line) && strings.holds(text: line, needle: word)
+                        named @ named.push(path + ": " + word)
+
+    assert named.join(", ") == ""
+    counted: [i64] @= [0, 0]
+    in_test: bool @= false
+
+    for line in vectors.split(reading.text_of("compiler/verify/mldsa.hero").must(), at: '\n')
+        if line.len() > 0 && line[0] != ' ' && line[0] != '#'
+            in_test @ strings.starts_with(text: line, prefix: "test \"")
+
+        if !in_test && !vectors.comment(line)
+            for k in range(from: 0, to: 2)
+                if strings.holds(text: line, needle: inner[k] + "(")
+                    counted[k] @ counted[k] + 1
+
+    assert counted == [2, 2]

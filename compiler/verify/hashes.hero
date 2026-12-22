@@ -1,0 +1,92 @@
+# The hashes the index's verifiers draw on (panel 274's R7; design.md
+# §1.11, §4.20): SHAKE128 and SHAKE256 (FIPS 202 § 6.2), from the runtime's
+# one Keccak behind two doors (`runtime/parts/sha3.c` and `parts/digests.c`,
+# declared in `hero_compiler.h`). Bytes are `[u8]` here, as a buffer C
+# fills is, and the verifiers read them as numbers where they compute.
+#
+# **One Keccak, not two.** The prototype carried a Keccak in Heroes beside
+# the runtime's (`docs/panel/274-reports/build-mldsa.md`). Measured against
+# it on the landing, one ML-DSA-87 verification took 6.7 ms through the
+# runtime's C and 37.8 ms through the Heroes copy at `-O0`, 1.4 and 7.3 ms
+# at `-O2`, the results the same on every case; so the runtime's was taken
+# and the copy left out, and one permutation, the one SHA3-384 already used,
+# is held to the standard's vectors for every hash the compiler takes. The
+# commit that landed this module says how it was measured.
+
+use verify/vectors
+
+extern "hero_compiler.h"
+    function hero_bytes_shake128(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+    function hero_bytes_shake256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+
+# The first `n` bytes of SHAKE128 over `data`.
+#
+# - `data`: the bytes absorbed.
+# - `n`: how many bytes to squeeze, 0 or more.
+function shake128(data: [u8] lent, n: i64) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+    hero_bytes_shake128(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    return out
+
+# The first `n` bytes of SHAKE256 over `data`.
+#
+# - `data`: the bytes absorbed.
+# - `n`: how many bytes to squeeze, 0 or more.
+function shake256(data: [u8] lent, n: i64) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+    hero_bytes_shake256(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    return out
+
+# A count C reads. A negative one is a caller's mistake and aborts here,
+# before C is handed a size it would read as huge.
+function count(n: i64) -> u64
+    return n.to_u64().must()
+
+# The tests below hold the doors to FIPS 202: the empty message and the
+# 1600-bit message of 0xa3 are NIST's own examples (the SHA-3 examples page
+# of the CSRC, FIPS 202's companion), and the four lengths about the two
+# rates, 136 and 168 bytes, were computed by Python's `hashlib` on
+# 2026-12-22, each squeezed to 337 bytes so the output crosses a rate twice
+# and its last eight bytes are compared.
+
+test "SHAKE128 and SHAKE256 of nothing are the standard's (panel 274's R7)"
+    assert vectors.hex(shake128([], n: 32)) == "7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26"
+    assert vectors.hex(shake256([], n: 64)) == "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762fd75dc4ddd8c0f200cb05019d67b592f6fc821c49479ab48640292eacb3b7c4be"
+
+test "SHAKE128 and SHAKE256 of 200 bytes of 0xa3 are the standard's (panel 274's R7)"
+    a3: [u8] @= []
+
+    for _ in range(from: 0, to: 200)
+        a3 @ a3.push(163)
+
+    assert vectors.hex(shake128(a3, n: 32)) == "131ab8d2b594946b9c81333f9bb6e0ce75c3b93104fa3469d3917457385da037"
+    assert vectors.hex(shake256(a3, n: 32)) == "cd8a920ed141aa0407a22d59288652e9d9f1a7ee0c1e7c1ca699424da84a904d"
+
+test "a message about either rate squeezes past it as the standard does (panel 274's R7)"
+    wants = [
+        ["135", "fd3a3afd49553084", "ce4a56877b55c808"]
+        ["136", "f4af341b7370fa7c", "df9ea038f89a4e80"]
+        ["167", "860579c7ac814105", "7e98e7e0f32b4a61"]
+        ["168", "d358740b7886591f", "2ceb0b94feaad23f"]
+    ]
+
+    for want in wants
+        n = vectors.number(want[0])
+        data: [u8] @= []
+
+        for i in range(from: 0, to: n)
+            data @ data.push(((i * 7 + 3) % 256).to_u8().must())
+
+        long128 = shake128(data, n: 337)
+        long256 = shake256(data, n: 337)
+        assert vectors.hex(long128.slice(from: 329, to: 337)) == want[1]
+        assert vectors.hex(long256.slice(from: 329, to: 337)) == want[2]
+
+test "a shorter squeeze is the longer one's start, and none is none (panel 274's R7)"
+    data = vectors.bytes("00ff7a")
+    assert shake128(data, n: 10) == shake128(data, n: 400).slice(from: 0, to: 10)
+    assert shake256(data, n: 10) == shake256(data, n: 400).slice(from: 0, to: 10)
+    assert shake128(data, n: 0).len() == 0
+    assert shake256(data, n: 0).len() == 0
