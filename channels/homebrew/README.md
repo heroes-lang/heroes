@@ -13,7 +13,6 @@ machine is still missing, and
 [your first program](https://heroes-lang.org/docs/a-first-program/) is the next
 step.
 
-This repository is a copy: the formula is written in the
-[Heroes repository](https://github.com/heroes-lang/heroes), under
-`channels/homebrew/`, and copied here at a release. Questions, problems and
+Heroes itself lives in [its own repository](https://github.com/heroes-lang/heroes),
+which writes the formula each release puts here. Questions, problems and
 changes go [there](https://github.com/heroes-lang/heroes/issues).

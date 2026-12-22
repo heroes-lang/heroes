@@ -32,6 +32,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates clang git libc6-dev libssl3t64 \
  && rm -rf /var/lib/apt/lists/*
 
+# `-O2`, the level `heroes build` compiles at. clang held 3.2 GB for it over
+# the seed of 2026-12-22, on macOS, so a Docker given less memory may stop here.
 FROM toolchain AS build
 WORKDIR /src
 COPY seed/heroes.c seed/

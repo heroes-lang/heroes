@@ -1,6 +1,6 @@
-# Written in the Heroes repository, https://github.com/heroes-lang/heroes, as
-# `channels/homebrew/Formula/heroes.rb`, and copied into the tap at a release
-# with that release's version and sum: change it there, never in the tap.
+# Written in https://github.com/heroes-lang/heroes, as
+# `channels/homebrew/Formula/heroes.rb`, and put in the tap at a release with
+# that release's version and sum: change it there, never in the tap.
 #
 # It builds the archive's seed, the compiler as one C file, and lays the
 # runtime in `share/heroes/runtime`, where an installed compiler looks beside

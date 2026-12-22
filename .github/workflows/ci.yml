@@ -2493,7 +2493,9 @@ jobs:
     name: Windows x86-64, the binary
     if: github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'windows'
     runs-on: windows-latest
-    timeout-minutes: 60
+    # Two stages at most over the seed's; one took 14 min 5 s on the project's
+    # own Windows machine, two processors, on 2026-12-22.
+    timeout-minutes: 120
     outputs:
       key: ${{ steps.stage.outputs.key }}
       version: ${{ steps.pack.outputs.version }}
@@ -2592,7 +2594,9 @@ jobs:
       # reads its key on a tag. Between two refreshes the seed is an earlier
       # day's by design (`seed/README.md` § When this file must be
       # regenerated), so the channels are tried with the one a release of this
-      # tree would carry, what its own compiler emits.
+      # tree would carry, what its own compiler emits. And a tree whose emission
+      # the one line no longer builds is told here, at its own push, and not at
+      # the refresh.
       - name: The seed a release carries
         shell: bash
         run: |
