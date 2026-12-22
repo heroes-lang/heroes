@@ -87,3 +87,54 @@ sitting (`00-shared.md` § 5).
 The seats' and builders' copies, `.claude/worktrees/274-compiler-engineer/`, `274-ffi-pragmatist/`,
 `274-spec-warden/`, `274-build-log/`, `274-build-mldsa/`, `274-build-publish/`, `274-llm-ergonomist/`, with
 `274-critic-scratch/` and `274-historian/`, are the author's to remove once this sitting is committed.
+
+## Repacked 2026-12-22 without the blind seat's home and temporary folders (the author's answer *8a*)
+
+`evidence.tar.xz` was repacked on 2026-12-22 (`date` read 14:13:08 before the run) without the 306 files the
+`claude` CLI wrote into the blind seat's session folders `274-llm-ergonomist/homes/<label>/` (305) and
+`274-llm-ergonomist/tmps/<label>/` (1). **They are the CLI's account files, not evidence of the sitting**, and
+they should never have been packed: the walk above took them because it read `274-llm-ergonomist` by `git
+ls-files --others`, which lists a session's home as it lists its answer. **The earlier archive stays in the
+history at `a9d92bdd2`, public on GitHub, by the author's choice *8a*: the history is not rewritten.**
+
+**Removed, 306 files, 14,368,909 bytes**, from the 33 sessions' folders, `preflight` and `r01` to `r32`:
+
+- 33 `.claude.json` and 45 of their backups, `.claude/backups/.claude.json.backup.<n>`: all 78 hold the CLI's
+  `machineID`, and the 33 and 12 of the backups its `userID`;
+- 32 `.claude/policy-limits.json`, 32 `.claude/policy-limits.json.signature.json`, each a JWS whose claims
+  `sub`, `ws` and `plan` hold one subject, one workspace and one plan, the same in all 32, and 32
+  `.claude/policy-limits.json.stamp.json`, each naming one `identity`, the same in all 32 (every session but
+  the preflight);
+- 32 `.claude/remote-settings.json` and 32 `.claude/remote-settings.json.synced-at` (every session but the
+  preflight);
+- 33 `.claude/plugins/store/cc-plugin-agents-md_builtin-<id>.json` and 1 `.claude/telemetry/1p_failed_events.<id>.json`
+  (`r14`);
+- the 33 session transcripts, `.claude/projects/<folder>/<id>.jsonl`, whose scan's reading stands in
+  `llm-ergonomist.md` § What `run.log` says (line 467 there: 33 read, no leak);
+- 1 `tmps/r08/claude-501/cache-break-state-<id>.json`, the CLI's cache state.
+
+**The archive now**: 1,460,020 bytes, 1,035 files, 9,013,944 bytes unpacked, sha256 `1f0a7b68a95bdc80...`;
+`274-llm-ergonomist` keeps 270 of its 576 files, the sessions' folders `s/<label>/` (132), their outputs
+`out/<label>/` (135: `answer.md`, `run.json`, `run.err`, `run.pid`, and the preflight's three listings of the
+CLI's temporary folder), `inputs/` (2) and its `.gitignore`. Every kept member was copied as the earlier archive's own tar blocks, its header and its bytes, in
+its order, and compressed with `xz` at preset 6 with a CRC64 check, which this archive's earlier version named
+nowhere and which gives it back byte for byte from its own tar (measured: the same program, removing nothing,
+writes the earlier file byte for byte). **Read back** by extracting it into an empty folder and comparing every
+file with `cmp` against the earlier archive's extraction less the 306: 1,035 compared, 0 differing; and every
+kept member's header fields, pax records, bytes and blocks against the earlier archive's: 0 differing.
+
+**Scanned again**, before and after, with panel 253's pattern scan (`253-pack/scan.py` in
+`docs/panel/253-reports/evidence.tar.xz`, run unchanged), printing a path, the pattern and a length, never a
+value: one match over the 1,341 files and the same one over the 1,035, `p274-scratch/blind-section.md`'s
+placeholder named above, a reference or template of 7 bytes. A second pass, for shapes that scan does not name
+(a signed token, a token or key field, `oauthAccount`, any `-----BEGIN` block, an e-mail address, the
+variable's name), found before the 32 signatures' JWS and 76 matches of the variable's name
+`ANTHROPIC_API_KEY` in the transcripts, all removed, and after only the variable's name in `blind-section.md`
+and two e-mail addresses in each of the three copies of `zlib.h`, on the line under its authors' names. The subject, workspace, identity and
+user identifier the removed files carry stand in none of the 1,035 kept files.
+
+**What this falsifies above**: *1,341 files, 23,382,853 bytes unpacked*, the sha256 `d8d94a750c3ffe7d...`, *576
+files* for `274-llm-ergonomist` and *every session's home with its transcript* describe the archive at
+`a9d92bdd2`. Two reports cite a transcript the archive no longer holds and read it there:
+`briefs-repairs.md` (`homes/preflight/.claude/projects/.../ca2819c8-....jsonl`) and `critic-reports.md`'s
+R15 (`homes/<label>/.claude/projects/*/*.jsonl`).

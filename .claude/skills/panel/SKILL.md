@@ -366,7 +366,19 @@ is a full panel.
      was already gone, as the evidence of sittings 198 to 224 is (the
      author's instruction of 2026-10-12, meant as *put the evidence in the
      panel's result, then throw the folders away*; task 2135). The folders
-     are then the author's to remove.
+     are then the author's to remove. **A blind or paid seat's `home/` and
+     `tmp/` never enter it** (the author's answer *8a*, 2026-12-22), whatever
+     the runner named them (panel 274's `homes/<label>/` and `tmps/<label>/`,
+     panel 226's `.work/claude-home/`), because the `claude` CLI writes its
+     account files there: `.claude.json` and its backups, the policy limits
+     with their signature, a JWS naming a subject, a workspace and a plan,
+     and their stamp naming an identity, the remote settings, the plugin
+     store, its telemetry, its cache state and the session transcripts, whose
+     scan's reading the seat's report keeps; a walk that takes a seat's area
+     by `git ls-files --others` takes them all, as panel 274's did, and no
+     script in the tree packs the archive (`grep` for `evidence.tar.xz` under
+     `.claude/` and `docs/panel/`, 2026-12-22), so the walk at the synthesis
+     is what leaves them out.
 4. **Synthesize** into `docs/panel/NNN-<topic>.md`:
    - the proposal, verbatim
    - the verdict table (verdict · section · cost/delta · prediction ·
