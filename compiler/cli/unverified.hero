@@ -19,6 +19,7 @@ use module/catalogue
 use module/path_entries
 use module/reached
 use source
+use verify/lms
 use verify/mldsa
 
 # What each package read from a `path` entry is told, once a package, in the
@@ -96,4 +97,5 @@ test "a package read from a `path` entry is told, once, and one read from its pl
 # their own tests; `main.hero` stands at §11's 300 lines. The `use` and this
 # test leave once a verb reaches `verify/`.
 test "the index's verifiers are part of the compiler, and refuse what is no signature (panel 274's R7)"
+    assert !lms.verify(key: [], message: [], signature: [])
     assert !mldsa.verify(key: [], message: [], signature: [], context: [])
