@@ -1,0 +1,461 @@
+# The oldest macOS each file a link loaded says it runs on, read from the
+# file's own bytes (decision 3337, the author's (a) of 2026-12-22; panel
+# 270's R6; design.md §1.12, §4.19). `cli/link_floor.hero` asks it of every
+# file Apple's linker names in its map, and raises the link's floor to the
+# newest.
+#
+# **The load command, never what a package declares**: a Mach-O file, an
+# object or a shared library, says the oldest macOS it runs on in
+# `LC_BUILD_VERSION` (its `minos`, for platform 1, macOS), or in the older
+# `LC_VERSION_MIN_MACOSX`, and Apple's linker reads the same two: at 14.0 it
+# warned *building for macOS-14.0, but linking with dylib ... which was built
+# for newer version 27.0* of Homebrew's raylib, and *object file
+# (libnewer.a[2](n.o)) was built for newer 'macOS' version (26.0)* of an
+# archive's object (measured on this Mac on 2026-12-22, ld-27200).
+#
+# - **A fat file**, for several architectures, is read in the slice of the
+#   link's, which the linker reads: its subtype's first, arm64e apart from
+#   arm64, else its CPU's.
+# - **An object of a library file of objects**, `<file>(<member>)` in the
+#   map, is read in that member, the file walked once for every member the
+#   map names of it. Where the file holds two members of one name, both are
+#   read and the newer kept, since the map names each by its name alone
+#   (measured the same day: two members `x.o`, listed twice as
+#   `./libdup.a(x.o)`), so the floor is never below a file the binary may hold.
+# - **A text stub**, `.tbd`, is `cli/tbd_minos.hero`'s.
+#
+# A name that does not read gives no version, and the link's own words then
+# stand as the linker says them (`cli/link_floor.hero`).
+
+use cli/macho_bytes
+use cli/macos_floor
+use cli/stands
+use cli/strings
+use cli/tbd_minos
+use fetch/byte_stream
+
+# The load commands that say a macOS, and macOS's platform number
+# (`<mach-o/loader.h>`).
+constant LC_BUILD_VERSION: i64
+    0x32
+
+constant LC_VERSION_MIN_MACOSX: i64
+    0x24
+
+constant PLATFORM_MACOS: i64
+    1
+
+# The most bytes of load commands read of one file: past this a header's
+# count is no file's (the compiler's own objects and Homebrew's dylibs hold a
+# few kilobytes, 2026-12-22).
+constant MOST_COMMANDS: i64
+    16777216
+
+# The farthest offset a fat file's table may name, 256 TiB: past it no
+# file stands, and an offset added to stays inside an `i64`.
+constant FARTHEST: i64
+    0x1000000000000
+
+# What a library file of objects opens with (`ar(5)`), and the bytes of each
+# member's header.
+constant ARCHIVE: str
+    "!<arch>\n"
+
+constant MEMBER_HEADER: i64
+    60
+
+# The newest macOS each of `entries` says it needs, keyed by the entry, ""
+# where it says none or does not read: each a file of Apple's map, `<file>`
+# or `<file>(<member>)`, read in the slice `arch` names.
+function versions(entries: [str], arch: str) -> {str: str}
+    out: {str: str} @= {}
+    members: {str: [str]} @= {}
+    archives: [str] @= []
+
+    for entry in entries
+        if strings.ends_with(text: entry, suffix: ".tbd")
+            out[entry] @ tbd_minos.stated(path: entry, arch: arch)
+        else if stands.is_file(entry)
+            out[entry] @ of_file(path: entry, arch: arch)
+        else
+            cut = member_cut(entry)
+
+            if cut > 0
+                archive = entry.slice(from: 0, to: cut)
+
+                if members[archive].is_err()
+                    archives @ archives.push(archive)
+                    none: [str] = []
+                    members[archive] @ none
+                members[archive] @ members[archive].must().push(entry.slice(from: cut + 1, to: entry.len() - 1))
+
+    for archive in archives
+        found = of_members(path: archive, members: members[archive].must(), arch: arch)
+
+        for member in members[archive].must()
+            out[archive + "(" + member + ")"] @ found[member].default("")
+
+    return out
+
+# Where `entry`'s member opens: the first `(` before which a file stands,
+# `<member>)` ending it, so a `(` in a folder's name or a `/` in a member's
+# is read as the file and the member they belong to; -1 where it names none.
+function member_cut(entry: str) -> i64
+    if !strings.ends_with(text: entry, suffix: ")")
+        return -1
+
+    for at in range(from: 1, to: entry.len() - 1)
+        if entry[at] == '(' && stands.is_file(entry.slice(from: 0, to: at))
+            return at
+
+    return -1
+
+# The newest macOS the file at `path` says, in `arch`'s slice where it is fat.
+function of_file(path: str, arch: str) -> str
+    opened = macho_bytes.reader(path)
+
+    if opened.is_err()
+        return ""
+    r @= opened.must()
+    at = slice_at(r, arch: arch)
+    version: str @= ""
+
+    if at >= 0
+        version @ of_macho(r, at: at)
+    macho_bytes.done(@r)
+    return version
+
+# The newest macOS each of `members` of the library file of objects at
+# `path` says, by its name, the file walked once.
+function of_members(path: str, members: [str], arch: str) -> {str: str}
+    out: {str: str} @= {}
+    wanted: {str: bool} @= {}
+
+    for member in members
+        wanted[member] @ true
+
+    opened = macho_bytes.reader(path)
+
+    if opened.is_err()
+        return out
+    r @= opened.must()
+    start = slice_at(r, arch: arch)
+    next: i64 @= start + 8
+
+    if start < 0 || macho_bytes.bytes_at(r, at: start, count: 8) != macho_bytes.bytes_of(ARCHIVE)
+        next @ -1
+
+    # Each header moves `next` on by 60 bytes at least, so the walk ends at
+    # the file's end whatever its sizes say.
+    while next >= 0
+        header = macho_bytes.bytes_at(r, at: next, count: MEMBER_HEADER)
+
+        # The file's end, or a header cut short: no member stands there.
+        if header.len() < MEMBER_HEADER
+            break
+        size = macho_bytes.decimal(header.slice(from: 48, to: 58))
+
+        if size < 0
+            break
+        data = next + MEMBER_HEADER
+        name: str @= macho_bytes.text_of(header.slice(from: 0, to: 16))
+        skip: i64 @= 0
+
+        # A long name, BSD's `#1/<n>`, stands in the member's first `n` bytes.
+        if strings.starts_with(text: name, prefix: "#1/")
+            skip @ macho_bytes.decimal(macho_bytes.bytes_of(name.slice(from: 3, to: name.len())))
+
+            if skip < 0 || skip > size
+                break
+            name @ macho_bytes.text_of(macho_bytes.bytes_at(r, at: data, count: skip))
+        else if strings.ends_with(text: name, suffix: "/")
+            name @ name.slice(from: 0, to: name.len() - 1)
+
+        if !wanted[name].is_err()
+            out[name] @ newer_of(kept: out[name].default(""), read: of_macho(r, at: data + skip))
+        next @ data + size + size % 2
+
+    macho_bytes.done(@r)
+    return out
+
+# Where the slice of `arch` opens in the file `r` reads: 0 where it is no
+# fat file, the slice's offset where it is one, -1 where it holds none.
+function slice_at(r: macho_bytes.Reader, arch: str) -> i64
+    head = macho_bytes.bytes_at(r, at: 0, count: 8)
+    magic = macho_bytes.be32(head, at: 0)
+
+    if magic != 0xcafebabe && magic != 0xcafebabf
+        return 0
+    wide = magic == 0xcafebabf
+    count = macho_bytes.be32(head, at: 4)
+
+    # `<mach-o/fat.h>`: 20 bytes an architecture, 32 in the 64-bit form; 64
+    # architectures are past any file's.
+    if count < 1 || count > 64
+        return -1
+    each: i64 @= 20
+
+    if wide
+        each @ 32
+    table = macho_bytes.bytes_at(r, at: 8, count: count * each)
+    return chosen(table: table, count: count, each: each, wide: wide, arch: arch)
+
+# The offset of the slice of `arch` among `count` entries of `table`: one of
+# its subtype first, arm64e apart from arm64, else one of its CPU; -1 none.
+function chosen(table: [u8], count: i64, each: i64, wide: bool, arch: str) -> i64
+    cpu = cpu_of(arch)
+    fallback: i64 @= -1
+
+    for index in range(from: 0, to: count)
+        base = index * each
+        offset: i64 @= macho_bytes.be32(table, at: base + 8)
+
+        if wide
+            offset @ macho_bytes.be64(table, at: base + 8)
+
+        if cpu < 0 || macho_bytes.be32(table, at: base) != cpu || offset < 0 || offset > FARTHEST
+            continue
+
+        arm64e = macho_bytes.be32(table, at: base + 4) & 0xffffff == 2
+
+        if arm64e == (arch == "arm64e")
+            return offset
+
+        if fallback < 0
+            fallback @ offset
+
+    return fallback
+
+# The CPU type a link's architecture names in a fat file's table
+# (`<mach/machine.h>`: `CPU_TYPE_ARM64`, `CPU_TYPE_X86_64`); -1 for one no
+# slice is read of.
+function cpu_of(arch: str) -> i64
+    if arch == "arm64" || arch == "arm64e" || arch == "aarch64"
+        return 0x0100000c
+
+    if arch == "x86_64" || arch == "x86_64h"
+        return 0x01000007
+    return -1
+
+# The newest macOS the Mach-O header at `at` says in its load commands, ""
+# where none does or the bytes are no Mach-O of this byte order.
+function of_macho(r: macho_bytes.Reader, at: i64) -> str
+    head = macho_bytes.bytes_at(r, at: at, count: 32)
+    magic = macho_bytes.le32(head, at: 0)
+    size: i64 @= 0
+
+    if magic == 0xfeedfacf
+        size @ 32
+    else if magic == 0xfeedface
+        size @ 28
+    else
+        return ""
+    count = macho_bytes.le32(head, at: 16)
+    room = macho_bytes.le32(head, at: 20)
+
+    if count < 0 || room < 0 || room > MOST_COMMANDS
+        return ""
+    return commanded(macho_bytes.bytes_at(r, at: at + size, count: room), count: count)
+
+# The newest macOS the first `count` load commands of `commands` say.
+function commanded(commands: [u8], count: i64) -> str
+    newest: str @= ""
+    at: i64 @= 0
+    seen: i64 @= 0
+
+    while seen < count && at + 8 <= commands.len()
+        command = macho_bytes.le32(commands, at: at)
+        size = macho_bytes.le32(commands, at: at + 4)
+
+        if size < 8
+            break
+        packed: i64 @= -1
+
+        if command == LC_BUILD_VERSION && macho_bytes.le32(commands, at: at + 8) == PLATFORM_MACOS
+            packed @ macho_bytes.le32(commands, at: at + 12)
+        else if command == LC_VERSION_MIN_MACOSX
+            packed @ macho_bytes.le32(commands, at: at + 8)
+
+        if packed >= 0
+            newest @ newer_of(kept: newest, read: unpacked(packed))
+        at @ at + size
+        seen @ seen + 1
+
+    return newest
+
+# A version as a load command packs it, `xxxx.yy.zz` in 32 bits, written
+# `27.0` or `27.0.1`.
+function unpacked(packed: i64) -> str
+    text = (packed >> 16 & 0xffff).to_str() + "." + (packed >> 8 & 0xff).to_str()
+
+    if packed & 0xff == 0
+        return text
+    return text + "." + (packed & 0xff).to_str()
+
+# The newer of two versions, "" being none.
+function newer_of(kept: str, read: str) -> str
+    if kept == "" || macos_floor.older(version: kept, than: read)
+        return read
+    return kept
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-macho-minos"
+
+function le(value: i64) -> [u8]
+    return [
+        to_u8(value & 0xff).must()
+        to_u8(value >> 8 & 0xff).must()
+        to_u8(value >> 16 & 0xff).must()
+        to_u8(value >> 24 & 0xff).must()
+    ]
+
+function be(value: i64) -> [u8]
+    return [
+        to_u8(value >> 24 & 0xff).must()
+        to_u8(value >> 16 & 0xff).must()
+        to_u8(value >> 8 & 0xff).must()
+        to_u8(value & 0xff).must()
+    ]
+
+function joined(parts: [[u8]]) -> [u8]
+    out: [u8] @= []
+
+    for part in parts
+        for b in part
+            out @ out.push(b)
+
+    return out
+
+# `LC_BUILD_VERSION` for `platform` at `packed`, no tools; and a thin 64-bit
+# Mach-O of this byte order holding `commands`, `count` of them.
+function build_version(platform: i64, packed: i64) -> [u8]
+    return joined([le(LC_BUILD_VERSION), le(24), le(platform), le(packed), le(0), le(0)])
+
+function thin(commands: [u8], count: i64) -> [u8]
+    return joined(
+        [
+            [0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0, 0, 0x01, 0, 0, 0, 0, 0x01, 0, 0, 0]
+            le(count)
+            le(commands.len())
+            le(0)
+            le(0)
+            commands
+        ]
+    )
+
+# An archive member's header, its name and size as `ar` writes them.
+function member_header(name: str, size: i64) -> [u8]
+    out: [u8] @= macho_bytes.bytes_of(name)
+
+    while out.len() < 48
+        out @ out.push(' ')
+
+    out @ joined([out, macho_bytes.bytes_of(size.to_str())])
+
+    while out.len() < 58
+        out @ out.push(' ')
+
+    return joined([out, ['`', '\n']])
+
+function placed(path: str, data: [u8]) -> str
+    made = byte_stream.opened(path)
+    assert !made.is_err()
+    k @= made.must()
+    assert !byte_stream.wrote(@k, data: data, from: 0, to: data.len()).is_err()
+    assert !byte_stream.shut(@k).is_err()
+    return path
+
+test "a version is unpacked from its 32 bits and the newer of two kept (decision 3337)"
+    assert unpacked(0x001b0000) == "27.0"
+    assert unpacked(0x000e0500) == "14.5"
+    assert unpacked(0x000a0f07) == "10.15.7"
+    assert newer_of(kept: "", read: "26.0") == "26.0"
+    assert newer_of(kept: "27.0", read: "26.0") == "27.0"
+    assert newer_of(kept: "26.0", read: "27.2") == "27.2"
+    assert cpu_of("arm64") == 0x0100000c && cpu_of("x86_64") == 0x01000007 && cpu_of("riscv64") == -1
+
+    # A 64-bit fat table's offset is read whole, and one past `FARTHEST` names
+    # no slice, so no offset added to leaves an `i64`.
+    near = joined([be(0x0100000c), be(0), be(0), be(4096), be(0), be(0), be(0), be(0)])
+    far = joined([be(0x0100000c), be(0), be(0x40000000), be(0), be(0), be(0), be(0), be(0)])
+    assert chosen(table: near, count: 1, each: 32, wide: true, arch: "arm64") == 4096
+    assert chosen(table: far, count: 1, each: 32, wide: true, arch: "arm64") == -1
+    assert chosen(table: near, count: 2, each: 32, wide: true, arch: "arm64") == 4096
+
+# The shapes a load command takes: `LC_BUILD_VERSION` for macOS, one for
+# another platform (Mac Catalyst's, a zippered library's second) passed over,
+# the older `LC_VERSION_MIN_MACOSX`, the newest of several, and a count or a
+# size that runs past the bytes.
+test "a Mach-O file's macOS is its LC_BUILD_VERSION or LC_VERSION_MIN_MACOSX, another platform's passed over (decision 3337)"
+    assert commanded(build_version(platform: 1, packed: 0x001b0000), count: 1) == "27.0"
+    assert commanded(build_version(platform: 6, packed: 0x001b0000), count: 1) == ""
+    assert commanded(joined([le(LC_VERSION_MIN_MACOSX), le(16), le(0x000a0d00), le(0)]), count: 1) == "10.13"
+    both = joined([build_version(platform: 6, packed: 0x001c0000), build_version(platform: 1, packed: 0x001a0000)])
+    assert commanded(both, count: 2) == "26.0"
+    assert commanded(both, count: 1) == ""
+    assert commanded(build_version(platform: 1, packed: 0x001b0000), count: 9) == "27.0"
+    assert commanded(build_version(platform: 1, packed: 0x001b0000).slice(from: 0, to: 14), count: 1) == ""
+    assert commanded(joined([le(LC_BUILD_VERSION), le(4)]), count: 1) == ""
+
+# The file shapes, written in `build/`: a thin file, a fat one of two slices
+# read in the link's own, a library file of objects with a short name, a
+# long one and two members of one name, a file that is no Mach-O, a member
+# of a file that is not there, and the map's first entry, which names none.
+test "a thin file, a fat one's slice and an archive's members are each read in their own bytes (decision 3337)"
+    at27 = thin(build_version(platform: 1, packed: 0x001b0000), count: 1)
+    at26 = thin(build_version(platform: 1, packed: 0x001a0000), count: 1)
+    one = placed(path: SCRATCH + "-thin.dylib", data: at27)
+    fat: [u8] @= joined([[0xca, 0xfe, 0xba, 0xbe], be(2), be(0x01000007), be(3), be(64), be(at26.len()), be(0)])
+    fat @ joined([fat, be(0x0100000c), be(0), be(256), be(at27.len()), be(0)])
+
+    while fat.len() < 64
+        fat @ fat.push(0)
+
+    fat @ joined([fat, at26])
+
+    while fat.len() < 256
+        fat @ fat.push(0)
+
+    two = placed(path: SCRATCH + "-fat.dylib", data: joined([fat, at27]))
+    long = joined([macho_bytes.bytes_of("long_member_name.o"), [0, 0]])
+    archive = joined(
+        [
+            macho_bytes.bytes_of(ARCHIVE)
+            member_header(name: "n.o/", size: at26.len())
+            at26
+            member_header(name: "#1/" + long.len().to_str(), size: long.len() + at27.len())
+            long
+            at27
+            member_header(name: "d.o", size: at26.len())
+            at26
+            member_header(name: "d.o", size: at27.len())
+            at27
+        ]
+    )
+    three = placed(path: SCRATCH + "-libm.a", data: archive)
+    none = placed(path: SCRATCH + "-none.dylib", data: macho_bytes.bytes_of("not a Mach-O file, only text"))
+    gone = SCRATCH + "-gone.a(x.o)"
+    read = versions(
+        entries: [
+            one
+            two
+            three + "(n.o)"
+            three + "(long_member_name.o)"
+            three + "(d.o)"
+            none
+            gone
+            "linker synthesized"
+        ],
+        arch: "arm64"
+    )
+    assert read[one].default("?") == "27.0"
+    assert read[two].default("?") == "27.0"
+    assert read[three + "(n.o)"].default("?") == "26.0"
+    assert read[three + "(long_member_name.o)"].default("?") == "27.0"
+    assert read[three + "(d.o)"].default("?") == "27.0"
+    assert read[none].default("?") == ""
+    assert read[gone].is_err() && read["linker synthesized"].is_err()
+    assert versions(entries: [two], arch: "x86_64")[two].default("?") == "26.0"
+    assert versions(entries: [two], arch: "riscv64")[two].default("?") == ""

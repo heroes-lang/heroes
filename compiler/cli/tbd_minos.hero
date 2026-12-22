@@ -1,0 +1,232 @@
+# The oldest macOS a text stub of a library says it runs on, for the link's
+# architecture (decision 3337, the author's (a) of 2026-12-22; design.md
+# §1.12, §4.19): `cli/macho_minos.hero` asks it of every `.tbd` file
+# Apple's linker names in its map.
+#
+# **Only a stub of the fifth version says one.** A `.tbd` stands in for a
+# shared library at link time, and its fifth version, JSON, writes a
+# `min_deployment` beside each `target` of its `target_info` lists; the
+# first four, YAML, write the targets alone. Measured on this Mac on
+# 2026-12-22 (ld-27200, SDK 27.3): a stub of the fifth version stating
+# `"min_deployment": "26"` for `arm64-macos`, linked at 14.0, drew the
+# linker's *building for macOS-14.0, but linking with dylib ... which was
+# built for newer version 26.0*; the same stub written in versions 4 and 3
+# drew nothing, and every stub of the SDK is a fourth version. So a stub of
+# versions 1 to 4 says no version here, as it says none to the linker.
+#
+# **Every `target_info` list of the stub is read**, the library's own and
+# those of the libraries it re-exports under `libraries`, which load with
+# it; the newest for the link's architecture is the answer, `arm64e-macos`
+# standing for `arm64` where the stub names no `arm64-macos`, as a fat
+# file's arm64e slice does (`cli/macho_minos.hero`). A stub that does not
+# read as JSON says no version.
+
+use bytes
+use cli/macho_bytes
+use cli/macos_floor
+use fetch/byte_stream
+use module/reading as file_reading
+
+# The newest macOS the stub at `path` says it needs for `arch`, written as
+# a version (`26` as `26.0`); "" where it says none.
+function stated(path: str, arch: str) -> str
+    text = file_reading.text_of(path).default("")
+    first = blank_at(text, at: 0)
+
+    if first >= text.len() || text[first] != '{'
+        return ""
+    found: {str: str} @= {}
+
+    if walked(text: text, at: first, found: @found) < 0
+        return ""
+    own = found[arch + "-macos"].default("")
+
+    if own == "" && macos_floor.arm64(arch + "-")
+        return found["arm64e-macos"].default("")
+    return own
+
+# Where the JSON value at `at` ends, every `target_info` list inside it
+# adding its targets to `found`; -1 where it does not read as JSON.
+function walked(text: str, at: i64, @found: {str: str}) -> i64
+    start = blank_at(text, at: at)
+
+    if start >= text.len()
+        return -1
+    opening = text[start]
+
+    if opening == '"'
+        return string_end(text, at: start)
+
+    if opening != '{' && opening != '['
+        return scalar_end(text, at: start)
+    closing: u8 @= ']'
+
+    if opening == '{'
+        closing @ '}'
+    next: i64 @= blank_at(text, at: start + 1)
+
+    if next < text.len() && text[next] == closing
+        return next + 1
+
+    while next < text.len()
+        if opening == '{'
+            key_end = string_end(text, at: next)
+            colon = blank_at(text, at: key_end)
+
+            if key_end < 0 || colon >= text.len() || text[colon] != ':'
+                return -1
+            value = blank_at(text, at: colon + 1)
+
+            if text.slice(from: next, to: key_end) == "\"target_info\""
+                targets(text: text, at: value, found: @found)
+            next @ value
+        next @ blank_at(text, at: walked(text: text, at: next, found: @found))
+
+        if next < 0 || next >= text.len()
+            return -1
+
+        if text[next] == closing
+            return next + 1
+
+        if text[next] != ','
+            return -1
+        next @ blank_at(text, at: next + 1)
+
+    return -1
+
+# The targets of the `target_info` list at `at`, each object's `target` and
+# `min_deployment` strings, the newest kept for each target.
+function targets(text: str, at: i64, @found: {str: str})
+    if at >= text.len() || text[at] != '['
+        return
+    next: i64 @= blank_at(text, at: at + 1)
+
+    while next < text.len() && text[next] == '{'
+        target: str @= ""
+        least: str @= ""
+        next @ blank_at(text, at: next + 1)
+
+        while next < text.len() && text[next] == '"'
+            key_end = string_end(text, at: next)
+            colon = blank_at(text, at: key_end)
+
+            if key_end < 0 || colon >= text.len() || text[colon] != ':'
+                return
+            key = text.slice(from: next, to: key_end)
+            value = blank_at(text, at: colon + 1)
+            ends = walked(text: text, at: value, found: @found)
+
+            if ends < 0
+                return
+
+            if text[value] == '"' && key == "\"target\""
+                target @ text.slice(from: value + 1, to: ends - 1)
+            else if text[value] == '"' && key == "\"min_deployment\""
+                least @ written(text.slice(from: value + 1, to: ends - 1))
+            next @ blank_at(text, at: ends)
+
+            if next < text.len() && text[next] == ','
+                next @ blank_at(text, at: next + 1)
+
+        if target != "" && least != "" && macos_floor.older(version: found[target].default("0"), than: least)
+            found[target] @ least
+
+        if next >= text.len() || text[next] != '}'
+            return
+        next @ blank_at(text, at: next + 1)
+
+        if next < text.len() && text[next] == ','
+            next @ blank_at(text, at: next + 1)
+
+# A stub's version as a load command writes one: `26` as `26.0`, "" where
+# it is no version.
+function written(version: str) -> str
+    if !macos_floor.is_version(version)
+        return ""
+
+    if macos_floor.numbers(version).len() == 1
+        return version + ".0"
+    return version
+
+# The first index from `at` that is not JSON's white space; -1 stays -1.
+function blank_at(text: str, at: i64) -> i64
+    if at < 0
+        return -1
+    next: i64 @= at
+
+    while next < text.len() && (text[next] == ' ' || text[next] == '\t' || text[next] == '\n' || text[next] == '\r')
+        next @ next + 1
+
+    return next
+
+# Where the string opening at `at` ends, past its closing quote, an escaped
+# character passed over; -1 where it does not end.
+function string_end(text: str, at: i64) -> i64
+    if at < 0 || at >= text.len() || text[at] != '"'
+        return -1
+    next: i64 @= at + 1
+
+    while next < text.len()
+        if text[next] == '\\'
+            next @ next + 2
+        else if text[next] == '"'
+            return next + 1
+        else
+            next @ next + 1
+
+    return -1
+
+# Where a number, `true`, `false` or `null` opening at `at` ends; -1 where
+# none opens there.
+function scalar_end(text: str, at: i64) -> i64
+    next: i64 @= at
+
+    while next < text.len() && (bytes.is_alnum(text[next]) || text[next] == '-' || text[next] == '+' || text[next] == '.')
+        next @ next + 1
+
+    if next == at
+        return -1
+    return next
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-tbd-minos"
+
+function placed(path: str, text: str) -> str
+    made = byte_stream.opened(path)
+    assert !made.is_err()
+    k @= made.must()
+    data = macho_bytes.bytes_of(text)
+    assert !byte_stream.wrote(@k, data: data, from: 0, to: data.len()).is_err()
+    assert !byte_stream.shut(@k).is_err()
+    return path
+
+# The shapes a stub takes: the fifth version's library and a library it
+# re-exports, a target with no `min_deployment`, an escaped string and a
+# nested value passed over, arm64e standing for arm64, and a fourth version,
+# a file that is no JSON and one cut short, which say none.
+test "a text stub of the fifth version says its targets' macOS and an older one says none (decision 3337)"
+    five = "{ \"tapi_tbd_version\": 5, \"main_library\": { \"target_info\": [ { \"target\": \"x86_64-macos\", \"min_deployment\": \"13\" }, { \"target\": \"arm64-macos\", \"min_deployment\": \"26\" } ], \"install_names\": [ { \"name\": \"/usr/lib/libx.dylib\" } ], \"flags\": [ { \"attributes\": [\"not_app_extension_safe\"] } ] }, \"libraries\": [ { \"target_info\": [ { \"min_deployment\": \"27.1\", \"target\": \"arm64-macos\" } ], \"note\": \"a \\\"quoted\\\" word, {not} [a] list\" } ] }\n"
+    one = placed(path: SCRATCH + "-five.tbd", text: five)
+    assert stated(path: one, arch: "arm64") == "27.1"
+    assert stated(path: one, arch: "x86_64") == "13.0"
+    assert stated(path: one, arch: "riscv64") == ""
+    e = placed(
+        path: SCRATCH + "-e.tbd",
+        text: "{\"main_library\":{\"target_info\":[{\"target\":\"arm64e-macos\",\"min_deployment\":\"26.2\"},{\"target\":\"arm64-macos\"}]}}"
+    )
+    assert stated(path: e, arch: "arm64") == "26.2"
+    assert stated(path: e, arch: "arm64e") == "26.2"
+    four = placed(
+        path: SCRATCH + "-four.tbd",
+        text: "--- !tapi-tbd\ntbd-version: 4\ntargets: [ arm64-macos ]\ninstall-name: '/usr/lib/libx.dylib'\n...\n"
+    )
+    assert stated(path: four, arch: "arm64") == ""
+    cut = placed(
+        path: SCRATCH + "-cut.tbd",
+        text: "{\"main_library\":{\"target_info\":[{\"target\":\"arm64-macos\",\"min_deployment\":\"26\"}"
+    )
+    assert stated(path: cut, arch: "arm64") == ""
+    assert stated(path: SCRATCH + "-gone.tbd", arch: "arm64") == ""
+    assert written("26") == "26.0" && written("10.15.7") == "10.15.7" && written("x") == ""

@@ -3021,3 +3021,208 @@ test "a library calling the platform layer says layer on its group, told at the 
     assert both.code == 0
     assert ran_out(scratch: scratch, binary: dir + "/both.out") == "true\ntrue\n"
     assert !shell.remove_tree(scratch).is_err()
+
+# **A link's macOS floor is the newest a file it links says** (decision 3337,
+# the author's (a) of 2026-12-22; `compiler/cli/link_floor.hero`): built for
+# macOS 14.0, a program linking a library built for a newer macOS is linked
+# for that macOS, says so in one line naming the library and its macOS, and
+# Apple's linker never warns; a library built for an older one leaves the
+# floor and says nothing. The shapes beside it: two libraries at two macOS,
+# a framework found through `pkg-config`, a text stub of the fifth version, a
+# library file of objects whose used member is newer and whose unused member
+# newer still, each read by the map of what the link loaded. No program is
+# run: a binary whose libraries say an rpath it does not hold would be
+# stopped by the loader, and what is judged is what the link wrote.
+
+# The floor every case builds for, older than every macOS a case's library
+# says but one. The versions above it are macOS 15's: clang reads
+# `-mmacosx-version-min=16.0` as 26.0, macOS 16 never having shipped
+# (*overriding deployment version from '16.0' to '26.0'*, Apple clang 21.0.0,
+# 2026-12-22).
+constant FLOOR_STATED: str
+    "14.0"
+
+# `<dir>/<name>.o` of one C function `<name>_value` answering `value`, built
+# for macOS `version`.
+function floor_object(scratch: str, dir: str, name: str, version: str, value: i64) -> ()?
+    wrote(dir: dir, files: [Written(name: name + ".c", text: "int " + name + "_value(void) { return " + value.to_str() + "; }\n"), Written(name: name + ".h", text: "int " + name + "_value(void);\n")])?
+    made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-c", "-fPIC", "-mmacosx-version-min=" + version, dir + "/" + name + ".c", "-o", dir + "/" + name + ".o"])?
+
+    if made.code != 0
+        return fail(code: "not_built", msg: name + ".c: " + made.err)
+    return ok()
+
+# `<path>`, a shared library of `<dir>/<name>.o` built for macOS `version`,
+# its install name `install`.
+function floor_dylib(scratch: str, dir: str, name: str, version: str, path: str, install: str) -> ()?
+    floor_object(scratch: scratch, dir: dir, name: name, version: version, value: 7)?
+    made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-dynamiclib", "-mmacosx-version-min=" + version, "-install_name", install, "-o", path, dir + "/" + name + ".o"])?
+
+    if made.code != 0
+        return fail(code: "not_built", msg: path + ": " + made.err)
+    return ok()
+
+# A program printing `<name>_value()` of each of `names`, each bound in a
+# group of its own linking `lib<name>`.
+function floor_program(names: [str]) -> str
+    groups: [str] @= []
+    calls: [str] @= []
+
+    for name in names
+        groups @ groups.push(
+            "extern \"" + name + ".h\" link \"" + name + "\"\n    function " + name + "_value() -> i32\n"
+        )
+        calls @ calls.push("    print(" + name + "_value())\n")
+
+    return groups.join("\n") + "\nfunction main()\n" + calls.join("")
+
+# What the compiler says building `<dir>/<program>.hero` for macOS 14.0
+# against the libraries in `dir`, `more` given beside the floor.
+function built_for_floor(scratch: str, compiler: str, dir: str, program: str, more: [shell.Variable]) -> shell.Run
+    given: [shell.Variable] @= [shell.Variable(name: "MACOSX_DEPLOYMENT_TARGET", value: FLOOR_STATED)]
+
+    for one in more
+        given @ given.push(one)
+
+    return shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", dir + "/" + program + ".hero", "--library", dir, "-o", dir + "/" + program + ".out"],
+        given: given
+    ).must()
+
+# The oldest macOS `binary` says it runs on, as `otool -l` reads its load
+# commands; "" where it says none.
+function minos_of(scratch: str, binary: str) -> str
+    said = shell.run(scratch: scratch, program: "otool", words: ["otool", "-l", binary])
+
+    if said.is_err()
+        return ""
+
+    for row in strings.lines(said.must().out)
+        words = strings.words(row)
+
+        if words.len() == 2 && words[0] == "minos"
+            return words[1]
+
+    return ""
+
+# Whether `got` built and said two lines, the floor raised to `version`
+# with `file_said` in it and then the binary written, and wrote a binary
+# saying `version`; nothing Apple's linker warns of.
+function raised(scratch: str, got: shell.Run, binary: str, file_said: str, version: str) -> bool
+    head = "note: the program is linked for macOS " + version + ", not " + FLOOR_STATED + ", the macOS this build compiles for: "
+    said = strings.split_text(text: got.err, separator: "\n")
+
+    if got.code != 0 || said.len() != 3 || said[2] != "" || strings.contains(s: got.err, substr: "warning")
+        return false
+    return strings.has_prefix(s: said[0], prefix: head) && strings.contains(s: said[0], substr: file_said) && said[1] == "wrote " + binary && minos_of(scratch: scratch, binary: binary) == version
+
+test "a link is raised to the newest macOS a library it links says, said in one line, and the linker never warns (decision 3337)"
+    if !shell.can_run_scripts() || !darwin(shell.own_scratch())
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.some_compiler().must()
+    dir = scratch + "/floor3337"
+    assert !shell.mkdir_all(dir).is_err()
+    assert !floor_dylib(scratch: scratch, dir: dir, name: "newer", version: "15.0", path: dir + "/libnewer.dylib", install: "@rpath/libnewer.dylib").is_err()
+    assert !floor_dylib(scratch: scratch, dir: dir, name: "newest", version: "15.4", path: dir + "/libnewest.dylib", install: "@rpath/libnewest.dylib").is_err()
+    assert !floor_dylib(scratch: scratch, dir: dir, name: "older", version: "13.0", path: dir + "/libolder.dylib", install: "@rpath/libolder.dylib").is_err()
+    assert !wrote(dir: dir, files: [Written(name: "one.hero", text: floor_program(["newer"])), Written(name: "two.hero", text: floor_program(["newer", "newest", "older"])), Written(name: "old.hero", text: floor_program(["older"]))]).is_err()
+    none: [shell.Variable] = []
+
+    # One library newer than the floor: the binary says its macOS, and the
+    # line names it with its macOS.
+    one = built_for_floor(scratch: scratch, compiler: compiler, dir: dir, program: "one", more: none)
+    assert raised(
+        scratch: scratch,
+        got: one,
+        binary: dir + "/one.out",
+        file_said: "/libnewer.dylib` is built for macOS 15.0, so no older macOS loads it; a build of it for macOS 14.0 or older keeps 14.0",
+        version: "15.0"
+    )
+
+    # Two newer and one older: the newest wins, both newer named, the older
+    # not.
+    two = built_for_floor(scratch: scratch, compiler: compiler, dir: dir, program: "two", more: none)
+    assert raised(
+        scratch: scratch,
+        got: two,
+        binary: dir + "/two.out",
+        file_said: "2 files it links are built for newer macOS, `",
+        version: "15.4"
+    )
+    assert strings.contains(s: two.err, substr: "/libnewer.dylib` for 15.0") && strings.contains(s: two.err, substr: "/libnewest.dylib` for 15.4") && !strings.contains(s: two.err, substr: "libolder")
+
+    # Only older: the stated floor stands and nothing is said but the
+    # binary written.
+    old = built_for_floor(scratch: scratch, compiler: compiler, dir: dir, program: "old", more: none)
+    assert old.code == 0 && old.err == "wrote " + dir + "/old.out\n" && minos_of(scratch: scratch, binary: dir + "/old.out") == FLOOR_STATED
+    assert !shell.remove_tree(scratch).is_err()
+
+test "a framework, a text stub of the fifth version and an archive's used member raise a link's floor, an unused member does not (decision 3337)"
+    if !shell.can_run_scripts() || !darwin(shell.own_scratch())
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.some_compiler().must()
+    dir = scratch + "/shapes3337"
+    assert !shell.mkdir_all(dir + "/Fw.framework").is_err()
+    none: [shell.Variable] = []
+
+    # A library file of objects: the member the program calls built for
+    # 15.0, the one it does not for 15.4, which the link never loads.
+    assert !floor_object(scratch: scratch, dir: dir, name: "mix", version: "15.0", value: 1).is_err()
+    assert !floor_object(scratch: scratch, dir: dir, name: "unused", version: "15.4", value: 2).is_err()
+    archived = shell.run(
+        scratch: scratch,
+        program: "ar",
+        words: ["ar", "rcs", dir + "/libmix.a", dir + "/mix.o", dir + "/unused.o"]
+    ).must()
+    assert archived.code == 0
+
+    # A text stub of the fifth version, as `tapi stubify` writes one, saying
+    # 15.0 for both of Apple's architectures.
+    stub = "{\"main_library\":{\"compatibility_versions\":[{\"version\":\"0\"}],\"current_versions\":[{\"version\":\"0\"}],\"exported_symbols\":[{\"text\":{\"global\":[\"_stub_value\"]}}],\"flags\":[{\"attributes\":[\"not_app_extension_safe\"]}],\"install_names\":[{\"name\":\"@rpath/libstub.dylib\"}],\"target_info\":[{\"min_deployment\":\"15\",\"target\":\"arm64-macos\"},{\"min_deployment\":\"15\",\"target\":\"x86_64-macos\"}]},\"tapi_tbd_version\":5}\n"
+    assert !wrote(dir: dir, files: [Written(name: "libstub.tbd", text: stub), Written(name: "stub.h", text: "int stub_value(void);\n"), Written(name: "mixed.hero", text: floor_program(["mix"])), Written(name: "stubbed.hero", text: floor_program(["stub"]))]).is_err()
+    mixed = built_for_floor(scratch: scratch, compiler: compiler, dir: dir, program: "mixed", more: none)
+    assert raised(
+        scratch: scratch,
+        got: mixed,
+        binary: dir + "/mixed.out",
+        file_said: "/libmix.a(mix.o)` is built for macOS 15.0",
+        version: "15.0"
+    )
+    assert !strings.contains(s: mixed.err, substr: "unused")
+    stubbed = built_for_floor(scratch: scratch, compiler: compiler, dir: dir, program: "stubbed", more: none)
+    assert raised(
+        scratch: scratch,
+        got: stubbed,
+        binary: dir + "/stubbed.out",
+        file_said: "/libstub.tbd` is built for macOS 15.0",
+        version: "15.0"
+    )
+
+    # A framework, found through `pkg-config` where this machine has it.
+    configured = shell.run(scratch: scratch, program: "pkg-config", words: ["pkg-config", "--version"])
+
+    if configured.is_err() || configured.must().code != 0
+        assert !shell.remove_tree(scratch).is_err()
+        return
+    assert !floor_dylib(scratch: scratch, dir: dir, name: "fw", version: "15.0", path: dir + "/Fw.framework/Fw", install: "@rpath/Fw.framework/Fw").is_err()
+    pc = "prefix=${pcfiledir}\n\nName: fw\nDescription: a framework of the case\nVersion: 1.0\nCflags: -I${prefix}\nLibs: -F${prefix} -framework Fw\n"
+    assert !wrote(dir: dir, files: [Written(name: "fw.pc", text: pc), Written(name: "framed.hero", text: "extern \"fw.h\" pkgconfig \"fw\"\n    function fw_value() -> i32\n\nfunction main()\n    print(fw_value())\n")]).is_err()
+    framed = built_for_floor(
+        scratch: scratch,
+        compiler: compiler,
+        dir: dir,
+        program: "framed",
+        more: [shell.Variable(name: "PKG_CONFIG_LIBDIR", value: dir)]
+    )
+    assert raised(
+        scratch: scratch,
+        got: framed,
+        binary: dir + "/framed.out",
+        file_said: "/Fw.framework/Fw` is built for macOS 15.0",
+        version: "15.0"
+    )
+    assert !shell.remove_tree(scratch).is_err()
