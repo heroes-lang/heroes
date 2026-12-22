@@ -48,6 +48,7 @@ import runs as what_runs  # noqa: E402
 import sweep  # noqa: E402
 import cancels  # noqa: E402
 import tagged  # noqa: E402
+import trees  # noqa: E402
 
 FAKE = r"""#!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
@@ -2390,6 +2391,116 @@ class ProbeFixtures(unittest.TestCase):
         self.assertTrue(marks.canonical_reads(self.tree, "tests/golden/run/p.hero"))
         self.assertFalse(marks.canonical_reads(self.tree, "tests/golden/surface-fixtures/a/b.hero"))
         self.assertFalse(marks.canonical_reads(self.tree, "tests/golden/check/c.hero"))
+
+
+PLACED_TREES = 'constant FOLDER: str\n    "heroes.packages"\n'
+
+
+class PlacedTrees(unittest.TestCase):
+    """Defect 3366: a module of a tree a package fetch placed, one of whose
+    folders is named exactly `heroes.packages` (`tests/harness/placed_trees.hero`),
+    is no source of the `canonical` suite (`is_source`) nor a module `layout`
+    counts (`modules_of`), its bytes being its fingerprint's; so the commit
+    guard and the write hook hold it to no `fmt` verdict and no ceiling. A
+    folder whose name only holds the word is the program's like any other, a
+    placed module's marks are still asked, and with no `placed_trees.hero` to
+    read nothing is placed, the loud direction."""
+
+    # The issue's own path, as lane dt-fetch's commit carried it.
+    AV = "tests/golden/run/fixedbugs-2351-two-fetched-packages-each-read-their-own-header-of-one-name.case/heroes.packages/a@1.0.0-4549c2b95c39a7b1/av.hero"
+
+    def setUp(self):
+        self.top = fresh("hooks-3366-")
+        self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
+        write(os.path.join(self.tree, "tests", "harness", "placed_trees.hero"), PLACED_TREES)
+        write(os.path.join(self.tree, "tests", "harness", "suite_annotations.hero"), ANNOTATIONS)
+        write(os.path.join(self.tree, "tests", "harness", "suite_canonical.hero"), CANONICAL)
+
+    def commit(self, *rels):
+        return guard_bash.verdict("git commit -F m -- " + " ".join(rels), self.tree)
+
+    def test_the_issue_s_reproducer_a_staged_placed_module_not_canonical_is_committed(self):
+        staged(self.tree, self.AV, "function av() -> i64 UNCANONICAL\n")
+        self.assertIsNone(self.commit(self.AV))
+        self.assertIn(self.tree + "|fmt " + self.AV, calls(self.tree))
+        self.assertEqual(runs(self.tree), [])
+
+    def test_a_placed_module_is_held_to_no_fmt_verdict_at_any_depth_staged_or_beside(self):
+        for rel, text in (
+            ("examples/ini/heroes.packages/rebel@0.1.0-0123456789abcdef/strings.hero", "BROKEN\n"),
+            ("examples/ini/heroes.packages/rebel@0.1.0-0123456789abcdef/strings/internal/scan.hero", "UNCANONICAL\n"),
+            ("heroes.packages/k@1.0.0-0123456789abcdef/top.hero", "UNCANONICAL\n"),
+        ):
+            staged(self.tree, rel, text)
+            self.assertIsNone(self.commit(rel), rel)
+        staged(self.tree, "examples/x.hero", "fine\n")
+        self.assertIsNone(guard_bash.verdict("git commit -i -F m -- examples/x.hero", self.tree))
+
+    def test_a_folder_only_holding_the_word_is_still_refused(self):
+        for rel in (
+            "examples/ini/heroes.packagesx/strings.hero",
+            "examples/ini/my.heroes.packages/strings.hero",
+            "tests/golden/run/fixedbugs-2462-a-place-only-passing-through-heroes-packages-is-written.case/app/main.hero",
+            "examples/heroes.packages.hero",
+        ):
+            staged(self.tree, rel, "UNCANONICAL\n")
+            self.assertIn(rel + " is not canonical", self.commit(rel), rel)
+        staged(self.tree, "examples/ini/heroes.packagesx/broken.hero", "BROKEN\n")
+        self.assertIn("examples/ini/heroes.packagesx/broken.hero does not parse", self.commit("examples/ini/heroes.packagesx/broken.hero"))
+
+    def test_the_write_hook_tells_a_placed_module_nothing_and_a_neighbour_its_verdict(self):
+        for text in ("UNCANONICAL\n", "BROKEN\n"):
+            module = write(os.path.join(self.tree, self.AV), text)
+            code, said = written(self.tree, module)
+            self.assertEqual(code, 0, said)
+            self.assertEqual(said, "")
+        beside = write(os.path.join(self.tree, "examples", "ini", "heroes.packagesx", "strings.hero"), "UNCANONICAL\n")
+        code, said = written(self.tree, beside)
+        self.assertEqual(code, 2, said)
+        self.assertIn("is not canonical", said)
+
+    def test_a_placed_module_under_the_compiler_counts_against_no_ceiling(self):
+        rel = "compiler/heroes.packages/k@1.0.0-0123456789abcdef/big.hero"
+        staged(self.tree, rel, "x\n" * 301)
+        self.assertIsNone(self.commit(rel))
+        code, said = written(self.tree, os.path.join(self.tree, rel))
+        self.assertEqual(code, 0, said)
+        staged(self.tree, "compiler/big.hero", "x\n" * 301)
+        self.assertIn("compiler/big.hero: 301 lines of code", self.commit("compiler/big.hero"))
+
+    def test_a_placed_module_s_marks_are_still_asked(self):
+        answer(
+            self.tree, "annotations", 1,
+            "FAIL annotations/fixedbugs-3366-x\n  the annotations and the diagnostics disagree\n"
+            "  annotations (only fixedbugs-3366-x): 0 passed, 1 failed\n",
+        )
+        case = "tests/golden/check/fixedbugs-3366-x.case/"
+        staged(self.tree, case + "main.hero", "use k\n")
+        staged(self.tree, case + "main.expected", "x\n")
+        rel = case + "heroes.packages/k@1.0.0-0123456789abcdef/k.hero"
+        staged(self.tree, rel, "function k() UNCANONICAL  #~ unknown_function\n")
+        said = self.commit(rel)
+        self.assertIsNotNone(said)
+        self.assertIn("marks and its expectation disagree", said)
+        self.assertNotIn("is not canonical", said)
+        self.assertEqual(runs(self.tree), ["annotations fixedbugs-3366-x"])
+
+    def test_without_the_placed_trees_module_a_placed_file_is_held_to_fmt(self):
+        os.remove(os.path.join(self.tree, "tests", "harness", "placed_trees.hero"))
+        staged(self.tree, self.AV, "UNCANONICAL\n")
+        self.assertIn(self.AV + " is not canonical", self.commit(self.AV))
+        code, said = written(self.tree, os.path.join(self.tree, self.AV))
+        self.assertEqual(code, 2, said)
+
+    def test_the_folder_s_name_is_read_from_the_tree_and_the_net_s_own_is_heroes_packages(self):
+        self.assertEqual(trees.placed_folder(REPO), "heroes.packages")
+        write(os.path.join(self.tree, "tests", "harness", "placed_trees.hero"), 'constant FOLDER: str\n    "vendor.trees"\n')
+        self.assertTrue(trees.placed(self.tree, "examples/vendor.trees/k/x.hero"))
+        self.assertFalse(trees.placed(self.tree, self.AV))
+        for broken in ('constant FOLDER: str\n    "a/b"\n', 'constant FOLDER: str\n    heroes.packages\n', 'constant OTHER: str\n    "heroes.packages"\n'):
+            write(os.path.join(self.tree, "tests", "harness", "placed_trees.hero"), broken)
+            self.assertIsNone(trees.placed_folder(self.tree), broken)
+            self.assertFalse(trees.placed(self.tree, self.AV))
 
 
 class Growth(unittest.TestCase):

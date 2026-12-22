@@ -126,6 +126,14 @@ def offences(where, paths=()):
     case is asked of its marks as one `fmt` refuses is (`marks.held_to_marks`);
     a case with no mark is held to `fmt` as before, and so is a marked program
     of `run/` or `emit/`, which the `canonical` suite reads.
+
+    **A module of a tree a package fetch placed is held to no `fmt` verdict,
+    since 2026-12-22** (defect 3366, the author's *3a*): a file one of whose
+    folders is named `heroes.packages` (`trees.placed`), which the `canonical`
+    suite does not read, its bytes being its fingerprint's. Lane dt-fetch's
+    commit moving defect 2351's placed folder to its new sum was refused *not
+    canonical* over `av.hero`, which `fmt --in-place` would have made a wrong
+    case. Its marks stay asked, and the ceiling leaves it out as `layout` does.
     """
     top = toplevel(where)
     if top is None:
@@ -175,7 +183,14 @@ def offences(where, paths=()):
             # 603): no suite holds it to `fmt`, so neither does the guard.
             if run is not None and run.returncode == 0 and marks.in_run_roots(top, rel) and not marks.canonical_reads(top, rel):
                 continue
-            if run is not None and run.returncode != 0:
+            # A module of a tree a package fetch placed (defect 3366): the
+            # `canonical` suite reads no such file (`is_source`,
+            # `placed_trees.hero`), its bytes being its sum's, so `fmt`'s
+            # verdict is not held against it; its marks, asked above, stay
+            # the `annotations` suite's question.
+            if run is not None and trees.placed(top, rel):
+                pass
+            elif run is not None and run.returncode != 0:
                 said = rel + " does not parse" + how
             elif run is not None and run.stdout != text:
                 said = rel + " is not canonical" + how + " (`heroes fmt " + rel + " --in-place`)"

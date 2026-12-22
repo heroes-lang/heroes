@@ -138,6 +138,54 @@ def older_than_tree(compiler, tree, besides=None):
     return where, built, newest
 
 
+# A TREE A PACKAGE FETCH PLACED IS NO SOURCE, since 2026-12-22 (defect 3366).
+# The `canonical` and `layout` suites leave a folder named `heroes.packages`
+# out of their walks by its name, the rule's one home in the net being
+# `tests/harness/placed_trees.hero` (panel 235's R7): a placed module is the
+# package author's, its bytes are its fingerprint's, and `heroes fmt
+# --in-place` on one makes the catalogue's `sum` false. The commit guard and
+# the write hook held such a file to `fmt` and to the ceiling all the same, and
+# refused lane dt-fetch's commit over defect 2351's `av.hero`. So both ask this,
+# the mirror of `placed_trees.within` that `canonical`'s `is_source` and
+# `layout`'s `modules_of` ask, the folder's name read from that module in the
+# tree judged; where the module or its constant cannot be read nothing is
+# placed, the loud direction, every file held to `fmt` as before.
+PLACED_TREES = os.path.join("tests", "harness", "placed_trees.hero")
+
+
+def placed_folder(tree):
+    """`FOLDER` of `tests/harness/placed_trees.hero` in `tree`, the name of the
+    folder a package fetch places packages in, or None where the module or its
+    constant cannot be read."""
+    if tree is None:
+        return None
+    try:
+        with open(os.path.join(tree, PLACED_TREES), encoding="utf-8") as handle:
+            rows = handle.read().split("\n")
+    except OSError:
+        return None
+    for at, row in enumerate(rows[:-1]):
+        if row.startswith("constant FOLDER:"):
+            value = rows[at + 1].strip()
+            name = value[1:-1]
+            if len(value) > 2 and value[0] == '"' and value[-1] == '"' and '"' not in name and "/" not in name:
+                return name
+            return None
+    return None
+
+
+def placed(tree, rel):
+    """Whether `rel`, a path read from `tree`'s root (or a whole path), stands
+    in a tree a package fetch placed: one of its folders, never its own last
+    part, is named exactly as `placed_folder(tree)` says. A folder whose name
+    only holds the word, `heroes.packagesx` or a case named for it, is the
+    program's like any other (`placed_trees.hero`'s test of `within`)."""
+    folder = placed_folder(tree)
+    if folder is None or not rel:
+        return False
+    return folder in rel.replace(os.sep, "/").split("/")[:-1]
+
+
 def stamp(seconds):
     """A moment as a reader compares two: the local day and time."""
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(seconds))
