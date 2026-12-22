@@ -1,0 +1,7 @@
+# What a build of `Dockerfile` beside this file is sent, and nothing else.
+*
+!seed/heroes.c
+!runtime
+!LICENSE
+!LICENSE-RUNTIME-EXCEPTION
+!NOTICE

@@ -1,0 +1,78 @@
+# The channels: how Heroes is installed
+
+Each folder here is what one channel is given, and `flake.nix` at the root is
+Nix's. Every channel but winget builds `heroes` on the machine it is installed
+on, from `seed/heroes.c` and `runtime/`, by the one clang line of
+`seed/README.md` (panel 270's R4); winget ships what is already built, so a
+release carries one binary, Windows' (decision 3218). An installed compiler
+finds its runtime in `share/heroes/runtime` beside its prefix.
+
+| Channel | The file, and why it stands there | Where a user gets it |
+|---|---|---|
+| Homebrew | `homebrew/Formula/heroes.rb`: a tap is a repository named `homebrew-<name>` with its formulas under `Formula/`, and this folder is that repository | a tap, `heroes-lang/homebrew-tap` |
+| Nix | `flake.nix` and `flake.lock`, at the root: `nix` looks there in the repository an address names | this repository, at a release's tag |
+| Docker | `docker/Dockerfile`, with the list of what it is sent beside it, `Dockerfile.dockerignore` | this repository, at a release's tag |
+| winget | `winget/`, the three files a manifest is made of | `microsoft/winget-pkgs`, `manifests/h/HeroesLang/Heroes/<version>/` |
+| Claude Code | `claude-code/heroes/`, the plugin, and `claude-code/.claude-plugin/marketplace.json`, the list Claude Code installs it from | the list from an address of its own, the plugin from the release |
+
+## What a release fills in
+
+A version, and the sum of an archive only a release makes, stand in these files
+as marks:
+
+| Mark | What it becomes | Where it stands |
+|---|---|---|
+| `@HEROES_VERSION@` | the version `heroes --version` prints | the formula, winget's three files, the marketplace |
+| `@HEROES_SOURCE_SHA256@` | the sum of `heroes-<version>-source.tar.gz` | the formula |
+| `@HEROES_WINDOWS_SHA256@` | the sum of `heroes-<version>-windows-x86_64.zip` | winget's installer file |
+| `@HEROES_PLUGIN_SHA256@` | the sum of `heroes-<version>-claude-code.zip` | the marketplace |
+
+**Nobody writes one by hand.** The job `channels` of `.github/workflows/ci.yml`
+packs the three archives, tries each, and writes the marks from them, at every
+push; it is red where a mark still stands after that or where a number was
+typed in a mark's place, and `release` waits for it, so no release goes out
+with either. Nix and Docker have no mark: the tag in the address is their
+version.
+
+The formula's archive holds what the tag holds and nothing else, which anyone
+can ask, since a release's file could differ from the source it is named after:
+
+```sh
+tar -xzOf heroes-<version>-source.tar.gz heroes-<version>/seed/heroes.c | git hash-object --stdin
+git rev-parse v<version>:seed/heroes.c
+```
+
+## After a release
+
+The run of the tag leaves an artifact, `channel-files`, with the files filled
+in. Each step below writes to a place outside this repository, so each is the
+author's to take:
+
+1. **Homebrew**: `homebrew-tap/` is the tap's content, committed and pushed
+   there. Then `brew install heroes-lang/tap/heroes`.
+2. **winget**: on Windows, `winget validate --manifest winget`, then a pull
+   request to `microsoft/winget-pkgs` with the three files.
+3. **Claude Code**: `marketplace.json`, put at the address the install line
+   names. **A release's own address will not do**: Claude Code reads an address
+   on `github.com` as a repository to clone (tried 2026-12-22, a 403 from git),
+   so it is served from another host or from a repository of its own.
+4. Nix and Docker need nothing: the tag is enough.
+
+## Trying one before a release
+
+Between two releases `seed/heroes.c` is an earlier day's compiler
+(`seed/README.md` § When this file must be regenerated), so a trial first
+writes the one a release would carry, `heroes build compiler/main.hero --emit-c`
+with this tree's own compiler. The job does the same.
+
+```sh
+docker build -f channels/docker/Dockerfile -t heroes .
+docker run --rm -v "$PWD:/work" heroes run hello.hero
+
+nix run path:. -- run hello.hero
+
+claude --plugin-dir channels/claude-code/heroes
+```
+
+A formula is tried from a tap with no remote, `brew tap-new`, its `url` a
+`file://` archive: Homebrew installs a formula from a tap alone.

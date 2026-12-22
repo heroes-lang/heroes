@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
+# The three files of winget's manifest, as `microsoft/winget-pkgs` holds them
+# under `manifests/h/HeroesLang/Heroes/<version>/`. The `@HEROES_...@` marks
+# are written by the job `channels` of `.github/workflows/ci.yml`, never by
+# hand; the format repeats the version in each file, so the mark is repeated.
+PackageIdentifier: HeroesLang.Heroes
+PackageVersion: "@HEROES_VERSION@"
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.28.0

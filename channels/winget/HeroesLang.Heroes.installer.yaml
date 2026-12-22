@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# The zip is the one binary a release carries (decision 3218), packed by the
+# job `windows-binary` of `.github/workflows/ci.yml`: `bin\heroes.exe` and
+# `share\heroes\runtime`, where the compiler looks beside its prefix.
+#
+# `ArchiveBinariesDependOnPath` puts `bin` itself on the PATH. Without it
+# winget runs a portable program through a link in a folder of its own, and
+# Windows tells a program started through a link the link's path, so the
+# compiler would look for its runtime beside the link (unrun: read in winget's
+# `PortableInstaller.cpp` and in `runtime/parts/fs.c`).
+PackageIdentifier: HeroesLang.Heroes
+PackageVersion: "@HEROES_VERSION@"
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: heroes-@HEROES_VERSION@-windows-x86_64\bin\heroes.exe
+  PortableCommandAlias: heroes
+ArchiveBinariesDependOnPath: true
+UpgradeBehavior: uninstallPrevious
+Commands:
+- heroes
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: LLVM.LLVM
+    MinimumVersion: 18.1.8
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/heroes-lang/heroes/releases/download/v@HEROES_VERSION@/heroes-@HEROES_VERSION@-windows-x86_64.zip
+  InstallerSha256: "@HEROES_WINDOWS_SHA256@"
+ManifestType: installer
+ManifestVersion: 1.28.0
