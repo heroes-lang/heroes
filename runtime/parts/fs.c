@@ -492,9 +492,10 @@ int64_t hero_fs_rename(const char *from, const char *to) {
  *     other platforms' answers do (defect 3389; until then the link's own
  *     path, and no runtime was found above it). The path it was loaded by
  *     stands where the system gives no other, and where the other is past the
- *     259 units Windows opens: a program in a folder of 299, reached through a
- *     short link, opens the files beside it by the short path alone (measured
- *     on the box, 2026-12-22). Carried back as `hero_win_bytes` writes it
+ *     259 units Windows opens: a program whose own path takes 299, reached
+ *     through a short link to its folder, opens the files beside it by the
+ *     short path alone (measured on the box, 2026-12-22). Carried back as
+ *     `hero_win_bytes` writes it
  *     (parts/codepage.c): the narrow door answered a surrogate standing alone
  *     as U+FFFD under the UTF-8 code page, a valid path naming another folder,
  *     where these bytes are not UTF-8 and are named (defect 238); a path at
