@@ -161,7 +161,7 @@ function cache_of(o: Object) -> str
 function made(key: str, kind: Kind) -> Object
     return Object(key: key, path: "", part: "kit 1.0.0", stage: .files, kind: kind, source: .kept(data: []))
 
-test "type_of: text by its bytes and never by its name, a tile always binary, a zero byte or bytes that are not UTF-8 binary"
+test "the uploader, type_of: text by its bytes and never by its name, a tile always binary, a zero byte or bytes that are not UTF-8 binary"
     page = made(key: "kit/1.0.0/files/page.html", kind: .fixed)
     assert type_of(page, data: bytes.from_text("<script>")) == TEXT
     assert type_of(page, data: []) == TEXT
@@ -170,7 +170,7 @@ test "type_of: text by its bytes and never by its name, a tile always binary, a 
     assert type_of(made(key: "_log/tile/0/000.p/1", kind: .fixed), data: bytes.from_text("text")) == BINARY
     assert type_of(made(key: "_log/checkpoint", kind: .head), data: bytes.from_text("text")) == TEXT
 
-test "cache_of: what changes is kept by no cache, what does not is kept a year"
+test "the uploader, cache_of: what changes is kept by no cache, what does not is kept a year"
     assert cache_of(made(key: "_log/checkpoint", kind: .head)) == "no-store"
     assert cache_of(made(key: "kit/versions", kind: .grows)) == "no-store"
     assert cache_of(made(key: "kit/1.0.0/list", kind: .fixed)) == KEPT

@@ -155,7 +155,7 @@ function refused(ours: Head, leaves: [[u8]], theirs: Head) -> str
         .ok _  => return ""
         .err e => return e.code
 
-test "extends: a longer head of the same log takes the host's place, an old copy, a fork, another log and a head before a rotation do not"
+test "the uploader, extends: a longer head of the same log takes the host's place, an old copy, a fork, another log and a head before a rotation do not"
     leaves = leaves_made(9, salt: "a")
     ours = head_made(leaves, size: 9, signers: ["k+01", "k+02"])
 
@@ -179,13 +179,13 @@ test "extends: a longer head of the same log takes the host's place, an old copy
     assert refused(ours: bridge, leaves: leaves, theirs: ours) == ""
     assert refused(ours: ours, leaves: leaves, theirs: head_made(leaves, size: 8, signers: ["k+09"])) == ""
 
-test "covers: a head of all the log's records, and one signed before it grew or over other records refused"
+test "the uploader, covers: a head of all the log's records, and one signed before it grew or over other records refused"
     leaves = leaves_made(5, salt: "a")
     assert !covers(head_made(leaves, size: 5, signers: []), leaves: leaves, where: "w").is_err()
     assert covers(head_made(leaves, size: 4, signers: []), leaves: leaves, where: "w").is_err()
     assert covers(head_made(leaves_made(5, salt: "b"), size: 5, signers: []), leaves: leaves, where: "w").is_err()
 
-test "read: what is no signed checkpoint is refused, naming where it stood"
+test "the uploader, read: what is no signed checkpoint is refused, naming where it stood"
     match read(bytes.from_text("<html>Not found</html>\n"), where: "the host's checkpoint")
         .ok _  => assert false
         .err e => assert e.code == "invalid" && e.msg == "the host's checkpoint: the head has no blank line before its signatures"

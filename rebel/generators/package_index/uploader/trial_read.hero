@@ -94,7 +94,7 @@ function pinned(address: str, name: str, one: served.Line) -> str
 
 ## Tests
 
-test "newest: the newest not withdrawn, else the newest of all, told as one no `add` offers"
+test "the uploader, newest: the newest not withdrawn, else the newest of all, told as one no `add` offers"
     lines = [
         served.Line(version: "0.2.0", sum: "a")
         served.Line(version: "0.10.0", sum: "b")

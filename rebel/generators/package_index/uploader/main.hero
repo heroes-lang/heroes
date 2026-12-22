@@ -19,13 +19,13 @@
 #   client reads it, before anything after it is put; without it, from the
 #   bucket.
 #
-# In order: the folder held whole (`plan.hero`), read by a client
-# (`trial_read.hero`), the key taken from the keychain (`credentials.hero`),
-# the host asked for every object and compared (`survey.hero`), and what it
-# lacks put stage by stage (`upload.hero`, which argues the order). Nothing
-# is written before the last of them, nothing published is ever replaced by
-# other bytes, and nothing is deleted. Stopped at any point, the same command
-# goes on.
+# In order: the host's names held to their shapes, the folder held whole
+# (`plan.hero`), read by a client (`trial_read.hero`), the key taken from the
+# keychain (`credentials.hero`), the host asked for every object and compared
+# (`survey.hero`), and what it lacks put stage by stage (`upload.hero`, which
+# argues the order). Nothing is written before the last of them, nothing
+# published is ever replaced by other bytes, and nothing is deleted. Stopped
+# at any point, the same command goes on.
 #
 # Exits 0 where the host serves the index, 1 where the index or the host is
 # not what an upload may go on from, which the same command would refuse
@@ -34,7 +34,11 @@
 #
 # Its cases need no network: `cases.hero` and `cases_faults.hero` upload to
 # a server of their own on this machine (`s3_double.hero`), each run by the
-# line at its head.
+# line at its head, and the tests its modules hold beside them by
+#
+#     heroes test rebel/generators/package_index/uploader/main.hero --only "the uploader, "
+#
+# `.github/workflows/rebel.yml` runs the three.
 
 use credentials
 use host
@@ -58,6 +62,7 @@ function run(words: [str]) -> bool?
         words[5]
     else
         ""
+    host.named(endpoint: words[2], bucket: words[3], address: address)?
     p = plan.planned(words[1])?
 
     for one in p.left

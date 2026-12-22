@@ -91,13 +91,7 @@ constant MOST_BYTES: i64
 # kept by default in Cloudflare's cache. Fails `usage` where an address is
 # not of its shape.
 function made(endpoint: str, bucket: str, address: str, credentials: s3.Credentials) -> Host?
-    shaped(at: endpoint, what: "endpoint")?
-
-    if address != ""
-        shaped(at: address, what: "address")?
-
-    if !s3.is_bucket_name(bucket)
-        return fail(code: "usage", msg: f"`{bucket}` is no bucket's name")
+    named(endpoint: endpoint, bucket: bucket, address: address)?
     c @= s3.minio_client(endpoint: endpoint, credentials: credentials)
     c.region @ "auto"
     c.max_attempts @ 5
@@ -110,6 +104,24 @@ function made(endpoint: str, bucket: str, address: str, credentials: s3.Credenti
             waits: [1_000, 2_000, 4_000, 8_000, 15_000, 30_000, 60_000, 60_000, 60_000]
         )
     )
+
+# Refuses a host whose names are not of their shape, before a key is asked
+# for.
+#
+# - `endpoint`: as `made` takes it.
+# - `bucket`: the bucket's name.
+# - `address`: as `made` takes it, "" for none.
+#
+# Fails `usage`.
+function named(endpoint: str, bucket: str, address: str) -> ()?
+    shaped(at: endpoint, what: "endpoint")?
+
+    if address != ""
+        shaped(at: address, what: "address")?
+
+    if !s3.is_bucket_name(bucket)
+        return fail(code: "usage", msg: f"`{bucket}` is no bucket's name")
+    return ok()
 
 # Refuses an address that is not `https://` with a host and no `/` at its
 # end, but for this machine's own, which a test's server has.
@@ -367,14 +379,14 @@ function example() -> s3.Credentials
         session_token: ""
     )
 
-test "scrubbed: a message is cut before the secret, the key's id or any field of the authorization, whatever case a server writes it in"
+test "the uploader, scrubbed: a message is cut before the secret, the key's id or any field of the authorization, whatever case a server writes it in"
     c = example()
     assert scrubbed("AccessDenied: no (GET b/k, status 403)", credentials: c) == "AccessDenied: no (GET b/k, status 403)"
 
     for echoed in ["AWS4-HMAC-SHA256 Credential=x", "aws4-hmac-sha256 x", "Authorization: x", "Signature=00", "credential=x", c.secret_access_key, c.access_key_id]
         assert scrubbed(f"Denied: you sent {echoed} and more", credentials: c) == "Denied: you sent [cut here: what follows signs the request]"
 
-test "shaped: https with a host, or this machine's own address, and nothing after it that a key would be joined to wrongly"
+test "the uploader, shaped: https with a host, or this machine's own address, and nothing after it that a key would be joined to wrongly"
     for good in ["https://abc.r2.cloudflarestorage.com", "https://index.heroes-lang.org", "http://127.0.0.1:9000/b"]
         assert !shaped(at: good, what: "address").is_err()
 
@@ -401,7 +413,7 @@ function signed_as_published(method: str, key: str, headers: [http.Header], body
     signed = s3.sign_request(r, credentials: example(), region: "us-east-1", service: "s3", at: at).must()
     return http.value_of(signed.request.headers, name: "Authorization").must()
 
-test "the signature of a request is the one Amazon publishes for it, a read of a range and a put"
+test "the uploader, the signature of a request is the one Amazon publishes for it, a read of a range and a put"
     read = signed_as_published(
         method: "GET",
         key: "test.txt",

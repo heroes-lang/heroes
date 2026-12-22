@@ -226,7 +226,7 @@ function refusal(o: objects.Object, text: str, theirs: str) -> str
         .ok _  => return ""
         .err e => return e.code
 
-test "judged: what never changes is kept or refused, what grows is put over what it holds and refused where it would lose a line"
+test "the uploader, judged: what never changes is kept or refused, what grows is put over what it holds and refused where it would lose a line"
     list = object_made(key: "kit/1.0.0/list", kind: .fixed, text: "a\n")
     same = judged(list, data: bytes.from_text("a\n"), answer: answer_made(list, text: "a\n")).must()
     assert same.need == .none
