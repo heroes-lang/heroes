@@ -37,6 +37,8 @@
 #include <limits.h>
 #include <poll.h>
 #include <unistd.h>
+/* `pthread_sigmask`, `kill` and `getpid`, for the stop's end (below). */
+#include <pthread.h>
 #endif
 
 /* THE RUNTIME HAS SPOKEN, and this is the one bit that says so. Every death
@@ -46,13 +48,14 @@
  * death is ours: panel 173 measured a second, false `panic:` line under an
  * out-of-range index, a stack exhaustion and a failed `assert` while a lease
  * was live. Fifteen sites in five files aborted directly; they are one funnel
- * now, so the flag cannot be forgotten at the sixteenth. `sig_atomic_t` and
- * `abort()` are both on the async-signal-safe list, and stack.c's handler is
- * one of the callers. */
+ * now, so the flag cannot be forgotten at the sixteenth. `sig_atomic_t`, and
+ * every call the funnel's end makes (`abort()` on Windows, `raise` on POSIX,
+ * below), are on the async-signal-safe list, and stack.c's handler is one of
+ * the callers. */
 static volatile sig_atomic_t hero_runtime_spoke = 0;
 
 /* THE STOP IS FINAL (panel 232's R6, *nothing catches that stop*; defect 2257,
- * 2026-10-29). `SIGABRT` goes back to its default before `abort()`, so no
+ * 2026-10-29). `SIGABRT` goes back to its default before it is raised, so no
  * handler a program installed through C runs after the runtime's report: a
  * Heroes function handed to libc's `signal`, with no C of the program's own,
  * printed its line after the report and ended the program at 0, a stop told
@@ -76,11 +79,60 @@ static void hero_calls_tell(void);
 
 /* The end of every stop once its report is out: `hero_abort`'s, after the
  * calls, and the one Windows' vectored handler takes, which tells no calls and
- * so enters no walk (`parts/stack.c`, `hero_stack_veh_abort`; defect 3252). */
+ * so enters no walk (`parts/stack.c`, `hero_stack_veh_abort`; defect 3252).
+ *
+ * ON POSIX THE STOP ENDS THE PROCESS FROM ITS OWN THREAD ALONE, AND NEVER BY
+ * THE C LIBRARY'S `abort` (defect 3362, 2026-12-22). Darwin's `abort` begins
+ * with `sigprocmask(SIG_SETMASK, all)` (lldb's reading of this Mac's
+ * libsystem_c), and Darwin's `sigprocmask` sets the mask of every thread of
+ * the process (`parts/rebind_install.c`, defect d-lane-route-sig-1). So from
+ * that call until the process was dead, SIGSEGV and SIGBUS were held on every
+ * other thread, and a thread that reached its stack's guard in that window
+ * could not take the guard's handler. Where that thread was `main`, whose
+ * fault lies in the stack the kernel gave the process, Darwin put SIGSEGV's
+ * default back and delivered it. The 2287 case, four threads out of their
+ * stacks at once, said its line and then ended 139 instead of 134, 7 runs in
+ * 2000 at -O0 on this Mac. Its crash report named `main` at its guard, with
+ * no handler frame. A C probe settles it: a second thread's `sigprocmask`,
+ * then `main` out of its stack, ends 139; with `pthread_sigmask` in its place
+ * the handler runs.
+ *
+ * So the end is the one `parts/sigguard.c`'s stop makes, and it keeps nothing
+ * of `abort` but the signal: SIGABRT let through on this thread alone, then
+ * raised. Two things Darwin's `abort` did besides are given up, and glibc's
+ * since 2.27 and musl's do neither. First, stdio's buffers are no longer
+ * written out: that flush is not async-signal-safe inside the guard's
+ * handler, and every report that can flush stdout does so before its words
+ * (`hero_report_begin`). A report made inside a handler cannot, so what a
+ * program writes reaches the descriptor at its call instead: `print` at its
+ * newline, through stdout's line buffering, and `hero_write_out` by a flush
+ * of its own (`parts/os.c`). What C left in a stream of its own, stdout
+ * included, is lost at a stop made inside a handler, as on Linux.
+ *
+ * Second, `abort` makes a GCD worker killable, and on such a thread `raise`
+ * sends no signal at all: from a `dispatch_async_f` block `raise(SIGABRT)`
+ * returned 0 and the process went on (probe, 2026-12-22). The guard's
+ * handler runs on such a thread when C faults there. So where `raise`
+ * returns, the signal is sent to the process, for a thread that does not
+ * hold it, and `_exit(134)` is the end where no thread takes it within
+ * 10 ms. Windows keeps `abort` (`parts/sigguard.c`, defect 3309): it has no
+ * signal mask to hold. */
 static _Noreturn void hero_abort_said(void) {
     hero_runtime_spoke = 1;
     signal(SIGABRT, SIG_DFL);
+#if defined(_WIN32)
     abort();
+#else
+    sigset_t abort_only;
+    sigemptyset(&abort_only);
+    sigaddset(&abort_only, SIGABRT);
+    pthread_sigmask(SIG_UNBLOCK, &abort_only, NULL);
+    raise(SIGABRT);
+    kill(getpid(), SIGABRT);
+    struct timespec taken = {0, 10L * 1000L * 1000L};
+    nanosleep(&taken, NULL);
+    _exit(134);
+#endif
 }
 
 static _Noreturn void hero_abort(void) {

@@ -1365,7 +1365,29 @@ void hero_write_err(HeroStr text) {
  * stdout's lock, writes every byte, and gives the lock back before it returns:
  * the bytes are never torn by another thread's line, as a statement's are not,
  * and nothing waits on them after the call. The lock counts its holder's
- * takings, so a thread inside a span of its own takes it at once. */
+ * takings, so a thread inside a span of its own takes it at once.
+ *
+ * AND ITS BYTES LEAVE STDIO BEFORE THE LOCK IS GIVEN BACK (defect 3362,
+ * 2026-12-22). `print` ends every line with a newline, and stdout's line
+ * buffering (`hero_streams_survive_abort`, above) sends a line out at its
+ * newline. This door adds none, so the bytes past a text's last newline
+ * stayed in stdout's buffer after the call. A stop reported from inside a
+ * signal handler, a stack run out or a crash told, flushes nothing, since
+ * `fflush` is not async-signal-safe (panel 156's rule, above: leave nothing in
+ * the buffer, never empty it from a handler), and the process ends without
+ * those bytes. This Mac kept them only while every stop ended in Darwin's
+ * `abort`, which flushed every stream; since defect 3362 a stop ends by
+ * `raise` (`parts/panic.c`, `hero_abort_said`), as on glibc and musl. Measured
+ * then, 3 runs of 3 each: a piece written here with no newline, then a stack
+ * run out, on `main` and on a spawned thread, was on stdout under the r-dt
+ * runtime and missing under the repair before this flush. So the flush is
+ * here, on the writer's own thread, under the lock. Where the text ends with
+ * a newline the buffer is already empty, so the flush writes nothing: a probe
+ * on this Mac read 0 bytes held after `"abc\n"`, 5 after `"piece"`, 2 after
+ * `"x\nyz"`, into a pipe and into a file (glibc's and musl's are unrun).
+ * Where it does not, the flush is one write(2) per call, and that price is
+ * measured in defect 3362's commit body. C's own stdio writes to stdout keep
+ * C's buffering, and a stop inside a handler still loses what they left. */
 void hero_write_out(HeroStr text) {
     hero_str_require(text);
     int64_t len = hero_str_len(text);
@@ -1384,6 +1406,7 @@ void hero_write_out(HeroStr text) {
         bytes += put;
         left -= put;
     }
+    fflush(stdout);
 #if defined(_WIN32)
     _unlock_file(stdout);
 #else

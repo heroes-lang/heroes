@@ -1,0 +1,26 @@
+# DEFECT 3362 (2026-12-22, lane dt-musl's 500 runs of the 2287 case on this
+# Mac, read again by lane dt-guard): four threads out of their stacks at once
+# said their one line and then ended 139, not 134, 7 runs in 2000 at -O0 on
+# main's own compiler and runtime. The crash report put `main` at its stack's
+# guard with no handler frame. Every stop of the runtime ended by the C
+# library's `abort()`, and Darwin's begins with `sigprocmask`, which Darwin
+# applies to every thread of the process: from then until the process was
+# dead, SIGSEGV and SIGBUS were held on every other thread, so a thread that
+# reached its guard in that window could not take the guard's handler, and
+# for `main` Darwin put SIGSEGV's default back and delivered it. Any stop on
+# one thread opened that window for every other, not only a stack run out.
+# A stop now ends the process from its own thread alone
+# (`runtime/parts/panic.c`, `hero_abort_said`). The 2287 case asks the
+# symptom, and only about once in 300 runs; this case asks the cause, about
+# nine runs in ten before the repair. A thread C made (the header) asks its
+# own mask without end, and says on stdout, and ends 77, if a stop ever holds
+# a fault's signal on it. The stop here is an index out of range on `main`.
+
+extern "fixedbugs-3362-the-mask-watched.h"
+    function mw_watch_start() -> i64
+
+function main()
+    started = mw_watch_start()
+    print("watching ", started)
+    values = [10, 20, 30]
+    print(values[3 + started])
