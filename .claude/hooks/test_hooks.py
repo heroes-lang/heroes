@@ -3079,9 +3079,10 @@ class CancelsPush(unittest.TestCase):
         with open(os.path.join(HOOKS, "..", "..", ".github", "workflows", "ci.yml"), encoding="utf-8") as handle:
             patterns = cancels.ignored(handle.read())
         self.assertIsNotNone(patterns, "ci.yml no longer holds an `on.push.paths-ignore` this check reads")
-        for text in ("docs/x.md", "CLAUDE.md", ".claude/rules/records.md", ".claude/skills/step/SKILL.md", ".claude/agents/historian.md"):
+        for text in ("docs/design.md", "docs/panel/x.md", "CLAUDE.md", ".claude/rules/records.md", ".claude/skills/step/SKILL.md", ".claude/agents/historian.md"):
             self.assertEqual(cancels.starting([text], patterns), [], text)
-        for code in ("compiler/main.hero", ".claude/hooks/guard_bash.py", ".github/workflows/ci.yml"):
+        # `docs/` is named entry by entry since 2026-12-22, `docs/metrics/first-try.md` left out: a program a step runs reads it.
+        for code in ("compiler/main.hero", ".claude/hooks/guard_bash.py", ".github/workflows/ci.yml", "docs/metrics/first-try.md"):
             self.assertEqual(cancels.starting([code], patterns), [code], code)
 
     def test_a_push_of_texts_alone_asks_github_nothing(self):
