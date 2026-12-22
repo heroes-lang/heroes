@@ -93,6 +93,8 @@
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
+/* `nanosleep`, for the stop's end where `raise` returns (below). */
+#include <time.h>
 #include <unistd.h>
 #endif
 
@@ -192,7 +194,20 @@ static void hero_signal_stop_begin(void) {
  * raising thread, or a console's Ctrl-C, run on a thread of the system's
  * (`parts/thread.c`'s reading of Microsoft's pages), so `abort` is reached in
  * a thread's own code; POSIX keeps `raise`, which the async-signal-safe list
- * names and which ends 134 under the default. */
+ * names and which ends 134 under the default.
+ *
+ * AND WHERE `raise` RETURNS, SIGABRT GOES TO THE PROCESS (defect 3371,
+ * 2026-12-22). On a worker thread of libdispatch Darwin's `raise` sends no
+ * signal and returns 0 (lane dt-guard's probe of a `dispatch_async_f` block,
+ * the same day), and this stop is made there when C calls a Heroes function
+ * back from such a worker (`parts/thread.c`): it ended by `_exit(134)`, an
+ * exit where on every other thread it is SIGABRT's death, as a parent reading
+ * `waitpid` is told it, 20 runs of 20 each way on this Mac. So where `raise`
+ * returns the signal is sent to the process, for a thread that does not hold
+ * it to take, and `_exit(134)` ends it only where no thread takes it within
+ * 10 ms: the end `parts/panic.c`'s `hero_abort_said` takes (defect 3362), so
+ * the runtime's two stops end alike. `kill`, `getpid` and `nanosleep` are on
+ * the async-signal-safe list. */
 static _Noreturn void hero_signal_stop_end(void) {
     hero_signal_say("\n");
     signal(SIGABRT, SIG_DFL);
@@ -204,6 +219,9 @@ static _Noreturn void hero_signal_stop_end(void) {
     sigaddset(&abort_only, SIGABRT);
     pthread_sigmask(SIG_UNBLOCK, &abort_only, NULL);
     raise(SIGABRT);
+    kill(getpid(), SIGABRT);
+    struct timespec taken = {0, 10L * 1000L * 1000L};
+    nanosleep(&taken, NULL);
     _exit(134);
 #endif
 }
