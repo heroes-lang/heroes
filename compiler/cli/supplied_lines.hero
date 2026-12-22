@@ -10,18 +10,19 @@
 # - **every library file loaded whole** (`whole_line`), unresolved names
 #   allowed;
 # - **the platform alone** (`platform_only`), no library of the program's.
+#
+# A library word is one `supplied_names.library_places` finds, never the
+# value of a `-L`, a `-F` or a `-framework` standing alone: the line names a
+# `--library` folder as `-L` and the folder, and a folder `-lx` turned round
+# with the libraries made the probe ask of another line (defect 3373).
 
 use cli/strings
+use cli/supplied_names
 
 # The line with its `-l` words in the other order, every other word where it
 # stood, the group words of GNU ld included.
 function reversed(line: [str]) -> [str]
-    at: [i64] @= []
-
-    for index in range(from: 0, to: line.len())
-        if strings.starts_with(text: line[index], prefix: "-l")
-            at @ at.push(index)
-
+    at = supplied_names.library_places(line)
     out: [str] @= line
     k: i64 @= 0
 
@@ -40,14 +41,13 @@ function reversed(line: [str]) -> [str]
 # names no group binds).
 function whole_line(line: [str], apple: bool, msvc: bool) -> [str]
     out: [str] @= []
+    places = supplied_names.library_places(line)
     first: i64 @= -1
     last: i64 @= -1
 
-    for index in range(from: 0, to: line.len())
-        if strings.starts_with(text: line[index], prefix: "-l")
-            if first < 0
-                first @ index
-            last @ index
+    if places.len() > 0
+        first @ places[0]
+        last @ places[places.len() - 1]
 
     for index in range(from: 0, to: line.len())
         if index == first && !apple && !msvc
@@ -58,9 +58,8 @@ function whole_line(line: [str], apple: bool, msvc: bool) -> [str]
             out @ out.push("-Wl,--no-whole-archive")
 
     if msvc
-        for word in line
-            if strings.starts_with(text: word, prefix: "-l") && word.len() > 2
-                out @ out.push("-Wl,/WHOLEARCHIVE:" + word.slice(from: 2, to: word.len()) + ".lib")
+        for index in places
+            out @ out.push("-Wl,/WHOLEARCHIVE:" + line[index].slice(from: 2, to: line[index].len()) + ".lib")
 
         return out.push("-Wl,/FORCE:UNRESOLVED").push("-Wl,/errorlimit:0")
 
@@ -68,22 +67,17 @@ function whole_line(line: [str], apple: bool, msvc: bool) -> [str]
         return out.push("-Wl,-all_load").push("-Wl,-undefined,dynamic_lookup")
     return out.push("-Wl,--unresolved-symbols=ignore-all")
 
-# The line with no library of the program's and its unresolved names allowed.
+# The line with no library of the program's and its unresolved names allowed:
+# every library word, and each `-framework` with its name, left out, every
+# folder kept with its `-L`.
 function platform_only(line: [str], apple: bool, msvc: bool) -> [str]
+    values = supplied_names.valued(line)
+    places = supplied_names.library_places(line)
     out: [str] @= []
-    skip: bool @= false
 
-    for word in line
-        if skip
-            skip @ false
-            continue
-
-        if word == "-framework"
-            skip @ true
-            continue
-
-        if !strings.starts_with(text: word, prefix: "-l")
-            out @ out.push(word)
+    for index in range(from: 0, to: line.len())
+        if !held(places, at: index) && !framework_word(line, values: values, at: index)
+            out @ out.push(line[index])
 
     if msvc
         return out.push("-Wl,/FORCE:UNRESOLVED")
@@ -91,6 +85,19 @@ function platform_only(line: [str], apple: bool, msvc: bool) -> [str]
     if apple
         return out.push("-Wl,-undefined,dynamic_lookup")
     return out.push("-Wl,--unresolved-symbols=ignore-all")
+
+# Whether the word at `at` is a `-framework` or the name it takes.
+function framework_word(line: [str], values: [bool], at: i64) -> bool
+    if values[at]
+        return line[at - 1] == "-framework"
+    return line[at] == "-framework"
+
+function held(places: [i64], at: i64) -> bool
+    for place in places
+        if place == at
+            return true
+
+    return false
 
 ## Tests
 
@@ -102,3 +109,41 @@ test "the reversed, the whole and the platform's lines move the -l words alone (
     assert platform_only(["clang", "x.o", "-lm", "-framework", "Cocoa"], apple: true, msvc: false) == ["clang", "x.o", "-Wl,-undefined,dynamic_lookup"]
     assert whole_line(["clang", "x.obj", "-la", "-lb"], apple: false, msvc: true) == ["clang", "x.obj", "-la", "-lb", "-Wl,/WHOLEARCHIVE:a.lib", "-Wl,/WHOLEARCHIVE:b.lib", "-Wl,/FORCE:UNRESOLVED", "-Wl,/errorlimit:0"]
     assert platform_only(["clang", "x.obj", "-la"], apple: false, msvc: true) == ["clang", "x.obj", "-Wl,/FORCE:UNRESOLVED"]
+
+# DEFECT 3373's line and the shapes beside it: a `--library` folder named by
+# a word that opens with `-l`, `-L`, `-Wl,`, `-framework` or `-F` stays the
+# folder on every probe's line, as clang reads it, and the library words move
+# alone. Linux's `--whole-archive` brackets the libraries and never stands
+# between a `-L` and its folder; Windows' `/WHOLEARCHIVE:` names the
+# libraries alone, where the folder `-lx` was the library `x` (both read and
+# held here, their links unrun on this Mac).
+test "a --library folder opening like a word stays the folder on every probe's line (defect 3373)"
+    line = [
+        "clang"
+        "-L"
+        "-lx"
+        "-L"
+        "-Ly"
+        "-L"
+        "-Wl,z"
+        "-L"
+        "-framework"
+        "-L"
+        "-F"
+        "x.o"
+        "-la"
+        "-lb"
+        "-framework"
+        "Cocoa"
+    ]
+    folders = ["clang", "-L", "-lx", "-L", "-Ly", "-L", "-Wl,z", "-L", "-framework", "-L", "-F", "x.o"]
+    assert reversed(line) == strings.with_all(list: folders, more: ["-lb", "-la", "-framework", "Cocoa"])
+    assert whole_line(line, apple: true, msvc: false) == strings.with_all(list: line, more: ["-Wl,-all_load", "-Wl,-undefined,dynamic_lookup"])
+    assert platform_only(line, apple: true, msvc: false) == folders.push("-Wl,-undefined,dynamic_lookup")
+    gnu = ["clang", "-L", "-lx", "x.o", "-Wl,--start-group", "-la", "-lb", "-Wl,--end-group"]
+    assert reversed(gnu) == ["clang", "-L", "-lx", "x.o", "-Wl,--start-group", "-lb", "-la", "-Wl,--end-group"]
+    assert whole_line(gnu, apple: false, msvc: false) == ["clang", "-L", "-lx", "x.o", "-Wl,--start-group", "-Wl,--whole-archive", "-la", "-lb", "-Wl,--no-whole-archive", "-Wl,--end-group", "-Wl,--unresolved-symbols=ignore-all"]
+    assert platform_only(gnu, apple: false, msvc: false) == ["clang", "-L", "-lx", "x.o", "-Wl,--start-group", "-Wl,--end-group", "-Wl,--unresolved-symbols=ignore-all"]
+    windows = ["clang", "-L", "-lx", "x.obj", "-la", "-lb"]
+    assert whole_line(windows, apple: false, msvc: true) == ["clang", "-L", "-lx", "x.obj", "-la", "-lb", "-Wl,/WHOLEARCHIVE:a.lib", "-Wl,/WHOLEARCHIVE:b.lib", "-Wl,/FORCE:UNRESOLVED", "-Wl,/errorlimit:0"]
+    assert platform_only(windows, apple: false, msvc: true) == ["clang", "-L", "-lx", "x.obj", "-Wl,/FORCE:UNRESOLVED"]

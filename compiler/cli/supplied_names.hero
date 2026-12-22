@@ -197,15 +197,46 @@ function byte_at(text: str, byte: u8) -> i64
 # The folders a link line names with `-L`, in its order, as its words wrote
 # them: the program's `--library` folders and its packages' `-L` words.
 function dirs_of(line: [str]) -> [str]
+    values = valued(line)
     dirs: [str] @= []
 
     for index in range(from: 0, to: line.len())
-        if line[index] == "-L" && index + 1 < line.len()
-            dirs @ dirs.push(line[index + 1])
+        if values[index]
+            if line[index - 1] == "-L"
+                dirs @ dirs.push(line[index])
         else if strings.starts_with(text: line[index], prefix: "-L") && line[index].len() > 2
             dirs @ dirs.push(line[index].slice(from: 2, to: line[index].len()))
 
     return dirs
+
+# **A word and its value are one thing** (defect 3373): clang reads the word
+# after a `-L`, a `-F` or a `-framework` standing alone as that word's value,
+# a folder or a framework's name, whatever it opens with, and the line names
+# a `--library` folder so, `-L` and the folder (`link.link_line`). A folder
+# `-lx` is a folder and never the library `x`, which a probe turned round
+# with the libraries; a folder `-Lx` is one folder and never two. Whether
+# each word of `line` is the value of the word before it.
+function valued(line: [str]) -> [bool]
+    out: [bool] @= []
+    taking: bool @= false
+
+    for word in line
+        out @ out.push(taking)
+        taking @ !taking && (word == "-L" || word == "-F" || word == "-framework")
+
+    return out
+
+# The places of `line`'s library words, each `-l<name>` that is no other
+# word's value (`valued`), in the line's order.
+function library_places(line: [str]) -> [i64]
+    values = valued(line)
+    out: [i64] @= []
+
+    for index in range(from: 0, to: line.len())
+        if !values[index] && strings.starts_with(text: line[index], prefix: "-l") && line[index].len() > 2
+            out @ out.push(index)
+
+    return out
 
 # **The folders clang's link job adds on its own** (panel 245): each folder
 # `job` holds more often than the line's `-L` words (`named`) and the
@@ -348,6 +379,15 @@ test "a definition's file is named by the folder the line gave, whichever answer
     assert identity(dir + "/lib/liba.a(pick_a.o)") != identity(dir + "/lib/liba.a(a_only.o)")
     assert dirs_of(["clang", "-L", "lib", "-L/opt/lib", "x.o", "-la"]) == ["lib", "/opt/lib"]
     assert !process.remove_tree(dir).is_err()
+
+# DEFECT 3373's reading: a word and its value are one thing. `-L -Lx` names
+# one folder, `-L -L` the folder `-L`, a `-F`'s or a `-framework`'s value is
+# no `-L` folder, and a folder `-lx`, or a framework's name opening with
+# `-l`, is no library word; a `-L` with nothing after it names nothing.
+test "a link line's -L, -F or -framework and the word after it are one thing (defect 3373)"
+    assert dirs_of(["clang", "-L", "-Lx", "-L", "-L", "x.o", "-L-ly", "-F", "-Lz", "-framework", "-Lw", "-L"]) == ["-Lx", "-L", "-ly"]
+    assert library_places(["clang", "-L", "-lx", "-lx", "-framework", "-lz", "-F", "-ly", "-l", "-la"]) == [3, 9]
+    assert valued(["-L", "-L", "-L", "x"]) == [false, true, false, true]
 
 test "a field is cut at each of its separator's bytes, an empty part kept (panel 239)"
     assert split_on(field: "a\tb\t\tc", separator: "\t") == ["a", "b", "", "c"]

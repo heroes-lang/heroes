@@ -2073,6 +2073,62 @@ test "a C name two shared libraries define, or one the C library defines, is ref
     )
     assert !shell.remove_tree(scratch).is_err()
 
+# DEFECT 3373: a `--library` folder named by a word that opens with `-l` is
+# a folder on every probe's line, as clang reads it. The line names it as two
+# words, `-L` and the folder, and the probe of the other order turned the
+# folder round with the libraries (`-L -lb ... -la -lx`), so `flip`, whose own
+# link takes `a`'s `pick`, built at exit 0 and printed `1` where every other
+# spelling of the folder is refused, and `written` was told by the real
+# link's map alone, one definition named for two (measured on this Mac,
+# 2026-12-22). The shapes beside it, a folder opening with `-L`, `-Wl,`,
+# `-framework` or `-F`, are asked the same: each is refused in the plain
+# folder's words, its own name for the folder's, the build run in the case's
+# folder so the folder is named relatively.
+test "a --library folder named by a word opening with -l, -L, -Wl,, -framework or -F is refused as a plain one in every order (defect 3373)"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/dashed3373")
+    folders = ["plain3373", "-lx", "-Lx", "-Wl,x", "-framework", "-F"]
+
+    for folder in folders
+        at = dir + "/" + folder
+        assert !shell.mkdir_all(at).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: "pick_a.c", text: exported("X int pick(void) { return 1; }\n")), Written(name: "a_only.c", text: exported("X int a_only(void) { return 10; }\n"))], shared: true).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "b", sources: [Written(name: "pick_b.c", text: exported("X int pick(void) { return 2; }\n")), Written(name: "b_only.c", text: exported("X int b_only(void) { return 20; }\n"))], shared: true).is_err()
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "extra.hero", text: other_module(header: "b.h", library: "b", bound: "b_only")), Written(name: "written.hero", text: both_used(first: "picker", second: "extra", group: "picker", other: "extra")), Written(name: "flip.hero", text: both_used(first: "apick", second: "extra", group: "apick", other: "extra"))]).is_err()
+    headline = "error[ffi_defined_elsewhere]: `pick`, bound here from library `a`, is also defined by library `b`, which module `extra` links, and a program holds one `pick`: which of the two its calls reach would rest on the order of the libraries, which no line of the program writes"
+
+    for program in ["written", "flip"]
+        module: str @= "picker"
+
+        if program == "flip"
+            module @ "apick"
+        plain = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: folders[0])
+        assert plain.code == 1 && strings.contains(s: plain.err, substr: headline + "\n  at " + module + ".hero:2:5\n")
+        assert definitions_named(plain.err) == 2 && !strings.contains(s: plain.err, substr: "internal error")
+
+        for folder in folders.slice(from: 1, to: folders.len())
+            dashed = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: folder)
+            assert dashed.code == 1
+            assert dashed.err == renamed(said: plain.err, from: folders[0], to: folder)
+            assert !shell.exists(dir + "/" + program + ".out")
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# What the compiler says building `<program>.hero` in `dir`, run there, with
+# `folder` its `--library`, named as it is written.
+function built_in(scratch: str, compiler: str, dir: str, program: str, folder: str) -> shell.Run
+    return shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", program + ".hero", "--library=" + folder, "-o", program + ".out"],
+        given: [],
+        folder: dir
+    ).must()
+
 test "a C name two libraries of objects define is refused in every order, a definition no order loads among them, each named once (defects 2363 and 2384)"
     if !shell.can_run_scripts()
         return

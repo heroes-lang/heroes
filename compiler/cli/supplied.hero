@@ -109,13 +109,14 @@ function bindings(s: source.Source, decls: [ast.Decl], pkgconfig_words: {str: [s
 
     return out
 
-# The library names of a list of link words: each `-l` word's name.
+# The library names of a list of link words: each `-l` word's name, never
+# a `-L` folder's that opens with `-l` (`supplied_names.library_places`,
+# defect 3373).
 function library_names(words: [str]) -> [str]
     out: [str] @= []
 
-    for word in words
-        if strings.starts_with(text: word, prefix: "-l") && word.len() > 2
-            out @ out.push(word.slice(from: 2, to: word.len()))
+    for index in supplied_names.library_places(words)
+        out @ out.push(words[index].slice(from: 2, to: words[index].len()))
 
     return out
 
@@ -245,3 +246,4 @@ test "a program naming no library asks its link nothing (panel 239)"
     assert !supplied_verdict.after_link(t, j: j, said: "").is_err()
     assert carried(t, j: j, message: "linking failed") == "linking failed"
     assert library_names(["clang", "-L", "d", "-la", "-l", "-lm"]) == ["a", "m"]
+    assert library_names(["clang", "-L", "-lead", "x.o", "-la", "-lb"]) == ["a", "b"]
