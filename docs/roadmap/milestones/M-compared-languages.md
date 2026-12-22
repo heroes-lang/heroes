@@ -100,3 +100,18 @@ than with the frozen prompt alone: two arms over the same tasks, the
 prediction registered before the first run, each paid run asked for with its
 estimate. A better arm is first a finding about the specification, what it
 leaves out that a model needs. Unmade.
+
+**2026-12-21: task 3355 comes to this row**, by the author's instruction of
+that morning, given with their yes to the paid reading of panel 275, meant as:
+*then put in the plan a comparison page on the site with these new languages,
+one of which we had already analysed, something like Heroes vs ...*. One page
+of the site, in both editions, sets Heroes beside the new languages this
+project has read, one section a language: Goose first (above, 2026-10-25) and
+Rattle (the paragraph before this one). Every sentence about another language
+says what that language's own page states, linked and with the day it was
+read; in each section where Heroes is behind comes first, as this page asked
+of its own report on 2026-10-25; no ranking, and no number of this project's
+about another language before this row's runs have produced it. That *these
+new languages* are those two is the session's reading, not the author's
+words. A page of words, which can land before the runs and says then that the
+measured comparison is unmade. Unmade.

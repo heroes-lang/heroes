@@ -51,6 +51,14 @@ hook now says, on the one file written and nothing else:
   held to both by the transcription program's `file` before its issue is
   opened, and GitHub's issues by `records/prior-art`.
 
+**A module of a tree a package fetch placed, one of whose folders is named
+`heroes.packages`, is told neither *does not parse* nor *not canonical*, since
+2026-12-22** (defect 3366, the author's *3a*): the `canonical` suite reads no
+such file (`tests/harness/placed_trees.hero`), its bytes being its
+fingerprint's, and the ceiling leaves it out as `layout` does; its marks and
+the other questions are asked as of any file (`trees.placed`, which the commit
+guard asks too).
+
 It NOTICES and does not rewrite. A suite reading the tree owns the tree until it
 exits (CL-025), and a hook that edited a file under a running suite would be the
 same defect this project already paid for once. Exit 2 puts the reason in front
@@ -344,7 +352,14 @@ def main():
     # canonical* as the commit guard refused it; `marks.held_to_marks` is the
     # rule's one statement, which the guard asks too).
     on_purpose = place.rel is not None and marks.held_to_marks(place.tree, place.rel, on_disk.decode("utf-8", errors="replace"))
-    if not parses:
+    # A module of a tree a package fetch placed is held to no `fmt` verdict,
+    # as the `canonical` suite reads none (defect 3366, `trees.placed`, the
+    # commit guard asking the same): its bytes are its fingerprint's, and the
+    # `--in-place` this hook would advise makes its catalogue's `sum` false.
+    placed = trees.placed(place.home, place.rel or path)
+    if placed:
+        pass
+    elif not parses:
         refusals.append((place.shown + " does not parse", head(fmt.stderr)))
     elif fmt.stdout != on_disk and not on_purpose:
         refusals.append((
